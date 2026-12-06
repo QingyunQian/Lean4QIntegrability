@@ -524,7 +524,8 @@ def links(entry):
         found.append(f"[doi:{entry.get('doi')}](https://doi.org/{entry.get('doi')})")
     if arxiv(entry):
         found.append(f"[arXiv:{arxiv(entry)}](https://arxiv.org/abs/{arxiv(entry)})")
-    if entry.get("url"):
+    # A publisher's address adds nothing to a DOI or an arXiv identifier.
+    if entry.get("url") and not found:
         found.append(f"[{entry.get('url')}]({entry.get('url')})")
     return found
 
