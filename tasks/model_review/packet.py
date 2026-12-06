@@ -3,6 +3,7 @@
 import hashlib
 from pathlib import Path
 
+import references
 from check_models import CHECKS, sections, table_cells, table_rows
 from review_catalogs import CATALOGS, blind_text, catalog_binding  # noqa: F401
 from review_sections import scope, section_digests
@@ -11,7 +12,7 @@ from status import visible_lines
 HERE = Path(__file__).resolve().parent
 # Archived snapshots predate the bilingual pair and bind whole pages.
 ARCHIVED_CATALOGS = ("catalog/sites.md", "catalog/boundaries.md")
-POLICY = "model-review-v5"
+POLICY = "model-review-v6"
 # What a blind reconstruction reads, after the title.
 DEFINITIONS = {"Hamiltonian", "Special boundaries", "Physical constraint", "Parameters and subdomains"}
 # The audit also reads the test table and the sources.  Known symmetries, related
@@ -32,7 +33,11 @@ def prompts(prompt_dir=HERE):
 
 
 def binding(root, name, *, prompt_dir=HERE, archived=False):
-    """What a receipt binds: the reviewed sections, the catalogue units they cite, the prompts."""
+    """What a receipt binds: the reviewed sections, what they cite, and the prompts.
+
+    They cite units of the shared catalogues and works of the literature library.
+    Of a work the receipt records which edition was compared.
+    """
     doc = document(root, name)
     if archived:
         paths = (doc.relative_to(root).as_posix(), *ARCHIVED_CATALOGS)
@@ -47,7 +52,16 @@ def binding(root, name, *, prompt_dir=HERE, archived=False):
         "sections": section_digests(source, REVIEWED),
         "prompts": prompts(prompt_dir),
         "catalogs": catalog_binding(root, scope(source, REVIEWED)),
+        "references": references.binding(
+            scope(source, REVIEWED), references.load_from(root)
+        ),
     }
+
+
+def cited_works(doc):
+    """The keys of the literature library that the reviewed text of a model cites."""
+    library = references.load_from(doc.parents[2])
+    return set(references.cited(scope(doc.read_text(), REVIEWED), library))
 
 
 def packet(root, name, *, prompt_dir=HERE, archived=False, whole=False):

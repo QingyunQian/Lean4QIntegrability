@@ -81,7 +81,8 @@ LOCATING = (
     "howpublished",
 )
 # What a receipt binds: the fields that decide which text a locator points into.
-EDITION = ("doi", "eprint", "numbering")
+# A corrected title or author leaves a receipt valid.
+EDITION = ("doi", "eprint", "numbering", "edition", "isbn", "url")
 BLOCKED = ("string", "preamble", "comment")
 DOI = re.compile(r"10\.[0-9]{4,9}/\S+")
 DOI_PREFIX = re.compile(r"(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", re.IGNORECASE)
@@ -617,6 +618,23 @@ def read(text):
         library.setdefault(entry.key, entry)
     canonical = render(entries)
     return library, problems, canonical
+
+
+def cited(text, library):
+    """The keys of the library that a text names in backticks, in order of first use."""
+    tokens = re.findall(r"`([^`\n]+)`", text)
+    return list(dict.fromkeys(token for token in tokens if token in library))
+
+
+def load_from(root):
+    """The library of a repository.  One without the file cites nothing."""
+    path = root / LIBRARY.relative_to(ROOT)
+    return load(path) if path.exists() else Library()
+
+
+def binding(text, library):
+    """{key: edition} of the works a reviewed text cites, as a receipt records them."""
+    return {key: edition(library[key]) for key in sorted(cited(text, library))}
 
 
 def load(path=LIBRARY):

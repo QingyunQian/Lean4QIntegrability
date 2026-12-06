@@ -636,16 +636,6 @@ def specialization_problems(entry, models, shared):
         yield f"`map_lean` 指向不存在的模块 `{lean['module']}`。"
 
 
-def library_path():
-    return ROOT / references.LIBRARY.relative_to(references.ROOT)
-
-
-def read_library():
-    """The literature library.  A repository without the file cites nothing."""
-    path = library_path()
-    return references.load(path) if path.exists() else references.Library()
-
-
 def collect(language="zh"):
     t = wording(language)
     problems = []
@@ -667,7 +657,7 @@ def collect(language="zh"):
     # The shape of each entry is checked where the registry is read.  Entries that
     # pass are compared with the catalogue below, and everything is reported at once.
     registered, errors = load(ROOT / "tasks" / "registry")
-    library = read_library()
+    library = references.load_from(ROOT)
     # How many expected results wait for a boundary of a formalized model or criterion.
     demand = Counter()
     for task in registered:
@@ -707,8 +697,8 @@ def collect(language="zh"):
         if task.get("reference") and cited is None:
             errors.append(
                 task.problem(
-                    f"`reference` 须为文献库的键名，`{task['reference']}` 不在 "
-                    f"{rel(library_path())} 里。" + hint(task["reference"], library)
+                    f"`reference` 须为文献库的键名，`{task['reference']}` 不在文献库里。"
+                    + hint(task["reference"], library)
                 )
             )
         if not (task.get("summary") or task.get("summary_zh")):

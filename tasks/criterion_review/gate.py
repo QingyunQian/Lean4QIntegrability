@@ -1,5 +1,6 @@
 """Signed review stages and the read-only CI gate."""
 
+import references
 from catalog_paths import english_path
 from model_review.evaluate import require, words
 from model_review.gate import changed_paths, human_payload, is_draft
@@ -105,7 +106,7 @@ def reveal(root, name, freezes, base):
         "new_entry": context["previous"] is None,
         "document": reviewed,
         "catalogs": {p: definitions(catalog_text(root, reviewed, p)) for p in CATALOGS},
-        "sources": source_items(source),
+        "sources": source_items(source, references.load_from(root)),
         "cases": cases(source),
         "checks_required": checks_required(source, runs, context),
         "comparison": compare(runs),
@@ -123,6 +124,7 @@ def report(root, name, freezes, audit, base):
         materials["runs"],
         materials["impact"],
         audit,
+        references.load_from(root),
     )
     require(identity == binding(root, name), "签发期间输入发生变化")
     return {
@@ -155,6 +157,7 @@ def verified_report(root, name, base=None):
         runs,
         data["impact"],
         data["audit"],
+        references.load_from(root),
     )
     require(result == data["result"], "回执裁决与证据不符")
     return data

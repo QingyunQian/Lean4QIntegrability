@@ -397,7 +397,7 @@ class ExpectedResultTests(unittest.TestCase):
         # Citing the literature is recommended and never required.
         self.assertEqual(self.claim(theorem)["gaps"], [])
         cited = theorem + 'reference = "Doe2020"\nlocator = "Thm. 1"\n'
-        self.rejected(cited, "`reference` 须为文献库的键名，`Doe2020` 不在")
+        self.rejected(cited, "`reference` 须为文献库的键名，`Doe2020` 不在文献库里")
         self.rejected(theorem + 'reference = "https://example.org"\n', "指向具体页面的网址写进 `url`")
         self.rejected(theorem + 'url = "https://example.org"\n', "写了 `url` 就须用 `reference`")
         self.cite("Doe2020")

@@ -11,6 +11,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import references
 from criterion_review import legacy
 from criterion_review.evaluate import (
     checks_required,
@@ -46,8 +47,21 @@ from test_check_criteria import SPEC, TASK
 NAME = "example"
 SOURCE = SPEC.replace(
     "Example reference, Theorem 1.",
-    "参见 [A](https://a.example/one) 和 [B](https://b.example/two)。",
+    "参见 `Alpha2020`，定理 1 和 `Beta2021`。[A](https://a.example/one)",
 )
+# The two works the criterion cites, as entries of the literature library.
+WORKS = [
+    references.Reference(
+        "misc",
+        key,
+        {"author": f"{key[:-4]}, A.", "title": "A criterion", "year": key[-4:], "url": url},
+        1,
+    )
+    for key, url in (
+        ("Alpha2020", "https://a.example/one"),
+        ("Beta2021", "https://b.example/two"),
+    )
+]
 
 
 def binder(kind, name, domain, depends, body):
@@ -101,7 +115,6 @@ def audit_of(materials):
         "sources": {
             key: {
                 "status": "match",
-                "citation": src["reference"],
                 "locator": "Thm 1",
                 "evidence": "此测试夹具用题设作为来源",
                 "mapping": {
@@ -155,6 +168,7 @@ class CriterionReviewTests(unittest.TestCase):
         registry = self.root / "tasks/registry/example.toml"
         registry.parent.mkdir(parents=True)
         registry.write_text(TASK)
+        self.cite(WORKS)
         git(self.root, "init", "-q")
         git(self.root, "add", ".")
         git(
@@ -169,6 +183,15 @@ class CriterionReviewTests(unittest.TestCase):
         )
         self.base = git(self.root, "rev-parse", "HEAD").strip()
         self.doc.write_text(SOURCE)
+
+    def cite(self, works):
+        path = self.root / "catalog/references/references.bib"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(references.render(works))
+
+    @property
+    def library(self):
+        return references.load_from(self.root)
 
     def signed(self, data, session):
         data = {**data, "packet_id": packet_id(self.root, NAME)}
@@ -204,6 +227,7 @@ class CriterionReviewTests(unittest.TestCase):
         for hidden in (
             "The condition holds automatically",
             "a.example",
+            "Alpha2020",
             "Demo.criterion",
             "P(k,N)",
             "Lean correspondence:",
@@ -224,7 +248,11 @@ class CriterionReviewTests(unittest.TestCase):
         self.assertNotIn("Demo.criterion", data["document"])
         self.assertNotIn("Lean correspondence:", str(data["catalogs"]))
         self.assertTrue(any(x.startswith("task:") for x in data["checks_required"]))
-        self.assertEqual(len(data["sources"]), 2)
+        # One item per cited work, with the entry that tells the auditor where to find it.
+        self.assertEqual(
+            [(item["reference"], item["entry"]["url"]) for item in data["sources"].values()],
+            [("Alpha2020", "https://a.example/one"), ("Beta2021", "https://b.example/two")],
+        )
         self.assertTrue(data["comparison"]["property"]["same_structure"])
 
     def test_mapping_removal_preserves_math_audit_and_stale_blind_packet_is_rejected(self):
@@ -293,7 +321,7 @@ class CriterionReviewTests(unittest.TestCase):
         self.doc.write_text(SOURCE + "\n## Lean correspondence\n\n见 `Demo.criterion`。\n\n")
         self.cli("check", "--base", self.base)
         # An edit to the sources needs a fresh audit of the same frozen answers.
-        self.doc.write_text(SOURCE.replace("[B](https://b.example/two)", "[B](https://b.example/2)"))
+        self.doc.write_text(SOURCE.replace("`Beta2021`。", "`Beta2021`，第 2 节。"))
         stale = self.cli("check", "--base", self.base, status=1)
         self.assertIn("过期", stale)
         self.assertIn("Sources and rationale", stale)
@@ -308,7 +336,7 @@ class CriterionReviewTests(unittest.TestCase):
         self.doc.write_text(self.doc.read_text().replace("每个 $H_N$ 自伴。", "每个 $H_N$ 自伴且非零。"))
         self.assertIn("Scope", self.cli("check", "--base", self.base, status=1))
         self.assertIn("冻结材料已过期", self.cli("reveal", *again, status=1))
-        self.doc.write_text(SOURCE.replace("[B](https://b.example/two)", "[B](https://b.example/2)"))
+        self.doc.write_text(SOURCE.replace("`Beta2021`。", "`Beta2021`，第 2 节。"))
         for p in (self.root / s for s in CATALOGS):
             old = p.read_text()
             # An entry the criterion never cites leaves its receipt valid.
@@ -466,12 +494,42 @@ class CriterionReviewTests(unittest.TestCase):
             "human",
         )
 
+    def test_a_receipt_binds_the_edition_of_each_cited_work(self):
+        self.assertEqual(
+            binding(self.root, NAME)["references"],
+            {"Alpha2020": {"url": "https://a.example/one"}, "Beta2021": {"url": "https://b.example/two"}},
+        )
+        retitled = [work._replace(fields={**work.fields, "title": "The criterion"}) for work in WORKS]
+        self.cite(retitled)
+        self.assertEqual(binding(self.root, NAME)["references"]["Beta2021"], {"url": "https://b.example/two"})
+        moved = WORKS[1]._replace(fields={**WORKS[1].fields, "url": "https://b.example/2"})
+        self.cite([WORKS[0], moved])
+        self.assertEqual(binding(self.root, NAME)["references"]["Beta2021"], {"url": "https://b.example/2"})
+
+    def test_a_paragraph_that_cites_no_entry_names_what_was_compared(self):
+        _, data, audit = self.materials()
+        plain = SOURCE.replace("`Alpha2020`", "Alpha").replace("`Beta2021`", "Beta")
+        items = source_items(plain, self.library)
+        self.assertEqual(items, {"source-1.1": {"paragraph": items["source-1.1"]["paragraph"], "reference": None}})
+        record = audit["sources"]["source-1.1"]
+
+        def decide(item):
+            return verdict(
+                plain, binding(self.root, NAME), data["runs"], data["impact"],
+                {**audit, "sources": {"source-1.1": item}}, self.library,
+            )["decision"]
+
+        with self.assertRaisesRegex(ValueError, "citation"):
+            decide(record)
+        self.assertEqual(decide({**record, "citation": "Alpha, Theorem 1"}), "pass")
+        self.assertEqual(decide({**record, "status": "original"}), "human")
+
     def test_source_dispositions_and_incomplete_evidence(self):
         seals, data, audit = self.materials()
 
         def decide(a):
             return verdict(
-                SOURCE, binding(self.root, NAME), data["runs"], data["impact"], a
+                SOURCE, binding(self.root, NAME), data["runs"], data["impact"], a, self.library
             )["decision"]
 
         for status in ("original", "unavailable", "unexplained", "error"):
@@ -493,8 +551,8 @@ class CriterionReviewTests(unittest.TestCase):
         audit["session"] = "first"
         with self.assertRaisesRegex(ValueError, "第三个"):
             decide(audit)
-        self.assertIn("参见 [A]", SOURCE)
-        self.doc.write_text(SOURCE.replace("参见 [A]", "参阅 [A]"))
+        self.assertIn("参见 `Alpha2020`", SOURCE)
+        self.doc.write_text(SOURCE.replace("参见 `Alpha2020`", "参阅 `Alpha2020`"))
         reveal(self.root, NAME, seals, self.base)
         self.doc.write_text(SOURCE.replace("$k=0$", "$k=1$"))
         with self.assertRaisesRegex(ValueError, "过期"):
@@ -519,7 +577,7 @@ class CriterionReviewTests(unittest.TestCase):
             {
                 "review_id": review_id(v4, runs, context),
                 "checks_required": checks_required(SOURCE, runs, context),
-                "sources": source_items(SOURCE),
+                "sources": source_items(SOURCE, self.library),
             }
         )
         receipt = self.root / FOLDER / f"{NAME}.json"
@@ -533,7 +591,7 @@ class CriterionReviewTests(unittest.TestCase):
                     "freezes": seals,
                     "impact": context,
                     "audit": audit,
-                    "result": verdict(SOURCE, v4, runs, context, audit),
+                    "result": verdict(SOURCE, v4, runs, context, audit, self.library),
                 },
                 self.keys["review"],
                 REVIEW,
@@ -549,7 +607,7 @@ class CriterionReviewTests(unittest.TestCase):
         git(self.root, "-c", "user.name=T", "-c", "user.email=t@example.org", "commit", "-qm", "reviewed")
         self.doc.write_text(SOURCE + lean)
         self.assertIn("自动通过", self.cli("check"))
-        self.doc.write_text(SOURCE.replace("参见 [A]", "参阅 [A]") + lean)
+        self.doc.write_text(SOURCE.replace("参见 `Alpha2020`", "参阅 `Alpha2020`") + lean)
         self.assertIn("过期", self.cli("check", status=1))
         # The frozen answers still fit the blind material; only the audit is repeated.
         base = git(self.root, "rev-parse", "HEAD").strip()

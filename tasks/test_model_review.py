@@ -10,6 +10,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import references
 from model_review import legacy
 from model_review.evaluate import CHECKS, MAP, compare, verdict
 from model_review.gate import catalog_subject, check, check_one, human_payload
@@ -35,8 +36,12 @@ class ReviewTests(unittest.TestCase):
         for rel in CATALOGS:
             shutil.copyfile(ROOT / rel, self.root / rel)
         self.doc.write_text(
-            SPEC.replace("An original zero Hamiltonian.", "[原式](https://example.org/ref)")
+            SPEC.replace(
+                "An original zero Hamiltonian.",
+                "Follows `Doe2020`, Eq. (1). [原式](https://example.org/ref)",
+            )
         )
+        self.cite({"url": "https://example.org/ref"})
         self.key = Path(tmp.name) / "runner"
         self.human = Path(tmp.name) / "human"
         for key in (self.key, self.human):
@@ -81,7 +86,7 @@ class ReviewTests(unittest.TestCase):
             "sources": [
                 {
                     "status": "match",
-                    "url": "https://example.org/ref",
+                    "reference": "Doe2020",
                     "locator": "eq 1",
                     "mapping": {k: "test mapping" for k in MAP},
                     "evidence": "test evidence",
@@ -93,6 +98,14 @@ class ReviewTests(unittest.TestCase):
             basis = [format(i, f"0{n}b") for i in range(2**n)]
             result = {"basis": basis, "matrix": [[0] * len(basis) for _ in basis]}
             self.outputs.append([result, copy.deepcopy(result)])
+
+    def cite(self, located):
+        """Enter the cited work into the literature library."""
+        fields = {"author": "Doe, Jane", "title": "A model", "year": "2020", **located}
+        entry = references.normalise(references.Reference("misc", "Doe2020", fields, 1))
+        path = self.root / "catalog/references/references.bib"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(references.render([entry]))
 
     def decide(self):
         return verdict(self.doc, self.runs, self.audit, self.outputs)
@@ -299,6 +312,30 @@ class ReviewTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "公开算例不符"):
             check_one(self.root, self.doc)
+
+    def test_each_cited_work_is_compared_and_its_edition_is_bound(self):
+        self.assertEqual(
+            binding(self.root, "example")["references"],
+            {"Doe2020": {"url": "https://example.org/ref"}},
+        )
+        self.publish()
+        self.assertEqual(check_one(self.root, self.doc), "通过双盲复核")
+        # A corrected title leaves the receipt valid; another edition does not.
+        self.cite({"url": "https://example.org/ref", "title": "The model"})
+        self.assertEqual(check_one(self.root, self.doc), "通过双盲复核")
+        self.cite({"url": "https://example.org/ref", "eprint": "2001.00001v2"})
+        with self.assertRaisesRegex(ValueError, "过期.*Doe2020"):
+            check_one(self.root, self.doc)
+        self.audit["sources"][0]["reference"] = "Roe2021"
+        with self.assertRaisesRegex(ValueError, "reference 须为文档所引文献的文献库键名"):
+            self.decide()
+        self.audit["sources"][0].update(status="original", reference=None)
+        with self.assertRaisesRegex(ValueError, "文档所引文献与核对记录未一一对应"):
+            self.decide()
+        # A model that cites nothing is original work, which a person reviews.
+        self.doc.write_text(self.doc.read_text().replace("`Doe2020`", "the proposer"))
+        self.assertEqual(self.decide()["manual"], ["文献：original"])
+        self.assertEqual(binding(self.root, "example")["references"], {})
 
     def test_public_and_hidden_coverage(self):
         for cases in (self.audit["cases"][:1], self.audit["cases"][1:]):

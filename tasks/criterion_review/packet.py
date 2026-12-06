@@ -4,6 +4,7 @@ import re
 import subprocess
 from pathlib import Path
 
+import references
 import tomllib
 from catalog_paths import is_spec
 from check_criteria import TESTS, clauses, referenced_clauses
@@ -17,7 +18,7 @@ from review_sections import scope, section_digests
 from status import SPEC_ID, specs, visible_lines
 
 HERE = Path(__file__).resolve().parent
-POLICY = "criterion-review-v6"
+POLICY = "criterion-review-v7"
 # The gate recomputes every verdict from the signed evidence, so the code of the
 # review tools is not part of a receipt.  The two prompts are.
 PROMPTS = ("blind.md", "audit.md")
@@ -38,12 +39,19 @@ def prompts():
 
 
 def binding(root, name):
-    """What a receipt binds: the reviewed sections, the catalogue units they cite, the prompts."""
+    """What a receipt binds: the reviewed sections, what they cite, and the prompts.
+
+    They cite units of the shared catalogues and works of the literature library.
+    Of a work the receipt records which edition was compared.
+    """
     source = (root / document(root, name)).read_text()
     return {
         "policy": POLICY,
         "sections": section_digests(source, REVIEWED),
         "catalogs": catalog_binding(root, scope(source, REVIEWED)),
+        "references": references.binding(
+            scope(source, REVIEWED), references.load_from(root)
+        ),
         "prompts": prompts(),
     }
 
@@ -96,14 +104,21 @@ def packet(root, name, identity=None, *, whole=False):
     return "\n\n".join([parts[0], "packet_id " + key, *parts[1:]])
 
 
-def source_items(source):
-    """Cover every source paragraph, including citations without a URL."""
+def source_items(source, library):
+    """One item per source paragraph and work it cites.
+
+    A work is cited by its key in the literature library, and the item carries
+    the entry so that the auditor can open it.  A paragraph that cites no work
+    is one item of its own.
+    """
     body = "\n".join(bodies(source)["Sources and rationale"]).strip()
     items = {}
     for i, paragraph in enumerate(re.split(r"\n\s*\n", body), 1):
-        links = list(dict.fromkeys(re.findall(r"https?://[^\s)<>]+", paragraph)))
-        for j, link in enumerate(links or [None], 1):
-            items[f"source-{i}.{j}"] = {"paragraph": paragraph, "reference": link}
+        for j, key in enumerate(references.cited(paragraph, library) or [None], 1):
+            item = {"paragraph": paragraph, "reference": key}
+            if key:
+                item["entry"] = dict(library[key].fields)
+            items[f"source-{i}.{j}"] = item
     return items
 
 
