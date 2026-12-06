@@ -11,7 +11,6 @@ from catalog_paths import mappings
 from lean_review import conditions, discrepancy, registry, units
 from lean_review.crosswalk import review_crosswalk
 from lean_review.packet import (
-    BLIND_CONTROL,
     HERE,
     REVIEW_BOUNDARIES,
     ROOT,
@@ -35,7 +34,7 @@ from model_review.packet import digest
 from model_review.signatures import authenticated
 from model_review.storage import read
 
-FORMAT = "lean-review-v6"
+FORMAT = "lean-review-v7"
 # Tools that only the receipts of subdomain predicates run. They bind these themselves.
 CONDITION_TOOLS = ("conditions.py", "condition-reference.md", "condition-reveal.md")
 
@@ -66,13 +65,19 @@ def check_coverage(root=ROOT):
 def review_parts(name, source):
     """The parts of a specification that reviews bind, each with the text it reads.
 
-    A model gives its boundary reports the review sections without the rows and notes
-    of its subdomains, and each subdomain its own part.
+    A model gives the report of each boundary the review sections as they read for
+    that boundary, without the rows and notes of its subdomains, and each subdomain
+    its own part.
     """
-    parts = dict(boundary_sections(name, source))
-    if TARGETS[name] == "models":
-        for key, (row, notes) in subdomains(review_sections(name, source)).items():
-            parts[f"subdomain {key}"] = "\n\n".join([row, *notes])
+    if TARGETS[name] != "models":
+        return dict(boundary_sections(name, source, None))
+    parts = {
+        f"{boundary}: {title}": text
+        for boundary in REVIEW_BOUNDARIES[name]
+        for title, text in boundary_sections(name, source, boundary).items()
+    }
+    for key, (row, notes) in subdomains(review_sections(name, source)).items():
+        parts[f"subdomain {key}"] = "\n\n".join([row, *notes])
     return parts
 
 
@@ -101,11 +106,12 @@ def section_changes(base, root=ROOT):
     return changes
 
 
-def policy(name):
-    """The files a signed report of this target depends on.
+def policy(name, boundary):
+    """The files a signed report of this target on this boundary depends on.
 
     Tools shared by every target, plus the directory of this target. Another target's
     directory is left out, so adding or changing one keeps the other reports valid.
+    So is the directory of another boundary of this target.
     """
     files = [
         *(
@@ -118,7 +124,7 @@ def policy(name):
             )
             and p.name not in CONDITION_TOOLS
         ),
-        *registry.files(name),
+        *registry.files(name, boundary),
         Path(__file__).resolve(),
         ROOT / "tasks/review_catalogs.py",
         ROOT / "tasks/model_review/runner.py",
@@ -211,7 +217,7 @@ def review_target(name, boundary, work, key, base, seen):
     published = published_pilot(name, boundary, work)
     if published is not None:
         return replay_pilot(ROOT, name, boundary, work, base, seen, published)
-    rules = policy(name)
+    rules = policy(name, boundary)
     entry = declaration(mapping(name), boundary)
     identity = {"target": name, "boundary": boundary, "declaration": entry}
     folder = work / name / boundary
@@ -219,7 +225,7 @@ def review_target(name, boundary, work, key, base, seen):
         folder.mkdir(parents=True, exist_ok=True)
     pilot = Pilot(folder, key)
     print(f"Checking {name}/{boundary} ({entry})", flush=True)
-    blocks, frozen = pilot.prepare(name)
+    blocks, frozen = pilot.prepare(name, boundary)
     reference = pilot.review("reference", reference_prompt(name, blocks, boundary))
     result = pilot.run_target(name, reference, blocks, frozen, boundary)
     stages = ["reference", name + "-upstream", name + "-audit"]
@@ -228,7 +234,7 @@ def review_target(name, boundary, work, key, base, seen):
         stages.extend(
             ["criterion-probes", name + "-crosswalk-packet", name + "-crosswalk"]
         )
-    for variant in ("original", BLIND_CONTROL[name]):
+    for variant in ("original", registry.settings(name, boundary).BLIND_CONTROL):
         stages.extend(
             name + "-" + variant + "-" + suffix for suffix in ("packet", "blind")
         )
@@ -237,13 +243,13 @@ def review_target(name, boundary, work, key, base, seen):
     )
     unreviewed = units.unreviewed(folder, result["binding"], units.approved(work))
     verdict = adjudicate(name, audit, result, boundary, unreviewed)
-    pilot.prepare(name)
+    pilot.prepare(name, boundary)
     require(
         not seen.intersection(pilot.sessions.values()),
         "Reviewer session reused across targets",
     )
     seen.update(pilot.sessions.values())
-    require(policy(name) == rules, "Review rules changed during run")
+    require(policy(name, boundary) == rules, "Review rules changed during run")
     report = pilot.record(
         "report",
         {
@@ -284,14 +290,18 @@ def awaiting(args):
     data = authenticated(envelope, "lean-review")
     require(
         data["format"] == FORMAT
-        and data["policy"] == policy(args.target)
+        and data["policy"] == policy(args.target, args.boundary)
         and all(data.get(k) == v for k, v in identity.items())
         and fingerprint(envelope) == args.report_sha256,
         "Report, review target or policy changed",
     )
     require(
         data["result"]["binding"]
-        == binding(args.target, inspect(args.target, boundary=args.boundary)),
+        == binding(
+            args.target,
+            inspect(args.target, boundary=args.boundary),
+            args.boundary,
+        ),
         "Registered Lean declaration or specification changed since review",
     )
     require(

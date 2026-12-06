@@ -208,9 +208,9 @@ class LeanSectionTests(unittest.TestCase):
                     shutil.copyfile(ROOT / f, dest)
                 entry = {"name": "Demo.entry", "type": "T", "body": "b", "fields": []}
                 graph = {"roots": [entry], "declarations": [{**entry, "module": module}]}
-                before = packet.binding(name, graph)
+                before = packet.binding(name, graph, "periodic")
                 self.issue_fixture(root, name, key, "first")
-                original = pilot.prepare(name)
+                original = pilot.prepare(name, "periodic")
                 stage = pilot.work / (name + "-upstream.json")
                 sealed = stage.read_bytes()
                 doc.write_text(
@@ -219,10 +219,10 @@ class LeanSectionTests(unittest.TestCase):
                     )
                 )
                 with self.assertRaisesRegex(ValueError, "过期"):
-                    replay.prepare(name)
+                    replay.prepare(name, "periodic")
                 self.issue_fixture(root, name, key, "second")
-                self.assertEqual(packet.binding(name, graph), before)
-                self.assertEqual(replay.prepare(name), original)
+                self.assertEqual(packet.binding(name, graph, "periodic"), before)
+                self.assertEqual(replay.prepare(name, "periodic"), original)
                 self.assertEqual(stage.read_bytes(), sealed)
                 required = (
                     root / "catalog/criterion_reviews/no_local_charges.human.json"
@@ -234,7 +234,7 @@ class LeanSectionTests(unittest.TestCase):
                 receipt["payload"]["unsigned_edit"] = True
                 save(required, receipt)
                 with self.assertRaisesRegex(ValueError, "签名无效"):
-                    replay.prepare(name)
+                    replay.prepare(name, "periodic")
                 required.write_bytes(valid)
                 self.assertNotEqual(
                     evidence.used_evidence(name, evidence.upstream(name)),
@@ -244,7 +244,7 @@ class LeanSectionTests(unittest.TestCase):
                     toolchain = root / "lean-toolchain"
                     old = toolchain.read_bytes()
                     toolchain.write_bytes(old + b"\n")
-                    self.assertNotEqual(packet.binding(name, graph), before)
+                    self.assertNotEqual(packet.binding(name, graph, "periodic"), before)
                     toolchain.write_bytes(old)
                 doc.write_text(
                     doc.read_text().replace(
@@ -252,9 +252,9 @@ class LeanSectionTests(unittest.TestCase):
                     )
                 )
                 self.issue_fixture(root, name, key, "third")
-                self.assertNotEqual(packet.binding(name, graph), before)
+                self.assertNotEqual(packet.binding(name, graph, "periodic"), before)
                 with self.assertRaisesRegex(ValueError, "复核章节或公共目录已变化"):
-                    replay.prepare(name)
+                    replay.prepare(name, "periodic")
 
     def issue_fixture(self, root, name, key, edition):
         """Bind archived answers to the fixture documents with the real upstream formats."""

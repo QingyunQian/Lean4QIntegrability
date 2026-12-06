@@ -111,9 +111,11 @@ if __name__ == "__main__":
     from review_lean import policy, review_target
 
     name, boundary, work, base, previous, expected, output = json.load(sys.stdin)
-    # Reports issued before the per-target policy bind one policy for all targets.
+    # Reports issued before the per-target policy bind one policy for all targets,
+    # and those issued before the per-boundary policy bind one for all boundaries.
     shared = "rules" in inspect.signature(review_target).parameters
-    rules = policy() if shared else policy(name)
+    scope = [name, boundary][: len(inspect.signature(policy).parameters)]
+    rules = policy(*scope)
     require(
         fingerprint(rules) == expected and expected in ARCHIVES,
         "Archived verifier differs from the signed policy",

@@ -7,6 +7,11 @@ entry that tells each mutation apart) and parameters(req), which renders a reque
 Lean term. A chain with a restricted family also gives EXTRA_ROOTS, EXTRA_CHECKS,
 BLIND_NOTE, DOMAIN_VARIANTS and domain_sources(variant).
 
+A boundary added to a chain that already has reports keeps what belongs to it in
+`boundaries/<boundary>/`: its `Checks.lean`, its `proof_plan.json` and a `target.py`
+with the tables that differ on it, such as CASES and BLIND_CONTROL. The reports of
+the other boundaries bind none of these files.
+
 Every prompt is written here. A chain supplies data and no instruction to a reviewer.
 """
 
@@ -18,7 +23,7 @@ from ...checks import entry_term, prove, scalar
 from ...controls import each, patches
 from ...packet import declaration, mapping, module_source
 from ...pipeline import one_site_row, one_site_rows
-from ...registry import folder, settings
+from ...registry import boundary_file, settings
 
 BASIS = (
     "Character i of a basis string is the state of site i, counted from 0. 0 denotes "
@@ -38,7 +43,7 @@ def reference_entry(name, boundary):
     """
     if one_site_rows(name, boundary):
         return None
-    table = settings(name)
+    table = settings(name, boundary)
     req, row, column, *_ = table.CASES[table.BLIND_CONTROL]
     require(req["boundary"] == boundary, "The blind control is on another boundary")
     return req["n"], row, column
@@ -57,7 +62,7 @@ def reference_prompt(name, blocks, boundary):
             f"of {n} sites, derived for all parameters. "
             + BASIS
             + "Use Complex.I and explicit complex casts. The fields are "
-            + settings(name).FIELD_TYPES
+            + settings(name, boundary).FIELD_TYPES
             + ".\n\n## Hamiltonian\n\n"
             + blocks["Hamiltonian"]
         )
@@ -69,7 +74,7 @@ def reference_prompt(name, blocks, boundary):
         "(Fin 1 → Fin 2) → ℂ beginning 'fun (p : Parameters) (s t : Fin 1 → Fin 2) =>'. "
         "Write the entry for all parameters under the row's hypotheses. Compare s 0 and t 0; "
         "0 denotes spin up. Use explicit complex casts where appropriate. The fields are "
-        + settings(name).FIELD_TYPES
+        + settings(name, boundary).FIELD_TYPES
         + ". Row: "
         + json.dumps(one_site_row(name, boundary), ensure_ascii=False)
     )
@@ -78,7 +83,7 @@ def reference_prompt(name, blocks, boundary):
 def variant_sources(name, variant, boundary):
     spec = mapping(name)
     module = spec["module"]
-    table = settings(name)
+    table = settings(name, boundary)
     domain_changes = getattr(table, "DOMAIN_VARIANTS", {})
     if variant in domain_changes:
         old, new = domain_changes[variant]
@@ -99,7 +104,7 @@ def variant_sources(name, variant, boundary):
 
 
 def template(name, boundary):
-    return folder(name) / "Checks.lean"
+    return boundary_file(name, boundary, "Checks.lean")
 
 
 def entry_source(name, req, row, col, expected, rejected=None):
@@ -108,7 +113,7 @@ def entry_source(name, req, row, col, expected, rejected=None):
         boundary == "periodic" and type(n) is int and n in (1, 2, 3),
         "Invalid probe size/boundary",
     )
-    pars = settings(name).parameters(req)
+    pars = settings(name, boundary).parameters(req)
     head = template(name, boundary).read_text().split("namespace ReviewChecks", 1)[0]
     target = declaration(mapping(name), boundary)
     expr = entry_term(name, target, boundary, pars, n, row, col)
@@ -126,7 +131,7 @@ def entry_source(name, req, row, col, expected, rejected=None):
 
 
 def controls(name, boundary):
-    table = settings(name)
+    table = settings(name, boundary)
     domain = getattr(table, "DOMAIN_VARIANTS", {})
 
     def check(variant):
@@ -165,7 +170,7 @@ def controls(name, boundary):
 
 
 def reveal(name, material, boundary):
-    table = settings(name)
+    table = settings(name, boundary)
     material["probe_protocol"] = (
         "Give a new integer input at an allowed size of at most three sites, with the "
         "original protocol keys "
@@ -201,4 +206,5 @@ def finish(name, run):
         run.control_parameters,
         run.variant,
         run.observations,
+        run.boundary,
     )

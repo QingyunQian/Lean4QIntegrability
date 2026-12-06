@@ -19,7 +19,6 @@ from .discrepancy import settle
 from .evidence import matrices, trees, upstream, used_evidence
 from .impact import inventory
 from .packet import (
-    BLIND_CONTROL,
     HERE,
     ROOT,
     TARGETS,
@@ -119,6 +118,18 @@ def reference_prompt(name, blocks, boundary):
     ) + sizes_prompt(name, boundary)
 
 
+def proof_plan(name, boundary):
+    """Which Lean lemma settles each proposed mutation and candidate on this boundary.
+
+    A boundary with a directory of its own keeps its plan there. The plan of the
+    target lists the others under「<target>/<boundary>」.
+    """
+    own = registry.boundary_folder(name, boundary) / "proof_plan.json"
+    if own.exists():
+        return read(own)
+    return read(registry.folder(name) / "proof_plan.json")[f"{name}/{boundary}"]
+
+
 class Pilot:
     """Immutable signed stages can be resumed. Replay never contacts a reviewer."""
 
@@ -128,11 +139,11 @@ class Pilot:
         self.sessions = {}
         self.impact = None
 
-    def prepare(self, name):
+    def prepare(self, name, boundary):
         """Check today's upstream approval. Replay the evidence actually used at issuance."""
         doc = ROOT / document_path(name)
         source = doc.read_text()
-        blocks = boundary_sections(name, source)
+        blocks = boundary_sections(name, source, boundary)
         identity = specification_binding(name, blocks)
         current = upstream(name)
         require(
@@ -205,7 +216,7 @@ class Pilot:
                 "target": name,
                 "variant": variant,
                 "boundary": boundary,
-                "binding": binding(name, graph),
+                "binding": binding(name, graph, boundary),
                 "packet": packet,
                 "aliases": table,
             },
@@ -214,7 +225,7 @@ class Pilot:
             HERE
             / ("blind-model.md" if TARGETS[name] == "models" else "blind-criterion.md")
         ).read_text()
-        prompt += getattr(registry.settings(name), "BLIND_NOTE", "")
+        prompt += getattr(registry.settings(name, boundary), "BLIND_NOTE", "")
         blind = self.review(
             label + "-blind",
             prompt + "\n" + json.dumps(packet, ensure_ascii=False),
@@ -234,8 +245,6 @@ class Pilot:
             "specification": specification,
             "registered_boundary": boundary,
             "registered_declaration": graph["roots"][0]["name"],
-            # Every boundary of this specification that has an entry, and its entry.
-            "registered_boundaries": mapping(name)["boundaries"],
             "catalogs": {
                 path: catalog_text(ROOT, specification, path)
                 for path in frozen["specification"]["catalogs"]
@@ -246,6 +255,8 @@ class Pilot:
             "aliases": aliases,
         }
         if TARGETS[name] == "models":
+            # The specification above is the part written for this boundary. The other
+            # entries of the model are left out, so that one more leaves this review valid.
             if boundary == "openFree":
                 reveal["linear_locality"] = "\n".join(
                     (ROOT / "Lean4QIntegrability/Core/Lattice" / file).read_text()
@@ -269,9 +280,13 @@ class Pilot:
                 "blind_findings",
                 "lean_crosswalk",
             ]
-            required.extend(getattr(registry.settings(name), "EXTRA_CHECKS", ()))
+            required.extend(
+                getattr(registry.settings(name, boundary), "EXTRA_CHECKS", ())
+            )
             registry.optional(name, "reveal", reveal, boundary)
         else:
+            # Every boundary of this criterion that has an entry, and its entry.
+            reveal["registered_boundaries"] = mapping(name)["boundaries"]
             for field in ("applicable", "property"):
                 shape(blind[field])
             situations = {k: v[0] for k, v in cases(specification).items()}
@@ -318,7 +333,7 @@ class Pilot:
             ]
         )
         validate_audit(audit, required)
-        variant = BLIND_CONTROL[name]
+        variant = registry.settings(name, boundary).BLIND_CONTROL
         alt, control_reading = self.blind(
             name, variant, graph, aliases["constants"], boundary
         )
@@ -330,7 +345,7 @@ class Pilot:
             "observations": observations,
             "kernel": base_checks(name, ref, natural.get("cases", []), boundary),
             "controls": controls(name, boundary),
-            "binding": binding(name, graph),
+            "binding": binding(name, graph, boundary),
         }
         if TARGETS[name] == "models":
             # A claimed mismatch is evaluated on the registered declaration before it counts.
@@ -342,7 +357,7 @@ class Pilot:
         # The affected tasks and proofs change with every registration, so they are
         # reported at each run and stay out of the signed result.
         self.impact = inventory(name, graph, boundary)
-        plan = read(registry.folder(name) / "proof_plan.json")[f"{name}/{boundary}"]
+        plan = proof_plan(name, boundary)
         require(
             all(result["binding"][k] == v for k, v in frozen["specification"].items()),
             f"Lean 复核章节在运行期间发生变化：{name}",
