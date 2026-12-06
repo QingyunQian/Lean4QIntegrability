@@ -7,7 +7,7 @@ from catalog_paths import english_path
 from check_models import sections
 from status import visible_lines
 
-from .packet import packet, public_rows
+from .packet import cited_works, packet, public_rows
 
 
 def require(condition, message):
@@ -254,8 +254,8 @@ def verdict(doc, runs, audit, outputs, *, archived=False, material=None):
         title: "\n".join(body)
         for _, title, body in sections(list(visible_lines(doc.read_text())))
     }
-    sources_section = doc_sections["来源与依据" if archived else "Sources and rationale"]
-    cited = set(re.findall(r"\]\((https?://[^\s)]+)\)", sources_section))
+    # A work is cited by its key in the literature library, and each cited work is compared.
+    cited = cited_works(doc)
     accounted = set()
     for src in sources:
         status = src["status"]
@@ -266,16 +266,11 @@ def verdict(doc, runs, audit, outputs, *, archived=False, material=None):
         )
         if status != "original":
             require(words(src["locator"]), "缺少文献定位")
-            if src.get("url"):
-                require(src["url"] in cited, "来源与依据中找不到所引链接")
-                accounted.add(src["url"])
-            else:
-                require(
-                    words(src["citation"])
-                    and src["citation"] in sources_section,
-                    "离线出处须引用来源与依据中的书目信息",
-                )
-            accounted.update(src.get("also_covers", []))
+            require(
+                src.get("reference") in cited,
+                "核对记录的 reference 须为文档所引文献的文献库键名",
+            )
+            accounted.add(src["reference"])
         if status in {"match", "mismatch"}:
             require(
                 set(src["mapping"]) == MAP
@@ -284,7 +279,7 @@ def verdict(doc, runs, audit, outputs, *, archived=False, material=None):
             )
         if status != "match":
             manual.append("文献：" + status)
-    require(cited == accounted, "来源与依据中的链接与核对记录未一一对应")
+    require(cited == accounted, "文档所引文献与核对记录未一一对应")
     if ("特殊边界" if archived else "Special boundaries") in doc_sections:
         manual.append("模型自定义边界")
     cases = audit["cases"]

@@ -45,11 +45,11 @@ python3 tasks/review_models.py run "$name" --reuse --audit "$work/audit.json" --
 - **数值证据**用 `exact` 表示逐值相等，用 `sampled` 表示在注明的参数点核对。程序保留原始符号结果和代入值。用数值代替符号计算时标为抽样。只有参数格以 `Any` 开头的符号行可以标 `sampled`；写明参数取值的行须按该取值复算并标 `exact`，否则审核数据无效。抽样和隐藏比较对浮点分量使用相对容差 $10^{-10}$、绝对容差 $10^{-12}$；每个分量须为有限数。审核者负责核对任意 Markdown 公式到测试数据的翻译和参数合法性。
 - **隐藏用例**填 `kind: hidden`、`input` 和 `reason`。给每种边界另选至少一个公开用例中未出现的合法输入。比较两边的有序基和全矩阵。收据保留第一个不同的矩阵元。
 - **内部一致性**逐项填 `range`、`boundary`、`symbols`、`quantifiers`。每项含 `status`（`match` 或 `mismatch`）和带文档位置及推导的 `evidence`。
-- **来源**每条填 `status`、`evidence`。对文献给出 `url` 或原文中出现的书目 `citation`，以及 `locator`。同一原文的 DOI、不同节链接可在 `also_covers` 列出，并在定位和依据中说明实际核对了哪些公式。已对照的 `match`、`mismatch` 要在 `mapping` 内逐项写 `parameters`、`sign`、`normalization`、`indexing`、`boundaries`、`sizes`。无法获得原式用 `unavailable`；原创用 `original` 并说明提出者及构造依据。
+- **来源**每条填 `status`、`evidence`。对文献给出 `reference` 和 `locator`：`reference` 是文档所引文献在[文献库](../../catalog/references/README.zh.md)里的键名，`locator` 写实际核对的公式或章节。文档在纳入复核的章节里引用的每个键名都要有一条记录，同一篇文献核对了多处时可以写多条。已对照的 `match`、`mismatch` 要在 `mapping` 内逐项写 `parameters`、`sign`、`normalization`、`indexing`、`boundaries`、`sizes`。无法获得原式用 `unavailable`；原创用 `original` 并说明提出者及构造依据。
 
 ## 何时复核
 
-回执只绑定复核读到的内容：一级标题和导言、下表前两行的章节、这些章节引用的目录单元，以及两份提示词。其余改动不影响回执。CI 在回执过期时列出发生变化的章节或单元。
+回执只绑定复核读到的内容：一级标题和导言、下表前两行的章节、这些章节引用的目录单元和文献，以及两份提示词。对所引文献，回执记录文献库条目里决定版本的字段（`doi`、`eprint`、`numbering`、`edition`、`isbn`、`url`）；改正标题或作者不影响回执，换了版本则回执过期。其余改动不影响回执。CI 在回执过期时列出发生变化的章节、单元或文献。
 
 | 改动 | 需要重做 |
 | --- | --- |

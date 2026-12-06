@@ -22,8 +22,8 @@ expectation = "holds"
 summary = 'For fixed $k$ and $N\ge\max(9,2k+3)$, every $k$-local conserved quantity has the form $aI+bH_N$.'
 summary_zh = '固定 $k$，当 $N\ge\max(9,2k+3)$，所有 $k$ 局域守恒量均为 $aI+bH_N$。'
 scientific_status = "known_theorem"
-reference = "https://arxiv.org/abs/2307.16703"
-locator = "Chiba, § III"
+reference = "Chiba2024"
+locator = "§ III"
 ```
 
 On this page a subdomain is one row of the subdomain table of a model. Its key in an entry is `condition`. The status page calls the Lean predicate of a subdomain its parameter domain.
@@ -46,12 +46,12 @@ All three state that the subdomain is nonempty, and all three can be registered 
 
 ## Choose the kind of evidence
 
-`scientific_status` records the kind of evidence.
+`scientific_status` records the kind of evidence. `reference` and `locator` are optional for every kind. CI suggests them for the two kinds that come from the literature and never fails an entry that lacks them.
 
 | `scientific_status` | When to use it | `reference` and `locator` |
 | --- | --- | --- |
-| `known_theorem` | The literature contains a proof | Required |
-| `literature_to_adapt` | The literature has a corresponding result, but its wording, hypotheses or range still need to be compared with the criterion of this project | Required |
+| `known_theorem` | The literature contains a proof | Recommended |
+| `literature_to_adapt` | The literature has a corresponding result, but its wording, hypotheses or range still need to be compared with the criterion of this project | Recommended |
 | `explicit_witness` | `summary` gives an explicit witness that a direct computation verifies | Optional |
 | `conjecture` | A conjecture. State the numerical or heuristic support in `summary` | Optional |
 
@@ -69,7 +69,6 @@ A field that is not in the two tables below is reported as an error.
 | `expectation` | One of the three expectations, with the values of “Choose the expectation” | No |
 | `summary`, `summary_zh` | The specific result expected, such as a witness, a threshold, or what must be reworded in a result from the literature. Single quotes in TOML let you write backslashes directly | Yes. A draft may also write one language only |
 | `scientific_status` | The kind of evidence, with the values of the previous section | Yes |
-| `reference`, `locator` | A link to the source, and the formula, theorem or section to look at. Required only for the two kinds of evidence from the literature | Yes |
 
 ### Optional fields
 
@@ -77,6 +76,9 @@ A field that is not in the two tables below is reported as an error.
 | --- | --- | --- |
 | `draft` | Final | A draft carries `draft = true`. Delete the line to make the entry final |
 | `domain`, `domain_zh` | None | For drafts only, and only while the subdomain is missing from the model specification: the proposed definition of the subdomain, which may use LaTeX |
+| `reference` | None | The key of the source in the [literature library](../../catalog/references/README.md), such as `Chiba2024`. A new source is added to the library in the same PR |
+| `locator` | None | The formula, theorem or section of `reference` to look at, such as `§ III`. The status page prints it after the author and the year |
+| `url` | None | A link to that exact place. It must point into `reference`: its DOI, its arXiv identifier or a page under its `url`. Without it the status page links to the work itself |
 | `locator_zh`, `locator_shared` | None | See the next subsection |
 | `verification_target` | `<model>_<criterion>_<boundary>_<condition>` | The name of the verification target. Leave it out unless an already published target name must be kept |
 
@@ -85,7 +87,7 @@ A field that is not in the two tables below is reported as an error.
 A final entry carries its text in English and in Chinese. English goes in `summary`, `domain` and `locator`, and Chinese goes in `summary_zh`, `domain_zh` and `locator_zh`. The following are shared by both languages and written only in the field without a suffix.
 
 - A subdomain definition that consists of formulas only.
-- A numbered locator such as `Chiba, § III` or `Eq. (162)`.
+- A numbered locator such as `§ III` or `Eq. (162)`.
 - Any other source marker that needs no translation, such as an author name. In that case also write `locator_shared = true`.
 
 When you add or change a field in one language, update the other language in the same PR and follow the [glossary](../../docs/i18n/glossary.md). CI checks only that the two versions pair up and does not translate. If you can write only one language, mark the entry as a draft and write that language only. The status page lists the missing language among the items the draft still lacks, and the entry becomes final after you or someone else supplies it. You can also fill in the Issue form. [Bilingual documentation policy](../../docs/i18n/README.md#expected-result-fields)
@@ -99,7 +101,7 @@ An entry with `draft = true` is a draft. A draft is merged into the repository a
 | The model and the criterion both have complete specifications, without “Specification status: incomplete” | Complete them and pass the [model review](../model_review/README.md) or the [criterion review](../criterion_review/README.md) |
 | `boundary` is listed in the boundary row of the settings table of the model | Add the boundary to the model specification |
 | `condition` is a subdomain ID in the subdomain table of the model | Add the subdomain to the model specification. Until then, state the proposed definition in `domain` |
-| `summary` and a valid `scientific_status` are present, and evidence from the literature also has `reference` and `locator` | Add them |
+| `summary` and a valid `scientific_status` are present | Add them |
 | Every text field is present in English and in Chinese | Supply the other language |
 
 A final entry says what is to be proved, on which range, and on what evidence. It says nothing about whether a proof exists. Only final entries generate Lean propositions. The status page shows the registration status, the kind of evidence and the progress in three separate columns.
@@ -126,8 +128,8 @@ domain = '$J>0,\ g\ne0,\ h\ne0$'
 summary = 'The general-parameter theorem specializes to $J>0$.'
 summary_zh = '一般参数定理在 $J>0$ 上的特化。'
 scientific_status = "known_theorem"
-reference = "https://arxiv.org/abs/2307.16703"
-locator = "Chiba, § III"
+reference = "Chiba2024"
+locator = "§ III"
 ```
 
 ### The criterion condition fails

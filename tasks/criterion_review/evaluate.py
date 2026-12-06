@@ -145,7 +145,7 @@ def review_id(identity, runs, impact):
     return digest(canonical({"binding": identity, "runs": runs, "impact": impact}))
 
 
-def verdict(source, identity, runs, impact, audit):
+def verdict(source, identity, runs, impact, audit, library):
     require(
         len(runs) == 2 and runs[0]["session"] != runs[1]["session"],
         "需要两个独立盲审会话",
@@ -182,7 +182,7 @@ def verdict(source, identity, runs, impact, audit):
                 f"{key} · {finding['evidence']}"
             )
 
-    sources = source_items(source)
+    sources = source_items(source, library)
     require(sources and set(audit["sources"]) == set(sources), "来源须逐条覆盖")
     for key, item in audit["sources"].items():
         fields(item, "evidence")
@@ -192,7 +192,8 @@ def verdict(source, identity, runs, impact, audit):
             "来源结论无效",
         )
         if status in ("match", "error", "unexplained"):
-            fields(item, "citation", "locator")
+            # A paragraph that cites no entry of the library names what was compared.
+            fields(item, "locator", *(() if sources[key]["reference"] else ("citation",)))
             fields(
                 item["mapping"],
                 "quantifiers",

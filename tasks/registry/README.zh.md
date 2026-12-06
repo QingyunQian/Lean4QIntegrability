@@ -22,8 +22,8 @@ expectation = "holds"
 summary = 'For fixed $k$ and $N\ge\max(9,2k+3)$, every $k$-local conserved quantity has the form $aI+bH_N$.'
 summary_zh = '固定 $k$，当 $N\ge\max(9,2k+3)$，所有 $k$ 局域守恒量均为 $aI+bH_N$。'
 scientific_status = "known_theorem"
-reference = "https://arxiv.org/abs/2307.16703"
-locator = "Chiba, § III"
+reference = "Chiba2024"
+locator = "§ III"
 ```
 
 本页把模型子域表中的一行称为子域，它在登记中的键是 `condition`。状态页上的「参数域」指子域对应的 Lean 谓词。
@@ -46,12 +46,12 @@ locator = "Chiba, § III"
 
 ## 选哪种依据
 
-`scientific_status` 记录依据的类型。
+`scientific_status` 记录依据的类型。`reference` 和 `locator` 对每种依据都是选填。对两种文献类依据，CI 会建议填写，但不会因为缺少它们而拒绝登记。
 
 | `scientific_status` | 何时使用 | `reference` 和 `locator` |
 | --- | --- | --- |
-| `known_theorem` | 文献中已有证明 | 必填 |
-| `literature_to_adapt` | 文献有相应结果，但表述、假设或范围与本库的判据还需核对 | 必填 |
+| `known_theorem` | 文献中已有证明 | 建议填写 |
+| `literature_to_adapt` | 文献有相应结果，但表述、假设或范围与本库的判据还需核对 | 建议填写 |
 | `explicit_witness` | `summary` 给出显式见证，直接计算即可验证 | 可选 |
 | `conjecture` | 猜想，在 `summary` 中写明数值或启发式依据 | 可选 |
 
@@ -69,7 +69,6 @@ locator = "Chiba, § III"
 | `expectation` | 三种预期之一，取值见「选哪种预期」 | 否 |
 | `summary`、`summary_zh` | 预期得到的具体结果，例如见证、阈值或文献结果需要改写之处。TOML 中用单引号可以直接写反斜杠 | 可以。草稿也可以只写一种语言 |
 | `scientific_status` | 依据的类型，取值见上一节 | 可以 |
-| `reference`、`locator` | 出处的链接，以及可定位的公式、定理或章节。只有两种文献类依据必填 | 可以 |
 
 ### 可选字段
 
@@ -77,6 +76,9 @@ locator = "Chiba, § III"
 | --- | --- | --- |
 | `draft` | 定稿 | 草稿写 `draft = true`，定稿时删去这一行 |
 | `domain`、`domain_zh` | 无 | 只用于草稿，且仅当子域尚未写进模型文档：写出提议的子域定义，可用 LaTeX |
+| `reference` | 无 | 出处在[文献库](../../catalog/references/README.zh.md)中的键名，例如 `Chiba2024`。新的出处在同一个 PR 中加入文献库 |
+| `locator` | 无 | `reference` 中可定位的公式、定理或章节，例如 `§ III`。状态页把它显示在作者和年份之后 |
+| `url` | 无 | 指向该具体位置的链接。它必须落在 `reference` 之内，即它的 DOI、arXiv 编号或 `url` 下的页面。不写时状态页链接到文献本身 |
 | `locator_zh`、`locator_shared` | 无 | 见下一小节 |
 | `verification_target` | `<model>_<criterion>_<boundary>_<condition>` | 验收目标名。一般不写，只在需要沿用已发布的目标名时指定 |
 
@@ -85,7 +87,7 @@ locator = "Chiba, § III"
 定稿的登记包含中英文两版文字。英文用 `summary`、`domain`、`locator`，中文用 `summary_zh`、`domain_zh`、`locator_zh`。下列内容两种语言共用，只写无后缀的字段。
 
 - 只含公式的子域定义。
-- `Chiba, § III`、`Eq. (162)` 这类带编号的定位。
+- `§ III`、`Eq. (162)` 这类带编号的定位。
 - 其他无需翻译的出处标记，例如作者姓名。此时另写 `locator_shared = true`。
 
 新增或修改一种语言的字段时，在同一个 PR 中更新另一种语言，用词参照[术语对照](../../docs/i18n/glossary.md)。CI 只检查配对，不做翻译。只能写一种语言时，把登记标为草稿，只写这一种语言。状态页会把缺的语言列为定稿缺项，你或其他人补上之后再定稿。也可以填 Issue 表单。[双语文档规则](../../docs/i18n/README.zh.md#预期结果字段)
@@ -99,7 +101,7 @@ locator = "Chiba, § III"
 | 模型和判据都有完整的自然语言表述，不带「表述状态：待补全」 | 先补全并通过[模型复核](../model_review/README.md)或[判据复核](../criterion_review/README.md) |
 | `boundary` 列在模型设定表的「边界」一行中 | 在模型文档中补上这种边界 |
 | `condition` 是模型子域表中的子域 ID | 把子域写进模型文档。在此之前用 `domain` 写出提议的定义 |
-| 有 `summary` 和合法的 `scientific_status`，文献类依据另有 `reference` 和 `locator` | 补上 |
+| 有 `summary` 和合法的 `scientific_status` | 补上 |
 | 文字字段中英文两版齐全 | 补上另一种语言 |
 
 定稿表示已经说清要证明什么、在哪个范围内证明、依据是什么，与是否已证明无关。只有定稿的登记才生成 Lean 命题。状态页把登记状态、依据类型和进度分三栏列出。
@@ -126,8 +128,8 @@ domain = '$J>0,\ g\ne0,\ h\ne0$'
 summary = 'The general-parameter theorem specializes to $J>0$.'
 summary_zh = '一般参数定理在 $J>0$ 上的特化。'
 scientific_status = "known_theorem"
-reference = "https://arxiv.org/abs/2307.16703"
-locator = "Chiba, § III"
+reference = "Chiba2024"
+locator = "§ III"
 ```
 
 ### 判别条件不成立

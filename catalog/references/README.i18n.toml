@@ -1,0 +1,23 @@
+["/the-literature-library"]
+en = "056ae7ed2145a3962264073d786d4492b15d85a0ba8c2ab2797dee2c13e023f4"
+zh = "4739f4a3c5f671a8e6d5865b52c2c3bfa2638a3b2d7a16400972c6558d76be4c"
+
+["/the-literature-library/add-a-work"]
+en = "d67d0c054649179b7c32cf3191b5d6ed85bdb69e28fa003ef8475cbed283d572"
+zh = "e2076ea89bb830cbb191370204e2add9db2b8fd18a3f6aad9a4ff530dc86a8a0"
+
+["/the-literature-library/keys"]
+en = "1004e492aeb41c0307613530d8d18ee575ee09baa7bb683a92a8f01481d6d209"
+zh = "1abc43d87858b57ed284f7cbf7b3584b8b45d5c5c2a49c3bcb4a8aeb43a8ce36"
+
+["/the-literature-library/fields"]
+en = "af603241af2e5e482f369dd4c339221c1567105d4152f3cc948bb9850a0cc773"
+zh = "a000c9ed6b88872e62b7fd27b0aa9a571c5721c23f6ed2de5d1c1478cfbf3328"
+
+["/the-literature-library/cite-a-work"]
+en = "f4ded66e3d6404152ddac7c01c63eb021eebe47289c96dd39ac9d0fc8ab713b2"
+zh = "5c442631373b8e1405956cf40b483b233a21ed1b6119a4e2b864117c784d5f54"
+
+["/the-literature-library/what-ci-checks"]
+en = "e5113bc902b305af3bab9ddfc059218a929976e6ff66df68b8e683fde29c2152"
+zh = "8d68ad7c2a14e30ff64f495284a3352635659b7107917bd12a5bcf17bcfe6c41"

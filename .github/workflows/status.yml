@@ -19,6 +19,16 @@ jobs:
           python-version: "3.12"
       - run: python3 tasks/check_models.py
       - run: python3 -m unittest discover -s tasks -p test_check_models.py
+  references:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The literature library is well formed and every citation names one of its entries.
+      - run: python3 tasks/check_references.py
+      - run: python3 -m unittest discover -s tasks -p test_check_references.py
   model-review:
     runs-on: ubuntu-latest
     permissions:

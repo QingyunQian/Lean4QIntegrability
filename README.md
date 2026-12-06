@@ -10,6 +10,7 @@ To take part, start with the [contributing guide](CONTRIBUTING.md). It points yo
 
 - [Current status](STATUS.md): how far each model, criterion and expected result has come, and what is open to pick up next.
 - [Model overview](catalog/models/INDEX.md) and [criterion overview](catalog/criteria/INDEX.md): everything in the catalog at a glance.
+- [Literature overview](catalog/references/INDEX.md): the works that the catalog cites, and who cites each of them.
 
 ## License
 

@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 import expected_results
 import generate
+import references
 import status
 from catalog_paths import specs
 
@@ -340,6 +341,20 @@ class ExpectedResultTests(unittest.TestCase):
     def register(self, entry):
         (self.root / "tasks/registry/example.toml").write_text(entry)
 
+    def cite(self, key):
+        """Enter one work into the literature library."""
+        fields = {
+            "author": "Doe, Jane",
+            "title": "A theorem",
+            "year": key[-4:],
+            "url": "https://example.org/doe",
+        }
+        folder = self.root / "catalog/references"
+        folder.mkdir()
+        (folder / "references.bib").write_text(
+            references.render([references.Reference("misc", key, fields, 1)])
+        )
+
     def claim(self, entry):
         self.register(entry)
         [claim] = status.collect()["claims"]
@@ -379,10 +394,24 @@ class ExpectedResultTests(unittest.TestCase):
 
     def test_a_final_entry_cites_what_its_kind_of_evidence_requires(self):
         theorem = ENTRY.replace("explicit_witness", "known_theorem")
-        self.rejected(theorem, "还不能定稿：缺少 `reference`；缺少 `locator`")
-        self.rejected(theorem + 'reference = "https://example.org"\n', "还不能定稿：缺少 `locator`。")
-        cited = theorem + 'reference = "https://example.org"\nlocator = "Thm. 1"\n'
-        self.assertEqual(self.claim(cited)["gaps"], [])
+        # Citing the literature is recommended and never required.
+        self.assertEqual(self.claim(theorem)["gaps"], [])
+        cited = theorem + 'reference = "Doe2020"\nlocator = "Thm. 1"\n'
+        self.rejected(cited, "`reference` 须为文献库的键名，`Doe2020` 不在文献库里")
+        self.rejected(theorem + 'reference = "https://example.org"\n', "指向具体页面的网址写进 `url`")
+        self.rejected(theorem + 'url = "https://example.org"\n', "写了 `url` 就须用 `reference`")
+        self.cite("Doe2020")
+        claim = self.claim(cited + 'url = "https://example.org/doe#thm1"\n')
+        self.assertEqual(claim["gaps"], [])
+        self.assertEqual(
+            (claim["reference_label"], claim["reference_url"]),
+            ("Doe 2020", "https://example.org/doe#thm1"),
+        )
+        self.assertEqual(self.claim(cited)["reference_url"], "https://example.org/doe")
+        self.assertIn(
+            "文献定理：[Doe 2020，Thm. 1](https://example.org/doe)",
+            status.render(status.collect()),
+        )
         self.rejected(ENTRY.replace("explicit_witness", "folklore"), "scientific_status")
         self.rejected(
             ENTRY.replace('summary = "Explicit witness Q"\nsummary_zh = "显式见证 Q"\n', ""),
@@ -477,7 +506,7 @@ class ExpectedResultTests(unittest.TestCase):
             )
         self.rejected(
             ENTRY.replace("explicit_witness", "known_theorem").replace('"C"', '"D"'),
-            "还不能定稿：缺少 `reference`；缺少 `locator`；判据 `D` 待写成严谨表述。",
+            "还不能定稿：判据 `D` 待写成严谨表述。",
         )
 
     def test_a_draft_may_carry_one_language_and_a_final_entry_carries_both(self):
@@ -1148,6 +1177,55 @@ class OverviewTests(unittest.TestCase):
         (self.root / "catalog/criteria/d.md").unlink()
         self.assertTrue(self.page("criteria", "zh").endswith("## 标为不可积\n\n暂无。\n"))
 
+    def test_the_literature_page_lists_each_work_and_who_cites_it(self):
+        def page(language):
+            return status.reference_overview(status.collect(language), language)
+
+        self.assertTrue(page("en").endswith("\n\nNone.\n"))
+        self.assertTrue(page("zh").endswith("\n\n暂无。\n"))
+        fields = {
+            "author": "Chiba, Yuuya and de Leeuw, Marius",
+            "title": "Absence of charges in the {Ising} chain",
+            "journal": "Physical Review B",
+            "volume": "109",
+            "pages": "035123",
+            "year": "2024",
+            "doi": "10.1103/PhysRevB.109.035123",
+            "eprint": "2307.16703",
+            "archiveprefix": "arXiv",
+            "numbering": "arXiv v2",
+        }
+        folder = self.root / "catalog/references"
+        folder.mkdir()
+        (folder / "references.bib").write_text(
+            references.render([references.Reference("article", "Chiba2024a", fields, 1)])
+        )
+        for name, text in (("m.md", OVERVIEW_MODEL), ("m.zh.md", OVERVIEW_MODEL_ZH)):
+            (self.models / name).write_text(text + "\nFollows `Chiba2024a`, Eq. (1).\n")
+        (self.root / "tasks/registry/m.toml").write_text(
+            ENTRY.replace('"C"', '"D"')
+            + 'reference = "Chiba2024a"\nlocator = "Eq. (3)"\n'
+            + 'url = "https://arxiv.org/html/2307.16703#S3"\n'
+        )
+        self.assertTrue(
+            page("en").endswith(
+                "## Chiba & de Leeuw 2024a\n\n"
+                "`Chiba2024a` · Yuuya Chiba and Marius de Leeuw. "
+                "*Absence of charges in the Ising chain*. Physical Review B 109, 035123 (2024)."
+                " · [doi:10.1103/PhysRevB.109.035123](https://doi.org/10.1103/PhysRevB.109.035123)"
+                " · [arXiv:2307.16703](https://arxiv.org/abs/2307.16703)\n\n"
+                "Formulas and theorems are numbered as in: arXiv v2.\n\n"
+                "Cited by: [Example chain](../models/m.md)\n\n"
+                "Expected results:\n"
+                "- [`M` × `all` × `D` (`periodic`), Eq. (3)](https://arxiv.org/html/2307.16703#S3)\n"
+            )
+        )
+        chinese = page("zh")
+        self.assertIn("`Chiba2024a` · Yuuya Chiba、Marius de Leeuw. *Absence", chinese)
+        self.assertIn("公式和定理的编号依据：arXiv v2。", chinese)
+        self.assertIn("引用它的表述：[示例链](../models/m.zh.md)", chinese)
+        self.assertIn("- [`M` × `all` × `D`（`periodic`），Eq. (3)]", chinese)
+
     def test_generated_pages_are_not_specifications(self):
         pages = status.pages()
         self.assertEqual(
@@ -1159,9 +1237,12 @@ class OverviewTests(unittest.TestCase):
                 "catalog/models/INDEX.zh.md",
                 "catalog/criteria/INDEX.md",
                 "catalog/criteria/INDEX.zh.md",
+                "catalog/references/INDEX.md",
+                "catalog/references/INDEX.zh.md",
             },
         )
         for path, body in pages.items():
+            path.parent.mkdir(exist_ok=True)
             path.write_text(body)
         self.assertEqual(specs(self.models), [self.models / "m.md"])
         self.assertEqual(status.pages(), pages)

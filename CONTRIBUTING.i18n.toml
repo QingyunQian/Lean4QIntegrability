@@ -7,8 +7,8 @@ en = "771739e9c22c474a5764704bc5724e83208f0fb1135d0b828afa4de86572cf0f"
 zh = "ac8396cb90aa912c444abd9e34334bfc638b306cb12cb55b92c48e70a2f95582"
 
 ["/contributing-to-lean4qintegrability/general-conventions"]
-en = "09194f00905894adeaec9dbcb21e18a7c019ba432dec8e24f142b33c664e29e2"
-zh = "c2533e30c6e87acbe2f715ba6f7bb5960c8e627c5df9e6a3d2b91562870ea0b7"
+en = "0a22eac5ed2bc0cf13f94980394ab03e691c127d4820b7c200dcac0451972a58"
+zh = "03d2bd0aa520a32a5824e5bbab7a0372c7e2374d6059fd82a3cbf835e71eae14"
 
 ["/contributing-to-lean4qintegrability/lean-code-checks"]
 en = "9f736886501be486beed5771067249374a50e2b16dda0f620a27c62bc86cd86d"

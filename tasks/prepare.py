@@ -7,7 +7,8 @@ derived files up to date: the generated Lean propositions and the bilingual
 fingerprints of the registry text.  It builds the status pages without writing
 them, since CI rewrites them on the default branch after the merge.  Last it
 runs the model and criterion checks, which compare the entries with the
-settings of the catalogue.  With --check nothing is written and stale files are
+settings of the catalogue, and the check of the literature library, which
+resolves every `reference`.  With --check nothing is written and stale files are
 reported.
 """
 
@@ -21,6 +22,7 @@ import tomllib
 import check_criteria
 import check_i18n
 import check_models
+import check_references
 import generate
 import status
 from expected_results import RegistryError, registry_files
@@ -153,6 +155,9 @@ def main():
     # 5. The entries against the settings of the models and criteria.
     for check in (check_models, check_criteria):
         failed = bool(check.main()) or failed
+
+    # 6. The literature library and every citation of it.
+    failed = bool(check_references.report()) or failed
 
     if failed:
         say("\n还有问题未解决，见上文。", error=True)

@@ -10,6 +10,7 @@ Lean4QIntegrability 收集量子可积性研究中的模型和判据。每个登
 
 - [当前状态](STATUS.zh.md)：每个模型、判据和预期结果走到了哪一步，以及下一步可以认领的工作。
 - [模型一览](catalog/models/INDEX.zh.md)和[判据一览](catalog/criteria/INDEX.zh.md)：目录中的全部条目。
+- [文献一览](catalog/references/INDEX.zh.md)：目录引用的文献，以及谁引用了它们。
 
 ## 许可证
 

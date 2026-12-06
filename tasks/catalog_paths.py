@@ -16,10 +16,13 @@ def specification(path):
 # that tasks/status.py generates.  Neither is a specification.
 GUIDE = "README.md"
 INDEX = "INDEX.md"
+# The directories that hold a generated overview: the two kinds of specification
+# and the literature library.
+OVERVIEWS = ("models", "criteria", "references")
 
 
 def overview_paths(root):
-    return {root / "catalog" / kind / INDEX for kind in ("models", "criteria")}
+    return {root / "catalog" / kind / INDEX for kind in OVERVIEWS}
 
 
 def is_spec(path):
