@@ -48,6 +48,9 @@ The format checks read these lines, so they must have exactly this form.
 | status page | 状态页 | |
 | overview | 一览 | The generated `INDEX` pages. 生成的 `INDEX` 页面。 |
 | knowledge base | 知识库 | |
+| literature library | 文献库 | `catalog/references/references.bib`. |
+| key (of a work) | 键名 | As in `Chiba2024`. 例如 `Chiba2024`。 |
+| locator | 定位 | The formula, theorem or section of a cited work. 所引文献中的公式、定理或章节。 |
 | blind reconstruction | 盲重建 | |
 | unblinded review | 揭题审核 | |
 | signed receipt | 签名回执 | |

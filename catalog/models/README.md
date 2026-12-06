@@ -52,7 +52,7 @@ An expected result uses `condition` to reference a subdomain ID and `boundary` t
 
 These sections record mathematical facts about the model. Use the [expected-result registry](../../tasks/registry/README.md) for a criterion that applies on the whole parameter domain and is expected to hold everywhere or fail everywhere. Omit pairings outside its scope. See [current status](../../STATUS.md) for formalization progress. Put outstanding issues in adapting a literature result to a project criterion in the expected result’s English `summary` or Chinese `summary_zh`. Cite the IDs in the [terminology catalog](../terms.md) for concepts such as a $k$-local conserved quantity.
 
-**Sources and rationale.** Give the authors, references and precise formulas or sections. Identify the boundary conditions used in the source and any choices or changes in notation, normalization or sizes. For an original model, credit its proposer and explain the motivation.
+**Sources and rationale.** Give the authors, references and precise formulas or sections. Identify the boundary conditions used in the source and any choices or changes in notation, normalization or sizes. For an original model, credit its proposer and explain the motivation. Cite each work by its key in the [literature library](../references/README.md), written in backticks and followed by the formula or section, as in “`Chiba2024`, Section II, Eq. (1)”. Add a work that is not in the library yet in the same PR. Citing is recommended and not required.
 
 ## Checks before submission
 

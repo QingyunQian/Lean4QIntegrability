@@ -36,4 +36,4 @@ $$
 
 ## Sources and rationale
 
-[Give authors, references and a precise theorem, formula or section. Describe changes to boundaries, sizes, quantifiers or normalization. Explain why the literature calls models satisfying this criterion integrable or nonintegrable.]
+[Give authors, references and a precise theorem, formula or section. Cite a work by its key in the literature library, in backticks. Describe changes to boundaries, sizes, quantifiers or normalization. Explain why the literature calls models satisfying this criterion integrable or nonintegrable.]

@@ -70,4 +70,4 @@ $$
 
 ## Sources and rationale
 
-[Give authors, references and precise formulas or sections. Explain any differences in conventions.]
+[Give authors, references and precise formulas or sections. Cite a work by its key in the literature library, in backticks. Explain any differences in conventions.]

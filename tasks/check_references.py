@@ -247,6 +247,11 @@ def main():
         for note in notes:
             print(note)
         print("已整理文献库。" if changed else "文献库的写法已经统一。")
+    return report()
+
+
+def report():
+    """Print the result of the check.  Return 1 when it fails."""
     errors, suggestions, count, _ = check()
     for path, number, message in suggestions:
         where = path.relative_to(ROOT)
