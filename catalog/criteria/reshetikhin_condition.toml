@@ -1,0 +1,6 @@
+id = "ReshetikhinCondition"
+module = "Lean4QIntegrability.Criteria.ReshetikhinCondition.Basic"
+description = "A common self-adjoint bond density generates the periodic family and its adjacent-bond double commutator is the difference of two placements of one two-site operator."
+
+[boundaries]
+periodic = "ReshetikhinCondition.criterion"

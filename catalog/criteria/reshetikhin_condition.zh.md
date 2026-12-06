@@ -53,3 +53,14 @@ $$
 P. P. Kulish 和 E. K. Sklyanin 在 `Kulish1982` 第 101 页式 (3.20) 中将这一局域条件归于 N. Yu. Reshetikhin。两位作者对指定的 Hamiltonian 密度展开 Yang–Baxter 方程，得到右端的差 $X_{12}-X_{23}$。取 $K=-X$ 即得到本文的符号。本目录以链族为输入，因此在该族的自伴密度表示中寻找见证，并在每个允许的 $N\ge2$ 上按周期边界对有向键求和。[出版版本的式 (3.20)](https://www.mat.uc.pt/~jmcosta/3/KS82a.pdf#page=41)
 
 「可积」指正则差分型 Yang–Baxter 可积性。Mizuki Sanatani、Naoto Shiraishi 和 Fuga Ishii 在 `Sanatani2026` 式 (4) 中采用本文的符号。在所有充分长的环上 Hamiltonian 均可对角化的假设下，其定理 1 构造出正则 $R$ 矩阵，相应转移矩阵在正则点的对数导数给出 Hamiltonian。自伴的 $h$ 在每个长度至少为二的环上都定义了自伴的 $Q_N[h]$，其中也包括 $S$ 以外的尺寸。因此该密度生成的完整序列满足文献的假设，并在每个允许的 $N\ge2$ 上与输入链族一致。[预印本的式 (4) 和定理 1](https://arxiv.org/html/2607.29660v2#Sx2.E4)
+
+## Lean 对照
+
+| 规范 | Lean 声明 |
+| --- | --- |
+| 适用范围 | `ChainFamily .periodic` 固定单点维数，为每个允许尺寸给出其为正的证明，并采用完整的乘积基。`Applicable` 要求 $d\ge2$、允许尺寸无上界，且存在表示该族的自伴密度。 |
+| 密度表示 | `IsBondDensity` 要求同一个密度在每个允许尺寸 $N\ge2$ 上生成 $H_N$。`Chain.translationSum .periodic` 对每个起点计数，包括 $N=2$ 时的两条有向键。$H_1$ 的取值不受限制。 |
+| 判别条件 | `Satisfies` 先选取表示该族的密度 $h$，再选取一个两格点算符 $K$。`LocalIdentity` 在三个有序格点上使用 `leftBond` 与 `rightBond`，与允许尺寸无关，并用同一个见证构成 $K_{23}-K_{12}$。 |
+| 测试用例 | `of_commuting` 取 $K=0$。`swap_localIdentity` 证明 $K=2P$ 满足恒等式，`of_swap` 据此证明判别条件成立。`alternating_outside` 比较尺寸二和三下同一常值构型的对角矩阵元，以排除共同密度。 |
+
+登记的周期边界判据为 `ReshetikhinCondition.criterion`。[判据定义](../../Lean4QIntegrability/Criteria/ReshetikhinCondition/Basic.lean) · [测试用例证明](../../Lean4QIntegrability/Criteria/ReshetikhinCondition/Examples.lean) · [登记](reshetikhin_condition.toml)
