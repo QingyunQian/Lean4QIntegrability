@@ -12,6 +12,14 @@ Formulas and theorems are numbered as in: arXiv v3.
 
 Cited by: [XXZ chain](../models/xxz.md)
 
+## Kulish & Sklyanin 1982
+
+`Kulish1982` · P. P. Kulish and E. K. Sklyanin. *Quantum spectral transform method. Recent developments*. Integrable Quantum Field Theories (1982). · [doi:10.1007/3-540-11190-5_8](https://doi.org/10.1007/3-540-11190-5_8)
+
+Formulas and theorems are numbered as in: published.
+
+Cited by: [Reshetikhin condition](../criteria/reshetikhin_condition.md)
+
 ## Nozawa & Fukai 2020
 
 `Nozawa2020` · Yuji Nozawa and Kouhei Fukai. *Explicit Construction of Local Conserved Quantities in the XYZ Spin-1/2 Chain*. Physical Review Letters 125, 090602 (2020). · [doi:10.1103/PhysRevLett.125.090602](https://doi.org/10.1103/PhysRevLett.125.090602) · [arXiv:2003.02856](https://arxiv.org/abs/2003.02856)
@@ -19,3 +27,11 @@ Cited by: [XXZ chain](../models/xxz.md)
 Formulas and theorems are numbered as in: arXiv v3.
 
 Cited by: [XXZ chain](../models/xxz.md)
+
+## Sanatani et al. 2026
+
+`Sanatani2026` · Mizuki Sanatani, Naoto Shiraishi and Fuga Ishii. *A Simple Necessary and Sufficient Condition for Yang--Baxter Integrability*. arXiv:2607.29660 (2026). · [arXiv:2607.29660](https://arxiv.org/abs/2607.29660)
+
+Formulas and theorems are numbered as in: arXiv v2.
+
+Cited by: [Reshetikhin condition](../criteria/reshetikhin_condition.md)

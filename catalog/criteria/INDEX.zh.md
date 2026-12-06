@@ -8,7 +8,23 @@
 
 ## 标为可积
 
-暂无。
+### [Reshetikhin 条件](reshetikhin_condition.zh.md)
+
+`ReshetikhinCondition` · 待形式化
+
+若均匀周期最近邻链存在一种键密度，使它在三个格点上的双重交换子等于同一两格点算符的两个平移之差，则该链满足此判据。
+
+$$
+\mathcal D(H)=
+\left\{ h\in\operatorname{End}(V^{\otimes2})\ \middle|\
+h^\dagger=h\ \land\
+\bigl(\forall N\in S\cap\{2,3,\ldots\},\ Q_N[h]=H_N\bigr)
+\right\}.
+$$
+
+| 输入 | 单点自由度 | 边界 | 物理约束 | 相互作用范围 |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | 任意 | `periodic` | 无 | 至多 2 个连续格点 |
 
 ## 标为不可积
 

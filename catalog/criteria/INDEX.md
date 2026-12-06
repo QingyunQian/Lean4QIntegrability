@@ -8,7 +8,23 @@ Criteria are grouped by label. A label records whether the literature calls mode
 
 ## Labeled integrable
 
-None.
+### [Reshetikhin condition](reshetikhin_condition.md)
+
+`ReshetikhinCondition` · Awaiting formalization
+
+A uniform periodic nearest-neighbor chain satisfies the criterion if it admits a bond density whose double commutator on three sites is the difference of two translates of one two-site operator.
+
+$$
+\mathcal D(H)=
+\left\{ h\in\operatorname{End}(V^{\otimes2})\ \middle|\
+h^\dagger=h\ \land\
+\bigl(\forall N\in S\cap\{2,3,\ldots\},\ Q_N[h]=H_N\bigr)
+\right\}.
+$$
+
+| Input | On-site degrees of freedom | Boundary | Physical constraint | Interaction range |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | Any | `periodic` | None | At most 2 consecutive sites |
 
 ## Labeled nonintegrable
 

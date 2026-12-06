@@ -10,7 +10,7 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 | --- | --- | --- | --- | --- | --- |
 | Models | 1 | 1 | 0 |  |  |
 | Model boundaries | 1 | 1 | 0 |  |  |
-| Criteria | 0 | 0 | 0 |  |  |
+| Criteria | 1 | 1 | 0 |  |  |
 | Expected results | 0 | 0 | 0 | 0 | 0 |
 | Model specializations | 0 | 0 | 0 | 0 | 0 |
 | Criterion relations | 0 | 0 | 0 | 0 | 0 |
@@ -43,7 +43,7 @@ These models have complete specifications and await Lean declarations. [Submit a
 
 These criteria have complete specifications and await Lean declarations. [Submit a Lean criterion](Lean4QIntegrability/Criteria/README.md)
 
-None.
+- [Reshetikhin condition](catalog/criteria/reshetikhin_condition.md) (`ReshetikhinCondition`)
 
 ### Draft expected results
 
@@ -87,7 +87,9 @@ A criterion specifies its scope and condition. Its label records whether the lit
 
 ### Labeled integrable
 
-None.
+| Criterion | ID | Lean declaration by boundary |
+| --- | --- | --- |
+| [Reshetikhin condition](catalog/criteria/reshetikhin_condition.md) | `ReshetikhinCondition` | Awaiting formalization |
 
 ### Labeled nonintegrable
 
