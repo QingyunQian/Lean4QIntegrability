@@ -1,0 +1,15 @@
+{
+  "reshetikhin_condition/periodic": {
+    "mutations": {
+      "a56f19698bc03033d6d430d14942d791fec7bca657333c1993cb0f317ea26fa9": "threshold",
+      "51215e6b189295bfbe6270ce8d318feb3f4e3c42752357bf4b26cb1c55b55e3d": "per_size_scope",
+      "9ba440a6a25147004961e121ffc219581e6511e1b3c5605e6f75953df4c1ec29": "move_unbounded"
+    },
+    "candidate": {
+      "sha256": "2bc275007817a081aa17973e4b24666c7e27582709551443b9b0289446a79948",
+      "theorems": [
+        "evenRingCandidate"
+      ]
+    }
+  }
+}
