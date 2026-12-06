@@ -40,6 +40,7 @@ from collections import Counter
 from pathlib import Path
 
 import tomllib
+import references
 from catalog_paths import INDEX, declarations, mappings, specs
 from check_i18n import registry_fields
 import generate
@@ -635,6 +636,16 @@ def specialization_problems(entry, models, shared):
         yield f"`map_lean` 指向不存在的模块 `{lean['module']}`。"
 
 
+def library_path():
+    return ROOT / references.LIBRARY.relative_to(references.ROOT)
+
+
+def read_library():
+    """The literature library.  A repository without the file cites nothing."""
+    path = library_path()
+    return references.load(path) if path.exists() else references.Library()
+
+
 def collect(language="zh"):
     t = wording(language)
     problems = []
@@ -656,6 +667,7 @@ def collect(language="zh"):
     # The shape of each entry is checked where the registry is read.  Entries that
     # pass are compared with the catalogue below, and everything is reported at once.
     registered, errors = load(ROOT / "tasks" / "registry")
+    library = read_library()
     # How many expected results wait for a boundary of a formalized model or criterion.
     demand = Counter()
     for task in registered:
@@ -689,12 +701,16 @@ def collect(language="zh"):
                 f"Set `scientific_status` to one of {', '.join(EVIDENCE)}",
                 f"`scientific_status` 须为 {'、'.join(EVIDENCE)} 之一",
             )
-        elif EVIDENCE[kind][1]:
-            for field in ("reference", "locator"):
-                if not (
-                    task.get(field) or (field == "locator" and task.get("locator_zh"))
-                ):
-                    gap(f"missing `{field}`", f"缺少 `{field}`")
+        # A citation is recommended and never required, so its absence is no gap.
+        # One that is written names an entry of the literature library.
+        cited = library.get(task.get("reference"))
+        if task.get("reference") and cited is None:
+            errors.append(
+                task.problem(
+                    f"`reference` 须为文献库的键名，`{task['reference']}` 不在 "
+                    f"{rel(library_path())} 里。" + hint(task["reference"], library)
+                )
+            )
         if not (task.get("summary") or task.get("summary_zh")):
             gap("missing `summary`", "缺少 `summary`")
         # A draft may wait for its other language; a final entry carries both.
@@ -836,6 +852,8 @@ def collect(language="zh"):
             "summary": field_text(task, "summary", language) or "",
             "scientific_status": kind,
             "reference": task.get("reference"),
+            "reference_label": cited and references.label(cited, language == "zh"),
+            "reference_url": cited and (task.get("url") or references.home(cited)),
             "locator": field_text(task, "locator", language),
             "registry": rel(path),
             "blockers": blockers,
@@ -1010,8 +1028,9 @@ def render(state, language="zh"):
             evidence_en.get(kind, "Unknown evidence"),
             EVIDENCE.get(kind, ("依据类型未知",))[0],
         )
-        if c["reference"]:
-            label += colon + link(c["locator"] or t("Source", "出处"), c["reference"])
+        if c["reference_label"]:
+            cited = c["reference_label"] + (t(", ", "，") + c["locator"] if c["locator"] else "")
+            label += colon + link(cited, c["reference_url"])
         return label
 
     def named(key):

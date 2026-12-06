@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 import tomllib
+from references import KEY, KEY_RULE
 
 IDENT = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 HEADER = re.compile(r"^\s*\[\[\s*task\s*\]\]")
@@ -30,6 +31,7 @@ TEXT = (
     "locator",
     "locator_zh",
     "reference",
+    "url",
 )
 FLAGS = ("draft", "locator_shared")
 FIELDS = (
@@ -46,7 +48,8 @@ EXPECTATIONS = {
     "fails": "FailsClaim",
     "not_applicable": "NotApplicableClaim",
 }
-# Kinds of evidence an expected result may cite, and whether a reference is required.
+# Kinds of evidence an expected result may cite, and whether it comes from the literature.
+# A citation is recommended for the kinds that do and required for none.
 EVIDENCE = {
     "known_theorem": ("文献定理", True),
     "literature_to_adapt": ("文献结果，表述待核对", True),
@@ -54,6 +57,7 @@ EVIDENCE = {
     "conjecture": ("猜想", False),
 }
 GUIDE = "tasks/registry/README.zh.md"
+LIBRARY = "catalog/references/references.bib"
 SPECIALIZATION_GUIDE = "tasks/registry/specializations.zh.md"
 # The special side of a specialization, written with the keys of an expected result.
 SPECIAL = ("model", "condition", "boundary")
@@ -167,6 +171,15 @@ def shape(entry):
     for key in TEXT:
         if not isinstance(entry.get(key, ""), str):
             yield f"`{key}` 须为字符串。"
+    # A work is cited by its key in the literature library, never by an address.
+    reference = entry.get("reference")
+    if isinstance(reference, str) and reference and not KEY.fullmatch(reference):
+        yield (
+            f"`reference` 须为文献库 {LIBRARY} 里的键名（{KEY_RULE}）。"
+            "指向具体页面的网址写进 `url`。"
+        )
+    if entry.get("url") and not reference:
+        yield "写了 `url` 就须用 `reference` 写出它所在的文献。"
 
 
 class Specialization(dict):
