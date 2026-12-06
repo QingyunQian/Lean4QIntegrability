@@ -1,0 +1,536 @@
+{
+  "payload": {
+    "stage": "review",
+    "binding": {
+      "policy": "criterion-review-v7",
+      "sections": {
+        "Title and summary": "fcde121ccde72d47230336fb4e52e57eeb35aa21bc5e975640f8e55d3061e060",
+        "Criterion condition": "5f55f8c6540c805638721fc07d8e7b552eb1b672cb8834812a84a4c9ae418ffc",
+        "Scope": "84e290b0df4e74c9e9bbca47858bfd909cb367b67cc094931a4777be052c2cce",
+        "Test cases": "1b6f2103c1c8af1382daf57bcfe2d6035fb70fad412e84a25360e32bd235cad1",
+        "Sources and rationale": "ba95913e90886a5c962fd86faa76100f688137ada361dc5e2c774719b8045516"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "84f301ab4e20074aeef3892c743fedcd3ed9fedd0d58b42b91676f472341ef93"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "454fb6640d35744f7b2a5673ea650e415c40a5b2c1b439c43ce5385c58286e0f",
+          "periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc"
+        },
+        "catalog/terms.md": {
+          "General conventions": "4bcd3cffcf0023b5f0bed8989cb3b5503b8b8dfdb9f231cc0a97fa15c3bf7246",
+          "chainFamily": "7dffef8ea07bcc108870ec56b7a7ba5dce70b841c1281c9fdb8aedd55b993a80",
+          "localSpace": "fb7abe121fa93d5d55f7452acdd02c377c5ba722006a9f2524f0e253641758f0",
+          "densitySum": "81925e882d283f725c725000673ececa50a5fa423eebb3bd93816f45a1ffce54"
+        }
+      },
+      "references": {
+        "Kulish1982": {
+          "doi": "10.1007/3-540-11190-5_8",
+          "numbering": "published",
+          "url": "https://www.mat.uc.pt/~jmcosta/3/KS82a.pdf"
+        },
+        "Sanatani2026": {
+          "eprint": "2607.29660",
+          "numbering": "arXiv v2"
+        }
+      },
+      "prompts": {
+        "blind.md": "7ac6e3563c192236833abb3c46b72ddd3b604afb37bd988959db963da5e492a0",
+        "audit.md": "587b131eb9a1bfb8295adf0eac364ec664895fec5877d324d696efc56c01066e"
+      }
+    },
+    "freezes": [
+      {
+        "payload": {
+          "stage": "blind",
+          "packet_id": "9dd507b227a7561fde2c64382515b48c91756ffd35723b63e832e086726bb8ca",
+          "session": "01a24d46-06fb-7243-827e-e4f923b6555e",
+          "model": "gpt-6.2-astra",
+          "answer": {
+            "packet_id": "9dd507b227a7561fde2c64382515b48c91756ffd35723b63e832e086726bb8ca",
+            "applicable": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "atom",
+                    "text": "@H 是固定边界和模型参数值的一维链族。局域自由度可取目录通则涵盖的任一种，边界为 periodic，无物理约束，相互作用范围至多为周期环上连续两点（可跨越首尾）。"
+                  },
+                  {
+                    "op": "exists",
+                    "name": "d",
+                    "domain": "Nat",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "and",
+                      "args": [
+                        {
+                          "op": "atom",
+                          "text": "@d ≥ 2 是有限整数。@H 的每个允许尺寸、每个格点都使用同一有序局域空间 V(@H) = ℂ^@d。"
+                        },
+                        {
+                          "op": "forall",
+                          "name": "N",
+                          "domain": "S(@H)",
+                          "depends": [
+                            "H"
+                          ],
+                          "body": {
+                            "op": "atom",
+                            "text": "@H 在尺寸 @N 的物理空间为整个 V(@H)^{⊗@N}，@H[@N] ∈ End_ℂ(V(@H)^{⊗@N})，无扇区限制。"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "op": "atom",
+                    "text": "S(@H) ⊆ {1,2,…} 是 @H 给定的允许尺寸集。"
+                  },
+                  {
+                    "op": "forall",
+                    "name": "M",
+                    "domain": "Nat",
+                    "depends": [],
+                    "body": {
+                      "op": "exists",
+                      "name": "N",
+                      "domain": "S(@H)",
+                      "depends": [
+                        "H",
+                        "M"
+                      ],
+                      "body": {
+                        "op": "atom",
+                        "text": "@N ≥ @M。"
+                      }
+                    }
+                  },
+                  {
+                    "op": "exists",
+                    "name": "h",
+                    "domain": "End_ℂ(V(@H)^{⊗2})",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "and",
+                      "args": [
+                        {
+                          "op": "atom",
+                          "text": "@h† = @h。"
+                        },
+                        {
+                          "op": "forall",
+                          "name": "N",
+                          "domain": "S(@H) ∩ {2,3,…}",
+                          "depends": [
+                            "H"
+                          ],
+                          "body": {
+                            "op": "atom",
+                            "text": "@H[@N] = Q_@N[@h] = Σ_{j=0}^{@N−1} (@h)_{j,(j+1) mod @N}，等式在整个 V(@H)^{⊗@N} 上成立。第一因子作用在起点，第二因子作用在后继，其余位置取恒等。@N=2 时两项分别为 (@h)_{0,1} 和 (@h)_{1,0}。"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "property": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "exists",
+                "name": "h",
+                "domain": "𝒟(@H)",
+                "depends": [
+                  "H"
+                ],
+                "body": {
+                  "op": "exists",
+                  "name": "K",
+                  "domain": "End_ℂ(V(@H)^{⊗2})",
+                  "depends": [
+                    "H",
+                    "h"
+                  ],
+                  "body": {
+                    "op": "atom",
+                    "text": "在三个有序因子的整个 V(@H)^{⊗3} 上，[(@h)₁₂+(@h)₂₃,[(@h)₁₂,(@h)₂₃]] = (@K)₂₃−(@K)₁₂。其中 A₁₂=A⊗I、A₂₃=I⊗A，I 是 V(@H) 的恒等算符，[A,B]=AB−BA。此等式与 3 是否属于 S(@H) 无关。"
+                  }
+                }
+              }
+            },
+            "negation": "先确认 applicable 成立，特别是 𝒟(H) 非空。令 Δ(K)=I_V⊗K−K⊗I_V，定义域为 End_ℂ(V^{⊗2})，陪域为 End_ℂ(V^{⊗3})。足以且必须证明，对每一个 h∈𝒟(H)，C(h)=[h₁₂+h₂₃,[h₁₂,h₂₃]] 都在 im Δ 之外。例如可对每个这样的 h 给出一个三体算符空间上的复线性泛函，使其在整个 im Δ 上为零而在 C(h) 上非零。泛函可随 h 改变。只排除某一个代表密度的全部 K，在尚有其他未排除的代表时，信息不足。",
+            "probes": {
+              "case-47": {
+                "situation": "在适用范围内，存在 h∈𝒟(H) 使 [h₁₂,h₂₃]=0。",
+                "answer": "property 成立，取该 h 和两体零算符 K=0。",
+                "reason": "内层对易子为零，外层也为零，K₂₃−K₁₂ 在整个 V^{⊗3} 上恰为零。"
+              },
+              "case-48": {
+                "situation": "在适用范围内，交换算符 P∈𝒟(H)。令 A=P₁₂，B=P₂₃。",
+                "answer": "property 成立，取 h=P，K=2P。",
+                "reason": "相邻交换满足 A²=B²=I 及 ABA=BAB，后一个等式的两边都交换第一和第三因子。展开得 [A+B,[A,B]]=2B−2A+2(BAB−ABA)=2(B−A)，正好由同一个 K 的两种嵌入给出。"
+              },
+              "case-49": {
+                "situation": "所有 N≥2 均允许。偶数尺寸取 H_N=0，奇数尺寸取 H_N=N I_{V^{⊗N}}。",
+                "answer": "𝒟(H) 为空，链族超出适用范围。",
+                "reason": "对任意固定两体 h，每条有向键上的嵌入都有迹 d^{N−2}Tr(h)，包括 N=2 时反向放置的那一项。因此 Tr(Q_N[h])/(N d^N)=Tr(h)/d² 与 N 无关。尺寸 2 和 3 的指定 H_N 分别要求这个数为 0 和 1，已产生矛盾。"
+              },
+              "contrast": {
+                "situation": "在 case-49 的链族中，允许先选尺寸，再为这个尺寸选择两体密度。",
+                "alternative": "相近的命题是，对每个允许的 N≥2，存在自伴 h_N 和两体 K_N，使 Q_N[h_N]=H_N，且 h_N、K_N 满足三体恒等式。",
+                "answer": "该逐尺寸命题成立，原判据的共同密度前提却失败。",
+                "reason": "偶数尺寸取 h_N=0，奇数尺寸取 h_N=I_{V^{⊗2}}。两种密度的相邻嵌入都对易，统一取 K_N=0 即可。尺寸 2 和 3 的归一化迹已经排除共同的 h，即使 K 可以统一也无法弥补。"
+              }
+            },
+            "ambiguities": []
+          }
+        },
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAga8Q9k9uoHTeN6P+GoFSrA/zcMp\n6KH5R60Zc17LfwwxQAAAAQY3JpdGVyaW9uLXJldmlldwAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEAOusP0HwfhcD+onFYeDLsOYFzY47GdyGsYDIwTk5mEwnY2mk\nh3Q6ysbUGWRVhTCPhteGmOKYjbsXAqRZtepV4F\n-----END SSH SIGNATURE-----\n"
+      },
+      {
+        "payload": {
+          "stage": "blind",
+          "packet_id": "9dd507b227a7561fde2c64382515b48c91756ffd35723b63e832e086726bb8ca",
+          "session": "01a24d46-06fb-78b3-ae27-b2b2aacc2cac",
+          "model": "gpt-6.2-astra",
+          "answer": {
+            "packet_id": "9dd507b227a7561fde2c64382515b48c91756ffd35723b63e832e086726bb8ca",
+            "applicable": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "atom",
+                    "text": "@H 为一维链族，边界为 periodic，物理约束为 None。允许任意符合张量积约定的在位自由度。相互作用支撑在至多两个连续格点内，连续区间可跨越周期接缝。"
+                  },
+                  {
+                    "op": "exists",
+                    "name": "d",
+                    "domain": "Nat",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "and",
+                      "args": [
+                        {
+                          "op": "atom",
+                          "text": "@d ≥ 2 是有限整数。@H 在每个允许尺寸的每个格点均使用同一有序在位空间 V(@H) = ℂ^(@d)。"
+                        },
+                        {
+                          "op": "forall",
+                          "name": "N",
+                          "domain": "S(@H)",
+                          "depends": [
+                            "H"
+                          ],
+                          "body": {
+                            "op": "atom",
+                            "text": "Phys(@H,@N) = V(@H)^{⊗@N}，@H[@N] ∈ End_ℂ(V(@H)^{⊗@N})，取整个物理空间。"
+                          }
+                        },
+                        {
+                          "op": "atom",
+                          "text": "S(@H) ⊆ {1,2,…}。"
+                        },
+                        {
+                          "op": "forall",
+                          "name": "M",
+                          "domain": "Nat",
+                          "depends": [],
+                          "body": {
+                            "op": "exists",
+                            "name": "N",
+                            "domain": "S(@H)",
+                            "depends": [
+                              "H",
+                              "M"
+                            ],
+                            "body": {
+                              "op": "atom",
+                              "text": "@N ≥ @M。"
+                            }
+                          }
+                        },
+                        {
+                          "op": "exists",
+                          "name": "h",
+                          "domain": "End_ℂ(V(@H)^{⊗2})",
+                          "depends": [
+                            "H",
+                            "d"
+                          ],
+                          "body": {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@h† = @h。"
+                              },
+                              {
+                                "op": "forall",
+                                "name": "N",
+                                "domain": "S(@H) ∩ {2,3,…}",
+                                "depends": [
+                                  "H"
+                                ],
+                                "body": {
+                                  "op": "atom",
+                                  "text": "@H[@N] = Q_@N[@h] = Σ_{j=0}^{@N−1} (@h)_{j,(j+1) mod @N}，等式在 End_ℂ(V(@H)^{⊗@N}) 中成立。每项按所列次序放置两个因子，其余格点取恒等。@N = 2 时两项为 (@h)_{0,1} 和 (@h)_{1,0}，各计一次。"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "property": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "exists",
+                "name": "h",
+                "domain": "End_ℂ(V(@H)^{⊗2})",
+                "depends": [
+                  "H"
+                ],
+                "body": {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "atom",
+                      "text": "@h† = @h。"
+                    },
+                    {
+                      "op": "forall",
+                      "name": "N",
+                      "domain": "S(@H) ∩ {2,3,…}",
+                      "depends": [
+                        "H"
+                      ],
+                      "body": {
+                        "op": "atom",
+                        "text": "Q_@N[@h] = @H[@N] 于 End_ℂ(V(@H)^{⊗@N})，其中 Q 是 periodic 的有向双格点 densitySum。"
+                      }
+                    },
+                    {
+                      "op": "exists",
+                      "name": "K",
+                      "domain": "End_ℂ(V(@H)^{⊗2})",
+                      "depends": [
+                        "H",
+                        "h"
+                      ],
+                      "body": {
+                        "op": "atom",
+                        "text": "[(@h)₁₂ + (@h)₂₃, [(@h)₁₂, (@h)₂₃]] = (@K)₂₃ − (@K)₁₂ 于 End_ℂ(V(@H)^{⊗3})。对任一双格点算符 A，A₁₂ = A ⊗ I_{V(@H)}，A₂₃ = I_{V(@H)} ⊗ A，[A,B] = AB − BA。等式作用于三个有序因子的全空间，无论 3 是否属于 S(@H)。"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "negation": "先满足 applicable，特别是 D(H) 非空。令 V = V(H)，Δ: End_ℂ(V^{⊗2}) → End_ℂ(V^{⊗3})，Δ(K) = I_V ⊗ K − K ⊗ I_V。足以且必须证明每个 h ∈ D(H) 都有 [h₁₂+h₂₃,[h₁₂,h₂₃]] ∉ im Δ。例如，可对每个这样的 h 给出 End_ℂ(V^{⊗3}) 上的线性泛函，使其在 im Δ 上恒为零而在该 h 的双重对易子上非零。泛函可随 h 改变。仅排除一个代表密度的所有 K 时，还须覆盖其余代表密度才能否定 property。",
+            "probes": {
+              "case-47": {
+                "situation": "在适用范围内，某个代表整个链族的自伴密度 h 满足 [h₁₂,h₂₃] = 0。",
+                "answer": "property 成立，沿用该 h，取 K = 0。",
+                "reason": "内层对易子为零使左端在 V^{⊗3} 上为零。双格点零算符的两次嵌入之差也为零。"
+              },
+              "case-48": {
+                "situation": "在适用范围内，交换算符 P 属于 D(H)。令 A = P₁₂，B = P₂₃。",
+                "answer": "property 成立，可取 h = P，K = 2P。",
+                "reason": "A² = B² = I，且 ABA = BAB，因为两种复合都交换第一和第三个因子。展开得 [A+B,[A,B]] = 2(B−A) + 2(BAB−ABA) = 2(B−A)，正是 (2P)₂₃ − (2P)₁₂。"
+              },
+              "case-49": {
+                "situation": "所有 N ≥ 2 都允许。偶数尺寸有 H_N = 0，奇数尺寸有 H_N = N I。",
+                "answer": "D(H) 为空，链族超出适用范围。尺寸 2 和 3 已足以证明这一点。",
+                "reason": "每个有向键嵌入的迹都是 d^{N−2} tr(h)，故 tr(Q_N[h])/(N d^N) = tr(h)/d² 对所有 N ≥ 2 为同一常数，尺寸 2 的反向键也贡献相同的迹。指定的 H₂ 使常数为 0，H₃ 使常数为 1，矛盾。"
+              },
+              "contrast": {
+                "situation": "取 d = 2、S = {2,4,6,…} 和 h = P，令 H_N = Q_N[P]。该链族满足全部适用前提，尺寸 3 未被允许。",
+                "answer": "三个有序因子上的等式仍须成立。由交换算符的计算，K = 2P 给出见证，即使内层对易子非零。",
+                "reason": "[P₁₂,P₂₃]|001⟩ = |100⟩ − |010⟩。事实上，该链族的任何代表密度 g 都满足 g + PgP = H₂ = 2P，故 g = P + t，其中 PtP = −t。为排除其他密度可能带来的混淆，也可直接在固定见证 h = P 上区分两项局部等式：其双重对易子为 2(P₂₃−P₁₂)，在 |001⟩ 上给出 2(|010⟩−|001⟩)，绝非零。",
+                "alternative": "一种误读是只有 3 ∈ S 时才对所选 h、K 施加三因子等式。上例若选 h = P、K = 0，误读会把这对算符认作见证；实际等式在 |001⟩ 上已失败。该链族通过原判据依靠的是另一选择 K = 2P。"
+              }
+            },
+            "ambiguities": []
+          }
+        },
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAga8Q9k9uoHTeN6P+GoFSrA/zcMp\n6KH5R60Zc17LfwwxQAAAAQY3JpdGVyaW9uLXJldmlldwAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEA2EjYIel3PdK5opUxhVa4IJw7skWUYf9/P3hCEcpdKzJ0JSP\nfSTqE7NtCLK6YPtxZ4BBdFhMZ/cjnHOzvS0zcF\n-----END SSH SIGNATURE-----\n"
+      }
+    ],
+    "impact": {
+      "previous": null,
+      "changed_sections": [
+        "Criterion condition",
+        "Scope"
+      ],
+      "registrations": {},
+      "model_definitions": {},
+      "clauses": []
+    },
+    "audit": {
+      "review_id": "b34ef76f61845d9c6a2efa67681dce011a5ead712cf72dc4009de49571366c93",
+      "session": "01a24d48-8978-7061-816e-f175654fffb4",
+      "model": "gpt-6.2-astra",
+      "checks": {
+        "applicable": {
+          "status": "match",
+          "location": "正文第 9、12–16、32–40 行；两份冻结回答的 applicable。",
+          "evidence": "两份都以给定的一维链族 H 为输入，要求周期边界、无物理约束、作用范围至多为环上连续两点。每个允许尺寸都使用同一有限维在位空间 V=ℂᵈ，d≥2，H_N 作用在整个 V^{⊗N}。两份都要求 S 是无界正整数集，并存在同一个自伴两点 h，使每个允许的 N≥2 都满足 Q_N[h]=H_N。第 1 份明写固定边界和模型参数，第 2 份通过相同的 chainFamily 输入继承这一约定。两份都把物理空间要求施于全部 S，把密度等式限于 S 中的 N≥2。"
+        },
+        "property": {
+          "status": "match",
+          "location": "正文第 12–27 行；第 1 份 property.body 的受限存在量词；第 2 份 property.body.body 的三个合取项。",
+          "evidence": "第 1 份从 𝒟(H) 中取 h，第 2 份在全部复线性两点算符中取 h 后逐项要求自伴和代表全族。对这样选出的同一 h，两份都要求存在一个两点 K，在三个有序因子的全空间上满足 [h₁₂+h₂₃,[h₁₂,h₂₃]]=I_V⊗K−K⊗I_V。内层次序、外层的和、右端符号及两个嵌入均相同。K 可依赖 h，无自伴或唯一性要求；一个代表 h 成功即足够。两份都明确保留 3∉S 时的局部等式。"
+        },
+        "negation": {
+          "status": "match",
+          "location": "正文第 27、40 行；两份冻结回答的 negation。",
+          "evidence": "在适用域内令 C(h)=[h₁₂+h₂₃,[h₁₂,h₂₃]]，Δ(K)=I_V⊗K−K⊗I_V。否定两个存在量词得到 ∀h∈𝒟(H) ∀K∈End_ℂ(V^{⊗2})，C(h)≠Δ(K)，即每个代表的 C(h) 均在 im Δ 之外。两份提出的分离证据也成立：若 C(h) 在像外，其在有限维商空间 End_ℂ(V^{⊗3})/im Δ 中的类非零，故可取在该类上非零的线性泛函并拉回；反之，这样的泛函立即排除该 h 的所有 K。泛函可随 h 选。遗漏一个可能成功的代表就不能否定性质，𝒟(H) 为空则由适用前提判为域外。"
+        },
+        "scope": {
+          "status": "match",
+          "location": "正文 Scope 表第 32–36 行及编号前提 1–3（第 38–40 行）；目录 sites、boundaries 的 periodic 条目、terms 的 chainFamily 与 densitySum 条目。",
+          "evidence": "表中五项分别为链族输入、目录张量积约定内的任意在位自由度、周期边界、无约束、至多两个连续点，跨首尾也连续。前提 1 固定全族的 d≥2 和全部尺寸的完整物理空间。前提 2 要求正尺寸集无界，允许缺号；若含 1，只要求 H₁ 是其物理空间上的输入算符，不施加密度等式；若含 2，Q₂[h]=h₀₁+h₁₀，两项即使数值相同也各计一次。前提 3 要求 𝒟(H) 非空，包括均匀单点项，因为对自伴 a 有 Q_N[a⊗I_V]=Σ_j a_j。两份的适用公式都给出这些范围。"
+        },
+        "symbols": {
+          "status": "match",
+          "location": "正文第 9–27、38–40、47–49 行；sites 的 Sites and basis、Site operators、Multi-site operators；terms 的 chainFamily、densitySum；boundaries 的 periodic；两份回答的 negation 与 probes。",
+          "evidence": "H=(H_N)_{N∈S}、允许尺寸 N 和集合 S 来自 chainFamily 及正文，M 是无界性测试的任意自然数。V(H)、S(H)、H[N] 分别指该输入的 V、S、H_N，Phys(H,N) 指完整物理空间。d、V=ℂᵈ、有序张量因子、恒等 I_V 与按位置嵌入来自 sites；j=0,…,N−1 及后继取模来自 periodic。Q_N[h] 是 range 2 的 densitySum；h、共轭转置 †、复线性算符空间 End_ℂ 及代表集 𝒟(H) 由第 12–16 行确定。A₁₂=A⊗I_V、A₂₃=I_V⊗A、[A,B]=AB−BA 和见证 K 由第 19–27 行确定。C、Δ、im Δ 是两份否定证据中给定公式的简记。用例中的 P 是第 48 行定义的交换算符，A、B 在交换计算中分别代表 P₁₂、P₂₃；tr 是普通矩阵迹，第 49 行的 I 是相应全链恒等。文献中的 X 与项目 K 的符号对应分别见两项 sources。"
+        },
+        "uniformity": {
+          "status": "match",
+          "location": "正文第 9、14–15、19、22–27、38–40、54 行；terms 的 chainFamily；两份回答中 d、M、N、h、K 的 domain 与 depends。",
+          "evidence": "先固定 H，因而固定 V、S 及唯一的 d=dim V。无界性是 ∀M∈ℕ ∃N∈S，N≥M，所取 N 可依赖 H、M。代表性另用一个全称 N 遍历 S∩{2,3,…}，其域由 H 决定，等式同时使用该 N 和外层同一个 h。适用性先要求有代表，性质可以在全部代表中另选一个；选好 h 后再取 K(H,h)，不按尺寸、键或左右嵌入重选。局部等式在固定 V^{⊗3} 上检验。目录的“充分长”意为存在 B 对每个允许的 N≥B 成立，无界性保证每个尾部非空。代表等式本身从每个允许的 N≥2 起就必须成立。文献的充分长假设针对 h 生成的全尺寸序列，正文用自伴性验证该序列，未把文献的全称量词缩到 S。"
+        },
+        "label": {
+          "status": "match",
+          "location": "正文第 6、52、54 行；Kulish1982 印刷页 101 式 (3.20) 下文；Sanatani2026 v2 第 2 页式 (1)–(2)、第 3 页式 (3)–(4) 与定理 1。",
+          "evidence": "项目把 integrable 标签限定为正则差形式的 Yang–Baxter 可积性。1982 年原文从正则 R 的展开得到局部必要条件，当页明说充分性当时未决。v2 定理 1 给出所需的充分方向：对满足式 (4) 的 h，若足够长的周期链哈密顿量均可对角化，则有同一个正则 R(u) 满足差形式方程，转移矩阵在正则点的对数导数给出 H。项目见证 h 自伴，各键嵌入及其和皆自伴，因此可把定理用于全部长度 N≥2 的延拓，再限制到输入的允许尺寸。标签的依据覆盖这部分链族，对 H₁ 没有重建结论。"
+        },
+        "structure:applicable.body": {
+          "status": "match",
+          "location": "comparison.applicable.differences 的 structure:applicable.body；第 1 份 applicable.body 的五个合取项；第 2 份 applicable.body 的首项及 ∃d 下的五个合取项；正文第 9、12–16、32–40 行。",
+          "evidence": "给定 H 后，左首项和右首项给出同一模型设定。左第 2 项 ∃d(H) 内的两个分句，对应右 ∃d(H) 内第 1、2 项：固定有限 d≥2、各处 V=ℂᵈ；∀N∈S(H)，物理空间为 V^{⊗N} 且 H_N 是其上的算符。左第 3 项对应右内第 3 项 S(H)⊆正整数。左第 4 项对应右内第 4 项 ∀M∈ℕ ∃N∈S(H)，N≥M，M 无依赖，N 依赖 H、M；路径中的变量编号改变后仍指这两个参数。左第 5 项对应右内第 5 项：∃h∈End_ℂ(V(H)^{⊗2})，其下同时有 h†=h 和 ∀N∈S(H)∩{2,3,…}，Q_N[h]=H_N。两处全称尺寸的域都只依赖 H。两边的 Q 都按起点、后继的次序放置两个因子，其余位置为恒等，N=2 的正反两键均计。右边把后三项移入 ∃d，并把 h 的依赖从 H 写成 H、d。",
+          "left_to_right": "给定左边成立的 H，保留首项；取左第 2 项的 d 及其全尺寸物理空间断言。在这个 d 的作用域内照用 S 为正整数集的断言。对每个 M 沿用左边同一 N(H,M)≥M。取右边所需 h(H,d) 为左边已有的 h(H)，忽略额外参数 d。它仍在同一两点空间，自伴，且对每个允许的 N≥2 逐键给出同一个 H_N，故右内五项同时成立。",
+          "right_to_left": "从右边保留首项。由 V(H)=ℂᵈ 知任何可取的 d 都等于 dim V(H)。以此 d 和右内前两项建立左第 2 项。右内第 3 项只涉及 S(H)，第 4 项对每个 M 给出的 N 只须属于 S(H) 并满足 N≥M，故两项均可移到 ∃d 外。令左侧 h(H)=h(H,dim V(H))，它继承右内第 5 项的自伴性和全部有向键和等式，建立左最后一项。此消元保留每一个可取的代表 h；任一设置或尺寸前提失败，或不存在共同代表时，两边同时排除该族。"
+        },
+        "structure:property.body.domain": {
+          "status": "match",
+          "location": "comparison.property.differences 的 structure:property.body.domain；正文第 12–16、22–24 行；第 2 份 property.body.body 的前两个合取项。",
+          "evidence": "左侧 h 的字面域是 𝒟(H)，右侧字面域是 End_ℂ(V(H)^{⊗2})。两集合通常不同，但右侧在同一个 ∃h 内立即加上 𝒟(H) 的全部成员条件。两侧 h 的依赖均为给定 H，能成为性质见证的 h 集合相同。",
+          "left_to_right": "取左侧成功的 h∈𝒟(H)。由集合定义，它是两点复线性算符，满足 h†=h，且对每个 N∈S(H)∩{2,3,…} 都有 Q_N[h]=H_N。因此同一 h 可在右侧较大域中取到并通过两项筛选，原来的 K 继续见证最后一项。",
+          "right_to_left": "取右侧成功的 h。它所属的两点算符空间加上自伴、全体允许尺寸的代表等式，正好推出 h∈𝒟(H)。把同一 h 放入左侧受限量词，并保留右侧的 K 即可。较大域中任一非成员至少违反一项筛选，不能改变反例条件。"
+        },
+        "structure:property.body.body": {
+          "status": "match",
+          "location": "comparison.property.differences 的 structure:property.body.body；第 1 份 ∃h∈𝒟(H) 下的 ∃K 子树；第 2 份 ∃h 下从 h†=h 至三体等式的整个合取；正文第 9、12–27 行。",
+          "evidence": "右子树第 1 项为 h†=h，第 2 项为 ∀N∈S(H)∩{2,3,…}，Q_N[h]=H_N，域依赖 H，等式使用外层 h；这两项在左侧由父量词的域保证。右第 3 项与左子树逐层对应：∃K∈End_ℂ(V(H)^{⊗2})，依赖 H、h，其唯一原子为 C(h)=K₂₃−K₁₂。两份都用 AB−BA、A₁₂=A⊗I_V、A₂₃=I_V⊗A，在整个有序三因子空间上取等号。右侧 ∃K 与 ∀N 是并列分句，故 K 没有尺寸依赖。",
+          "left_to_right": "固定左侧父域已选定的 h。展开成员资格即得到右第 1 项和第 2 项，其中每一个 Q_N 都是正文规定的有向周期和。再取左子树存在量词给出的 K；原子等式的两个嵌入、次序和符号均未改变，这个 K 使右第 3 项成立，包括 3∉S 的情形。",
+          "right_to_left": "对使右合取为真的 h，用前两项把它纳入左父域 𝒟(H)。从第三项取出同一个 K，在左子树的相同空间中代入相同的局部等式即可。因而对每个代表 h，两边成功的 K 完全相同；在适用域内，恰当且仅当所有代表均无这样的 K 时，两边都失败。"
+        },
+        "probe:1:contrast": {
+          "status": "match",
+          "location": "第 1 份（会话尾号 e4f923b6555e）probes.contrast；正文第 14–15、39–40、49 行。",
+          "evidence": "对交替链族，逐尺寸读法 ∀N≥2 ∃h_N,K_N 为真：偶数取 h_N=0，奇数取两点恒等，则周期和分别为 0、NI，两种 h_N 的相邻嵌入都对易，可统一取 K_N=0。按正文的共同密度读法，尺寸 2 和 3 分别迫使 tr(h)/d²=0 和 1，适用前提失败。第 1 份把逐尺寸命题列作备选，实际采用共同密度读法；第 2 份的 applicable 和 case-49 也采用共同密度读法。"
+        },
+        "probe:1:case-47": {
+          "status": "match",
+          "location": "正文用例第 47 行；第 1 份 probes.case-47。",
+          "evidence": "取题设的代表 h。内层对易子为零，故 C(h)=[h₁₂+h₂₃,0]=0；取两点零算符，Δ(0)=0。所以 (h,0) 是见证，与该份回答及公开预期一致。"
+        },
+        "probe:1:case-48": {
+          "status": "match",
+          "location": "正文用例第 48 行；第 1 份 probes.case-48。",
+          "evidence": "令 A=P₁₂、B=P₂₃。展开得 A²B+BA²−AB²−B²A+2(BAB−ABA)。由 A²=B²=I，前四项为 2(B−A)；ABA 和 BAB 都交换第 1、3 因子，末项消失。所得 2(P₂₃−P₁₂)=Δ(2P)，与第 1 份和公开行的正号及系数相符。"
+        },
+        "probe:1:case-49": {
+          "status": "match",
+          "location": "正文用例第 49 行；第 1 份 probes.case-49。",
+          "evidence": "每个有向键嵌入均与 h⊗I_{d^{N−2}} 经因子置换共轭，故迹为 d^{N−2}tr(h)；N=2 的反向键也保迹。N 项求和再除以 N d^N 得 tr(h)/d²。输入在 N=2 时给 0，在 N=3 时给 1，排除任何共同 h。第 1 份与公开行均裁为域外。"
+        },
+        "probe:2:contrast": {
+          "status": "match",
+          "location": "第 2 份（会话尾号 b2b2aacc2cac）probes.contrast；正文第 19、22–24、39、48 行。",
+          "evidence": "在 d=2、S 为正偶数、H_N=Q_N[P] 的例子中，P 是共同代表。令 A=P₁₂、B=P₂₃，则 [A,B]|001⟩=|100⟩−|010⟩，C(P)|001⟩=2(B−A)|001⟩=2(|010⟩−|001⟩)≠0。实际读法排除 (P,0)，接受 (P,2P)；仅在 3∈S 时才检查局部等式的读法会接受 (P,0)。该例区分见证对，两种读法对这个链族都判通过。回答附带的限制也成立：任一代表 g 在 N=2 满足 g+PgP=2P，故 t=g−P 满足 PtP=−t。第 2 份实际使用无条件的三因子等式，第 1 份 property 亦明写此式与 3 是否在 S 无关。"
+        },
+        "probe:2:case-47": {
+          "status": "match",
+          "location": "正文用例第 47 行；第 2 份 probes.case-47。",
+          "evidence": "题设给出的 h 已满足全族代表条件。由 [h₁₂,h₂₃]=0 得 C(h)=0，而两点 K=0 的两个嵌入均为零。第 2 份沿用此 h 即证存在性，与公开预期相符。"
+        },
+        "probe:2:case-48": {
+          "status": "match",
+          "location": "正文用例第 48 行；第 2 份 probes.case-48。",
+          "evidence": "对 A=P₁₂、B=P₂₃ 分开计算，[A,[A,B]]=2B−2ABA，[B,[A,B]]=2BAB−2A。相加并用 ABA=BAB 得 2(B−A)。这正是同一两点算符 K=2P 的后键嵌入减前键嵌入，第 2 份的见证与公开预期一致。"
+        },
+        "probe:2:case-49": {
+          "status": "match",
+          "location": "正文用例第 49 行；第 2 份 probes.case-49。",
+          "evidence": "仅用两个尺寸也可推出矛盾。N=2 时 tr(Q₂[h])=2tr(h)=0；N=3 时三键各贡献 d·tr(h)，故 3d·tr(h)=tr(3I_{V^{⊗3}})=3d³。这分别要求 tr(h)=0 和 tr(h)=d²。第 2 份用等价的归一化迹计算判定 𝒟(H) 为空，与公开行的域外结论一致。"
+        }
+      },
+      "sources": {
+        "source-1.1": {
+          "reference": "Kulish1982",
+          "status": "match",
+          "locator": "Kulish 与 Sklyanin，Quantum spectral transform method. Recent developments，已发表章节，DOI 10.1007/3-540-11190-5_8。Kulish1982.pdf 第 40–41 页，即印刷页 100–101，式 (3.16)–(3.20)，特别是 (3.20) 紧前的归属句及紧后的充分性讨论。",
+          "evidence": "印刷页 100 的式 (3.17) 给出含闭合键的两点密度和，式 (3.18) 把密度与正则点导数联系起来。页 101 在式 (3.19) 后指明 H⁽¹⁾ 是该密度，并把下一个非平凡可解条件的双对易子写法归于 N. Yu. Reshetikhin [114]。依原页公式，式 (3.20) 左端是 [H⁽¹⁾₁₂+H⁽¹⁾₂₃,[H⁽¹⁾₁₂,H⁽¹⁾₂₃]]，右端是 X₁₂−X₂₃。正文第 52 行的归属、输入层次和换号均吻合。",
+          "mapping": {
+            "quantifiers": "原文从给定的 R 展开并识别其指定密度 H⁽¹⁾，要求有两点 X 使式 (3.20) 成立。项目给定 H，先在其共同自伴代表中存在量化 h，再对该 h 存在量化 K。对代表的搜索是正文明确引入的链族层改写。",
+            "boundaries": "式 (3.17) 在相邻项之和后写有 H_{M,1} 闭合键。式 (3.20) 本身作用于三个有序因子；项目用周期目录把密度沿每条起点到后继的有向键放置。",
+            "sizes": "原式是密度的局部三因子必要条件。任意无界允许集 S、对全部允许 N≥2 的共同代表要求、N=2 两个起点均计及 H₁ 的豁免，均由项目规定。局部恒等式不要求 3∈S。",
+            "normalization": "式 (3.19) 写作 R(u)=(I+H⁽¹⁾u+⋯)P，以该一次项作为所比较的 h。置 K=−X 后，K₂₃−K₁₂=−X₂₃+X₁₂，双对易子及其系数原样保留。",
+            "label": "该页给出正则 Yang–Baxter 构造的必要条件，并明确留下充分性问题。项目标签的充分方向另据 source-2.1。"
+          }
+        },
+        "source-2.1": {
+          "reference": "Sanatani2026",
+          "status": "match",
+          "locator": "Sanatani、Shiraishi 与 Ishii，A Simple Necessary and Sufficient Condition for Yang–Baxter Integrability，Sanatani2026v2.pdf，首页标识 arXiv:2607.29660v2。第 2 页式 (1)–(2) 及其周期链设定，第 3 页式 (3)–(4)、定理 1，和第 3–4 页跨页的 Hermitian 说明。",
+          "evidence": "第 2 页固定有限周期环上的平移不变最近邻和，定义正则差形式方程、转移矩阵及其对数导数。第 3 页式 (4) 给出 X₂₃−X₁₂；定理 1 在局部空间有限维、h 满足式 (4)、其周期和对所有充分大的 L 均可对角化时，断言存在对全部复 u 解析的正则 R，使转移矩阵的对数导数重现 H。定理后明确说明 Hermitian h 自动满足可对角化假设。正文第 54 行的推广可直接验证：同一 h 在任何 N≥2 的有向键嵌入都保持自伴，求和保持自伴，再按 𝒟(H) 的定义限制到 S 即得输入算符。",
+          "mapping": {
+            "quantifiers": "定理对给定 h 要求存在式 (4) 的两点 X，且存在阈值使其后的每个整数环长 L 的周期和可对角化，由此得到一个 R(u)。项目先选一个代表输入的自伴 h，再将定理用于这个 h 生成的完整序列。",
+            "boundaries": "第 2 页把 L+1 与 1 认同，并取 H=Σ_{i=1}^L h_{i,i+1}。将起点改为从 0 编号即得项目的有向周期和，闭合键仍按末点到首点的次序。",
+            "sizes": "定理的可对角化假设遍历全部充分大整数 L。令扩展族 H̃_L=Q_L[h] 对每个 L≥2 定义，不论 L 是否在 S 中；其自伴性给出阈值 2。在 S∩{2,3,…} 上有 H̃_L=H_L，其中 L=2 也按两键求和。项目未将 L=1 纳入该延拓。",
+            "normalization": "式 (1) 采用 R(0)=Π，Π 为两点交换；式 (3) 给 h=ΠR′(0)；式 (2) 在 u=0 取转移矩阵的一阶对数导数得到 Q₂=H，此处下标 2 是守恒量的编号。式 (4) 的 X₂₃−X₁₂ 与项目完全同号，取 K=X。",
+            "label": "文献对给定密度给出正则差形式 Yang–Baxter 结构的充分性，展开给出局部条件的必要性。项目在其自伴、均匀、周期链族适用域内据此赋予 integrable 标签；以一个代表延拓到全部环长再限制回 S，是项目连接标签与输入的论证。"
+          }
+        }
+      }
+    },
+    "result": {
+      "decision": "pass",
+      "fixes": [],
+      "manual": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAga8Q9k9uoHTeN6P+GoFSrA/zcMp\n6KH5R60Zc17LfwwxQAAAAQY3JpdGVyaW9uLXJldmlldwAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEArnnBJDNzgQQEz0/74JkznjxwMh9vDncjoJiZdEHSU7RhgJI\nDoTQ/auX5Nhc6DSXbChF4Lvut3MqLpXhRdmosB\n-----END SSH SIGNATURE-----\n"
+}
