@@ -1,0 +1,23 @@
+["/xxz-chain"]
+en = "3b9309cfa8035ed989690be352e706a444f7d0f5855bd700589b4754b2183bc8"
+zh = "5a1f093191cf12dbadbec30240b544c746caf4edb23f4ea373c48250469697ec"
+
+["/xxz-chain/hamiltonian"]
+en = "453da35850e7cb959dff876a549b6d9ec87cd706b3761a776d5b5eed2476f4d0"
+zh = "0d66b31b4c1229fc8fa869a5a174d0eaf497caf6d628a8c29158e600c09288d9"
+
+["/xxz-chain/parameters-and-subdomains"]
+en = "9385124d36dc723a62fb238b8aab8808e079a81b4a6ba5d0292b6991cb716be3"
+zh = "2735f8f1ae2a711f0127bbe9c03a0858b6b9c9bf72ba1c005c15e7c85590cadc"
+
+["/xxz-chain/test-cases"]
+en = "e676bb6f879071a199de681d069b7bd1c0360f895aaa2a7ca288d94231f0e93e"
+zh = "237199143af14f9baffe4710d52019c736541f0859c44b21ff5b5c5a72ada6d7"
+
+["/xxz-chain/known-symmetries-and-conserved-quantities"]
+en = "a23ee42f0a0fcd2adf76bfb855a4ae7b890f62bfc86360ac2805750abb5cdf57"
+zh = "554ebce127a7a08a26b84017c469805a955d0215ce15f07defa6c6f768c17a81"
+
+["/xxz-chain/sources-and-rationale"]
+en = "e391dbae876c6f204dc965384fc7baffeb0250b8e5f10730b931ac2c931006fe"
+zh = "25f4e78c96fda84e7d33561c2635945ea389f5c4425a3e953ff98df23c1ece97"
