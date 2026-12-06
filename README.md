@@ -58,7 +58,7 @@ python3 tasks/generate.py --check
 lake build --wfail
 ```
 
-A target with a registered proof is verified again with `python3 verifier/check.py TARGET --self-test`. The verifier allows only the axioms `propext`, `Quot.sound` and `Classical.choice`, and checks the result again with `leanchecker`. Details are in the [local setup guide](docs/local_setup.md), which is in Chinese.
+A target with a registered proof is verified again with `python3 verifier/check.py TARGET --self-test`. The verifier allows only the axioms `propext`, `Quot.sound` and `Classical.choice`, and checks the result again with `leanchecker`. Details are in the [local setup guide](docs/local_setup.md).
 
 ## License
 

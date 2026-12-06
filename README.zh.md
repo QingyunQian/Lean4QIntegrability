@@ -58,7 +58,7 @@ python3 tasks/generate.py --check
 lake build --wfail
 ```
 
-登记了证明的目标用 `python3 verifier/check.py TARGET --self-test` 重新验收。验证器只允许 `propext`、`Quot.sound`、`Classical.choice` 三条公理，并用 `leanchecker` 复查。细节见[本地复现](docs/local_setup.md)。
+登记了证明的目标用 `python3 verifier/check.py TARGET --self-test` 重新验收。验证器只允许 `propext`、`Quot.sound`、`Classical.choice` 三条公理，并用 `leanchecker` 复查。细节见[本地复现](docs/local_setup.zh.md)。
 
 ## 许可证
 

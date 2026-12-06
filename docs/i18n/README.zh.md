@@ -6,7 +6,7 @@
 
 ## 启用范围
 
-[范围配置](scope.toml)启用仓库首页 [README](../../README.zh.md)、[贡献指南](../../CONTRIBUTING.zh.md)、模型目录和判据目录（含写作指南）、[模型](../../Lean4QIntegrability/Models/README.zh.md)和[判据](../../Lean4QIntegrability/Criteria/README.zh.md)的两份 Lean 表述指南、[预期结果指南](../../tasks/registry/README.zh.md)、[模型特化指南](../../tasks/registry/specializations.zh.md)、[关系传递规则](../../tasks/registry/relations/README.zh.md)、[提交证明指南](../../Lean4QIntegrability/Results/README.zh.md)、[知识库指南](../../catalog/knowledge/README.zh.md)、单点自由度、边界条件和术语三份公共目录、两份投稿模板及本规则。启用目录下直接新增的人工编写页面自动纳入检查。模型和判据的一览页由配对的表述生成，通过 `python3 tasks/status.py --check` 检查。扩展范围时，在投稿的同一 PR 中把目录或单页加入配置。新纳入范围的已有文件须在该 PR 中补齐两版和配对记录。尚未启用的页面沿用现有语言的链接。
+[范围配置](scope.toml)启用仓库首页 [README](../../README.zh.md)、[贡献指南](../../CONTRIBUTING.zh.md)、模型目录和判据目录（含写作指南）、[模型](../../Lean4QIntegrability/Models/README.zh.md)和[判据](../../Lean4QIntegrability/Criteria/README.zh.md)的两份 Lean 表述指南、[预期结果指南](../../tasks/registry/README.zh.md)、[模型特化指南](../../tasks/registry/specializations.zh.md)、[关系传递规则](../../tasks/registry/relations/README.zh.md)、[提交证明指南](../../Lean4QIntegrability/Results/README.zh.md)、[知识库指南](../../catalog/knowledge/README.zh.md)、[本地复现](../local_setup.zh.md)、单点自由度、边界条件和术语三份公共目录、两份投稿模板及本规则。启用目录下直接新增的人工编写页面自动纳入检查。模型和判据的一览页由配对的表述生成，通过 `python3 tasks/status.py --check` 检查。扩展范围时，在投稿的同一 PR 中把目录或单页加入配置。新纳入范围的已有文件须在该 PR 中补齐两版和配对记录。尚未启用的页面沿用现有语言的链接。
 
 ## 维护一对文档
 

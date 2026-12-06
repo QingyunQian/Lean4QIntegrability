@@ -48,7 +48,7 @@
 
 ## 提交前检查
 
-将 `TARGET` 换成实际的验收目标名。首次安装环境见[本地复现](../../docs/local_setup.md)。
+将 `TARGET` 换成实际的验收目标名。首次安装环境见[本地复现](../../docs/local_setup.zh.md)。
 
 ```sh
 python3 tasks/generate.py --check

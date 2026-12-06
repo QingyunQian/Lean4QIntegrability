@@ -1,6 +1,8 @@
-# 本地复现
+# Local setup
 
-需要 Elan、Git 和 Python 3.11 或以上。Lean 4 与 mathlib 均锁定在 v4.36.0，mathlib 是唯一直接数学库依赖。任务生成、证书搜索和验收脚本均只使用 Python 标准库。在仓库根目录执行下列命令。
+English | [中文](local_setup.zh.md)
+
+You need Elan, Git and Python 3.11 or later. Lean 4 and mathlib are both pinned to v4.36.0, and mathlib is the only mathematical library the project depends on directly. Run the commands below in the repository root.
 
 ```sh
 export PATH="$HOME/.elan/bin:$PATH"
@@ -9,11 +11,11 @@ python3 tasks/generate.py --check
 lake build --wfail
 ```
 
-运行 `python3 tasks/generate.py --list` 可查看生成的判据任务对应的模型、判据、参数域和 Lean 声明名。修改任务注册表后，运行 `python3 tasks/generate.py` 更新生成的命题。目标在验证目标表中登记证明后，用 `python3 verifier/check.py TARGET --self-test` 验收，其中 `TARGET` 是目标名。
+Run `python3 tasks/generate.py --list` to see the model, criterion, parameter domain and Lean declaration name of each generated criterion task. After you change the task registry, run `python3 tasks/generate.py` to update the generated propositions. Once a target has a proof registered in the verification targets, verify it with `python3 verifier/check.py TARGET --self-test`, where `TARGET` is the name of the target.
 
-验证器用固定工具链的 `compareAt` 对照独立生成的可信目标与其定义，用 `checkAxioms` 检查公理，再以独立进程运行官方 `leanchecker --from-export`。公理白名单为 `propext`、`Quot.sound`、`Classical.choice`。自测实际提交占位证明、未授权公理和替换成 `True` 的命题。生成对照目标时可看到一条 `sorry` 警告，来自临时参考文件。验收记录含命题、证明导出和依赖锁文件的 SHA-256。[验证目标](../verifier/targets.toml)
+The verifier uses `compareAt` from the pinned toolchain to compare the proof against an independently generated trusted target and its definitions, checks the axioms with `checkAxioms`, and then runs the official `leanchecker --from-export` in a separate process. The allowed axioms are `propext`, `Quot.sound` and `Classical.choice`. The self-test actually submits a placeholder proof, an unapproved axiom and a proposition replaced by `True`. While the comparison target is generated you may see one `sorry` warning, which comes from a temporary reference file. The verification record contains the SHA-256 of the proposition, of the proof export and of the dependency lock file. [Verification targets](../verifier/targets.toml)
 
-外部提交接口接收 Lean 环境的 NDJSON 导出。下面两条命令演示导出后重新验收。求解者可以使用自己的工具生成名为 `submission` 的证明声明，使用 `lake env lean --run verifier/Compare.lean targets` 获得 `leanexport` 所需的常量名。
+The interface for external submissions accepts an NDJSON export of the Lean environment. The two commands below export a proof and then verify the export again. A solver can use its own tools to produce a proof declaration named `submission`, and can run `lake env lean --run verifier/Compare.lean targets` to get the constant names that `leanexport` needs.
 
 ```sh
 python3 verifier/check.py TARGET --save-export /tmp/target.ndjson
