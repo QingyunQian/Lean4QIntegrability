@@ -9,6 +9,8 @@ the pages, which checks that they can be generated.
 The same run writes an overview of each specification directory to
 catalog/models/INDEX.md and catalog/criteria/INDEX.md and their Chinese
 versions.  An overview quotes each specification and is for browsing only.
+catalog/references/INDEX.md lists the works of the literature library and who
+cites each of them.
 
 Models and criteria move through: named, stated rigorously (complete Markdown
 spec), formalized (Lean declaration registered in the sibling TOML).  Both are
@@ -41,7 +43,7 @@ from pathlib import Path
 
 import tomllib
 import references
-from catalog_paths import INDEX, declarations, mappings, specs
+from catalog_paths import INDEX, OVERVIEWS, declarations, mappings, specs
 from check_i18n import registry_fields
 import generate
 from expected_results import (
@@ -1411,12 +1413,71 @@ def overview(state, kind, language="zh"):
     return template.read_text().format_map(fields)
 
 
+def cited_by(state, library, language="zh"):
+    """Markdown for who cites each work: {key: (specifications, expected results)}."""
+    t = wording(language)
+    found = {key: ([], []) for key in library}
+    for kind in ("models", "criteria"):
+        for entry in state[kind]:
+            if not entry["spec"]:
+                continue
+            text = "\n".join(visible_lines((ROOT / entry["spec"]).read_text()))
+            for key in references.cited(text, library):
+                target = f"../{kind}/{Path(entry['spec']).name}"
+                found[key][0].append(link(entry["title"], target))
+    for claim in state["claims"]:
+        if claim["reference"] in found:
+            label = " × ".join(
+                f"`{claim[name]}`" for name in ("model", "condition", "criterion")
+            ) + t(f" (`{claim['boundary']}`)", f"（`{claim['boundary']}`）")
+            if claim["locator"]:
+                label += t(", ", "，") + claim["locator"]
+            found[claim["reference"]][1].append(link(label, claim["reference_url"]))
+    return found
+
+
+def reference_overview(state, language="zh"):
+    """The browsing page of the literature library."""
+    t = wording(language)
+    library = references.load_from(ROOT)
+    uses = cited_by(state, library, language)
+    blocks = []
+    for key, entry in library.items():
+        # Two works of one author and year keep the letter that tells their keys apart.
+        title = references.label(entry, language == "zh") + references.KEY.fullmatch(key)[3]
+        parts = [
+            f"## {title}",
+            " · ".join(
+                [f"`{key}`", references.describe(entry, language == "zh"), *references.links(entry)]
+            ),
+        ]
+        if entry.get("numbering"):
+            parts.append(
+                t("Formulas and theorems are numbered as in: ", "公式和定理的编号依据：")
+                + t(entry.get("numbering"), entry.get("numbering").replace("published", "正式发表版"))
+                + t(".", "。")
+            )
+        specifications, results = uses[key]
+        if specifications:
+            parts.append(t("Cited by: ", "引用它的表述：") + " · ".join(specifications))
+        if results:
+            parts.append(
+                t("Expected results:", "引用它的预期结果：")
+                + "".join(f"\n- {item}" for item in results)
+            )
+        blocks.append("\n\n".join(parts))
+    template = TEMPLATES / f"references_index{t('', '.zh')}.md"
+    return template.read_text().format_map(
+        {"entries": "\n\n".join(blocks) or t("None.", "暂无。")}
+    )
+
+
 def page_paths():
     """The paths of the generated pages, whether or not they exist yet."""
     result = []
     for suffix in (".md", ".zh.md"):
         result.append(ROOT / f"STATUS{suffix}")
-        for kind in ("models", "criteria"):
+        for kind in OVERVIEWS:
             result.append((ROOT / "catalog" / kind / INDEX).with_suffix(suffix))
     return result
 
@@ -1431,13 +1492,20 @@ def pages(languages=("en", "zh")):
         for kind in ("models", "criteria"):
             path = ROOT / "catalog" / kind / INDEX
             result[path.with_suffix(suffix)] = overview(state, kind, language)
+        path = ROOT / "catalog" / "references" / INDEX
+        result[path.with_suffix(suffix)] = reference_overview(state, language)
     return result
 
 
-def changed_since(base):
-    """The generated pages that the commits since `base` change."""
+def changed_since(base, added=False):
+    """The generated pages that the commits since `base` change, or the ones they add.
+
+    A page that did not exist at `base` belongs to the change that introduces it:
+    guides link to it, so it is committed once, exactly as generated.
+    """
     names = subprocess.run(
-        ["git", "diff", "--name-only", "--end-of-options", base, "HEAD", "--"]
+        ["git", "diff", "--name-only", "--diff-filter=" + ("A" if added else "a")]
+        + ["--end-of-options", base, "HEAD", "--"]
         + [rel(path) for path in page_paths()],
         cwd=ROOT,
         capture_output=True,
@@ -1506,6 +1574,16 @@ def main():
             )
         else:
             print("The generated pages are up to date.")
+        stale = sorted(
+            name
+            for name in (changed_since(args.base, added=True) if args.base else [])
+            if ROOT / name in outputs
+        )
+        if stale:
+            sys.exit(
+                "A generated page that this change introduces is committed as generated; "
+                "run `python3 tasks/status.py --write` and commit: " + ", ".join(stale)
+            )
         if args.base and (touched := changed_since(args.base)):
             sys.exit(
                 "CI regenerates these pages on the default branch; leave them out of "

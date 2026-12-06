@@ -484,6 +484,51 @@ def label(entry, chinese=False):
     return f"{who} {entry.get('year', '')}".strip()
 
 
+def person(name):
+    """One name as a page prints it: given names first."""
+    if wrapped(name):
+        return name[1:-1].strip()
+    parts = [part.strip() for part in display(name).split(",")]
+    return " ".join([*parts[1:][::-1], parts[0]]) if len(parts) > 1 else parts[0]
+
+
+def describe(entry, chinese=False):
+    """The bibliographic line of an entry, in Markdown."""
+    who = [person(name) for name in people(entry)]
+    if chinese:
+        authors = "、".join(who)
+    else:
+        authors = " and ".join([", ".join(who[:-1]), who[-1]] if len(who) > 1 else who)
+    venue = display(
+        entry.get("journal")
+        or entry.get("booktitle")
+        or entry.get("publisher")
+        or entry.get("school")
+        or entry.get("institution")
+        or entry.get("howpublished")
+        or (f"arXiv:{arxiv(entry)}" if arxiv(entry) else "")
+    )
+    if entry.get("journal"):
+        venue = " ".join(filter(None, [venue, entry.get("volume")]))
+        if entry.get("pages"):
+            venue += ", " + entry.get("pages")
+    year = f"({entry.get('year')})"
+    parts = [authors, f"*{display(entry.get('title', ''))}*", " ".join(filter(None, [venue, year]))]
+    return ". ".join(part for part in parts if part) + "."
+
+
+def links(entry):
+    """Markdown links to the places where the work can be read."""
+    found = []
+    if entry.get("doi"):
+        found.append(f"[doi:{entry.get('doi')}](https://doi.org/{entry.get('doi')})")
+    if arxiv(entry):
+        found.append(f"[arXiv:{arxiv(entry)}](https://arxiv.org/abs/{arxiv(entry)})")
+    if entry.get("url"):
+        found.append(f"[{entry.get('url')}]({entry.get('url')})")
+    return found
+
+
 def arxiv(entry):
     """The arXiv identifier of an entry, without a version."""
     if entry.get("archiveprefix", "").casefold() != "arxiv":
