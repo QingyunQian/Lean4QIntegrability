@@ -91,7 +91,10 @@ def evaluate(root, name, runs, audit, *, prompt_dir=HERE, archived=False):
     outputs = [
         [execute(run["code"], case["input"]) for run in runs] for case in audit["cases"]
     ]
-    result = verdict(doc, runs, audit, outputs, archived=archived, material=material)
+    # A new receipt names the audit session, so CI can tell it from the blind ones.
+    result = verdict(
+        doc, runs, audit, outputs, archived=archived, material=material, session=True
+    )
     require(
         binding(root, name, prompt_dir=prompt_dir, archived=archived) == identity,
         "检查期间输入已发生变化",

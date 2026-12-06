@@ -1,6 +1,6 @@
 # 模型表述复核
 
-贡献者提交模型 Markdown。复核运行者在 CI 外发起两个独立会话，保存程序与发现，核对原文并运行用例。CI 在每次 push 和 PR 上执行格式检查及回执校验。每份正式回执同时保存两份代码、各自的会话和模型标识、两份提示词的版本摘要、文档中各复核章节的 SHA-256、这些章节所依赖的各目录单元的 SHA-256、逐项审阅依据、每次运行的输入、基和矩阵。[格式规范](../../catalog/models/README.md) · [盲重建提示](blind.md) · [揭题后审核提示](audit.md)
+贡献者提交模型 Markdown。复核运行者在 CI 外发起两个独立会话，保存程序与发现，核对原文并运行用例。CI 在每次 push 和 PR 上执行格式检查及回执校验。每份正式回执同时保存两份代码、各自的会话和模型标识、揭题后审核的会话和模型标识、两份提示词的版本摘要、文档中各复核章节的 SHA-256、这些章节所依赖的各目录单元的 SHA-256、逐项审阅依据、每次运行的输入、基和矩阵。[格式规范](../../catalog/models/README.md) · [盲重建提示](blind.md) · [揭题后审核提示](audit.md)
 
 ## 运行一次复核
 
@@ -21,14 +21,14 @@ python3 tasks/review_models.py freeze "$name" "$work/a" --session "$SESSION_A" -
 python3 tasks/review_models.py freeze "$name" "$work/b" --session "$SESSION_B" --model "$MODEL_B" --key "$REVIEW_KEY" --out "$work/b.json"
 ```
 
-3. 将完整文档、原样盲审材料、两个冻结文件中的会话标识与歧义清单，以及 `audit.md` 交给有原文访问能力的复核会话，生成 `$work/audit.json`。从文档结果独立转录预期值，再揭示程序输出。两个盲审会话到此已经结束。
+3. 另开一个新会话做揭题后审核，生成 `$work/audit.json`。这个会话没有撰写或修改过本模型文档，也没有做过第 1 步的盲重建。撰写或修改文档的会话把对话续下去、换个提示词或交给自己的子代理，都不算新会话。交给它完整文档、原样的 `packet.md`、两个冻结文件中的会话标识与歧义清单、公共目录、[文献库](../../catalog/references/README.zh.md)、文档所引的原文，以及 `audit.md`。它从文档结果独立转录预期值，冻结用例集之前看不到两份 `reconstruction.py` 和任何运行输出；先前的回执始终不交给它。运行者从实际调用记录核实它的会话和模型标识，写入 `reviewer_session` 和 `reviewer_model`。两个盲审会话到此已经结束。
 4. 运行以下命令。每个程序在固定镜像内单独执行，只读挂载该份代码，从标准输入收到一个用例的尺寸、边界及参数。容器禁用网络。文档、预期答案、另一份程序和签名密钥均留在容器外。
 
 ```sh
 python3 tasks/review_models.py run "$name" --runs "$work/a.json" "$work/b.json" --audit "$work/audit.json" --key "$REVIEW_KEY" --out "catalog/reviews/$name.json"
 ```
 
-只改了测试用例、来源或审核提示词时，盲审材料没有变，第 1、2 步可以省去：重做第 3 步，再用 `--reuse` 代替 `--runs`，沿用现有回执中的两份盲重建。
+只改了测试用例、来源或审核提示词时，盲审材料没有变，第 1、2 步可以省去：重做第 3 步，再用 `--reuse` 代替 `--runs`，沿用现有回执中的两份盲重建。重做的审核同样另开新会话，不能由改动测试用例或来源的会话完成。
 
 ```sh
 python3 tasks/review_models.py run "$name" --reuse --audit "$work/audit.json" --key "$REVIEW_KEY" --out "catalog/reviews/$name.json"
@@ -38,7 +38,9 @@ python3 tasks/review_models.py run "$name" --reuse --audit "$work/audit.json" --
 
 ## 审核数据
 
-`audit.json` 含 `reviewer_model`、`cases`、`consistency`、`sources`。对两份冻结清单中的发现逐项填写 `adjudications`。当前回执保存逐项裁决及用例证据。
+`audit.json` 含 `reviewer_model`、`reviewer_session`、`cases`、`consistency`、`sources`。对两份冻结清单中的发现逐项填写 `adjudications`。当前回执保存逐项裁决及用例证据。
+
+- **审核会话**：`reviewer_session` 是第 3 步那个新会话的实际标识，`reviewer_model` 是它的模型标识。`run` 签发时要求有 `reviewer_session`，且与两份冻结记录的会话标识都不同。CI 对本次改动新增或重写的回执做同样检查；未记录该项的旧回执在下次重写前继续有效。标识只能说明审核不是两个盲审会话之一，它与撰写文档的会话是否不同，由运行者按第 3 步核实。
 
 - **歧义裁决**以冻结的会话标识、冒号和从 1 起的发现序号为键，例如 `session-a:1`。每项填写 `status`、盲审材料中的连续原文 `quote` 和逐条分析所有读法的 `reason`。至少两种可行读法产生不同结果时选 `confirmed`，另填能区分它们的具体例子 `witness`。原文排除其他读法时选 `excluded`；可行读法给出相同数学对象和合法输入时选 `equivalent`；证据不足时选 `unclear`。缺项或多项会使回执无效；清单为空时可提供空对象。作者对某项提出异议，用该项的 `dispute` 写明理由。
 - **公开用例**逐行填写 `line`（Markdown 行号）、`document_row`（原表五个单元格的文本）、`input`、`basis`、`select`、`expected`、`kind` 和 `reason`。同一行可给多个代入点。`input` 含 `n`、`boundary`、`parameters`。`select` 取空数组时比较全矩阵，取一个基矢时比较整列，取两个基矢时按行、列取矩阵元。矩阵元用实数或 `[实部, 虚部]`。有序基也参加比较。

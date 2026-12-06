@@ -226,7 +226,10 @@ class Rehearsal:
                 "--key", self.keys["runner"], "--out", frozen[-1],
             )  # fmt: skip
         audit = work / "audit.json"
-        audit.write_text(json.dumps(model["audit"]))
+        # Receipts signed before the audit session was recorded do not name it.
+        audit.write_text(
+            json.dumps({"reviewer_session": "rehearsed-audit-session", **model["audit"]})
+        )
         self.run(
             "tasks/review_models.py", "run", TARGET, "--runs", *frozen,
             "--audit", audit, "--key", self.keys["runner"], "--out", receipt,
