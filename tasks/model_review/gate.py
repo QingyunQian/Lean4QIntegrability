@@ -84,7 +84,9 @@ def stale(root, name, recorded):
     return f"{name} 回执已过期，复核后有变更：" + "、".join(found) if found else None
 
 
-def check_one(root, doc):
+def check_one(root, doc, *, fresh=False):
+    """Verify one receipt.  A fresh receipt, added or rewritten by the change
+    under review, must also name the session of its audit."""
     doc = specification(doc)
     name = doc.stem
     folder = root / "catalog/reviews"
@@ -99,7 +101,14 @@ def check_one(root, doc):
             run["packet_sha256"] == digest(material.encode()),
             "盲重建材料与当前文档不符",
         )
-    result = verdict(doc, payload["runs"], payload["audit"], payload["outputs"], material=material)
+    result = verdict(
+        doc,
+        payload["runs"],
+        payload["audit"],
+        payload["outputs"],
+        material=material,
+        session=fresh,
+    )
     require(result == payload["result"], "回执裁决与运行证据不符")
     require(not result["fixes"], "需要修改：" + "、".join(result["fixes"]))
     if result["manual"]:
@@ -156,9 +165,9 @@ def check(root, base=None):
     errors = []
     count = 0
 
-    def checked(label, operation, *args):
+    def checked(label, operation, *args, **options):
         try:
-            print(f"{label} {operation(*args) or '通过'}")
+            print(f"{label} {operation(*args, **options) or '通过'}")
         except (ValueError, KeyError, TypeError, IndexError, OSError) as exc:
             errors.append(f"{label}：{exc}")
 
@@ -189,7 +198,7 @@ def check(root, base=None):
             or changed.intersection({rel, review, manual})
         ):
             count += 1
-            checked(name, check_one, root, doc)
+            checked(name, check_one, root, doc, fresh=review in changed)
     if errors:
         raise ValueError("\n".join(errors))
     print(f"本次需回执的完整模型：{count} 份")

@@ -208,7 +208,26 @@ def adjudicate(doc, runs, audit, fixes, manual, *, material=None):
     return "unclear" if "unclear" in statuses else "resolved"
 
 
-def verdict(doc, runs, audit, outputs, *, archived=False, material=None):
+def auditor(runs, audit, *, required):
+    """The audit comes from a third session, distinct from both blind sessions.
+
+    Receipts signed before the session was recorded carry only the model.  The
+    runner requires the session when it issues a receipt, and CI requires it of
+    every receipt that a change adds or rewrites.
+    """
+    if not required and "reviewer_session" not in audit:
+        return
+    session = audit.get("reviewer_session")
+    require(words(session), "缺少揭题后审核的会话标识")
+    require(
+        all(run["session"] != session for run in runs),
+        "揭题后审核须使用两个盲审会话之外的第三个会话",
+    )
+
+
+def verdict(
+    doc, runs, audit, outputs, *, archived=False, material=None, session=False
+):
     """Derive the decision from evidence, both at issue time and at verification."""
     require(
         len(runs) == 2 and runs[0]["session"] != runs[1]["session"],
@@ -216,6 +235,7 @@ def verdict(doc, runs, audit, outputs, *, archived=False, material=None):
     )
     manual, fixes = [], []
     require(words(audit["reviewer_model"]), "缺少复核所用模型")
+    auditor(runs, audit, required=session)
     for run in runs:
         require(
             all(words(run[k]) for k in ("session", "model", "code")),

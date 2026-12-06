@@ -67,6 +67,7 @@ class ReviewTests(unittest.TestCase):
         request = {"n": 1, "boundary": "periodic", "parameters": {}}
         self.audit = {
             "reviewer_model": "test fixture",
+            "reviewer_session": "c",
             "cases": [
                 {
                     "kind": "exact",
@@ -110,13 +111,13 @@ class ReviewTests(unittest.TestCase):
     def decide(self):
         return verdict(self.doc, self.runs, self.audit, self.outputs)
 
-    def publish(self, key=None):
+    def publish(self, key=None, result=None):
         data = {
             "binding": binding(self.root, "example"),
             "runs": self.runs,
             "audit": self.audit,
             "outputs": self.outputs,
-            "result": self.decide(),
+            "result": result or self.decide(),
         }
         store(self.folder / "example.json", sign(data, key or self.key, "review"))
         return data
@@ -353,6 +354,47 @@ class ReviewTests(unittest.TestCase):
         self.outputs[0][0]["matrix"][0][0] = float("nan")
         with self.assertRaisesRegex(ValueError, "有限"):
             self.decide()
+
+    def test_audit_comes_from_a_third_session(self):
+        # The audit cannot be written by either blind session.
+        for session in ("a", "b", " ", None):
+            with self.subTest(session=session):
+                self.audit["reviewer_session"] = session
+                with self.assertRaisesRegex(ValueError, "会话"):
+                    self.decide()
+        self.audit["reviewer_session"] = "c"
+        self.assertEqual(self.decide()["decision"], "pass")
+        # A receipt signed before the session was recorded names only the model.
+        del self.audit["reviewer_session"]
+        self.assertEqual(self.decide()["decision"], "pass")
+        with self.assertRaisesRegex(ValueError, "揭题后审核的会话标识"):
+            verdict(self.doc, self.runs, self.audit, self.outputs, session=True)
+
+    def test_new_receipts_name_the_audit_session(self):
+        self.publish()
+        check_one(self.root, self.doc, fresh=True)
+        del self.audit["reviewer_session"]
+        self.publish()
+        # Such a receipt stands until a change rewrites it.
+        check_one(self.root, self.doc)
+        with self.assertRaisesRegex(ValueError, "揭题后审核的会话标识"):
+            check_one(self.root, self.doc, fresh=True)
+        base = self.baseline()
+        check(self.root, base)
+        # Reissuing it without the session fails, whatever else changed.
+        self.audit["sources"][0]["evidence"] = "reissued evidence"
+        self.publish()
+        with self.assertRaisesRegex(ValueError, "揭题后审核的会话标识"):
+            check(self.root, base)
+        # A runner could sign one that reuses a blind session; CI refuses it.
+        result = self.decide()
+        self.audit["reviewer_session"] = "a"
+        self.publish(result=result)
+        with self.assertRaisesRegex(ValueError, "第三个会话"):
+            check(self.root, base)
+        self.audit["reviewer_session"] = "c"
+        self.publish()
+        check(self.root, base)
 
     def test_manual_triggers_and_ambiguity(self):
         for source in ("original", "mismatch", "unavailable"):
