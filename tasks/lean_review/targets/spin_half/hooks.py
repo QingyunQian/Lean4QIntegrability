@@ -109,13 +109,15 @@ def template(name, boundary):
 
 def entry_source(name, req, row, col, expected, rejected=None):
     n, boundary = req["n"], req["boundary"]
+    spec = mapping(name)
+    # An entry is stated on the declaration that the model registers for the boundary.
     require(
-        boundary == "periodic" and type(n) is int and n in (1, 2, 3),
+        boundary in spec.get("boundaries", ()) and type(n) is int and n in (1, 2, 3),
         "Invalid probe size/boundary",
     )
     pars = settings(name, boundary).parameters(req)
     head = template(name, boundary).read_text().split("namespace ReviewChecks", 1)[0]
-    target = declaration(mapping(name), boundary)
+    target = declaration(spec, boundary)
     expr = entry_term(name, target, boundary, pars, n, row, col)
     text = (
         head

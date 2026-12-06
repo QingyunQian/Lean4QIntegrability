@@ -21,7 +21,8 @@ class PolicyTests(unittest.TestCase):
         shared = set.intersection(*(set(policy(*report)) for report in REPORTS))
         self.assertIn("tasks/lean_review/pipeline.py", shared)
         self.assertIn("tasks/lean_review/audit.md", shared)
-        self.assertFalse([path for path in shared if "/targets/" in path])
+        # The reports of one target, or of one family, share files below `targets/`.
+        # What each may bind there is checked report by report.
         for name, boundary in REPORTS:
             own = registry.folder(name)
             bound = [Path(p) for p in policy(name, boundary) if "/targets/" in p]

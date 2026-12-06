@@ -31,6 +31,8 @@ from lean_review.packet import (
     specification_binding,
 )
 from lean_review.pipeline import Pilot, proof_plan
+from lean_review.targets.spin_half import hooks as spin_half
+from lean_review.targets.spin_half import probes
 
 NAME = "demo_chain"
 RING = """# Demo chain
@@ -372,6 +374,72 @@ class TargetDirectoryTests(Fixture):
     def test_the_tables_of_a_boundary_name_no_target(self):
         self.add_boundary_folder()
         self.assertEqual(registry._scan(), {NAME: self.target})
+
+
+# The tables of the open chain as a spin-1/2 chain keeps them: an input, the entry
+# that tells the mutation apart, and the request written as a Lean term.
+OPEN_TABLES = (
+    'BLIND_CONTROL = "closing"\n'
+    'CASES = {"closing": ({"n": 2, "boundary": "openFree", "parameters": {"J": 1}}, '
+    '"00", "00", -1, -2)}\n'
+    'def parameters(req):\n    return "{ J := %d }" % req["parameters"]["J"]\n'
+)
+
+
+class SpinHalfBoundaryTests(Fixture):
+    """The steps of the spin-1/2 chains follow the boundary under review."""
+
+    def setUp(self):
+        super().setUp()
+        own = self.add_boundary_folder()
+        (own / "target.py").write_text(OPEN_TABLES)
+        (own / "Checks.lean").write_text("import Demo\nnamespace ReviewChecks\n")
+        registry.settings.cache_clear()
+        with self.mapping.open("a") as stream:
+            stream.write('openFree = "DemoChain.openFree"\n')
+        self.enterContext(patch.object(registry, "hooks", return_value=spin_half))
+
+    def test_an_entry_is_stated_on_the_declaration_of_its_boundary(self):
+        request = {"n": 2, "boundary": "openFree", "parameters": {"J": 1}}
+        source = spin_half.entry_source(NAME, request, "00", "00", -1)
+        self.assertTrue(source.startswith("import Demo\n"))
+        self.assertIn(
+            "(DemoChain.openFree.family ({ J := 1 } : Parameters)).hamiltonian 2", source
+        )
+        # The model registers no declaration for a boundary it only describes.
+        with self.assertRaisesRegex(ValueError, "Invalid probe size/boundary"):
+            spin_half.entry_source(NAME, dict(request, boundary="endField"), "00", "00", -1)
+
+    def test_the_probes_stay_on_the_boundary_under_review(self):
+        calls = []
+
+        def matrices(report, blind, aliases, *, boundary, replay=True, extra=None):
+            calls.append(boundary)
+            value = -2 if blind == "mutant" else -1
+            output = {"basis": ["00"], "matrix": [[value]]}
+            return [{"difference": None, "outputs": [output, output, output]}]
+
+        def prove(name, source, variant="original", boundary=None):
+            calls.append(boundary)
+            return {"value": []}
+
+        new = {"n": 2, "boundary": "openFree", "parameters": {"J": 2}}
+        entry = {"row": "00", "column": "00", "value": -1}
+
+        def run(request):
+            return probes.model_probes(
+                NAME, {}, {"input": request, "predicted": entry}, "original", "mutant",
+                {}, "closing", [], "openFree",
+            )  # fmt: skip
+
+        with (
+            patch.object(probes, "matrices", matrices),
+            patch.object(probes, "prove", prove),
+        ):
+            self.assertEqual(run(new)["candidate"]["entry"], entry)
+            self.assertEqual(set(calls), {"openFree"})
+            with self.assertRaisesRegex(ValueError, "new input on the registered boundary"):
+                run(dict(new, boundary="periodic"))
 
 
 if __name__ == "__main__":
