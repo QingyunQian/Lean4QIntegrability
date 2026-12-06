@@ -1,0 +1,127 @@
+{
+  "payload": {
+    "stage": "reshetikhin_condition-per_size-blind",
+    "parent": "a3ac2672382cceb7129520bcbb9674562ce56104d1e52545dbdadaa506dea121",
+    "prompt_sha256": "fdb079a3b271d2bc76c64ee67901488212a5082aa62dd76f9bb033c027cb6790",
+    "model": "gpt-6.2-astra",
+    "session": "01a24d57-80d2-7562-aedf-56d53c1af73f",
+    "answer": {
+      "applicable": {
+        "op": "given",
+        "name": "H",
+        "domain": "ChainFamily(periodic)",
+        "depends": [],
+        "body": {
+          "op": "and",
+          "args": [
+            {
+              "op": "atom",
+              "text": "2 ≤ dim(@H)"
+            },
+            {
+              "op": "forall",
+              "name": "m",
+              "domain": "ℕ",
+              "depends": [],
+              "body": {
+                "op": "exists",
+                "name": "s",
+                "domain": "sizes(@H)",
+                "depends": [
+                  "H",
+                  "m"
+                ],
+                "body": {
+                  "op": "atom",
+                  "text": "@m ≤ @s"
+                }
+              }
+            },
+            {
+              "op": "exists",
+              "name": "h",
+              "domain": "Op(Fin(dim(@H)), Fin(2))",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "atom",
+                    "text": "IsHermitian(@h)"
+                  },
+                  {
+                    "op": "forall",
+                    "name": "n",
+                    "domain": "sizes(@H) ∩ {n ∈ ℕ | 2 ≤ n}",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "atom",
+                      "text": "translationSum(periodic, length=@n, density=@h) = hamiltonian(@H, @n)"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "property": {
+        "op": "given",
+        "name": "H",
+        "domain": "ChainFamily(periodic)",
+        "depends": [],
+        "body": {
+          "op": "forall",
+          "name": "n",
+          "domain": "sizes(@H) ∩ {n ∈ ℕ | 2 ≤ n}",
+          "depends": [
+            "H"
+          ],
+          "body": {
+            "op": "exists",
+            "name": "h",
+            "domain": "Op(Fin(dim(@H)), Fin(2))",
+            "depends": [
+              "H",
+              "n"
+            ],
+            "body": {
+              "op": "and",
+              "args": [
+                {
+                  "op": "atom",
+                  "text": "IsHermitian(@h)"
+                },
+                {
+                  "op": "atom",
+                  "text": "translationSum(periodic, length=@n, density=@h) = hamiltonian(@H, @n)"
+                },
+                {
+                  "op": "exists",
+                  "name": "k",
+                  "domain": "Op(Fin(dim(@H)), Fin(2))",
+                  "depends": [
+                    "H",
+                    "n",
+                    "h"
+                  ],
+                  "body": {
+                    "op": "atom",
+                    "text": "[(@h ⊗ I) + (I ⊗ @h), [@h ⊗ I, I ⊗ @h]] = (I ⊗ @k) − (@k ⊗ I), where [A,B] = AB − BA and I is the identity on one site of dimension dim(@H)"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "negation": "Exhibit an applicable periodic family H and one size n ∈ sizes(H) with n ≥ 2. At that size, show that for every Hermitian two-site h whose periodic translation sum equals H's Hamiltonian at n, the three-site double commutator [h ⊗ I + I ⊗ h, [h ⊗ I, I ⊗ h]] lies outside the image of the map k ↦ I ⊗ k − k ⊗ I over all complex two-site operators k.",
+      "ambiguities": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDU5rSKjk5Wp6aUa9LjiTfTkBmQyZbrxaVvlP\nSk+D2mwI74O1BzEFqKkOOB9bRMK1lxj3ILQh6qNskNW/vGoHwC\n-----END SSH SIGNATURE-----\n"
+}

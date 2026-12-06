@@ -1,0 +1,308 @@
+{
+  "payload": {
+    "target": "reshetikhin_condition",
+    "specification": {
+      "sections": {
+        "Criterion condition": "5f55f8c6540c805638721fc07d8e7b552eb1b672cb8834812a84a4c9ae418ffc",
+        "Scope": "84e290b0df4e74c9e9bbca47858bfd909cb367b67cc094931a4777be052c2cce",
+        "Test cases": "4e4a50278d129d8276886096ca0f101fc0c4d2b6888180d62de18909bf667879",
+        "Lean correspondence": "44984d8eecf45f9b2552c80a4894302340810ad94a0fbd20717a35e4bc4f0e4c"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+          "periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc"
+        },
+        "catalog/terms.md": {
+          "General conventions": "e2cf260420e001622b7ab8988c7b435a01928eff7c32251eb64dd5a15cf4e955",
+          "chainFamily": "9bd5919c1ebc95b6675f4fae708ab0d08d8f7045fa11d0b2410e4bf41eafdeac",
+          "localSpace": "4cf0238ab8db8b94ea43d6863846c980f0645dfa6ad8ab694f1da963b32b23f1",
+          "densitySum": "81925e882d283f725c725000673ececa50a5fa423eebb3bd93816f45a1ffce54"
+        }
+      }
+    },
+    "upstream_payload_sha256": "8b29eebaba7e45a85c9e3c57ce72cb89a340183bd9c2b708e071c9220cb43949",
+    "evidence": {
+      "trees": [
+        {
+          "applicable": {
+            "op": "given",
+            "name": "H",
+            "domain": "chainFamily",
+            "depends": [],
+            "body": {
+              "op": "and",
+              "args": [
+                {
+                  "op": "atom",
+                  "text": "@H 是固定边界和模型参数值的一维链族。局域自由度可取目录通则涵盖的任一种，边界为 periodic，无物理约束，相互作用范围至多为周期环上连续两点（可跨越首尾）。"
+                },
+                {
+                  "op": "exists",
+                  "name": "d",
+                  "domain": "Nat",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "@d ≥ 2 是有限整数。@H 的每个允许尺寸、每个格点都使用同一有序局域空间 V(@H) = ℂ^@d。"
+                      },
+                      {
+                        "op": "forall",
+                        "name": "N",
+                        "domain": "S(@H)",
+                        "depends": [
+                          "H"
+                        ],
+                        "body": {
+                          "op": "atom",
+                          "text": "@H 在尺寸 @N 的物理空间为整个 V(@H)^{⊗@N}，@H[@N] ∈ End_ℂ(V(@H)^{⊗@N})，无扇区限制。"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "op": "atom",
+                  "text": "S(@H) ⊆ {1,2,…} 是 @H 给定的允许尺寸集。"
+                },
+                {
+                  "op": "forall",
+                  "name": "M",
+                  "domain": "Nat",
+                  "depends": [],
+                  "body": {
+                    "op": "exists",
+                    "name": "N",
+                    "domain": "S(@H)",
+                    "depends": [
+                      "H",
+                      "M"
+                    ],
+                    "body": {
+                      "op": "atom",
+                      "text": "@N ≥ @M。"
+                    }
+                  }
+                },
+                {
+                  "op": "exists",
+                  "name": "h",
+                  "domain": "End_ℂ(V(@H)^{⊗2})",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "@h† = @h。"
+                      },
+                      {
+                        "op": "forall",
+                        "name": "N",
+                        "domain": "S(@H) ∩ {2,3,…}",
+                        "depends": [
+                          "H"
+                        ],
+                        "body": {
+                          "op": "atom",
+                          "text": "@H[@N] = Q_@N[@h] = Σ_{j=0}^{@N−1} (@h)_{j,(j+1) mod @N}，等式在整个 V(@H)^{⊗@N} 上成立。第一因子作用在起点，第二因子作用在后继，其余位置取恒等。@N=2 时两项分别为 (@h)_{0,1} 和 (@h)_{1,0}。"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "property": {
+            "op": "given",
+            "name": "H",
+            "domain": "chainFamily",
+            "depends": [],
+            "body": {
+              "op": "exists",
+              "name": "h",
+              "domain": "𝒟(@H)",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "exists",
+                "name": "K",
+                "domain": "End_ℂ(V(@H)^{⊗2})",
+                "depends": [
+                  "H",
+                  "h"
+                ],
+                "body": {
+                  "op": "atom",
+                  "text": "在三个有序因子的整个 V(@H)^{⊗3} 上，[(@h)₁₂+(@h)₂₃,[(@h)₁₂,(@h)₂₃]] = (@K)₂₃−(@K)₁₂。其中 A₁₂=A⊗I、A₂₃=I⊗A，I 是 V(@H) 的恒等算符，[A,B]=AB−BA。此等式与 3 是否属于 S(@H) 无关。"
+                }
+              }
+            }
+          },
+          "negation": "先确认 applicable 成立，特别是 𝒟(H) 非空。令 Δ(K)=I_V⊗K−K⊗I_V，定义域为 End_ℂ(V^{⊗2})，陪域为 End_ℂ(V^{⊗3})。足以且必须证明，对每一个 h∈𝒟(H)，C(h)=[h₁₂+h₂₃,[h₁₂,h₂₃]] 都在 im Δ 之外。例如可对每个这样的 h 给出一个三体算符空间上的复线性泛函，使其在整个 im Δ 上为零而在 C(h) 上非零。泛函可随 h 改变。只排除某一个代表密度的全部 K，在尚有其他未排除的代表时，信息不足。"
+        },
+        {
+          "applicable": {
+            "op": "given",
+            "name": "H",
+            "domain": "chainFamily",
+            "depends": [],
+            "body": {
+              "op": "and",
+              "args": [
+                {
+                  "op": "atom",
+                  "text": "@H 为一维链族，边界为 periodic，物理约束为 None。允许任意符合张量积约定的在位自由度。相互作用支撑在至多两个连续格点内，连续区间可跨越周期接缝。"
+                },
+                {
+                  "op": "exists",
+                  "name": "d",
+                  "domain": "Nat",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "@d ≥ 2 是有限整数。@H 在每个允许尺寸的每个格点均使用同一有序在位空间 V(@H) = ℂ^(@d)。"
+                      },
+                      {
+                        "op": "forall",
+                        "name": "N",
+                        "domain": "S(@H)",
+                        "depends": [
+                          "H"
+                        ],
+                        "body": {
+                          "op": "atom",
+                          "text": "Phys(@H,@N) = V(@H)^{⊗@N}，@H[@N] ∈ End_ℂ(V(@H)^{⊗@N})，取整个物理空间。"
+                        }
+                      },
+                      {
+                        "op": "atom",
+                        "text": "S(@H) ⊆ {1,2,…}。"
+                      },
+                      {
+                        "op": "forall",
+                        "name": "M",
+                        "domain": "Nat",
+                        "depends": [],
+                        "body": {
+                          "op": "exists",
+                          "name": "N",
+                          "domain": "S(@H)",
+                          "depends": [
+                            "H",
+                            "M"
+                          ],
+                          "body": {
+                            "op": "atom",
+                            "text": "@N ≥ @M。"
+                          }
+                        }
+                      },
+                      {
+                        "op": "exists",
+                        "name": "h",
+                        "domain": "End_ℂ(V(@H)^{⊗2})",
+                        "depends": [
+                          "H",
+                          "d"
+                        ],
+                        "body": {
+                          "op": "and",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "@h† = @h。"
+                            },
+                            {
+                              "op": "forall",
+                              "name": "N",
+                              "domain": "S(@H) ∩ {2,3,…}",
+                              "depends": [
+                                "H"
+                              ],
+                              "body": {
+                                "op": "atom",
+                                "text": "@H[@N] = Q_@N[@h] = Σ_{j=0}^{@N−1} (@h)_{j,(j+1) mod @N}，等式在 End_ℂ(V(@H)^{⊗@N}) 中成立。每项按所列次序放置两个因子，其余格点取恒等。@N = 2 时两项为 (@h)_{0,1} 和 (@h)_{1,0}，各计一次。"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "property": {
+            "op": "given",
+            "name": "H",
+            "domain": "chainFamily",
+            "depends": [],
+            "body": {
+              "op": "exists",
+              "name": "h",
+              "domain": "End_ℂ(V(@H)^{⊗2})",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "atom",
+                    "text": "@h† = @h。"
+                  },
+                  {
+                    "op": "forall",
+                    "name": "N",
+                    "domain": "S(@H) ∩ {2,3,…}",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "atom",
+                      "text": "Q_@N[@h] = @H[@N] 于 End_ℂ(V(@H)^{⊗@N})，其中 Q 是 periodic 的有向双格点 densitySum。"
+                    }
+                  },
+                  {
+                    "op": "exists",
+                    "name": "K",
+                    "domain": "End_ℂ(V(@H)^{⊗2})",
+                    "depends": [
+                      "H",
+                      "h"
+                    ],
+                    "body": {
+                      "op": "atom",
+                      "text": "[(@h)₁₂ + (@h)₂₃, [(@h)₁₂, (@h)₂₃]] = (@K)₂₃ − (@K)₁₂ 于 End_ℂ(V(@H)^{⊗3})。对任一双格点算符 A，A₁₂ = A ⊗ I_{V(@H)}，A₂₃ = I_{V(@H)} ⊗ A，[A,B] = AB − BA。等式作用于三个有序因子的全空间，无论 3 是否属于 S(@H)。"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "negation": "先满足 applicable，特别是 D(H) 非空。令 V = V(H)，Δ: End_ℂ(V^{⊗2}) → End_ℂ(V^{⊗3})，Δ(K) = I_V ⊗ K − K ⊗ I_V。足以且必须证明每个 h ∈ D(H) 都有 [h₁₂+h₂₃,[h₁₂,h₂₃]] ∉ im Δ。例如，可对每个这样的 h 给出 End_ℂ(V^{⊗3}) 上的线性泛函，使其在 im Δ 上恒为零而在该 h 的双重对易子上非零。泛函可随 h 改变。仅排除一个代表密度的所有 K 时，还须覆盖其余代表密度才能否定 property。"
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAPtRBRq0LVFOuLDQx2SK7Ui8916W64WsJ4a9\nXBH8gKea1O0MGGVjjeptlOTMRaSuaZqKFAeuVDbVIgGU5eObwL\n-----END SSH SIGNATURE-----\n"
+}
