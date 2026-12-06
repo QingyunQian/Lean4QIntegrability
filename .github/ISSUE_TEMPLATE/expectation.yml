@@ -1,0 +1,78 @@
+name: 提交预期结果 / Submit an expected result
+description: 选定模型、边界、子域和判据，说明预期结论并给出依据。 / Pick a model, a boundary, a subdomain and a criterion, state the expected conclusion and cite evidence.
+title: "[预期结果] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        模型或判据的表述尚未写完整时也可以提交，登记为草稿。字段含义见[提交预期结果](https://github.com/rainshed/Lean4QIntegrability/blob/main/tasks/registry/README.zh.md)。
+
+        You can submit before the model or the criterion is fully specified. The result is then registered as a draft. The fields are explained in [Submit an expected result](https://github.com/rainshed/Lean4QIntegrability/blob/main/tasks/registry/README.md).
+  - type: input
+    id: model
+    attributes:
+      label: 模型 / Model
+      description: 目录中的名称或 ID。尚未登记的模型请先用「提交模型」表单。 / The name or ID in the catalog. For a model that is not registered yet, use the model form first.
+      placeholder: 混合场 Ising 链（MixedFieldIsing）
+    validations:
+      required: true
+  - type: input
+    id: criterion
+    attributes:
+      label: 判据 / Criterion
+      description: 目录中的名称或 ID。尚未登记的判据请先用「提交判据」表单。 / The name or ID in the catalog. For a criterion that is not registered yet, use the criterion form first.
+      placeholder: 无非平凡有限程守恒量（NoLocalCharges）
+    validations:
+      required: true
+  - type: input
+    id: boundary
+    attributes:
+      label: 边界 / Boundary
+      description: 模型设定表中的一个边界 ID。结论对几种边界都成立时，每种边界各提交一条。 / One boundary ID from the settings table of the model. If the conclusion holds for several boundaries, submit one form per boundary.
+      placeholder: periodic
+    validations:
+      required: true
+  - type: textarea
+    id: domain
+    attributes:
+      label: 子域 / Subdomain
+      description: 模型子域表中的子域 ID。子域尚未写进模型文档时，用等式或不等式写出提议的定义，可使用 LaTeX，并建议一个英文短名。 / A subdomain ID from the subdomain table of the model. If the subdomain is not in the model specification yet, state the proposed definition with equalities or inequalities (LaTeX is fine) and suggest a short English name.
+      placeholder: "transverseField，或 $h=0,\\ J\\ne0,\\ g\\ne0$（建议短名 transverseField）"
+    validations:
+      required: true
+  - type: dropdown
+    id: expectation
+    attributes:
+      label: 结论 / Expectation
+      description: 前两种结论要求判据对子域内的每组参数适用，第三种要求判据对每组参数都不适用。提交时可以尚待证明。 / The first two require the criterion to apply at every parameter of the subdomain, and the third requires it to apply at none. No proof is needed to submit.
+      options:
+        - 判别条件在全域成立 / The condition holds everywhere (holds)
+        - 判别条件在全域不成立 / The condition fails everywhere (fails)
+        - 判据在全域都不适用 / The criterion applies nowhere (not_applicable)
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: 预期结果 / Expected result
+      description: 写出具体结论及其参数范围。选择 fails 时，说明为何每组参数下的判别条件都不成立，例如给出适用于整个子域的反例族。选择 not_applicable 时，说明判据的哪一项适用条件在每组参数下都不满足。 / State the specific conclusion and its parameter range. For fails, explain why the condition fails at every parameter, for example with a family of counterexamples that covers the whole subdomain. For not_applicable, say which requirement of the scope fails at every parameter.
+    validations:
+      required: true
+  - type: dropdown
+    id: evidence
+    attributes:
+      label: 依据的类型 / Kind of evidence
+      options:
+        - 文献中已有证明 / Proved in the literature (known_theorem)
+        - 文献有相应结果，表述或范围还需核对 / In the literature, but the wording or range still needs checking (literature_to_adapt)
+        - 给出显式见证，可直接验算 / An explicit witness that a direct computation verifies (explicit_witness)
+        - 猜想 / Conjecture (conjecture)
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 文献或证据 / Source or evidence
+      description: 给出链接和可定位的公式、定理或章节。没有文献时写出推导、见证或数值依据。 / Give a link and the formula, theorem or section to look at. Without a source, write the derivation, the witness or the numerical support.
+    validations:
+      required: true

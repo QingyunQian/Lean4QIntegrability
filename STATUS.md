@@ -1,0 +1,126 @@
+# Current status
+
+English | [中文](STATUS.zh.md)
+
+After each merge, CI runs `python3 tasks/status.py --write` to generate this page from `catalog/`, `tasks/registry/`, `verifier/targets.toml` and `catalog/results/`. The [contributing guide](CONTRIBUTING.md) explains the stages.
+
+## Overview
+
+| Object | Registered | Fully stated | Formalized | Proved | Verified |
+| --- | --- | --- | --- | --- | --- |
+| Models | 0 | 0 | 0 |  |  |
+| Model boundaries | 0 | 0 | 0 |  |  |
+| Criteria | 0 | 0 | 0 |  |  |
+| Expected results | 0 | 0 | 0 | 0 | 0 |
+| Model specializations | 0 | 0 | 0 | 0 | 0 |
+| Criterion relations | 0 | 0 | 0 | 0 | 0 |
+
+An expected result has a complete statement once its registration is final, its model and criterion have full specifications, its boundary and subdomain are defined, and its evidence is recorded. It is formalized once the model and the criterion have Lean declarations for its boundary, the subdomain has a Lean predicate, and the proposition has been generated.
+
+Models and criteria are formalized one boundary at a time. A model counts as formalized once at least one of its boundaries has a Lean declaration. The row “Model boundaries” counts each combination of a model and a boundary. Combinations without a Lean declaration are listed under “Boundaries awaiting formalization”.
+
+## Open work
+
+### Models needing a rigorous specification
+
+These models have a name, an outline or a draft specification. Complete the mathematical statement so that a reader can check it before formalization. [Model guide](catalog/models/README.md)
+
+None.
+
+### Criteria needing a rigorous specification
+
+These criteria have a name, an outline or a draft specification. Complete the mathematical statement so that a reader can check it before formalization. [Criterion guide](catalog/criteria/README.md)
+
+None.
+
+### Models ready for formalization
+
+These models have complete specifications and await Lean declarations. [Submit a Lean model](Lean4QIntegrability/Models/README.md)
+
+None.
+
+### Criteria ready for formalization
+
+These criteria have complete specifications and await Lean declarations. [Submit a Lean criterion](Lean4QIntegrability/Criteria/README.md)
+
+None.
+
+### Draft expected results
+
+Complete the listed items, then remove `draft = true` from the registration. [Expected-result guide](tasks/registry/README.md)
+
+None.
+
+### Parameter subdomains awaiting formalization
+
+The model has a Lean declaration, but the parameter subdomain still needs a Lean predicate. Register the predicate under `[conditions]` in the model TOML so the proposition can be generated once its other requirements are met. [Submit a Lean model](Lean4QIntegrability/Models/README.md)
+
+None.
+
+### Boundaries awaiting formalization
+
+The model or criterion has a Lean formalization that covers only some of its boundaries. Write a Lean declaration for a listed boundary and register it under `[boundaries]` in the TOML so the propositions on that boundary can be generated. Adding a boundary leaves the declarations, propositions and receipts of the other boundaries unchanged. [Submit a Lean model](Lean4QIntegrability/Models/README.md) · [Submit a Lean criterion](Lean4QIntegrability/Criteria/README.md)
+
+None.
+
+### Propositions awaiting proof
+
+These Lean propositions have been generated and await proofs. They include the propositions of relations and of corollaries. [Submit a proof](Lean4QIntegrability/Results/README.md)
+
+None.
+
+### Proofs awaiting verification
+
+These proofs are registered. Run the listed command to generate a verification receipt. [Submit a proof](Lean4QIntegrability/Results/README.md)
+
+None.
+
+## Models
+
+None.
+
+## Criteria
+
+A criterion specifies its scope and condition. Its label records whether the literature calls a model satisfying it integrable or nonintegrable. The label is for readers. Calling a model integrable (or nonintegrable) in the sense of a criterion means that it lies in the scope, satisfies the condition and the criterion carries that label.
+
+### Labeled integrable
+
+None.
+
+### Labeled nonintegrable
+
+None.
+
+## Expected results
+
+<a id="预期结果"></a>
+
+Every expectation requires a nonempty parameter domain. `holds` and `fails` also require the criterion to be applicable throughout: for every parameter choice, `holds` asserts that the condition holds and `fails` asserts that it fails. `not_applicable` asserts that the criterion is applicable at no parameter choice, so its condition is neither claimed nor refuted. Only verified rows can be reused as proved conclusions.
+
+Registration records whether the statement is final, independently of proof progress. A final entry has complete model and criterion specifications and draws its boundary and subdomain from the model. A draft lists outstanding items under Progress. A proposed subdomain still needs to be added to the model. Conjectures can also have final registrations.
+
+None.
+
+## Relations
+
+Each registered relation has a Lean proposition of its own, proved and verified like an expected result. A specialization of models states `Model.Specializes`. An implication or exclusion of criteria states one `Criterion.Implies` or `Criterion.Excludes` per boundary. [Model specialization guide](tasks/registry/specializations.md) · [Criterion relations](catalog/knowledge/README.md#relations-between-criteria)
+
+### Model specializations
+
+None.
+
+### Criterion relations
+
+None.
+
+### Conclusions carried by relations
+
+Each row is a conclusion that a registered relation carries from a final expected result. A conclusion that needs nothing else is a corollary: when no expected result is registered for the same proposition, the proposition is generated, and once both premises have registered proofs the generator writes its proof, which needs a verification receipt like a registered proof. A conclusion that needs something else states no proposition. [How relations carry conclusions](tasks/registry/relations/README.md)
+
+None.
+
+## Auxiliary theorems
+
+These proof steps can be verified independently. The [knowledge catalog](catalog/knowledge/README.md) records lemma scopes, individual witnesses and model applications.
+
+None.

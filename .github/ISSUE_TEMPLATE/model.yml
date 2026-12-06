@@ -1,0 +1,83 @@
+name: 提交模型的自然语言表述
+description: 提交一个模型的自然语言表述，供 Lean 贡献者形式化。
+title: "[模型] "
+body:
+  - type: markdown
+    attributes:
+      value: 各字段与模型模板的必填小节一一对应。填写要求见仓库中的 catalog/models/README.zh.md。单点自由度和边界从目录中选取，定义见 catalog/sites.md 和 catalog/boundaries.md。
+  - type: input
+    id: model
+    attributes:
+      label: 模型名称与建议 ID
+      placeholder: 混合场 Ising 链（MixedFieldIsing）
+    validations:
+      required: true
+  - type: textarea
+    id: hamiltonian
+    attributes:
+      label: Hamiltonian
+      description: 写成不带上下限的求和，格点下标写成 j 加固定偏移，系数和正负号写全。可使用 LaTeX。目录以外的算符在这里定义。
+      placeholder: "$$H_N=-\\sum_j(JZ_jZ_{j+1}+gX_j+hZ_j)$$"
+    validations:
+      required: true
+  - type: dropdown
+    id: site
+    attributes:
+      label: 单点自由度
+      description: 目录中没有时选「其他」，并在 Hamiltonian 一栏写出维数、有序基和标准算符的矩阵。
+      options:
+        - spinHalf（自旋 1/2）
+        - spinOne（自旋 1）
+        - 其他
+    validations:
+      required: true
+  - type: dropdown
+    id: boundary
+    attributes:
+      label: 边界
+      description: 可多选。公用边界只有周期边界和自由端开边界。选「本模型自定义」时，须在下一栏把边界定义清楚。
+      multiple: true
+      options:
+        - periodic（周期边界）
+        - openFree（自由端开边界）
+        - 本模型自定义
+    validations:
+      required: true
+  - type: textarea
+    id: local_boundary
+    attributes:
+      label: 特殊边界
+      description: 只在选了「本模型自定义」时填写。给出边界的名字、作基底的公用边界、加在基底 Hamiltonian 上的修正项（写具体格点位置）、边界参数及取值、允许尺寸和短链上的合并约定。
+  - type: input
+    id: sizes
+    attributes:
+      label: 允许尺寸
+      placeholder: N ≥ 1
+    validations:
+      required: true
+  - type: textarea
+    id: constraint
+    attributes:
+      label: 物理约束
+      description: 无约束时留空。有约束时列出允许构型或投影，并说明算符如何作用在物理空间上。允许构型按全链字典序排列。对一般投影，列矩阵时给出物理空间的有序标准正交基，或注明所列为全链计算基下的压缩矩阵。
+  - type: textarea
+    id: parameters
+    attributes:
+      label: 参数与子域
+      description: 给出完整参数域、联合约束和命名子域的精确条件。若条件涉及多个尺寸或格点，写明哪些参数共用，哪些可逐个选取。
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: 测试用例
+      description: 写完 Lean 定义后用来测试的小尺寸算例，每种边界至少一例。给出尺寸、参数、输入和算出的结果，例如 H_2 作用在某个基矢上的展开式。可取具体参数值，也可注明参数范围，给出能直接代值的符号结果。无自由参数时填“无”。
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 来源与依据
+      description: 作者、文献及公式或章节；本文的约定与来源有何不同。
+    validations:
+      required: true

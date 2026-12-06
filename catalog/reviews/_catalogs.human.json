@@ -1,0 +1,8 @@
+{
+  "payload": {
+    "subject_sha256": "093dc77b22493cfca2e663376732a0ee9b251198d11a4cbeddd69f95c42ac460",
+    "reviewer": "Yupeng Wang（维护者授权，Codex 复核并代签）",
+    "reason": "本次目录定义新增 spinS。令 q=2s，按 m=s-k 排列 q+1 个态。把 m=s-k-1 代入升算符系数得到 √((k+1)(q-k))，降算符取伴随。在 q=0、1、2、3 时依次得到零表示、Pauli 矩阵的一半、两项 √2，以及 √3、2、√3。与英文、中文条目及 Spin 的对易子和 Casimir 恒等式核对一致。其余已批目录单元的定义摘要逐项相同。"
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAALbW9kZWwtaHVtYW4AAAAAAAAABnNoYTUxMgAAAFMAAAALc3No\nLWVkMjU1MTkAAABAL6heis4QTTdXs3h/EK/0mC4D96Vztarzik19bPByiIlcxc5+9w6ArJ\ne/32Oc6xmHbaKpbOdgBaRaVhnOWraZAg==\n-----END SSH SIGNATURE-----\n"
+}

@@ -1,0 +1,42 @@
+name: 提交模型特化
+description: 登记同一边界下两个模型子域之间的精确特化：把特例的参数代入一般模型，两端给出相同的 Hamiltonian。
+title: "[特化] "
+body:
+  - type: markdown
+    attributes:
+      value: 字段与 tasks/registry/specializations.zh.md 对应，维护者或认领者会把它整理成特例一端模型注册表文件中的一条 [[specialization]]。特化只断言代入后逐项相等，所以不需要填依据。幺正等价、对偶、相差整体常数或因子、跨边界的比较请写成 catalog/knowledge/ 中的定理。
+  - type: input
+    id: boundary
+    attributes:
+      label: 边界
+      description: 两端共用的边界 ID。同一模型内可以用该模型自己的特殊边界，跨模型须用 catalog/boundaries.md 中的公用边界 ID。
+      placeholder: periodic
+    validations:
+      required: true
+  - type: input
+    id: special
+    attributes:
+      label: 特例一端
+      description: 写成「模型 ID.子域 ID」，使用模型一览和模型文档子域表中的 ID。
+      placeholder: MixedFieldIsing.unitCoupling
+    validations:
+      required: true
+  - type: input
+    id: general
+    attributes:
+      label: 一般一端
+      description: 写法相同。
+      placeholder: MixedFieldIsing.nonzeroCouplings
+    validations:
+      required: true
+  - type: textarea
+    id: map
+    attributes:
+      label: 参数映射
+      description: 两端是不同模型时必填，把特例一端的参数写成一般一端的参数，可使用 LaTeX。两端是同一模型时留空，表示恒等映射。
+      placeholder: "$\\Delta=J_z,\\ h_{N,j}=h_z$"
+  - type: textarea
+    id: subdomains
+    attributes:
+      label: 尚未定义的子域
+      description: 某一端的子域还没有写进模型文档的子域表时，在这里写出提议的子域 ID 和精确条件，供维护者先补进模型文档。都已定义时留空。

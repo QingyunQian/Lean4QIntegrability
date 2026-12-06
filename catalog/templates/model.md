@@ -1,0 +1,73 @@
+# [Model name]
+
+English | [中文](model.zh.md)
+
+Stable ID: `ModelName`. [In one sentence, specify the degrees of freedom, interactions and constraints.]
+
+Specification status: incomplete.
+
+<!-- Copy to catalog/models/short_name.md. See catalog/models/README.md. Omit unused optional sections and remove “(optional)” from the headings you use. When complete, delete the status line and this comment. -->
+
+## Hamiltonian
+
+$$
+H_N=\sum_j\bigl(\text{[local terms with site indices written as fixed offsets from j]}\bigr)
+$$
+
+| Setting | Value |
+| --- | --- |
+| On-site degrees of freedom | `siteId` |
+| Boundary | `boundaryId` |
+| Physical constraint | [None, or a one-sentence description] |
+| Interaction range | [For example, 2 consecutive sites] |
+| Allowed sizes | [For example, $N\ge1$] |
+
+[Identify the source of each symbol. Define operators outside the catalog by matrices or in terms of catalog operators. You may give explicit sums with limits for each boundary.]
+
+## Special boundaries (optional)
+
+| Boundary ID | Base | Correction | Boundary parameters | Allowed sizes and short-chain conventions |
+| --- | --- | --- | --- | --- |
+| `localBoundaryId` | `boundaryId` | [Explicit formula for $\Delta_N$ using specific site indices] | [Symbols and domains, or “None”] | [For example, $N\ge2$. Explain how coincident corrections combine] |
+
+[Include this section only for boundaries outside the shared catalog. $H_N$ equals $H_N$ at the base boundary plus the correction.]
+
+## Physical constraint (optional)
+
+[Specify the allowed configurations or the projector $\Pi_N$, define the physical space $\mathcal H_N^{\mathrm{phys}}$ and describe the restriction or compression of full-space operators. Use the full-chain lexicographic order for allowed configurations. For a general projector, specify the ordered orthonormal basis or state that the displayed matrix is $\Pi_N A\Pi_N$ in the full computational basis.]
+
+## Parameters and subdomains
+
+[Give the parameter symbol $\theta$ and the full parameter space, including joint constraints. State explicitly if the family has no free parameters.]
+
+| Parameter | Physical meaning | Domain | Dependence on site or size |
+| --- | --- | --- | --- |
+| [Symbol] | [Meaning] | [For example, $\mathbb R$] | [For example, uniform or specified site by site] |
+
+| Subdomain ID | Exact condition | Motivation |
+| --- | --- | --- |
+| `conditionId` | [Give the parameter condition and any restrictions on boundaries, sizes or sectors. For multiple sizes or sites, distinguish shared quantities from those chosen separately.] | [For example, the zero-field limit] |
+
+## Test cases
+
+[Give at least one reproducible calculation per boundary.]
+
+| Boundary | $N$ | Parameters | Input | Result |
+| --- | --- | --- | --- | --- |
+| `boundaryId` | [For example, 2] | [Numerical values or domains of symbolic parameters. Enter “None” if there are no parameters] | [For example, $H_2\lvert00\rangle$] | [Calculated state, matrix or matrix element, possibly containing parameters that can be evaluated directly] |
+
+## Known symmetries and conserved quantities (optional)
+
+| Operator or transformation | Conditions | Relation to $H_N$ | Justification |
+| --- | --- | --- | --- |
+| [Give explicitly] | [Boundaries, subdomains and sizes] | [For example, $[H_N,Q]=0$] | [One-step derivation or precise reference] |
+
+## Equivalences and related models (optional)
+
+| Related model | Relation | Explicit transformation or parameters | Conditions |
+| --- | --- | --- | --- |
+| [Name or link] | [Unitary equivalence, parameter specialization, etc.] | [Formula] | [Boundaries, subdomains and sizes] |
+
+## Sources and rationale
+
+[Give authors, references and precise formulas or sections. Explain any differences in conventions.]

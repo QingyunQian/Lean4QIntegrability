@@ -1,0 +1,203 @@
+# 提交预期结果
+
+[English](README.md) | 中文
+
+一条预期结果选定模型、边界、模型的一个非空子域和一条判据，断言判别条件在全域成立、在全域不成立，或判据在全域都不适用，并附上依据。交付物是 `tasks/registry/<model>.toml` 中的一条 `[[task]]`。登记不需要等到证明完成，猜想也可以登记。
+
+也可以在 GitHub 的 **Issues → New issue** 填「提交预期结果」表单，由维护者或认领者整理成一条 `[[task]]`。模型之间的特化不写成 `[[task]]`，在同一份文件里登记成 `[[specialization]]`，见[提交模型之间的特化](specializations.zh.md)。判据之间的蕴含或互斥写进[知识库](../../catalog/knowledge/README.zh.md)。缺少登记只表示尚无预期结果。
+
+## 三步登记
+
+1. 在模型的注册表文件末尾加一条 `[[task]]`，照下面的例子填写。模型和判据的 ID 见[模型一览](../../catalog/models/INDEX.zh.md)和[判据一览](../../catalog/criteria/INDEX.zh.md)，子域和边界的 ID 见模型文档的子域表和设定表。
+2. 运行 `python3 tasks/prepare.py`。它检查这条登记，更新生成的 Lean 命题和双语指纹，并确认状态页能够生成。
+3. 把注册表文件和这条命令改动的文件一起提交。
+
+```toml
+[[task]]
+model = "MixedFieldIsing"
+criterion = "NoLocalCharges"
+condition = "nonzeroCouplings"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For fixed $k$ and $N\ge\max(9,2k+3)$, every $k$-local conserved quantity has the form $aI+bH_N$.'
+summary_zh = '固定 $k$，当 $N\ge\max(9,2k+3)$，所有 $k$ 局域守恒量均为 $aI+bH_N$。'
+scientific_status = "known_theorem"
+reference = "https://arxiv.org/abs/2307.16703"
+locator = "Chiba, § III"
+```
+
+本页把模型子域表中的一行称为子域，它在登记中的键是 `condition`。状态页上的「参数域」指子域对应的 Lean 谓词。
+
+## 选哪种预期
+
+| `expectation` | 断言 | 生成的 Lean 命题 |
+| --- | --- | --- |
+| `holds` | 判据对子域内的每组参数都适用，判别条件都成立 | `Claim` |
+| `fails` | 判据对子域内的每组参数都适用，判别条件都不成立 | `FailsClaim` |
+| `not_applicable` | 模型在子域内的每组参数下都不在判据的适用范围内，判别条件既不成立也不被否定 | `NotApplicableClaim` |
+
+三种预期都断言子域非空，都可以在证明前登记和定稿。`expectation` 必填，没有缺省值。
+
+- **结论要覆盖整个子域。** 依据只覆盖一部分参数，或判据只在一部分参数下不适用时，先在模型文档中定义更小的子域，再对它登记。
+- **每条登记只对一种边界。** 结论对几种边界都成立时，每种边界各登记一条，依据可以不同。
+- **同一组模型、判据、子域和边界只有一条登记。** 所以同一个组合在三种预期中只取一种。
+- **边界须在判据设定表允许的范围内。** `not_applicable` 也不例外。边界不同的模型和判据在 Lean 中是不同的系统类型，无法写成一条命题，这样的组合不登记。除边界外，检查脚本不拿判据设定表去否决一条 `not_applicable`。
+- **`fails` 只否定这一条判据。** 横场 Ising 链上 `NoLocalCharges` 为 `fails`，并不给它「可积」标签。要有这个标签，仍须证明一条带该标签的判据。
+
+## 选哪种依据
+
+`scientific_status` 记录依据的类型。
+
+| `scientific_status` | 何时使用 | `reference` 和 `locator` |
+| --- | --- | --- |
+| `known_theorem` | 文献中已有证明 | 必填 |
+| `literature_to_adapt` | 文献有相应结果，但表述、假设或范围与本库的判据还需核对 | 必填 |
+| `explicit_witness` | `summary` 给出显式见证，直接计算即可验证 | 可选 |
+| `conjecture` | 猜想，在 `summary` 中写明数值或启发式依据 | 可选 |
+
+## 字段
+
+登记中出现下面两张表以外的字段会报错。
+
+### 必填字段
+
+| 字段 | 含义 | 草稿可否暂缺 |
+| --- | --- | --- |
+| `model`、`criterion` | 目录中的稳定 ID。`criterion` 只能引用判据目录中的判据，不能引用知识库中的定理 | 否 |
+| `condition` | 模型子域表中的一个子域 ID，也用作 Lean 标识符。子域的精确条件只写在模型文档里 | 否。子域尚未定义时另写 `domain` |
+| `boundary` | 模型设定表「边界」一行中的一个边界 ID，可以是公用边界，也可以是该模型自己定义的特殊边界 | 否。边界尚未列入模型时也照常填写 |
+| `expectation` | 三种预期之一，取值见「选哪种预期」 | 否 |
+| `summary`、`summary_zh` | 预期得到的具体结果，例如见证、阈值或文献结果需要改写之处。TOML 中用单引号可以直接写反斜杠 | 可以。草稿也可以只写一种语言 |
+| `scientific_status` | 依据的类型，取值见上一节 | 可以 |
+| `reference`、`locator` | 出处的链接，以及可定位的公式、定理或章节。只有两种文献类依据必填 | 可以 |
+
+### 可选字段
+
+| 字段 | 缺省 | 含义 |
+| --- | --- | --- |
+| `draft` | 定稿 | 草稿写 `draft = true`，定稿时删去这一行 |
+| `domain`、`domain_zh` | 无 | 只用于草稿，且仅当子域尚未写进模型文档：写出提议的子域定义，可用 LaTeX |
+| `locator_zh`、`locator_shared` | 无 | 见下一小节 |
+| `verification_target` | `<model>_<criterion>_<boundary>_<condition>` | 验收目标名。一般不写，只在需要沿用已发布的目标名时指定 |
+
+### 中英文字段
+
+定稿的登记包含中英文两版文字。英文用 `summary`、`domain`、`locator`，中文用 `summary_zh`、`domain_zh`、`locator_zh`。下列内容两种语言共用，只写无后缀的字段。
+
+- 只含公式的子域定义。
+- `Chiba, § III`、`Eq. (162)` 这类带编号的定位。
+- 其他无需翻译的出处标记，例如作者姓名。此时另写 `locator_shared = true`。
+
+新增或修改一种语言的字段时，在同一个 PR 中更新另一种语言，用词参照[术语对照](../../docs/i18n/glossary.md)。CI 只检查配对，不做翻译。只能写一种语言时，把登记标为草稿，只写这一种语言。状态页会把缺的语言列为定稿缺项，你或其他人补上之后再定稿。也可以填 Issue 表单。[双语文档规则](../../docs/i18n/README.zh.md#预期结果字段)
+
+## 草稿与定稿
+
+带 `draft = true` 的登记是草稿。草稿进仓库，列在[当前状态](../../STATUS.zh.md)的「待定稿的预期结果」中，逐项写明还缺什么，任何人都可以接手补全。删去这一行就是定稿，检查随即要求下表各项齐全。
+
+| 定稿要求 | 草稿缺这一项时 |
+| --- | --- |
+| 模型和判据都有完整的自然语言表述，不带「表述状态：待补全」 | 先补全并通过[模型复核](../model_review/README.md)或[判据复核](../criterion_review/README.md) |
+| `boundary` 列在模型设定表的「边界」一行中 | 在模型文档中补上这种边界 |
+| `condition` 是模型子域表中的子域 ID | 把子域写进模型文档。在此之前用 `domain` 写出提议的定义 |
+| 有 `summary` 和合法的 `scientific_status`，文献类依据另有 `reference` 和 `locator` | 补上 |
+| 文字字段中英文两版齐全 | 补上另一种语言 |
+
+定稿表示已经说清要证明什么、在哪个范围内证明、依据是什么，与是否已证明无关。只有定稿的登记才生成 Lean 命题。状态页把登记状态、依据类型和进度分三栏列出。
+
+**子域和边界只有一份定义。** 精确条件只写在模型文档的子域表里，状态页上的公式从那里读取，登记不重复书写。子域已在模型文档中定义的登记不能再写 `domain`。给已定稿的模型添加子域属于修改模型，须重新通过模型复核。
+
+模型或判据日后退回草稿，或删去被引用的边界或子域时，引用它的定稿登记会让检查失败，据此可以找出需要重新核对的结果。模型、判据和预期结果可以在同一个 PR 中依次补全并定稿。
+
+## 示例
+
+### 草稿：提议一个新子域
+
+子域 `ferromagnetic` 还没有写进模型文档，所以登记带 `draft = true`，并用 `domain` 写出提议的定义。
+
+```toml
+[[task]]
+draft = true
+model = "MixedFieldIsing"
+criterion = "NoLocalCharges"
+condition = "ferromagnetic"
+boundary = "periodic"
+expectation = "holds"
+domain = '$J>0,\ g\ne0,\ h\ne0$'
+summary = 'The general-parameter theorem specializes to $J>0$.'
+summary_zh = '一般参数定理在 $J>0$ 上的特化。'
+scientific_status = "known_theorem"
+reference = "https://arxiv.org/abs/2307.16703"
+locator = "Chiba, § III"
+```
+
+### 判别条件不成立
+
+下例登记横场 Ising 链上的一个非平凡守恒量。对所选子域的每组参数，它都反驳 `NoLocalCharges` 的判别条件。
+
+```toml
+[[task]]
+model = "MixedFieldIsing"
+criterion = "NoLocalCharges"
+condition = "transverseField"
+boundary = "periodic"
+expectation = "fails"
+summary = '$Q_N=\sum_j(Z_jY_{j+1}-Y_jZ_{j+1})$ is conserved for every $N\ge5$ and lies outside the span of $I,H_N$.'
+summary_zh = '$Q_N=\sum_j(Z_jY_{j+1}-Y_jZ_{j+1})$ 对每个 $N\ge5$ 都守恒，且不在 $I,H_N$ 张成的空间中。'
+scientific_status = "explicit_witness"
+```
+
+### 判据不适用
+
+下例假设目录中有一个周期自旋 $1$ 链 `SpinOneChain`。`NoLocalCharges` 要求单点自由度为自旋 $1/2$，所以它对这个模型的全部参数都不适用。[定义](../../Lean4QIntegrability/Core/Catalog/NotApplicable.lean)
+
+```toml
+[[task]]
+model = "SpinOneChain"
+criterion = "NoLocalCharges"
+condition = "all"
+boundary = "periodic"
+expectation = "not_applicable"
+summary = 'The on-site dimension is $3$, whereas the criterion requires spin $1/2$.'
+summary_zh = '单点维数为 $3$，不满足判据要求的自旋 $1/2$。'
+scientific_status = "explicit_witness"
+```
+
+## 提交前检查
+
+```sh
+python3 tasks/prepare.py
+```
+
+这条命令先检查每条登记，有问题时按条目列出并停下，每条附注册表文件的行号。登记无误后，它依次更新生成的 Lean 命题和注册表文字的双语指纹，生成两份状态页但不写入，再核对登记与模型文档、判据适用范围是否相符。它的输出为中文。
+
+| 输出 | 含义 |
+| --- | --- |
+| `生成命题：已更新` | 新命题已写入 `Lean4QIntegrability/Tasks/`，并由生成的 `Lean4QIntegrability/Tasks.lean` 导入。提交前运行 `lake build --wfail` |
+| `双语指纹：已记录` | 所列字段的中英文两版被记为已核对。请确认确实逐条核对过 |
+| `状态页：生成无误` | 两份状态页能够生成。列出的页面合并后由 CI 更新，不要提交 |
+| `全部通过，可以提交` | 把注册表、`tasks/registry/i18n/` 下的指纹和生成器更新的 Lean 文件一起提交 |
+
+`python3 tasks/prepare.py --check` 只检查，不写入任何文件。`python3 tasks/generate.py --list` 列出已生成的命题。
+
+## 报错对照
+
+关于某条登记的报错以注册表文件和行号开头。字段名或 ID 拼错时，报错会给出最接近的已登记写法。
+
+| 报错中的关键词 | 原因 | 处理 |
+| --- | --- | --- |
+| `未知字段` | 字段名拼错，或写了「字段」一节没有的字段 | 按提示改正，或删去这一行 |
+| `缺少` | 四个 ID 字段或 `expectation` 没有写 | 补上。草稿也要写全这五项 |
+| `必须引用判据目录` | `criterion` 不是判据目录中的 ID | 改正拼写。知识库中的定理不能当判据引用 |
+| `尚无定义` | 子域 ID 拼错，或子域还没有写进模型文档 | 改正拼写，或把子域写进模型文档，或在草稿中用 `domain` 提议 |
+| `请删去` | 子域已由模型文档定义，登记又写了 `domain` | 删去 `domain` |
+| `还不能定稿` | 定稿要求有缺项，冒号后逐项列出 | 补齐所列各项，或加上 `draft = true` |
+| `登记重复` | 同一组模型、判据、子域和边界已有一条登记 | 合并成一条，三种预期中只取一种 |
+| `不在判据允许的范围内` | 模型的设定或登记的边界超出判据的适用范围 | 核对登记。判据确实不适用时改为 `not_applicable`。边界超出时这个组合不登记 |
+| `supply en translation` | 定稿登记的文字字段缺少英文或中文一版，`zh` 的情形类似 | 补上另一种语言，或把登记标为草稿 |
+| `mathematical expressions differ` | 两种语言的公式不一致 | 对照两版改正 |
+
+## 合并之后
+
+定稿的预期结果合并后不需要手工组合命题。模型和判据按边界逐一形式化。当子域已登记在模型 TOML 的 `[conditions]` 中，并且模型和判据的 TOML 都在 `[boundaries]` 中登记了这条预期结果的边界，生成器就会为它写出 Lean 命题，名为 `Tasks.<Model>.<Criterion>.<boundary>.<condition>`。同一个子域登记在两种边界上时得到两条命题。此前它在[当前状态](../../STATUS.zh.md)中显示为等待，并注明缺哪一项。[提交模型的 Lean 表述](../../Lean4QIntegrability/Models/README.zh.md) · [提交判据的 Lean 表述](../../Lean4QIntegrability/Criteria/README.zh.md)
+
+`holds` 和 `fails` 的命题有三项义务：子域非空，每组参数都在判据的适用范围内，以及逐点证明判别条件或其否定。`not_applicable` 的命题有两项义务：子域非空，以及对每组参数证明模型不在适用范围内。只有 Lean 证明通过验收后，该登记才能作为已证结论复用。证明时如果发现判据的适用性与登记不符，按[提交证明](../../Lean4QIntegrability/Results/README.zh.md)中的步骤先报告，再修改登记。

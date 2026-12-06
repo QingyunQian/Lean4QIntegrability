@@ -1,0 +1,92 @@
+name: 提交判据的自然语言表述
+description: 提交一条判据的自然语言表述：判别条件、适用范围，以及文献惯例上的「可积」或「不可积」标签。
+title: "[判据] "
+body:
+  - type: markdown
+    attributes:
+      value: 各字段与判据模板的小节一一对应。填写要求见仓库中的 catalog/criteria/README.zh.md。单点自由度、边界和术语从 catalog/sites.md、catalog/boundaries.md、catalog/terms.md 中选取。证明路线、推论、判据之间的关系、单个见证和有限范围结果请贡献到 catalog/knowledge/；哪些模型满足或不满足本判据，请用「提交预期结果」表单登记。
+  - type: input
+    id: criterion
+    attributes:
+      label: 判据名称与建议 ID
+      placeholder: 无非平凡有限程守恒量（NoLocalCharges）
+    validations:
+      required: true
+  - type: textarea
+    id: condition
+    attributes:
+      label: 判别条件
+      description: 一条带全部量词的公式，可使用 LaTeX，量词按依赖顺序从左到右写。有多项条件时逐项编号。再用一两句话复述，并注明用到的术语 ID。
+      placeholder: "$$\\forall k\\ \\exists B(k)\\ \\forall N\\ge B(k)\\ \\forall Q\\in\\mathcal L_{N,k}:\\ [H_N,Q]=0\\Rightarrow Q=aI+bH_N$$"
+    validations:
+      required: true
+  - type: dropdown
+    id: verdict
+    attributes:
+      label: 标签
+      description: 文献惯例把满足本判据的模型称为可积还是不可积。
+      options:
+        - 可积
+        - 不可积
+    validations:
+      required: true
+  - type: dropdown
+    id: site
+    attributes:
+      label: 适用的单点自由度
+      description: 可多选。
+      multiple: true
+      options:
+        - spinHalf（自旋 1/2）
+        - spinOne（自旋 1）
+        - 任意
+        - 其他（在「适用范围」中写明）
+    validations:
+      required: true
+  - type: dropdown
+    id: boundary
+    attributes:
+      label: 适用的边界
+      description: 可多选。
+      multiple: true
+      options:
+        - periodic（周期边界）
+        - openFree（自由端开边界）
+        - 任意
+    validations:
+      required: true
+  - type: input
+    id: constraint
+    attributes:
+      label: 物理约束
+      description: 填“无”“任意”，或用一句话说明允许哪一类约束。
+      placeholder: 无
+    validations:
+      required: true
+  - type: input
+    id: range
+    attributes:
+      label: 相互作用范围
+      description: 填“至多 r 个连续格点”或“任意”。
+      placeholder: 至多 2 个连续格点
+    validations:
+      required: true
+  - type: textarea
+    id: applicable
+    attributes:
+      label: 适用范围
+      description: 除上面几项之外，系统还须满足、需要逐条证明的前提，逐项编号，例如每个 Hamiltonian 自伴。
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: 测试用例（选填）
+      description: 写完 Lean 判据后可以用来测试它的情形，每条写“情形 → 预期结论”，两三条即可。例如范围 k=0 时条件自动成立。涉及具体模型的结论请用「提交预期结果」表单。
+  - type: textarea
+    id: source
+    attributes:
+      label: 来源与依据
+      description: 作者、文献及可定位的定理、公式或章节，本文对边界、尺寸、量词或归一化的改动，以及文献为什么把满足本判据的模型称为可积或不可积。
+    validations:
+      required: true

@@ -1,0 +1,344 @@
+"""Rehearse the submission of one model, from its first review to the signed approval.
+
+The rehearsal copies the repository, removes the receipts of one registered model and
+issues them again with throwaway keys. Every command is the one a review runner types.
+The reviewer sessions are the only part that is replayed: their answers are read from
+the receipts that the repository already holds for this model. The receipt of one
+parameter subdomain follows the approval, with the answers written below. While the
+model has no receipts in the repository there is nothing to replay, and the rehearsal
+says so and succeeds.
+"""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TARGET, BOUNDARY = "xyz_longitudinal_field", "periodic"
+KEYS = {
+    "runner": ("MODEL_REVIEW_PUBLIC_KEY", "LEAN_REVIEW_PUBLIC_KEY"),
+    "person": ("MODEL_HUMAN_PUBLIC_KEY", "LEAN_HUMAN_PUBLIC_KEY"),
+}
+# What the signed report of a model records.
+RESULT = {
+    "binding",
+    "kernel",
+    "controls",
+    "unassigned_mutations",
+    "observations",
+    "blind_control",
+    "calibration",
+    "candidate",
+    "discrepancies",
+}
+# Fields that the current prompts ask for and the recorded sessions were not asked.
+SUPPLEMENTS = {"reference": {"allowed_sizes": "fun (N : ℕ) => 1 ≤ N"}}
+# One parameter subdomain of the model: its key, the reference that a reviewer writes
+# from the row alone, and the check file that the runner then adds for the kernel.
+SUBDOMAIN = "zeroFieldGeneric"
+SUBDOMAIN_TERM = (
+    "fun (p : Parameters) => p.hz = 0 ∧ 0 < p.Jx ∧ 0 < p.Jy ∧ 0 < p.Jz ∧ "
+    "p.Jx ≠ p.Jy ∧ p.Jx ≠ p.Jz ∧ p.Jy ≠ p.Jz"
+)
+SUBDOMAIN_SESSIONS = {
+    "reference": {
+        "session": "rehearsed-subdomain-session",
+        "answer": {
+            "reference": SUBDOMAIN_TERM,
+            "rationale": "The row asks for zero field and three positive, distinct couplings.",
+        },
+    },
+    "reveal": {
+        "session": "rehearsed-subdomain-session",
+        "answer": {
+            "checks": {
+                check: {
+                    "status": "match",
+                    "location": SUBDOMAIN,
+                    "evidence": "The registered predicate states the conditions of the row.",
+                }
+                for check in ("condition", "lean_crosswalk")
+            }
+        },
+    },
+}
+SUBDOMAIN_CHECK = f"""import Lean4QIntegrability.Models.XYZLongitudinalField.Conditions
+
+open Lean4QIntegrability Lean4QIntegrability.XYZLongitudinalField
+
+namespace ReviewChecks
+
+def reference : Parameters → Prop :=
+  {SUBDOMAIN_TERM}
+
+theorem equivalent (p : Parameters) :
+    {SUBDOMAIN} p ↔ reference p := Iff.rfl
+
+end ReviewChecks
+"""
+
+# Runs in the copy. It answers each reviewer session from the recording and then
+# calls the real command, so prompts, signatures and kernel checks are all live.
+DRIVER = """
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import review_lean
+from lean_review import sessions
+from model_review.packet import digest
+from model_review.signatures import sign
+from model_review.storage import save
+
+RECORDED = json.loads(Path(sys.argv[1]).read_text())
+
+
+def answer(work, label, prompt, key, *, parent, resume=None):
+    payload = {
+        "stage": label,
+        "parent": parent,
+        "prompt_sha256": digest(prompt.encode()),
+        "model": sessions.REVIEWER,
+        "session": RECORDED[label]["session"],
+        "answer": RECORDED[label]["answer"],
+    }
+    if parent is None:
+        del payload["parent"]
+    envelope = sign(payload, key, sessions.ROLE)
+    save(work / (label + ".json"), envelope, exclusive=True)
+    return envelope
+
+
+sessions.answer = answer
+sys.argv = ["review_lean.py", *sys.argv[2:]]
+try:
+    sys.exit(review_lean.main())
+except (
+    OSError,
+    ValueError,
+    TypeError,
+    KeyError,
+    IndexError,
+    subprocess.SubprocessError,
+) as error:
+    sys.exit(f"Lean review failed: {error}")
+"""
+
+
+class Rehearsal:
+    def __init__(self, tree, verbose=False):
+        self.tree = tree
+        self.verbose = verbose
+        self.env = dict(os.environ)
+        self.keys = {}
+
+    def log(self, text):
+        print(text, flush=True)
+
+    def run(self, *args, expect=0, contains=None):
+        """Run a command in the copy and require its exit status and, optionally, its output."""
+        result = subprocess.run(
+            [sys.executable, *map(str, args)],
+            cwd=self.tree,
+            env=self.env,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        output = result.stdout + result.stderr
+        if self.verbose:
+            print(output, end="")
+        status = result.returncode if isinstance(result.returncode, int) else 1
+        ok = (status != 0) if expect == "fails" else (status == expect)
+        if not ok or (contains and contains not in output):
+            sys.exit(
+                f"Unexpected outcome of {' '.join(map(str, args))}\n"
+                f"expected status {expect}"
+                + (f" and output containing {contains!r}" if contains else "")
+                + f", got status {status}\n{output[-3000:]}"
+            )
+        return output
+
+    def prepare(self):
+        """Copy the tools and the catalog. Share the Lean sources and their build."""
+        for path in ROOT.iterdir():
+            if path.name in ("tasks", "catalog"):
+                shutil.copytree(
+                    path,
+                    self.tree / path.name,
+                    ignore=shutil.ignore_patterns("__pycache__"),
+                )
+            elif path.name != ".git":
+                (self.tree / path.name).symlink_to(path)
+        (self.tree / "tasks/_rehearse_lean.py").write_text(DRIVER)
+        for name, variables in KEYS.items():
+            key = self.tree.parent / name
+            subprocess.run(
+                ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)],
+                check=True,
+            )
+            self.keys[name] = key
+            public = key.with_suffix(".pub").read_text().strip()
+            self.env.update(dict.fromkeys(variables, public))
+
+    def recorded(self):
+        """The reviewer deliverables of this model, as the repository holds them."""
+        model = json.loads((ROOT / "catalog/reviews" / f"{TARGET}.json").read_text())[
+            "payload"
+        ]
+        lean = {}
+        folder = ROOT / "catalog/lean_reviews" / TARGET / BOUNDARY
+        for path in sorted(folder.glob("*.json")):
+            payload = json.loads(path.read_text())["payload"]
+            if "prompt_sha256" in payload:
+                answer = {**payload["answer"], **SUPPLEMENTS.get(path.stem, {})}
+                lean[path.stem] = {"session": payload["session"], "answer": answer}
+        return model, lean
+
+    def withdraw(self):
+        """Return to the state of a submission that has not been reviewed yet."""
+        (self.tree / "catalog/reviews" / f"{TARGET}.json").unlink()
+        # A report under another key is no evidence here, so this model comes first.
+        shutil.rmtree(self.tree / "catalog/lean_reviews")
+
+    def model_review(self, model):
+        self.log("1. model review: two frozen blind reconstructions, then the audit")
+        work = self.tree.parent / "model"
+        receipt = self.tree / "catalog/reviews" / f"{TARGET}.json"
+        frozen = []
+        for label, run in zip("ab", model["runs"], strict=True):
+            folder = work / label
+            folder.mkdir(parents=True)
+            (folder / "reconstruction.py").write_text(run["code"])
+            (folder / "findings.json").write_text(
+                json.dumps({"ambiguities": run["ambiguities"]})
+            )
+            frozen.append(work / f"{label}.json")
+            self.run(
+                "tasks/review_models.py", "freeze", TARGET, folder,
+                "--session", run["session"], "--model", run["model"],
+                "--key", self.keys["runner"], "--out", frozen[-1],
+            )  # fmt: skip
+        audit = work / "audit.json"
+        audit.write_text(json.dumps(model["audit"]))
+        self.run(
+            "tasks/review_models.py", "run", TARGET, "--runs", *frozen,
+            "--audit", audit, "--key", self.keys["runner"], "--out", receipt,
+        )  # fmt: skip
+        check = (
+            "from pathlib import Path; from model_review.gate import check_one; "
+            f"print(check_one(Path.cwd(), Path('catalog/models/{TARGET}.md')))"
+        )
+        self.env["PYTHONPATH"] = "tasks"
+        self.run("-c", check, contains="通过双盲复核")
+
+    def lean(self, command, *args, **expectation):
+        return self.run(
+            "tasks/review_lean.py", command,
+            "--target", TARGET, "--boundary", BOUNDARY, *args, **expectation,
+        )  # fmt: skip
+
+    def lean_review(self, lean):
+        self.log("2. Lean review: reference, blind readings, audit and kernel checks")
+        # Without a report and without a signing key nothing can pass.
+        self.lean("replay", expect="fails", contains="Missing signed stage")
+        recording = self.tree.parent / "lean-sessions.json"
+        recording.write_text(json.dumps(lean))
+        self.run(
+            "tasks/_rehearse_lean.py", recording, "run",
+            "--target", TARGET, "--boundary", BOUNDARY, "--key", self.keys["runner"],
+            expect=2,
+        )  # fmt: skip
+        folder = self.tree / "catalog/lean_reviews" / TARGET / BOUNDARY
+        report = json.loads((folder / "report.json").read_text())
+        result, verdict = report["payload"]["result"], report["payload"]["verdict"]
+        if set(result) != RESULT or not result["kernel"].get("allowed_sizes"):
+            sys.exit(f"Unexpected contents of the report: {sorted(result)}")
+        checks = [finding.get("check") for finding in verdict["findings"]]
+        if verdict["decision"] != "human" or checks != ["unreviewed_core"]:
+            sys.exit(f"Unexpected verdict of the first registration: {verdict}")
+        self.log("3. replay without the reviewer, then the domain approval")
+        output = self.lean("replay", expect=2)
+        sha = output.split("report SHA-256 ")[1].split()[0]
+        approval = (
+            "--report-sha256", sha, "--reviewer", "Rehearsal",
+            "--reason", "Rehearsed approval of the shared definitions",
+        )  # fmt: skip
+        self.lean(
+            "approve", *approval, "--key", self.keys["runner"],
+            expect="fails", contains="签名无效",
+        )  # fmt: skip
+        if (folder / "human.json").exists():
+            sys.exit("An approval under the wrong key was stored")
+        self.lean("approve", *approval, "--key", self.keys["person"])
+        self.lean("replay", contains="human_approved")
+        return sha
+
+    def subdomain(self, command, *args, **expectation):
+        return self.run(
+            command, *args, "--target", TARGET, "--condition", SUBDOMAIN, **expectation
+        )
+
+    def subdomain_review(self, sha):
+        self.log("4. one parameter subdomain: its own receipt, no person, same report")
+        recording = self.tree.parent / "subdomain-sessions.json"
+        recording.write_text(json.dumps(SUBDOMAIN_SESSIONS))
+        issue = ("tasks/_rehearse_lean.py", recording, "run")
+        # The reference is frozen first. The kernel then needs the check file that states it.
+        self.subdomain(*issue, "--key", self.keys["runner"], expect="fails")
+        check = self.tree / "tasks/lean_review/targets/spin_half" / TARGET
+        check = check / "conditions" / f"{SUBDOMAIN}.lean"
+        check.parent.mkdir(exist_ok=True)
+        check.write_text(SUBDOMAIN_CHECK)
+        # The units behind the predicate were approved with the boundary, so it passes.
+        self.subdomain(
+            *issue, "--key", self.keys["runner"], contains=f"{SUBDOMAIN}: pass"
+        )
+        self.subdomain("tasks/review_lean.py", "replay", contains=f"{SUBDOMAIN}: pass")
+        # The check file and the receipt of a subdomain are no input of the boundary report.
+        self.lean("replay", contains=f"human_approved, report SHA-256 {sha}")
+
+    def rehearse(self):
+        model, lean = self.recorded()
+        self.prepare()
+        self.withdraw()
+        self.log("0. a Lean review cannot start before the model review")
+        self.lean("replay", expect="fails", contains=f"catalog/reviews/{TARGET}.json")
+        self.model_review(model)
+        self.subdomain_review(self.lean_review(lean))
+        self.log(f"Rehearsal of {TARGET}/{BOUNDARY} passed")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--verbose", action="store_true", help="Show every output")
+    parser.add_argument("--keep", action="store_true", help="Keep the copy")
+    args = parser.parse_args()
+    recorded = (
+        ROOT / "catalog/reviews" / f"{TARGET}.json",
+        ROOT / "catalog/lean_reviews" / TARGET / BOUNDARY / "report.json",
+    )
+    if not all(path.exists() for path in recorded):
+        print(f"No rehearsal: {TARGET}/{BOUNDARY} has no receipts in the repository")
+        return 0
+    tmp = Path(tempfile.mkdtemp(prefix="rehearse-submission-"))
+    try:
+        tree = tmp / "repository"
+        tree.mkdir()
+        Rehearsal(tree, args.verbose).rehearse()
+    finally:
+        if args.keep:
+            print(f"Kept {tmp}")
+        else:
+            shutil.rmtree(tmp, ignore_errors=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,80 @@
+"""Check the independent blind mutation and the unblinded reviewer's new matrix entry."""
+
+from model_review.evaluate import require
+
+from ...checks import prove
+from ...discrepancy import exact
+from ...evidence import matrices
+from ...registry import settings
+from .hooks import entry_source
+
+
+def number(value):
+    """An integer or [real part, imaginary part], with a real pair written as its integer."""
+    if isinstance(value, list) and len(value) == 2 and value[1] == 0:
+        return value[0]
+    return value
+
+
+def prediction(candidate):
+    """The one matrix entry that a candidate predicts.
+
+    The audit prompt asks for an entry {row, column, value} and names no field for it,
+    so the entry is recognized by its shape and not by the key the reviewer chose.
+    """
+    entries = [
+        value
+        for value in candidate.values()
+        if isinstance(value, dict) and {"row", "column", "value"} <= set(value)
+    ]
+    require(len(entries) == 1, "Candidate must predict one matrix entry")
+    return entries[0]
+
+
+def model_probes(
+    name, natural, candidate, original, mutant, aliases, variant, observations
+):
+    def observe(program, req):
+        return matrices(natural, program, aliases, extra=req)[0]
+
+    req, row, col, old, new = settings(name).CASES[variant]
+    old, new = number(old), number(new)
+    nominal, changed = observe(original, req), observe(mutant, req)
+    require(
+        nominal["difference"] is None
+        and old != new
+        and exact(nominal["outputs"][2], row, col) == old
+        and exact(changed["outputs"][2], row, col) == new,
+        f"Blind reconstructions missed the kernel-checked {variant} control",
+    )
+
+    req = candidate["input"]
+    require(
+        req["boundary"] == "periodic"
+        and req not in [case["input"] for case in observations],
+        "Candidate must use a new input on the registered boundary",
+    )
+    settings(name).parameters(req)
+    entry = prediction(candidate)
+    row, col, expected = str(entry["row"]), str(entry["column"]), entry["value"]
+    integers = expected if isinstance(expected, list) else [expected]
+    require(
+        len(row) == len(col) == req["n"]
+        and set(row + col) <= {"0", "1"}
+        and len(integers) in (1, 2)
+        and all(type(part) is int for part in integers),
+        "Invalid matrix entry in candidate",
+    )
+    # The proof needs the size to be allowed, so the kernel rejects any other size.
+    source = entry_source(name, req, row, col, expected)
+    axioms = prove(name, source)
+    observed = observe(original, req)
+    require(
+        all(exact(out, row, col) == number(expected) for out in observed["outputs"][:2]),
+        "Upstream programs disagree with the candidate's checked matrix entry",
+    )
+    return {
+        "blind_control": matrices(natural, mutant, aliases, replay=False),
+        "calibration": {"original": nominal, variant: changed},
+        "candidate": {"axioms": axioms, "observation": observed, "entry": entry},
+    }

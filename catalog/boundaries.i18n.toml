@@ -1,0 +1,11 @@
+["/boundary-conditions"]
+en = "80be25a66e9c0e81749502e3cfc5c250eb3a7f4dfac95cb145e4efb49aecbe45"
+zh = "6cf1b7d928112e88b4d3387dfe16fc711fa36b44191cc0e7980d1a30bcc2dd36"
+
+["/boundary-conditions/periodic-periodic-boundary"]
+en = "abcd605a0d0b6b4875c1ad45ed752ef58cc5bfd4a2c6ad2538b774597d087534"
+zh = "6556545494d639d0dc5769b4414485ec6a7c480997a867d25136386c4da4c71f"
+
+["/boundary-conditions/openfree-open-boundary-with-free-ends"]
+en = "38d42f286aca13b8ad1d20417f9f900bab0d4b9501308ccce769c90cfa0ed415"
+zh = "dd771d75513d8f0cdbd84e4df351eaf810d65367c3686aa6c47239c5ff1677b1"

@@ -1,0 +1,63 @@
+["/submit-an-expected-result"]
+en = "c92c73b9f0cf66362b6e9088d2d70267c928d0cbead7fc851615eea63f8cac1d"
+zh = "9a31538f16e5e46254cc694a289e631128fbf29e9a3b7a7f62d6988e27d5b90a"
+
+["/submit-an-expected-result/register-in-three-steps"]
+en = "5ad0f1b26af834fe5e8ce94958dff872dc67c88d58db27cfe3cff97ad9a3bf5a"
+zh = "34fd61a9c864ed69f2ed664f4822a19cec7c2e55f7d53b5ea897ad7dbc522dd9"
+
+["/submit-an-expected-result/choose-the-expectation"]
+en = "92c40f720ad02e262587cc1caa85e80a63abff7b67b99a00339f485ad0caed6d"
+zh = "9f04d166d10c1072bec6eabde2193a396539fb1a9ad983cf43e447bf528c9c0b"
+
+["/submit-an-expected-result/choose-the-kind-of-evidence"]
+en = "a8b37aa2204731e99c979b21c6a3ee53f538962006ca98c58332b5a81ec8737e"
+zh = "8b1a0f4174bd84e174607a2fe43869a8514474405150e5b25c5d9edfb457067f"
+
+["/submit-an-expected-result/fields"]
+en = "637bb6083fc8c161c101867c5183f5c9dd98982465094303b7d5c2691db05453"
+zh = "344dbf90b965e41c7bf7279ba7c9b01eff7e0452a8ca46b07ab96800a3f2b205"
+
+["/submit-an-expected-result/fields/required-fields"]
+en = "b2c88875651222cc4f719bdd360bde475c1d8fe79bb0cd7f132be86975f30ad8"
+zh = "ce02ac84ce3cc4b2d35f1bb222dba04802f433f92e92775ffb15c8c0cc3b069f"
+
+["/submit-an-expected-result/fields/optional-fields"]
+en = "923b6ee51d6d0be017c69f8f7d76033192504906db3b1c0e95582da292aa0273"
+zh = "68a7da77c42d13aa7ddb4b91a9fc1662eb80864bb767f26fd3efac52bf6ea23f"
+
+["/submit-an-expected-result/fields/text-in-both-languages"]
+en = "6a33c760c80d8098aa5a0f294aeb9812b766243ccc210189e85968565cca828b"
+zh = "29d7b17e906a2b5b65f081cbcc63cf8e629a93f23e2f94b980de3e7a42099125"
+
+["/submit-an-expected-result/drafts-and-final-entries"]
+en = "d3e8ee2ccd12f078f03744cbdb4148f875717a6393364fe33a53602ee448ac8c"
+zh = "531d0e09d6ff8b7b0ec6d3aee521b5effe2199c6a04d122d1797f7204506307b"
+
+["/submit-an-expected-result/examples"]
+en = "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92"
+zh = "0d53f08678d8101b0c7e5053b30224fc671c55051770ba18207435ead7ad37bd"
+
+["/submit-an-expected-result/examples/a-draft-that-proposes-a-new-subdomain"]
+en = "a596d7fa733c8f263d1c15aef1ddaf90a5945622bf916a26d84ac3b6a31604ce"
+zh = "6b568e040571d17283e902b30f2a0a2a4e40430369d26fa83666135030b30102"
+
+["/submit-an-expected-result/examples/the-criterion-condition-fails"]
+en = "8509e297a50507ca572c57c13e0462416b9ccd8e7d95e0cc5736a45cc825b754"
+zh = "75378e1b915eb0a34ec3a3ff23bbed1933b7ef6c5a6a4beb3fc97cec181e09a8"
+
+["/submit-an-expected-result/examples/the-criterion-does-not-apply"]
+en = "4e78e18c385b3ae8fb71aec3c05a9ca37977b9c24c11c8edcdaedb1c7f295a5f"
+zh = "5f684c0841146f12c70723f14f27d644096a688f3ab8ff2b9ac10e1fa4578d73"
+
+["/submit-an-expected-result/before-you-submit"]
+en = "30305d2468f45cd9aa6c5d9c84a6c77d7c19e2342ecd91afe2784a9d1c40e299"
+zh = "259ba596f749d9d79c9d37bef340063d7c470dd5cb20043340a43a421bbe1cad"
+
+["/submit-an-expected-result/error-messages"]
+en = "df14c5dc4616bdef32005ecbe4482b1dfec6fb7c63d93b4dc5192b5d91fd4d58"
+zh = "79ac66e6e66332164981829c6da779f814ada3c4dc8cd219569e5e60ce263b28"
+
+["/submit-an-expected-result/after-the-merge"]
+en = "9625b2c152946751207b748e8cd722939315170c16a09e4e81dd3c247f996427"
+zh = "a1e787f29f7609aa256d3823ff3b38e23656b80c2c4e86055b749712c87663c9"

@@ -1,0 +1,73 @@
+# Contributing to Lean4QIntegrability
+
+English | [中文](CONTRIBUTING.zh.md)
+
+Each kind of contribution has its own guide, kept in the directory it applies to. Find what you want to contribute in the table below. The linked guide is all you need to read. The two specification guides, the two Lean formalization guides, the expected-result guide and the status page are available in English and Chinese. The other guides are in Chinese.
+
+| I want to contribute | What to submit | Guide |
+| --- | --- | --- |
+| A model specification | A Markdown file in `catalog/models/` | [Submit a model specification](catalog/models/README.md) |
+| A criterion specification | A Markdown file in `catalog/criteria/` | [Submit a criterion specification](catalog/criteria/README.md) |
+| A Lean formalization of a model | Lean source and a TOML mapping alongside the model specification | [Formalize a model in Lean](Lean4QIntegrability/Models/README.md) |
+| A Lean formalization of a criterion | Lean source and a TOML mapping alongside the criterion specification | [Formalize a criterion in Lean](Lean4QIntegrability/Criteria/README.md) |
+| An expected result | A `[[task]]` entry in the task registry | [Submit an expected result](tasks/registry/README.md) |
+| An exact specialization between models | A `[[specialization]]` entry in the task registry | [Submit a specialization between models](tasks/registry/specializations.md) |
+| A relation between criteria (`implies`, `excludes`) | A document in the knowledge base and a `[relation]` table in the TOML file beside it | [Relations between criteria](catalog/knowledge/README.md#relations-between-criteria) |
+| A proof | Lean source that compiles and an entry in the verification targets | [Submit a proof](Lean4QIntegrability/Results/README.md) |
+
+Lemmas, explicit witnesses and theorems that fall outside these three kinds of relation belong in the [knowledge base](catalog/knowledge/README.md).
+
+The contributions form a pipeline, and a different person can take each step.
+
+1. **Specify.** Each model and each criterion starts as a rigorous specification written in mathematical notation and prose.
+2. **Formalize.** A contributor translates the specification into Lean.
+3. **Register an expected result.** An expected result states that a model, under a given boundary condition and on a given parameter subdomain, satisfies a criterion or fails it. You can register it as a draft and finalize it once the model and the criterion both have complete specifications.
+4. **Prove.** Once the result is final and the model, the subdomain and the criterion all have Lean formalizations, the [generator](tasks/generate.py) produces the Lean proposition. A contributor proves it and submits the proof for verification.
+
+## Current status and next steps
+
+The [status page](STATUS.md) is generated from the registries. It shows how far each model, criterion and expected result has progressed, and lists the work that is open at each step. Each list opens with a line that says what its items still need and links to the guide to follow. Each item shows how many expected results are waiting on it. To pick up a task, choose an item from one of the lists.
+
+The status pages are committed so that they can be read on GitHub, but a contribution does not change them. After each merge into `main`, CI regenerates them and commits the result. An expected result carries its registry text in both languages, as the [bilingual documentation policy](docs/i18n/README.md#expected-result-fields) describes.
+
+```sh
+python3 tasks/status.py
+python3 tasks/status.py --check
+python3 tasks/status.py --json
+```
+
+Without a flag, or with `--check`, the script builds `STATUS.md`, `STATUS.zh.md` and the overview pages `INDEX.md` and `INDEX.zh.md` in `catalog/models/` and `catalog/criteria/` without writing them. It reports an error if they cannot be generated and lists the pages that the merge will update. `--diff` shows how they will change. With `--json`, it prints English status data. Use `--json --lang zh` for Chinese.
+
+Leave these pages out of your change, so that two open pull requests never conflict over them. CI fails a change that touches them and prints the command that restores them. Only the CI run after the merge uses `--write`.
+
+## General conventions
+
+- When you draw on the literature, credit the original authors and cite the specific equation, theorem or section. Say which parts are original constructions, which are conjectures and which are results proved in the literature. List the authors in the “Sources and rationale” section of the model or criterion specification.
+- Write a contribution in either language. For Markdown pages in the bilingual scope, the same pull request (PR) supplies the other version. CI checks the pair and does not translate. Model and criterion specifications, their templates and guides, and this guide must exist in both languages before the PR is merged. Record each reviewed pair as the [bilingual documentation policy](docs/i18n/README.md) describes. An agent working in this repository follows [AGENTS.md](AGENTS.md).
+- For a submission made through an issue form, a maintainer or volunteer can prepare the PR, linking the original issue and crediting the contributor.
+- A new or revised complete model specification goes through a format check, two independent blind reconstructions and a check against its sources. In a blind reconstruction, a separate session that sees only the specification rebuilds the model as a program. The person running the review attaches a signed receipt to the PR, which records the inputs and the outcome of the review. The [model review guide](tasks/model_review/README.md) explains when a human decision is required. Reviewers leave subject-matter feedback on the same PR.
+- A new or revised complete criterion specification goes through a format check, two independent blind reconstructions of its predicates and an unblinded review. The person running the review attaches a signed receipt to the PR. The review can pass automatically when the evidence is complete and consistent. The [criterion review guide](tasks/criterion_review/README.md) explains when a human decision is required.
+- The `lean-review` CI check replays the signed review of every registered Lean formalization against its reviewed English specification: each registered boundary of each model and criterion, and each parameter subdomain that has a receipt. A new Lean registration needs review coverage in the same PR: the directory of review settings and the signed receipts of every registered boundary. [Lean formalization review](tasks/lean_review/README.md)
+- A PR that submits the Lean formalization of a model or a criterion leaves the shared review tools unchanged, including the files that a family of review targets shares. When a submission shows a defect in them, fix it in a separate PR with a regression test and merge that PR first, so that the receipts of the submission are issued by tools that its author did not change.
+
+## Lean code checks
+
+Lean source must compile with zero warnings under `lake build --wfail`, the same command that CI runs. The rules live in [lakefile.toml](lakefile.toml): mathlib’s standard linters are enabled, with the file-header and 100-character line-length checks turned off for now. The same rules apply to code written by people and by agents.
+
+- When fixing a warning, keep the theorem statement and its hypotheses unchanged. If a linter flags a redundant hypothesis, raise it in the PR so that reviewers can decide whether to change the statement.
+- Don’t disable a linter rule to silence a warning. If an exception is necessary, use `set_option linter.<rule> false in` to limit it to a single declaration and give the reason on the line above.
+- The files under `Lean4QIntegrability/Tasks/` are generated. Fix a warning there by changing the [generator](tasks/generate.py).
+- Editing a verified proof, even without touching its statement, changes the `proof_sha256` in its receipt. Rerun the verifier and update the corresponding record in `catalog/results/`.
+
+## Reviews and issue reports
+
+| What you are reviewing or reporting | What to include |
+| --- | --- |
+| A specification | Identify the formula, parameter, boundary condition or quantifier that needs to change. Cite the passage in the source or give a counterexample. |
+| Fidelity of a Lean formalization | Link the specification and the corresponding Lean declaration. Identify the condition that the formalization adds, omits or changes. |
+| Implementation and verification | Give the commit, the target name, the shortest command that reproduces the issue, and the actual output. In the PR that fixes the issue, link the report and name the targets you re-verified. |
+| A result that disagrees with the literature or with a registered expectation or relation | Link the registry entry and cite the passage in the source. Give the Lean statement you proved, or the smallest counterexample with its system size, boundary and parameters. If you can tell, say where the disagreement arises: the source, the specification, the Lean formalization or the registered scope. |
+
+A disagreement of the last kind is a finding in its own right. It means that the source, the specification, the Lean formalization or the registered scope has a problem. Report it before you change the registry entry, so that the fix lands where the problem is. The PR that fixes it links the report.
+
+To talk with other contributors or to share feedback on the project’s core workflow, join our [Discord server](https://discord.gg/MjvGh2Tsw) or email Yupeng Wang at `yupeng.wang [at] ista [dot] ac [dot] at`.

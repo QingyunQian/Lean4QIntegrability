@@ -1,0 +1,5 @@
+# New Markdown files directly inside these directories join the bilingual corpus.
+directories = ["catalog/models", "catalog/criteria"]
+
+# Individual pages can also opt in without enabling their entire directory.
+pages = ["README.md", "CONTRIBUTING.md", "catalog/sites.md", "catalog/boundaries.md", "catalog/terms.md", "catalog/templates/model.md", "catalog/templates/criterion.md", "tasks/registry/README.md", "tasks/registry/specializations.md", "docs/i18n/README.md", "Lean4QIntegrability/Models/README.md", "Lean4QIntegrability/Criteria/README.md", "Lean4QIntegrability/Results/README.md", "catalog/knowledge/README.md", "tasks/registry/relations/README.md"]

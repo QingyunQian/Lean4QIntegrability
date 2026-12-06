@@ -1,0 +1,35 @@
+name: 审核与问题报告
+description: 指出自然语言表述、Lean 表述、证明或工具中的具体问题。
+title: "[审核或报错] "
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 问题类别
+      options:
+        - 自然语言表述或文献依据
+        - Lean 表述与自然语言表述的对应
+        - 证明或验收
+        - 结果与文献或登记不符
+        - 生成器、工具或文档
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: 文档、声明或目标
+      description: 请附文件链接、公式编号、目标名或提交版本。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 现象、预期及依据
+      description: 数学问题请对照原文或给出反例。工具问题请给出复现命令和实际输出。
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: 建议修正及影响范围（可选）
+      description: 指出哪些模型、判据、任务或验收记录可能受影响。

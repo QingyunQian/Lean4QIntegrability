@@ -1,0 +1,35 @@
+["/model-name"]
+en = "d3ba60949515842af584418793bd725f49c72c1073b6ea1747f3045233f68977"
+zh = "fa2f51da7e1b06b8e0cb669a258c2ba845fe85e1fa03166cf108a7f0e82ef99f"
+
+["/model-name/hamiltonian"]
+en = "ae555052d60038c8524fe4390059ffe456d26a4a29aab37c11e4c6b8c5f32269"
+zh = "822f7962dd12e0fc9ae82fc3584d555ca6a7f41112d9bda228ec0291f0930697"
+
+["/model-name/special-boundaries-optional"]
+en = "69ac9539f0e3c74b535f0871ddc83286cc08470c1fd972bfd832623cdab46255"
+zh = "4f63518c7c6775f402fd12b7fecf0f4e8edf279c52a262b761b4fc2df31f7597"
+
+["/model-name/physical-constraint-optional"]
+en = "165a0897065cd7de24e56617b9e1a69047f6ce1cd65daa2afcadcf962cd1e597"
+zh = "5d7cd36f52fff65fa6ec21a85cce16a170de7e8d6fe3b4251c41ff44f5a28fc0"
+
+["/model-name/parameters-and-subdomains"]
+en = "fbaf33581daec66aa48d1e45f8db17001de25a529ff43a18a5b742c794391615"
+zh = "e2628b735c584ef3d1f82a2795516b84fa0dd252be6eb17d4d87062c3a2f43a7"
+
+["/model-name/test-cases"]
+en = "7cae824164e9b0cf68f7feb116d8b4dba2d44804c6e244bcd9dc671c080d8e38"
+zh = "f299d4af45280e7fd9f7d675c8ac79ea21fd5b02979a12500c1ec4924702dd0d"
+
+["/model-name/known-symmetries-and-conserved-quantities-optional"]
+en = "11bd8c1a45380ce2d88a9e97c5432fb8a92f9842e8ced66f3e4101d668cb2b48"
+zh = "f129958e41139583a581b18d0325c68a5242652af5ca2c503c85326367544af4"
+
+["/model-name/equivalences-and-related-models-optional"]
+en = "7915dd179041a16458ace58da51430a38338c20fd3f50f21b336591fe2407d03"
+zh = "5db72df7e3ce881b3424ec8520895079b741b16ae2f1ed9338c3deeb0b4f8547"
+
+["/model-name/sources-and-rationale"]
+en = "50b37563f0b431016006dc0f7024bf619b14c5c8a8ae5425b927c67f3010c00c"
+zh = "b9485d2bf8c1522e5c782e94b91d1b3ee7622830027e2a32ae92222087fe1bd2"

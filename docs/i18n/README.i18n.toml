@@ -1,0 +1,19 @@
+["/bilingual-documentation"]
+en = "2f9daa42679ce285198c6e528c6e381382a8a406dccc4f4109e43e379958eeda"
+zh = "470e0ec204c079683bb419bffcbeb787cd31b83ec0da6338993ca4ccaf2d874c"
+
+["/bilingual-documentation/coverage"]
+en = "91f843ddbb5e3c96407b7e7db602bd1fd161588298fc5445dfda2705fe86dc55"
+zh = "1d69f08dd19033dc724efa3cf2942eb4d148fdd5fff99bbf5a2dc0793da1c1f3"
+
+["/bilingual-documentation/preparing-a-pair"]
+en = "5cbeb367d8ac620b63ff158c2e8ac4cc9306fa304a440d36f20bcf75ed66cc90"
+zh = "6f0b6ec3dadfb3c1730bc90658ab625625466d2d225074438768e390f75e3af3"
+
+["/bilingual-documentation/confirmation-and-review"]
+en = "cb73edac1ea47f90b9ea3dd95be4ab741ca4195e44230800385bf5bb6019ed84"
+zh = "b448923360a0f73443d35ba5255200333a25f7a32a470cb415c759f114545e06"
+
+["/bilingual-documentation/expected-result-fields"]
+en = "ff15ae53bc4ffb4660f7ec078b47875ee74167fc921e0c8d1c452cbc4f568ec1"
+zh = "384f26dfbcedb9afeb6d68d82e682736e88d411beae1773e72bdc306182b38b7"

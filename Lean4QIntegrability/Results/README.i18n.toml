@@ -1,0 +1,27 @@
+["/submit-a-proof"]
+en = "caa481e40ffbf556854e90c066d1385f74a80dbf9776c95621499d4d5396777a"
+zh = "e63a2d9dd6d1a5ec8bc88b71ba76a8d97c697e7f29f7e25367827a2f52877bb0"
+
+["/submit-a-proof/claiming"]
+en = "fcb76a3932192dc31b88c34d72c17fd422e7d029c471c740e3fa3b3fd30f3e50"
+zh = "d96d52d206dda2b3a70f3989bd61b265c62504fba9060ebc3ec252ab7462ab4a"
+
+["/submit-a-proof/what-to-prove"]
+en = "dd00a9acbe6ecec19987daa49bfaa35a05f59d66ee4af38430b5dfc19a1a9ea3"
+zh = "53d710ab347c955fda8f630f0476e4347c5388df25636b8011af4cd47a467abe"
+
+["/submit-a-proof/proofs-of-relations"]
+en = "c838a46d59c211a1fcb346a6dcbadeac6666ad967bb16221daee7d4ba609b260"
+zh = "bad73b3a25115f7dc773822440bdfe91c15d19e4a9071457fb446751f9e75e07"
+
+["/submit-a-proof/how-to-submit"]
+en = "2a36e4613aad66b44573ed5b9d05e912c48e8cd774cff0e7b1a3fa1b73f0c10e"
+zh = "78ab5939c11a017122b4ef280f77f5720f44e152b4d70cdc6a31633d29e68e41"
+
+["/submit-a-proof/checks-before-submitting"]
+en = "7d40e36d1daecbb6404a5ecae9de991a7668c092ab67b712659a902dd5f3a394"
+zh = "bdfeb51d8227fe039bb8d16e86e8193ea1e50da7b50776f339390f75ab36f620"
+
+["/submit-a-proof/after-the-merge"]
+en = "9b8411b0622875782f9e8f5abd7cd530fb7587a49bbb1a61d4542cad7dc609b2"
+zh = "ec749821677b46ccd3252a94a4b829eadafdff3df0fc9c76749680534c0e0261"

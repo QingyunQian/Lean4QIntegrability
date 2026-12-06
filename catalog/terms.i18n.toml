@@ -1,0 +1,27 @@
+["/terminology"]
+en = "187dc7021f88d3eb98e88671c4fd5bb5f7aaeaa41d132197692010e690aa441c"
+zh = "d59ef29a030877c46151717e3e5a41aad51caa8766f101fee61441b95bd0de19"
+
+["/terminology/chainfamily-chain-family"]
+en = "a79ed705544c72a896759d33243dd8f72a86bbbfe48ad01a11e418969403834a"
+zh = "fc802f5afeba08e66adc112b005ee0f3ff707af39161b15428c2c7e5aa56246d"
+
+["/terminology/localspace-local-space-mathcal-l_nk"]
+en = "a5136eab64a9ab8f11827288a7ff4e00e1a193f5f87f0cf194c576b37e8032aa"
+zh = "2e7242de81420a8584361779a855059e9075746ef81946c88fd736bc5dffe2ad"
+
+["/terminology/localcharge-k-local-conserved-quantity"]
+en = "fa58aa7421f1e78a85e246f5b83cd5d76362e88db84a6b4ba7b15f132a58b029"
+zh = "3301ad41bd1eaddc0d7ae734dbe3cc1861c190cc2a721774197d58b9121af95d"
+
+["/terminology/trivialcharge-trivial-conserved-quantity"]
+en = "8fef207bb74d42ee856b4a703c09a728fb47672b9a37b00a52cade763129bbc9"
+zh = "53469f8da2c3db6a3202fbce088e253943648fc6490f85bee91b9946207cdff1"
+
+["/terminology/compressedlocalspace-compressed-local-space-mathcal-lmathrmphys_nk"]
+en = "ecb46bab71f153aa166213d80516ef22e18cad90b6a95db88b757d51e7c6ee74"
+zh = "0d6aaac60dfb07bbef9f246b8a562f07081e629427d5ad05e6283fe6a134ddaf"
+
+["/terminology/densitysum-operator-generated-by-a-density"]
+en = "8af95ae6d1db209f7b9f4eb10d7f15dee03da832ead55d97e2d0ec0b58115bbf"
+zh = "0469127965013f3bfaa6332796013167d0bbbd9aaf0085c2ac73667f73a56530"

@@ -1,0 +1,30 @@
+name: 认领形式化或证明
+description: 认领一个待形式化的模型或判据、一个已发布的命题或其中一个引理。
+title: "[认领] "
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 贡献内容
+      options:
+        - 模型的 Lean 表述
+        - 判据的 Lean 表述
+        - 注册模型与判据组合
+        - 证明完整命题
+        - 证明子引理
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: 目标和版本
+      description: 填写模型文档或判据文档的链接、任务 ID 或 Lean 声明。已发布命题请附所在提交或固定版本链接。
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 本次认领范围
+      description: 说明准备提交什么、依赖哪些已完成的工作，以及希望谁协助审核。
+    validations:
+      required: true

@@ -1,0 +1,104 @@
+{
+  "Lean4QIntegrability.Core.Catalog.Basic": {
+    "Lean4QIntegrability.Claim": "structure d9eee7a0eefe172f",
+    "Lean4QIntegrability.Claim.restrict": "theorem aeb4967b943c2332",
+    "Lean4QIntegrability.Criterion": "structure 0767364d532d9ed1",
+    "Lean4QIntegrability.FailsClaim": "def a73e728c83077521",
+    "Lean4QIntegrability.Model": "structure a7221e9f44ceba9f"
+  },
+  "Lean4QIntegrability.Core.Catalog.NotApplicable": {
+    "Lean4QIntegrability.NotApplicableClaim": "structure e06266fa9e582209",
+    "Lean4QIntegrability.NotApplicableClaim.not_fails": "theorem ccf3a30830e6b4b9",
+    "Lean4QIntegrability.NotApplicableClaim.not_holds": "theorem 2554275e632cf611",
+    "Lean4QIntegrability.NotApplicableClaim.restrict": "theorem 192b646c46ef8aca"
+  },
+  "Lean4QIntegrability.Core.Catalog.Relation": {
+    "Lean4QIntegrability.Claim.exclude": "theorem b1b43d7ba5f5bdd9",
+    "Lean4QIntegrability.Claim.excludeOn": "theorem d30cb76280dcfd7e",
+    "Lean4QIntegrability.Claim.imply": "theorem bd43aa3ae8a06ca4",
+    "Lean4QIntegrability.Claim.specialize": "theorem e6d3bb778f7a4bd4",
+    "Lean4QIntegrability.Criterion.Excludes": "def 5bdf9116e06ce039",
+    "Lean4QIntegrability.Criterion.Excludes.symm": "theorem 15b0395b932b9c4a",
+    "Lean4QIntegrability.Criterion.Implies": "def 13e1da1ab8f21da4",
+    "Lean4QIntegrability.FailsClaim.of_implies": "theorem 61f5584c60f2812a",
+    "Lean4QIntegrability.Model.Specializes": "structure e52efa59316bd93b",
+    "Lean4QIntegrability.Model.Specializes.of_subset": "theorem 0ce3c4a21de365c3",
+    "Lean4QIntegrability.NotApplicableClaim.specialize": "theorem 4f3b80c09e03e4ca"
+  },
+  "Lean4QIntegrability.Core.Lattice.Chain": {
+    "Lean4QIntegrability.Boundary": "inductive d04694c9008fcced",
+    "Lean4QIntegrability.Boundary.starts": "def 7e2b0acc5d1c2e8d",
+    "Lean4QIntegrability.Chain.offset": "def 3b35becec334e3df",
+    "Lean4QIntegrability.Chain.offset_val": "theorem f4e4efd6f876ebab",
+    "Lean4QIntegrability.Chain.productAt": "def ecfe6b48ae3d4dc5",
+    "Lean4QIntegrability.Chain.productSum": "def b69de425366ba5fd",
+    "Lean4QIntegrability.Chain.shift": "def a6f62f38888eea00",
+    "Lean4QIntegrability.Chain.shift_apply": "theorem 7c30a517349dbd24",
+    "Lean4QIntegrability.Chain.translationSum": "def 3347a92cae7b387b",
+    "Lean4QIntegrability.Chain.translationSum_isHermitian": "theorem e016c979d7327de0",
+    "Lean4QIntegrability.instDecidableEqBoundary": "def e46c56f844f69c05"
+  },
+  "Lean4QIntegrability.Core.Lattice.Family": {
+    "Lean4QIntegrability.ChainFamily": "structure ebf2e0958ab00243"
+  },
+  "Lean4QIntegrability.Core.Lattice.Locality": {
+    "Lean4QIntegrability.Chain.IsLocalCharge": "def 0e16104e74db57ad",
+    "Lean4QIntegrability.Chain.IsTrivialCharge": "def 41d7b1dced8636bd",
+    "Lean4QIntegrability.Chain.embed_shift_mem_rangeLE": "theorem bd460e34c82648e5",
+    "Lean4QIntegrability.Chain.one_mem_rangeLE": "theorem 99bb8f867a59c3cd",
+    "Lean4QIntegrability.Chain.rangeLE": "def 4d6b02e2c35221ae",
+    "Lean4QIntegrability.Chain.rangeLE_mono": "theorem d162e9222ca0f32d",
+    "Lean4QIntegrability.Chain.translationSum_mem_rangeLE": "theorem cf5a3a7c6f8ff43f"
+  },
+  "Lean4QIntegrability.Core.Lattice.Operator": {
+    "Lean4QIntegrability.Op": "def 355bb221f78c90ad",
+    "Lean4QIntegrability.Op.embed": "def 5302fd31d0f98d0a",
+    "Lean4QIntegrability.Op.embedLinear": "def b882fa7a8c92542b",
+    "Lean4QIntegrability.Op.embedLinear_apply": "theorem ed62fc8550d9b8fa",
+    "Lean4QIntegrability.Op.embed_add": "theorem e9cb0f31dd4883cb",
+    "Lean4QIntegrability.Op.embed_apply": "theorem b15d117e41a82bb5",
+    "Lean4QIntegrability.Op.embed_conjTranspose": "theorem 9a45c2928d9f88da",
+    "Lean4QIntegrability.Op.embed_embed": "theorem 70e53ff2e646fa39",
+    "Lean4QIntegrability.Op.embed_mul": "theorem e778f27ab357cec2",
+    "Lean4QIntegrability.Op.embed_neg": "theorem 3e535c4a59be5213",
+    "Lean4QIntegrability.Op.embed_one": "theorem 758738a31f4c06a2",
+    "Lean4QIntegrability.Op.embed_smul": "theorem a72926a69ca4e594",
+    "Lean4QIntegrability.Op.embed_sub": "theorem 38489f6f82a85ae5",
+    "Lean4QIntegrability.Op.embed_sum": "theorem da59a7048992f823",
+    "Lean4QIntegrability.Op.embed_zero": "theorem 661d0d459877b1eb",
+    "Lean4QIntegrability.Op.site": "def 711cecb410ec2f3b",
+    "Lean4QIntegrability.Op.tensor": "def cbf212e447c5d000",
+    "Lean4QIntegrability.Op.tensor_apply": "theorem e3c77477da1622b7",
+    "Lean4QIntegrability.Op.tensor_conjTranspose": "theorem 4d37df54b5644e87",
+    "Lean4QIntegrability.Op.tensor_mul": "theorem f75c680fe91f90a4"
+  },
+  "Lean4QIntegrability.Core.Spin.Basic": {
+    "Lean4QIntegrability.Spin.Level": "def 0f7a6275ae300248",
+    "Lean4QIntegrability.Spin.Mat": "def 593d37f79a805792",
+    "Lean4QIntegrability.Spin.casimir": "theorem 0762ff4b724af8b0",
+    "Lean4QIntegrability.Spin.lowering": "def f0245deefd3f2706",
+    "Lean4QIntegrability.Spin.lowering_apply": "theorem 3acbb1fd8842540e",
+    "Lean4QIntegrability.Spin.raising": "def decc95b4ddb14ca9",
+    "Lean4QIntegrability.Spin.raising_lowering_comm": "theorem 674e2ddc1d16ef76",
+    "Lean4QIntegrability.Spin.raising_one": "theorem 7ba34ef02b4baa3d",
+    "Lean4QIntegrability.Spin.sx": "def cbee73b64837d7d3",
+    "Lean4QIntegrability.Spin.sy": "def 41502699f7003a89",
+    "Lean4QIntegrability.Spin.sz": "def eb45dd867bec8dcf",
+    "Lean4QIntegrability.Spin.sz_one": "theorem 5d3f541250a2b5ec",
+    "Lean4QIntegrability.Spin.sz_raising_comm": "theorem 58e949f7f4603061"
+  },
+  "Lean4QIntegrability.Core.Spin.Pauli": {
+    "Lean4QIntegrability.Pauli": "inductive 6d1493909b4f73e4",
+    "Lean4QIntegrability.Pauli.matrix": "def 6dc10bf79eee78d8",
+    "Lean4QIntegrability.Pauli.matrix_isHermitian": "theorem 24de954c1164e115",
+    "Lean4QIntegrability.Pauli.two_sx": "theorem 84647cbcd8b8723c",
+    "Lean4QIntegrability.Pauli.two_sy": "theorem 600607da611449fc",
+    "Lean4QIntegrability.Pauli.two_sz": "theorem 1a8a07cd92bc0e93",
+    "Lean4QIntegrability.PauliString": "def 26ede4f61d48fe79",
+    "Lean4QIntegrability.PauliString.toOp": "def 9560e5dd6eee327c",
+    "Lean4QIntegrability.PauliString.toOp_isHermitian": "theorem 7b9697db86d76097",
+    "Lean4QIntegrability.instDecidableEqPauli": "def 7bdf5d003475be4e",
+    "Lean4QIntegrability.instReprPauli": "def da795ca180f7434c",
+    "Lean4QIntegrability.instReprPauli.repr": "def 586a208c544bb96a"
+  }
+}

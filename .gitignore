@@ -1,0 +1,5 @@
+/.lake/
+__pycache__/
+.DS_Store
+/.ruff_cache/
+/docs/submission_tests.md

@@ -1,0 +1,165 @@
+"""Prepare a change to tasks/registry/ for submission with one command (Python 3.11+).
+
+First every registered expected result and specialization is checked: the shape of
+the entry, then what it refers to in the catalogue.  The run stops there if anything is wrong,
+because everything below is derived from the registry.  Otherwise it brings the
+derived files up to date: the generated Lean propositions and the bilingual
+fingerprints of the registry text.  It builds the status pages without writing
+them, since CI rewrites them on the default branch after the merge.  Last it
+runs the model and criterion checks, which compare the entries with the
+settings of the catalogue.  With --check nothing is written and stale files are
+reported.
+"""
+
+import argparse
+import sys
+from itertools import groupby
+from pathlib import Path
+
+import tomllib
+
+import check_criteria
+import check_i18n
+import check_models
+import generate
+import status
+from expected_results import RegistryError, registry_files
+
+ROOT = Path(__file__).resolve().parents[1]
+REGISTRY = ROOT / "tasks" / "registry"
+
+
+def say(text, error=False):
+    """Print in the order of the run, whether or not the two streams share a terminal."""
+    print(text, file=sys.stderr if error else sys.stdout, flush=True)
+
+
+def rel(path):
+    return path.relative_to(ROOT).as_posix()
+
+
+def listed(paths):
+    return "、".join(rel(path) for path in paths)
+
+
+def report(error):
+    """Print the problems of the registry, one block per entry."""
+    count = len(error.problems)
+    say(f"登记有 {count} 处问题，修正后重新运行：\n", error=True)
+    for (path, line, label), group in groupby(
+        error.problems, key=lambda p: (p.path, p.line, p.label)
+    ):
+        say(f"{rel(path)}:{line}  {label}".rstrip(), error=True)
+        for problem in group:
+            say(f"  - {problem.message}", error=True)
+
+
+def unrecorded():
+    """Registry files whose bilingual text differs from its record, with the fields concerned.
+
+    A file whose two versions do not pair up is left to the full check, which says why.
+    """
+    for path in registry_files(REGISTRY):
+        try:
+            current = check_i18n.registry_entries(path)
+        except (ValueError, TypeError):
+            continue
+        record = REGISTRY / "i18n" / path.name
+        saved = tomllib.loads(record.read_text()) if record.exists() else {}
+        changed = sorted(
+            key
+            for key in current.keys() | saved.keys()
+            if current.get(key) != saved.get(key)
+        )
+        if changed:
+            yield path, changed
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="write nothing; report what is wrong or stale",
+    )
+    args = parser.parse_args()
+    write = not args.check
+    stale = "已过期，去掉 --check 重新运行即可更新"
+
+    # 1. The registry itself.  Nothing derived from it is touched while it is wrong.
+    try:
+        state = status.collect("zh")
+    except RegistryError as error:
+        report(error)
+        return 1
+    except ValueError as error:
+        say(f"目录或登记有问题，修正后重新运行：\n\n{error}", error=True)
+        return 1
+    claims = state["claims"]
+    drafts = sum(claim["draft"] for claim in claims)
+    say(
+        f"登记：{len(claims)} 条预期结果（其中草稿 {drafts} 条）、"
+        f"{len(state['specializations'])} 条特化，字段和引用无误。"
+    )
+
+    failed = False
+
+    # 2. Lean propositions.
+    try:
+        changed = generate.sync(check=not write)
+    except ValueError as error:
+        say(f"生成命题：{error}", error=True)
+        return 1
+    if changed and not write:
+        failed = True
+        say(f"生成命题：{listed(changed)} {stale}。", error=True)
+    elif changed:
+        say(f"生成命题：已更新 {listed(changed)}。提交前运行 lake build --wfail。")
+    else:
+        say("生成命题：无变化。")
+
+    # 3. Bilingual fingerprints of the registry text, then every bilingual pair.
+    if write:
+        for path, fields in unrecorded():
+            check_i18n.run(ROOT, [path], write=True)
+            say(
+                f"双语指纹：已记录 {rel(path)} 中的 {'、'.join(fields)}。"
+                "记录表示两种语言已逐条核对，请确认。"
+            )
+    try:
+        pairs = check_i18n.run(ROOT, [])
+        say(f"双语配对：{pairs} 组通过。")
+    except (ValueError, OSError) as error:
+        failed = True
+        say(f"双语配对：\n{error}", error=True)
+
+    # 4. Status pages and overviews.  CI writes them after the merge, so two
+    # contributions never conflict over them; here they are only built.
+    try:
+        pages = {
+            path
+            for path, body in status.pages().items()
+            if not path.exists() or path.read_text() != body
+        }
+    except ValueError as error:
+        failed = True
+        say(f"状态页：{error}", error=True)
+    else:
+        if pages:
+            say(f"状态页：生成无误，合并后由 CI 更新 {listed(sorted(pages))}，不必提交。")
+        else:
+            say("状态页：生成无误，无变化。")
+
+    # 5. The entries against the settings of the models and criteria.
+    for check in (check_models, check_criteria):
+        failed = bool(check.main()) or failed
+
+    if failed:
+        say("\n还有问题未解决，见上文。", error=True)
+        return 1
+    say("\n全部通过，可以提交。")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

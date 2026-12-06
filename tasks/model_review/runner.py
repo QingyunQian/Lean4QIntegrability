@@ -1,0 +1,106 @@
+"""Freeze independent sessions, then evaluate their code in disposable containers."""
+
+import json
+import subprocess
+import tempfile
+import uuid
+from pathlib import Path
+
+from .evaluate import require, validate_plan, verdict
+from .packet import HERE, binding, digest, document, packet
+
+IMAGE = "python@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89"
+
+
+def frozen_run(root, name, folder, model, session):
+    # A frozen reconstruction depends on the blind material alone.
+    return {
+        "packet_sha256": digest(packet(root, name).encode()),
+        "session": session,
+        "model": model,
+        "code": (folder / "reconstruction.py").read_text(),
+        "ambiguities": json.loads((folder / "findings.json").read_text())[
+            "ambiguities"
+        ],
+    }
+
+
+def execute(code, request):
+    with tempfile.TemporaryDirectory() as tmp:
+        script = Path(tmp, "reconstruction.py")
+        script.write_text(code)
+        script.chmod(0o444)
+        container = "model-review-" + uuid.uuid4().hex
+        cmd = [
+            "docker",
+            "run",
+            "--rm",
+            "-i",
+            "--name",
+            container,
+            "--network=none",
+            "--read-only",
+            "--cap-drop=ALL",
+            "--security-opt=no-new-privileges",
+            "--user=65534:65534",
+            "--pids-limit=24",
+            "--memory=192m",
+            "--cpus=1",
+            "--ulimit",
+            "cpu=8:10",
+            "--mount",
+            f"type=bind,src={script},dst=/model.py,readonly",
+            IMAGE,
+            "python",
+            "-IB",
+            "/model.py",
+        ]
+        try:
+            result = subprocess.run(
+                cmd,
+                input=json.dumps(request),
+                text=True,
+                capture_output=True,
+                timeout=45,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            subprocess.run(
+                ["docker", "rm", "-f", container], capture_output=True, check=False
+            )
+            raise ValueError("重建执行超时")
+        require(result.returncode == 0, "重建执行失败：" + result.stderr[-2000:])
+        return json.loads(result.stdout)
+
+
+def evaluate(root, name, runs, audit, *, prompt_dir=HERE, archived=False):
+    identity = binding(root, name, prompt_dir=prompt_dir, archived=archived)
+    material = packet(root, name, prompt_dir=prompt_dir, archived=archived)
+    packet_hash = digest(material.encode())
+    require(
+        len(runs) == 2 and runs[0]["session"] != runs[1]["session"],
+        "必须冻结两个独立会话",
+    )
+    require(
+        all(run["packet_sha256"] == packet_hash for run in runs),
+        "冻结的代码所依据的盲审材料已变化，请重新盲重建",
+    )
+    doc = document(root, name)
+    validate_plan(doc, audit["cases"], archived=archived)
+    # The scorer owns the oracle. Each child receives only its code and one JSON input.
+    outputs = [
+        [execute(run["code"], case["input"]) for run in runs] for case in audit["cases"]
+    ]
+    result = verdict(doc, runs, audit, outputs, archived=archived, material=material)
+    require(
+        binding(root, name, prompt_dir=prompt_dir, archived=archived) == identity,
+        "检查期间输入已发生变化",
+    )
+    return {
+        "binding": identity,
+        "runtime": IMAGE,
+        "runs": runs,
+        "audit": audit,
+        "outputs": outputs,
+        "result": result,
+    }
