@@ -8,8 +8,8 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 
 | Object | Registered | Fully stated | Formalized | Proved | Verified |
 | --- | --- | --- | --- | --- | --- |
-| Models | 0 | 0 | 0 |  |  |
-| Model boundaries | 0 | 0 | 0 |  |  |
+| Models | 1 | 1 | 0 |  |  |
+| Model boundaries | 1 | 1 | 0 |  |  |
 | Criteria | 0 | 0 | 0 |  |  |
 | Expected results | 0 | 0 | 0 | 0 | 0 |
 | Model specializations | 0 | 0 | 0 | 0 | 0 |
@@ -37,7 +37,7 @@ None.
 
 These models have complete specifications and await Lean declarations. [Submit a Lean model](Lean4QIntegrability/Models/README.md)
 
-None.
+- [XXZ chain](catalog/models/xxz.md) (`XXZ`)
 
 ### Criteria ready for formalization
 
@@ -77,7 +77,9 @@ None.
 
 ## Models
 
-None.
+| Model | ID | Lean declaration by boundary |
+| --- | --- | --- |
+| [XXZ chain](catalog/models/xxz.md) | `XXZ` | Awaiting formalization |
 
 ## Criteria
 

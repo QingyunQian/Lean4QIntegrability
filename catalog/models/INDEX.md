@@ -4,4 +4,18 @@ English | [中文](INDEX.zh.md)
 
 After each merge, CI runs `python3 tasks/status.py --write` to generate this page from the model specifications in this directory. It is for browsing only. Each entry quotes the linked specification, which is the authoritative statement. To add a model, see [Submitting a model specification](README.md). Progress is tracked in [Current status](../../STATUS.md).
 
-None.
+## [XXZ chain](xxz.md)
+
+`XXZ` · Awaiting formalization
+
+A spin-1/2 ring with nearest-neighbor XXZ exchange and a longitudinal field that may vary by site, containing the zero-field XX and XXX chains and the staggered-field chain.
+
+$$
+H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+\Delta Z_jZ_{j+1}+h_{N,j}Z_j\bigr)
+$$
+
+| On-site degrees of freedom | Boundary | Physical constraint | Interaction range | Allowed sizes |
+| --- | --- | --- | --- | --- |
+| `spinHalf` | `periodic` | None | 2 consecutive sites | $N\ge1$ |
+
+Subdomains: `zeroField`, `xx`, `xxx`, `zeroFieldEasyPlane`, `staggeredField`

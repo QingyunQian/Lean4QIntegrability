@@ -4,4 +4,18 @@
 
 每次合并后，CI 运行 `python3 tasks/status.py --write`，根据本目录的模型文档生成本页，请勿手工修改。它只供浏览，各条目摘自所链接的模型文档，数学内容以原文档为准。添加模型见[提交模型的自然语言表述](README.zh.md)，进度见[当前状态](../../STATUS.zh.md)。
 
-暂无。
+## [XXZ 链](xxz.zh.md)
+
+`XXZ` · 待形式化
+
+自旋 1/2 周期链，含最近邻 XXZ 交换和可随格点变化的纵场，零场 XX 链、零场 XXX 链和交错纵场链都属于这一模型族。
+
+$$
+H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+\Delta Z_jZ_{j+1}+h_{N,j}Z_j\bigr)
+$$
+
+| 单点自由度 | 边界 | 物理约束 | 相互作用范围 | 允许尺寸 |
+| --- | --- | --- | --- | --- |
+| `spinHalf` | `periodic` | 无 | 2 个连续格点 | $N\ge1$ |
+
+子域：`zeroField`、`xx`、`xxx`、`zeroFieldEasyPlane`、`staggeredField`
