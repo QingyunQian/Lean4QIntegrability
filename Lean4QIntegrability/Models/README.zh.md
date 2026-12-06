@@ -12,7 +12,7 @@
 
 **算符。** 单点基为 `B` 的 $N$ 格点算符的类型是 `Op B (Fin N)`，`ChainFamily` 取 `B = Fin dim`。`Op.site A j` 把单点矩阵 `A` 放在格点 `j` 上，`Op.embed` 放置多格点算符。`Chain.productSum b N w` 把写成单点矩阵乘积的局域项在边界 `b` 允许的位置上求和，在每个尺寸上都有定义。`Chain.translationSum` 对 $m$ 个不同格点上的算符求和，要求 $m\le N$。自旋 $1/2$ 的单点矩阵取自 `Pauli.matrix`。自旋 $s$ 的单点矩阵由 `Spin` 命名空间给出，定义在 `Spin.Level q` 上，其中 $q=2s$。[算符](../Core/Lattice/Operator.lean) · [链与边界](../Core/Lattice/Chain.lean) · [局域空间](../Core/Lattice/Locality.lean) · [自旋矩阵](../Core/Spin/Basic.lean)
 
-**边界。** 模型按边界逐一形式化，每种边界对应一个 `Model` 声明。只完成一部分边界也可以提交，其余边界列在状态页的「待形式化的边界」，以后可以单独认领。模型文档新增一种边界，或给已有模型补一种边界时，新写一个声明并在 TOML 中加一行，不修改已有边界的声明。已有的命题、证明和验收记录因此保持不变。各边界的声明共用同一个参数类型，`[conditions]` 中的谓词对每种边界都适用。`System` 类型要与边界相符。周期链使用 `ChainFamily .periodic`，判据在它上面按可以跨越首尾的连续区间定义局域性。自由端开链的连续区间不同，使用 `ChainFamily .openFree`，这样开链的模型声明在类型上就不能与周期链的判据声明配对。同一个公式覆盖多种边界时，以边界为参数定义一次，再给每种登记的边界一个具名声明，例如示例中的 `periodic` 和 `openFree`。
+**边界。** 模型按边界逐一形式化，每种边界对应一个 `Model` 声明。只完成一部分边界也可以提交，其余边界列在状态页的「待形式化的边界」，以后可以单独认领。模型文档新增一种边界，或给已有模型补一种边界时，新写一个声明并在 TOML 中加一行，不修改已有边界的声明和它们依赖的定义。已有的命题、证明和验收记录因此保持不变。只要模型文档按[模型指南](../../catalog/models/README.zh.md)「只属于一种边界的文字」的写法，只在属于新边界的位置增补，已有边界的 Lean 复核也保持有效。每种边界的报告只读文档为这种边界写的内容，不读只为别的边界写的内容。各边界的声明共用同一个参数类型，`[conditions]` 中的谓词对每种边界都适用。`System` 类型要与边界相符。周期链使用 `ChainFamily .periodic`，判据在它上面按可以跨越首尾的连续区间定义局域性。自由端开链的连续区间不同，使用 `ChainFamily .openFree`，这样开链的模型声明在类型上就不能与周期链的判据声明配对。同一个公式覆盖多种边界时，以边界为参数定义一次，再给每种登记的边界一个具名声明，例如示例中的 `periodic` 和 `openFree`。
 
 **参数域。** 预期结果用到的每个命名子域在 `Conditions.lean` 中写成 `Param → Prop` 的谓词，名字与模型文档中的子域 ID、预期结果中的 `condition` 一致。只补一个参数域也可以单独提交。
 
@@ -58,7 +58,7 @@ python3 tasks/review_lean.py check --base origin/main
 
 最后一条命令重放 Lean 表述的复核。CI 把它作为 `lean-review` 检查运行，通过后 PR 才能合并。它需要的公钥按 [Lean 表述复核流程](../../tasks/lean_review/README.md)设置。`[boundaries]` 中的每种边界都要在 PR 中有以下内容，命令才会通过。
 
-- `tasks/lean_review/targets/` 下这个模型的对象目录，包括检查文件和 `proof_plan.json`。
+- `tasks/lean_review/targets/` 下这个模型的对象目录，包括检查文件和 `proof_plan.json`。给已有报告的模型补一种边界时，把属于新边界的内容都放进对象目录里的 `boundaries/<boundary>/`，其余文件保持原样。每份报告绑定共用的文件和自己边界的目录，所以已有的报告继续有效。
 - `catalog/lean_reviews/<target>/<boundary>/` 下可以重放的签名回执，由复核运行者用 `python3 tasks/review_lean.py run` 签发。`<target>` 是对象目录的名称。
 - 报告的裁决要求时，领域审核者的签批。
 - 每个登记的参数域谓词各有一份回执，用 `--condition` 签发。

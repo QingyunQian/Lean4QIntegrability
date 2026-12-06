@@ -238,7 +238,7 @@ class SubdomainScopeTests(unittest.TestCase):
             .replace(note, note + "| `isingLine` | `isingLine` sets both fields to zero |\n")
             .replace("`unit_subset` proves", "`line_g` unfolds `isingLine`.\n\n`unit_subset` proves")
         )
-        self.assertEqual(boundary_sections(MODEL, before), boundary_sections(MODEL, after))
+        self.assertEqual(boundary_sections(MODEL, before, "periodic"), boundary_sections(MODEL, after, "periodic"))
         old, new = (review_parts(MODEL, text) for text in (before, after))
         self.assertEqual(
             {part for part in new if old.get(part) != new[part]}, {"subdomain isingLine"}
@@ -253,7 +253,7 @@ class SubdomainScopeTests(unittest.TestCase):
 
     def test_a_boundary_report_reads_no_subdomain_and_a_predicate_reads_one(self):
         blocks = review_sections(MODEL, self.source + self.notes)
-        model = boundary_sections(MODEL, self.source + self.notes)
+        model = boundary_sections(MODEL, self.source + self.notes, "periodic")
         self.assertEqual(
             list(subdomains(blocks)), ["nonzeroCouplings", "unitCoupling", "transverseField"]
         )
@@ -278,18 +278,18 @@ class SubdomainScopeTests(unittest.TestCase):
     def test_every_note_belongs_to_a_subdomain(self):
         stray = self.source + self.notes + "\nThe ring closes with one bond per site.\n"
         with self.assertRaisesRegex(ValueError, "names no subdomain"):
-            boundary_sections(MODEL, stray)
+            boundary_sections(MODEL, stray, "periodic")
         # Text after the next third-level heading is read by the boundary reports again.
         moved = self.source + self.notes + "\n### Short chains\n\nThe ring closes.\n"
-        self.assertIn("The ring closes.", boundary_sections(MODEL, moved)[CROSSWALK])
+        self.assertIn("The ring closes.", boundary_sections(MODEL, moved, "periodic")[CROSSWALK])
         # A specification without the heading is read whole by the boundary reports.
-        whole = boundary_sections(MODEL, self.source)[CROSSWALK]
+        whole = boundary_sections(MODEL, self.source, "periodic")[CROSSWALK]
         self.assertEqual(whole, review_sections(MODEL, self.source)[CROSSWALK])
 
     @needs("xxz")
     def test_a_predicate_reviewed_with_its_boundary_keeps_its_row_there(self):
         source = (ROOT / document_path("xxz")).read_text()
-        parameters = boundary_sections("xxz", source)[PARAMETERS]
+        parameters = boundary_sections("xxz", source, "periodic")[PARAMETERS]
         self.assertIn("| `staggeredField` |", parameters)
         self.assertNotIn("| `zeroField` |", parameters)
 
@@ -325,7 +325,7 @@ class SubdomainScopeTests(unittest.TestCase):
                 "declarations": [{"module": module, "fields": [], **row} for row in rows],
             }
 
-        before = packet.binding(MODEL, graph())
+        before = packet.binding(MODEL, graph(), "periodic")
         self.assertEqual(set(before["constants"]), {ISING + "periodic", ISING + "hamiltonian"})
         self.assertEqual(
             set(before["files"]), {str(core), "lean-toolchain", "lake-manifest.json"}
@@ -338,19 +338,19 @@ class SubdomainScopeTests(unittest.TestCase):
         document.write_text(
             document.read_text() + self.notes + "\n`transverseField` sets $h=0$.\n"
         )
-        self.assertEqual(packet.binding(MODEL, graph()), before)
+        self.assertEqual(packet.binding(MODEL, graph(), "periodic"), before)
         # The Hamiltonian, the declaration of the boundary and a Core source still count.
-        self.assertNotEqual(packet.binding(MODEL, graph("two terms"))["constants"], before["constants"])
+        self.assertNotEqual(packet.binding(MODEL, graph("two terms"), "periodic")["constants"], before["constants"])
         (root / mapping).write_text(
             (root / mapping).read_text().replace(
                 'module = "Lean4QIntegrability.Models.MixedFieldIsing.Conditions"',
                 'module = "Lean4QIntegrability.Models.MixedFieldIsing.Other"',
             )
         )
-        self.assertNotEqual(packet.binding(MODEL, graph())["registration"], before["registration"])
+        self.assertNotEqual(packet.binding(MODEL, graph(), "periodic")["registration"], before["registration"])
         with (root / core).open("a") as stream:
             stream.write("\n-- changed\n")
-        self.assertNotEqual(packet.binding(MODEL, graph())["files"], before["files"])
+        self.assertNotEqual(packet.binding(MODEL, graph(), "periodic")["files"], before["files"])
 
     def test_boundary_reports_and_predicate_receipts_bind_separate_tools(self):
         check = registry.folder(MODEL) / registry.CONDITIONS / "demo.lean"
@@ -364,11 +364,11 @@ class SubdomainScopeTests(unittest.TestCase):
                 patch.dict(registry.FOLDERS, {MODEL: copy}),
                 patch.object(registry, "TARGETS_DIR", Path(d)),
             ):
-                names = [p.name for p in registry.files(MODEL)]
+                names = [p.name for p in registry.files(MODEL, "periodic")]
                 own = conditions.policy(MODEL, "demo")
         self.assertIn("target.py", names)
         self.assertNotIn("demo.lean", names)
-        boundary = policy(MODEL)
+        boundary = policy(MODEL, "periodic")
         for tool in review_lean.CONDITION_TOOLS:
             self.assertNotIn("tasks/lean_review/" + tool, boundary)
             self.assertIn("tasks/lean_review/" + tool, own)

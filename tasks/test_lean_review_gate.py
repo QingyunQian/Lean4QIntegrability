@@ -96,7 +96,7 @@ class LeanGateTests(unittest.TestCase):
         report = sign(
             {
                 "format": FORMAT,
-                "policy": policy(MODEL),
+                "policy": policy(MODEL, "openFree"),
                 "target": MODEL,
                 "boundary": "periodic",
                 "declaration": "MixedFieldIsing.periodic",

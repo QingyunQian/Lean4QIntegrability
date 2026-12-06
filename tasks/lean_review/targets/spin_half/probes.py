@@ -32,12 +32,12 @@ def prediction(candidate):
 
 
 def model_probes(
-    name, natural, candidate, original, mutant, aliases, variant, observations
+    name, natural, candidate, original, mutant, aliases, variant, observations, boundary
 ):
     def observe(program, req):
         return matrices(natural, program, aliases, extra=req)[0]
 
-    req, row, col, old, new = settings(name).CASES[variant]
+    req, row, col, old, new = settings(name, boundary).CASES[variant]
     old, new = number(old), number(new)
     nominal, changed = observe(original, req), observe(mutant, req)
     require(
@@ -54,7 +54,7 @@ def model_probes(
         and req not in [case["input"] for case in observations],
         "Candidate must use a new input on the registered boundary",
     )
-    settings(name).parameters(req)
+    settings(name, boundary).parameters(req)
     entry = prediction(candidate)
     row, col, expected = str(entry["row"]), str(entry["column"]), entry["value"]
     integers = expected if isinstance(expected, list) else [expected]

@@ -30,14 +30,20 @@ SECTIONS = {
 # Every target is read from its own directory. The tables below index those settings.
 TARGETS = {name: registry.settings(name).CATEGORY for name in registry.FOLDERS}
 REVIEW_SECTIONS = {name: SECTIONS[category] for name, category in TARGETS.items()}
-BLIND_CONTROL = {name: registry.settings(name).BLIND_CONTROL for name in TARGETS}
 # Boundaries with implemented reference proofs and mutation controls.
-REVIEW_BOUNDARIES = {name: tuple(registry.settings(name).BOUNDARIES) for name in TARGETS}
+REVIEW_BOUNDARIES = {name: registry.boundaries(name) for name in TARGETS}
 PREFIX = "Lean4QIntegrability."
 # A model keeps its parameters and its subdomains in one section, and the notes on its
 # subdomain predicates under this third-level heading of「Lean correspondence」.
 PARAMETERS, CROSSWALK = "Parameters and subdomains", "Lean correspondence"
 SUBDOMAIN_NOTES = "### Parameter subdomains"
+# What a model specification writes for one boundary alone: the entry of the settings
+# row, a row of the two tables below, and a third-level subsection whose heading names
+# the boundary, such as「### Boundary `openFree`」.
+HAMILTONIAN, SPECIAL, CASES = "Hamiltonian", "Special boundaries", "Test cases"
+SETTING = "Boundary"
+TABLES = {SPECIAL: "Boundary ID", CASES: "Boundary"}
+BOUNDARY_NOTES = re.compile(r"### Boundar(?:y|ies)\b")
 IDENT = re.compile(r"[^\W\d][\w']*(?:\.[^\W\d][\w']*)*")
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 
@@ -141,7 +147,7 @@ def inspect(name, variant="original", boundary="periodic", roots=None):
     spec = mapping(name)
     if roots is None:
         roots = [declaration(spec, boundary)]
-        roots.extend(getattr(registry.settings(name), "EXTRA_ROOTS", ()))
+        roots.extend(getattr(registry.settings(name, boundary), "EXTRA_ROOTS", ()))
     roots = [PREFIX + x for x in roots]
     output = lean(
         name,
@@ -307,25 +313,110 @@ def subdomains(blocks):
     return {key: (rows[key], notes[key]) for key in rows}
 
 
-def boundary_sections(name, source):
-    """What a boundary report reads of a specification.
+def listed_boundaries(blocks):
+    """The boundary IDs in the settings row of a model, as written."""
+    for shown in visible_lines(blocks.get(HAMILTONIAN, "")):
+        cells = table_cells(shown)
+        if len(cells) == 2 and cells[0] == SETTING:
+            return CODE.findall(cells[1])
+    return []
 
-    For a model these are the review sections without the rows and notes of its
-    subdomains, whose predicates have receipts of their own. A predicate that the
-    boundary report reviews as an extra root keeps its row here.
+
+def boundary_rows(body, header, boundary):
+    """Keep, in the table with this first header cell, the rows that name the boundary.
+
+    Returns the text and the number of rows kept.
+    """
+    kept, count, inside = [], 0, False
+    for line, shown in zip(body.splitlines(), visible_lines(body), strict=True):
+        cells = table_cells(shown)
+        if cells[:1] == [header]:
+            inside = True
+        elif not cells:
+            inside = False
+        elif inside and not RULE.fullmatch(cells[0]):
+            if boundary not in CODE.findall(cells[0]):
+                continue
+            count += 1
+        kept.append(line)
+    return "\n".join(kept), count
+
+
+def boundary_notes(body, boundary, listed):
+    """Drop the third-level subsections that are written for other boundaries.
+
+    Such a subsection has a heading that begins with「Boundary」and names boundaries of
+    the settings row. It runs to the next third-level heading and is read by the
+    reports of the boundaries it names, so each is read by a report and none by nobody.
+    """
+    lines = body.splitlines()
+    visible = list(visible_lines(body))
+    kept, skip = [], False
+    for line, shown in zip(lines, visible, strict=True):
+        if shown.startswith("### "):
+            skip = False
+            if BOUNDARY_NOTES.match(shown):
+                named = CODE.findall(shown)
+                require(
+                    named and set(named) <= set(listed),
+                    "A boundary subsection names boundaries of the settings row, "
+                    f"which lists {', '.join(listed) or 'none'}: {shown}",
+                )
+                skip = boundary not in named
+        if not skip:
+            kept.append(line)
+    return "\n".join(kept).strip("\n")
+
+
+def boundary_view(blocks, boundary):
+    """The sections of a model specification as they read for one boundary.
+
+    Whatever is written for another boundary alone is left out: its entry in the
+    settings row, its rows of the test table and of the table of special boundaries,
+    and its subsections. A specification that gains a boundary therefore reads the
+    same for the boundaries it had, and their reports stay valid.
+    """
+    listed = listed_boundaries(blocks)
+    found = {}
+    for title, body in blocks.items():
+        body = boundary_notes(body, boundary, listed)
+        if title == HAMILTONIAN:
+            body = "\n".join(
+                f"| {SETTING} | `{boundary}` |"
+                if table_cells(shown)[:1] == [SETTING] and len(table_cells(shown)) == 2
+                else line
+                for line, shown in zip(
+                    body.splitlines(), visible_lines(body), strict=True
+                )
+            )
+        elif title in TABLES:
+            body, rows = boundary_rows(body, TABLES[title], boundary)
+            # A boundary of the shared catalog reads nothing of the special ones.
+            if title == SPECIAL and not rows:
+                continue
+        found[title] = body
+    return found
+
+
+def boundary_sections(name, source, boundary):
+    """What the report of one boundary reads of a specification.
+
+    For a model these are the review sections as they read for this boundary, without
+    the rows and notes of its subdomains, whose predicates have receipts of their own.
+    A predicate that the boundary report reviews as an extra root keeps its row here.
     """
     blocks = review_sections(name, source)
     if TARGETS[name] != "models":
         return blocks
     subdomains(blocks)
     found = dict(blocks)
-    extra = getattr(registry.settings(name), "EXTRA_ROOTS", ())
+    extra = getattr(registry.settings(name, boundary), "EXTRA_ROOTS", ())
     keep = {root.rsplit(".", 1)[-1] for root in extra}
     if PARAMETERS in found:
         found[PARAMETERS] = subdomain_table(found[PARAMETERS], keep)[0]
     if CROSSWALK in found:
         found[CROSSWALK] = subdomain_notes(found[CROSSWALK])[0]
-    return found
+    return boundary_view(found, boundary)
 
 
 def subdomain_sections(blocks, key):
@@ -386,10 +477,12 @@ def environment(graph):
     return {f: digest((ROOT / f).read_bytes()) for f in sorted(files)}
 
 
-def binding(name, graph):
+def binding(name, graph, boundary):
     spec = mapping(name)
     category = TARGETS[name]
-    blocks = boundary_sections(name, (ROOT / document_path(name)).read_text())
+    blocks = boundary_sections(
+        name, (ROOT / document_path(name)).read_text(), boundary
+    )
     if category == "models":
         # The registration of this boundary and the constants it elaborates to. The
         # mappings of other boundaries and of the subdomains have reports of their own.

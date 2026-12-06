@@ -12,35 +12,39 @@ from registered import needs
 from review_lean import policy
 
 
+REPORTS = [(name, b) for name, boundaries in REVIEW_BOUNDARIES.items() for b in boundaries]
+
+
 class PolicyTests(unittest.TestCase):
     @unittest.skipUnless(TARGETS, "no review target is registered")
     def test_a_report_binds_the_shared_tools_and_its_own_target_only(self):
-        shared = set.intersection(*(set(policy(name)) for name in TARGETS))
+        shared = set.intersection(*(set(policy(*report)) for report in REPORTS))
         self.assertIn("tasks/lean_review/pipeline.py", shared)
         self.assertIn("tasks/lean_review/audit.md", shared)
         self.assertFalse([path for path in shared if "/targets/" in path])
-        for name in TARGETS:
+        for name, boundary in REPORTS:
             own = registry.folder(name)
-            bound = [Path(path) for path in policy(name) if "/targets/" in path]
+            bound = [Path(p) for p in policy(name, boundary) if "/targets/" in p]
             self.assertIn(own.relative_to(ROOT) / "target.py", bound)
+            # A boundary may keep files of its own one directory further down.
+            homes = [own, *own.parents, registry.boundary_folder(name, boundary)]
             for path in bound:
-                with self.subTest(target=name, path=path):
+                with self.subTest(target=name, boundary=boundary, path=path):
                     # A family directory holds the files its targets share.
-                    self.assertIn((ROOT / path).parent, [own, *own.parents])
+                    self.assertIn((ROOT / path).parent, homes)
 
     def test_documentation_and_the_archive_table_stay_outside_the_policy(self):
-        for name in TARGETS:
-            files = policy(name)
+        for report in REPORTS:
+            files = policy(*report)
             self.assertNotIn("tasks/lean_review/README.md", files)
             self.assertNotIn("tasks/lean_review_versions.py", files)
 
     @needs("xxz", "xyz_longitudinal_field", "mixed_field_ising")
     def test_spin_half_chains_share_their_family_hooks(self):
+        hooks = "tasks/lean_review/targets/spin_half/hooks.py"
         for name in ("xxz", "xyz_longitudinal_field"):
-            self.assertIn("tasks/lean_review/targets/spin_half/hooks.py", policy(name))
-        self.assertNotIn(
-            "tasks/lean_review/targets/spin_half/hooks.py", policy("mixed_field_ising")
-        )
+            self.assertIn(hooks, policy(name, "periodic"))
+        self.assertNotIn(hooks, policy("mixed_field_ising", "periodic"))
 
 
 class ArchivedReplayTests(unittest.TestCase):
@@ -52,8 +56,8 @@ class ArchivedReplayTests(unittest.TestCase):
 
     def test_every_published_report_replays_under_the_rules_it_was_signed_with(self):
         for name, boundaries in REVIEW_BOUNDARIES.items():
-            current = fingerprint(policy(name))
             for boundary in boundaries:
+                current = fingerprint(policy(name, boundary))
                 path = ROOT / "catalog/lean_reviews" / name / boundary / "report.json"
                 signed = fingerprint(read(path)["payload"]["policy"])
                 with self.subTest(name=name, boundary=boundary):
