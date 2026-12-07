@@ -60,7 +60,7 @@
 
 模型或判据已有 Lean 表述，但只覆盖了一部分边界。为所列边界写出 Lean 声明，并登记到 TOML 的 `[boundaries]`，该边界上的命题就会自动生成。新增一种边界不改变其他边界上已有的声明、命题和验收记录。写法见[提交模型的 Lean 表述](Lean4QIntegrability/Models/README.zh.md)和[提交判据的 Lean 表述](Lean4QIntegrability/Criteria/README.zh.md)。
 
-- 模型 `XXZ` 的 `openFree`，登记到[模型 TOML](catalog/models/xxz.toml)
+暂无。
 
 ### 待证明的命题
 
@@ -78,7 +78,7 @@
 
 | 模型 | ID | 各边界的 Lean 声明 |
 | --- | --- | --- |
-| [XXZ 链](catalog/models/xxz.zh.md) | `XXZ` | `periodic` [`XXZ.periodic`](Lean4QIntegrability/Models/XXZ/Basic.lean)；`openFree` 待形式化 |
+| [XXZ 链](catalog/models/xxz.zh.md) | `XXZ` | `periodic` [`XXZ.periodic`](Lean4QIntegrability/Models/XXZ/Basic.lean)；`openFree` [`XXZ.openFree`](Lean4QIntegrability/Models/XXZ/Basic.lean) |
 
 ## 判据
 

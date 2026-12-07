@@ -6,7 +6,7 @@
 
 ## [XXZ 链](xxz.zh.md)
 
-`XXZ` · Lean 声明：`periodic` [`XXZ.periodic`](../../Lean4QIntegrability/Models/XXZ/Basic.lean)；`openFree` 待形式化
+`XXZ` · Lean 声明：`periodic` [`XXZ.periodic`](../../Lean4QIntegrability/Models/XXZ/Basic.lean)；`openFree` [`XXZ.openFree`](../../Lean4QIntegrability/Models/XXZ/Basic.lean)
 
 自旋 1/2 链，含最近邻 XXZ 交换和可随格点变化的纵场，零场 XX 链、零场 XXX 链和交错纵场链都属于这一模型族。
 

@@ -6,7 +6,7 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 
 ## [XXZ chain](xxz.md)
 
-`XXZ` · Lean declaration: `periodic` [`XXZ.periodic`](../../Lean4QIntegrability/Models/XXZ/Basic.lean); `openFree` awaiting formalization
+`XXZ` · Lean declaration: `periodic` [`XXZ.periodic`](../../Lean4QIntegrability/Models/XXZ/Basic.lean); `openFree` [`XXZ.openFree`](../../Lean4QIntegrability/Models/XXZ/Basic.lean)
 
 A spin-1/2 chain with nearest-neighbor XXZ exchange and a longitudinal field that may vary by site, containing the zero-field XX and XXX chains and the staggered-field chain.
 
