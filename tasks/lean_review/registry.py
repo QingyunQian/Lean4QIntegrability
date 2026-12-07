@@ -31,14 +31,7 @@ TARGETS_DIR = HERE / "targets"
 BOUNDARIES = "boundaries"
 # What a model keeps for each boundary: these files, and these tables of `target.py`.
 BOUNDARY_FILES = ("Checks.lean", "proof_plan.json")
-BOUNDARY_TABLES = ("BLIND_CONTROL", "CASES", "EXTRA_ROOTS", "DOMAIN_VARIANTS", "domain_sources")
-# Tables that told a reviewer what to read or to check. A target supplies data and no
-# instruction, so they are refused, each with what takes its place.
-WITHDRAWN = {
-    "BLIND_NOTE": "The family tells the blind reader of further entries, see EXTRA_ROOTS",
-    "EXTRA_CHECKS": "The audit answers one check for each declaration of EXTRA_ROOTS, "
-    "and the family words it",
-}
+BOUNDARY_TABLES = ("BLIND_CONTROL", "CASES")
 
 
 def _scan():
@@ -80,7 +73,6 @@ def _shared(name):
     with the place where it belongs.
     """
     table = _load(folder(name), "target")
-    _no_instruction(name, table, "target.py")
     if table.CATEGORY != "models":
         return table
     own = f"{BOUNDARIES}/<boundary>/"
@@ -102,16 +94,6 @@ def _shared(name):
                 f"it to {own}target.py"
             )
     return table
-
-
-def _no_instruction(name, table, place):
-    """Refuse a table whose text or names would reach a reviewer as the target wrote them."""
-    for key, instead in WITHDRAWN.items():
-        if hasattr(table, key):
-            raise ValueError(
-                f"{name}: {place} holds {key}. A review target supplies no "
-                f"instruction to a reviewer, so remove the table. {instead}"
-            )
 
 
 def model(name):
@@ -137,9 +119,7 @@ def settings(name, boundary=None):
                 "BLIND_CONTROL and the other tables of this boundary"
             )
         return shared
-    tables = _load(own, "target")
-    _no_instruction(name, tables, f"{BOUNDARIES}/{boundary}/target.py")
-    return SimpleNamespace(**{**vars(shared), **vars(tables)})
+    return SimpleNamespace(**{**vars(shared), **vars(_load(own, "target"))})
 
 
 def boundaries(name):

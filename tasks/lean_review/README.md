@@ -129,13 +129,14 @@ targets/spin_half/<模型>/
 | `VARIANTS` | 共用或边界 | Hamiltonian 的变异：变异名对应一对文字，即定义中被替换的原文和替换后的文字 |
 | `BLIND_CONTROL` | 边界 | 盲读对照所用的变异名 |
 | `CASES` | 边界 | 没有提议可依的变异各一行：输入、行、列、登记声明在该矩阵元上的取值和变异后的取值。盲读对照的变异必须有一行。输入的 `boundary` 须是这种边界 |
-| `EXTRA_ROOTS`、`DOMAIN_VARIANTS`、`domain_sources(variant)` | 所涉及的边界 | 只有子域限制链长的模型才需要，见「限制链长的子域」。写在顶层的 `target.py` 时报错 |
 
 各边界共用一个 Hamiltonian 定义时，`DEFINITION` 和 `VARIANTS` 写在顶层的 `target.py`，变异只写一次。各边界各有自己的 Hamiltonian 定义时，它们写在各自边界目录的 `target.py`。每条变异的补丁先在这种边界自己的 `VARIANTS` 中按名字查找，找不到再查共用的 `VARIANTS`。所以一种边界可以在自己的 `VARIANTS` 里增补变异而不改动顶层的 `target.py`，例如只在环上才有区别的「去掉一格点自键」，或揭题会话新提出的变异。
 
 **`CASES` 的用途。** 一条变异要由内核证出它改变了某个矩阵元。揭题会话的每条提议自带这样一个矩阵元，证明对应表把提议对应到一条变异后，内核就在提议自己的矩阵元上核验，这条变异不需要 `CASES` 的行。`CASES` 只为没有提议可依的变异给出矩阵元。盲读对照的变异在揭题之前就要用到，必须有一行：盲读变异版的重建程序在这一行的输入上核对，没有一行给出整个一格点矩阵的边界还以它为参照矩阵元。作者想另外核验的变异也可以各设一行，例如揭题会话没有提出的一种边界写法。`CASES` 的每一行和 `DOMAIN_VARIANTS` 的每条变异都记入报告的 `controls`。
 
-**变异只作用于一个定义。** `VARIANTS` 中每条变异的原文须在 `DEFINITION` 所指定义的源码中恰好出现一次。这个定义的源码从顶格写着 `def <名字>` 的那一行算起，`def` 之前可以有属性和 `noncomputable` 等修饰词，到下一个顶格的非空行之前为止。它前面的文档注释不算在内。文件其余部分出现相同的文字不计数，也不会被替换，所以在同一个文件里再写一个各项相同的定义，不影响已有变异的补丁。定义体的每一行都要缩进，Lean 的惯用写法本来如此。顶格的行会结束这个定义，例如顶格的注释。找不到这个定义，或它在文件中出现不止一次，程序报错。`DOMAIN_VARIANTS` 的变异修改登记的 `Conditions` 模块，每条变异自己写明所改的定义，同样只作用于这个定义。所以另一种边界的受限链族可以与已有的逐字相同，已有边界的变异照常适用。一条变异只改一个定义，补丁后的模块仍须通过编译：登记模块里某条引理的证明依赖被改动的内容时，补丁后它不再通过，这样的引理写在登记模块之外。
+**变异只作用于一个定义。** `VARIANTS` 中每条变异的原文须在 `DEFINITION` 所指定义的源码中恰好出现一次。这个定义的源码从顶格写着 `def <名字>` 的那一行算起，`def` 之前可以有属性和 `noncomputable` 等修饰词，到下一个顶格的非空行之前为止。它前面的文档注释不算在内。文件其余部分出现相同的文字不计数，也不会被替换，所以在同一个文件里再写一个各项相同的定义，不影响已有变异的补丁。定义体的每一行都要缩进，Lean 的惯用写法本来如此。顶格的行会结束这个定义，例如顶格的注释。找不到这个定义，或它在文件中出现不止一次，程序报错。
+
+**不再读取的表。** `EXTRA_ROOTS`、`EXTRA_CHECKS`、`BLIND_NOTE`、`DOMAIN_VARIANTS` 和 `domain_sources` 曾用来复核为限制链长的子域手写的受限链族。这样的子域现在登记一个尺寸集合，由子域回执复核，见「参数域用例」。`target.py` 里还写着这些表时，签发在任何会话开始前报错。
 
 **模型边界的 `proof_plan.json`。** 它只有 `mutations` 一个键，没有以对象名和边界名命名的键。`mutations` 把揭题会话提出的每条变异对应到这种边界 `VARIANTS` 中的一条变异。键是提议的指纹，即审计回答 `mutations` 中这一项按签名所用的规范 JSON 计算的 SHA-256。几条提议可以对应同一条变异。值有三种写法。
 
@@ -169,50 +170,9 @@ python3 tasks/review_lean.py plan --target mixed_field_ising --boundary openFree
 3. 规格的值等于提议的 `original`，且内核证明经 `V` 补丁后的声明在这里取提议的 `mutated`，并且它不等于规格的值：提议记为 `caught`，报告保存输入、矩阵元、两个取值、补丁和两条证明的公理依赖。
 4. 提议的数值有误时，直接对应不能裁决它：规格的值不等于 `original`，或补丁后的取值不是 `mutated`。提议记为 `unsettled`，裁决为 `needs_proof`，并写明原因。作者不替审核者改数值，只能在对应表中重述：内核证明补丁后的声明取重述的值且不等于规格的值，提议记为 `restated`，报告同时保存审核者的数值和作者的数值，并转领域审核者，由其确认这条变异就是所提的改动。提议的矩阵元区分不了这条变异时，作者连同矩阵元一起重述，处理相同。重述的数值与提议本来就一致时仍记为 `caught`。
 
-对应到 `DOMAIN_VARIANTS` 中变异的提议记为 `named`：这类变异修改的不是 Hamiltonian 的矩阵元，由它自己的一对证明核验，提议所写的矩阵元和数值不参与核验，是否就是所提的改动由领域审核者确认。对应表写了 `VARIANTS` 和 `DOMAIN_VARIANTS` 中都没有的名字时，提议记为 `unsettled`。
+对应表写了 `VARIANTS` 中没有的名字时，提议记为 `unsettled`。
 
 审计提出的变异在 `VARIANTS` 中还没有对应的补丁时，作者把它加进这种边界自己的 `VARIANTS`，写在 `boundaries/<边界>/target.py` 中，不改顶层的 `target.py`，再在对应表中写上它的名字，然后重新 `run`。这次运行不启动任何会话，只重做内核检查并重新签发报告。
-
-**限制链长的子域。** 子域表的一行可以限制链长，例如「只取偶数链长」。参数域谓词的类型是 `Param → Prop`，它只约束参数，表达不了这样的限制。这时在 `Conditions.lean` 里除谓词外再写一个受限链族：类型仍是 `Model (ChainFamily .<边界>)`，参数类型是满足谓词的参数构成的子类型，`sizes` 是这一行允许的链长，Hamiltonian 取登记声明在同一尺寸上的 Hamiltonian。谓词和受限链族由这种边界的报告一并复核，做法如下，三张表都写在 `boundaries/<边界>/target.py` 里。
-
-| 表 | 内容 |
-| --- | --- |
-| `EXTRA_ROOTS` | 额外入口的声明名，从模型 ID 写起，例如 `("DemoChain.evenField", "DemoChain.evenPeriodic")`。谓词和受限链族都列入，不含这种边界登记的声明 |
-| `DOMAIN_VARIANTS` | 变异名到（定义名，原文，新文）。定义名是登记的 `Conditions` 模块中 `def` 之后的名字，通常是谓词或这种边界的受限链族。补丁只作用于这个定义，原文须在它的源码中恰好出现一次，规则同「变异只作用于一个定义」。至少一条，名字不与 `VARIANTS` 重复 |
-| `domain_sources(variant)` | 对每条变异返回一个字典，含四段 Lean 文字：`fact` 是关于额外入口的一个命题；`original` 是在登记模块上对 `¬ (fact)` 的证明，`mutated` 是在补丁后的模块上对 `fact` 的证明，都是 `:=` 之后的文字；`preamble` 是命题用到的定义，例如一组参数，可以为空 |
-
-```python
-EXTRA_ROOTS = ("DemoChain.evenField", "DemoChain.evenPeriodic")
-DOMAIN_VARIANTS = {
-    "oddSizes": (
-        "evenPeriodic",
-        "sizes := {N | 0 < N ∧ Even N}\n      positive := fun _ h => h.1",
-        "sizes := {N | 0 < N}\n      positive := fun _ h => h",
-    ),
-}
-
-
-def domain_sources(variant):
-    return {
-        "oddSizes": {
-            "preamble": STAGGERED,  # private noncomputable def staggered : evenPeriodic.Param := …
-            "fact": "1 ∈ (evenPeriodic.family staggered).sizes",
-            "original": "by\n  change ¬ (0 < 1 ∧ Even 1)\n  decide",
-            "mutated": "by\n  change 0 < 1\n  decide",
-        },
-    }[variant]
-```
-
-有了 `EXTRA_ROOTS`，这种边界的报告多做下面几件事。
-
-- **绑定和阅读。** 额外入口与登记声明一起作为依赖图的根，记入报告绑定的 `registration.roots` 和 `constants`，改动其中任何一个都使报告过期。子域表中名字与额外入口同名的一行留在这份报告读到的规格里。`### Parameter subdomains` 之下的说明仍只由子域回执读取，所以关于受限链族的说明写进「Lean correspondence」中这种边界自己的小节。
-- **盲读。** 盲读材料的 `entries` 依次列出登记声明和额外入口。族目录在盲读提示词后加一段 `FURTHER_BLIND`，要求对每个额外入口分别写出它允许的参数和链长。
-- **揭题。** 揭题材料多一项 `further_entries`，列出额外入口并附族目录的说明 `FURTHER_AUDIT`。必答检查项为每个额外入口各加一项，键为 `further_entry:<声明名>`：谓词核对它允许的参数、量词顺序和所涉及的尺寸，受限链族核对参数类型、允许尺寸和 Hamiltonian。规格的一行限制了链长而没有额外入口相应地限制尺寸时，审核会话把谓词一项记为 `unclear`。这些项不是 `match` 时转领域审核者。它们谈的是定义域，登记声明的某个矩阵元取规格的值不能把这样的 `mismatch` 记为 `reading_corrected`。
-- **变异。** 每条 `DOMAIN_VARIANTS` 由内核核验两次：运行者用同一段 `fact` 写出 `theorem domainFact : ¬ (fact)` 和 `theorem domainFact : (fact)`，前者在登记模块上、后者在补丁后的模块上各自编译，开头用这种边界 `Checks.lean` 中 `namespace ReviewChecks` 之前的部分。两条都证出才记为 `caught`，报告的 `controls` 保存补丁、`preamble`、`fact` 和两条证明的公理依赖。同一个命题在登记模块上为假、在补丁后为真，说明补丁确实改变了它。揭题会话的提议只能写矩阵元，所以这类变异由作者选定，提议对应到它时记为 `named`。
-
-顶层的 `target.py` 不能写这三张表，因为受限链族属于一种边界。对象目录也不能写 `BLIND_NOTE` 和 `EXTRA_CHECKS`：它们曾让对象目录给盲读会话加一段话、给揭题会话加检查项的名字，现在一律报错，相应的文字和检查项由族目录给出。
-
-谓词仍在 TOML 的 `[conditions]` 下登记，并有它自己的子域回执。子域回执的参照会话被告知链长的限制不属于谓词，只把它记在 `rationale` 里。受限链族目前没有登记的位置，见「待定事项」第 5 项。
 
 **检查文件的声明。** 模型每种边界的 `Checks.lean` 含下列声明，名称和陈述的形式是固定的。参照定义的首行占一行，签名的参照式在下一行，缩进两格，与签名原文逐字节相同。定理都写在 `namespace ReviewChecks` 之内，文件至少有一条定理，每条定理的公理依赖都受检查。
 
@@ -228,7 +188,7 @@ def domain_sources(variant):
 | `oneSite` | `theorem oneSite (p : Parameters) (h : refOneSiteHypothesis p) (s t : Fin 1 → Fin 2) : (<边界>.family p).hamiltonian 1 <尺寸证明> s t = refOneSite p s t` | 作者证明，使用 `refOneSite` 时需要。名称和参数顺序固定。运行者在文件末尾追加一条陈述在登记声明全名上的 `example`，以 `ReviewChecks.oneSite p h s t` 证出 |
 | `referenceEntry` | `theorem referenceEntry (p : Parameters) : <矩阵元> = refEntry p`，见「模型用例」 | 作者证明，使用 `refEntry` 时需要。运行者同样追加一条 `example`，以 `ReviewChecks.referenceEntry p` 证出 |
 
-子域的检查文件 `conditions/<子域>.lean` 含 `def reference : Parameters → Prop :=` 和 `theorem equivalent (p : Parameters) : <谓词> p ↔ reference p`，见「参数域用例」。判据的检查文件用自己取的名字陈述两个参照命题，工具只要求每个签名的参照式各占一行、缩进两格。
+子域的检查文件 `conditions/<子域>.lean` 含 `def reference : Parameters → Prop :=` 和 `theorem equivalent (p : Parameters) : <谓词> p ↔ reference p`。子域登记了尺寸集合而参照会话也写出了链长条件时，另含 `def referenceSizes : ℕ → Prop :=` 和 `theorem sizesEquivalent (N : ℕ) : 0 < N → (N ∈ <尺寸集合> ↔ referenceSizes N)`。见「参数域用例」。判据的检查文件用自己取的名字陈述两个参照命题，工具只要求每个签名的参照式各占一行、缩进两格。
 
 `reference` 按冻结的参照阶段给出这些参照定义，先验证该阶段的签名。不带 `--write` 时打印参照定义和陈述已固定的定理，即 `sizes` 以及 `oneSite` 或 `referenceEntry`。带 `--write` 时写入检查文件：文件中已有的同名参照定义在原位替换，缺少的插在 `namespace ReviewChecks` 一行之后，其余内容不动。检查文件不存在时新建一个，只有导入、`open`、命名空间和参照定义，宏和证明由作者补全。对判据只打印两个参照式，不写文件。
 
@@ -244,7 +204,7 @@ python3 tasks/review_lean.py reference --target mixed_field_ising --condition no
 
 判据的布局与此不同。它的检查文件和 `proof_plan.json` 放在对象目录顶层，`target.py` 中的 `BOUNDARIES` 列出复核的边界，`BLIND_CONTROL` 给出盲读对照所用的变异。`proof_plan.json` 以「对象名/边界名」为键分别记录每种边界。给已有报告的判据补一种边界时，可以把新边界的文件放进 `boundaries/<边界>/`：这个目录一出现，该边界就算作待复核的边界，目录里的 `target.py` 在顶层表格之上增补或覆盖，目录里没有的文件取顶层的。
 
-**提示词不由提交者写。** 审核会话读到的每一句指令都来自共用工具或族目录。判据的参照提示词是共用的 [`reference-criterion.md`](reference-criterion.md)，材料由工具从文档的两节、引用的目录单元和 `Core/` 声明的类型生成。自旋 1/2 链的参照提示词、探测约定和变异类别写在族目录的 `hooks.py` 里，各条链只提供表格，不另设自己的 `hooks.py`。对象目录的表格里也不得有写给审核会话的文字或检查项名字，`BLIND_NOTE` 和 `EXTRA_CHECKS` 两张表因此报错。族目录里的文件由同族每个对象的报告绑定，和顶层的共用工具一样对待。提交者若能改写提示词，就能告诉参照会话该写什么、告诉揭题会话该提哪些变异，独立性随之失效。
+**提示词不由提交者写。** 审核会话读到的每一句指令都来自共用工具或族目录。判据的参照提示词是共用的 [`reference-criterion.md`](reference-criterion.md)，材料由工具从文档的两节、引用的目录单元和 `Core/` 声明的类型生成。自旋 1/2 链的参照提示词、探测约定和变异类别写在族目录的 `hooks.py` 里，各条链只提供表格，不另设自己的 `hooks.py`。族目录里的文件由同族每个对象的报告绑定，和顶层的共用工具一样对待。提交者若能改写提示词，就能告诉参照会话该写什么、告诉揭题会话该提哪些变异，独立性随之失效。
 
 **对象目录不能裁决审核意见。** 审核会话的某一项不是 `match` 时，对象目录可以用 `rebuttal` 钩子附上答复，例如指出一条已证出的引理。有答复的意见转领域审核者，报告同时保留审核意见和答复。答复不能把意见改成通过，内核已证出反例的意见不接受答复。
 
@@ -293,11 +253,11 @@ python3 tasks/review_lean.py sections --base HEAD
 
 陈述移入小节后，这种边界的报告照常读到它，别的边界的报告不再读它。[回归测试](../test_lean_review_boundaries.py)验证按这一规则写成的文档在只于新边界的位置增补之后仍然通过，已有边界读到的内容不变。
 
-**参数子域。** 模型文档中属于某个子域的文字只由该子域的回执读取，边界报告不读。属于子域的文字有两处：「Parameters and subdomains」子域表中该子域的一行，以及「Lean correspondence」中三级标题 `### Parameter subdomains` 之下提到该子域的段落。这个标题之下的每一段都要点名至少一个子域表中的子域，否则签发报错，应把该段移到标题之前。新增或修改一个子域，只改变它自己的那一部分，各边界的报告照常重放。一种边界的 `target.py` 用 `EXTRA_ROOTS` 列为额外入口的谓词是例外：它在子域表中的那一行仍由这种边界的报告读取，它的定义也属于这份报告的依赖，见「限制链长的子域」。这一行改动后，子域回执和这种边界的报告都要重新签发。
+**参数子域。** 模型文档中属于某个子域的文字只由该子域的回执读取，边界报告不读。属于子域的文字有两处：「Parameters and subdomains」子域表中该子域的一行，以及「Lean correspondence」中三级标题 `### Parameter subdomains` 之下提到该子域的段落。这个标题之下的每一段都要点名至少一个子域表中的子域，否则签发报错，应把该段移到标题之前。新增或修改一个子域，只改变它自己的那一部分，各边界的报告照常重放。子域表的一行限制链长时，这项限制也只由子域的回执复核：模型为这个子域登记一个尺寸集合，边界报告不读它。
 
 触发范围按登记声明实际依赖的本库定义计算，精确到声明。报告对入口依赖闭包中 `Core/` 之外的每个本库声明记录类型、定义体和结构字段的摘要，模型目录里的辅助定义也在其中。例如只改混合场 Ising 的 `hamiltonian`，即使登记的 `periodic` 声明和 `Core/` 都没有变，也触发复核。同一个文件里入口不依赖的声明不在其中，所以在 `Conditions.lean` 里新增一个谓词，或在模型目录里增删引理，不触发边界报告。`Core/` 仍按源文件绑定，因为领域审核者签批的单位是文件。
 
-**Lean 自动生成的辅助常量按内容命名。** Lean 把嵌在项里的证明提成定理 `<声明>._proof_N`，把 `match` 的分支提成定义 `<声明>.match_N`，名字取自最先用到它的声明，之后写法相同的声明直接复用。按这个名字绑定时，一种边界的报告会记下另一种边界的声明名，例如 `openFree` 的受限链族复用 `staggeredFieldPeriodic._proof_1`，改动或删除 `periodic` 的受限链族就会让 `openFree` 的报告过期。所以读取依赖图时，`Core/` 之外的这类常量改用内容命名：提出的证明按它的命题，匹配器按它的类型和定义体，名字形如 `Lean4QIntegrability.Auxiliary.proof_<摘要前 16 位>`。命题相同的几条证明算作同一个常量，排在依赖图末尾。报告的 `constants`、盲读材料和审核材料里出现的都是这个名字。变异改变了某条证明的命题时，它得到一个新的名字，盲读对照沿用原表述的匿名对应并为它补一个新的代号。`Core/` 里的辅助常量保留原名，它们随源文件绑定。
+**Lean 自动生成的辅助常量按内容命名。** Lean 把嵌在项里的证明提成定理 `<声明>._proof_N`，把 `match` 的分支提成定义 `<声明>.match_N`，名字取自最先用到它的声明，之后写法相同的声明直接复用。按这个名字绑定时，一种边界的报告会记下另一种边界的声明名，例如模型目录里两个辅助定义写了同样的项，后一个复用前一个名下的 `_proof_1`，只依赖后一个的报告就会随前一个的改动或删除而过期。所以读取依赖图时，`Core/` 之外的这类常量改用内容命名：提出的证明按它的命题，匹配器按它的类型和定义体，名字形如 `Lean4QIntegrability.Auxiliary.proof_<摘要前 16 位>`。命题相同的几条证明算作同一个常量，排在依赖图末尾。报告的 `constants`、盲读材料和审核材料里出现的都是这个名字。变异改变了某条证明的命题时，它得到一个新的名字，盲读对照沿用原表述的匿名对应并为它补一个新的代号。`Core/` 里的辅助常量保留原名，它们随源文件绑定。
 
 | 改动 | 流程 |
 | --- | --- |
@@ -326,7 +286,7 @@ python3 tasks/review_lean.py sections --base HEAD
 
 2. **模型回执。** 文档的定义章节变了，按[模型表述复核](../model_review/README.md)重新签发模型回执。Lean 复核以现行的模型回执为前置条件，重签之后已有边界冻结的 Lean 证据照常沿用，见上文「前置条件」。
 3. **Lean 声明。** 按[提交模型的 Lean 表述](../../Lean4QIntegrability/Models/README.zh.md)「以边界为参数」。Hamiltonian 和链族已经以边界为参数时，新增一个具名声明，类型为 `Model (ChainFamily .<边界>)`。已有的定义把边界写死时，为新边界另写定义。两种情况都不改已有边界的声明和它依赖的定义。在 TOML 的 `[boundaries]` 加一行，在模型文档「Lean correspondence」里新边界的小节写明登记的声明。运行 `lake build --wfail`、`python3 tasks/check_models.py` 和 `python3 tasks/generate.py`。此时 `sections` 把新边界列为新登记。
-4. **对象目录。** 新增 `boundaries/<边界>/`，放这种边界的 `target.py` 和内容为 `{"mutations": {}}` 的 `proof_plan.json`，见「模型的对象目录」。`target.py` 给出 `BLIND_CONTROL` 和 `CASES`，盲读对照的变异在 `CASES` 中须有一行。顶层的 `target.py` 不改，新边界自己的变异写进它目录里的 `target.py`。模型有限制链长的子域而新边界也要受限链族时，在 `Conditions.lean` 里为新边界另写一个，写法可以与已有的逐字相同，再在新边界的 `target.py` 里给出 `EXTRA_ROOTS`、`DOMAIN_VARIANTS` 和 `domain_sources`，见「限制链长的子域」。已有边界的受限链族和它的三张表都不改。`Checks.lean` 在下一步写。
+4. **对象目录。** 新增 `boundaries/<边界>/`，放这种边界的 `target.py` 和内容为 `{"mutations": {}}` 的 `proof_plan.json`，见「模型的对象目录」。`target.py` 给出 `BLIND_CONTROL` 和 `CASES`，盲读对照的变异在 `CASES` 中须有一行。顶层的 `target.py` 不改，新边界自己的变异写进它目录里的 `target.py`。`Checks.lean` 在下一步写。
 5. **签发新边界的报告。** 第一次 `run` 冻结参照式后返回 3，用 `reference --write` 生成 `Checks.lean` 并补全证明，再 `run`。裁决为 `needs_proof` 时用 `plan --write` 列出提议，在 `proof_plan.json` 中逐条对应后再 `run`。需要时由领域审核者 `approve`。新边界是 `openFree` 而 `catalog/boundaries.md#openFree` 或 `Chain.lean` 的现行摘要还没有人签批过时，报告为此转人工，签批即核对线性区间，见「复用 `Core/`」。
 
    ```sh
@@ -444,9 +404,30 @@ theorem referenceEntry (p : Parameters) :
 
 1. **参照式。** 会话只拿到子域表中这一行、参数说明和 `Parameters` 的字段类型，看不到登记的谓词和文档对它的说明。它把这一行写成类型为 `Parameters → Prop` 的单行 Lean 项，只用字段、逻辑联结词、等号、序和算术。这一项签名冻结。
 2. **等价。** 检查文件 `conditions/<子域>.lean` 把参照式原样记为 `reference`，再证明 `theorem equivalent (p : Parameters) : <谓词> p ↔ reference p`。运行者在文件末尾对每个登记边界追加一条陈述在全名上的 `example`，所以检查文件里的同名定义不能顶替登记的谓词或参数类型。检查文件不得声明记号、宏、实例或选项。
-3. **揭题。** 同一个会话随后看到登记的谓词、它依赖的定义和文档对它的说明，回答两项：`condition`，登记的谓词是否恰好接受这一行的参数；`lean_crosswalk`，文档的说明是否属实。等价既已证出，只有它发现自己的参照式不忠于这一行，或类型、类型类、结构字段另带条件时才报告差异。
+3. **揭题。** 同一个会话随后看到登记的谓词、登记的尺寸集合、它们依赖的定义和文档对它们的说明，回答三项：`condition`，登记的谓词是否恰好接受这一行的参数；`sizes`，登记的尺寸集合是否恰好接受这一行允许的链长，这一行不限制链长且没有登记尺寸集合时为 `match`；`lean_crosswalk`，文档的说明是否属实。等价既已证出，只有它发现自己的参照式不忠于这一行，或类型、类型类、结构字段另带条件时才报告差异。
 
-两项都是 `match` 且用到的 `Core/` 和目录单元都已签批时，回执自动通过。任何一项不是 `match` 都转领域审核者，这一步不会自动退回。两项都是 `match`、只因单元尚未签批而转人工的回执，在这些单元于别处获批后重放即了结，规则与边界报告相同，见「复用 `Core/`」。等价证不出说明谓词与文档不同，修正其中一方后再签发。
+三项都是 `match` 且用到的 `Core/` 和目录单元都已签批时，回执自动通过。任何一项不是 `match` 都转领域审核者，这一步不会自动退回。三项都是 `match`、只因单元尚未签批而转人工的回执，在这些单元于别处获批后重放即了结，规则与边界报告相同，见「复用 `Core/`」。等价证不出说明谓词与文档不同，修正其中一方后再签发。
+
+**限制链长的子域。** 子域表的一行可以只允许一部分链长，例如「只取偶数链长」。谓词的类型是 `Parameters → Prop`，只约束参数，表达不了这样的限制。这时模型在 `Conditions.lean` 里另写一个类型为 `Set ℕ` 的尺寸集合，在 TOML 的 `[sizes]` 表中登记，键是子域 ID：
+
+```toml
+[conditions]
+evenField = "DemoChain.evenField"
+
+[sizes]
+evenField = "DemoChain.evenFieldSizes"
+```
+
+这个子域上的命题于是陈述在 `Model.restrictSizes <边界声明> <尺寸集合>` 上，即每种边界的链族只取落在集合内的那些尺寸，Hamiltonian 不变。`Model.restrictSizes` 和 `ChainFamily.restrict` 是 [`Core/Catalog/SizeRestriction.lean`](../../Lean4QIntegrability/Core/Catalog/SizeRestriction.lean) 的定义，所以受限链族与登记声明在允许尺寸上相同不需要复核，要复核的只有尺寸集合。一个尺寸集合对模型的每种边界都适用，补一种边界时子域不用改。
+
+尺寸集合由这个子域的回执一并复核：
+
+- **参照式。** 参照会话的回答除 `reference` 外还有 `sizes`。这一行不限制链长时它是 `null`，否则是类型为 `ℕ → Prop`、以 `fun (N : ℕ) =>` 开头的单行 Lean 项，恰好对这一行允许的链长成立。链长为正和模型自己的允许尺寸不必重复写进去。谓词本身提到的尺寸仍写在 `reference` 里，例如「对每个正的偶数 $N$，场取某个形式」。
+- **等价。** 登记了尺寸集合而 `sizes` 不是 `null` 时，检查文件把它原样记为 `referenceSizes`，再证明 `theorem sizesEquivalent (N : ℕ) : 0 < N → (N ∈ <尺寸集合> ↔ referenceSizes N)`。链族的允许尺寸都是正数，所以两者在 0 上不必一致。运行者同样在文件末尾追加一条陈述在全名上的 `example`。`reference --write` 把两个参照定义一起写进检查文件。
+- **两边不一致。** 参照会话读出了链长限制而模型没有登记尺寸集合，或者模型登记了尺寸集合而这一行不限制链长，内核无从比较。回执记一项 `registered_sizes`，转领域审核者。前一种情形放过去，这个子域上的命题就会陈述在模型的全部尺寸上，这正是这项检查要拦住的。
+- **绑定。** 尺寸集合与谓词一起作为依赖图的根，登记写进回执绑定的 `registration.sizes`，改动其中任何一个都使回执过期。回执的 `kernel.sizes` 记录参照会话的 `sizes`、登记的尺寸集合和内核是否比较了两者。
+
+登记或改动 `[sizes]` 之后，参照阶段不读 Lean，照常沿用。此前签过的 `definition.json` 和 `reveal.json` 绑定了旧的登记，`run` 报 `Stale stage: definition`，删去这两个文件后再 `run`，揭题接在原会话之后重问。
 
 例如混合场 Ising 的 `nonzeroCouplings`，行内条件是 $J\ne0,\ g\ne0,\ h\ne0$。参照式的合取顺序由会话决定，与定义不同时等价要另证，不能用 `Iff.rfl`。
 
@@ -529,12 +510,11 @@ theorem equivalent (p : Parameters) :
 | `sizes` 项为 `extension` 或 `unclear`，而 `sizes` 引理已证出 | 记为 `kernel_settled`，不转人工 |
 | 模型的 `mismatch`，在所指输入上两份冻结的上游重建程序给出同一个整数，内核证出登记声明取另一个值 | 退回修改（`revise`），报告保留反例，并在修正后的声明上证明覆盖该反例的用例引理 |
 | 模型的 `mismatch`，内核证出登记声明在所指输入上正是规格的值 | 记为 `reading_corrected`，不退回也不转人工，报告保留审核意见和内核的结论。只有共用工具的这项内核比对能给出这个裁决 |
-| 额外入口一项（`further_entry:<声明名>`）的 `mismatch`，内核证出登记声明在所指输入上正是规格的值 | 转领域审核者，不记为 `reading_corrected`：这一项谈的是受限链族的尺寸和参数，登记声明的矩阵元不能裁决它 |
 | 模型的 `mismatch` 没有指出输入，输入不在本边界上或不是整数，两份重建程序没有共同的整数值，或内核两个值都证不出 | 转领域审核者，报告写明未能核验的原因 |
 | 判据的 `mismatch`，或「Lean 对照」审核的 `mismatch` | 退回修改 |
 | 一项不是 `match` 且内核没有证出反例，对象目录用 `rebuttal` 给出了答复 | 转领域审核者，报告保留审核意见和答复。答复不能使报告自动通过，本应退回的意见也由审核者决定 |
 | 模型的变异提议所指的矩阵元上，内核证不出登记声明取规格的值 | 与模型的 `mismatch` 相同：内核证出登记声明取另一个值时退回修改，否则转领域审核者 |
-| 模型的变异提议由证明对应表重述了数值或矩阵元，内核证出了重述的数值，或者提议对应到 `DOMAIN_VARIANTS` 的变异 | 转领域审核者，确认这条变异就是所提的改动。报告保留审核者和作者双方的数值 |
+| 模型的变异提议由证明对应表重述了数值或矩阵元，内核证出了重述的数值 | 转领域审核者，确认这条变异就是所提的改动。报告保留审核者和作者双方的数值 |
 | 模型的变异提议没有对应，或对应后内核没有证出 | `needs_proof`，补全证明对应表后再次 `run` |
 | 仅重建程序的输出有分歧 | 保留输入和差异，按「找分歧」直接核验原声明，再决定修正哪一方 |
 | 其余项出现 `extension` 或 `unclear`，用到尚未审过的 `Core/` 源文件或公共目录单元，盲读会话与揭题会话结论不一，等价理由有争议，错误写法待定位 | 转领域审核者，署名并写明理由 |
@@ -595,7 +575,7 @@ theorem equivalent (p : Parameters) :
 
 ## 回执
 
-新签发的分边界 Lean 回执使用 `lean-review-v9`，它的文档摘要和对象目录都按边界计算，结果中的 `mutations` 逐条记录揭题会话所提变异的裁决，`kernel.reference` 记录参照式与登记声明之间由内核核对的陈述，`unreviewed_core` 项在待签批的单元定义开链时带有 `linear_interval` 字段。此前的格式是 `lean-review-v8`、`lean-review-v7` 和 `lean-review-v6`，参数子域的回执使用 `lean-condition-v1`。仍在使用的四份 `lean-review-v4` 回执在签名结果中另有一份影响面清单，重放时沿用签名时的清单。确认当前自然语言审核有效和重现签发当时的审核证据，是重放时分别执行的两项检查。
+新签发的分边界 Lean 回执使用 `lean-review-v9`，它的文档摘要和对象目录都按边界计算，结果中的 `mutations` 逐条记录揭题会话所提变异的裁决，`kernel.reference` 记录参照式与登记声明之间由内核核对的陈述，`unreviewed_core` 项在待签批的单元定义开链时带有 `linear_interval` 字段。此前的格式是 `lean-review-v8`、`lean-review-v7` 和 `lean-review-v6`，参数子域的回执使用 `lean-condition-v2`，它的参照阶段多回答这一行允许的链长，结果中的 `kernel.sizes` 记录尺寸集合的核对；此前的格式是 `lean-condition-v1`。仍在使用的四份 `lean-review-v4` 回执在签名结果中另有一份影响面清单，重放时沿用签名时的清单。确认当前自然语言审核有效和重现签发当时的审核证据，是重放时分别执行的两项检查。
 
 | 回执 | 绑定 | 效果 |
 | --- | --- | --- |
@@ -654,4 +634,3 @@ Lean 回执随 PR 提交，由复核运行者签名。回执引用盲读前已�
 2. **受约束模型。** PXP 和受限 XXZ 的物理空间是全空间的子空间，对应的 `System` 类型和基矢编码要在第一个这类模型形式化时定下，并经人工批准。
 3. **卫生规则清单。** 定义文件中允许和禁止的命令的完整列表，以及例外的记录方式。
 4. **参照命题的证明责任。** 等价证明由提交者写还是由审核方写，以及证明难度过高时的处理期限。
-5. **限制链长的子域怎样登记。** TOML 只有 `[boundaries]` 和 `[conditions]`，没有登记受限链族的键。生成器把一条预期结果写成 `Claim <模型的边界声明> <判据的边界声明> <谓词>`，陈述在整个链族上，包括子域排除的链长，所以它与规格的子域不是同一个命题，目前也没有检查阻止这样的命题生成。复核工具只能在边界报告里复核一个没有任务引用的受限链族。要定下的是：受限链族怎样登记，任务怎样引用它，以及受限链族与登记声明在允许尺寸上 Hamiltonian 相等、允许尺寸等于规格所写的集合这两条由谁陈述并交内核核对。定下之前，不要为这样的子域登记定稿的预期结果。

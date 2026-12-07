@@ -167,7 +167,7 @@ def inspect(name, variant="original", boundary="periodic", roots=None):
     """
     spec = mapping(name)
     if roots is None:
-        roots = [declaration(spec, boundary), *further_roots(name, boundary)]
+        roots = [declaration(spec, boundary)]
     roots = [PREFIX + x for x in roots]
     output = lean(
         name,
@@ -323,11 +323,8 @@ def review_sections(name, source, category=None):
     return {title: blocks[title] for title in titles if title in blocks}
 
 
-def subdomain_table(body, keep=()):
-    """Split a section at its subdomain table: the other lines, and {ID: row}.
-
-    The rows of the subdomains in `keep` stay with the other lines.
-    """
+def subdomain_table(body):
+    """Split a section at its subdomain table: the other lines, and {ID: row}."""
     lines = body.splitlines()
     rows, kept, inside = {}, [], False
     for line, visible in zip(lines, visible_lines(body), strict=True):
@@ -343,8 +340,7 @@ def subdomain_table(body, keep=()):
                 f"A subdomain row names one unique ID: {cells[0]}",
             )
             rows[keys[0]] = line
-            if keys[0] not in keep:
-                continue
+            continue
         kept.append(line)
     return "\n".join(kept), rows
 
@@ -490,43 +486,16 @@ def boundary_view(blocks, boundary):
     return found
 
 
-# The key of the check that the audit answers for a further entry, before its declaration.
-FURTHER = "further_entry:"
-
-
-def further_roots(name, boundary):
-    """The declarations that the report of a boundary reviews beside its registered entry.
-
-    The `target.py` of the boundary lists them as EXTRA_ROOTS: the predicate of a
-    subdomain that restricts the chain length, and the family restricted to it. A
-    report without such a table reviews the registered entry alone.
-    """
-    return tuple(getattr(registry.settings(name, boundary), "EXTRA_ROOTS", ()))
-
-
-def further_checks(name, boundary):
-    """The checks that the audit answers beside the standing ones: one for each further
-    entry, keyed by its declaration. The family words what each asks, and a target
-    names no check of its own."""
-    return [FURTHER + root for root in further_roots(name, boundary)]
-
-
-def kept_subdomains(name, boundary):
-    """The subdomains whose predicates the report of a boundary reviews as extra roots."""
-    return {root.rsplit(".", 1)[-1] for root in further_roots(name, boundary)}
-
-
-def boundary_reading(blocks, boundary, keep=()):
+def boundary_reading(blocks, boundary):
     """The review sections of a model as the report of one boundary reads them.
 
     They are read for this boundary, without the rows and notes of the subdomains,
-    whose predicates have receipts of their own. The rows of the subdomains in `keep`
-    stay.
+    whose predicates have receipts of their own.
     """
     subdomains(blocks)
     found = dict(blocks)
     if PARAMETERS in found:
-        found[PARAMETERS] = subdomain_table(found[PARAMETERS], keep)[0]
+        found[PARAMETERS] = subdomain_table(found[PARAMETERS])[0]
     if CROSSWALK in found:
         found[CROSSWALK] = subdomain_notes(found[CROSSWALK])[0]
     return boundary_view(found, boundary)
@@ -535,13 +504,12 @@ def boundary_reading(blocks, boundary, keep=()):
 def boundary_sections(name, source, boundary):
     """What the report of one boundary reads of a specification.
 
-    For a model this is the reading of its boundary. A predicate that the boundary
-    report reviews as an extra root keeps its row there.
+    For a model this is the reading of its boundary.
     """
     blocks = review_sections(name, source)
     if TARGETS[name] != "models":
         return blocks
-    return boundary_reading(blocks, boundary, kept_subdomains(name, boundary))
+    return boundary_reading(blocks, boundary)
 
 
 def shared_text(blocks):

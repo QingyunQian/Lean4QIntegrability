@@ -37,24 +37,17 @@ noncomputable def periodic : Model (ChainFamily .periodic) where
 
 **参数域。** 预期结果用到的每个命名子域在 `Conditions.lean` 中写成 `Param → Prop` 的谓词，名字与模型文档中的子域 ID、预期结果中的 `condition` 一致。只补一个参数域也可以单独提交。
 
-**限制链长的参数域。** 谓词的类型是 `Param → Prop`，只约束参数。子域表的一行还限制链长时，例如只取偶数 $N$，谓词表达不了这一点。谓词照常写，它所谈的尺寸作为前提写在谓词里面。再在 `Conditions.lean` 中加上限制到这个参数域的链族。它是一个类型为 `Model (ChainFamily .<boundary>)` 的声明：`Param` 是满足谓词的参数构成的子类型，`sizes` 是这一行允许的链长，Hamiltonian 在这样的尺寸上取这种边界登记声明的 Hamiltonian。
+**限制链长的参数域。** 谓词的类型是 `Param → Prop`，只约束参数。子域表的一行还限制链长时，例如只取偶数 $N$，谓词表达不了这一点。谓词照常写，它所谈的尺寸作为前提写在谓词里面。再在 `Conditions.lean` 中写一个类型为 `Set ℕ` 的尺寸集合，恰好含这一行允许的链长。链长为正和模型自己的允许尺寸不必重复写进去。
 
 ```lean
 def evenField (p : Parameters) : Prop :=
   ∃ a : ℝ, a ≠ 0 ∧ ∀ N, 0 < N → Even N → ∀ j : Fin N, p.h N j = (-1) ^ j.val * a
 
-noncomputable def evenPeriodic : Model (ChainFamily .periodic) where
-  Param := {p : Parameters // evenField p}
-  family := fun p =>
-    { dim := 2
-      sizes := {N | 0 < N ∧ Even N}
-      positive := fun _ h => h.1
-      hamiltonian := fun N _ => hamiltonian .periodic p.1 N }
+def evenFieldSizes : Set ℕ :=
+  {N | Even N}
 ```
 
-谓词在 `[conditions]` 下登记。受限链族随它所在边界的报告一起复核。在对象目录的 `boundaries/<boundary>/target.py` 中，把谓词和链族列为 `EXTRA_ROOTS`，在 `DOMAIN_VARIANTS` 中至少给出一条针对它们的变异，并在 `domain_sources` 中为每条变异给出一个命题和它的两条证明。这三张表的写法和复核随后检查的内容见 [Lean 表述复核流程](../../tasks/lean_review/README.md)的「限制链长的子域」一节。在模型文档中，把这项限制写在子域表该行的「精确条件」一格里。受限链族的说明写进「Lean correspondence」中它所在边界的小节，不写在 `### Parameter subdomains` 之下，边界的复核不读那里。
-
-TOML 目前没有登记受限链族的键。生成器把每条预期结果陈述在 `[boundaries]` 登记的声明上，包括它的全部尺寸，所以这样的参数域上的预期结果会成为一条同时涉及被排除链长的命题。注册表怎样引用受限链族，是 Lean 表述复核流程「待定事项」的第 5 项。在为这样的参数域提交定稿的预期结果之前，先与维护者商定。
+谓词在 `[conditions]` 下登记，尺寸集合在 `[sizes]` 下用同一个子域 ID 登记。这个参数域上的预期结果和特化于是陈述在 `Model.restrictSizes M S` 上，其中 `M` 是登记的边界声明，`S` 是这个尺寸集合：每种边界的链族只取落在集合内的尺寸，Hamiltonian 不变。不要为这样的参数域另写一个 `Model` 声明。一个尺寸集合对模型的每种边界都适用。在模型文档中，把这项限制写在子域表该行的「精确条件」一格里，尺寸集合的说明写在 `### Parameter subdomains` 之下并点名这个参数域。尺寸集合由这个参数域的回执复核，见 [Lean 表述复核流程](../../tasks/lean_review/README.md)的「参数域用例」。
 
 **常用引理。** 判据的适用范围通常要求自伴性和作用范围。把它们作为模型的定理一并证明，后面每条预期结果都能直接引用。这些证明用到的引理放在模型旁边。多个模型共用的引理可以提议收录到 `Knowledge/`，在 PR 中说明。CI 的 `knowledge` 任务在维护者签批新增声明之前不会通过。[向 Knowledge 收录声明](../Knowledge/README.md)
 
@@ -77,7 +70,7 @@ openFree = "MixedFieldIsing.openFree"
 nonzeroCouplings = "MixedFieldIsing.nonzeroCouplings"
 ```
 
-`module` 固定为 `Lean4QIntegrability.Models.<Model>.Conditions`。导入它就能看到各边界的模型声明和全部参数域谓词。`[boundaries]` 把模型设定表中的边界 ID 映射到形式化这种边界的 Lean 声明，每种已形式化的边界占一行，没有写出的边界视为待形式化。登记在某种边界上的预期结果，要等模型和判据都登记了这种边界的声明才会生成命题。`[conditions]` 把参数域名映射到 Lean 谓词。
+`module` 固定为 `Lean4QIntegrability.Models.<Model>.Conditions`。导入它就能看到各边界的模型声明和全部参数域谓词。`[boundaries]` 把模型设定表中的边界 ID 映射到形式化这种边界的 Lean 声明，每种已形式化的边界占一行，没有写出的边界视为待形式化。登记在某种边界上的预期结果，要等模型和判据都登记了这种边界的声明才会生成命题。`[conditions]` 把参数域名映射到 Lean 谓词。`[sizes]` 只为限制链长的参数域而设，把参数域名映射到它的尺寸集合，其中的每个键都须在 `[conditions]` 中出现。
 
 然后在模型文档末尾补写「Lean 对照」：链接 Lean 文件，解释关键记号。这一节的开头写对每种边界都成立的内容，例如参数类型和以边界为参数的 `hamiltonian b p N`。只对一种边界成立的内容写进这一节里该边界的小节，例如 `` ### Boundary `periodic` ``。指出一种边界的登记声明的那句话也写在它的小节里，例如「边界 `periodic` 由声明 `MixedFieldIsing.periodic` 形式化」。Lean 复核在启动审核会话之前检查共用文字，其中用代码格式写出边界 ID 或登记的声明时报错，规则和例外见[模型指南](../../catalog/models/README.zh.md)「只属于一种边界的文字」。签发之前可以运行 `python3 tasks/review_lean.py sections --base origin/main`，它做同样的检查，并列出新登记的边界。登记的 `sizes` 就是模型的允许尺寸，须与文档设置表的「允许尺寸」相同。辅助定义可以对所有自然数有定义，例如 `hamiltonian p N` 在空链上取零算符。这样的取值不属于登记的模型，不必在这里注明。
 

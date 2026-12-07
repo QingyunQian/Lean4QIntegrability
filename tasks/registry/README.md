@@ -39,6 +39,7 @@ On this page a subdomain is one row of the subdomain table of a model. Its key i
 All three state that the subdomain is nonempty, and all three can be registered and made final before a proof exists. `expectation` is required and has no default.
 
 - **The conclusion covers the whole subdomain.** If the evidence covers only some parameters, or the criterion fails to apply only at some, first define a smaller subdomain in the model specification and register the result on it.
+- **A subdomain that restricts the chain length speaks of the lengths it admits.** When the model registers a size set for the subdomain, the proposition is stated on the model that `Model.restrictSizes` gives, which keeps the sizes in that set. The conclusion says nothing about the chain lengths that the subdomain excludes.
 - **An entry is about one boundary.** If the conclusion holds for several boundaries, register one entry per boundary. Their evidence may differ.
 - **One combination of model, criterion, subdomain and boundary has one entry.** So a combination takes exactly one of the three expectations.
 - **The boundary must be one that the settings table of the criterion allows.** A `not_applicable` entry is no exception. A model and a criterion on different boundaries are different system types in Lean and cannot share a proposition, so such a combination is not registered. Apart from the boundary, the checks do not use the settings table of the criterion to reject a `not_applicable`.

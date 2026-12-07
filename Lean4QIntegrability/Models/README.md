@@ -37,24 +37,17 @@ When an existing definition fixes its boundary, for example a `hamiltonian` that
 
 **Parameter subdomains.** Write each named subdomain used by an expected result as a predicate `Param → Prop` in `Conditions.lean`. Its name matches the subdomain ID in the model specification and the `condition` of the expected result. You can also submit a single subdomain on its own.
 
-**Subdomains that restrict the chain length.** A predicate has the type `Param → Prop` and restricts the parameters alone. When the row of a subdomain also restricts the chain length, for example to even $N$, the predicate cannot express this. Write the predicate as usual, with the sizes it speaks of as hypotheses inside it. Then add to `Conditions.lean` the family restricted to the subdomain. It is a declaration of type `Model (ChainFamily .<boundary>)` whose `Param` is the subtype of the parameters that satisfy the predicate, whose `sizes` are the chain lengths that the row admits, and whose Hamiltonian at such a size is that of the registered declaration of the boundary.
+**Subdomains that restrict the chain length.** A predicate has the type `Param → Prop` and restricts the parameters alone. When the row of a subdomain also restricts the chain length, for example to even $N$, the predicate cannot express this. Write the predicate as usual, with the sizes it speaks of as hypotheses inside it. Then add to `Conditions.lean` a size set of type `Set ℕ` that contains exactly the chain lengths the row admits. It need not repeat that a chain length is positive or that the model allows it.
 
 ```lean
 def evenField (p : Parameters) : Prop :=
   ∃ a : ℝ, a ≠ 0 ∧ ∀ N, 0 < N → Even N → ∀ j : Fin N, p.h N j = (-1) ^ j.val * a
 
-noncomputable def evenPeriodic : Model (ChainFamily .periodic) where
-  Param := {p : Parameters // evenField p}
-  family := fun p =>
-    { dim := 2
-      sizes := {N | 0 < N ∧ Even N}
-      positive := fun _ h => h.1
-      hamiltonian := fun N _ => hamiltonian .periodic p.1 N }
+def evenFieldSizes : Set ℕ :=
+  {N | Even N}
 ```
 
-Register the predicate under `[conditions]`. The restricted family is reviewed with the report of its boundary. In `boundaries/<boundary>/target.py` of the review settings, list the predicate and the family as `EXTRA_ROOTS`, give at least one mutation of them in `DOMAIN_VARIANTS`, and give for each mutation a fact with its two proofs in `domain_sources`. The section “限制链长的子域” of the [Lean formalization review](../../tasks/lean_review/README.md) describes the three tables and what the review then checks. In the specification, state the restriction in the “Exact condition” cell of the subdomain row. Describe the restricted family in the subsection of its boundary within “Lean correspondence”, and not under `### Parameter subdomains`, which the review of a boundary does not read.
-
-The TOML has no key for a restricted family yet. The generator states every expected result on the declaration registered under `[boundaries]`, at all of its sizes, so an expected result on such a subdomain would become a proposition about the chain lengths that the subdomain excludes as well. How the registry names a restricted family is item 5 under “待定事项” of the Lean formalization review. Settle it with the maintainers before you submit a final expected result on such a subdomain.
+Register the predicate under `[conditions]` and the size set under `[sizes]` with the same subdomain ID. Expected results and specializations on this subdomain are then stated on `Model.restrictSizes M S`, where `M` is the registered declaration of the boundary and `S` is this size set: the chain family of each boundary keeps the sizes that lie in the set, with the same Hamiltonian. Do not write a `Model` declaration of its own for such a subdomain. One size set serves every boundary of the model. In the specification, state the restriction in the “Exact condition” cell of the subdomain row, and describe the size set under `### Parameter subdomains` in a paragraph that names the subdomain. The receipt of the subdomain reviews the size set, see “参数域用例” in the [Lean formalization review](../../tasks/lean_review/README.md).
 
 **Common lemmas.** The scope of a criterion usually places requirements on self-adjointness and on the interaction range. Prove these as theorems about the model, so that every later expected result can cite them directly. Keep the lemmas that these proofs need beside the model. A lemma that several models share can be proposed for `Knowledge/`. Say so in the PR. The `knowledge` CI check fails until a maintainer signs an approval of the new declarations. [Adding to Knowledge](../Knowledge/README.md)
 
@@ -77,7 +70,7 @@ openFree = "MixedFieldIsing.openFree"
 nonzeroCouplings = "MixedFieldIsing.nonzeroCouplings"
 ```
 
-`module` is always `Lean4QIntegrability.Models.<Model>.Conditions`. Importing it makes the model declaration of every boundary and all subdomain predicates visible. `[boundaries]` maps each boundary ID in the model’s settings table to the Lean declaration that formalizes this boundary. Each formalized boundary takes one row, and a boundary without a row counts as awaiting formalization. For an expected result registered on a boundary, the proposition is generated only once the model and the criterion have both registered a declaration for this boundary. `[conditions]` maps subdomain names to Lean predicates.
+`module` is always `Lean4QIntegrability.Models.<Model>.Conditions`. Importing it makes the model declaration of every boundary and all subdomain predicates visible. `[boundaries]` maps each boundary ID in the model’s settings table to the Lean declaration that formalizes this boundary. Each formalized boundary takes one row, and a boundary without a row counts as awaiting formalization. For an expected result registered on a boundary, the proposition is generated only once the model and the criterion have both registered a declaration for this boundary. `[conditions]` maps subdomain names to Lean predicates. `[sizes]` is only for subdomains that restrict the chain length. It maps the subdomain name to its size set, and each of its keys has to appear in `[conditions]`.
 
 Then add a “Lean correspondence” section at the end of the model specification. Link the Lean files and explain the key notation. Begin the section with what holds on every boundary, such as the parameter type and a `hamiltonian b p N` that takes the boundary as a parameter. Put what holds on one boundary into the subsection of that boundary within this section, such as `` ### Boundary `periodic` ``. The sentence that names the registered declaration of a boundary goes into its subsection as well, for example “The boundary `periodic` is formalized by the declaration `MixedFieldIsing.periodic`.” Before any reviewing session starts, the Lean review checks the shared text and fails when it contains a boundary ID or a registered declaration in code format. The [model guide](../../catalog/models/README.md) gives the rule and its exceptions under “Text for one boundary”. Before a report is issued you can run `python3 tasks/review_lean.py sections --base origin/main`, which applies the same check and lists the newly registered boundaries. The registered `sizes` are the model's allowed sizes and must equal “Allowed sizes” in the settings table of the specification. A helper definition may be defined for every natural number, for example `hamiltonian p N` gives the zero operator on the empty chain. Such values are outside the registered model and need no note here.
 

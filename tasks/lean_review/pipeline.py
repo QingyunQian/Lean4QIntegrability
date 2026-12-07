@@ -28,7 +28,6 @@ from .packet import (
     core,
     document_path,
     environment,
-    further_checks,
     inspect,
     mapping,
     review_sections,
@@ -319,9 +318,6 @@ class Pilot:
             HERE
             / ("blind-model.md" if TARGETS[name] == "models" else "blind-criterion.md")
         ).read_text()
-        # The family adds what it tells a blind reader of further entries. A target
-        # adds nothing: it supplies no instruction to a reviewer.
-        prompt += registry.optional(name, "blind_note", boundary) or ""
         blind = self.review(
             label + "-blind",
             prompt + "\n" + json.dumps(packet, ensure_ascii=False),
@@ -383,7 +379,6 @@ class Pilot:
                 "blind_findings",
                 "lean_crosswalk",
             ]
-            required.extend(further_checks(name, boundary))
             registry.optional(name, "reveal", reveal, boundary)
         else:
             # Every boundary of this criterion that has an entry, and its entry.
@@ -476,7 +471,6 @@ class Pilot:
                 aliases["parameters"],
                 audit["mutations"],
                 plan,
-                result["controls"],
             )
             result["unassigned_mutations"] = proposals.pending(result["mutations"])
             result["unmatched_plan_entries"] = proposals.unmatched(

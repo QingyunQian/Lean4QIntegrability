@@ -29,18 +29,9 @@ a mutation needs no row in CASES. A row of CASES gives the entry for a mutation 
 no proposal brings one for. The blind control always has a row, because its
 reimplementation is checked before the audit is revealed.
 
-The report of a boundary can review further entries beside the registered
-declaration: the predicate of a subdomain that restricts the chain length, and the
-family of the model restricted to it. The `target.py` of that boundary then gives
-EXTRA_ROOTS (their declarations), DOMAIN_VARIANTS (name to the definition of the
-registered module that the mutation patches, its old text and its new text) and
-domain_sources(variant), which returns one fact about the further entries with its
-two proofs, see `domain_source`. As for VARIANTS, the old text has to occur exactly
-once in the source of that definition and text elsewhere in the file does not count.
-The restricted family of another boundary can therefore be written with the same
-terms. What a reviewer is told of the further entries is written
-here, in FURTHER_BLIND and FURTHER_AUDIT, and the audit answers one required check
-for each of them, see `packet.further_checks`.
+A subdomain that admits some chain lengths only registers a size set in the `[sizes]`
+table of the model, which the receipt of its predicate reviews. No table here names a
+family written by hand for such a subdomain, see RETIRED.
 
 The report of a boundary binds the shared `target.py` and its own directory, and
 nothing of another boundary.
@@ -54,7 +45,7 @@ from model_review.evaluate import require
 
 from ...checks import entry_term, prove, scalar
 from ...controls import each, patch_definition, patches
-from ...packet import declaration, further_roots, mapping, module_source
+from ...packet import declaration, mapping, module_source
 from ...pipeline import one_site_row, one_site_rows, proof_plan
 from ...proposals import assignments
 from ...registry import boundary_file, settings
@@ -73,6 +64,9 @@ BASIS = (
 # between the last and the first site. At two sites that bond only doubles the one bond
 # there is, so it first shows as a bond of its own at three sites. A boundary without a
 # row is asked as the ring is.
+# Tables that reviewed a chain family written by hand for a subdomain that admits some
+# chain lengths only. `Model.restrictSizes` and a registered size set took their place.
+RETIRED = ("EXTRA_ROOTS", "EXTRA_CHECKS", "BLIND_NOTE", "DOMAIN_VARIANTS", "domain_sources")
 END_MUTATIONS = {
     "periodic": (
         ", and at the two shortest allowed sizes a boundary bond dropped or counted "
@@ -86,40 +80,6 @@ END_MUTATIONS = {
         "doubled at an end site"
     ),
 }
-
-# What the two reviewers of a boundary are told when its report reviews further
-# entries. A chain names their declarations in EXTRA_ROOTS and writes no word of them.
-FURTHER_BLIND = (
-    "\nThe material has further entries after the first. Each is a predicate on the "
-    "parameters, or a family of the model restricted to a part of its parameters and "
-    "sizes. In reading, state for each further entry by itself the parameter values "
-    "and the chain sizes that it admits, with the order of its quantifiers, and do "
-    "not carry the sizes of the first entry over to it.\n"
-)
-FURTHER_AUDIT = (
-    "lean_graph has roots after registered_declaration, which declarations lists. "
-    "Each is the predicate of a parameter subdomain whose row the specification "
-    "keeps in its subdomain table, or a family of the model restricted to such a "
-    "subdomain. required_checks holds one check for each, keyed by further_entry: "
-    "and its declaration. For a predicate, compare the parameter values that it "
-    "admits with the row: the order of its quantifiers and the sizes over which it "
-    "ranges. For a restricted family, compare its parameter type and its allowed "
-    "sizes with the row, and its Hamiltonian at each allowed size with that of "
-    "registered_declaration. A condition that the row places on the chain length "
-    "has to be a condition on the sizes of a restricted family, because a predicate "
-    "on the parameters restricts no size. When the row restricts the chain length "
-    "and no further entry restricts its sizes accordingly, give the check of the "
-    "predicate the status unclear and say so. A further entry that admits a size or "
-    "a parameter value which the row excludes, or excludes one which the row "
-    "admits, is a mismatch. Such a mismatch concerns no matrix entry of "
-    "registered_declaration: give it without the field discrepancy and name the "
-    "size or the parameter value in the evidence. A domain reviewer decides it."
-)
-
-
-def blind_note(name, boundary):
-    """What the blind reader is told beyond the shared prompt, or nothing."""
-    return FURTHER_BLIND if further_roots(name, boundary) else ""
 
 
 def reference_entry(name, boundary):
@@ -196,14 +156,6 @@ def variant_sources(name, variant, boundary):
     spec = mapping(name)
     module = spec["module"]
     table = settings(name, boundary)
-    domain_changes = getattr(table, "DOMAIN_VARIANTS", {})
-    if variant in domain_changes:
-        label = f"{name}/{boundary}/{variant}"
-        definition, old, new = domain_mutation(domain_changes[variant], label)
-        # The patch stays inside the definition, as for a mutation of the Hamiltonian.
-        return {
-            module: patch_definition(module_source(module), definition, old, new, label)
-        }
     module = module.removesuffix(".Conditions") + ".Basic"
     label = f"{name}/{boundary}/{variant}"
     found = mutations(name, boundary)
@@ -231,6 +183,14 @@ def preflight(name, boundary):
     """
     table = settings(name, boundary)
     cases = getattr(table, "CASES", {})
+    retired = [key for key in RETIRED if hasattr(table, key)]
+    require(
+        not retired,
+        f"{name}/{boundary}: target.py gives {', '.join(retired)}. These tables reviewed "
+        "a chain family written by hand for a subdomain that admits some chain lengths "
+        "only, and they are no longer read. Register the size set of the subdomain in "
+        "the `[sizes]` table of the model instead and remove the family",
+    )
     require(
         table.BLIND_CONTROL in cases,
         f"{name}/{boundary}: CASES has no row for the blind control {table.BLIND_CONTROL}",
@@ -245,37 +205,7 @@ def preflight(name, boundary):
         for found in assignments(proof_plan(name, boundary), boundary).values()
         if found and found["variant"] in mutations(name, boundary)
     }
-    further, domain = further_roots(name, boundary), getattr(table, "DOMAIN_VARIANTS", {})
-    prefix = mapping(name)["id"] + "."
-    require(
-        all(isinstance(root, str) and root.startswith(prefix) for root in further)
-        and len(set(further)) == len(further)
-        and declaration(mapping(name), boundary) not in further,
-        f"{name}/{boundary}: EXTRA_ROOTS lists each further declaration once by its "
-        f"name from {prefix.rstrip('.')} on, such as {prefix}evenField, and not the "
-        "registered entry of the boundary",
-    )
-    # A report that reviews further entries shows by a mutation that their domain is
-    # pinned down, as the blind control shows it for the Hamiltonian.
-    require(
-        not further or domain,
-        f"{name}/{boundary}: EXTRA_ROOTS names further entries and DOMAIN_VARIANTS "
-        "has no mutation of them. Give at least one, with its fact in domain_sources",
-    )
-    require(
-        not domain or further,
-        f"{name}/{boundary}: DOMAIN_VARIANTS mutates the registered module, and "
-        "EXTRA_ROOTS names no further entry that this report reviews there",
-    )
-    twice = sorted(set(domain) & set(mutations(name, boundary)))
-    require(
-        not twice,
-        f"{name}/{boundary}: {', '.join(twice)} is a name in DOMAIN_VARIANTS and in "
-        "VARIANTS. A mutation has one name",
-    )
-    for variant in domain:
-        domain_fact(name, boundary, variant)
-    for variant in [*cases, *domain, *sorted(assigned)]:
+    for variant in [*cases, *sorted(assigned)]:
         patches(name, variant, boundary)
 
 
@@ -308,84 +238,11 @@ def entry_source(name, req, row, col, expected, rejected=None):
     return text + "end ReviewChecks\n"
 
 
-DOMAIN_FACT = ("preamble", "fact", "original", "mutated")
-
-
-def domain_mutation(row, label):
-    """A row of DOMAIN_VARIANTS: the definition it patches, the old text and the new.
-
-    The definition is named as after `def` in the registered module, such as the
-    predicate of the subdomain or the restricted family of this boundary.
-    """
-    require(
-        isinstance(row, (tuple, list))
-        and len(row) == 3
-        and all(isinstance(part, str) and part for part in row),
-        f"{label}: a mutation of DOMAIN_VARIANTS is (definition, old text, new text). "
-        "The definition is the one in the registered module that the mutation patches",
-    )
-    return tuple(row)
-
-
-def domain_fact(name, boundary, variant):
-    """What the tables say of one mutation of the further entries.
-
-    `domain_sources(variant)` of the boundary returns four Lean texts. `fact` is a
-    proposition about the further entries. `original` is a proof of its negation on
-    the registered module and `mutated` a proof of it on the patched module, each the
-    text after `:=`. `preamble` holds the definitions that the fact needs, such as a
-    parameter value, and may be empty.
-    """
-    source = getattr(settings(name, boundary), "domain_sources", None)
-    found = source(variant) if callable(source) else None
-    require(
-        isinstance(found, dict)
-        and set(found) == set(DOMAIN_FACT)
-        and all(isinstance(found[key], str) for key in DOMAIN_FACT)
-        and all(found[key].strip() for key in DOMAIN_FACT[1:]),
-        f"{name}/{boundary}: domain_sources({variant!r}) returns a dict with the Lean "
-        f"texts {', '.join(DOMAIN_FACT)}, of which only preamble may be empty",
-    )
-    return found
-
-
-def domain_source(name, boundary, found, patched):
-    """The theorem that decides the fact of a domain mutation on one of the two modules.
-
-    The runner writes both statements from the one text of the fact: its negation for
-    the registered module and the fact itself for the patched one. The two proofs are
-    therefore about the same proposition, and the mutation is caught only if it
-    changes whether that proposition holds.
-    """
-    head = template(name, boundary).read_text().split("namespace ReviewChecks", 1)[0]
-    stated = f"({found['fact']})" if patched else f"¬ ({found['fact']})"
-    proof = found["mutated" if patched else "original"]
-    return (
-        f"{head}\nnamespace ReviewChecks\n\n{found['preamble'].strip()}\n\n"
-        f"theorem domainFact : {stated} :=\n  {proof.strip()}\n\nend ReviewChecks\n"
-    )
-
-
 def controls(name, boundary):
     table = settings(name, boundary)
-    domain = getattr(table, "DOMAIN_VARIANTS", {})
 
     def check(variant):
         changes = patches(name, variant, boundary)
-        if variant in domain:
-            found = domain_fact(name, boundary, variant)
-            baseline = domain_source(name, boundary, found, False)
-            mutated = domain_source(name, boundary, found, True)
-            return {
-                "patch": changes,
-                # The proposition that the registered module refutes and the
-                # patched module proves, with the definitions it is stated on.
-                "preamble": found["preamble"],
-                "fact": found["fact"],
-                "baseline_axioms": prove(name, baseline, boundary=boundary),
-                "axioms": prove(name, mutated, variant, boundary),
-                "result": "caught",
-            }
         req, row, col, expected, changed = table.CASES[variant]
         require(
             req["boundary"] == boundary,
@@ -414,17 +271,11 @@ def controls(name, boundary):
 
     # The mutations checked on a boundary are the rows of its CASES. A shared mutation
     # that changes nothing on this boundary has no row here.
-    return each([*table.CASES, *domain], check)
+    return each(list(table.CASES), check)
 
 
 def reveal(name, material, boundary):
     table = settings(name, boundary)
-    further = further_roots(name, boundary)
-    if further:
-        material["further_entries"] = {
-            "declarations": list(further),
-            "instructions": FURTHER_AUDIT,
-        }
     material["probe_protocol"] = (
         "Give a new integer input at an allowed size of at most three sites, with the "
         "original protocol keys "

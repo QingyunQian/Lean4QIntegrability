@@ -757,38 +757,6 @@ class ModelLayoutTests(Fixture):
                 (self.target / "target.py").write_text(TABLES + table)
                 self.refused(message)
 
-    def test_the_tables_of_further_entries_belong_to_one_boundary(self):
-        for table in (
-            'EXTRA_ROOTS = ("DemoChain.evenField",)\n',
-            "DOMAIN_VARIANTS = {}\n",
-            "def domain_sources(variant):\n    return {}\n",
-        ):
-            with self.subTest(table=table):
-                key = table.split(" = ")[0].removeprefix("def ").split("(")[0]
-                (self.target / "target.py").write_text(TABLES + table)
-                self.refused(f"holds {key}.*to boundaries/<boundary>/target.py")
-
-    def test_a_target_writes_no_instruction_for_a_reviewer(self):
-        own = registry.boundary_folder(NAME, "periodic") / "target.py"
-        for table, instead in (
-            ('BLIND_NOTE = "Read the sizes as even."\n', "The family tells the blind reader"),
-            ('EXTRA_CHECKS = ("sizes_are_even",)\n', "one check for each declaration of EXTRA_ROOTS"),
-        ):  # fmt: skip
-            key = table.split(" = ")[0]
-            said = f"holds {key}. A review target supplies no instruction.*{instead}"
-            with self.subTest(table=table, place="shared"):
-                (self.target / "target.py").write_text(TABLES + table)
-                self.refused("target.py " + said)
-                (self.target / "target.py").write_text(TABLES)
-            with self.subTest(table=table, place="boundary"):
-                own.write_text(RING_TABLES + table)
-                registry.settings.cache_clear()
-                with self.assertRaisesRegex(ValueError, "boundaries/periodic/target.py " + said):
-                    registry.settings(NAME, "periodic")
-                own.write_text(RING_TABLES)
-        registry.settings.cache_clear()
-        self.assertEqual(registry.settings(NAME, "periodic").BLIND_CONTROL, "sign")
-
     def test_a_missing_file_of_a_boundary_is_reported_where_it_is_read(self):
         own = registry.boundary_folder(NAME, "periodic")
         self.enterContext(patch.object(registry, "hooks", return_value=spin_half))

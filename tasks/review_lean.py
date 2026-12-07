@@ -19,7 +19,6 @@ from lean_review import (
 )
 from lean_review.crosswalk import review_crosswalk
 from lean_review.packet import (
-    FURTHER,
     HERE,
     REVIEW_BOUNDARIES,
     ROOT,
@@ -32,7 +31,6 @@ from lean_review.packet import (
     command,
     declaration,
     inspect,
-    kept_subdomains,
     listed_boundaries,
     mapping,
     mention_lines,
@@ -141,19 +139,6 @@ def check_coverage(root=ROOT):
         require(not gaps, "\n".join(gaps))
 
 
-def kept_rows(name, boundary):
-    """The subdomain rows that stay in the reading of a boundary.
-
-    They are named by the tables of the boundary in the review target. A boundary
-    that has no directory there yet keeps none.
-    """
-    if name not in TARGETS:
-        return set()
-    if not (registry.boundary_folder(name, boundary) / "target.py").exists():
-        return set()
-    return kept_subdomains(name, boundary)
-
-
 def review_parts(name, source, boundaries=None, folder=None):
     """The parts of a specification that reviews bind, each with the text it reads.
 
@@ -171,9 +156,7 @@ def review_parts(name, source, boundaries=None, folder=None):
     parts = {
         f"{boundary}: {title}": text
         for boundary in boundaries
-        for title, text in boundary_reading(
-            blocks, boundary, kept_rows(name, boundary)
-        ).items()
+        for title, text in boundary_reading(blocks, boundary).items()
     }
     for key, (row, notes) in subdomains(blocks).items():
         parts[f"subdomain {key}"] = "\n\n".join([row, *notes])
@@ -423,17 +406,6 @@ def adjudicate(name, audit, result, boundary="periodic", unreviewed=()):
             # rejects the formalization only once the kernel has confirmed it.
             settled = result.get("discrepancies", {}).get(key)
             finding = discrepancy.finding(key, check, settled)
-            if key.startswith(FURTHER) and finding["decision"] == "reading_corrected":
-                # A further entry differs from the registered one in its sizes and
-                # its parameters. A matrix entry of the registered declaration that
-                # has the specified value says nothing of either.
-                finding = {
-                    "check": key,
-                    "decision": "human",
-                    "evidence": check["evidence"],
-                    "unverified": "The check is about a further entry, and no matrix "
-                    "entry of the registered declaration settles its domain.",
-                }
         elif (
             key == "sizes"
             and check["status"] != "mismatch"

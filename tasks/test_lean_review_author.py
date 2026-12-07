@@ -1246,180 +1246,11 @@ class ReportTests(ReviewFixture):
         self.assertEqual(self.main("replay", "--condition", "nonzero")[0], 0)
 
 
-# A subdomain that restricts the chain length: its predicate and the ring restricted
-# to it, as `Conditions.lean` declares them and as the tables of the ring name them.
-EVEN_SIZES = "sizes := {N | 0 < N ∧ Even N}"
-RESTRICTED = (
-    "namespace Lean4QIntegrability.DemoChain\n\n"
-    "def evenField (p : Parameters) : Prop :=\n  ∃ a : ℝ, a ≠ 0\n\n"
-    "noncomputable def evenPeriodic : Model (ChainFamily .periodic) where\n"
-    "  Param := {p : Parameters // evenField p}\n"
-    f"  family := fun p => {{ {EVEN_SIZES} }}\n\n"
-    "end Lean4QIntegrability.DemoChain\n"
-)
-FURTHER_ROOTS = ("DemoChain.evenField", "DemoChain.evenPeriodic")
-FURTHER_CHECKS = ["further_entry:" + root for root in FURTHER_ROOTS]
-ODD_FACT = {
-    "preamble": "private def one : evenPeriodic.Param := sorry",
-    "fact": "1 ∈ (evenPeriodic.family one).sizes",
-    "original": "by decide",
-    "mutated": "by\n  change 0 < 1\n  decide",
-}
-FURTHER_TABLES = RING_TABLES | {
-    "EXTRA_ROOTS": FURTHER_ROOTS,
-    "DOMAIN_VARIANTS": {"oddSizes": ("evenPeriodic", EVEN_SIZES, "sizes := {N | 0 < N}")},
-}
-ODD = proposal("The restricted ring admits the odd chain lengths.", ring(1), "0", -1, 0)
-
-
-class FurtherEntryTests(ReviewFixture):
-    """A boundary report can review a subdomain that restricts the chain length."""
-
-    def setUp(self):
-        super().setUp()
-        conditions_file = self.root / packet.module_file(self.module + "Conditions")
-        conditions_file.write_text(RESTRICTED)
-        self.further(FURTHER_TABLES)
-        self.answers[NAME + "-audit"]["checks"] |= {
-            key: {"status": "match", "location": "subdomain table", "evidence": "Same."}
-            for key in FURTHER_CHECKS
-        }
-        self.proved = []
-        self.enterContext(patch.object(spin_half, "prove", self.prove))
-
-    def further(self, tables, fact=ODD_FACT, sources=None):
-        """Write the tables of the ring with the facts of its domain mutations."""
-        self.tables(tables)
-        own = self.target / "boundaries" / "periodic" / "target.py"
-        sources = sources or f"def domain_sources(variant):\n    return {fact!r}\n"
-        own.write_text(own.read_text() + sources)
-        registry.settings.cache_clear()
-
-    def prove(self, name, source, variant="original", boundary="periodic"):
-        """The kernel stand-in, which also takes the theorem about a domain fact."""
-        if "theorem domainFact" not in source:
-            return kernel(name, source, variant, boundary)
-        self.proved.append((variant, source))
-        return {"domainFact": ["propext"]}
-
-    def test_the_further_entries_are_roots_and_keep_the_row_of_their_subdomain(self):
-        self.assertEqual(packet.further_roots(NAME, "periodic"), FURTHER_ROOTS)
-        self.assertEqual(packet.further_checks(NAME, "periodic"), FURTHER_CHECKS)
-        self.assertEqual(
-            packet.kept_subdomains(NAME, "periodic"), {"evenField", "evenPeriodic"}
-        )
-        bodies = []
-
-        def lean(name, body, *, variant="original", boundary="periodic"):
-            bodies.append(body)
-            return '{"roots": [], "declarations": []}'
-
-        with patch.object(packet, "lean", lean):
-            packet.inspect(NAME, boundary="periodic")
-            packet.inspect(NAME, boundary="periodic", roots=["DemoChain.nonzero"])
-        full = [PREFIX + root for root in ("DemoChain.periodic", *FURTHER_ROOTS)]
-        self.assertTrue(bodies[0].endswith("#review_graph " + ", ".join(full)))
-        # The receipt of a predicate reads that predicate alone.
-        self.assertTrue(bodies[1].endswith("#review_graph " + PREFIX + "DemoChain.nonzero"))
-        # A boundary without the table reviews its registered entry alone.
-        self.tables(RING_TABLES)
-        self.assertEqual(packet.further_checks(NAME, "periodic"), [])
-        self.assertEqual(packet.kept_subdomains(NAME, "periodic"), set())
-
-    def test_the_family_tells_both_reviewers_of_the_further_entries(self):
-        self.plan((SIGN, "sign"), (SELF_BOND, "selfBond"))
-        status, printed = self.main("run", "--boundary", "periodic")
-        self.assertEqual(status, 0, printed)
-        for label in (NAME + "-original-blind", NAME + "-sign-blind"):
-            self.assertIn(spin_half.FURTHER_BLIND, self.prompts[label])
-        prompt = self.prompts[NAME + "-audit"]
-        material = json.loads(prompt[prompt.index("\n{") :])
-        self.assertEqual(
-            material["further_entries"],
-            {"declarations": list(FURTHER_ROOTS), "instructions": spin_half.FURTHER_AUDIT},
-        )
-        self.assertEqual(material["required_checks"], [*REQUIRED, *FURTHER_CHECKS])
-        for said in (
-            "one check for each, keyed by further_entry:",
-            "a predicate on the parameters restricts no size",
-            "give the check of the predicate the status unclear",
-            "without the field discrepancy",
-        ):
-            self.assertIn(said, spin_half.FURTHER_AUDIT)
-        controls = self.report()["payload"]["result"]["controls"]
-        self.assertEqual(controls["oddSizes"]["fact"], ODD_FACT["fact"])
-
-    def test_an_audit_answers_a_check_for_each_further_entry(self):
-        del self.answers[NAME + "-audit"]["checks"][FURTHER_CHECKS[1]]
-        with self.assertRaisesRegex(ValueError, "does not cover every required check"):
-            self.main("run", "--boundary", "periodic")
-
-    def test_a_report_without_further_entries_is_told_nothing_of_them(self):
-        self.tables(RING_TABLES)
-        self.plan((SIGN, "sign"), (SELF_BOND, "selfBond"))
-        self.assertEqual(self.main("run", "--boundary", "periodic")[0], 0)
-        self.assertNotIn(spin_half.FURTHER_BLIND, self.prompts[NAME + "-original-blind"])
-        prompt = self.prompts[NAME + "-audit"]
-        material = json.loads(prompt[prompt.index("\n{") :])
-        self.assertNotIn("further_entries", material)
-        self.assertEqual(material["required_checks"], list(REQUIRED))
-
-    def test_a_domain_mutation_is_caught_by_one_fact_and_its_negation(self):
-        found = spin_half.controls(NAME, "periodic")["oddSizes"]
-        self.assertEqual(
-            {key: found[key] for key in ("preamble", "fact", "result")},
-            {"preamble": ODD_FACT["preamble"], "fact": ODD_FACT["fact"], "result": "caught"},
-        )
-        self.assertIn("-  family := fun p => { " + EVEN_SIZES, "".join(found["patch"].values()))
-        # One proof on the registered module and one on the patched module.
-        self.assertEqual(sorted(v for v, _ in self.proved), ["oddSizes", "original"])
-        denied, stated = (dict(self.proved)[v] for v in ("original", "oddSizes"))
-        fact = ODD_FACT["fact"]
-        # The runner writes both statements from the one text of the fact.
-        self.assertIn(f"theorem domainFact : ¬ ({fact}) :=\n  by decide\n", denied)
-        self.assertIn(f"theorem domainFact : ({fact}) :=\n  by\n  change 0 < 1", stated)
-        for source in (denied, stated):
-            self.assertTrue(source.startswith("import Lean4QIntegrability.Models.DemoChain"))
-            self.assertIn("namespace ReviewChecks\n\n" + ODD_FACT["preamble"], source)
-        # A fact that the kernel does not decide both ways leaves no control.
-        with (
-            patch.object(spin_half, "prove", side_effect=ValueError("unsolved goals")),
-            self.assertRaisesRegex(ValueError, "unsolved goals"),
-        ):
-            spin_half.controls(NAME, "periodic")
-
-    def test_a_proposal_for_a_further_entry_is_confirmed_by_a_person(self):
-        self.answers[NAME + "-audit"]["mutations"] = [SIGN, SELF_BOND, ODD]
-        self.plan((SIGN, "sign"), (SELF_BOND, "selfBond"), (ODD, "oddSizes"))
-        status, printed = self.main("run", "--boundary", "periodic")
-        self.assertEqual(status, 2, printed)
-        payload = self.report()["payload"]
-        outcomes = [row["outcome"] for row in payload["result"]["mutations"]]
-        self.assertEqual(outcomes, ["caught", "caught", "named"])
-        (finding,) = payload["verdict"]["findings"]
-        self.assertEqual(finding["decision"], "human")
-        self.assertIn("to the mutation oddSizes", finding["evidence"])
-
-    def test_a_domain_mutation_leaves_the_same_family_of_another_boundary(self):
-        # The open chain restricted to the same subdomain, written with the same terms.
-        copy = RESTRICTED.replace(
-            "end Lean4QIntegrability.DemoChain\n",
-            "noncomputable def evenOpen : Model (ChainFamily .openFree) where\n"
-            "  Param := {p : Parameters // evenField p}\n"
-            f"  family := fun p => {{ {EVEN_SIZES} }}\n\n"
-            "end Lean4QIntegrability.DemoChain\n",
-        )
-        self.assertEqual(copy.count(EVEN_SIZES), 2)
-        (self.root / packet.module_file(self.module + "Conditions")).write_text(copy)
-        review_lean.preflight(NAME, "periodic")
-        (patched,) = spin_half.variant_sources(NAME, "oddSizes", "periodic").values()
-        ring, chain = patched.split("noncomputable def evenOpen")
-        self.assertIn("sizes := {N | 0 < N} }", ring)
-        self.assertNotIn(EVEN_SIZES, ring)
-        self.assertEqual(chain, copy.split("noncomputable def evenOpen")[1])
+class SharedConstantTests(AuthorFixture):
+    """A constant that Lean lifts out of a term is named by its content."""
 
     def lifted(self, host, statement="∀ v0 ∈ {v1 : ℕ | 0 < v1 ∧ Even v1}, 0 < v0", last=False):
-        """The graph of the restricted open chain, with the proof Lean lifts out of it.
+        """The graph of a second chain, with the proof Lean lifts out of its term.
 
         Lean names that proof after the declaration that needed it first, `host`.
         """
@@ -1427,8 +1258,8 @@ class FurtherEntryTests(ReviewFixture):
         proof = f"{chain}{host}._proof_1"
         match = f"{chain}{host}.match_1"
         rows = [
-            {"name": chain + "evenOpen", "type": "Model", "body": f"sizes, {proof}, {match}"},
-            {"name": chain + "evenField", "type": chain + "Parameters → Prop", "body": "J ≠ 0"},
+            {"name": chain + "secondChain", "type": "Model", "body": f"sizes, {proof}, {match}"},
+            {"name": chain + "nonzero", "type": chain + "Parameters → Prop", "body": "J ≠ 0"},
             {"name": chain + "Parameters", "type": "Type", "body": "",
              "fields": [chain + "Parameters.J"]},
             {"name": chain + "Parameters.J", "type": chain + "Parameters → ℝ", "body": ""},
@@ -1443,37 +1274,37 @@ class FurtherEntryTests(ReviewFixture):
         rows = rows + lifted if last else lifted[::-1] + rows
         module = PREFIX + "Models.DemoChain.Conditions"
         return {
-            "roots": [{"name": chain + "evenOpen", "axioms": []}],
+            "roots": [{"name": chain + "secondChain", "axioms": []}],
             "declarations": [{"module": module, "fields": [], **row} for row in rows],
         }
 
     def test_a_lifted_proof_is_bound_by_its_statement_and_not_by_its_first_user(self):
-        # The same family, read while the ring comes first in the file and after the
-        # ring was removed: Lean names the lifted proof after another declaration.
-        before = packet.shared(self.lifted("evenPeriodic"))
-        after = packet.shared(self.lifted("evenOpen", last=True))
+        # The same chain, read while another declaration with the same term comes
+        # first in the file and after that one was removed.
+        before = packet.shared(self.lifted("firstChain"))
+        after = packet.shared(self.lifted("secondChain", last=True))
         self.assertEqual(before, after)
         text = json.dumps(before, ensure_ascii=False)
-        self.assertNotIn("evenPeriodic", text)
+        self.assertNotIn("firstChain", text)
         self.assertNotRegex(text, r"DemoChain\.\w+\._proof_1|\.match_1")
         names = [row["name"] for row in before["declarations"]]
         proof, match = sorted(names[-2:], key=lambda n: "match" in n)
         self.assertRegex(proof, "^" + re.escape(packet.SHARED) + r"proof_[0-9a-f]{16}$")
         self.assertRegex(match, "^" + re.escape(packet.SHARED) + r"match_[0-9a-f]{16}$")
         rows = {row["name"]: row for row in before["declarations"]}
-        self.assertEqual(rows[PREFIX + "DemoChain.evenOpen"]["body"], f"sizes, {proof}, {match}")
+        self.assertEqual(rows[PREFIX + "DemoChain.secondChain"]["body"], f"sizes, {proof}, {match}")
         self.assertEqual(rows[match]["body"], "casesOn " + proof)
         # A constant of Core keeps its name: the report binds that file.
         self.assertIn(PREFIX + "Chain.offset._proof_1", rows)
         self.assertEqual(packet.constants(before), packet.constants(after))
         self.assertEqual(packet.anonymous(NAME, before), packet.anonymous(NAME, after))
         # Another statement is another constant, and so is what mentions it.
-        other = packet.shared(self.lifted("evenOpen", statement="∀ v0 ∈ {v1 : ℕ | 0 < v1}, 0 < v0"))
+        other = packet.shared(self.lifted("secondChain", statement="∀ v0 ∈ {v1 : ℕ | 0 < v1}, 0 < v0"))
         changed = {row["name"] for row in other["declarations"]} - set(rows)
         self.assertEqual(len(changed), 2)
         self.assertNotEqual(
-            packet.constants(other)[PREFIX + "DemoChain.evenOpen"],
-            packet.constants(before)[PREFIX + "DemoChain.evenOpen"],
+            packet.constants(other)[PREFIX + "DemoChain.secondChain"],
+            packet.constants(before)[PREFIX + "DemoChain.secondChain"],
         )
         # A control that changes the statement is read under the names of the original.
         _, table = packet.anonymous(NAME, before)
@@ -1483,73 +1314,13 @@ class FurtherEntryTests(ReviewFixture):
         self.assertNotIn(PREFIX + "Auxiliary", json.dumps(control, ensure_ascii=False))
 
     def test_lifted_proofs_with_one_statement_are_one_constant(self):
-        graph = self.lifted("evenPeriodic")
-        twin = {**graph["declarations"][1], "name": PREFIX + "DemoChain.evenOpen._proof_2"}
+        graph = self.lifted("firstChain")
+        twin = {**graph["declarations"][1], "name": PREFIX + "DemoChain.secondChain._proof_2"}
         merged = packet.shared({**graph, "declarations": [*graph["declarations"], twin]})
         self.assertEqual(merged, packet.shared(graph))
-        graph["roots"][0]["name"] = PREFIX + "DemoChain.evenPeriodic._proof_1"
+        graph["roots"][0]["name"] = PREFIX + "DemoChain.firstChain._proof_1"
         with self.assertRaisesRegex(ValueError, "A reviewed entry is an auxiliary constant"):
             packet.shared(graph)
-
-    def test_the_tables_of_further_entries_are_checked_before_any_session(self):
-        both = FURTHER_TABLES
-        pair = "def domain_sources(variant):\n    return ('theorem a : True', 'theorem a : True')\n"
-        blank = ODD_FACT | {"fact": " "}
-        for tables, kwargs, message in (
-            (both | {"DOMAIN_VARIANTS": {}}, {}, "EXTRA_ROOTS names further entries and DOMAIN_VARIANTS has no mutation"),
-            (both | {"EXTRA_ROOTS": ()}, {}, "EXTRA_ROOTS names no further entry"),
-            (both | {"EXTRA_ROOTS": ("Other.evenField",)}, {}, "by its name from DemoChain on"),
-            (both | {"EXTRA_ROOTS": ("DemoChain.periodic",)}, {}, "not the registered entry"),
-            (both | {"EXTRA_ROOTS": FURTHER_ROOTS[:1] * 2}, {}, "lists each further declaration once"),
-            (both | {"DOMAIN_VARIANTS": {"selfBond": ("evenPeriodic", EVEN_SIZES, "sizes := {N | 0 < N}")}}, {},
-             "selfBond is a name in DOMAIN_VARIANTS and in VARIANTS"),
-            (both, {"sources": pair}, r"domain_sources\('oddSizes'\) returns a dict with the Lean texts"),
-            (both, {"sources": "X = 1\n"}, r"domain_sources\('oddSizes'\) returns a dict"),
-            (both, {"fact": blank}, "of which only preamble may be empty"),
-            (both | {"DOMAIN_VARIANTS": {"oddSizes": ("evenPeriodic", "sizes := {N | Odd N}", "sizes := ∅")}}, {},
-             "the old text occurs 0 times in the definition evenPeriodic"),
-            (both | {"DOMAIN_VARIANTS": {"oddSizes": (EVEN_SIZES, "sizes := {N | 0 < N}")}}, {},
-             r"a mutation of DOMAIN_VARIANTS is \(definition, old text, new text\)"),
-            (both | {"DOMAIN_VARIANTS": {"oddSizes": ("evenOpen", EVEN_SIZES, "sizes := {N | 0 < N}")}}, {},
-             "found 0 top-level definitions `def evenOpen`"),
-        ):  # fmt: skip
-            with self.subTest(message=message):
-                self.further(tables, **kwargs)
-                with self.assertRaisesRegex(ValueError, message):
-                    self.main("run", "--boundary", "periodic")
-        self.assertEqual(self.asked, [])
-        self.further(both, fact=ODD_FACT | {"preamble": ""})
-        review_lean.preflight(NAME, "periodic")
-
-    def test_a_mismatch_on_a_further_entry_goes_to_a_person(self):
-        claim = {"status": "mismatch", "location": "sizes", "evidence": "The row admits even N only."}
-        entry = {"input": ring(2), "row": "00", "column": "00", "specified": -2}
-        result = {
-            "unassigned_mutations": [],
-            "observations": [],
-            "candidate": {"observation": {"difference": None}},
-        }
-
-        def decided(key, settled):
-            verdict = review_lean.adjudicate(
-                NAME, {"checks": {key: claim}}, result | {"discrepancies": {key: settled}}
-            )
-            (finding,) = verdict["findings"]
-            return finding
-
-        refuted = entry | {"outcome": "refuted", "registered": -2, "axioms": []}
-        confirmed = entry | {"outcome": "confirmed", "registered": 2, "axioms": []}
-        further = FURTHER_CHECKS[1]
-        # The registered entry has the specified value at the reviewer's input. That
-        # corrects a reading of the Hamiltonian and says nothing of a restricted family.
-        self.assertEqual(decided("operator_terms", refuted)["decision"], "reading_corrected")
-        finding = decided(further, refuted)
-        self.assertEqual(
-            (finding["decision"], finding["evidence"]), ("human", claim["evidence"])
-        )
-        self.assertIn("no matrix entry of the registered declaration", finding["unverified"])
-        self.assertEqual(decided(further, {"outcome": "unverified", "reason": "No input."})["decision"], "human")
-        self.assertEqual(decided(further, confirmed)["decision"], "revise")
 
 
 DOUBLE = proposal("Double the coupling of the bond.", ring(2), "00", -2, -4)
@@ -1574,10 +1345,10 @@ class ProposalTests(ReviewFixture):
         rows = {row["change"]: row for row in payload["result"]["mutations"]}
         return status, payload, rows, printed
 
-    def settle(self, mutations, *assigned, controls=()):
+    def settle(self, mutations, *assigned):
         plan = {"mutations": {pipeline.fingerprint(m): v for m, v in assigned}}
         return proposals.settle_all(
-            NAME, "periodic", {}, {"code": "original"}, {}, mutations, plan, controls
+            NAME, "periodic", {}, {"code": "original"}, {}, mutations, plan
         )
 
     def test_the_audit_is_asked_for_an_entry_and_both_values(self):
@@ -1790,16 +1561,15 @@ class ProposalTests(ReviewFixture):
         self.assertEqual(verdict["decision"], "human")
         self.assertIn("no common exact value", verdict["findings"][0]["unverified"])
 
-    def test_a_mutation_outside_the_hamiltonian_is_confirmed_by_a_person(self):
-        self.tables(RING_TABLES | {"DOMAIN_VARIANTS": {"oddSizes": ("d", "a", "b")}})
-        rows = self.settle([SIGN, SELF_BOND], (SIGN, "oddSizes"), (SELF_BOND, "oddSizes"),
-                           controls={"oddSizes": {"result": "caught"}})  # fmt: skip
-        self.assertEqual([row["outcome"] for row in rows], ["named", "named"])
-        findings = proposals.findings(rows)
-        self.assertEqual({f["decision"] for f in findings}, {"human"})
-        self.assertIn("by proofs of its own and not at the proposed entry", findings[0]["evidence"])
-        # A domain mutation that the kernel did not catch settles nothing.
-        (row, _) = self.settle([SIGN, SELF_BOND], (SIGN, "oddSizes"))
+    def test_a_family_written_by_hand_for_a_subdomain_is_no_longer_reviewed(self):
+        for key in spin_half.RETIRED:
+            with self.subTest(table=key):
+                self.tables(RING_TABLES | {key: {}})
+                with self.assertRaisesRegex(ValueError, f"gives {key}.*`\\[sizes\\]` table"):
+                    review_lean.preflight(NAME, "periodic")
+        # A proposal assigned to a name that is no mutation of the Hamiltonian settles nothing.
+        self.tables(RING_TABLES)
+        (row,) = self.settle([SIGN], (SIGN, "oddSizes"))
         self.assertEqual(row["outcome"], "unsettled")
 
     def test_equal_entries_are_proved_once(self):
