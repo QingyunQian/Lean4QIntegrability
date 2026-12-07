@@ -1,0 +1,16 @@
+namespace ReviewChecks
+
+theorem uniformImpossible {b : Boundary} (H : ChainFamily b) : ¬ Satisfies H := by
+  rintro ⟨_, _, range, threshold, first, step, _⟩
+  have lower (a : ℕ) : a + 1 ≤ range (a + 1) := by
+    induction a with
+    | zero => exact Nat.zero_lt_of_lt first
+    | succ a ih =>
+      have inc := (step (a + 1) (by omega)).1
+      omega
+  have lowerLast := lower (threshold 1)
+  obtain ⟨_, bound, equal⟩ := step (threshold 1 + 1) (by omega)
+  have upper : range (threshold 1 + 1) ≤ threshold (threshold 1 + 1) := by omega
+  exact Nat.not_succ_le_self (threshold 1) (lowerLast.trans (upper.trans_eq equal))
+
+end ReviewChecks

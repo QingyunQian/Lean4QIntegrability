@@ -1,0 +1,34 @@
+{
+  "payload": {
+    "specification": {
+      "sections": {
+        "Criterion condition": "a29ff70b0d84c7342f1a21594205f3e0309ce0a6c04dba7553e18bb91e5d490a",
+        "Scope": "f3cdbf0ee5a0de016814e13e70e0cc66c338210195d5b5fab4c11403c0182274",
+        "Test cases": "c328f75c9b0d173e4295cb2f3ac7ff4a6c2af5a8074ce23a99cf12209aac738b",
+        "Lean correspondence": "93c331a79fb8d5601656d072ed039f8ca5b91d37ef50e8b2bae4b1fdbb714a6f"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+        },
+        "catalog/terms.md": {
+          "General conventions": "e2cf260420e001622b7ab8988c7b435a01928eff7c32251eb64dd5a15cf4e955",
+          "chainFamily": "9bd5919c1ebc95b6675f4fae708ab0d08d8f7045fa11d0b2410e4bf41eafdeac",
+          "localSpace": "4cf0238ab8db8b94ea43d6863846c980f0645dfa6ad8ab694f1da963b32b23f1",
+          "localCharge": "7d9e0d0fb5a0dcc3243dc98f43b34d177a32ba1ea8ac886d86209eeec5b73524"
+        }
+      }
+    },
+    "current": {
+      "declaration": "LocalConservedQuantityHierarchy.periodic",
+      "module": "Lean4QIntegrability.Criteria.LocalConservedQuantityHierarchy.Basic",
+      "path": "Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean",
+      "source": "module\n\npublic import Lean4QIntegrability.Core.Catalog.Basic\npublic import Lean4QIntegrability.Core.Lattice.Family\npublic import Mathlib.LinearAlgebra.Matrix.Hermitian\n\n@[expose] public section\n\nnamespace Lean4QIntegrability.LocalConservedQuantityHierarchy\n\nvariable {b : Boundary}\n\n/-- The range bound holds at every allowed length beyond a single threshold. -/\ndef EventualRangeBound (H : ChainFamily b) (r : ℕ) : Prop :=\n  ∃ threshold : ℕ, ∀ N (hN : N ∈ H.sizes), threshold ≤ N →\n    H.hamiltonian N hN ∈ Chain.rangeLE (Fin H.dim) b N r\n\n/-- The hierarchy uses the least eventual range bound of the Hamiltonian. -/\ndef IsInteractionRange (H : ChainFamily b) (r : ℕ) : Prop :=\n  EventualRangeBound H r ∧ ∀ s : ℕ, s < r → ¬ EventualRangeBound H s\n\n/-- The positive hierarchy indices whose thresholds have been reached. -/\nabbrev Available (threshold : ℕ → ℕ) (N : ℕ) :=\n  {a : ℕ // 1 ≤ a ∧ threshold a ≤ N}\n\ndef Applicable (H : ChainFamily b) : Prop :=\n  2 ≤ H.dim ∧\n  (∀ m : ℕ, ∃ N ∈ H.sizes, m ≤ N) ∧\n  (∀ N (hN : N ∈ H.sizes), (H.hamiltonian N hN).IsHermitian) ∧\n  ∃ r : ℕ, EventualRangeBound H r\n\n/-- At each allowed length, one family witnesses all active ranges and commutators. -/\ndef Satisfies (H : ChainFamily b) : Prop :=\n  ∃ r : ℕ, IsInteractionRange H r ∧\n    ∃ range threshold : ℕ → ℕ,\n      r < range 1 ∧\n      (∀ a : ℕ, 1 ≤ a → range a < range (a + 1) ∧ 2 * range a ≤ threshold a) ∧\n      ∀ N (hN : N ∈ H.sizes),\n        ∃ Q : Available threshold N → Op (Fin H.dim) (Fin N),\n          (∀ a, (Q a).IsHermitian ∧\n            Chain.IsLocalCharge b (range a.val) (H.hamiltonian N hN) (Q a) ∧\n            Q a ∉ Chain.rangeLE (Fin H.dim) b N (range a.val - 1)) ∧\n          ∀ a c, Commute (Q a) (Q c)\n\ndef criterion (b : Boundary) : Criterion (ChainFamily b) where\n  applicable := Applicable\n  property := Satisfies\n\ndef periodic : Criterion (ChainFamily .periodic) :=\n  criterion .periodic\n\ndef openFree : Criterion (ChainFamily .openFree) :=\n  criterion .openFree\n\nend Lean4QIntegrability.LocalConservedQuantityHierarchy\n"
+    },
+    "previous": null
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECaUj3S9YN4+Ee0ce5IH1F+0Xdr1ticUXWYiL\nFzwcdsDaUI8IWYo45etP5omgiUbDwBxnJhOBAp8bLbS6sM2E4M\n-----END SSH SIGNATURE-----\n"
+}

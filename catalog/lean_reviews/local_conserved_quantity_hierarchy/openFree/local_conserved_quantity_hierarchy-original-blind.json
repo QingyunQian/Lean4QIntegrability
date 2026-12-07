@@ -1,0 +1,282 @@
+{
+  "payload": {
+    "stage": "local_conserved_quantity_hierarchy-original-blind",
+    "parent": "e5ca5e3f1b129662df327cac3ca74a8d431b3ee9f66589998b6b778aa9b096c3",
+    "prompt_sha256": "96e1d12442451c6d659cfb74cf58c1229eba3c7d1ce62a08741a3dc987082e6a",
+    "model": "gpt-6.2-astra",
+    "session": "01a251b8-c1d7-7423-b6af-77edaf992ae4",
+    "answer": {
+      "applicable": {
+        "op": "given",
+        "name": "H",
+        "domain": "ChainFamily(openFree)",
+        "depends": [],
+        "body": {
+          "op": "and",
+          "args": [
+            {
+              "op": "atom",
+              "text": "2 ≤ dim(@H)"
+            },
+            {
+              "op": "forall",
+              "name": "b",
+              "domain": "ℕ",
+              "depends": [],
+              "body": {
+                "op": "exists",
+                "name": "n",
+                "domain": "sizes(@H)",
+                "depends": [
+                  "H",
+                  "b"
+                ],
+                "body": {
+                  "op": "atom",
+                  "text": "@b ≤ @n"
+                }
+              }
+            },
+            {
+              "op": "forall",
+              "name": "n",
+              "domain": "sizes(@H)",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "atom",
+                "text": "IsHermitian(hamiltonian(@H, @n))"
+              }
+            },
+            {
+              "op": "exists",
+              "name": "r",
+              "domain": "ℕ",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "exists",
+                "name": "N",
+                "domain": "ℕ",
+                "depends": [
+                  "H",
+                  "r"
+                ],
+                "body": {
+                  "op": "forall",
+                  "name": "n",
+                  "domain": "{n ∈ sizes(@H) | @N ≤ n}",
+                  "depends": [
+                    "H",
+                    "N"
+                  ],
+                  "body": {
+                    "op": "atom",
+                    "text": "hamiltonian(@H, @n) ∈ rangeLE(Fin(dim(@H)), openFree, @n, @r)"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "property": {
+        "op": "given",
+        "name": "H",
+        "domain": "ChainFamily(openFree)",
+        "depends": [],
+        "body": {
+          "op": "exists",
+          "name": "r",
+          "domain": "ℕ",
+          "depends": [
+            "H"
+          ],
+          "body": {
+            "op": "and",
+            "args": [
+              {
+                "op": "exists",
+                "name": "N",
+                "domain": "ℕ",
+                "depends": [
+                  "H",
+                  "r"
+                ],
+                "body": {
+                  "op": "forall",
+                  "name": "n",
+                  "domain": "{n ∈ sizes(@H) | @N ≤ n}",
+                  "depends": [
+                    "H",
+                    "N"
+                  ],
+                  "body": {
+                    "op": "atom",
+                    "text": "hamiltonian(@H, @n) ∈ rangeLE(Fin(dim(@H)), openFree, @n, @r)"
+                  }
+                }
+              },
+              {
+                "op": "forall",
+                "name": "s",
+                "domain": "{s ∈ ℕ | s < @r}",
+                "depends": [
+                  "r"
+                ],
+                "body": {
+                  "op": "forall",
+                  "name": "M",
+                  "domain": "ℕ",
+                  "depends": [],
+                  "body": {
+                    "op": "exists",
+                    "name": "n",
+                    "domain": "{n ∈ sizes(@H) | @M ≤ n}",
+                    "depends": [
+                      "H",
+                      "s",
+                      "M"
+                    ],
+                    "body": {
+                      "op": "atom",
+                      "text": "hamiltonian(@H, @n) ∉ rangeLE(Fin(dim(@H)), openFree, @n, @s)"
+                    }
+                  }
+                }
+              },
+              {
+                "op": "exists",
+                "name": "k",
+                "domain": "ℕ → ℕ",
+                "depends": [
+                  "H",
+                  "r"
+                ],
+                "body": {
+                  "op": "exists",
+                  "name": "t",
+                  "domain": "ℕ → ℕ",
+                  "depends": [
+                    "H",
+                    "r",
+                    "k"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "@r < @k(1)"
+                      },
+                      {
+                        "op": "forall",
+                        "name": "i",
+                        "domain": "ℕ ≥ 1",
+                        "depends": [],
+                        "body": {
+                          "op": "and",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "@k(@i) < @k(@i + 1)"
+                            },
+                            {
+                              "op": "atom",
+                              "text": "2 · @k(@i) ≤ @t(@i)"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "op": "forall",
+                        "name": "n",
+                        "domain": "sizes(@H)",
+                        "depends": [
+                          "H"
+                        ],
+                        "body": {
+                          "op": "exists",
+                          "name": "Q",
+                          "domain": "{i ∈ ℕ | 1 ≤ i ∧ @t(i) ≤ @n} → Op(Fin(dim(@H)), Fin(@n))",
+                          "depends": [
+                            "H",
+                            "k",
+                            "t",
+                            "n"
+                          ],
+                          "body": {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "forall",
+                                "name": "i",
+                                "domain": "{i ∈ ℕ | 1 ≤ i ∧ @t(i) ≤ @n}",
+                                "depends": [
+                                  "t",
+                                  "n"
+                                ],
+                                "body": {
+                                  "op": "and",
+                                  "args": [
+                                    {
+                                      "op": "atom",
+                                      "text": "IsHermitian(@Q(@i))"
+                                    },
+                                    {
+                                      "op": "atom",
+                                      "text": "Commute(hamiltonian(@H, @n), @Q(@i))"
+                                    },
+                                    {
+                                      "op": "atom",
+                                      "text": "@Q(@i) ∈ rangeLE(Fin(dim(@H)), openFree, @n, @k(@i))"
+                                    },
+                                    {
+                                      "op": "atom",
+                                      "text": "@Q(@i) ∉ rangeLE(Fin(dim(@H)), openFree, @n, @k(@i) - 1)"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "op": "forall",
+                                "name": "i",
+                                "domain": "{i ∈ ℕ | 1 ≤ i ∧ @t(i) ≤ @n}",
+                                "depends": [
+                                  "t",
+                                  "n"
+                                ],
+                                "body": {
+                                  "op": "forall",
+                                  "name": "j",
+                                  "domain": "{j ∈ ℕ | 1 ≤ j ∧ @t(j) ≤ @n}",
+                                  "depends": [
+                                    "t",
+                                    "n"
+                                  ],
+                                  "body": {
+                                    "op": "atom",
+                                    "text": "Commute(@Q(@i), @Q(@j))"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "negation": "Exhibit an applicable open-free family H. Let r be the least natural range bound that holds for its Hamiltonians at all sufficiently large allowed sizes. Show that for every pair of functions k,t : ℕ → ℕ with r < k(1), k(i) < k(i+1), and 2·k(i) ≤ t(i) for every i ≥ 1 (the last two inequalities), there is an allowed size n at which no simultaneous choice of charges works. Specifically, every assignment of operators to the indices i ≥ 1 with t(i) ≤ n must contain a non-Hermitian operator, an operator failing to commute with the size-n Hamiltonian, an operator outside the open-free range span at k(i) or inside the span at k(i)−1, or a pair of assigned operators that fail to commute.",
+      "ambiguities": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECW0Ayt0wN1YLVbovA2rwDNwbCoiAJfIG30BE\nt/wPvfzYY4oTG7PBimMn0tVONqiFIZbGKIVlxuVWaPKFegCBwM\n-----END SSH SIGNATURE-----\n"
+}

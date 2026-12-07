@@ -1,0 +1,28 @@
+{
+  "local_conserved_quantity_hierarchy/periodic": {
+    "mutations": {
+      "fbc5f1b9f7a7234f00e4d5a08f229db1bbfe1c62d040c5febf439cbfed056e22": "uniform_threshold",
+      "da4dbfbb9a0f00a854142efe3bc8367df7a029fbb5f167f350c59a4171144ecc": "per_length",
+      "5fa21ee1a8842c00b4d6b4c6f48f9b101b7e9d33d847bf020e66dadd0b972124": "move_hermitian"
+    },
+    "candidate": {
+      "sha256": "63a13652a347e053b195ddfe7f45d9594afb52eab0246535bae4dc9ddeed98d7",
+      "theorems": [
+        "prefixZCandidate"
+      ]
+    }
+  },
+  "local_conserved_quantity_hierarchy/openFree": {
+    "mutations": {
+      "fe7f9a2c1c494a452e5895e3f8350bb81c0b89b4d380be2d6ab5e0cc86c41dd5": "strict_threshold",
+      "93a6846a690061c712bb2e86b9580e6ecf2e778d6336bdcfc3270de144de805d": "per_length",
+      "458322198d17a2ae5d0a221aecc5d1bc637325f8bd8a0d84d09557990b7259bf": "move_unbounded"
+    },
+    "candidate": {
+      "sha256": "048a9e104390867eadd7fdbfffa73a497b174ed6c1893eb4d4649029e45c3bf9",
+      "theorems": [
+        "prefixZCandidate"
+      ]
+    }
+  }
+}

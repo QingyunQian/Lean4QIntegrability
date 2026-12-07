@@ -1,0 +1,24 @@
+{
+  "payload": {
+    "stage": "local_conserved_quantity_hierarchy-crosswalk",
+    "parent": "987dc77c3aadb293bdbffa79ae8a7025caf74e1136c7c10e94b47907d64380b6",
+    "prompt_sha256": "a045a2cdb982e2c880cdb73836cfc383a3ea1b501cd0a83b77a88e37e98072e1",
+    "model": "gpt-6.2-astra",
+    "session": "01a251bf-b809-7d71-b862-9c2bb0ff291f",
+    "answer": {
+      "lean:LocalConservedQuantityHierarchy.openFree": {
+        "status": "match",
+        "location": "Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean, declarations openFree, criterion, Applicable, EventualRangeBound, IsInteractionRange, Available and Satisfies",
+        "evidence": [
+          "Registration and scope. openFree elaborates to criterion Boundary.openFree on ChainFamily Boundary.openFree. Criterion.mk assigns Applicable to the scope and Satisfies to the property. ChainFamily fixes one natural dimension d and positive allowed sizes. Op (Fin d) (Fin N) is a complex matrix on all configurations Fin N → Fin d, the catalog’s unconstrained tensor-product basis. Applicable requires d ≥ 2, an allowed N ≥ m for every m, Hermiticity of H_N at every allowed N, and some finite eventual range bound.",
+          "Open-chain locality. Chain.rangeLE takes the complex span of the identity and arbitrary operators embedded on intervals of length m ≤ N and m ≤ k. Boundary.starts admits exactly the starts j with j + m ≤ N, so Chain.shift places each interval without wrapping. Op.embed acts as the identity outside it. This realizes the catalog’s localSpace, including scalar identities at range zero, position-dependent terms and intervals touching either end.",
+          "Interaction range. EventualRangeBound H t chooses one threshold before quantifying over every allowed N at or above it. IsInteractionRange H r requires this bound at r and its failure at every natural s < r. Thus the r chosen in Satisfies is exactly the least eventual bound, including the possibility r = 0.",
+          "Criterion clause 1. Satisfies chooses k and B before quantifying over lengths. It requires r < k(1) and, for every a ≥ 1, both k(a) < k(a+1) and 2k(a) ≤ B(a). Strict increase permits gaps. The Lean functions also have values at zero, but all conditions and witness indices use positive arguments, so any English sequence extends to a Lean witness.",
+          "Criterion clauses 2 and 3. For each allowed N, Available B N contains exactly the positive a with B(a) ≤ N. Lean then chooses one function Q on that entire set. Each Q(a) must be Hermitian. Chain.IsLocalCharge requires membership in the open-chain local space at k(a) and commutation with the supplied full H_N, including its end terms. Exclusion from the space at k(a)−1 gives exact range, since every selected k(a) is positive. Finally, Commute (Q a) (Q c) requires a zero commutator for every pair from that same family. The operators may depend on N while their prescribed ranges and thresholds are fixed across lengths.",
+          "Revision history. The supplied previous declaration is null, so there are no earlier clauses to compare."
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBBf2dW3ilpNvgn26IK2Nx3UpMkqnZxTypyTp\nzKoejINRSczCjIWR2mpdrP60OGXi2WCqMu3cQMa4Ms6c+fwucJ\n-----END SSH SIGNATURE-----\n"
+}

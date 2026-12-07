@@ -3,17 +3,21 @@ en = "1b892a2bf4862b20b49a8f67899407dbdc1203ed58699f35e62e26147c26432e"
 zh = "bc0deb82b64070c6ec60131d1df674fe4e2ff353eea4d0d16956863535c96ea7"
 
 ["/hierarchy-of-commuting-local-conserved-quantities/criterion-condition"]
-en = "1c879964520030e61e29989b4585664c828453952b700c147d0c9fcc295c49db"
-zh = "778f4ab362da0b791d0ade557226ff6754c033247d4761ffdbf40277ac2a8d3b"
+en = "40ada2c798c5ca4cd9d8413e2c4b2afd926c6e70821b093cb981b94c4ca784e6"
+zh = "0655ed177e6b304d7352435fb02e75cd95b328e1fd7c6569d3d0a214d65d06a7"
 
 ["/hierarchy-of-commuting-local-conserved-quantities/scope"]
-en = "6f3c6b28ae118156a027aaafecc909d0210c776f603e9e9c57fcbb0c8ec8d9ec"
-zh = "c1bccca2d89ea330ca3d77c884806a589b4433ad0931aee66dc3667642d2f79d"
+en = "bc869111a35a987be7a98a810206792612c231a9ec02c20cf1b25c7e879cbf3e"
+zh = "82902b9e01c83a03127562cb3069e6b756d73796667d5b8e9939a2d604841504"
 
 ["/hierarchy-of-commuting-local-conserved-quantities/test-cases"]
-en = "3799eb6c1a90b5d6cae8488a1a12f3fecfd81e04d45ad1fcc36617b3170a95e0"
-zh = "7469967e9c7f424183bac32f36f42da15bb2fdcd65b3938a2ea405a3bfeb1b7d"
+en = "72e9e8e3cb97fabaabe21d9bae54500080ab0ae2a30c402ff79b7f806f2046f4"
+zh = "201c9fa3890b5f68e08d62f857d1780814f21b84232d74944ec17893bc1220e8"
 
 ["/hierarchy-of-commuting-local-conserved-quantities/sources-and-rationale"]
-en = "3e1bc3a647218474ad7d009e5297d4cc76698b9ed5512b7d021664e840462f00"
-zh = "89c334cbec635c0119794ae6d68bbfef8879cf15c5308fa445db6df7cfbf00ed"
+en = "9ad360a92e76a4c6b089adf6eafa8ea47ea4379b7ee5a46c4be4f239d1dc26ad"
+zh = "fed187122a4043e9e4732ba24326551b5860db8139598e00d1ec0b4123164246"
+
+["/hierarchy-of-commuting-local-conserved-quantities/lean-correspondence"]
+en = "acedb8df946a3b66ac477b799c5382a5b0f583f300d786f15366422153ccf0ee"
+zh = "e0a3d4676fede74ea49365befce20892aaf291b8e41ccb95228170d9128cf771"

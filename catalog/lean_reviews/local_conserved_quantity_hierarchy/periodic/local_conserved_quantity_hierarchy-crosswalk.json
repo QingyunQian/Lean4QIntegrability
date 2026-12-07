@@ -1,0 +1,25 @@
+{
+  "payload": {
+    "stage": "local_conserved_quantity_hierarchy-crosswalk",
+    "parent": "1432975e80a11745df2d687ea79eac9cd8ee78965ce606d60d130a9ae4ccb310",
+    "prompt_sha256": "7c35ce21f7e7842b080c47efb9a4950e81b68c780d62e99fb46e72e8f77a8042",
+    "model": "gpt-6.2-astra",
+    "session": "01a251bc-9b7c-7d31-b7af-c5bf46c474bd",
+    "answer": {
+      "lean:LocalConservedQuantityHierarchy.periodic": {
+        "status": "match",
+        "location": "Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean, declarations `periodic`, `criterion`, `Applicable`, `EventualRangeBound`, `IsInteractionRange`, `Available` and `Satisfies`.",
+        "evidence": [
+          "`periodic` elaborates to `criterion Boundary.periodic`, with `Applicable` as its scope and `Satisfies` as its property. `ChainFamily.mk` fixes one natural dimension d for the family and requires every allowed length to be positive. `Applicable` requires d ≥ 2, an allowed N ≥ m for every natural m, and a Hermitian Hamiltonian at every allowed N. `Op (Fin d) (Fin N)` is a complex matrix indexed by all configurations `Fin N → Fin d`, giving the full unconstrained tensor-product space for both Hamiltonians and witnesses.",
+          "`Chain.rangeLE` implements the catalog’s `localSpace` as the complex span of the identity and arbitrary operators embedded on intervals of length m ≤ min(k,N). Periodic `Boundary.starts` permits every start, `Chain.shift` uses offsets modulo N, and `Op.embed` acts as the identity outside the interval. Terms can vary with position. At k = 0 the span consists of scalar identities, and at k ≥ N it includes every full-chain operator.",
+          "`Applicable` requires some natural t with `EventualRangeBound H t`. That bound chooses one threshold before testing every allowed N at or above it. `Satisfies` chooses r with `IsInteractionRange H r`, which requires the eventual bound at r and its failure at every s < r. Thus r is precisely the least nonnegative eventual bound.",
+          "`Satisfies` chooses the range and threshold sequences once for the fixed family, before quantifying over lengths. It requires r < k(1) and, for every a ≥ 1, both k(a) < k(a+1) and 2k(a) ≤ B(a). This permits gaps and makes every active range positive. The sequences have Lean domain ℕ, but their values at zero are unused, so every sequence on positive indices admits an equivalent Lean witness.",
+          "For every allowed N, `Available B N` contains exactly the indices a ≥ 1 with B(a) ≤ N. Lean then chooses one function Q on that entire subtype. For every active a, `IsHermitian` imposes self-adjointness, `Chain.IsLocalCharge` expands to membership in the range-k(a) space and commutation with the supplied full Hamiltonian `H.hamiltonian N hN`, and the explicit exclusion from the range-(k(a)−1) space gives exact range.",
+          "The final `∀ a c, Commute (Q a) (Q c)` uses the same Q chosen at that length for every pair. All active operators must therefore satisfy the individual and mutual commutation conditions simultaneously. Q may depend on N while k and B are shared across lengths.",
+          "`previous` is null, so there are no earlier clauses to compare."
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBCKkGEakWr0VgMLeQN3L8jih9rt4ioSHjUK2\nOq8KqvUezKv2eFzScNnrQ7sdSEgEWgcL9jfB8x32qIIydTfRkM\n-----END SSH SIGNATURE-----\n"
+}

@@ -1,0 +1,115 @@
+namespace ReviewChecks
+
+theorem zeroApplicable (b : Boundary) : Applicable (zeroFamily b) := by
+  refine ⟨le_rfl, ?_, ?_, 0, 0, ?_⟩
+  · exact fun m => ⟨m + 1, Nat.zero_lt_succ _, Nat.le_succ _⟩
+  · intro N hN
+    exact Matrix.isHermitian_zero
+  · intros
+    exact Submodule.zero_mem _
+
+theorem singletonOutside (b : Boundary) : ¬ Applicable (singletonFamily b) := by
+  intro h
+  obtain ⟨N, allowed, large⟩ := h.2.1 2
+  change N = 1 at allowed
+  omega
+
+theorem zeroHierarchy (b : Boundary) : Satisfies (zeroFamily b) := by
+  refine ⟨0, ⟨⟨0, fun _ _ _ => Submodule.zero_mem _⟩, by omega⟩, id, (2 * ·),
+    by decide, fun a _ => ⟨Nat.lt_succ_self a, le_rfl⟩, ?_⟩
+  intro N _
+  refine ⟨fun a => (prefixWord N a.val).matrix, ?_, fun a c => prefixesCommute N a.val c.val⟩
+  intro a
+  obtain ⟨localMem, notShort⟩ := prefixRange (b := b) (k := a.val) (by omega : 0 < a.val) a.property.2
+  exact ⟨PauliString.toOp_isHermitian _, ⟨localMem, Commute.zero_left _⟩, notShort⟩
+
+theorem evenRanges {b : Boundary} (H : ChainFamily b) (hRange : IsInteractionRange H 2)
+    (hEven : ∀ N (hN : N ∈ H.sizes),
+      ∃ Q : {k : ℕ // Even k ∧ 4 ≤ k ∧ k ≤ N / 2} → Op (Fin H.dim) (Fin N),
+        (∀ k, (Q k).IsHermitian ∧ Chain.IsLocalCharge b k.val (H.hamiltonian N hN) (Q k) ∧
+          Q k ∉ Chain.rangeLE (Fin H.dim) b N (k.val - 1)) ∧
+        ∀ k l, Commute (Q k) (Q l)) : Satisfies H := by
+  refine ⟨2, hRange, fun a => 2 * a + 2, fun a => 2 * (2 * a + 2), by decide,
+    fun a _ => ⟨by dsimp; omega, le_rfl⟩, ?_⟩
+  intro N hN
+  obtain ⟨Q, hQ, hComm⟩ := hEven N hN
+  let index (a : Available (fun a => 2 * (2 * a + 2)) N) : {k : ℕ // Even k ∧ 4 ≤ k ∧ k ≤ N / 2} :=
+    ⟨2 * a.val + 2, ⟨a.val + 1, by omega⟩, by have := a.property.1; omega,
+      by have := a.property.2; dsimp at this; omega⟩
+  exact ⟨fun a => Q (index a), fun a => hQ (index a), fun a c => hComm (index a) (index c)⟩
+
+theorem boundedRanges {b : Boundary} (H : ChainFamily b) (r : ℕ)
+    (hScope : Applicable H) (hRange : IsInteractionRange H r)
+    (bounded : ∀ k : ℕ, r < k → ∃ B : ℕ, ∀ N (hN : N ∈ H.sizes), B ≤ N →
+      ∀ Q, Chain.IsLocalCharge b k (H.hamiltonian N hN) Q → Q ∈ Chain.rangeLE (Fin H.dim) b N r) :
+    ¬ Satisfies H := by
+  rintro ⟨s, hs, range, threshold, first, _, witnesses⟩
+  have same : s = r := by
+    by_contra hn
+    rcases lt_or_gt_of_ne hn with h | h
+    · exact hRange.2 s h hs.1
+    · exact hs.2 r h hRange.1
+  subst s
+  obtain ⟨B, hB⟩ := bounded (range 1) first
+  obtain ⟨N, hN, big⟩ := hScope.2.1 (max B (threshold 1))
+  let a : Available threshold N := ⟨1, le_rfl, (le_max_right _ _).trans big⟩
+  obtain ⟨Q, properties, _⟩ := witnesses N hN
+  refine (properties a).2.2 (Chain.rangeLE_mono (by change r ≤ range 1 - 1; omega) ?_)
+  exact hB N hN ((le_max_left _ _).trans big) (Q a) (properties a).2.1
+
+end ReviewChecks
+
+namespace ReviewChecks
+
+theorem singletonSatisfies (b : Boundary) : Satisfies (singletonFamily b) := by
+  refine ⟨0, ⟨⟨0, fun _ _ _ => Submodule.zero_mem _⟩, by omega⟩, id, (2 * ·),
+    by decide, fun a _ => ⟨Nat.lt_succ_self a, le_rfl⟩, ?_⟩
+  intro N hN
+  change N = 1 at hN
+  have noIndex (a : Available (2 * ·) N) : False := by
+    have := a.property.1
+    have h := a.property.2
+    dsimp at h
+    omega
+  exact ⟨fun _ => 0, fun a => (noIndex a).elim, fun a _ => (noIndex a).elim⟩
+
+theorem prefixZCandidate (b : Boundary) :
+    Applicable (prefixZFamily b) ∧ Satisfies (prefixZFamily b) := by
+  have unbounded : ∀ M : ℕ, ∃ N ∈ (prefixZFamily b).sizes, M ≤ N :=
+    fun M => ⟨M + 1, Nat.zero_lt_succ _, Nat.le_succ _⟩
+  have bound : EventualRangeBound (prefixZFamily b) 1 :=
+    ⟨2, fun _ _ hn => (prefixRange (by decide : 0 < 1) hn).1⟩
+  have minimal : IsInteractionRange (prefixZFamily b) 1 := by
+    refine ⟨bound, ?_⟩
+    intro s hs
+    have : s = 0 := by omega
+    subst s
+    rintro ⟨T, eventual⟩
+    obtain ⟨N, hN, big⟩ := unbounded (max T 2)
+    exact (prefixRange (b := b) (by decide : 0 < 1) ((le_max_right _ _).trans big)).2
+      (eventual N hN ((le_max_left _ _).trans big))
+  refine ⟨⟨le_rfl, unbounded, fun _ _ => PauliString.toOp_isHermitian _, 1, bound⟩,
+    1, minimal, (· + 1), fun a => 2 * (a + 1), by decide,
+    fun a _ => ⟨by dsimp; omega, le_rfl⟩, ?_⟩
+  intro N _
+  refine ⟨fun a => (prefixWord N (a.val + 1)).matrix, ?_,
+    fun a c => prefixesCommute N (a.val + 1) (c.val + 1)⟩
+  intro a
+  obtain ⟨localMem, notShort⟩ := prefixRange (b := b) (Nat.zero_lt_succ a.val) a.property.2
+  exact ⟨PauliString.toOp_isHermitian _, ⟨localMem, prefixesCommute N 1 (a.val + 1)⟩, notShort⟩
+
+theorem imaginaryOutside (b : Boundary) : ¬ Applicable (imaginaryFamily b) :=
+  fun h => imaginaryNotHermitian b (h.2.2.1 1 (by decide : 0 < 1))
+
+theorem imaginarySatisfies (b : Boundary) : Satisfies (imaginaryFamily b) := by
+  refine ⟨0, imaginaryRange b, id, (2 * ·), by decide, fun a _ => ⟨Nat.lt_succ_self a, le_rfl⟩, ?_⟩
+  intro N _
+  refine ⟨fun a => (prefixWord N a.val).matrix, ?_, fun a c => prefixesCommute N a.val c.val⟩
+  intro a
+  obtain ⟨localMem, notShort⟩ := prefixRange (b := b) a.property.1 a.property.2
+  refine ⟨PauliString.toOp_isHermitian _, ⟨localMem, ?_⟩, notShort⟩
+  change Commute (Complex.I • (1 : Op (Fin 2) (Fin N))) (prefixWord N a.val).matrix
+  rw [← Algebra.algebraMap_eq_smul_one]
+  exact Algebra.commutes _ _
+
+end ReviewChecks

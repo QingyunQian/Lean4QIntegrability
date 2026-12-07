@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "8a296ceccfe512b921d5d51890851a86edca94e4084b05ca0bd5dc3d6da1b238",
+    "model": "gpt-6.2-astra",
+    "session": "01a251b7-08ac-7883-9bd4-7ae451c4e076",
+    "answer": {
+      "applicable": "fun H : ChainFamily .periodic =>\n  (∀ M : ℕ, ∃ N : ℕ, N ∈ H.sizes ∧ M ≤ N) ∧\n  2 ≤ H.dim ∧\n  (∀ (N : ℕ) (hN : N ∈ H.sizes), Matrix.IsHermitian (H.hamiltonian N hN)) ∧\n  (∃ (t : ℕ) (T : ℕ), ∀ (N : ℕ) (hN : N ∈ H.sizes), T ≤ N → H.hamiltonian N hN ∈ Chain.rangeLE (Fin H.dim) .periodic N t)",
+      "property": "fun H : ChainFamily .periodic =>\n  let eventualRange := fun t : ℕ => ∃ T : ℕ, ∀ (N : ℕ) (hN : N ∈ H.sizes), T ≤ N → H.hamiltonian N hN ∈ Chain.rangeLE (Fin H.dim) .periodic N t\n  ∃ r : ℕ, eventualRange r ∧ (∀ t : ℕ, eventualRange t → r ≤ t) ∧\n    ∃ (k : ℕ → ℕ) (B : ℕ → ℕ),\n    ∃ Q : (N : ℕ) → N ∈ H.sizes → (a : ℕ) → 1 ≤ a → B a ≤ N → Op (Fin H.dim) (Fin N),\n      r < k 1 ∧\n      (∀ (a : ℕ) (_ha : 1 ≤ a), k a < k (a + 1) ∧ 2 * k a ≤ B a) ∧\n      (∀ (N : ℕ) (hN : N ∈ H.sizes) (a : ℕ) (ha : 1 ≤ a) (hB : B a ≤ N),\n        let q := Q N hN a ha hB\n        Matrix.IsHermitian q ∧ Chain.IsLocalCharge .periodic (k a) (H.hamiltonian N hN) q ∧ q ∉ Chain.rangeLE (Fin H.dim) .periodic N (k a - 1)) ∧\n      (∀ (N : ℕ) (hN : N ∈ H.sizes) (a : ℕ) (ha : 1 ≤ a) (hBa : B a ≤ N) (c : ℕ) (hc : 1 ≤ c) (hBc : B c ≤ N),\n        Commute (Q N hN a ha hBa) (Q N hN c hc hBc))",
+      "rationale": "Applicability requires unbounded allowed lengths, dimension at least two, Hermitian Hamiltonians and a uniform range bound beyond some length. The family type supplies positive allowed lengths, the full tensor-product operator space and the fixed periodic boundary. The property selects the least eventual range r. Only positive indices of k and B are used. A single Q supplies all available operators for both the conservation and pairwise commutation clauses. IsLocalCharge supplies the upper range bound and conservation, while exclusion from the preceding local space gives exact range."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBoVaiPLcDPJcXs14CVHILh10ojpqgD3C2KRu\nCmOZgKG62zBMwsqX5LF5UQ7C06KMd4mN8rwNer33aZmurqB9cE\n-----END SSH SIGNATURE-----\n"
+}

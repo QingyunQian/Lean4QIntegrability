@@ -1,0 +1,350 @@
+{
+  "payload": {
+    "stage": "local_conserved_quantity_hierarchy-uniform_threshold-blind",
+    "parent": "b7c29ecf81e46e370c6a89a3605ce09d304240089815b75efa79cd6208a9d8be",
+    "prompt_sha256": "1ea8b8675bd008fbf86657e2a1db9fe17518209fc4eb4b539d49688d2a6387a7",
+    "model": "gpt-6.2-astra",
+    "session": "01a251bb-c0c8-72e0-8355-16e5e41c8f4d",
+    "answer": {
+      "applicable": {
+        "op": "given",
+        "name": "H",
+        "domain": "ChainFamily(periodic)",
+        "depends": [],
+        "body": {
+          "op": "and",
+          "args": [
+            {
+              "op": "atom",
+              "text": "2 ≤ dim(@H)"
+            },
+            {
+              "op": "forall",
+              "name": "b",
+              "domain": "ℕ",
+              "depends": [],
+              "body": {
+                "op": "exists",
+                "name": "L",
+                "domain": "sizes(@H)",
+                "depends": [
+                  "H",
+                  "b"
+                ],
+                "body": {
+                  "op": "atom",
+                  "text": "@b ≤ @L"
+                }
+              }
+            },
+            {
+              "op": "forall",
+              "name": "L",
+              "domain": "ℕ",
+              "depends": [],
+              "body": {
+                "op": "forall",
+                "name": "p",
+                "domain": "proof of @L ∈ sizes(@H)",
+                "depends": [
+                  "H",
+                  "L"
+                ],
+                "body": {
+                  "op": "atom",
+                  "text": "IsHermitian(hamiltonian(@H, @L, @p))"
+                }
+              }
+            },
+            {
+              "op": "exists",
+              "name": "r",
+              "domain": "ℕ",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "exists",
+                "name": "N",
+                "domain": "ℕ",
+                "depends": [
+                  "H",
+                  "r"
+                ],
+                "body": {
+                  "op": "forall",
+                  "name": "L",
+                  "domain": "ℕ",
+                  "depends": [],
+                  "body": {
+                    "op": "forall",
+                    "name": "p",
+                    "domain": "proof of @L ∈ sizes(@H)",
+                    "depends": [
+                      "H",
+                      "L"
+                    ],
+                    "body": {
+                      "op": "implies",
+                      "args": [
+                        {
+                          "op": "atom",
+                          "text": "@N ≤ @L"
+                        },
+                        {
+                          "op": "atom",
+                          "text": "hamiltonian(@H, @L, @p) ∈ rangeLE(Fin(dim(@H)), periodic, @L, @r)"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "property": {
+        "op": "given",
+        "name": "H",
+        "domain": "ChainFamily(periodic)",
+        "depends": [],
+        "body": {
+          "op": "exists",
+          "name": "r",
+          "domain": "ℕ",
+          "depends": [
+            "H"
+          ],
+          "body": {
+            "op": "and",
+            "args": [
+              {
+                "op": "exists",
+                "name": "N",
+                "domain": "ℕ",
+                "depends": [
+                  "H",
+                  "r"
+                ],
+                "body": {
+                  "op": "forall",
+                  "name": "L",
+                  "domain": "ℕ",
+                  "depends": [],
+                  "body": {
+                    "op": "forall",
+                    "name": "p",
+                    "domain": "proof of @L ∈ sizes(@H)",
+                    "depends": [
+                      "H",
+                      "L"
+                    ],
+                    "body": {
+                      "op": "implies",
+                      "args": [
+                        {
+                          "op": "atom",
+                          "text": "@N ≤ @L"
+                        },
+                        {
+                          "op": "atom",
+                          "text": "hamiltonian(@H, @L, @p) ∈ rangeLE(Fin(dim(@H)), periodic, @L, @r)"
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "op": "forall",
+                "name": "s",
+                "domain": "natural numbers less than @r",
+                "depends": [
+                  "r"
+                ],
+                "body": {
+                  "op": "forall",
+                  "name": "B",
+                  "domain": "ℕ",
+                  "depends": [],
+                  "body": {
+                    "op": "exists",
+                    "name": "L",
+                    "domain": "ℕ",
+                    "depends": [
+                      "H",
+                      "s",
+                      "B"
+                    ],
+                    "body": {
+                      "op": "exists",
+                      "name": "p",
+                      "domain": "proof of @L ∈ sizes(@H)",
+                      "depends": [
+                        "H",
+                        "L"
+                      ],
+                      "body": {
+                        "op": "and",
+                        "args": [
+                          {
+                            "op": "atom",
+                            "text": "@B ≤ @L"
+                          },
+                          {
+                            "op": "atom",
+                            "text": "hamiltonian(@H, @L, @p) ∉ rangeLE(Fin(dim(@H)), periodic, @L, @s)"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "op": "exists",
+                "name": "R",
+                "domain": "ℕ → ℕ",
+                "depends": [
+                  "H",
+                  "r"
+                ],
+                "body": {
+                  "op": "exists",
+                  "name": "T",
+                  "domain": "ℕ → ℕ",
+                  "depends": [
+                    "H",
+                    "r",
+                    "R"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "@r < @R(1)"
+                      },
+                      {
+                        "op": "forall",
+                        "name": "k",
+                        "domain": "positive natural numbers",
+                        "depends": [],
+                        "body": {
+                          "op": "and",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "@R(@k) < @R(@k + 1)"
+                            },
+                            {
+                              "op": "atom",
+                              "text": "2 * @R(@k) ≤ @T(@k)"
+                            },
+                            {
+                              "op": "atom",
+                              "text": "@T(@k) = @T(1)"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "op": "forall",
+                        "name": "L",
+                        "domain": "ℕ",
+                        "depends": [],
+                        "body": {
+                          "op": "forall",
+                          "name": "p",
+                          "domain": "proof of @L ∈ sizes(@H)",
+                          "depends": [
+                            "H",
+                            "L"
+                          ],
+                          "body": {
+                            "op": "exists",
+                            "name": "Q",
+                            "domain": "{k : ℕ | 1 ≤ k ∧ @T(k) ≤ @L} → Op(Fin(dim(@H)), Fin(@L))",
+                            "depends": [
+                              "H",
+                              "r",
+                              "R",
+                              "T",
+                              "L",
+                              "p"
+                            ],
+                            "body": {
+                              "op": "and",
+                              "args": [
+                                {
+                                  "op": "forall",
+                                  "name": "i",
+                                  "domain": "positive natural numbers k with @T(k) ≤ @L",
+                                  "depends": [
+                                    "T",
+                                    "L"
+                                  ],
+                                  "body": {
+                                    "op": "and",
+                                    "args": [
+                                      {
+                                        "op": "atom",
+                                        "text": "IsHermitian(@Q(@i))"
+                                      },
+                                      {
+                                        "op": "atom",
+                                        "text": "@Q(@i) ∈ rangeLE(Fin(dim(@H)), periodic, @L, @R(@i))"
+                                      },
+                                      {
+                                        "op": "atom",
+                                        "text": "Commute(hamiltonian(@H, @L, @p), @Q(@i))"
+                                      },
+                                      {
+                                        "op": "atom",
+                                        "text": "@Q(@i) ∉ rangeLE(Fin(dim(@H)), periodic, @L, @R(@i) - 1)"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "op": "forall",
+                                  "name": "i",
+                                  "domain": "positive natural numbers k with @T(k) ≤ @L",
+                                  "depends": [
+                                    "T",
+                                    "L"
+                                  ],
+                                  "body": {
+                                    "op": "forall",
+                                    "name": "j",
+                                    "domain": "positive natural numbers k with @T(k) ≤ @L",
+                                    "depends": [
+                                      "T",
+                                      "L"
+                                    ],
+                                    "body": {
+                                      "op": "atom",
+                                      "text": "Commute(@Q(@i), @Q(@j))"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "negation": "Any @H satisfying applicability violates the property. For any proposed witnesses @R and @T, strict increase on positive natural indices gives @R(k) ≥ k − 1 for every k ≥ 1. Taking k = @T(1) + 2 gives 2 * @R(k) > @T(1), contradicting the required 2 * @R(k) ≤ @T(k) = @T(1). Applicability evidence for @H therefore suffices without testing any charge operators.",
+      "ambiguities": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECp9Hj0bNOKzerTKkmrpO6wllTDEbUaL2xwXs\nnppMmtsu4d8tqaeIJ0XmuFUP0ooPsEKbus83Nw1UaRJ/pgC/UK\n-----END SSH SIGNATURE-----\n"
+}

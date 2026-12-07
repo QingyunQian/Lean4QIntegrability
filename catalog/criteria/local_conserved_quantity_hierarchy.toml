@@ -1,0 +1,7 @@
+id = "LocalConservedQuantityHierarchy"
+module = "Lean4QIntegrability.Criteria.LocalConservedQuantityHierarchy.Basic"
+description = "A hierarchy of pairwise commuting self-adjoint local conserved quantities of strictly increasing exact ranges above the eventual Hamiltonian range."
+
+[boundaries]
+periodic = "LocalConservedQuantityHierarchy.periodic"
+openFree = "LocalConservedQuantityHierarchy.openFree"

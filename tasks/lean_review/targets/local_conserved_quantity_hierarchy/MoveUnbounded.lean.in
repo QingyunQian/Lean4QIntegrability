@@ -1,0 +1,16 @@
+namespace ReviewChecks
+
+theorem singletonInside (b : Boundary) : Applicable (singletonFamily b) := by
+  refine ⟨le_rfl, ?_, 0, 0, ?_⟩
+  · intro N hN
+    exact Matrix.isHermitian_zero
+  · intros
+    exact Submodule.zero_mem _
+
+theorem singletonFails (b : Boundary) : ¬ Satisfies (singletonFamily b) := by
+  intro h
+  obtain ⟨N, allowed, large⟩ := h.1 2
+  change N = 1 at allowed
+  omega
+
+end ReviewChecks
