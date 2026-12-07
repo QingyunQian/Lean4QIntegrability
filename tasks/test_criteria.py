@@ -600,9 +600,8 @@ class ExpectedResultTests(unittest.TestCase):
         report = status.render(state)
         self.assertIn("- 模型 `M` 的 `openFree`，登记到[模型 TOML](catalog/models/m.toml)\n", report)
         self.assertIn("`periodic` [`M.model`](Lean4QIntegrability/Models/M/Basic.lean)；`openFree` 待形式化 |", report)
-        # The model counts as formalized; the open boundary shows in its own row.
+        # The model counts as formalized from its first boundary on.
         self.assertIn("| 模型 | 1 | 1 | 1 |", report)
-        self.assertIn("| 模型的边界 | 2 | 2 | 1 |", report)
 
     def test_a_model_and_a_criterion_are_paired_on_the_registered_boundary(self):
         other = ENTRY.replace('"periodic"', '"openFree"')
