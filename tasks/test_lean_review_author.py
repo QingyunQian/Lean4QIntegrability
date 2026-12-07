@@ -838,6 +838,26 @@ class ProposalTests(ReviewFixture):
             self.main("run", "--boundary", "periodic")
         self.assertNotIn("report", self.stages())
 
+    def test_a_malformed_audit_is_asked_again_once_its_stage_is_removed(self):
+        folder = self.work / NAME / "periodic"
+        audit = NAME + "-audit"
+        proposed = self.answers[audit]["mutations"]
+        self.answers[audit]["mutations"] = [{"change": "Reverse the sign.", "reason": "r"}]
+        # The answer is frozen as it came. A second run reads it and asks nobody.
+        for _ in range(2):
+            with self.assertRaisesRegex(ValueError, "Invalid proposed mutation 1"):
+                self.main("run", "--boundary", "periodic")
+        self.assertEqual(self.asked, ["reference", NAME + "-original-blind", audit])
+        frozen = {stage: read(folder / (stage + ".json")) for stage in self.stages()}
+        # Without the stage file the audit is asked again, and nothing else is.
+        (folder / (audit + ".json")).unlink()
+        self.answers[audit]["mutations"] = proposed
+        self.main("run", "--boundary", "periodic")
+        self.assertEqual(self.asked[3:], [audit, NAME + "-sign-blind"])
+        for stage, envelope in frozen.items():
+            self.assertEqual(read(folder / (stage + ".json")) == envelope, stage != audit)
+        self.assertIn("report", self.stages())
+
     def test_the_kernel_settles_a_proposal_on_its_own_entry(self):
         status, payload, rows, _ = self.issue(
             (SIGN, "sign"), (SELF_BOND, "selfBond"), (DOUBLE, "double"),

@@ -48,6 +48,12 @@ python3 tasks/review_lean.py replay --target reshetikhin_condition --boundary pe
 
 **报告由冻结的阶段和对象目录导出。** 各阶段文件一经签名就不再改写。`report.json` 不是这样的阶段：各阶段通过验证后，`run` 按当前的对象目录重新导出报告，结果与已有报告不同时签发新报告并替换旧的，相同时保留原文件和原签名。例如裁决为 `needs_proof` 的报告，补全证明对应表后再次 `run` 即可，不必移走旧报告，也不启动任何会话。有两种报告 `run` 不替换。目标目录里有 `human.json` 时，报告已获签批，签批只对这一份报告有效：`run` 在开始时比较报告绑定的文件，有变化就报错并说明选择，即用 `replay` 验证原报告，或者撤销签批之后的改动，或者删除 `human.json` 后重新签发。列在存档表中的报告见上文。`replay` 不签名，报告与当前导出的结果不同时报错。
 
+**冻结的回答形式不合格时。** 会话的回答一返回就签名冻结为阶段文件，运行者随后才核对它的形式。含会话回答的阶段文件是 `reference.json`、`<对象>-original-blind.json`、`<对象>-audit.json` 和 `<对象>-<变异>-blind.json`，判据另有 `criterion-probes.json` 和 `<对象>-crosswalk.json`，子域回执是 `reference.json` 和 `reveal.json`。其余阶段文件由运行者生成。回答不是合法的 JSON、会话调用了工具或没有正常结束时，什么都不冻结，再次 `run` 重问。回答是合法的 JSON 而形式不合要求时，阶段文件已经写下：本次运行报错，再次 `run` 读到同一份回答，报同样的错，不启动会话。例如审计回答的 `mutations` 中有一项不是「模型边界的 `proof_plan.json`」所述的对象，报 `Invalid proposed mutation`。
+
+这时运行者删除目标目录里这一个阶段文件，上例中是 `<对象>-audit.json`，再 `run`。被删的阶段重问：独立会话的阶段另开新会话，判据的情形题和子域的揭题按设计接在原会话之后。其余已冻结的阶段逐个验证后沿用，不重问，报告由 `run` 重新导出。以被删阶段的回答为输入的后续阶段不能沿用，它的提示词摘要对不上，验证时报 `Stale or unrelated response`，须一并删除后重问：参照式和盲读回答都写在揭题提示词里。形式检查排在后续阶段启动之前，所以首次签发时，出错的阶段之后还没有这样的阶段。
+
+只有形式不合格的回答可以删除。形式合格的回答，无论结论是 `mismatch` 还是 `unclear`，无论所提的变异多难对应，都不得删除重问，一律按「裁决」处理，否则可以一直重问到满意为止。工具不记录被删除的阶段，这条规则由持有签名密钥的运行者遵守。[回归测试](../test_lean_review_author.py)验证删除形式不合格的审计阶段后只重问这一个阶段。
+
 新一轮复核用单独的工作目录和运行者密钥。每步独占写入，重试时先验证已有冻结记录。独立会话重新表述参照命题后，证明作者用 `reference --write` 把签名的参照式写进这种边界的检查文件，再更新证明，见「检查文件的声明」。揭题会话所提的每条变异对应到对象目录的哪条变异，登记在这种边界的证明对应表 `proof_plan.json` 中，`plan` 列出这些提议和它们的指纹，见「模型边界的 `proof_plan.json`」。直接执行的 Lean 源码来自仓库里可审查的证明文件。
 
 ```sh
@@ -243,7 +249,7 @@ python3 tasks/review_lean.py sections --base HEAD
 
 陈述移入小节后，这种边界的报告照常读到它，别的边界的报告不再读它。[回归测试](../test_lean_review_boundaries.py)验证按这一规则写成的文档在只于新边界的位置增补之后仍然通过，已有边界读到的内容不变。
 
-**参数子域。** 模型文档中属于某个子域的文字只由该子域的回执读取，边界报告不读。属于子域的文字有两处：「Parameters and subdomains」子域表中该子域的一行，以及「Lean correspondence」中三级标题 `### Parameter subdomains` 之下提到该子域的段落。这个标题之下的每一段都要点名至少一个子域表中的子域，否则签发报错，应把该段移到标题之前。新增或修改一个子域，只改变它自己的那一部分，两种边界的报告照常重放。登记为受限模型入口的谓词是例外，例如 XXZ 的 `staggeredField`：它的那一行仍由边界报告读取，它的定义属于 `staggeredPeriodic` 的依赖。
+**参数子域。** 模型文档中属于某个子域的文字只由该子域的回执读取，边界报告不读。属于子域的文字有两处：「Parameters and subdomains」子域表中该子域的一行，以及「Lean correspondence」中三级标题 `### Parameter subdomains` 之下提到该子域的段落。这个标题之下的每一段都要点名至少一个子域表中的子域，否则签发报错，应把该段移到标题之前。新增或修改一个子域，只改变它自己的那一部分，各边界的报告照常重放。一种边界的 `target.py` 用 `EXTRA_ROOTS` 列为额外入口的谓词是例外：它在子域表中的那一行仍由这种边界的报告读取，它的定义也属于这份报告的依赖。
 
 触发范围按登记声明实际依赖的本库定义计算，精确到声明。报告对入口依赖闭包中 `Core/` 之外的每个本库声明记录类型、定义体和结构字段的摘要，模型目录里的辅助定义也在其中。例如只改混合场 Ising 的 `hamiltonian`，即使登记的 `periodic` 声明和 `Core/` 都没有变，也触发复核。同一个文件里入口不依赖的声明不在其中，所以在 `Conditions.lean` 里新增一个谓词，或在模型目录里增删引理，不触发边界报告。`Core/` 仍按源文件绑定，因为领域审核者签批的单位是文件。
 
@@ -260,6 +266,36 @@ python3 tasks/review_lean.py sections --base HEAD
 | 只改证明、引理或 `Results/` | 不触发，由验证器处理 |
 
 **前置条件。** 签发和重放均须通过当前自然语言回执的签名、内容及必要的人工审核校验。例如，只补文献可能需要重新签发自然语言回执。有效重签后，只要触发章节、公共目录和其他 Lean 输入相同，已有的新版 Lean 回执仍可重放。
+
+### 给已有模型补一种边界
+
+按下面的顺序做，已有边界的报告不过期。每一步的细节在所链接的指南里。
+
+1. **模型文档。** 按[模型指南](../../catalog/models/README.zh.md)「只属于一种边界的文字」，只在属于新边界的位置增补：设定表「Boundary」一行加上它的 ID，「Test cases」表加它的行，特殊边界在「Special boundaries」表加一行，文字、公式和推导写进各章节里它自己的小节 `### Boundary `<边界>``。共用文字、已有边界的行和小节都不动。设定表「Allowed sizes」一行每种边界的报告都读：新边界的允许尺寸不同而须改这一行时，已有边界的报告过期，须重新签发。中英文两版一起改并记录。然后运行下面两条命令。`sections` 应在模型名之后写「无触发章节改动」，并把新边界列为尚未形式化。它若列出已有边界的部分，例如 `periodic: Hamiltonian`，说明改动碰到了这种边界的报告所读的文字，先改回去。
+
+   ```sh
+   python3 tasks/check_models.py
+   python3 tasks/review_lean.py sections --base origin/main
+   ```
+
+2. **模型回执。** 文档的定义章节变了，按[模型表述复核](../model_review/README.md)重新签发模型回执。Lean 复核以现行的模型回执为前置条件，重签之后已有边界冻结的 Lean 证据照常沿用，见上文「前置条件」。
+3. **Lean 声明。** 按[提交模型的 Lean 表述](../../Lean4QIntegrability/Models/README.zh.md)「以边界为参数」。Hamiltonian 和链族已经以边界为参数时，新增一个具名声明，类型为 `Model (ChainFamily .<边界>)`。已有的定义把边界写死时，为新边界另写定义。两种情况都不改已有边界的声明和它依赖的定义。在 TOML 的 `[boundaries]` 加一行，在模型文档「Lean correspondence」里新边界的小节写明登记的声明。运行 `lake build --wfail`、`python3 tasks/check_models.py` 和 `python3 tasks/generate.py`。此时 `sections` 把新边界列为新登记。
+4. **对象目录。** 新增 `boundaries/<边界>/`，放这种边界的 `target.py` 和内容为 `{"mutations": {}}` 的 `proof_plan.json`，见「模型的对象目录」。`target.py` 给出 `BLIND_CONTROL` 和 `CASES`，盲读对照的变异在 `CASES` 中须有一行。顶层的 `target.py` 不改，新边界自己的变异写进它目录里的 `target.py`。`Checks.lean` 在下一步写。
+5. **签发新边界的报告。** 第一次 `run` 冻结参照式后返回 3，用 `reference --write` 生成 `Checks.lean` 并补全证明，再 `run`。裁决为 `needs_proof` 时用 `plan --write` 列出提议，在 `proof_plan.json` 中逐条对应后再 `run`。需要时由领域审核者 `approve`。
+
+   ```sh
+   python3 tasks/review_lean.py run --target <对象> --boundary <边界> --base origin/main --key "$review_signing_key"
+   python3 tasks/review_lean.py reference --target <对象> --boundary <边界> --write
+   python3 tasks/review_lean.py plan --target <对象> --boundary <边界> --write
+   ```
+
+6. **确认已有边界的报告。** `sections` 对已有边界不列出任何部分。对每种已有边界运行 `replay`，裁决和报告的 SHA-256 应与补边界之前相同。最后 `check` 重放全部登记，包括新边界的报告和各子域的回执。
+
+   ```sh
+   python3 tasks/review_lean.py sections --base origin/main
+   python3 tasks/review_lean.py replay --target <对象> --boundary <已有边界>
+   python3 tasks/review_lean.py check --base origin/main
+   ```
 
 ## 自动检查
 
