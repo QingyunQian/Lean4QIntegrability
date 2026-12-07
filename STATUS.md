@@ -10,7 +10,7 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 | --- | --- | --- | --- | --- | --- |
 | Models | 2 | 2 | 1 |  |  |
 | Criteria | 1 | 1 | 1 |  |  |
-| Expected results | 1 | 1 | 1 | 0 | 0 |
+| Expected results | 3 | 3 | 3 | 0 | 0 |
 | Model specializations | 0 | 0 | 0 | 0 | 0 |
 | Criterion relations | 0 | 0 | 0 | 0 | 0 |
 
@@ -67,6 +67,8 @@ None.
 These Lean propositions have been generated and await proofs. They include the propositions of relations and of corollaries. [Submit a proof](Lean4QIntegrability/Results/README.md)
 
 - `XXZ_ReshetikhinCondition_periodic_xx`: [Tasks.XXZ.ReshetikhinCondition.periodic.xx](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean)
+- `XXZ_ReshetikhinCondition_periodic_xxx`: [Tasks.XXZ.ReshetikhinCondition.periodic.xxx](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean)
+- `XXZ_ReshetikhinCondition_periodic_staggeredField`: [Tasks.XXZ.ReshetikhinCondition.periodic.staggeredField](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean)
 
 ### Proofs awaiting verification
 
@@ -106,6 +108,8 @@ Registration records whether the statement is final, independently of proof prog
 | Model | Boundary | Subdomain | Criterion (label) | Expectation | Conclusion | Registration | Evidence | Progress |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [XXZ chain](catalog/models/xxz.md) | `periodic` | Zero field, $\Delta=0$ (`xx`) | [Reshetikhin condition](catalog/criteria/reshetikhin_condition.md) (integrable) | `holds` | The self-adjoint density $h=X\otimes X+Y\otimes Y$ generates $H_N$ for every $N\ge2$, counting both directed bonds at $N=2$. Pauli multiplication gives $[h_{12}+h_{23},[h_{12},h_{23}]]=4(h_{23}-h_{12})$, so take $K=4h$. | Final | Explicit witness | [Awaiting proof](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean) `XXZ_ReshetikhinCondition_periodic_xx` |
+| [XXZ chain](catalog/models/xxz.md) | `periodic` | Zero field, $\Delta=1$ (`xxx`) | [Reshetikhin condition](catalog/criteria/reshetikhin_condition.md) (integrable) | `holds` | Let $P$ swap the two spins. The self-adjoint density $h=X\otimes X+Y\otimes Y+Z\otimes Z=2P-I$ generates $H_N$ for every $N\ge2$, with $H_2=2h$. The adjacent swaps square to the identity and obey the braid relation, giving $[h_{12}+h_{23},[h_{12},h_{23}]]=16(P_{23}-P_{12})$ and hence $K=16P$. | Final | Explicit witness | [Awaiting proof](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean) `XXZ_ReshetikhinCondition_periodic_xxx` |
+| [XXZ chain](catalog/models/xxz.md) | `periodic` | Even chain lengths only. There exists one real $h_\mathrm{s}$ satisfying $h_\mathrm{s}\Delta\ne0$ such that $h_{N,j}=(-1)^j h_\mathrm{s}$ for every positive even $N$ and every site $0\le j<N$. The field parameter $h=(h_N)_{N\ge1}$ is the same family as in the full model. Its odd-length components are arbitrary and do not enter the subdomain condition. The corresponding odd-length chains lie outside the subdomain. (`staggeredField`) | [Reshetikhin condition](catalog/criteria/reshetikhin_condition.md) (integrable) | `not_applicable` | On the allowed ring $N=2$, the one-site translation $P$ swaps the sites and leaves every bond-density sum $Q_2[b]=b+PbP$ invariant. The exchange terms are invariant, but the nonzero field term $h_\mathrm{s}(Z_0-Z_1)$ changes sign. Thus no bond density represents the family. | Final | Explicit witness | [Awaiting proof](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean) `XXZ_ReshetikhinCondition_periodic_staggeredField` |
 
 ## Relations
 
