@@ -1,0 +1,17 @@
+{
+  "mutations": {
+    "59e991d9c765617504edbe32beb7d1aa6ba201a1417f663723aaa2004affab32": "exchangeSign",
+    "249509de12a5b868403c19cb121302782ebe0c61f1f902b567823347f3d45411": "exchangeDouble",
+    "c2f9753ce5b986aaca2dea682ac68b042ee6320c9447637e2767366b3ede4b91": "fieldSign",
+    "66c51204b688cb058975f29729ea74c019400a2db13f70b5f970004cb07c614c": "fieldDouble",
+    "ceb50dfdd2cb29004457b1947802cc8d748ac82e11d2f0cf83e1b60859aa7a4d": "transposedExchange",
+    "d986cf708c601aada68e9c0bc60219ef6c0ae8b6ad2b6d5bbde159b87670a23d": "fieldXYSwapped",
+    "a56f68fa15faab71e0d9763bd7e8261aa5c52e1c87f0fb35aa11a273853c2710": "fieldDropped",
+    "ac9753728119f3214646c69e7970cc30bd089d741e263b863e1af2ce1277aaef": "exchangeDropped",
+    "7f4b157f0a32f8c27153024ba65f2115d251800b0ee840940668f10f2044d905": "identityAdded",
+    "dc80cdf8f9796fc6eaf0c781c177b1797e4ff080a808a28a64264bb4f62e9271": "closingBond",
+    "906cb4ec27dcc0a85c924bf46a1fbdbdf0a2680aabd4f04af8e819134afd9aa8": "closingBondDouble",
+    "fcf16c9aec0a5387f33f0780e0935e119996e5da7cea043768c9076f072d8594": "closingBond",
+    "2a5f24b779f7243abdd915d8d01e7fd11c23a36e29304158025d15345f733cf1": "closingBondDouble"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "bf3e6942661899649edba01c45b7dba1065c2193a1b37940117d52b7106f923c",
+    "model": "gpt-6.2-astra",
+    "session": "01a2516c-f98b-77b2-b4bd-efef871b0efa",
+    "answer": {
+      "reference": "fun (p : Parameters) => (∀ i j : Fin 3, p.J i j = p.J j i) ∧ ∃ k : Fin 3, (∀ j : Fin 3, ∃ a : ℝ, ∀ i : Fin 3, p.J i j = a * p.J i k) ∧ (¬ ∃ a : ℝ, ∀ i : Fin 3, p.b i = a * p.J i k) ∧ p.b 0 * p.J 0 k + p.b 1 * p.J 1 k + p.b 2 * p.J 2 k ≠ 0",
+      "sizes": null,
+      "rationale": "The first equality imposes symmetry. The nonzero dot product makes column k nonzero and excludes b from L⊥. Every column is a multiple of column k, so J has rank one and column k spans L. Requiring b to be no multiple of that column excludes b from L. The null sizes value renders “apply at every allowed size of either boundary.”"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBLVRs0XHNDU0kvTWJlV9VMtCFM5jomhhg9E+\nmDQeHlVvbXb9+Y88xhPw8WuRJRXRbZoI9JArX1G8Okr5mkv7QO\n-----END SSH SIGNATURE-----\n"
+}

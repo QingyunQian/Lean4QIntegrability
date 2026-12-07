@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "4d07769d8dab59634fe9f4150b394a42505f4d401cc03df54968b14b8f2ed596",
+    "prompt_sha256": "168e109e8ab630de7ea3dae4919bc2424a4e10f21ab91bde3ba900273e0ecc0a",
+    "model": "gpt-6.2-astra",
+    "session": "01a2516e-031c-7881-b835-ed81a1411d8e",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "SpinHalfNearestNeighbor.xyzNonzeroField and Parameters.mk",
+          "evidence": "The predicate requires exactly a symmetric J of rank three with three distinct eigenvalues and a nonzero b. The constructor accepts any real 3×3 matrix and real three-component field."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The row applies at every allowed size of either boundary, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for xyzNonzeroField; definitions of xyzNonzeroField and distinctEigenvalues",
+          "evidence": "The predicate contains all four stated conjuncts. distinctEigenvalues takes the real roots of J’s characteristic polynomial, removes duplicates with Multiset.toFinset, and counts them with Finset.card."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAED1XLjQyUQBCU50jHnkRGA4eBzkJvcP1TQbDz\n5X14gK1AotLv4D6NNL4YD5DaoiPCeDCtDerp8no/ZWNAxBb7YD\n-----END SSH SIGNATURE-----\n"
+}

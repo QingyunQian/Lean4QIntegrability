@@ -1,0 +1,63 @@
+{
+  "payload": {
+    "target": "spin_half_nearest_neighbor",
+    "condition": "symmetricExchange",
+    "declaration": "SpinHalfNearestNeighbor.symmetricExchange",
+    "binding": {
+      "sections": {
+        "Parameters and subdomains": "48555a86e183cbe158b168e6b5c50b6eedbf4e41f12c7f2bb6ccaebe89ce410a",
+        "Subdomain": "6f01615d38ea8c24a41980937ee357335fe51fd5cfed21a9eababe408a592d0f",
+        "Lean notes": "03ed4836d1afcb7fb99038eb22596bc6e82ab10e958ecedf0050edaff4b57642"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+        }
+      },
+      "registration": {
+        "id": "SpinHalfNearestNeighbor",
+        "module": "Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Conditions",
+        "condition": "symmetricExchange",
+        "sizes": null,
+        "roots": [
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.symmetricExchange"
+        ]
+      },
+      "fields": {
+        "J": "J",
+        "b": "b"
+      },
+      "constants": {
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters": "63fe6a1a0403be8f1754151a1f7927c02d8308529cb90de78f48a17c126d174f",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.J": "02cd4c1f723b73c46c9f3a34ef164fe09daff4e618c28a1784b97e240c2b0274",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.b": "7559f00e0046e58121238739c7e9c4fa4cff1a50b18642d769bc7913b596911a",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.mk": "66b32289c972389e3c7c10b674dc7cd87023d32499c93eeed506a4bb8d4adcd2",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.symmetricExchange": "c7c46abd7e9510e63caae22320254585bac099cc1a96f0634f9b214d15986f10"
+      },
+      "files": {
+        "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      }
+    },
+    "reference_sha256": "b17b6531ac8b78bdae9923125d3b302959350338ea7ec0bb9887505119878e7d",
+    "kernel": {
+      "reference": "fun (p : Parameters) => ∀ i j : Fin 3, p.J i j = p.J j i",
+      "sizes": {
+        "reference": null,
+        "registered": null,
+        "proved": false
+      },
+      "axioms": {
+        "equivalent": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDn3+9O7oTiodT5fqxVJNzDSIubsJ/t3jKXoQ\n0a++6jfcw5XKJAZVzCFD0RI9FARhjnPPApAWnvIL/6L9huBycP\n-----END SSH SIGNATURE-----\n"
+}

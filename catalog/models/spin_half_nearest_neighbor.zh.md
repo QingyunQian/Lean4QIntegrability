@@ -109,3 +109,33 @@ Mizuki Sanatani（预印本署名 Mizuki Yamaguchi）、Yuuya Chiba 和 Naoto Sh
 对任意 $J$，切去首尾键并保留两个端点处的磁场即得到这里的自由端开链。十一个分类子域在开链上都有定义。`Sanatani2026a` 表 1 的整族分类采用周期边界条件。
 
 对 `isingMixed`，取交换轴为 $z$ 轴，取垂直场分量沿 $x$ 轴。Yuuya Chiba 在 `Chiba2024` 第 V.A 节式 (130) 中给出开链 Hamiltonian，相同耦合下比本文多一个整体负号。由式 (132)，当 $2k\le N$ 时，这条开链上范围至多为 $k$ 的每一个守恒量都是 $I$ 和 $H_N$ 的线性组合。整体负号保持此结论。[式 (130)–(132)](https://arxiv.org/pdf/2307.16703v3#page=10)
+
+## Lean 对照
+
+在 `SpinHalfNearestNeighbor.Parameters` 中，`J : Matrix (Fin 3) (Fin 3) ℝ` 与 `b : Fin 3 → ℝ` 相互独立。下标 0、1、2 依次表示 X、Y、Z。在 `bondDensity p` 中，`p.J` 的行下标选取第一个 Pauli 因子，列下标选取第二个。`hamiltonian bc p N` 把该键算符平移到边界允许的每一条键，再加上所有格点的磁场项。[Basic.lean](../../Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean)
+
+### 边界 `periodic`
+
+`SpinHalfNearestNeighbor.periodic` 允许 $N\ge2$。每个格点都是一条有向键的起点，包括最后一个格点。$N=2$ 时两个方向各计一次。
+
+### 边界 `openFree`
+
+`SpinHalfNearestNeighbor.openFree` 允许 $N\ge1$。格点 $j$ 是键的起点当且仅当 $j+2\le N$。$N=1$ 时，哈密顿量只含完整的单格点磁场项。
+
+### 参数子域
+
+| 子域 ID | Lean 谓词 | 条件 |
+| --- | --- | --- |
+| `symmetricExchange` | `SpinHalfNearestNeighbor.symmetricExchange` | `p.J.IsSymm` |
+| `nonsymmetricExchange` | `SpinHalfNearestNeighbor.nonsymmetricExchange` | `¬ symmetricExchange p` |
+| `freeSpins` | `SpinHalfNearestNeighbor.freeSpins` | `p.J = 0` |
+| `isingLongitudinal` | `SpinHalfNearestNeighbor.isingLongitudinal` | `symmetricExchange p ∧ p.J.rank = 1 ∧ fieldInImage p` 磁场属于 J 的像。 |
+| `isingTransverse` | `SpinHalfNearestNeighbor.isingTransverse` | `symmetricExchange p ∧ p.J.rank = 1 ∧ fieldPerpImage p ∧ p.b ≠ 0` 磁场与 J 的像正交。 |
+| `isingMixed` | `SpinHalfNearestNeighbor.isingMixed` | `symmetricExchange p ∧ p.J.rank = 1 ∧ ¬ fieldInImage p ∧ ¬ fieldPerpImage p` 磁场既不属于像，也不属于像的正交补。 |
+| `xyNormalField` | `SpinHalfNearestNeighbor.xyNormalField` | `symmetricExchange p ∧ p.J.rank = 2 ∧ p.J.mulVec p.b = 0` |
+| `xyInPlaneComponent` | `SpinHalfNearestNeighbor.xyInPlaneComponent` | `symmetricExchange p ∧ p.J.rank = 2 ∧ p.J.mulVec p.b ≠ 0` |
+| `xxx` | `SpinHalfNearestNeighbor.xxx` | `symmetricExchange p ∧ p.J.rank = 3 ∧ distinctEigenvalues p = 1` 这里计数的是特征多项式的不同实根。 |
+| `xxzAxialField` | `SpinHalfNearestNeighbor.xxzAxialField` | `symmetricExchange p ∧ p.J.rank = 3 ∧ distinctEigenvalues p = 2 ∧ fieldOnSimpleAxis p` 这里计数的是特征多项式的不同实根。 轴取重数为一的实根对应的特征子空间，其中包含零向量。 |
+| `xxzOffAxisField` | `SpinHalfNearestNeighbor.xxzOffAxisField` | `symmetricExchange p ∧ p.J.rank = 3 ∧ distinctEigenvalues p = 2 ∧ ¬ fieldOnSimpleAxis p` 这里计数的是特征多项式的不同实根。 轴取重数为一的实根对应的特征子空间，其中包含零向量。 |
+| `xyzZeroField` | `SpinHalfNearestNeighbor.xyzZeroField` | `symmetricExchange p ∧ p.J.rank = 3 ∧ distinctEigenvalues p = 3 ∧ p.b = 0` 这里计数的是特征多项式的不同实根。 |
+| `xyzNonzeroField` | `SpinHalfNearestNeighbor.xyzNonzeroField` | `symmetricExchange p ∧ p.J.rank = 3 ∧ distinctEigenvalues p = 3 ∧ p.b ≠ 0` 这里计数的是特征多项式的不同实根。 |

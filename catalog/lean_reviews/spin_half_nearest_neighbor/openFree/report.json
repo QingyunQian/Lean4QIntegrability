@@ -1,0 +1,5036 @@
+{
+  "payload": {
+    "format": "lean-review-v9",
+    "reviewer_model": "gpt-6.2-astra",
+    "target": "spin_half_nearest_neighbor",
+    "boundary": "openFree",
+    "declaration": "SpinHalfNearestNeighbor.openFree",
+    "policy": {
+      "tasks/criterion_review/evaluate.py": "6b3d3b8e7d8245a4306e3a0c551dadbe9b840976c09c17cbe930d2346a4e5a35",
+      "tasks/lean_review/Inspect.lean": "a46114438e56518ff39da06d4477b73242d7bb21290d40383334a83e09f745a3",
+      "tasks/lean_review/audit.md": "21e04bfa0cfd80fa901831e7fea28a968a6693debee18572a48a9508d638514a",
+      "tasks/lean_review/blind-criterion.md": "43106b9625e277f9dfe09c7eeb2f31d53ae58d6b622f71575dd8bf6cb0a4190e",
+      "tasks/lean_review/blind-model.md": "22d69d74a09fccef8c068a8aa369673f658e9822aa85f22c74c127a6f98335cd",
+      "tasks/lean_review/checks.py": "3e4c04ad34f60c51d00f1cde928875a840fccf9331665fefc063e7c282587a78",
+      "tasks/lean_review/controls.py": "be90da5550eee10134dc28cfb535795cf2db01faec6439b06c105eb88697cb1a",
+      "tasks/lean_review/crosswalk.py": "24b3925e036c2e8509329650267ec115e57406654520e504fa33e8a773a65074",
+      "tasks/lean_review/discrepancy.py": "35656f9cebe096fd6df6977de005422ecad04cfca74975c2c4e92312054f4cb8",
+      "tasks/lean_review/evidence.py": "236f1c71c4bc6150dbe4ada7460c187b2a7a79c57f93b3d146bc28de443ae48e",
+      "tasks/lean_review/impact.py": "2d135437aebfc768a53d2698aeffaa1b4004580177d110ca8f676035a3190ea0",
+      "tasks/lean_review/packet.py": "f04c8f597ebf9a7fb973e256ec58cd5ed4e8130479021d4ce0560dc08fff3c69",
+      "tasks/lean_review/pipeline.py": "bda506229d614c4c48fcf0b109b14815a1b59d464e3a1b2b4104a3bdc2c88b52",
+      "tasks/lean_review/proposals.py": "90824065f871c03e5e1c0ad7b6a3c2260655d0fc85c0bc37e9aedacb8eb844af",
+      "tasks/lean_review/reference-criterion.md": "123d9593ee7cb0a378a1fc1b52a0633ab104615cc9d6454bab2abc2249502d74",
+      "tasks/lean_review/reference.py": "2906340ba00b693dad414ec113f2b6c4ba5c6438dc1ac06d5b8d5ff23e8553ab",
+      "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
+      "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
+      "tasks/lean_review/targets/spin_half/hooks.py": "581bdb47b9ad102bb536628d7602a681c661fda03f1ff666f6f7042b57bd3ef7",
+      "tasks/lean_review/targets/spin_half/probes.py": "bc637622b4b496da678d31cb4834b299cf6b9c1c71efd6446058adb4158fe8f0",
+      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/boundaries/openFree/Checks.lean": "f261d8470a514c6a1aaf03b3c339d32e17b5af19e4a30ff5ed360302c2c52f30",
+      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/boundaries/openFree/proof_plan.json": "e56a4179ea0968dae5dfbdaee7f1cb0399d0c005ca978cc5aae00463c1180c02",
+      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/boundaries/openFree/target.py": "7694b8cca25575e007a2607a4b7fce091f5c82d99d16245c51b4389a5446c315",
+      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/target.py": "3e69d0281c7657a2ac21784e99a4384ee66727a555029feb760db3a204f08dfb",
+      "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
+      "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
+      "tasks/model_review/runner.py": "bd4fbabd6dbea5f0eff62a64d0219be4de19a83f91bec51dc1c24977f25b87e7",
+      "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
+      "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617",
+      "tasks/review_lean.py": "baac5b8759f570b98158e36770f866913290bc43b039f823e9781454ccae6dbf"
+    },
+    "stages": {
+      "reference": "6674b29a4d0e73af099d9d19202e148a2ee7b2d1c73334e0401b100aed051443",
+      "spin_half_nearest_neighbor-upstream": "80bd2a5b33f333a295b0616603748eba3526216463acbb3eb5d8b033b1c3ab21",
+      "spin_half_nearest_neighbor-audit": "8f8bdd354ca6788365d742bdc5989bf8a9d91847e71eb9f62269ae1bcd701eed",
+      "spin_half_nearest_neighbor-original-packet": "77b2b6e3a6c20817a424275e77d0ef0d7a4f46675cbbc9cd96b8894fb5c19d11",
+      "spin_half_nearest_neighbor-original-blind": "67e31addb6e891831737b146751b3d8ce5e17ceec5a65a928abc9e2bb71eff14",
+      "spin_half_nearest_neighbor-exchangeSign-packet": "b4ef03b9f09d3323e318e5ded4ad4069f19a27f2233570a975d93370ebd9ccb3",
+      "spin_half_nearest_neighbor-exchangeSign-blind": "aaa32db4ee826efc0c76bb767db0a91567b01dccedbd0c63af503d079c97a8d1"
+    },
+    "result": {
+      "observations": [
+        {
+          "source": "exact",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  -1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          "anonymous_input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "D3": [
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  -1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "D4": [
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          "outputs": [
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  [
+                    0,
+                    2
+                  ],
+                  0
+                ],
+                [
+                  0,
+                  [
+                    0,
+                    -2
+                  ],
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  -2
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  [
+                    0,
+                    2
+                  ],
+                  0
+                ],
+                [
+                  0,
+                  [
+                    0,
+                    -2
+                  ],
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  -2
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  2,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0,
+                  [
+                    0.0,
+                    2.0
+                  ],
+                  0.0
+                ],
+                [
+                  0.0,
+                  [
+                    0.0,
+                    -2.0
+                  ],
+                  0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  -2
+                ]
+              ]
+            }
+          ],
+          "comparisons": [
+            {
+              "cross": null,
+              "public": [
+                null,
+                null
+              ]
+            },
+            {
+              "cross": null,
+              "public": [
+                null,
+                null
+              ]
+            }
+          ],
+          "difference": null
+        },
+        {
+          "source": "exact",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          "anonymous_input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "D3": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "D4": [
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          "outputs": [
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  0
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  0
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                [
+                  1.0,
+                  0,
+                  1.0,
+                  1.0
+                ],
+                [
+                  1.0,
+                  1.0,
+                  0,
+                  1.0
+                ],
+                [
+                  1.0,
+                  1.0,
+                  1.0,
+                  0
+                ]
+              ]
+            }
+          ],
+          "comparisons": [
+            {
+              "cross": null,
+              "public": [
+                null,
+                null
+              ]
+            },
+            {
+              "cross": null,
+              "public": [
+                null,
+                null
+              ]
+            }
+          ],
+          "difference": null
+        },
+        {
+          "source": "exact",
+          "input": {
+            "n": 1,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                1,
+                2,
+                3
+              ]
+            }
+          },
+          "anonymous_input": {
+            "n": 1,
+            "boundary": "openFree",
+            "parameters": {
+              "D3": [
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "D4": [
+                1,
+                2,
+                3
+              ]
+            }
+          },
+          "outputs": [
+            {
+              "basis": [
+                "0",
+                "1"
+              ],
+              "matrix": [
+                [
+                  3,
+                  [
+                    1,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    1,
+                    2
+                  ],
+                  -3
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "0",
+                "1"
+              ],
+              "matrix": [
+                [
+                  3,
+                  [
+                    1,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    1,
+                    2
+                  ],
+                  -3
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "0",
+                "1"
+              ],
+              "matrix": [
+                [
+                  3,
+                  [
+                    1.0,
+                    -2.0
+                  ]
+                ],
+                [
+                  [
+                    1.0,
+                    2.0
+                  ],
+                  -3
+                ]
+              ]
+            }
+          ],
+          "comparisons": [
+            {
+              "cross": null,
+              "public": [
+                null,
+                null
+              ]
+            },
+            {
+              "cross": null,
+              "public": [
+                null,
+                null
+              ]
+            }
+          ],
+          "difference": null
+        },
+        {
+          "source": "hidden",
+          "input": {
+            "n": 3,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  2,
+                  3,
+                  -1
+                ],
+                [
+                  -4,
+                  1,
+                  5
+                ],
+                [
+                  6,
+                  -2,
+                  -3
+                ]
+              ],
+              "b": [
+                -0.75,
+                1.5,
+                2.25
+              ]
+            }
+          },
+          "anonymous_input": {
+            "n": 3,
+            "boundary": "openFree",
+            "parameters": {
+              "D3": [
+                [
+                  2,
+                  3,
+                  -1
+                ],
+                [
+                  -4,
+                  1,
+                  5
+                ],
+                [
+                  6,
+                  -2,
+                  -3
+                ]
+              ],
+              "D4": [
+                -0.75,
+                1.5,
+                2.25
+              ]
+            }
+          },
+          "outputs": [
+            {
+              "basis": [
+                "000",
+                "001",
+                "010",
+                "011",
+                "100",
+                "101",
+                "110",
+                "111"
+              ],
+              "matrix": [
+                [
+                  0.75,
+                  [
+                    5.25,
+                    0.5
+                  ],
+                  [
+                    4.25,
+                    -4.5
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    -1.75,
+                    -6.5
+                  ],
+                  0,
+                  [
+                    1,
+                    1
+                  ],
+                  0
+                ],
+                [
+                  [
+                    5.25,
+                    -0.5
+                  ],
+                  2.25,
+                  [
+                    3,
+                    7
+                  ],
+                  [
+                    6.25,
+                    5.5
+                  ],
+                  0,
+                  [
+                    -1.75,
+                    -6.5
+                  ],
+                  0,
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                [
+                  [
+                    4.25,
+                    4.5
+                  ],
+                  [
+                    3,
+                    -7
+                  ],
+                  8.25,
+                  [
+                    -6.75,
+                    -3.5
+                  ],
+                  [
+                    3,
+                    7
+                  ],
+                  0,
+                  [
+                    0.25,
+                    3.5
+                  ],
+                  0
+                ],
+                [
+                  [
+                    1,
+                    -1
+                  ],
+                  [
+                    6.25,
+                    -5.5
+                  ],
+                  [
+                    -6.75,
+                    3.5
+                  ],
+                  -2.25,
+                  0,
+                  [
+                    3,
+                    7
+                  ],
+                  0,
+                  [
+                    0.25,
+                    3.5
+                  ]
+                ],
+                [
+                  [
+                    -1.75,
+                    6.5
+                  ],
+                  0,
+                  [
+                    3,
+                    -7
+                  ],
+                  0,
+                  2.25,
+                  [
+                    5.25,
+                    0.5
+                  ],
+                  [
+                    -7.75,
+                    -8.5
+                  ],
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                [
+                  0,
+                  [
+                    -1.75,
+                    6.5
+                  ],
+                  0,
+                  [
+                    3,
+                    -7
+                  ],
+                  [
+                    5.25,
+                    -0.5
+                  ],
+                  3.75,
+                  [
+                    3,
+                    7
+                  ],
+                  [
+                    -5.75,
+                    1.5
+                  ]
+                ],
+                [
+                  [
+                    1,
+                    -1
+                  ],
+                  0,
+                  [
+                    0.25,
+                    -3.5
+                  ],
+                  0,
+                  [
+                    -7.75,
+                    8.5
+                  ],
+                  [
+                    3,
+                    -7
+                  ],
+                  -2.25,
+                  [
+                    -6.75,
+                    -3.5
+                  ]
+                ],
+                [
+                  0,
+                  [
+                    1,
+                    -1
+                  ],
+                  0,
+                  [
+                    0.25,
+                    -3.5
+                  ],
+                  [
+                    1,
+                    -1
+                  ],
+                  [
+                    -5.75,
+                    -1.5
+                  ],
+                  [
+                    -6.75,
+                    3.5
+                  ],
+                  -12.75
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "000",
+                "001",
+                "010",
+                "011",
+                "100",
+                "101",
+                "110",
+                "111"
+              ],
+              "matrix": [
+                [
+                  0.75,
+                  [
+                    5.25,
+                    0.5
+                  ],
+                  [
+                    4.25,
+                    -4.5
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    -1.75,
+                    -6.5
+                  ],
+                  0,
+                  [
+                    1,
+                    1
+                  ],
+                  0
+                ],
+                [
+                  [
+                    5.25,
+                    -0.5
+                  ],
+                  2.25,
+                  [
+                    3,
+                    7
+                  ],
+                  [
+                    6.25,
+                    5.5
+                  ],
+                  0,
+                  [
+                    -1.75,
+                    -6.5
+                  ],
+                  0,
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                [
+                  [
+                    4.25,
+                    4.5
+                  ],
+                  [
+                    3,
+                    -7
+                  ],
+                  8.25,
+                  [
+                    -6.75,
+                    -3.5
+                  ],
+                  [
+                    3,
+                    7
+                  ],
+                  0,
+                  [
+                    0.25,
+                    3.5
+                  ],
+                  0
+                ],
+                [
+                  [
+                    1,
+                    -1
+                  ],
+                  [
+                    6.25,
+                    -5.5
+                  ],
+                  [
+                    -6.75,
+                    3.5
+                  ],
+                  -2.25,
+                  0,
+                  [
+                    3,
+                    7
+                  ],
+                  0,
+                  [
+                    0.25,
+                    3.5
+                  ]
+                ],
+                [
+                  [
+                    -1.75,
+                    6.5
+                  ],
+                  0,
+                  [
+                    3,
+                    -7
+                  ],
+                  0,
+                  2.25,
+                  [
+                    5.25,
+                    0.5
+                  ],
+                  [
+                    -7.75,
+                    -8.5
+                  ],
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                [
+                  0,
+                  [
+                    -1.75,
+                    6.5
+                  ],
+                  0,
+                  [
+                    3,
+                    -7
+                  ],
+                  [
+                    5.25,
+                    -0.5
+                  ],
+                  3.75,
+                  [
+                    3,
+                    7
+                  ],
+                  [
+                    -5.75,
+                    1.5
+                  ]
+                ],
+                [
+                  [
+                    1,
+                    -1
+                  ],
+                  0,
+                  [
+                    0.25,
+                    -3.5
+                  ],
+                  0,
+                  [
+                    -7.75,
+                    8.5
+                  ],
+                  [
+                    3,
+                    -7
+                  ],
+                  -2.25,
+                  [
+                    -6.75,
+                    -3.5
+                  ]
+                ],
+                [
+                  0,
+                  [
+                    1,
+                    -1
+                  ],
+                  0,
+                  [
+                    0.25,
+                    -3.5
+                  ],
+                  [
+                    1,
+                    -1
+                  ],
+                  [
+                    -5.75,
+                    -1.5
+                  ],
+                  [
+                    -6.75,
+                    3.5
+                  ],
+                  -12.75
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "000",
+                "001",
+                "010",
+                "011",
+                "100",
+                "101",
+                "110",
+                "111"
+              ],
+              "matrix": [
+                [
+                  0.75,
+                  [
+                    5.25,
+                    0.5
+                  ],
+                  [
+                    4.25,
+                    -4.5
+                  ],
+                  [
+                    1.0,
+                    1.0
+                  ],
+                  [
+                    -1.75,
+                    -6.5
+                  ],
+                  0,
+                  [
+                    1.0,
+                    1.0
+                  ],
+                  0
+                ],
+                [
+                  [
+                    5.25,
+                    -0.5
+                  ],
+                  2.25,
+                  [
+                    3.0,
+                    7.0
+                  ],
+                  [
+                    6.25,
+                    5.5
+                  ],
+                  0,
+                  [
+                    -1.75,
+                    -6.5
+                  ],
+                  0,
+                  [
+                    1.0,
+                    1.0
+                  ]
+                ],
+                [
+                  [
+                    4.25,
+                    4.5
+                  ],
+                  [
+                    3.0,
+                    -7.0
+                  ],
+                  8.25,
+                  [
+                    -6.75,
+                    -3.5
+                  ],
+                  [
+                    3.0,
+                    7.0
+                  ],
+                  0,
+                  [
+                    0.25,
+                    3.5
+                  ],
+                  0
+                ],
+                [
+                  [
+                    1.0,
+                    -1.0
+                  ],
+                  [
+                    6.25,
+                    -5.5
+                  ],
+                  [
+                    -6.75,
+                    3.5
+                  ],
+                  -2.25,
+                  0,
+                  [
+                    3.0,
+                    7.0
+                  ],
+                  0,
+                  [
+                    0.25,
+                    3.5
+                  ]
+                ],
+                [
+                  [
+                    -1.75,
+                    6.5
+                  ],
+                  0,
+                  [
+                    3.0,
+                    -7.0
+                  ],
+                  0,
+                  2.25,
+                  [
+                    5.25,
+                    0.5
+                  ],
+                  [
+                    -7.75,
+                    -8.5
+                  ],
+                  [
+                    1.0,
+                    1.0
+                  ]
+                ],
+                [
+                  0,
+                  [
+                    -1.75,
+                    6.5
+                  ],
+                  0,
+                  [
+                    3.0,
+                    -7.0
+                  ],
+                  [
+                    5.25,
+                    -0.5
+                  ],
+                  3.75,
+                  [
+                    3.0,
+                    7.0
+                  ],
+                  [
+                    -5.75,
+                    1.5
+                  ]
+                ],
+                [
+                  [
+                    1.0,
+                    -1.0
+                  ],
+                  0,
+                  [
+                    0.25,
+                    -3.5
+                  ],
+                  0,
+                  [
+                    -7.75,
+                    8.5
+                  ],
+                  [
+                    3.0,
+                    -7.0
+                  ],
+                  -2.25,
+                  [
+                    -6.75,
+                    -3.5
+                  ]
+                ],
+                [
+                  0,
+                  [
+                    1.0,
+                    -1.0
+                  ],
+                  0,
+                  [
+                    0.25,
+                    -3.5
+                  ],
+                  [
+                    1.0,
+                    -1.0
+                  ],
+                  [
+                    -5.75,
+                    -1.5
+                  ],
+                  [
+                    -6.75,
+                    3.5
+                  ],
+                  -12.75
+                ]
+              ]
+            }
+          ],
+          "comparisons": [
+            {
+              "cross": null,
+              "public": []
+            },
+            {
+              "cross": null,
+              "public": []
+            }
+          ],
+          "difference": null
+        }
+      ],
+      "kernel": {
+        "axioms": {
+          "sizes": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "referenceEntry": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "exact_cases": [],
+        "allowed_sizes": "fun (N : ℕ) => 1 ≤ N",
+        "reference": {
+          "theorem": "referenceEntry",
+          "statement": "(p : Parameters) :\n    (SpinHalfNearestNeighbor.openFree.family p).hamiltonian 2 (by allowed_size)\n      (![1, 1] : Fin 2 → Fin 2) (![0, 0] : Fin 2 → Fin 2) = ReviewChecks.refEntry p",
+          "definitions": {
+            "ReviewChecks.refEntry": "fun (p : Parameters) => (p.J 0 0 : ℂ) - (p.J 1 1 : ℂ) + Complex.I * ((p.J 0 1 : ℂ) + (p.J 1 0 : ℂ))"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      },
+      "controls": {
+        "exchangeSign": {
+          "patch": {
+            "Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean": "-  (if h : 2 ≤ N then Chain.translationSum bc h (bondDensity p) else 0)\n+  (if h : 2 ≤ N then -(Chain.translationSum bc h (bondDensity p)) else 0)\n"
+          },
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "11",
+          "column": "00",
+          "original": 1,
+          "mutated": -1,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "result": "caught"
+        },
+        "transposedExchange": {
+          "patch": {
+            "Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean": "-  (if h : 2 ≤ N then Chain.translationSum bc h (bondDensity p) else 0)\n+  (if h : 2 ≤ N then Chain.translationSum bc h (bondDensity { p with J := p.J.transpose }) else 0)\n"
+          },
+          "input": {
+            "n": 3,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "010",
+          "column": "100",
+          "original": [
+            0,
+            1
+          ],
+          "mutated": [
+            0,
+            -1
+          ],
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "result": "caught"
+        },
+        "fieldSign": {
+          "patch": {
+            "Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean": "-    + ∑ α, (p.b α : ℂ) • ∑ j, Op.site (axis α).matrix (j : Fin N)\n+    + ∑ α, (-(p.b α : ℂ)) • ∑ j, Op.site (axis α).matrix (j : Fin N)\n"
+          },
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          "row": "00",
+          "column": "00",
+          "original": 2,
+          "mutated": -2,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "result": "caught"
+        },
+        "closingBond": {
+          "patch": {
+            "Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean": "-  (if h : 2 ≤ N then Chain.translationSum bc h (bondDensity p) else 0)\n+  (if h : 2 ≤ N then Chain.translationSum Boundary.periodic h (bondDensity p) else 0)\n"
+          },
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "11",
+          "column": "00",
+          "original": 1,
+          "mutated": 2,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "result": "caught"
+        }
+      },
+      "binding": {
+        "sections": {
+          "Hamiltonian": "4e1d814df510e9a062a38dba9ab84adc6da8c0eb44136d48a5dbf27373e0cbb5",
+          "Parameters and subdomains": "48555a86e183cbe158b168e6b5c50b6eedbf4e41f12c7f2bb6ccaebe89ce410a",
+          "Test cases": "6be97acbff42e76d54f7d7d29dc23bc253d79d14d68a81c8a0c6fe4e943d5314",
+          "Lean correspondence": "ab95c39909f4ce8df6092e8c19d73b1508e709b0410b56ec4367143eb19d708c"
+        },
+        "catalogs": {
+          "catalog/sites.md": {
+            "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1",
+            "spinHalf": "bea137915f978a79294df4f610c9ea9794faf03daa9dd7491948e7107e049abb"
+          },
+          "catalog/boundaries.md": {
+            "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+            "periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc",
+            "openFree": "e0a4dd6e9bb4b32838bcd7e90ddcc16044d8cee6bf2727059f5c2d840b9a085f"
+          }
+        },
+        "registration": {
+          "id": "SpinHalfNearestNeighbor",
+          "module": "Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Conditions",
+          "roots": [
+            "Lean4QIntegrability.SpinHalfNearestNeighbor.openFree"
+          ]
+        },
+        "constants": {
+          "Lean4QIntegrability.Auxiliary.match_bff530ab9ca060b9": "0ec485518f080c7f122d0bb093c1418ddd0587c481d236d124a41d5374dcef69",
+          "Lean4QIntegrability.Auxiliary.proof_bf2c6605ad7733cb": "a69c37f9089718ce1d8350e51b3fa41d58c639e805c7790ba2df31a1e0b9cb1e",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters": "63fe6a1a0403be8f1754151a1f7927c02d8308529cb90de78f48a17c126d174f",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.J": "02cd4c1f723b73c46c9f3a34ef164fe09daff4e618c28a1784b97e240c2b0274",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.b": "7559f00e0046e58121238739c7e9c4fa4cff1a50b18642d769bc7913b596911a",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.mk": "66b32289c972389e3c7c10b674dc7cd87023d32499c93eeed506a4bb8d4adcd2",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.axis": "e09c7a53e9d2e777314a4374456aeee0ef35e5be71a7f1aa0cb0653551569268",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.bondDensity": "4d0a8107e3def5e5eca392003b3e893cd61ffeed8dd329cfe85af53286ca17ef",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.family": "b15c8ada0bc427031e7b03d4f70da16766f60e67656eb1be6d26d1baa4f380f8",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.hamiltonian": "9b492e8063b698502b4191fc5155fffa7d74de54523520525eba6735ec02cdfa",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.minimumSize": "4192130f21f45d4eb9d70cd2a154782f30b7982a915bb4ac0a651231e4203c43",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.openFree": "e9a73ff11b348f787325409fed20620554d120c3e9b126c4f36de4c1fec2b5df"
+        },
+        "files": {
+          "Lean4QIntegrability/Core/Catalog/Basic.lean": "946b8fefc44e2e81a511afab6869ec2937202e5f921031d9816435d977b7158e",
+          "Lean4QIntegrability/Core/Lattice/Chain.lean": "0a5270382bd6eaa7ee895b37cd307e61677ad4f3948bc5e3d04d42e7dff1d37d",
+          "Lean4QIntegrability/Core/Lattice/Family.lean": "a6d235a1df8b7ac3c282ab1a030a623b24d63f133870d8f997117d0f1b151941",
+          "Lean4QIntegrability/Core/Lattice/Operator.lean": "b5470db509591ede149536e5223e3d8527dbb3a1f6538af8d657b38735807499",
+          "Lean4QIntegrability/Core/Spin/Pauli.lean": "02375956f945b665268e647dce806ae1d091cfeb9a68032899254a76f8b1002b",
+          "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+          "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+        }
+      },
+      "discrepancies": {},
+      "mutations": [
+        {
+          "fingerprint": "141686b276958d678595820e06b187dd11e554e1dd333bdad2f747dced5399f1",
+          "change": "Negate the exchange sum.",
+          "variant": "exchangeSign",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean": "-  (if h : 2 ≤ N then Chain.translationSum bc h (bondDensity p) else 0)\n+  (if h : 2 ≤ N then -(Chain.translationSum bc h (bondDensity p)) else 0)\n"
+          },
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  0,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "10",
+          "column": "01",
+          "original": [
+            0,
+            -2
+          ],
+          "mutated": [
+            0,
+            2
+          ],
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "b327ac10c51b269113c923d04791e1e5df140a11976ce008d8af986bfc7c2e4c",
+          "change": "Multiply the exchange sum by two.",
+          "variant": "exchangeDouble",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean": "-  (if h : 2 ≤ N then Chain.translationSum bc h (bondDensity p) else 0)\n+  (if h : 2 ≤ N then (2 : ℂ) • (Chain.translationSum bc h (bondDensity p)) else 0)\n"
+          },
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "11",
+          "column": "00",
+          "original": -3,
+          "mutated": -6,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "1d3b67fbad8293fa7fbf611f8369cada3dd8a2dcbc411477728776c86b9f3fe8",
+          "change": "Negate the field sum.",
+          "variant": "fieldSign",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean": "-    + ∑ α, (p.b α : ℂ) • ∑ j, Op.site (axis α).matrix (j : Fin N)\n+    + ∑ α, (-(p.b α : ℂ)) • ∑ j, Op.site (axis α).matrix (j : Fin N)\n"
+          },
+          "input": {
+            "n": 1,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                0,
+                3,
+                0
+              ]
+            }
+          },
+          "row": "1",
+          "column": "0",
+          "original": [
+            0,
+            3
+          ],
+          "mutated": [
+            0,
+            -3
+          ],
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "3fa3565985ab94c0d1c1a2f04e4befdcd115a49ba30065d3b73ca940b7a834d4",
+          "change": "Multiply the field sum by two.",
+          "variant": "fieldDouble",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean": "-    + ∑ α, (p.b α : ℂ) • ∑ j, Op.site (axis α).matrix (j : Fin N)\n+    + ∑ α, (2 * (p.b α : ℂ)) • ∑ j, Op.site (axis α).matrix (j : Fin N)\n"
+          },
+          "input": {
+            "n": 1,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                0,
+                0,
+                3
+              ]
+            }
+          },
+          "row": "1",
+          "column": "1",
+          "original": -3,
+          "mutated": -6,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "2a6da7d05c5295fc8213225bbf5b24e22d92e572ca550828ebbb8fb09a42b37a",
+          "change": "Transpose J in every bond.",
+          "variant": "transposedExchange",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean": "-  (if h : 2 ≤ N then Chain.translationSum bc h (bondDensity p) else 0)\n+  (if h : 2 ≤ N then Chain.translationSum bc h (bondDensity { p with J := p.J.transpose }) else 0)\n"
+          },
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  0,
+                  0,
+                  4
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "10",
+          "column": "00",
+          "original": 4,
+          "mutated": 0,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "a111b4fc99f5bd6d91d594265219e0b940b0f497ee6df078a1f98fabb191e2a2",
+          "change": "Exchange the x and y field coefficients.",
+          "variant": "fieldXYSwapped",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean": "-    + ∑ α, (p.b α : ℂ) • ∑ j, Op.site (axis α).matrix (j : Fin N)\n+    + ∑ α, (p.b (if α = 0 then 1 else if α = 1 then 0 else α) : ℂ) • ∑ j, Op.site (axis α).matrix (j : Fin N)\n"
+          },
+          "input": {
+            "n": 1,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                2,
+                3,
+                0
+              ]
+            }
+          },
+          "row": "1",
+          "column": "0",
+          "original": [
+            2,
+            3
+          ],
+          "mutated": [
+            3,
+            2
+          ],
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "0f7230e5ee7808248a5d0a027e416bded4b37481ec958f229eb3a79f22cd0ae7",
+          "change": "Omit the exchange sum.",
+          "variant": "exchangeDropped",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean": "-  (if h : 2 ≤ N then Chain.translationSum bc h (bondDensity p) else 0)\n+  (if h : 2 ≤ N then Chain.translationSum bc h (bondDensity { p with J := 0 }) else 0)\n"
+          },
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  3
+                ]
+              ],
+              "b": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "01",
+          "column": "01",
+          "original": -3,
+          "mutated": 0,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "b77230b7677a4dda8816b1c7373faae5e2187d2e588278ef4746c92b18420cb0",
+          "change": "Omit the field sum.",
+          "variant": "fieldDropped",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean": "-    + ∑ α, (p.b α : ℂ) • ∑ j, Op.site (axis α).matrix (j : Fin N)\n+    + ∑ α, (0 : ℂ) • ∑ j, Op.site (axis α).matrix (j : Fin N)\n"
+          },
+          "input": {
+            "n": 1,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                4,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "1",
+          "column": "0",
+          "original": 4,
+          "mutated": 0,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "3628420812d5cb8f7002fa787b57e89bbdc623f2b245d7a07a1dde6dd8d4df0c",
+          "change": "Add the identity to the Hamiltonian.",
+          "variant": "identityAdded",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean": "-    + ∑ α, (p.b α : ℂ) • ∑ j, Op.site (axis α).matrix (j : Fin N)\n+    + (∑ α, (p.b α : ℂ) • ∑ j, Op.site (axis α).matrix (j : Fin N)) + 1\n"
+          },
+          "input": {
+            "n": 1,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "0",
+          "column": "0",
+          "original": 0,
+          "mutated": 1,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "fd5f7db8319aaaad8fda59b4c686f6382dad2e1f8c83f713f7ca3b2adec4e8fd",
+          "change": "Add the closing exchange product from the last site to site 0, multiplying coincident factors in written order.",
+          "variant": "coincidentClosingBond",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean": "-  (if h : 2 ≤ N then Chain.translationSum bc h (bondDensity p) else 0)\n+  (if h : 2 ≤ N then Chain.translationSum Boundary.periodic h (bondDensity p) else ∑ α, ∑ β, (p.J α β : ℂ) • Chain.productSum Boundary.periodic N ![(axis α).matrix, (axis β).matrix])\n"
+          },
+          "input": {
+            "n": 1,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  2
+                ]
+              ],
+              "b": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "0",
+          "column": "0",
+          "original": 0,
+          "mutated": 2,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "18c0788ccc4fb4ea0fccf48bba21189f5570cb1b7c7d318fbbc76867e6bb2d18",
+          "change": "Add the directed closing bond from the last site to site 0.",
+          "variant": "closingBond",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean": "-  (if h : 2 ≤ N then Chain.translationSum bc h (bondDensity p) else 0)\n+  (if h : 2 ≤ N then Chain.translationSum Boundary.periodic h (bondDensity p) else 0)\n"
+          },
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  0,
+                  0,
+                  2
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "01",
+          "column": "00",
+          "original": 0,
+          "mutated": 2,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "b319f671b418d818bfefe5dc0bb49a86313733d0c6066028574142f0ac5ff185",
+          "change": "Add the directed closing bond from the last site to site 0.",
+          "variant": "closingBond",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean": "-  (if h : 2 ≤ N then Chain.translationSum bc h (bondDensity p) else 0)\n+  (if h : 2 ≤ N then Chain.translationSum Boundary.periodic h (bondDensity p) else 0)\n"
+          },
+          "input": {
+            "n": 3,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  2,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "101",
+          "column": "000",
+          "original": 0,
+          "mutated": 2,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "ba78593099f902b9cef0bccd8b1a7dc66fa0676dd1b58aa0ed9fa583aafd65a5",
+          "change": "Drop the rightmost open bond whenever a bond exists.",
+          "variant": "lastBondDropped",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean": "-  (if h : 2 ≤ N then Chain.translationSum bc h (bondDensity p) else 0)\n+  (if h : 2 ≤ N then ∑ j ∈ (bc.starts N 2).filter (fun j => j.val + 2 < N), Op.embed (Chain.shift j h) (bondDensity p) else 0)\n"
+          },
+          "input": {
+            "n": 3,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  3,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "011",
+          "column": "000",
+          "original": 3,
+          "mutated": 0,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "e01ffeead2f606544f658154d3994e58d7e6ab83c61cacc62fb2acd29351a7c0",
+          "change": "Drop the field at the left endpoint.",
+          "variant": "firstFieldDropped",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean": "-    + ∑ α, (p.b α : ℂ) • ∑ j, Op.site (axis α).matrix (j : Fin N)\n+    + ∑ α, (p.b α : ℂ) • ∑ j ∈ Finset.univ.filter (fun j : Fin N => j.val ≠ 0), Op.site (axis α).matrix (j : Fin N)\n"
+          },
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                3,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "10",
+          "column": "00",
+          "original": 3,
+          "mutated": 0,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "fb7adbc16ea967961e192e997baa6b1f0693bfe31a7943f9e243e59e23d82ff3",
+          "change": "Double the field at the right endpoint.",
+          "variant": "lastFieldDouble",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean": "-    + ∑ α, (p.b α : ℂ) • ∑ j, Op.site (axis α).matrix (j : Fin N)\n+    + ∑ α, (p.b α : ℂ) • ∑ j, (if j.val + 1 = N then (2 : ℂ) else 1) • Op.site (axis α).matrix (j : Fin N)\n"
+          },
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                3,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "01",
+          "column": "00",
+          "original": 3,
+          "mutated": 6,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        }
+      ],
+      "unassigned_mutations": [],
+      "unmatched_plan_entries": [],
+      "blind_control": [
+        {
+          "source": "exact",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  -1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          "anonymous_input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "D3": [
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  -1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "D4": [
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          "outputs": [
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  [
+                    0,
+                    2
+                  ],
+                  0
+                ],
+                [
+                  0,
+                  [
+                    0,
+                    -2
+                  ],
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  -2
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  [
+                    0,
+                    2
+                  ],
+                  0
+                ],
+                [
+                  0,
+                  [
+                    0,
+                    -2
+                  ],
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  -2
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0
+                  ]
+                ],
+                [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0.0,
+                    -2.0
+                  ],
+                  [
+                    0.0,
+                    0.0
+                  ]
+                ],
+                [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    2.0
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0.0,
+                    0.0
+                  ]
+                ],
+                [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    -2,
+                    0
+                  ]
+                ]
+              ]
+            }
+          ],
+          "comparisons": [
+            {
+              "cross": null,
+              "public": [
+                null,
+                null
+              ]
+            },
+            {
+              "cross": {
+                "index": [
+                  1,
+                  2
+                ],
+                "expected": [
+                  0.0,
+                  -2.0
+                ],
+                "actual": [
+                  0,
+                  2
+                ]
+              },
+              "public": [
+                null,
+                {
+                  "index": [
+                    2
+                  ],
+                  "expected": [
+                    0,
+                    -2
+                  ],
+                  "actual": [
+                    0.0,
+                    2.0
+                  ]
+                }
+              ]
+            }
+          ],
+          "difference": {
+            "row": "01",
+            "column": "10",
+            "values": [
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0.0,
+                -2.0
+              ]
+            ]
+          }
+        },
+        {
+          "source": "exact",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          "anonymous_input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "D3": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "D4": [
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          "outputs": [
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  0
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  0
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    1.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    0.0
+                  ],
+                  [
+                    -1.0,
+                    0.0
+                  ]
+                ],
+                [
+                  [
+                    1.0,
+                    0.0
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    -1.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    0.0
+                  ]
+                ],
+                [
+                  [
+                    1.0,
+                    0.0
+                  ],
+                  [
+                    -1.0,
+                    0.0
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    1.0,
+                    0.0
+                  ]
+                ],
+                [
+                  [
+                    -1.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    0.0
+                  ],
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ]
+            }
+          ],
+          "comparisons": [
+            {
+              "cross": null,
+              "public": [
+                null,
+                null
+              ]
+            },
+            {
+              "cross": {
+                "index": [
+                  0,
+                  3
+                ],
+                "expected": [
+                  -1.0,
+                  0.0
+                ],
+                "actual": 1
+              },
+              "public": [
+                null,
+                {
+                  "index": [
+                    3
+                  ],
+                  "expected": 1,
+                  "actual": [
+                    -1.0,
+                    0.0
+                  ]
+                }
+              ]
+            }
+          ],
+          "difference": {
+            "row": "00",
+            "column": "11",
+            "values": [
+              1,
+              1,
+              [
+                -1.0,
+                0.0
+              ]
+            ]
+          }
+        },
+        {
+          "source": "exact",
+          "input": {
+            "n": 1,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                1,
+                2,
+                3
+              ]
+            }
+          },
+          "anonymous_input": {
+            "n": 1,
+            "boundary": "openFree",
+            "parameters": {
+              "D3": [
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "D4": [
+                1,
+                2,
+                3
+              ]
+            }
+          },
+          "outputs": [
+            {
+              "basis": [
+                "0",
+                "1"
+              ],
+              "matrix": [
+                [
+                  3,
+                  [
+                    1,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    1,
+                    2
+                  ],
+                  -3
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "0",
+                "1"
+              ],
+              "matrix": [
+                [
+                  3,
+                  [
+                    1,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    1,
+                    2
+                  ],
+                  -3
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "0",
+                "1"
+              ],
+              "matrix": [
+                [
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    1.0,
+                    -2.0
+                  ]
+                ],
+                [
+                  [
+                    1.0,
+                    2.0
+                  ],
+                  [
+                    -3,
+                    0
+                  ]
+                ]
+              ]
+            }
+          ],
+          "comparisons": [
+            {
+              "cross": null,
+              "public": [
+                null,
+                null
+              ]
+            },
+            {
+              "cross": null,
+              "public": [
+                null,
+                null
+              ]
+            }
+          ],
+          "difference": null
+        },
+        {
+          "source": "hidden",
+          "input": {
+            "n": 3,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  2,
+                  3,
+                  -1
+                ],
+                [
+                  -4,
+                  1,
+                  5
+                ],
+                [
+                  6,
+                  -2,
+                  -3
+                ]
+              ],
+              "b": [
+                -0.75,
+                1.5,
+                2.25
+              ]
+            }
+          },
+          "anonymous_input": {
+            "n": 3,
+            "boundary": "openFree",
+            "parameters": {
+              "D3": [
+                [
+                  2,
+                  3,
+                  -1
+                ],
+                [
+                  -4,
+                  1,
+                  5
+                ],
+                [
+                  6,
+                  -2,
+                  -3
+                ]
+              ],
+              "D4": [
+                -0.75,
+                1.5,
+                2.25
+              ]
+            }
+          },
+          "outputs": [
+            {
+              "basis": [
+                "000",
+                "001",
+                "010",
+                "011",
+                "100",
+                "101",
+                "110",
+                "111"
+              ],
+              "matrix": [
+                [
+                  0.75,
+                  [
+                    5.25,
+                    0.5
+                  ],
+                  [
+                    4.25,
+                    -4.5
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    -1.75,
+                    -6.5
+                  ],
+                  0,
+                  [
+                    1,
+                    1
+                  ],
+                  0
+                ],
+                [
+                  [
+                    5.25,
+                    -0.5
+                  ],
+                  2.25,
+                  [
+                    3,
+                    7
+                  ],
+                  [
+                    6.25,
+                    5.5
+                  ],
+                  0,
+                  [
+                    -1.75,
+                    -6.5
+                  ],
+                  0,
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                [
+                  [
+                    4.25,
+                    4.5
+                  ],
+                  [
+                    3,
+                    -7
+                  ],
+                  8.25,
+                  [
+                    -6.75,
+                    -3.5
+                  ],
+                  [
+                    3,
+                    7
+                  ],
+                  0,
+                  [
+                    0.25,
+                    3.5
+                  ],
+                  0
+                ],
+                [
+                  [
+                    1,
+                    -1
+                  ],
+                  [
+                    6.25,
+                    -5.5
+                  ],
+                  [
+                    -6.75,
+                    3.5
+                  ],
+                  -2.25,
+                  0,
+                  [
+                    3,
+                    7
+                  ],
+                  0,
+                  [
+                    0.25,
+                    3.5
+                  ]
+                ],
+                [
+                  [
+                    -1.75,
+                    6.5
+                  ],
+                  0,
+                  [
+                    3,
+                    -7
+                  ],
+                  0,
+                  2.25,
+                  [
+                    5.25,
+                    0.5
+                  ],
+                  [
+                    -7.75,
+                    -8.5
+                  ],
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                [
+                  0,
+                  [
+                    -1.75,
+                    6.5
+                  ],
+                  0,
+                  [
+                    3,
+                    -7
+                  ],
+                  [
+                    5.25,
+                    -0.5
+                  ],
+                  3.75,
+                  [
+                    3,
+                    7
+                  ],
+                  [
+                    -5.75,
+                    1.5
+                  ]
+                ],
+                [
+                  [
+                    1,
+                    -1
+                  ],
+                  0,
+                  [
+                    0.25,
+                    -3.5
+                  ],
+                  0,
+                  [
+                    -7.75,
+                    8.5
+                  ],
+                  [
+                    3,
+                    -7
+                  ],
+                  -2.25,
+                  [
+                    -6.75,
+                    -3.5
+                  ]
+                ],
+                [
+                  0,
+                  [
+                    1,
+                    -1
+                  ],
+                  0,
+                  [
+                    0.25,
+                    -3.5
+                  ],
+                  [
+                    1,
+                    -1
+                  ],
+                  [
+                    -5.75,
+                    -1.5
+                  ],
+                  [
+                    -6.75,
+                    3.5
+                  ],
+                  -12.75
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "000",
+                "001",
+                "010",
+                "011",
+                "100",
+                "101",
+                "110",
+                "111"
+              ],
+              "matrix": [
+                [
+                  0.75,
+                  [
+                    5.25,
+                    0.5
+                  ],
+                  [
+                    4.25,
+                    -4.5
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    -1.75,
+                    -6.5
+                  ],
+                  0,
+                  [
+                    1,
+                    1
+                  ],
+                  0
+                ],
+                [
+                  [
+                    5.25,
+                    -0.5
+                  ],
+                  2.25,
+                  [
+                    3,
+                    7
+                  ],
+                  [
+                    6.25,
+                    5.5
+                  ],
+                  0,
+                  [
+                    -1.75,
+                    -6.5
+                  ],
+                  0,
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                [
+                  [
+                    4.25,
+                    4.5
+                  ],
+                  [
+                    3,
+                    -7
+                  ],
+                  8.25,
+                  [
+                    -6.75,
+                    -3.5
+                  ],
+                  [
+                    3,
+                    7
+                  ],
+                  0,
+                  [
+                    0.25,
+                    3.5
+                  ],
+                  0
+                ],
+                [
+                  [
+                    1,
+                    -1
+                  ],
+                  [
+                    6.25,
+                    -5.5
+                  ],
+                  [
+                    -6.75,
+                    3.5
+                  ],
+                  -2.25,
+                  0,
+                  [
+                    3,
+                    7
+                  ],
+                  0,
+                  [
+                    0.25,
+                    3.5
+                  ]
+                ],
+                [
+                  [
+                    -1.75,
+                    6.5
+                  ],
+                  0,
+                  [
+                    3,
+                    -7
+                  ],
+                  0,
+                  2.25,
+                  [
+                    5.25,
+                    0.5
+                  ],
+                  [
+                    -7.75,
+                    -8.5
+                  ],
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                [
+                  0,
+                  [
+                    -1.75,
+                    6.5
+                  ],
+                  0,
+                  [
+                    3,
+                    -7
+                  ],
+                  [
+                    5.25,
+                    -0.5
+                  ],
+                  3.75,
+                  [
+                    3,
+                    7
+                  ],
+                  [
+                    -5.75,
+                    1.5
+                  ]
+                ],
+                [
+                  [
+                    1,
+                    -1
+                  ],
+                  0,
+                  [
+                    0.25,
+                    -3.5
+                  ],
+                  0,
+                  [
+                    -7.75,
+                    8.5
+                  ],
+                  [
+                    3,
+                    -7
+                  ],
+                  -2.25,
+                  [
+                    -6.75,
+                    -3.5
+                  ]
+                ],
+                [
+                  0,
+                  [
+                    1,
+                    -1
+                  ],
+                  0,
+                  [
+                    0.25,
+                    -3.5
+                  ],
+                  [
+                    1,
+                    -1
+                  ],
+                  [
+                    -5.75,
+                    -1.5
+                  ],
+                  [
+                    -6.75,
+                    3.5
+                  ],
+                  -12.75
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "000",
+                "001",
+                "010",
+                "011",
+                "100",
+                "101",
+                "110",
+                "111"
+              ],
+              "matrix": [
+                [
+                  [
+                    12.75,
+                    0.0
+                  ],
+                  [
+                    -6.75,
+                    -3.5
+                  ],
+                  [
+                    -5.75,
+                    1.5
+                  ],
+                  [
+                    -1.0,
+                    -1.0
+                  ],
+                  [
+                    0.25,
+                    3.5
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    -1.0,
+                    -1.0
+                  ],
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    -6.75,
+                    3.5
+                  ],
+                  [
+                    2.25,
+                    0.0
+                  ],
+                  [
+                    -3.0,
+                    -7.0
+                  ],
+                  [
+                    -7.75,
+                    -8.5
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0.25,
+                    3.5
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    -1.0,
+                    -1.0
+                  ]
+                ],
+                [
+                  [
+                    -5.75,
+                    -1.5
+                  ],
+                  [
+                    -3.0,
+                    7.0
+                  ],
+                  [
+                    -3.75,
+                    0.0
+                  ],
+                  [
+                    5.25,
+                    0.5
+                  ],
+                  [
+                    -3.0,
+                    -7.0
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    -1.75,
+                    -6.5
+                  ],
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    -1.0,
+                    1.0
+                  ],
+                  [
+                    -7.75,
+                    8.5
+                  ],
+                  [
+                    5.25,
+                    -0.5
+                  ],
+                  [
+                    -2.25,
+                    0.0
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    -3.0,
+                    -7.0
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    -1.75,
+                    -6.5
+                  ]
+                ],
+                [
+                  [
+                    0.25,
+                    -3.5
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    -3.0,
+                    7.0
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    2.25,
+                    0.0
+                  ],
+                  [
+                    -6.75,
+                    -3.5
+                  ],
+                  [
+                    6.25,
+                    5.5
+                  ],
+                  [
+                    -1.0,
+                    -1.0
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0.25,
+                    -3.5
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    -3.0,
+                    7.0
+                  ],
+                  [
+                    -6.75,
+                    3.5
+                  ],
+                  [
+                    -8.25,
+                    0.0
+                  ],
+                  [
+                    -3.0,
+                    -7.0
+                  ],
+                  [
+                    4.25,
+                    -4.5
+                  ]
+                ],
+                [
+                  [
+                    -1.0,
+                    1.0
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    -1.75,
+                    6.5
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    6.25,
+                    -5.5
+                  ],
+                  [
+                    -3.0,
+                    7.0
+                  ],
+                  [
+                    -2.25,
+                    0.0
+                  ],
+                  [
+                    5.25,
+                    0.5
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    -1.0,
+                    1.0
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    -1.75,
+                    6.5
+                  ],
+                  [
+                    -1.0,
+                    1.0
+                  ],
+                  [
+                    4.25,
+                    4.5
+                  ],
+                  [
+                    5.25,
+                    -0.5
+                  ],
+                  [
+                    -0.75,
+                    0.0
+                  ]
+                ]
+              ]
+            }
+          ],
+          "comparisons": [
+            {
+              "cross": null,
+              "public": []
+            },
+            {
+              "cross": {
+                "index": [
+                  0,
+                  0
+                ],
+                "expected": [
+                  12.75,
+                  0.0
+                ],
+                "actual": 0.75
+              },
+              "public": []
+            }
+          ],
+          "difference": {
+            "row": "000",
+            "column": "000",
+            "values": [
+              0.75,
+              0.75,
+              [
+                12.75,
+                0.0
+              ]
+            ]
+          }
+        }
+      ],
+      "calibration": {
+        "original": {
+          "source": "hidden",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "anonymous_input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "D3": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "D4": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "outputs": [
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                [
+                  0.0,
+                  0,
+                  1.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  1.0,
+                  0,
+                  0.0
+                ],
+                [
+                  1.0,
+                  0.0,
+                  0.0,
+                  0
+                ]
+              ]
+            }
+          ],
+          "comparisons": [
+            {
+              "cross": null,
+              "public": []
+            },
+            {
+              "cross": null,
+              "public": []
+            }
+          ],
+          "difference": null
+        },
+        "exchangeSign": {
+          "source": "hidden",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "anonymous_input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "D3": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "D4": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "outputs": [
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    -1.0,
+                    0.0
+                  ]
+                ],
+                [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    -1.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0
+                  ]
+                ],
+                [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    -1.0,
+                    0.0
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0.0,
+                    0.0
+                  ]
+                ],
+                [
+                  [
+                    -1.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ]
+            }
+          ],
+          "comparisons": [
+            {
+              "cross": null,
+              "public": []
+            },
+            {
+              "cross": {
+                "index": [
+                  0,
+                  3
+                ],
+                "expected": [
+                  -1.0,
+                  0.0
+                ],
+                "actual": 1
+              },
+              "public": []
+            }
+          ],
+          "difference": {
+            "row": "00",
+            "column": "11",
+            "values": [
+              1,
+              1,
+              [
+                -1.0,
+                0.0
+              ]
+            ]
+          }
+        }
+      },
+      "candidate": {
+        "axioms": {
+          "value": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "observation": {
+          "source": "hidden",
+          "input": {
+            "n": 3,
+            "boundary": "openFree",
+            "parameters": {
+              "J": [
+                [
+                  0,
+                  0,
+                  2
+                ],
+                [
+                  0,
+                  0,
+                  3
+                ],
+                [
+                  5,
+                  7,
+                  0
+                ]
+              ],
+              "b": [
+                11,
+                13,
+                0
+              ]
+            }
+          },
+          "anonymous_input": {
+            "n": 3,
+            "boundary": "openFree",
+            "parameters": {
+              "D3": [
+                [
+                  0,
+                  0,
+                  2
+                ],
+                [
+                  0,
+                  0,
+                  3
+                ],
+                [
+                  5,
+                  7,
+                  0
+                ]
+              ],
+              "D4": [
+                11,
+                13,
+                0
+              ]
+            }
+          },
+          "outputs": [
+            {
+              "basis": [
+                "000",
+                "001",
+                "010",
+                "011",
+                "100",
+                "101",
+                "110",
+                "111"
+              ],
+              "matrix": [
+                [
+                  0,
+                  [
+                    16,
+                    -20
+                  ],
+                  [
+                    18,
+                    -23
+                  ],
+                  0,
+                  [
+                    13,
+                    -16
+                  ],
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  [
+                    16,
+                    20
+                  ],
+                  0,
+                  0,
+                  [
+                    14,
+                    -17
+                  ],
+                  0,
+                  [
+                    13,
+                    -16
+                  ],
+                  0,
+                  0
+                ],
+                [
+                  [
+                    18,
+                    23
+                  ],
+                  0,
+                  0,
+                  [
+                    6,
+                    -6
+                  ],
+                  0,
+                  0,
+                  [
+                    9,
+                    -10
+                  ],
+                  0
+                ],
+                [
+                  0,
+                  [
+                    14,
+                    17
+                  ],
+                  [
+                    6,
+                    6
+                  ],
+                  0,
+                  0,
+                  0,
+                  0,
+                  [
+                    9,
+                    -10
+                  ]
+                ],
+                [
+                  [
+                    13,
+                    16
+                  ],
+                  0,
+                  0,
+                  0,
+                  0,
+                  [
+                    16,
+                    -20
+                  ],
+                  [
+                    8,
+                    -9
+                  ],
+                  0
+                ],
+                [
+                  0,
+                  [
+                    13,
+                    16
+                  ],
+                  0,
+                  0,
+                  [
+                    16,
+                    20
+                  ],
+                  0,
+                  0,
+                  [
+                    4,
+                    -3
+                  ]
+                ],
+                [
+                  0,
+                  0,
+                  [
+                    9,
+                    10
+                  ],
+                  0,
+                  [
+                    8,
+                    9
+                  ],
+                  0,
+                  0,
+                  [
+                    6,
+                    -6
+                  ]
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  [
+                    9,
+                    10
+                  ],
+                  0,
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    6,
+                    6
+                  ],
+                  0
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "000",
+                "001",
+                "010",
+                "011",
+                "100",
+                "101",
+                "110",
+                "111"
+              ],
+              "matrix": [
+                [
+                  0,
+                  [
+                    16,
+                    -20
+                  ],
+                  [
+                    18,
+                    -23
+                  ],
+                  0,
+                  [
+                    13,
+                    -16
+                  ],
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  [
+                    16,
+                    20
+                  ],
+                  0,
+                  0,
+                  [
+                    14,
+                    -17
+                  ],
+                  0,
+                  [
+                    13,
+                    -16
+                  ],
+                  0,
+                  0
+                ],
+                [
+                  [
+                    18,
+                    23
+                  ],
+                  0,
+                  0,
+                  [
+                    6,
+                    -6
+                  ],
+                  0,
+                  0,
+                  [
+                    9,
+                    -10
+                  ],
+                  0
+                ],
+                [
+                  0,
+                  [
+                    14,
+                    17
+                  ],
+                  [
+                    6,
+                    6
+                  ],
+                  0,
+                  0,
+                  0,
+                  0,
+                  [
+                    9,
+                    -10
+                  ]
+                ],
+                [
+                  [
+                    13,
+                    16
+                  ],
+                  0,
+                  0,
+                  0,
+                  0,
+                  [
+                    16,
+                    -20
+                  ],
+                  [
+                    8,
+                    -9
+                  ],
+                  0
+                ],
+                [
+                  0,
+                  [
+                    13,
+                    16
+                  ],
+                  0,
+                  0,
+                  [
+                    16,
+                    20
+                  ],
+                  0,
+                  0,
+                  [
+                    4,
+                    -3
+                  ]
+                ],
+                [
+                  0,
+                  0,
+                  [
+                    9,
+                    10
+                  ],
+                  0,
+                  [
+                    8,
+                    9
+                  ],
+                  0,
+                  0,
+                  [
+                    6,
+                    -6
+                  ]
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  [
+                    9,
+                    10
+                  ],
+                  0,
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    6,
+                    6
+                  ],
+                  0
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "000",
+                "001",
+                "010",
+                "011",
+                "100",
+                "101",
+                "110",
+                "111"
+              ],
+              "matrix": [
+                [
+                  0,
+                  [
+                    16.0,
+                    -20.0
+                  ],
+                  [
+                    18.0,
+                    -23.0
+                  ],
+                  0.0,
+                  [
+                    13.0,
+                    -16.0
+                  ],
+                  0,
+                  0.0,
+                  0
+                ],
+                [
+                  [
+                    16.0,
+                    20.0
+                  ],
+                  0,
+                  0.0,
+                  [
+                    14.0,
+                    -17.0
+                  ],
+                  0,
+                  [
+                    13.0,
+                    -16.0
+                  ],
+                  0,
+                  0.0
+                ],
+                [
+                  [
+                    18.0,
+                    23.0
+                  ],
+                  0.0,
+                  0,
+                  [
+                    6.0,
+                    -6.0
+                  ],
+                  0.0,
+                  0,
+                  [
+                    9.0,
+                    -10.0
+                  ],
+                  0
+                ],
+                [
+                  0.0,
+                  [
+                    14.0,
+                    17.0
+                  ],
+                  [
+                    6.0,
+                    6.0
+                  ],
+                  0,
+                  0,
+                  0.0,
+                  0,
+                  [
+                    9.0,
+                    -10.0
+                  ]
+                ],
+                [
+                  [
+                    13.0,
+                    16.0
+                  ],
+                  0,
+                  0.0,
+                  0,
+                  0,
+                  [
+                    16.0,
+                    -20.0
+                  ],
+                  [
+                    8.0,
+                    -9.0
+                  ],
+                  0.0
+                ],
+                [
+                  0,
+                  [
+                    13.0,
+                    16.0
+                  ],
+                  0,
+                  0.0,
+                  [
+                    16.0,
+                    20.0
+                  ],
+                  0,
+                  0.0,
+                  [
+                    4.0,
+                    -3.0
+                  ]
+                ],
+                [
+                  0.0,
+                  0,
+                  [
+                    9.0,
+                    10.0
+                  ],
+                  0,
+                  [
+                    8.0,
+                    9.0
+                  ],
+                  0.0,
+                  0,
+                  [
+                    6.0,
+                    -6.0
+                  ]
+                ],
+                [
+                  0,
+                  0.0,
+                  0,
+                  [
+                    9.0,
+                    10.0
+                  ],
+                  0.0,
+                  [
+                    4.0,
+                    3.0
+                  ],
+                  [
+                    6.0,
+                    6.0
+                  ],
+                  0
+                ]
+              ]
+            }
+          ],
+          "comparisons": [
+            {
+              "cross": null,
+              "public": []
+            },
+            {
+              "cross": null,
+              "public": []
+            }
+          ],
+          "difference": null
+        },
+        "entry": {
+          "row": "011",
+          "column": "001",
+          "value": [
+            14,
+            17
+          ]
+        }
+      }
+    },
+    "verdict": {
+      "decision": "pass",
+      "findings": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAh1IqQB4M2duZnvVQMSllv+RcGjRYu9xEw35\nJAXqnsYCRBbaRtStgcyXLaBb12X/SV5G3Fzy3kZQOSpHF4FfgH\n-----END SSH SIGNATURE-----\n"
+}

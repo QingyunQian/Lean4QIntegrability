@@ -33,3 +33,19 @@ zh = "71013994bdb9033ada93c7f34cdadeef063fffa9da8d4d2bc8ed910538fbe848"
 ["/uniform-nearest-neighbor-spin-12-chain/sources-and-rationale/boundary-openfree"]
 en = "df6b6325f20438c1a0ac79becb2ab1294211eba6e68a2fae8667c12501eb17ab"
 zh = "6a4a2c160d5187b4b8a585fe67beacc8ea05390c7e8eadd3442b7d6b182d559c"
+
+["/uniform-nearest-neighbor-spin-12-chain/lean-correspondence"]
+en = "44d14481e958cb6de4145e1ce6aaa9a444e73f64b3043edfa2788e1a5ab26528"
+zh = "11ec2559c29a9fa72361654451fe8b6859a62e4383d58aa82ac741716216fbcf"
+
+["/uniform-nearest-neighbor-spin-12-chain/lean-correspondence/boundary-periodic"]
+en = "0dae7adc42b28cdd16166c41c40cdbb70d0f0d75fbb10520488d5df66cede02a"
+zh = "64f5178bd49ef378f5fcb08112b516cf65e9b7857b38022bf5546b895bcfbd40"
+
+["/uniform-nearest-neighbor-spin-12-chain/lean-correspondence/boundary-openfree"]
+en = "f2c537b3ecd8bda91aa022d5e26cebf5e6bead30a3ba81561c95001fc9aee6ec"
+zh = "5757cbfeca70c0cb4bb2b2b3af73e8154a459fa8efac49e5931279c1c9369ded"
+
+["/uniform-nearest-neighbor-spin-12-chain/lean-correspondence/parameter-subdomains"]
+en = "b176b7afef187e5f898e0ec360cef0a68dcff5931ddb397ce9998f2685574c15"
+zh = "ffd69aaf9a89631a2fe9a5cb6bc4b9d31ed561fe569d6903f00bb80216ba195a"

@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "235783f7041b08bb1bb154eb11e9a065713d44cedafa5af45900bfd4d28e84b5",
+    "model": "gpt-6.2-astra",
+    "session": "01a2516c-b992-76a1-91ed-dab9ba344625",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∀ i j : Fin 3, p.J i j = p.J j i",
+      "sizes": null,
+      "rationale": "The row requires S, defined as J equal to its transpose, and places no restriction on b. The null sizes value renders “apply at every allowed size of either boundary.”"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDxVWvddN3WPQuxcHnhzOYUdI627rmKtRiRgc\n+v76y/CJO+qxhQbi5B5CE8QFIOsE/4n7fSPza4Bd5cQ0MTbm0E\n-----END SSH SIGNATURE-----\n"
+}

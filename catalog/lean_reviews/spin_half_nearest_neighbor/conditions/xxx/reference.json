@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "e750c98a8a6f69b308347bf6a8cf6f3644dd56aa4da9726cf931f80d94f8de58",
+    "model": "gpt-6.2-astra",
+    "session": "01a2516d-5c6d-7580-a0ea-c87494aebd1e",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ a : ℝ, a ≠ 0 ∧ (∀ i : Fin 3, p.J i i = a) ∧ (∀ i j : Fin 3, i ≠ j → p.J i j = 0)",
+      "sizes": null,
+      "rationale": "A real symmetric matrix with one distinct eigenvalue is a scalar multiple of the identity. Rank three requires that scalar to be nonzero. “In any field” leaves b unrestricted. The row gives no chain-length restriction, so sizes is null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAMrksjFJvhmgVfO4XpmAryFK48gJm95Pa/C5\nvlwMdrkGF5zwqRcXHPOGfHSH90uFHrsFsuSSMxIWBv6cFD01kN\n-----END SSH SIGNATURE-----\n"
+}

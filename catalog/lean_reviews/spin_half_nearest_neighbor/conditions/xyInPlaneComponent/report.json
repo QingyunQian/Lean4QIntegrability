@@ -1,0 +1,110 @@
+{
+  "payload": {
+    "format": "lean-condition-v2",
+    "reviewer_model": "gpt-6.2-astra",
+    "target": "spin_half_nearest_neighbor",
+    "condition": "xyInPlaneComponent",
+    "declaration": "SpinHalfNearestNeighbor.xyInPlaneComponent",
+    "policy": {
+      "tasks/lean_review/Inspect.lean": "a46114438e56518ff39da06d4477b73242d7bb21290d40383334a83e09f745a3",
+      "tasks/lean_review/checks.py": "3e4c04ad34f60c51d00f1cde928875a840fccf9331665fefc063e7c282587a78",
+      "tasks/lean_review/condition-reference.md": "2a65a8820f3f33afc0d0fca99d38940ec9011c1ec391c20a315305c8c3915f1d",
+      "tasks/lean_review/condition-reveal.md": "ce5007bae93641b164ab787be7fa8974dd2ad1443bf87943aa3431a3ddec94ce",
+      "tasks/lean_review/conditions.py": "0c879b6fc7798a75fe2b1ab232b0c9c35d828ddf85548861f87b5d05c5115653",
+      "tasks/lean_review/evidence.py": "236f1c71c4bc6150dbe4ada7460c187b2a7a79c57f93b3d146bc28de443ae48e",
+      "tasks/lean_review/packet.py": "f04c8f597ebf9a7fb973e256ec58cd5ed4e8130479021d4ce0560dc08fff3c69",
+      "tasks/lean_review/pipeline.py": "bda506229d614c4c48fcf0b109b14815a1b59d464e3a1b2b4104a3bdc2c88b52",
+      "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
+      "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
+      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/conditions/xyInPlaneComponent.lean": "ad5f9e9c38e6d31d76af22a32fdc22ad7dcc6d5ff2d4e118ceb3f6aae8f3db1e",
+      "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
+      "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
+      "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
+      "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
+    },
+    "stages": {
+      "reference": "710da7008af65b27845b046d67923a4a23bea9fbc6360ae689d67c11b3dae1f8",
+      "definition": "b851258320b191c885af3eb15057b40b1d799d3b55da33e271b9b4590431860c",
+      "reveal": "91820cbec680b230a2b761ae4c2ab399948568cd33c7f4986b7e63c45abd08d9"
+    },
+    "result": {
+      "binding": {
+        "sections": {
+          "Parameters and subdomains": "48555a86e183cbe158b168e6b5c50b6eedbf4e41f12c7f2bb6ccaebe89ce410a",
+          "Subdomain": "27bd2b3c9ea13f49da45433e7e3328c184df8ea9e2d7cbebb53331c33bf12f7b",
+          "Lean notes": "aa354730ccb83feb47d6814bdd9bccc9b275e896b053b4ab7e6b8da72dce9602"
+        },
+        "catalogs": {
+          "catalog/sites.md": {
+            "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+          },
+          "catalog/boundaries.md": {
+            "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+          }
+        },
+        "registration": {
+          "id": "SpinHalfNearestNeighbor",
+          "module": "Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Conditions",
+          "condition": "xyInPlaneComponent",
+          "sizes": null,
+          "roots": [
+            "Lean4QIntegrability.SpinHalfNearestNeighbor.xyInPlaneComponent"
+          ]
+        },
+        "fields": {
+          "J": "J",
+          "b": "b"
+        },
+        "constants": {
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters": "63fe6a1a0403be8f1754151a1f7927c02d8308529cb90de78f48a17c126d174f",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.J": "02cd4c1f723b73c46c9f3a34ef164fe09daff4e618c28a1784b97e240c2b0274",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.b": "7559f00e0046e58121238739c7e9c4fa4cff1a50b18642d769bc7913b596911a",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.mk": "66b32289c972389e3c7c10b674dc7cd87023d32499c93eeed506a4bb8d4adcd2",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.symmetricExchange": "c7c46abd7e9510e63caae22320254585bac099cc1a96f0634f9b214d15986f10",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.xyInPlaneComponent": "ca6a9f78f2de48daf88c7ae7ec60f82a7c7d48db79028912ad3522cd2aedc92e"
+        },
+        "files": {
+          "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+          "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+        }
+      },
+      "kernel": {
+        "reference": "fun (p : Parameters) => (∀ i j, p.J i j = p.J j i) ∧ (∃ i j k l, p.J i k * p.J j l ≠ p.J i l * p.J j k) ∧ (p.J 0 0 * (p.J 1 1 * p.J 2 2 - p.J 1 2 * p.J 2 1) - p.J 0 1 * (p.J 1 0 * p.J 2 2 - p.J 1 2 * p.J 2 0) + p.J 0 2 * (p.J 1 0 * p.J 2 1 - p.J 1 1 * p.J 2 0) = 0) ∧ (∃ i, p.J i 0 * p.b 0 + p.J i 1 * p.b 1 + p.J i 2 * p.b 2 ≠ 0)",
+        "sizes": {
+          "reference": null,
+          "registered": null,
+          "proved": false
+        },
+        "axioms": {
+          "equivalent": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      },
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "xyInPlaneComponent row and Parameters.mk",
+          "evidence": "The predicate requires exactly a symmetric J of rank two with Jb ≠ 0. For symmetric J, ker J is perpendicular to im J, so Jb ≠ 0 is equivalent to a nonzero field component in the exchange plane. Parameters.mk accepts all twelve real coefficients."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Subdomain size statement and registered_sizes",
+          "evidence": "The row applies at every allowed size of either boundary. registered_sizes is null, so every model chain length is admitted."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes row for SpinHalfNearestNeighbor.xyInPlaneComponent",
+          "evidence": "The named definition has exactly the documented body: symmetricExchange p ∧ p.J.rank = 2 ∧ p.J.mulVec p.b ≠ 0. Its symmetricExchange dependency tests Matrix.IsSymm p.J."
+        }
+      }
+    },
+    "verdict": {
+      "decision": "pass",
+      "findings": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDhL07orWOvyUfZa2+Mi/xg9O+v5SUa/uu2iN\nvTTk50mkCKC7NlbaSqyKFVKMo1oxYIjKkK9EHXkXYcbdwgTakH\n-----END SSH SIGNATURE-----\n"
+}

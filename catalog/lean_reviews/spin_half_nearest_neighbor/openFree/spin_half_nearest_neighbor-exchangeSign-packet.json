@@ -1,0 +1,394 @@
+{
+  "payload": {
+    "target": "spin_half_nearest_neighbor",
+    "variant": "exchangeSign",
+    "boundary": "openFree",
+    "binding": {
+      "sections": {
+        "Hamiltonian": "4e1d814df510e9a062a38dba9ab84adc6da8c0eb44136d48a5dbf27373e0cbb5",
+        "Parameters and subdomains": "48555a86e183cbe158b168e6b5c50b6eedbf4e41f12c7f2bb6ccaebe89ce410a",
+        "Test cases": "6be97acbff42e76d54f7d7d29dc23bc253d79d14d68a81c8a0c6fe4e943d5314",
+        "Lean correspondence": "ab95c39909f4ce8df6092e8c19d73b1508e709b0410b56ec4367143eb19d708c"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1",
+          "spinHalf": "bea137915f978a79294df4f610c9ea9794faf03daa9dd7491948e7107e049abb"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+          "periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc",
+          "openFree": "e0a4dd6e9bb4b32838bcd7e90ddcc16044d8cee6bf2727059f5c2d840b9a085f"
+        }
+      },
+      "registration": {
+        "id": "SpinHalfNearestNeighbor",
+        "module": "Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Conditions",
+        "roots": [
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.openFree"
+        ]
+      },
+      "constants": {
+        "Lean4QIntegrability.Auxiliary.match_bff530ab9ca060b9": "0ec485518f080c7f122d0bb093c1418ddd0587c481d236d124a41d5374dcef69",
+        "Lean4QIntegrability.Auxiliary.proof_bf2c6605ad7733cb": "a69c37f9089718ce1d8350e51b3fa41d58c639e805c7790ba2df31a1e0b9cb1e",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters": "63fe6a1a0403be8f1754151a1f7927c02d8308529cb90de78f48a17c126d174f",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.J": "02cd4c1f723b73c46c9f3a34ef164fe09daff4e618c28a1784b97e240c2b0274",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.b": "7559f00e0046e58121238739c7e9c4fa4cff1a50b18642d769bc7913b596911a",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.mk": "66b32289c972389e3c7c10b674dc7cd87023d32499c93eeed506a4bb8d4adcd2",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.axis": "e09c7a53e9d2e777314a4374456aeee0ef35e5be71a7f1aa0cb0653551569268",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.bondDensity": "4d0a8107e3def5e5eca392003b3e893cd61ffeed8dd329cfe85af53286ca17ef",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.family": "b15c8ada0bc427031e7b03d4f70da16766f60e67656eb1be6d26d1baa4f380f8",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.hamiltonian": "9b492e8063b698502b4191fc5155fffa7d74de54523520525eba6735ec02cdfa",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.minimumSize": "4192130f21f45d4eb9d70cd2a154782f30b7982a915bb4ac0a651231e4203c43",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.openFree": "e9a73ff11b348f787325409fed20620554d120c3e9b126c4f36de4c1fec2b5df"
+      },
+      "files": {
+        "Lean4QIntegrability/Core/Catalog/Basic.lean": "946b8fefc44e2e81a511afab6869ec2937202e5f921031d9816435d977b7158e",
+        "Lean4QIntegrability/Core/Lattice/Chain.lean": "0a5270382bd6eaa7ee895b37cd307e61677ad4f3948bc5e3d04d42e7dff1d37d",
+        "Lean4QIntegrability/Core/Lattice/Family.lean": "a6d235a1df8b7ac3c282ab1a030a623b24d63f133870d8f997117d0f1b151941",
+        "Lean4QIntegrability/Core/Lattice/Operator.lean": "b5470db509591ede149536e5223e3d8527dbb3a1f6538af8d657b38735807499",
+        "Lean4QIntegrability/Core/Spin/Pauli.lean": "02375956f945b665268e647dce806ae1d091cfeb9a68032899254a76f8b1002b",
+        "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      }
+    },
+    "packet": {
+      "role": "model",
+      "entries": [
+        "D11"
+      ],
+      "parameter_keys": [
+        "D3",
+        "D4"
+      ],
+      "declarations": [
+        {
+          "name": "D11",
+          "type": "Lean4QIntegrability.Model (Lean4QIntegrability.ChainFamily Lean4QIntegrability.Boundary.openFree)",
+          "fields": [],
+          "body": "Lean4QIntegrability.Model.mk D2\n  (D8 Lean4QIntegrability.Boundary.openFree)"
+        },
+        {
+          "name": "D2",
+          "type": "Type",
+          "fields": [
+            "D3",
+            "D4"
+          ],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.Model.mk",
+          "type": "{v0 : Type} → (v1 : Type) → (v1 → v0) → Lean4QIntegrability.Model v0",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.ChainFamily",
+          "type": "Lean4QIntegrability.Boundary → Type",
+          "fields": [
+            "Lean4QIntegrability.ChainFamily.dim",
+            "Lean4QIntegrability.ChainFamily.sizes",
+            "Lean4QIntegrability.ChainFamily.positive",
+            "Lean4QIntegrability.ChainFamily.hamiltonian"
+          ],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.Boundary.openFree",
+          "type": "Lean4QIntegrability.Boundary",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.Model",
+          "type": "Type → Type 1",
+          "fields": [
+            "Lean4QIntegrability.Model.Param",
+            "Lean4QIntegrability.Model.family"
+          ],
+          "body": ""
+        },
+        {
+          "name": "D8",
+          "type": "(v0 : Lean4QIntegrability.Boundary) →\n  D2 → Lean4QIntegrability.ChainFamily v0",
+          "fields": [],
+          "body": "fun (v0 : Lean4QIntegrability.Boundary) (v1 : D2) =>\n  Lean4QIntegrability.ChainFamily.mk 2 {v2 : ℕ | D10 v0 ≤ v2} ⋯\n    fun (v2 : ℕ) (v3 : v2 ∈ {v3 : ℕ | D10 v0 ≤ v3}) =>\n    D9 v0 v1 v2"
+        },
+        {
+          "name": "D5",
+          "type": "Matrix (Fin 3) (Fin 3) ℝ → (Fin 3 → ℝ) → D2",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "D3",
+          "type": "D2 → Matrix (Fin 3) (Fin 3) ℝ",
+          "fields": [],
+          "body": "fun (v0 : D2) => v0.1"
+        },
+        {
+          "name": "D4",
+          "type": "D2 → Fin 3 → ℝ",
+          "fields": [],
+          "body": "fun (v0 : D2) => v0.2"
+        },
+        {
+          "name": "Lean4QIntegrability.Boundary",
+          "type": "Type",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.ChainFamily.mk",
+          "type": "{v0 : Lean4QIntegrability.Boundary} →\n  (v1 : ℕ) →\n    (v2 : Set ℕ) →\n      (∀ v3 ∈ v2, 0 < v3) →\n        ((v4 : ℕ) → v4 ∈ v2 → Lean4QIntegrability.Op (Fin v1) (Fin v4)) → Lean4QIntegrability.ChainFamily v0",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.ChainFamily.dim",
+          "type": "{v0 : Lean4QIntegrability.Boundary} → Lean4QIntegrability.ChainFamily v0 → ℕ",
+          "fields": [],
+          "body": "fun (v0 : Lean4QIntegrability.Boundary) (v1 : Lean4QIntegrability.ChainFamily v0) => v1.1"
+        },
+        {
+          "name": "Lean4QIntegrability.ChainFamily.sizes",
+          "type": "{v0 : Lean4QIntegrability.Boundary} → Lean4QIntegrability.ChainFamily v0 → Set ℕ",
+          "fields": [],
+          "body": "fun (v0 : Lean4QIntegrability.Boundary) (v1 : Lean4QIntegrability.ChainFamily v0) => v1.2"
+        },
+        {
+          "name": "Lean4QIntegrability.ChainFamily.positive",
+          "type": "∀ {v0 : Lean4QIntegrability.Boundary} (v1 : Lean4QIntegrability.ChainFamily v0),\n  ∀ v2 ∈ Lean4QIntegrability.ChainFamily.sizes v1, 0 < v2",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.ChainFamily.hamiltonian",
+          "type": "{v0 : Lean4QIntegrability.Boundary} →\n  (v1 : Lean4QIntegrability.ChainFamily v0) →\n    (v2 : ℕ) →\n      v2 ∈ Lean4QIntegrability.ChainFamily.sizes v1 →\n        Lean4QIntegrability.Op (Fin (Lean4QIntegrability.ChainFamily.dim v1)) (Fin v2)",
+          "fields": [],
+          "body": "fun (v0 : Lean4QIntegrability.Boundary) (v1 : Lean4QIntegrability.ChainFamily v0) => v1.4"
+        },
+        {
+          "name": "Lean4QIntegrability.Model.Param",
+          "type": "{v0 : Type} → Lean4QIntegrability.Model v0 → Type",
+          "fields": [],
+          "body": "fun (v0 : Type) (v1 : Lean4QIntegrability.Model v0) => v1.1"
+        },
+        {
+          "name": "Lean4QIntegrability.Model.family",
+          "type": "{v0 : Type} → (v1 : Lean4QIntegrability.Model v0) → Lean4QIntegrability.Model.Param v1 → v0",
+          "fields": [],
+          "body": "fun (v0 : Type) (v1 : Lean4QIntegrability.Model v0) => v1.2"
+        },
+        {
+          "name": "D9",
+          "type": "Lean4QIntegrability.Boundary →\n  D2 → (v2 : ℕ) → Lean4QIntegrability.Op (Fin 2) (Fin v2)",
+          "fields": [],
+          "body": "fun (v0 : Lean4QIntegrability.Boundary) (v1 : D2) (v2 : ℕ) =>\n  (if v3 : 2 ≤ v2 then\n      -Lean4QIntegrability.Chain.translationSum v0 v3 (D7 v1)\n    else 0) +\n    ∑ v3 : Fin 3,\n      ↑(D4 v1 v3) •\n        ∑ v4 : Fin v2,\n          Lean4QIntegrability.Op.site\n            (Lean4QIntegrability.Pauli.matrix (D6 v3)) v4"
+        },
+        {
+          "name": "D10",
+          "type": "Lean4QIntegrability.Boundary → ℕ",
+          "fields": [],
+          "body": "fun (v0 : Lean4QIntegrability.Boundary) =>\n  match v0 with\n  | Lean4QIntegrability.Boundary.periodic => 2\n  | Lean4QIntegrability.Boundary.openFree => 1"
+        },
+        {
+          "name": "Lean4QIntegrability.Boundary.periodic",
+          "type": "Lean4QIntegrability.Boundary",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.Op",
+          "type": "Type u_1 → Type u_2 → Type (max u_1 u_2)",
+          "fields": [],
+          "body": "fun (v0 : Type u_1) (v1 : Type u_2) => Matrix (v1 → v0) (v1 → v0) ℂ"
+        },
+        {
+          "name": "Lean4QIntegrability.Boundary.casesOn",
+          "type": "{v0 : Lean4QIntegrability.Boundary → Sort u} →\n  (v1 : Lean4QIntegrability.Boundary) →\n    v0 Lean4QIntegrability.Boundary.periodic → v0 Lean4QIntegrability.Boundary.openFree → v0 v1",
+          "fields": [],
+          "body": "fun {v0 : Lean4QIntegrability.Boundary → Sort u} (v1 : Lean4QIntegrability.Boundary)\n    (v2 : v0 Lean4QIntegrability.Boundary.periodic) (v3 : v0 Lean4QIntegrability.Boundary.openFree) =>\n  Lean4QIntegrability.Boundary.rec v2 v3 v1"
+        },
+        {
+          "name": "Lean4QIntegrability.Op.site",
+          "type": "{v0 : Type u_1} →\n  {v1 : Type u_2} →\n    [v2 : Fintype v1] →\n      [v3 : DecidableEq v1] → [v4 : DecidableEq v0] → Matrix v0 v0 ℂ → v1 → Lean4QIntegrability.Op v0 v1",
+          "fields": [],
+          "body": "fun {v0 : Type u_1} {v1 : Type u_2} [Fintype v1] [DecidableEq v1] [DecidableEq v0] (v5 : Matrix v0 v0 ℂ) (v6 : v1) =>\n  Lean4QIntegrability.Op.tensor (Function.update (fun (v7 : v1) => 1) v6 v5)"
+        },
+        {
+          "name": "D6",
+          "type": "Fin 3 → Lean4QIntegrability.Pauli",
+          "fields": [],
+          "body": "![Lean4QIntegrability.Pauli.X, Lean4QIntegrability.Pauli.Y, Lean4QIntegrability.Pauli.Z]"
+        },
+        {
+          "name": "Lean4QIntegrability.Pauli.matrix",
+          "type": "Lean4QIntegrability.Pauli → Matrix (Fin 2) (Fin 2) ℂ",
+          "fields": [],
+          "body": "fun (v0 : Lean4QIntegrability.Pauli) =>\n  match v0 with\n  | Lean4QIntegrability.Pauli.I => 1\n  | Lean4QIntegrability.Pauli.X => !![0, 1; 1, 0]\n  | Lean4QIntegrability.Pauli.Y => !![0, -Complex.I; Complex.I, 0]\n  | Lean4QIntegrability.Pauli.Z => !![1, 0; 0, -1]"
+        },
+        {
+          "name": "D7",
+          "type": "D2 → Lean4QIntegrability.Op (Fin 2) (Fin 2)",
+          "fields": [],
+          "body": "fun (v0 : D2) =>\n  ∑ v1 : Fin 3,\n    ∑ v2 : Fin 3,\n      ↑(D3 v0 v1 v2) •\n        Lean4QIntegrability.PauliString.toOp\n          ![D6 v1, D6 v2]"
+        },
+        {
+          "name": "Lean4QIntegrability.Chain.translationSum",
+          "type": "{v0 : Type u_1} →\n  [v1 : DecidableEq v0] →\n    {v2 v3 : ℕ} →\n      Lean4QIntegrability.Boundary → v2 ≤ v3 → Lean4QIntegrability.Op v0 (Fin v2) → Lean4QIntegrability.Op v0 (Fin v3)",
+          "fields": [],
+          "body": "fun {v0 : Type u_1} [DecidableEq v0] {v2 v3 : ℕ} (v4 : Lean4QIntegrability.Boundary) (v5 : v2 ≤ v3)\n    (v6 : Lean4QIntegrability.Op v0 (Fin v2)) =>\n  ∑ v7 ∈ Lean4QIntegrability.Boundary.starts v4 v3 v2,\n    Lean4QIntegrability.Op.embed (Lean4QIntegrability.Chain.shift v7 v5) v6"
+        },
+        {
+          "name": "Lean4QIntegrability.Boundary.rec",
+          "type": "{v0 : Lean4QIntegrability.Boundary → Sort u} →\n  v0 Lean4QIntegrability.Boundary.periodic →\n    v0 Lean4QIntegrability.Boundary.openFree → (v3 : Lean4QIntegrability.Boundary) → v0 v3",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.Op.tensor",
+          "type": "{v0 : Type u_1} → {v1 : Type u_2} → [v2 : Fintype v1] → (v1 → Matrix v0 v0 ℂ) → Lean4QIntegrability.Op v0 v1",
+          "fields": [],
+          "body": "fun {v0 : Type u_1} {v1 : Type u_2} [Fintype v1] (v3 : v1 → Matrix v0 v0 ℂ) =>\n  Matrix.of fun (v4 v5 : v1 → v0) => ∏ v6 : v1, v3 v6 (v4 v6) (v5 v6)"
+        },
+        {
+          "name": "Lean4QIntegrability.Pauli.Z",
+          "type": "Lean4QIntegrability.Pauli",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.Pauli.Y",
+          "type": "Lean4QIntegrability.Pauli",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.Pauli",
+          "type": "Type",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.Pauli.X",
+          "type": "Lean4QIntegrability.Pauli",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.Pauli.matrix.match_1",
+          "type": "(v0 : Lean4QIntegrability.Pauli → Sort u_1) →\n  (v1 : Lean4QIntegrability.Pauli) →\n    (Unit → v0 Lean4QIntegrability.Pauli.I) →\n      (Unit → v0 Lean4QIntegrability.Pauli.X) →\n        (Unit → v0 Lean4QIntegrability.Pauli.Y) → (Unit → v0 Lean4QIntegrability.Pauli.Z) → v0 v1",
+          "fields": [],
+          "body": "fun (v0 : Lean4QIntegrability.Pauli → Sort u_1) (v1 : Lean4QIntegrability.Pauli)\n    (v2 : Unit → v0 Lean4QIntegrability.Pauli.I) (v3 : Unit → v0 Lean4QIntegrability.Pauli.X)\n    (v4 : Unit → v0 Lean4QIntegrability.Pauli.Y) (v5 : Unit → v0 Lean4QIntegrability.Pauli.Z) =>\n  Lean4QIntegrability.Pauli.casesOn v1 (v2 ()) (v3 ()) (v4 ()) (v5 ())"
+        },
+        {
+          "name": "Lean4QIntegrability.PauliString.toOp",
+          "type": "{v0 : Type u_1} → [v1 : Fintype v0] → Lean4QIntegrability.PauliString v0 → Lean4QIntegrability.Op (Fin 2) v0",
+          "fields": [],
+          "body": "fun {v0 : Type u_1} [Fintype v0] (v2 : Lean4QIntegrability.PauliString v0) =>\n  Lean4QIntegrability.Op.tensor fun (v3 : v0) => Lean4QIntegrability.Pauli.matrix (v2 v3)"
+        },
+        {
+          "name": "Lean4QIntegrability.Chain.shift",
+          "type": "{v0 v1 : ℕ} → Fin v1 → v0 ≤ v1 → Fin v0 ↪ Fin v1",
+          "fields": [],
+          "body": "fun {v0 v1 : ℕ} (v2 : Fin v1) (v3 : v0 ≤ v1) =>\n  Function.Embedding.mk (fun (v4 : Fin v0) => Lean4QIntegrability.Chain.offset v2 ↑v4) ⋯"
+        },
+        {
+          "name": "Lean4QIntegrability.Boundary.starts",
+          "type": "Lean4QIntegrability.Boundary → (v1 : ℕ) → ℕ → Finset (Fin v1)",
+          "fields": [],
+          "body": "fun (v0 : Lean4QIntegrability.Boundary) (v1 v2 : ℕ) =>\n  match v0 with\n  | Lean4QIntegrability.Boundary.periodic => Finset.univ\n  | Lean4QIntegrability.Boundary.openFree => {v4 : Fin v1 | ↑v4 + v2 ≤ v1}"
+        },
+        {
+          "name": "Lean4QIntegrability.Op.embed",
+          "type": "{v0 : Type u_1} →\n  {v1 : Type u_2} →\n    {v2 : Type u_3} →\n      [v3 : Fintype v1] →\n        [v4 : DecidableEq v1] →\n          [v5 : Fintype v2] →\n            [v6 : DecidableEq v0] → (v2 ↪ v1) → Lean4QIntegrability.Op v0 v2 → Lean4QIntegrability.Op v0 v1",
+          "fields": [],
+          "body": "fun {v0 : Type u_1} {v1 : Type u_2} {v2 : Type u_3} [Fintype v1] [DecidableEq v1] [Fintype v2] [DecidableEq v0]\n    (v7 : v2 ↪ v1) (v8 : Lean4QIntegrability.Op v0 v2) =>\n  Matrix.of fun (v9 v10 : v1 → v0) =>\n    if ∀ (v11 : v1), (∀ (v12 : v2), v7 v12 ≠ v11) → v9 v11 = v10 v11 then v8 (v9 ∘ ⇑v7) (v10 ∘ ⇑v7) else 0"
+        },
+        {
+          "name": "Lean4QIntegrability.Pauli.I",
+          "type": "Lean4QIntegrability.Pauli",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.Pauli.casesOn",
+          "type": "{v0 : Lean4QIntegrability.Pauli → Sort u} →\n  (v1 : Lean4QIntegrability.Pauli) →\n    v0 Lean4QIntegrability.Pauli.I →\n      v0 Lean4QIntegrability.Pauli.X → v0 Lean4QIntegrability.Pauli.Y → v0 Lean4QIntegrability.Pauli.Z → v0 v1",
+          "fields": [],
+          "body": "fun {v0 : Lean4QIntegrability.Pauli → Sort u} (v1 : Lean4QIntegrability.Pauli) (v2 : v0 Lean4QIntegrability.Pauli.I)\n    (v3 : v0 Lean4QIntegrability.Pauli.X) (v4 : v0 Lean4QIntegrability.Pauli.Y) (v5 : v0 Lean4QIntegrability.Pauli.Z) =>\n  Lean4QIntegrability.Pauli.rec v2 v3 v4 v5 v1"
+        },
+        {
+          "name": "Lean4QIntegrability.PauliString",
+          "type": "Type u_1 → Type u_1",
+          "fields": [],
+          "body": "fun (v0 : Type u_1) => v0 → Lean4QIntegrability.Pauli"
+        },
+        {
+          "name": "Lean4QIntegrability.Chain.shift._proof_7",
+          "type": "∀ {v0 v1 : ℕ} (v2 : Fin v1),\n  v0 ≤ v1 →\n    ∀ (v4 v5 : Fin v0),\n      (fun (v6 : Fin v0) => Lean4QIntegrability.Chain.offset v2 ↑v6) v4 =\n          (fun (v6 : Fin v0) => Lean4QIntegrability.Chain.offset v2 ↑v6) v5 →\n        v4 = v5",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.Chain.offset",
+          "type": "{v0 : ℕ} → Fin v0 → ℕ → Fin v0",
+          "fields": [],
+          "body": "fun {v0 : ℕ} (v1 : Fin v0) (v2 : ℕ) => Fin.mk ((↑v1 + v2) % v0) ⋯"
+        },
+        {
+          "name": "Lean4QIntegrability.Boundary.starts.match_1",
+          "type": "(v0 : Lean4QIntegrability.Boundary → Sort u_1) →\n  (v1 : Lean4QIntegrability.Boundary) →\n    (Unit → v0 Lean4QIntegrability.Boundary.periodic) → (Unit → v0 Lean4QIntegrability.Boundary.openFree) → v0 v1",
+          "fields": [],
+          "body": "fun (v0 : Lean4QIntegrability.Boundary → Sort u_1) (v1 : Lean4QIntegrability.Boundary)\n    (v2 : Unit → v0 Lean4QIntegrability.Boundary.periodic) (v3 : Unit → v0 Lean4QIntegrability.Boundary.openFree) =>\n  Lean4QIntegrability.Boundary.casesOn v1 (v2 ()) (v3 ())"
+        },
+        {
+          "name": "Lean4QIntegrability.Pauli.rec",
+          "type": "{v0 : Lean4QIntegrability.Pauli → Sort u} →\n  v0 Lean4QIntegrability.Pauli.I →\n    v0 Lean4QIntegrability.Pauli.X →\n      v0 Lean4QIntegrability.Pauli.Y → v0 Lean4QIntegrability.Pauli.Z → (v5 : Lean4QIntegrability.Pauli) → v0 v5",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.Chain.offset._proof_1",
+          "type": "∀ {v0 : ℕ} (v1 : Fin v0) (v2 : ℕ), (↑v1 + v2) % v0 < v0",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "D0",
+          "type": "(v0 : Lean4QIntegrability.Boundary → Sort u_1) →\n  (v1 : Lean4QIntegrability.Boundary) →\n    (Unit → v0 Lean4QIntegrability.Boundary.periodic) → (Unit → v0 Lean4QIntegrability.Boundary.openFree) → v0 v1",
+          "fields": [],
+          "body": "fun (v0 : Lean4QIntegrability.Boundary → Sort u_1) (v1 : Lean4QIntegrability.Boundary)\n    (v2 : Unit → v0 Lean4QIntegrability.Boundary.periodic) (v3 : Unit → v0 Lean4QIntegrability.Boundary.openFree) =>\n  Lean4QIntegrability.Boundary.casesOn v1 (v2 ()) (v3 ())"
+        },
+        {
+          "name": "D1",
+          "type": "∀ (v0 : Lean4QIntegrability.Boundary),\n  ∀ v1 ∈ {v2 : ℕ | D10 v0 ≤ v2}, 0 < v1",
+          "fields": [],
+          "body": ""
+        }
+      ]
+    },
+    "aliases": {
+      "constants": {
+        "Lean4QIntegrability.Auxiliary.match_bff530ab9ca060b9": "D0",
+        "Lean4QIntegrability.Auxiliary.proof_bf2c6605ad7733cb": "D1",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters": "D2",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.J": "D3",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.b": "D4",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.mk": "D5",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.axis": "D6",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.bondDensity": "D7",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.family": "D8",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.hamiltonian": "D9",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.minimumSize": "D10",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.openFree": "D11"
+      },
+      "parameters": {
+        "J": "D3",
+        "b": "D4"
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAIdzCobJ1EgkxckJ+0TSl/aOjmmFadZZ4Ny+\nZ7ZZ048hgZTX0CtbOJJxYFa3P7l0b7r382DwS5KRtk0uwVhd0E\n-----END SSH SIGNATURE-----\n"
+}

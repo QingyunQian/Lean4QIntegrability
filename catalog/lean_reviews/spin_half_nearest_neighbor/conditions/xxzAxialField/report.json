@@ -1,0 +1,112 @@
+{
+  "payload": {
+    "format": "lean-condition-v2",
+    "reviewer_model": "gpt-6.2-astra",
+    "target": "spin_half_nearest_neighbor",
+    "condition": "xxzAxialField",
+    "declaration": "SpinHalfNearestNeighbor.xxzAxialField",
+    "policy": {
+      "tasks/lean_review/Inspect.lean": "a46114438e56518ff39da06d4477b73242d7bb21290d40383334a83e09f745a3",
+      "tasks/lean_review/checks.py": "3e4c04ad34f60c51d00f1cde928875a840fccf9331665fefc063e7c282587a78",
+      "tasks/lean_review/condition-reference.md": "2a65a8820f3f33afc0d0fca99d38940ec9011c1ec391c20a315305c8c3915f1d",
+      "tasks/lean_review/condition-reveal.md": "ce5007bae93641b164ab787be7fa8974dd2ad1443bf87943aa3431a3ddec94ce",
+      "tasks/lean_review/conditions.py": "0c879b6fc7798a75fe2b1ab232b0c9c35d828ddf85548861f87b5d05c5115653",
+      "tasks/lean_review/evidence.py": "236f1c71c4bc6150dbe4ada7460c187b2a7a79c57f93b3d146bc28de443ae48e",
+      "tasks/lean_review/packet.py": "f04c8f597ebf9a7fb973e256ec58cd5ed4e8130479021d4ce0560dc08fff3c69",
+      "tasks/lean_review/pipeline.py": "bda506229d614c4c48fcf0b109b14815a1b59d464e3a1b2b4104a3bdc2c88b52",
+      "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
+      "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
+      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/conditions/xxzAxialField.lean": "2336554d7a8fd4c3715c8d4cd4af8f76bccacfaa7855a408019b73e053598da6",
+      "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
+      "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
+      "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
+      "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
+    },
+    "stages": {
+      "reference": "0abe0353f665b8394b0c188bc095ab00a7740c115aae10ed0690a2e9fb8a0d74",
+      "definition": "c29695cedda42f84101a00cbe6a5aeaf14b60047845e9eb7e6ba4b8719399144",
+      "reveal": "7681b9fa0443459d4e808a9eacfbec8f3092a0195eb95deddf0214ee186b9ac0"
+    },
+    "result": {
+      "binding": {
+        "sections": {
+          "Parameters and subdomains": "48555a86e183cbe158b168e6b5c50b6eedbf4e41f12c7f2bb6ccaebe89ce410a",
+          "Subdomain": "5c63bb21613a657075efb21d65322b0f70bb07fbd79f26b9ba4d9ec99d67967a",
+          "Lean notes": "84a04aa62c966bec9cb3365fa65c019fc8178aa21a34fe505d0e1d16d0e2fcdd"
+        },
+        "catalogs": {
+          "catalog/sites.md": {
+            "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+          },
+          "catalog/boundaries.md": {
+            "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+          }
+        },
+        "registration": {
+          "id": "SpinHalfNearestNeighbor",
+          "module": "Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Conditions",
+          "condition": "xxzAxialField",
+          "sizes": null,
+          "roots": [
+            "Lean4QIntegrability.SpinHalfNearestNeighbor.xxzAxialField"
+          ]
+        },
+        "fields": {
+          "J": "J",
+          "b": "b"
+        },
+        "constants": {
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters": "63fe6a1a0403be8f1754151a1f7927c02d8308529cb90de78f48a17c126d174f",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.J": "02cd4c1f723b73c46c9f3a34ef164fe09daff4e618c28a1784b97e240c2b0274",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.b": "7559f00e0046e58121238739c7e9c4fa4cff1a50b18642d769bc7913b596911a",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.mk": "66b32289c972389e3c7c10b674dc7cd87023d32499c93eeed506a4bb8d4adcd2",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.distinctEigenvalues": "82b6fbdf970357c4e7dd623ad513eeb929f5bf2a7f89a7ff684c5c255fcfa33b",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.fieldOnSimpleAxis": "ef315f80d48380c044c37978c29eaa307210801c142c71e7896bfba6079bea61",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.symmetricExchange": "c7c46abd7e9510e63caae22320254585bac099cc1a96f0634f9b214d15986f10",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.xxzAxialField": "b55111ba25f0664084f6daa61558c9ec500f388b677156949f985af349164892"
+        },
+        "files": {
+          "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+          "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+        }
+      },
+      "kernel": {
+        "reference": "fun (p : Parameters) => ∃ (a c t : ℝ) (u : Fin 3 → ℝ), a ≠ 0 ∧ c ≠ 0 ∧ a ≠ c ∧ u 0 * u 0 + u 1 * u 1 + u 2 * u 2 = 1 ∧ (∀ i, p.J i i = a + (c - a) * u i * u i) ∧ (∀ i j, i ≠ j → p.J i j = (c - a) * u i * u j) ∧ (∀ i, p.b i = t * u i)",
+        "sizes": {
+          "reference": null,
+          "registered": null,
+          "proved": false
+        },
+        "axioms": {
+          "equivalent": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      },
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "xxzAxialField row and Parameters.mk",
+          "evidence": "The kernel-proved equivalence gives exactly symmetric rank-three J with two distinct eigenvalues and b in the simple eigenspace, including b = 0. The constructor accepts every real 3×3 matrix and real three-vector."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The row applies at every allowed size of either boundary, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for xxzAxialField; distinctEigenvalues and fieldOnSimpleAxis",
+          "evidence": "The predicate has the four stated conjuncts. distinctEigenvalues counts the real characteristic roots after removing duplicates. fieldOnSimpleAxis requires Jb = λb for a real root λ of multiplicity one, an equation satisfied by b = 0."
+        }
+      }
+    },
+    "verdict": {
+      "decision": "pass",
+      "findings": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEC5pQy09pMltCiujZN+kJODR4E6mmzL9i5kpw\nxCwSwVgt1brIgCM/2vmoU6OMOg42OIATM2SqOHU93dy55QpvkD\n-----END SSH SIGNATURE-----\n"
+}

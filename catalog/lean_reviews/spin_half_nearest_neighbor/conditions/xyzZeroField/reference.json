@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "21c9a02006b834236a5784a405ca5284a7201753ab6cdbdafb7f58794889b9aa",
+    "model": "gpt-6.2-astra",
+    "session": "01a2516d-9e6a-7160-871f-d4addb5805b6",
+    "answer": {
+      "reference": "fun (p : Parameters) => (∀ i j : Fin 3, p.J i j = p.J j i) ∧ (∀ i : Fin 3, p.b i = 0) ∧ (let eig := fun (t : ℝ) => ∃ v : Fin 3 → ℝ, (∃ i : Fin 3, v i ≠ 0) ∧ (∀ i : Fin 3, p.J i 0 * v 0 + p.J i 1 * v 1 + p.J i 2 * v 2 = t * v i); ∃ a b c : ℝ, a < b ∧ b < c ∧ a ≠ 0 ∧ b ≠ 0 ∧ c ≠ 0 ∧ eig a ∧ eig b ∧ eig c)",
+      "sizes": null,
+      "rationale": "Entrywise symmetry gives S, and every field component vanishes. The three strictly ordered real eigenvalues give d = 3. Their eigenvectors are linearly independent and span the three-dimensional space, so requiring all three eigenvalues to be nonzero gives r = 3. The row has no size restriction and applies “at every allowed size of either boundary.”"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAKkJ0/iIJFmQqng1+TnklWbklRgU4ykiB47v\nfUibmpAwGS69YV1XDqzN90cWqc88dFo1YNKY4/wQUIKfCZE8wA\n-----END SSH SIGNATURE-----\n"
+}

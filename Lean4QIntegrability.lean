@@ -9,6 +9,12 @@ public import Lean4QIntegrability.Criteria.ReshetikhinCondition.Examples
 public import Lean4QIntegrability.Knowledge.Pauli.ContractWord
 public import Lean4QIntegrability.Knowledge.Pauli.NearestNeighbor
 public import Lean4QIntegrability.Knowledge.Pauli.RangeReduction
+public import Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Conditions
+public import Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Examples
+public import Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Lemmas
+public import Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Rank
+public import Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Spectrum
+public import Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Uniaxial
 public import Lean4QIntegrability.Models.XXZ.Conditions
 public import Lean4QIntegrability.Models.XXZ.Lemmas
 public import Lean4QIntegrability.Tasks
