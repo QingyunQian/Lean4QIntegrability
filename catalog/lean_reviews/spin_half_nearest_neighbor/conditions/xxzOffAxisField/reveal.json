@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "71d6986a58e281705f5fbdc37de15e06c3aea709d3d2cc01f6c84dba5b13ef5b",
+    "prompt_sha256": "001524bdccd1bfaaf03d1546ca0857958d8841c57ddeb75fdeb9c68217e16b62",
+    "model": "gpt-6.2-astra",
+    "session": "01a2516d-9dfb-7631-9a45-ffbc01af024e",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "xxzOffAxisField row and Parameters.mk",
+          "evidence": "The kernel-proved equivalence covers exactly symmetric rank-three J with two distinct eigenvalues and b outside the simple eigenspace. Parameters.mk accepts every real 3×3 matrix and real three-vector."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "“at every allowed size of either boundary” and registered_sizes",
+          "evidence": "The row admits every model chain length, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "xxzOffAxisField, symmetricExchange, distinctEigenvalues and fieldOnSimpleAxis",
+          "evidence": "The predicate uses the four stated conjuncts. symmetricExchange tests matrix symmetry. distinctEigenvalues counts real characteristic roots after removing duplicates. fieldOnSimpleAxis tests Jb = λb for a real root of multiplicity one, an equation satisfied by the zero vector."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDtiOhqCpybL1fxcsB12cBDP8XQM7CqD+55h4\nEqBhUeCrO+Lf4lyMdIM4plw7/ll+S1+bS7HLIF4L+Obo/3DPoP\n-----END SSH SIGNATURE-----\n"
+}

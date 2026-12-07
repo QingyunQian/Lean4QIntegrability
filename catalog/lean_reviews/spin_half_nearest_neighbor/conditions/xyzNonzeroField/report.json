@@ -1,0 +1,111 @@
+{
+  "payload": {
+    "format": "lean-condition-v2",
+    "reviewer_model": "gpt-6.2-astra",
+    "target": "spin_half_nearest_neighbor",
+    "condition": "xyzNonzeroField",
+    "declaration": "SpinHalfNearestNeighbor.xyzNonzeroField",
+    "policy": {
+      "tasks/lean_review/Inspect.lean": "a46114438e56518ff39da06d4477b73242d7bb21290d40383334a83e09f745a3",
+      "tasks/lean_review/checks.py": "3e4c04ad34f60c51d00f1cde928875a840fccf9331665fefc063e7c282587a78",
+      "tasks/lean_review/condition-reference.md": "2a65a8820f3f33afc0d0fca99d38940ec9011c1ec391c20a315305c8c3915f1d",
+      "tasks/lean_review/condition-reveal.md": "ce5007bae93641b164ab787be7fa8974dd2ad1443bf87943aa3431a3ddec94ce",
+      "tasks/lean_review/conditions.py": "0c879b6fc7798a75fe2b1ab232b0c9c35d828ddf85548861f87b5d05c5115653",
+      "tasks/lean_review/evidence.py": "236f1c71c4bc6150dbe4ada7460c187b2a7a79c57f93b3d146bc28de443ae48e",
+      "tasks/lean_review/packet.py": "f04c8f597ebf9a7fb973e256ec58cd5ed4e8130479021d4ce0560dc08fff3c69",
+      "tasks/lean_review/pipeline.py": "bda506229d614c4c48fcf0b109b14815a1b59d464e3a1b2b4104a3bdc2c88b52",
+      "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
+      "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
+      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/conditions/xyzNonzeroField.lean": "a7e06f5f0a08e7fe65f63e0bd0db3466339c73ccc8116c08d20240a75e6d07cd",
+      "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
+      "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
+      "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
+      "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
+    },
+    "stages": {
+      "reference": "3b4aa8b5e3ddd74a4f40a0dd18e132354395401c3c0bccacc6e4fa8a4ffc62a6",
+      "definition": "4d07769d8dab59634fe9f4150b394a42505f4d401cc03df54968b14b8f2ed596",
+      "reveal": "14fb125d29ce60cc6cf77be0338c0822e77350ad874ed69459a9c6696f610607"
+    },
+    "result": {
+      "binding": {
+        "sections": {
+          "Parameters and subdomains": "48555a86e183cbe158b168e6b5c50b6eedbf4e41f12c7f2bb6ccaebe89ce410a",
+          "Subdomain": "302b4c8ed874a89d3b9a38e1641301beb887c380e8dace6110c237fb29bf5fd9",
+          "Lean notes": "696baca6bc3fc5c14cfb2ae1f5637c1e5a60cf577dd86e7054c69bd7d2cc4cd6"
+        },
+        "catalogs": {
+          "catalog/sites.md": {
+            "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+          },
+          "catalog/boundaries.md": {
+            "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+          }
+        },
+        "registration": {
+          "id": "SpinHalfNearestNeighbor",
+          "module": "Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Conditions",
+          "condition": "xyzNonzeroField",
+          "sizes": null,
+          "roots": [
+            "Lean4QIntegrability.SpinHalfNearestNeighbor.xyzNonzeroField"
+          ]
+        },
+        "fields": {
+          "J": "J",
+          "b": "b"
+        },
+        "constants": {
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters": "63fe6a1a0403be8f1754151a1f7927c02d8308529cb90de78f48a17c126d174f",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.J": "02cd4c1f723b73c46c9f3a34ef164fe09daff4e618c28a1784b97e240c2b0274",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.b": "7559f00e0046e58121238739c7e9c4fa4cff1a50b18642d769bc7913b596911a",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.mk": "66b32289c972389e3c7c10b674dc7cd87023d32499c93eeed506a4bb8d4adcd2",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.distinctEigenvalues": "82b6fbdf970357c4e7dd623ad513eeb929f5bf2a7f89a7ff684c5c255fcfa33b",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.symmetricExchange": "c7c46abd7e9510e63caae22320254585bac099cc1a96f0634f9b214d15986f10",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.xyzNonzeroField": "f29feb91471a884e3937cd6e05965363227d82dabe0be86aace678531f923afd"
+        },
+        "files": {
+          "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+          "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+        }
+      },
+      "kernel": {
+        "reference": "fun (p : Parameters) => (∀ i j : Fin 3, p.J i j = p.J j i) ∧ (∃ (a : Fin 3 → ℝ) (v : Fin 3 → Fin 3 → ℝ), (∀ k, a k ≠ 0) ∧ (∀ k l, k ≠ l → a k ≠ a l) ∧ (∀ k, ∃ i, v k i ≠ 0) ∧ (∀ k i, p.J i 0 * v k 0 + p.J i 1 * v k 1 + p.J i 2 * v k 2 = a k * v k i)) ∧ (∃ i : Fin 3, p.b i ≠ 0)",
+        "sizes": {
+          "reference": null,
+          "registered": null,
+          "proved": false
+        },
+        "axioms": {
+          "equivalent": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      },
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "SpinHalfNearestNeighbor.xyzNonzeroField and Parameters.mk",
+          "evidence": "The predicate requires exactly a symmetric J of rank three with three distinct eigenvalues and a nonzero b. The constructor accepts any real 3×3 matrix and real three-component field."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The row applies at every allowed size of either boundary, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for xyzNonzeroField; definitions of xyzNonzeroField and distinctEigenvalues",
+          "evidence": "The predicate contains all four stated conjuncts. distinctEigenvalues takes the real roots of J’s characteristic polynomial, removes duplicates with Multiset.toFinset, and counts them with Finset.card."
+        }
+      }
+    },
+    "verdict": {
+      "decision": "pass",
+      "findings": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECcTXPLH0wt1oBlNsYAynoo969sBCPj5Pl+qw\nZqzS6YEURGh7TwcU+xaEU9tgxc6MBbw8Oi+/0REG1V7yqgtToG\n-----END SSH SIGNATURE-----\n"
+}

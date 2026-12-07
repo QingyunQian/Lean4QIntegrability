@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "4bbba03e7209d68e5a46c87bb7f441bfb4e8e7810319b7ac43cec7766a6a55a9",
+    "prompt_sha256": "449b602b2d466e06e552a66d090489adeeb0cf268cd203faefb93e32c81b41d8",
+    "model": "gpt-6.2-astra",
+    "session": "01a2516d-5c6d-7580-a0ea-c87494aebd1e",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "xxx row and SpinHalfNearestNeighbor.xxx",
+          "evidence": "A real symmetric 3×3 matrix has rank three and one distinct eigenvalue exactly when it is a nonzero scalar multiple of the identity. The kernel proved this equivalence for every parameter, and b is unrestricted."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification applies xxx at every allowed size of either boundary. registered_sizes is null, so every model chain length is admitted."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for xxx; definitions of xxx, symmetricExchange and distinctEigenvalues",
+          "evidence": "xxx requires matrix symmetry, rank three and distinctEigenvalues equal to one. distinctEigenvalues counts the real roots of J’s characteristic polynomial after toFinset removes duplicates."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAbDPmG9hFDH0f/cGEP5lPSAYX0hpAmn84ZEO\nVWamxLgW9XPV501d3Xf+zl2fozeqfKny0F03XNaxhwXUE+2BwC\n-----END SSH SIGNATURE-----\n"
+}
