@@ -594,6 +594,17 @@ class EarlyStopTests(ReviewFixture):
         self.assertFalse((self.work / NAME).exists())
 
 
+    def test_a_replay_without_a_report_names_the_folder_and_the_command(self):
+        with self.assertRaisesRegex(
+            ValueError,
+            f"(?s)Missing signed stage: {NAME}-upstream\\. .*reviews/{NAME}/periodic does "
+            f"not hold it.*review_lean.py run --target {NAME} --boundary periodic "
+            "--work .* --key <signing key>",
+        ):
+            self.main("replay", "--boundary", "periodic")
+        self.assertEqual(self.asked, [])
+
+
 class ReportTests(ReviewFixture):
     """A report follows from the frozen stages and the files of the target."""
 

@@ -9,7 +9,9 @@ one Hamiltonian still applies when another definition with the same terms is add
 The cases use a model of their own, so they run before any entry is registered.
 """
 
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import re
@@ -289,25 +291,6 @@ class SpecificationTests(Fixture):
         # Rewriting the shared Hamiltonian for the new boundary is a change to the ring.
         self.assertNotEqual(packet.binding(NAME, graph("sum over b"), "periodic"), before)
 
-    def test_the_change_report_names_the_boundary_of_each_changed_part(self):
-        def git(*args):
-            identity = ("-c", "user.name=Test", "-c", "user.email=t@example.org")
-            subprocess.run(["git", *identity, *args], cwd=self.root, check=True, capture_output=True)
-
-        git("init", "-q")
-        git("add", "catalog")
-        git("commit", "-qm", "base")
-        self.document.write_text(submitted())
-        for boundary in ("openFree", "endField"):
-            self.add_boundary_folder(boundary)
-        both = {NAME: ("periodic", "openFree", "endField")}
-        with patch.dict(packet.REVIEW_BOUNDARIES, both):
-            changed = review_lean.section_changes("HEAD", self.root)[NAME]
-        self.assertTrue(changed)
-        self.assertFalse([part for part in changed if part.startswith("periodic: ")])
-        self.assertIn("openFree: Test cases", changed)
-        self.assertIn("endField: Special boundaries", changed)
-
     def test_a_frozen_review_replays_after_the_model_gains_a_boundary(self):
         key = self.root / "runner"
         subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", key], check=True)
@@ -331,6 +314,150 @@ class SpecificationTests(Fixture):
             "For a criterion, registered_boundaries lists the entries",
         ):
             self.assertIn(sentence, prompt)
+
+
+class RegistrationTests(Fixture):
+    """The boundaries of a model are those its mapping registers.
+
+    A submission writes the specification and the mapping before the review target
+    has a directory for the new boundary. The change report and the coverage check
+    read the mapping, so they name the new registration at that point already.
+    """
+
+    def git(self, *args):
+        identity = ("-c", "user.name=Test", "-c", "user.email=t@example.org")
+        subprocess.run(["git", *identity, *args], cwd=self.root, check=True, capture_output=True)
+
+    def commit(self):
+        self.git("add", "catalog")
+        self.git("commit", "-qm", "base")
+
+    def setUp(self):
+        super().setUp()
+        self.git("init", "-q")
+        self.commit()
+
+    def register(self, *boundaries):
+        with self.mapping.open("a") as stream:
+            stream.writelines(f'{b} = "DemoChain.{b}"\n' for b in boundaries)
+
+    def sections(self):
+        """What `sections` prints for the working tree against the last commit."""
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            self.assertEqual(review_lean.show_sections("HEAD", self.root), 0)
+        return printed.getvalue()
+
+    def changes(self):
+        return review_lean.section_changes("HEAD", self.root)
+
+    def test_a_new_boundary_is_reported_from_the_mapping_before_it_has_a_directory(self):
+        self.assertEqual(self.sections(), NAME + " 无触发章节改动\n")
+        # The specification gains two boundaries. Neither is registered yet.
+        self.document.write_text(submitted())
+        self.assertEqual(self.changes(), {NAME: []})
+        printed = self.sections()
+        self.assertIn(NAME + " 无触发章节改动\n", printed)
+        for boundary in ("openFree", "endField"):
+            self.assertIn(f"  {boundary}：模型文档的设定表已列出", printed)
+            self.assertIn("尚未形式化", printed)
+        self.assertNotIn("periodic：", printed)
+        # The mapping registers one of them. The review target has no directory for it.
+        self.register("openFree")
+        self.assertEqual(self.changes(), {NAME: []})
+        printed = self.sections()
+        self.assertIn("  openFree：新登记的边界（`DemoChain.openFree`），须走完整流程", printed)
+        self.assertIn("对象目录还没有它的位置", printed)
+        self.assertIn("  endField：模型文档的设定表已列出", printed)
+        # With its directory it is still a new registration.
+        self.add_boundary_folder()
+        with patch.dict(packet.REVIEW_BOUNDARIES, {NAME: registry.boundaries(NAME)}):
+            printed = self.sections()
+        self.assertIn("  openFree：新登记的边界（`DemoChain.openFree`），须走完整流程", printed)
+        self.assertNotIn("对象目录还没有它的位置", printed)
+
+    def test_the_change_report_names_the_boundary_of_each_changed_part(self):
+        self.document.write_text(submitted())
+        self.register("openFree", "endField")
+        self.commit()
+        self.assertEqual(self.changes(), {NAME: []})
+        for old, new, parts in (
+            ("\\sum_{j=0}^{N-2}", "\\sum_{j=0}^{N-1}", ["openFree: Hamiltonian"]),
+            ("| $BX_0$ |", "| $2BX_0$ |", ["endField: Special boundaries"]),
+            ("$Z_j$ is the Pauli operator", "$Z_j$ is the third Pauli operator",
+             [f"{b}: Hamiltonian" for b in ("periodic", "openFree", "endField")]),
+            ("| `nonzero` | $J\\ne0$ |", "| `nonzero` | $J>0$ |", ["subdomain nonzero"]),
+        ):  # fmt: skip
+            with self.subTest(change=new):
+                self.assertEqual(submitted().count(old), 1)
+                self.document.write_text(submitted().replace(old, new))
+                self.assertEqual(self.changes(), {NAME: parts})
+                self.assertIn("触发 Lean 复核：" + "、".join(parts), self.sections())
+
+    def test_a_changed_or_withdrawn_registration_is_named(self):
+        self.register("openFree")
+        self.document.write_text(submitted())
+        self.commit()
+        self.mapping.write_text(
+            self.mapping.read_text().replace("DemoChain.openFree", "DemoChain.free")
+        )
+        self.assertIn(
+            "  openFree：登记的声明由 `DemoChain.openFree` 改为 `DemoChain.free`，须走完整流程",
+            self.sections(),
+        )
+        self.mapping.write_text(
+            self.mapping.read_text().replace('openFree = "DemoChain.free"\n', "")
+        )
+        self.assertIn("  openFree：登记已撤下", self.sections())
+
+    def test_a_specification_without_a_mapping_is_listed_with_its_boundaries(self):
+        other = self.document.with_name("other_chain.md")
+        other.write_text(RING.replace("DemoChain", "OtherChain"))
+        self.assertIn(
+            "other_chain 尚无 Lean 登记\n  periodic：模型文档的设定表已列出，尚未形式化",
+            self.sections(),
+        )
+
+    def test_a_registered_boundary_needs_its_place_in_the_review_target(self):
+        review_lean.check_coverage(self.root)
+        self.register("openFree")
+        with self.assertRaises(ValueError) as caught:
+            review_lean.check_coverage(self.root)
+        message = str(caught.exception)
+        # The directory that is missing, and the command that issues the report.
+        self.assertIn(f"{NAME}: missing review of boundary openFree", message)
+        self.assertIn(f"catalog/models/{NAME}.toml registers it", message)
+        self.assertIn(f"{NAME}/boundaries/openFree/. Add it with target.py", message)
+        self.assertIn(
+            f"python3 tasks/review_lean.py run --target {NAME} --boundary openFree --key",
+            message,
+        )
+        self.add_boundary_folder()
+        with patch.dict(packet.REVIEW_BOUNDARIES, {NAME: registry.boundaries(NAME)}):
+            review_lean.check_coverage(self.root)
+            # A directory without a registration is no review either.
+            self.add_boundary_folder("endField")
+        with patch.dict(packet.REVIEW_BOUNDARIES, {NAME: registry.boundaries(NAME)}):
+            with self.assertRaisesRegex(
+                ValueError, f"{NAME}: missing mapping of boundary endField.*has no row"
+            ):
+                review_lean.check_coverage(self.root)
+
+    def test_a_registration_needs_a_review_target(self):
+        extra = self.mapping.with_name("other_chain.toml")
+        extra.write_text('[boundaries]\nperiodic = "OtherChain.periodic"\n')
+        with self.assertRaisesRegex(
+            ValueError,
+            "missing review of other_chain: catalog/models/other_chain.toml registers it"
+            ".*holds no directory other_chain/ with a target.py",
+        ):
+            review_lean.check_coverage(self.root)
+        extra.unlink()
+        self.mapping.unlink()
+        with self.assertRaisesRegex(
+            ValueError, f"missing mapping of {NAME}.*catalog/models/{NAME}.toml does not exist"
+        ):
+            review_lean.check_coverage(self.root)
 
 
 class TargetDirectoryTests(Fixture):

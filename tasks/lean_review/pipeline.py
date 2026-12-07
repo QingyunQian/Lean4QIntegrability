@@ -148,11 +148,19 @@ def proof_plan(name, boundary):
 class Pilot:
     """Immutable signed stages can be resumed. Replay never contacts a reviewer."""
 
-    def __init__(self, work, key=None):
+    def __init__(self, work, key=None, issue=None):
         self.work = work
         self.key = key
+        # The command that issues the stages of this folder, for a replay that finds none.
+        self.issue = issue
         self.sessions = {}
         self.impact = None
+
+    def missing(self, what):
+        """What a replay says of a stage that is not on file: the folder and the command."""
+        if not self.issue:
+            return what
+        return f"{what}. {self.work} does not hold it. Issue it with\n  {self.issue}"
 
     def prepare(self, name, boundary):
         """Check today's upstream approval. Replay the evidence actually used at issuance."""
@@ -189,7 +197,7 @@ class Pilot:
     def record(self, name, data):
         path = self.work / (name + ".json")
         if not path.exists():
-            require(self.key is not None, f"Missing signed stage: {name}")
+            require(self.key is not None, self.missing(f"Missing signed stage: {name}"))
             proposed = sign(data, self.key, sessions.ROLE)
             authenticated(proposed, sessions.ROLE)
             save(path, proposed, exclusive=True)
@@ -217,7 +225,7 @@ class Pilot:
                 "another report than the one on file. `run` issues it again",
             )
             require(kept is None, kept)
-        require(self.key is not None, "Missing signed stage: report")
+        require(self.key is not None, self.missing("Missing signed stage: report"))
         proposed = sign(data, self.key, sessions.ROLE)
         authenticated(proposed, sessions.ROLE)
         save(path, proposed)
@@ -226,7 +234,10 @@ class Pilot:
     def review(self, name, prompt, parent=None, resume=None):
         path = self.work / (name + ".json")
         if not path.exists():
-            require(self.key is not None, f"Missing independent review: {name}")
+            require(
+                self.key is not None,
+                self.missing(f"Missing independent review: {name}"),
+            )
             sessions.answer(
                 self.work, name, prompt, self.key, parent=parent, resume=resume
             )

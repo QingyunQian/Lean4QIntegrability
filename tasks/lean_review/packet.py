@@ -70,6 +70,15 @@ def declaration(spec, boundary="periodic"):
     return spec["declaration"]
 
 
+def registered_boundaries(spec):
+    """{boundary ID: Lean declaration} of a mapping, in either of its two forms."""
+    if "boundaries" in spec:
+        return dict(spec["boundaries"])
+    if "declaration" in spec:
+        return {spec.get("boundary", "periodic"): spec["declaration"]}
+    return {}
+
+
 def module_file(module):
     return Path(*module.split(".")).with_suffix(".lean")
 
@@ -221,16 +230,20 @@ def document_path(name):
     return Path("catalog") / TARGETS[name] / (name + ".md")
 
 
-def review_sections(name, source):
-    """Find real Markdown headings, retaining the original text within each section."""
+def review_sections(name, source, category=None):
+    """Find real Markdown headings, retaining the original text within each section.
+
+    An entry that has no review target yet is read by the sections of its category.
+    """
+    titles = SECTIONS[category] if category else REVIEW_SECTIONS[name]
     raw = source.splitlines()
     blocks = {}
     for line, title, body in sections(list(visible_lines(source))):
         title = title.removesuffix(" (optional)")
-        if title in REVIEW_SECTIONS[name]:
+        if title in titles:
             require(title not in blocks, f"重复的 Lean 复核章节：{title}")
             blocks[title] = "\n".join(raw[line : line + len(body)]).strip("\n")
-    return {title: blocks[title] for title in REVIEW_SECTIONS[name] if title in blocks}
+    return {title: blocks[title] for title in titles if title in blocks}
 
 
 def subdomain_table(body, keep=()):
@@ -400,25 +413,38 @@ def boundary_view(blocks, boundary):
     return found
 
 
-def boundary_sections(name, source, boundary):
-    """What the report of one boundary reads of a specification.
+def kept_subdomains(name, boundary):
+    """The subdomains whose predicates the report of a boundary reviews as extra roots."""
+    extra = getattr(registry.settings(name, boundary), "EXTRA_ROOTS", ())
+    return {root.rsplit(".", 1)[-1] for root in extra}
 
-    For a model these are the review sections as they read for this boundary, without
-    the rows and notes of its subdomains, whose predicates have receipts of their own.
-    A predicate that the boundary report reviews as an extra root keeps its row here.
+
+def boundary_reading(blocks, boundary, keep=()):
+    """The review sections of a model as the report of one boundary reads them.
+
+    They are read for this boundary, without the rows and notes of the subdomains,
+    whose predicates have receipts of their own. The rows of the subdomains in `keep`
+    stay.
     """
-    blocks = review_sections(name, source)
-    if TARGETS[name] != "models":
-        return blocks
     subdomains(blocks)
     found = dict(blocks)
-    extra = getattr(registry.settings(name, boundary), "EXTRA_ROOTS", ())
-    keep = {root.rsplit(".", 1)[-1] for root in extra}
     if PARAMETERS in found:
         found[PARAMETERS] = subdomain_table(found[PARAMETERS], keep)[0]
     if CROSSWALK in found:
         found[CROSSWALK] = subdomain_notes(found[CROSSWALK])[0]
     return boundary_view(found, boundary)
+
+
+def boundary_sections(name, source, boundary):
+    """What the report of one boundary reads of a specification.
+
+    For a model this is the reading of its boundary. A predicate that the boundary
+    report reviews as an extra root keeps its row there.
+    """
+    blocks = review_sections(name, source)
+    if TARGETS[name] != "models":
+        return blocks
+    return boundary_reading(blocks, boundary, kept_subdomains(name, boundary))
 
 
 def subdomain_sections(blocks, key):
