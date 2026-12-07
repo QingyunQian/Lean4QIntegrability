@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "556d7e2497f407fcf1c945399d815d7a986f69f3907aff83e3bf94d97dc5dde8",
+    "model": "gpt-6.2-astra",
+    "session": "01a2516d-9dfb-7631-9a45-ffbc01af024e",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ (a c : ℝ) (u : Fin 3 → ℝ), u 0 * u 0 + u 1 * u 1 + u 2 * u 2 = 1 ∧ a ≠ 0 ∧ c ≠ 0 ∧ a ≠ c ∧ (∀ i, p.J i i = a + (c - a) * u i * u i) ∧ (∀ i j, i ≠ j → p.J i j = (c - a) * u i * u j) ∧ (∃ i j, p.b i * u j ≠ p.b j * u i)",
+      "sizes": null,
+      "rationale": "The entry equations describe a symmetric exchange matrix with eigenvalue c along the unit axis u and eigenvalue a on its perpendicular plane. Every symmetric matrix with a simple eigenvalue c and a double eigenvalue a has this form. The eigenvalues are distinct and both nonzero, giving rank three. The final inequality says the field has a nonzero component perpendicular to the XXZ axis. The null sizes value renders “at every allowed size of either boundary.”"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBr3josWe0dJNPD8ZosQq4QCBXmbJ2Fua90g2\nmv/zmVcjJf6NciSLNJLMRsHi15BF4Ob0/+Nvrpe+aNcZpVZyEC\n-----END SSH SIGNATURE-----\n"
+}

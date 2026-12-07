@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "248207e12743941aeb6ca174e1a26861d380eaebca28544d911b4d46944a5bd3",
+    "prompt_sha256": "5e2f6a3eabd6de4db7c6e50db5f9e4b8d578a3fe41ea428fd12a2938337833a2",
+    "model": "gpt-6.2-astra",
+    "session": "01a2516c-f98c-7253-b44c-f9d3f9a81e0e",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "isingLongitudinal row and Parameters.mk",
+          "evidence": "The predicate requires exactly a symmetric rank-one J and b in its image. The zero field qualifies because J maps zero to zero. Parameters.mk accepts all twelve real coefficients without further conditions."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The row applies at every allowed size of either boundary, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for SpinHalfNearestNeighbor.isingLongitudinal",
+          "evidence": "The definition has the three stated conjuncts. symmetricExchange tests Matrix.IsSymm, and fieldInImage requires a vector v with J.mulVec v = b, exactly membership in the image of J."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECMhAw1vmADx1I/EUnQUfo7rnblDGyDTDqS3P\n/eCSpfNPBBTngwp6voNFVkm53DodzK5d5X68bUStJiEYDZtY8N\n-----END SSH SIGNATURE-----\n"
+}

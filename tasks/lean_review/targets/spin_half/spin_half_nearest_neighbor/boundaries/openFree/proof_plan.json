@@ -1,0 +1,19 @@
+{
+  "mutations": {
+    "141686b276958d678595820e06b187dd11e554e1dd333bdad2f747dced5399f1": "exchangeSign",
+    "b327ac10c51b269113c923d04791e1e5df140a11976ce008d8af986bfc7c2e4c": "exchangeDouble",
+    "1d3b67fbad8293fa7fbf611f8369cada3dd8a2dcbc411477728776c86b9f3fe8": "fieldSign",
+    "3fa3565985ab94c0d1c1a2f04e4befdcd115a49ba30065d3b73ca940b7a834d4": "fieldDouble",
+    "2a6da7d05c5295fc8213225bbf5b24e22d92e572ca550828ebbb8fb09a42b37a": "transposedExchange",
+    "a111b4fc99f5bd6d91d594265219e0b940b0f497ee6df078a1f98fabb191e2a2": "fieldXYSwapped",
+    "0f7230e5ee7808248a5d0a027e416bded4b37481ec958f229eb3a79f22cd0ae7": "exchangeDropped",
+    "b77230b7677a4dda8816b1c7373faae5e2187d2e588278ef4746c92b18420cb0": "fieldDropped",
+    "3628420812d5cb8f7002fa787b57e89bbdc623f2b245d7a07a1dde6dd8d4df0c": "identityAdded",
+    "fd5f7db8319aaaad8fda59b4c686f6382dad2e1f8c83f713f7ca3b2adec4e8fd": "coincidentClosingBond",
+    "18c0788ccc4fb4ea0fccf48bba21189f5570cb1b7c7d318fbbc76867e6bb2d18": "closingBond",
+    "b319f671b418d818bfefe5dc0bb49a86313733d0c6066028574142f0ac5ff185": "closingBond",
+    "ba78593099f902b9cef0bccd8b1a7dc66fa0676dd1b58aa0ed9fa583aafd65a5": "lastBondDropped",
+    "e01ffeead2f606544f658154d3994e58d7e6ab83c61cacc62fb2acd29351a7c0": "firstFieldDropped",
+    "fb7adbc16ea967961e192e997baa6b1f0693bfe31a7943f9e243e59e23d82ff3": "lastFieldDouble"
+  }
+}

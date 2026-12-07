@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "5e32091b61ec1abdbbb5629acf644fa602b878076adb9df9114ddd07658e99ac",
+    "model": "gpt-6.2-astra",
+    "session": "01a2516d-95df-7de0-9522-0c9a06cbc670",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ (a c t : ℝ) (u : Fin 3 → ℝ), a ≠ 0 ∧ c ≠ 0 ∧ a ≠ c ∧ u 0 * u 0 + u 1 * u 1 + u 2 * u 2 = 1 ∧ (∀ i, p.J i i = a + (c - a) * u i * u i) ∧ (∀ i j, i ≠ j → p.J i j = (c - a) * u i * u j) ∧ (∀ i, p.b i = t * u i)",
+      "sizes": null,
+      "rationale": "The entry equations give a symmetric matrix with eigenvalue c along the unit vector u and eigenvalue a on its orthogonal plane. Distinct nonzero a and c give rank three and exactly two eigenvalues, and every such symmetric matrix has this form. The field is a multiple of u, with t = 0 covering “including zero field.” The row has no size restriction, so sizes is null under “apply at every allowed size of either boundary.”"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEC6QF9q4U1wbyRV3JToyhaoQVRyxeIGr+Flw4\nAQs6NbZorQfj9wfy9HFraPx9pSVQe/lM8Sq4n8Rawnvc44ECEH\n-----END SSH SIGNATURE-----\n"
+}

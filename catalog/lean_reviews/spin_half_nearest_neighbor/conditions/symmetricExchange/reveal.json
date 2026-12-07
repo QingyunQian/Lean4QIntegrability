@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "55028de4f5df176b8b4a17ac5621e937b8e160e92a83ca76067eadeec4df64a2",
+    "prompt_sha256": "8bf6e20eed0af68d36dbb460b35ee1c5a0f66645ea3e9d39a392ad2ea4b90919",
+    "model": "gpt-6.2-astra",
+    "session": "01a2516c-b992-76a1-91ed-dab9ba344625",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "symmetricExchange row, exact condition S",
+          "evidence": "The kernel proved equivalence to J i j = J j i for every pair of axes, exactly the stated symmetry. The constructor accepts any real three-component field b."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, “every allowed size of either boundary”",
+          "evidence": "registered_sizes is null, so the subdomain admits every chain length of the model."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes, symmetricExchange row",
+          "evidence": "SpinHalfNearestNeighbor.symmetricExchange applies Matrix.IsSymm to p.J, exactly as the note states with p.J.IsSymm."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEArl7A4HCS6BgiPE1WNlwd0ibJ9/GA85MRsd4\nM6wV/GgBjr/N4oyNXuoj0iYQ5XdOlth+n4QYRSccdvYF04fgkF\n-----END SSH SIGNATURE-----\n"
+}

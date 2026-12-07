@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "6fb261152a24b5b95c2a38dc926c977b99fd592d02b81fe10471546fd3e4bc2b",
+    "model": "gpt-6.2-astra",
+    "session": "01a2516c-f98c-7253-b44c-f9d3f9a81e0e",
+    "answer": {
+      "reference": "fun (p : Parameters) => (∀ i j : Fin 3, p.J i j = p.J j i) ∧ (∃ i j : Fin 3, p.J i j ≠ 0 ∧ (∀ k l : Fin 3, p.J i j * p.J k l = p.J i l * p.J k j) ∧ (∃ t : ℝ, ∀ k : Fin 3, p.b k = t * p.J k j))",
+      "sizes": null,
+      "rationale": "The first condition states symmetry. The nonzero entry in column j and the product identities ensure that every column is a multiple of column j, exactly characterizing rank one. The field must also be a multiple of column j to lie in the exchange axis; t = 0 includes zero field. The row has no size qualifier, so null reflects the specification’s words “at every allowed size of either boundary.”"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDP38sPpTdJw+HMXDJfyG0l7gXxGJDQFwkLDG\n9X0SD/BQb1mz5lka6LaHsM61ooc0vtHhyf0QzwY7G0u6/eJ+EJ\n-----END SSH SIGNATURE-----\n"
+}
