@@ -33,7 +33,7 @@ python3 tasks/review_lean.py run --target reshetikhin_condition --boundary perio
 python3 tasks/review_lean.py replay --target reshetikhin_condition --boundary periodic --base origin/main
 ```
 
-新报告签发到 `catalog/lean_reviews/<对象>/<边界>/`，只绑定共用工具和自己的对象目录，见「对象目录」。修改复核规则不影响已签发的报告，新规则只用于此后签发的报告：[存档表](../lean_review_versions.py)为改动前的每份工具清单记下一个 Git 提交，重放时从该提交恢复清单上的复核工具，输入仍取当前仓库。目标目录的 `report.json` 若在存档表中，`replay` 和 `check` 就按它重放。`run` 不重新签发这样的报告，它在开始时报错并说明选择：用 `replay` 验证，或者从存档表删去这一行后按当前工具签发。存档表目前是空的。
+新报告签发到 `catalog/lean_reviews/<对象>/<边界>/`，只绑定共用工具和自己的对象目录，见「对象目录」。修改复核规则不影响已签发的报告，新规则只用于此后签发的报告：[存档表](../lean_review_versions.py)为改动前的每份工具清单记下一个 Git 提交，重放时从该提交恢复清单上的复核工具，输入仍取当前仓库。目标目录的 `report.json` 若在存档表中，`replay` 和 `check` 就按它重放。`run` 不重新签发这样的报告，它在开始时报错并说明选择：用 `replay` 验证，或者从存档表删去这一行后按当前工具签发。例如 `reshetikhin_condition` 周期边界的报告签发于模型的每种边界各用一个目录之前，存档表为它记下了那时的提交。
 
 `replay` 验证上游签名和各阶段的签名，重新导出 Lean 声明、运行重建程序、编译用例和变异补丁，最后逐项核对签名报告。报告中保存原始裁决，人工审批另存，并绑定报告摘要。`run`、`replay` 和 `check` 的返回值如下。
 
