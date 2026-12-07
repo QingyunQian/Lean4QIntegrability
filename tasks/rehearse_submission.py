@@ -293,8 +293,10 @@ class Rehearsal:
         recording = self.tree.parent / "subdomain-sessions.json"
         recording.write_text(json.dumps(SUBDOMAIN_SESSIONS))
         issue = ("tasks/_rehearse_lean.py", recording, "run")
-        # The reference is frozen first. The kernel then needs the check file that states it.
-        self.subdomain(*issue, "--key", self.keys["runner"], expect="fails")
+        # The reference is frozen first, and the run waits for the check file that states it.
+        self.subdomain(
+            *issue, "--key", self.keys["runner"], expect=3, contains="does not exist yet"
+        )
         check = self.tree / "tasks/lean_review/targets/spin_half" / TARGET
         check = check / "conditions" / f"{SUBDOMAIN}.lean"
         check.parent.mkdir(exist_ok=True)

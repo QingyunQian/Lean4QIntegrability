@@ -35,7 +35,16 @@ python3 tasks/review_lean.py replay --target reshetikhin_condition --boundary pe
 
 新报告签发到 `catalog/lean_reviews/<对象>/<边界>/`，只绑定共用工具和自己的对象目录，见「对象目录」。修改复核规则不影响已签发的报告，新规则只用于此后签发的报告：[存档表](../lean_review_versions.py)为改动前的每份工具清单记下一个 Git 提交，重放时从该提交恢复清单上的复核工具，输入仍取当前仓库。目标目录的 `report.json` 若在存档表中，程序就按它重放，不签发新报告。存档表目前是空的。
 
-`replay` 验证上游签名和各阶段的签名，重新导出 Lean 声明、运行重建程序、编译用例和变异补丁，最后逐项核对签名报告。返回 0 表示所选条目均获通过，2 表示流程已执行且尚有待人工裁决或待补证明的项目，已确认的表述差异返回 1，须修正后再复核。执行或验签出错也返回非零值。报告中保存原始裁决，人工审批另存，并绑定报告摘要。
+`replay` 验证上游签名和各阶段的签名，重新导出 Lean 声明、运行重建程序、编译用例和变异补丁，最后逐项核对签名报告。报告中保存原始裁决，人工审批另存，并绑定报告摘要。`run`、`replay` 和 `check` 的返回值如下。
+
+| 返回值 | 含义 |
+| --- | --- |
+| 0 | 所选条目均获通过 |
+| 2 | 流程已执行，尚有待人工裁决或待补证明的项目 |
+| 3 | 等待证明作者，只有 `run` 返回：参照式已冻结，检查文件还没有写明它。此时没有启动其他审核会话，已冻结的阶段在下次 `run` 时验证后沿用 |
+| 1 | 已确认的表述差异，须修正后再复核。执行或验签出错也返回 1 |
+
+**先冻结参照式，再写检查文件。** 检查文件要逐字节写明签名的参照式，所以只能在参照会话之后写。一种边界或一个子域的第一次 `run` 冻结参照式后立即核对检查文件的文字。检查文件不存在或没有写明这个参照式时，`run` 在启动其他会话之前停下，返回 3，提示中给出签名阶段的文件、检查文件和下一条命令。用 `reference --write` 写入参照定义、补全证明后再次 `run`。`run` 还在启动任何会话之前读取对象目录：`proof_plan.json` 的形式、盲读对照在 `CASES` 中的一行，以及每条待核验变异的补丁能否作用于当前源码，有问题时立即报错。`replay` 和 `check` 不等待作者，检查文件与冻结的参照式不符时报错，返回 1。
 
 新一轮复核用单独的工作目录和运行者密钥。每步独占写入，重试时先验证已有冻结记录。独立会话重新表述参照命题后，证明作者用 `reference --write` 把签名的参照式写进这种边界的检查文件，再更新证明，见「检查文件的声明」。新增分歧候选和变异的具体证明登记在对象目录的证明对应表 `proof_plan.json` 中。直接执行的 Lean 源码来自仓库里可审查的证明文件。
 
@@ -52,9 +61,11 @@ python3 tasks/review_lean.py approve --target mixed_field_ising --boundary openF
 ```
 之后重放时通过 `LEAN_HUMAN_PUBLIC_KEY` 提供可信人工公钥。将通过重放的阶段文件、报告及所需人工签批一起提交到 `catalog/lean_reviews/`。签批同时在 `approved_units/` 中写入一个以报告摘要命名的文件，它与 `human.json` 一起提交，缺少时重放报错。
 
-参数子域用 `--condition` 指定，与 `--boundary` 二选一，取值是 TOML 的 `[conditions]` 中的键。第一次 `run` 冻结参照式后停下，提示检查文件尚未写明这个参照式。把签名的参照式写进该子域的检查文件并证出等价后再次 `run`，见「参数域用例」。
+参数子域用 `--condition` 指定，与 `--boundary` 二选一，取值是 TOML 的 `[conditions]` 中的键。第一次 `run` 冻结参照式后停下，返回 3，提示检查文件尚未写明这个参照式。用 `reference --write` 把签名的参照式写进该子域的检查文件，证出等价后再次 `run`，见「参数域用例」。
 
 ```sh
+python3 tasks/review_lean.py run --target mixed_field_ising --condition nonzeroCouplings --key "$review_signing_key"
+python3 tasks/review_lean.py reference --target mixed_field_ising --condition nonzeroCouplings --write
 python3 tasks/review_lean.py run --target mixed_field_ising --condition nonzeroCouplings --key "$review_signing_key"
 python3 tasks/review_lean.py replay --target mixed_field_ising --condition nonzeroCouplings
 ```
@@ -411,7 +422,7 @@ Lean 回执随 PR 提交，由复核运行者签名。回执引用盲读前已�
 | 不经审核者重放 | `review_lean.py replay` | 重现同一份报告，仍待人工 |
 | 用运行者密钥签批 | `review_lean.py approve` | 拒绝，不留下签批文件 |
 | 用审核者密钥签批后重放 | `review_lean.py approve`，`replay` | `human_approved` |
-| 签发一个参数子域，检查文件尚未写 | `review_lean.py run --condition` | 失败，参照式已冻结 |
+| 签发一个参数子域，检查文件尚未写 | `review_lean.py run --condition` | 返回 3，参照式已冻结 |
 | 写入检查文件后签发并重放 | `review_lean.py run --condition`，`replay --condition` | 自动通过，不转人工 |
 | 重放边界报告 | `review_lean.py replay` | 仍是同一份报告，`human_approved` |
 

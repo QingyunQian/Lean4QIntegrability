@@ -137,6 +137,27 @@ def variant_sources(name, variant, boundary):
     }
 
 
+def preflight(name, boundary):
+    """Check the tables of a boundary before a reviewer session starts.
+
+    The blind control has a row in CASES, every row is on this boundary, and the patch
+    of every mutation that the boundary checks applies to the source as it stands.
+    """
+    table = settings(name, boundary)
+    cases = getattr(table, "CASES", {})
+    require(
+        table.BLIND_CONTROL in cases,
+        f"{name}/{boundary}: CASES has no row for the blind control {table.BLIND_CONTROL}",
+    )
+    for variant, row in cases.items():
+        require(
+            row[0]["boundary"] == boundary,
+            f"{name}/{boundary}: the case of {variant} is on another boundary",
+        )
+    for variant in [*cases, *getattr(table, "DOMAIN_VARIANTS", {})]:
+        patches(name, variant, boundary)
+
+
 def template(name, boundary):
     return boundary_file(name, boundary, "Checks.lean")
 

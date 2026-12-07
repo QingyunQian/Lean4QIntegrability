@@ -16,6 +16,8 @@ from status import CODE, ROOT, RULE, SUBDOMAIN, sections, table_cells, visible_l
 from . import registry
 
 HERE = registry.HERE
+# Where the signed stages and reports of every review lie, unless a run names another place.
+WORK = "catalog/lean_reviews"
 SECTIONS = {
     "models": (
         "Hamiltonian",

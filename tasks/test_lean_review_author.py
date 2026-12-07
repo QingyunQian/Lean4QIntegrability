@@ -10,15 +10,30 @@ boundary cases, so they run before any entry is registered.
 
 import contextlib
 import io
+import itertools
 import os
+import re
 import subprocess
+import sys
 from unittest.mock import patch
 
-from lean_review import checks, conditions, reference, sessions
+import review_lean
+from lean_review import (
+    checks,
+    conditions,
+    discrepancy,
+    pipeline,
+    reference,
+    sessions,
+    units,
+)
+from lean_review.packet import PREFIX
+from lean_review.targets.spin_half import hooks as spin_half
+from lean_review.targets.spin_half import probes
 from model_review.packet import digest
 from model_review.signatures import sign
-from model_review.storage import save
-from test_lean_review_boundaries import NAME, ChainFixture
+from model_review.storage import read, save
+from test_lean_review_boundaries import CHAIN_BOUNDARIES, CHAIN_TABLES, NAME, ChainFixture
 
 ONE_SITE = "fun (p : Parameters) (s t : Fin 1 → Fin 2) => if s 0 = t 0 then -(p.J : ℂ) else 0"
 SIZES = "fun (N : ℕ) => 1 ≤ N"
@@ -265,6 +280,287 @@ class ReferenceTests(AuthorFixture):
             self.show(condition="nonzero", write=True)
             conditions.kernel(NAME, "nonzero", PREDICATE)
         self.assertNotIn("set_option", prove.call_args.args[1])
+
+
+def ring(n, coupling=1):
+    return {"n": n, "boundary": "periodic", "parameters": {"J": coupling}}
+
+
+def value(request, row, column, variant="original"):
+    """One entry of the demo chain `-J ∑ Z_j Z_{j+1}`, as registered or as mutated."""
+    if row != column:
+        return 0
+    n, coupling = request["n"], request["parameters"]["J"]
+    spins = [1 - 2 * int(bit) for bit in row]
+    closed = request["boundary"] == "periodic" and not (variant == "selfBond" and n == 1)
+    bonds = sum(spins[j] * spins[(j + 1) % n] for j in range(n if closed else n - 1))
+    return {"sign": 1, "double": -2}.get(variant, -1) * coupling * bonds
+
+
+def matrix(request, variant="original"):
+    basis = ["".join(bits) for bits in itertools.product("01", repeat=request["n"])]
+    return {
+        "basis": basis,
+        "matrix": [[value(request, r, c, variant) for c in basis] for r in basis],
+    }
+
+
+# What the kernel is asked about one entry: the parameter, the size, the two basis
+# states, the claimed value and, for a mutation, the value it must differ from.
+STATED = re.compile(
+    r"\{ J := (-?\d+) \}.*?hamiltonian (\d+) .*?!\[([01, ]+)\].*?!\[([01, ]+)\]"
+    r"[^=≠]*= \((-?\d+) : ℂ\)(?:.*?≠ \((-?\d+) : ℂ\))?",
+    re.DOTALL,
+)
+
+
+def kernel(name, source, variant="original", boundary="periodic"):
+    """Stand in for the kernel: prove a stated entry exactly when it has that value."""
+    coupling, n, row, column, claimed, rejected = STATED.search(source).groups()
+    request = {"n": int(n), "boundary": boundary, "parameters": {"J": int(coupling)}}
+    actual = value(request, row.replace(", ", ""), column.replace(", ", ""), variant)
+    if actual != int(claimed) or (rejected is not None and actual == int(rejected)):
+        raise ValueError("unsolved goals")
+    return {theorem: ["propext"] for theorem in re.findall(r"^theorem (\w+)", source, re.M)}
+
+
+def proposal(change, request, row, original, mutated):
+    return {
+        "change": change,
+        "input": request,
+        "row": row,
+        "column": row,
+        "original": original,
+        "mutated": mutated,
+        "reason": "The bond term changes on this diagonal entry.",
+    }
+
+
+SIGN = proposal("Reverse the sign of the bond.", ring(2), "00", -2, 2)
+SELF_BOND = proposal("Drop the bond of the one-site ring.", ring(1), "0", -1, 0)
+REQUIRED = (
+    "basis", "operator_terms", "boundaries", "sizes", "parameters", "constraints",
+    "core", "blind_findings", "lean_crosswalk",
+)  # fmt: skip
+
+
+class ReviewFixture(AuthorFixture):
+    """A whole run on the demo chain. The sessions, the upstream programs and the
+    kernel are stood in for; the stages, their signatures and the report are real."""
+
+    def setUp(self):
+        super().setUp()
+        (self.target / "target.py").write_text(CHAIN_TABLES + 'FIELD_TYPES = "J : ℝ"\n')
+        self.checks().write_text(RING_CHECKS)
+        self.asked = []
+        self.answers = {
+            "reference": dict(RING_REFERENCE),
+            NAME + "-original-blind": {"code": "original", "reading": "", "ambiguities": []},
+            NAME + "-sign-blind": {"code": "sign", "reading": "", "ambiguities": []},
+            NAME + "-audit": {
+                "checks": {
+                    key: {"status": "match", "location": "Hamiltonian", "evidence": "Same."}
+                    for key in REQUIRED
+                },
+                "candidate": {
+                    "input": ring(2, 3),
+                    "predicted": {"row": "00", "column": "00", "value": -6},
+                    "derivation": "Two aligned bonds.",
+                },
+                "mutations": [SIGN, SELF_BOND],
+                "coverage": ["The one-site row is the theorem oneSite."],
+            },
+        }
+        evidence = {"programs": ["a", "b"], "cases": [], "outputs": []}
+        for context in (
+            patch.object(sessions, "answer", self.answer),
+            patch.object(pipeline, "upstream", return_value={"receipt": 1}),
+            patch.object(pipeline, "used_evidence", return_value=evidence),
+            patch.object(pipeline, "inspect", self.graph),
+            patch.object(pipeline, "inventory", return_value={"tasks": [], "proof_targets": []}),
+            patch.object(pipeline, "matrices", self.matrices),
+            patch.object(probes, "matrices", self.matrices),
+            patch.object(discrepancy, "matrices", self.matrices),
+            patch.object(checks, "prove", self.check_file_proofs),
+            patch.object(spin_half, "prove", kernel),
+            patch.object(probes, "prove", kernel),
+            patch.object(discrepancy, "prove", kernel),
+            patch.object(units, "unreviewed", return_value=[]),
+            patch.object(review_lean, "policy", self.policy),
+            patch.object(review_lean, "check_coverage"),
+            patch.object(review_lean, "command", return_value=""),
+            patch.object(conditions, "upstream"),
+            patch.object(conditions, "ROOT", self.root),
+            patch.object(conditions, "tools", return_value={"tasks/tool.py": "1"}),
+            patch.object(conditions, "inspect", self.graph),
+            patch.object(conditions, "prove", self.check_file_proofs),
+        ):
+            self.enterContext(context)
+
+    def policy(self, name, boundary):
+        files = review_lean.registry.files(name, boundary)
+        return {p.relative_to(self.root).as_posix(): digest(p.read_bytes()) for p in files}
+
+    def answer(self, work, label, prompt, key, *, parent, resume=None):
+        self.asked.append(label)
+        payload = {
+            "stage": label,
+            "parent": parent,
+            "prompt_sha256": digest(prompt.encode()),
+            "model": sessions.REVIEWER,
+            "session": resume or f"session-{work.name}-{label}",
+            "answer": self.answers[label],
+        }
+        if parent is None:
+            del payload["parent"]
+        envelope = sign(payload, key, sessions.ROLE)
+        save(work / (label + ".json"), envelope, exclusive=True)
+        return envelope
+
+    def graph(self, name, variant="original", boundary="periodic", roots=None):
+        chain = PREFIX + "DemoChain."
+        module = PREFIX + "Models.DemoChain.Basic"
+        rows = [
+            {"name": chain + "periodic", "type": "Model", "body": chain + "hamiltonian"},
+            {"name": chain + "hamiltonian", "type": "Op", "body": "bond term, " + variant},
+            {"name": chain + "nonzero", "type": chain + "Parameters → Prop", "body": "J ≠ 0"},
+            {"name": chain + "Parameters", "type": "Type", "body": "",
+             "fields": [chain + "Parameters.J"]},
+            {"name": chain + "Parameters.J", "type": chain + "Parameters → ℝ", "body": ""},
+        ]  # fmt: skip
+        root = roots[0] if roots else "DemoChain." + boundary
+        return {
+            "roots": [{"name": PREFIX + root, "axioms": []}],
+            "declarations": [{"module": module, "fields": [], **row} for row in rows],
+        }
+
+    def matrices(self, report, blind, aliases, *, boundary="periodic", replay=True, extra=None):
+        """The two upstream programs and a blind reading, at the signed case or at a probe."""
+        request = extra or ring(1)
+        upstream, third = matrix(request), matrix(request, blind["code"])
+        difference = None if upstream == third else {"index": [0, 0]}
+        outputs = [upstream, upstream, third]
+        return [{"source": "exact", "input": request, "outputs": outputs, "difference": difference}]
+
+    def check_file_proofs(self, name, source, variant="original", boundary="periodic"):
+        return {theorem: [] for theorem in re.findall(r"^theorem (\w+)", source, re.M)}
+
+    def main(self, command, *selection, key=True):
+        """Run the command line. Returns the exit status and what it printed."""
+        argv = ["review_lean.py", command, "--target", NAME, *selection]
+        argv += ["--work", str(self.work)]
+        if key and command == "run":
+            argv += ["--key", str(self.key)]
+        out, err = io.StringIO(), io.StringIO()
+        with (
+            patch.object(sys, "argv", argv),
+            contextlib.redirect_stdout(out),
+            contextlib.redirect_stderr(err),
+        ):
+            status = review_lean.main()
+        return status, out.getvalue() + err.getvalue()
+
+    def stages(self, boundary="periodic"):
+        return sorted(p.stem for p in (self.work / NAME / boundary).glob("*.json"))
+
+
+class EarlyStopTests(ReviewFixture):
+    """A run stops for the author as soon as the reference is frozen."""
+
+    def test_the_first_run_of_a_boundary_freezes_the_reference_and_stops(self):
+        self.checks().unlink()
+        status, printed = self.main("run", "--boundary", "periodic")
+        self.assertEqual(status, 3)
+        self.assertEqual(self.asked, ["reference"])
+        self.assertEqual(self.stages(), [NAME + "-upstream", "reference"])
+        self.assertIn("Lean review waits for the author", printed)
+        self.assertIn("reviews/demo_chain/periodic/reference.json", printed)
+        self.assertIn("boundaries/periodic/Checks.lean does not exist yet", printed)
+        self.assertIn(
+            f"review_lean.py reference --target {NAME} --boundary periodic "
+            f"--work {self.work} --write",
+            printed,
+        )
+        self.assertIn("No other reviewer session was started", printed)
+        # The command of the message writes the reference. The proofs are still missing.
+        status, printed = self.main("reference", "--boundary", "periodic", "--write")
+        self.assertEqual(status, 0)
+        status, printed = self.main("run", "--boundary", "periodic")
+        self.assertEqual(status, 3)
+        self.assertIn("Checks.lean does not state theorem sizes", printed)
+        self.assertIn("State and prove it there", printed)
+        # With the proofs the run goes on, and the frozen reference is not asked again.
+        self.checks().write_text(RING_CHECKS)
+        status, printed = self.main("run", "--boundary", "periodic")
+        self.assertEqual(
+            self.asked,
+            ["reference", NAME + "-original-blind", NAME + "-audit", NAME + "-sign-blind"],
+        )
+        self.assertIn("report", self.stages())
+
+    def test_a_check_file_with_another_reference_stops_before_the_blind_readings(self):
+        self.answers["reference"]["model_one_site"] = ONE_SITE.replace("else 0", "else (0 : ℂ)")
+        status, printed = self.main("run", "--boundary", "periodic")
+        self.assertEqual(status, 3)
+        self.assertEqual(self.asked, ["reference"])
+        self.assertIn("does not state refOneSite", printed)
+        self.assertIn("--write", printed)
+        self.assertEqual(self.main("reference", "--boundary", "periodic", "--write")[0], 0)
+        self.main("run", "--boundary", "periodic")
+        self.assertEqual(len(self.asked), 4)
+        # A replay finds every stage and every check file in place, or fails.
+        self.checks().write_text(RING_CHECKS)
+        with self.assertRaisesRegex(ValueError, "does not state refOneSite"):
+            self.main("replay", "--boundary", "periodic")
+
+    def test_the_first_run_of_a_predicate_freezes_the_reference_and_stops(self):
+        self.answers["reference"] = {"reference": PREDICATE, "rationale": "The row."}
+        self.answers["reveal"] = {
+            "checks": {
+                key: {"status": "match", "location": "row", "evidence": "Same."}
+                for key in conditions.CHECKS
+            }
+        }
+        path = conditions.check_file(NAME, "nonzero")
+        status, printed = self.main("run", "--condition", "nonzero")
+        self.assertEqual(status, 3)
+        self.assertEqual(self.asked, ["reference"])
+        self.assertEqual(
+            [p.name for p in conditions.folder(self.work, NAME, "nonzero").iterdir()],
+            ["reference.json"],
+        )
+        self.assertIn("conditions/nonzero/reference.json", printed)
+        self.assertIn("conditions/nonzero.lean does not exist yet", printed)
+        self.assertIn(f"reference --target {NAME} --condition nonzero", printed)
+        self.assertEqual(self.main("reference", "--condition", "nonzero", "--write")[0], 0)
+        status, printed = self.main("run", "--condition", "nonzero")
+        self.assertEqual(status, 3)
+        self.assertIn("does not state theorem equivalent", printed)
+        proof = "theorem equivalent (p : Parameters) :\n    nonzero p ↔ reference p := Iff.rfl\n\n"
+        path.write_text(path.read_text().replace("end ReviewChecks", proof + "end ReviewChecks"))
+        status, printed = self.main("run", "--condition", "nonzero")
+        self.assertEqual(status, 0)
+        self.assertEqual(self.asked, ["reference", "reveal"])
+        self.assertIn(f"{NAME}/nonzero: pass", printed)
+        self.assertEqual(self.main("replay", "--condition", "nonzero")[0], 0)
+
+    def test_the_target_directory_is_read_before_any_session(self):
+        own = self.target / "boundaries" / "periodic"
+        plan = (own / "proof_plan.json").read_text()
+        (own / "proof_plan.json").write_text("[]")
+        with self.assertRaisesRegex(ValueError, "has the one form"):
+            self.main("run", "--boundary", "periodic")
+        (own / "proof_plan.json").write_text(plan)
+        ring_tables = CHAIN_BOUNDARIES["periodic"]
+        for tables, message in (
+            (ring_tables | {"BLIND_CONTROL": "selfBond", "CASES": {}}, "no row for the blind control"),
+            (ring_tables | {"VARIANTS": {"selfBond": ("productSum c N", "x")}}, "occurs 0 times"),
+        ):
+            self.write_tables("periodic", tables)
+            with self.assertRaisesRegex(ValueError, message):
+                self.main("run", "--boundary", "periodic")
+        self.assertEqual(self.asked, [])
+        self.assertFalse((self.work / NAME).exists())
 
 
 if __name__ == "__main__":

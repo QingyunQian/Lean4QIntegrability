@@ -19,7 +19,14 @@ from model_review.signatures import authenticated
 from model_review.storage import read
 
 from . import registry, units
-from .checks import definition, ignores_binder, prove, unlinted
+from .checks import (
+    definition,
+    ignores_binder,
+    prove,
+    reference_command,
+    unlinted,
+    waiting,
+)
 from .evidence import upstream
 from .packet import (
     HERE,
@@ -287,7 +294,7 @@ def identity(name, key):
 def review(name, key, work, signing_key, seen):
     """Issue or independently replay the receipt of one registered predicate."""
     who = identity(name, key)
-    rules = policy(name, key)
+    shared = tools()
     where = folder(work, name, key)
     if signing_key:
         where.mkdir(parents=True, exist_ok=True)
@@ -299,6 +306,22 @@ def review(name, key, work, signing_key, seen):
     bound = binding(name, key, graph)
     reference = pilot.review("reference", reference_prompt(name, key, graph))
     term = frozen_term(reference["payload"]["answer"], key)
+    # The check file can only be written once the reference is frozen. A run stops
+    # here for its author, before the kernel and the reveal.
+    missing = unstated(name, key, term)
+    if missing:
+        selection = f"--target {name} --condition {key}"
+        raise waiting(
+            where / "reference.json",
+            check_file(name, key),
+            missing,
+            reference_command(selection, work),
+        )
+    rules = policy(name, key)
+    require(
+        all(rules[path] == value for path, value in shared.items()),
+        "Review rules changed during run",
+    )
     proved = kernel(name, key, term)
     frozen = pilot.record(
         "definition",

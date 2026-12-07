@@ -1,11 +1,12 @@
 """Generate assertions from signed model cases and run the pinned kernel on the review theorems."""
 
+import os
 import re
 
 from model_review.evaluate import require
 
 from . import registry
-from .packet import ALLOWED, TARGETS, declaration, lean, mapping
+from .packet import ALLOWED, ROOT, TARGETS, WORK, declaration, lean, mapping
 
 # The definitions of a model's check file that state the frozen reference: the field of
 # the reference answer, then the name, the type and whether the definition is
@@ -21,6 +22,50 @@ REFERENCES = {
 UNUSED = "set_option linter.unusedVariables false in\n"
 # The binders with which a reference term opens, as the prompts ask for them.
 BINDERS = re.compile(r"fun((?:\s*\([^()]*:[^()]*\))+)\s*=>")
+
+
+class AuthorAction(ValueError):
+    """The review cannot continue until the author of the check file has acted.
+
+    Nothing is wrong with the formalization and nothing of the run is lost: the frozen
+    stages are verified and used again by the next run.
+    """
+
+
+def reference_command(selection, work, write=True):
+    """The command that shows the frozen reference of one review or writes it.
+
+    `selection` is the part of the command line that names the review, such as
+    `--target xxz --boundary periodic`.
+    """
+    command = f"python3 tasks/review_lean.py reference {selection}"
+    if work.resolve() != (ROOT / WORK).resolve():
+        command += f" --work {work}"
+    return command + (" --write" if write else "")
+
+
+def waiting(stage, path, missing, command):
+    """The stop of a run whose check file does not state the frozen reference yet.
+
+    It names the signed stage, the check file and what the author does next. A
+    command that ends in `--write` puts the reference definitions into the file.
+    """
+    stage, shown = (os.path.relpath(x, ROOT) for x in (stage, path))
+    if not path.exists():
+        state = f"the check file {shown} does not exist yet"
+    else:
+        state = f"the check file {shown} does not state " + ", ".join(missing)
+    if path.exists() and all(m.startswith("theorem ") for m in missing):
+        advice = "State and prove it there"
+    elif command.endswith(" --write"):
+        advice = f"Write the reference there with\n  {command}\nthen complete the proofs"
+    else:
+        advice = f"Print the frozen terms with\n  {command}\nstate them there and prove them"
+    return AuthorAction(
+        f"The reference is frozen in {stage}, and {state}. {advice}, and run again. "
+        "No other reviewer session was started, and the next run verifies the frozen "
+        "reference and uses it again."
+    )
 
 
 def integer(value):

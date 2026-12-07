@@ -8,13 +8,14 @@ from pathlib import Path
 
 import tomllib
 from catalog_paths import mappings
-from lean_review import conditions, discrepancy, reference, registry, units
+from lean_review import checks, conditions, discrepancy, reference, registry, units
 from lean_review.crosswalk import review_crosswalk
 from lean_review.packet import (
     HERE,
     REVIEW_BOUNDARIES,
     ROOT,
     TARGETS,
+    WORK,
     binding,
     boundary_sections,
     command,
@@ -26,7 +27,13 @@ from lean_review.packet import (
     section_hashes,
     subdomains,
 )
-from lean_review.pipeline import Pilot, audit_fields, fingerprint, reference_prompt
+from lean_review.pipeline import (
+    Pilot,
+    audit_fields,
+    fingerprint,
+    proof_plan,
+    reference_prompt,
+)
 from lean_review.units import CORE_CHECK
 from lean_review_versions import published_pilot, replay_pilot
 from model_review.evaluate import require
@@ -37,6 +44,9 @@ from model_review.storage import read
 FORMAT = "lean-review-v7"
 # Tools that only the receipts of subdomain predicates run. They bind these themselves.
 CONDITION_TOOLS = ("conditions.py", "condition-reference.md", "condition-reveal.md")
+# The exit status of a run that stopped for the author of a check file. 0 is a pass,
+# 2 a report that awaits a person or a proof, and 1 a confirmed difference or an error.
+WAITING_FOR_AUTHOR = 3
 HELP = {
     "reference": "Print the frozen reference as the check file states it, or write it there",
 }
@@ -217,6 +227,37 @@ def adjudicate(name, audit, result, boundary="periodic", unreviewed=()):
     return {"decision": "pass", "findings": findings}
 
 
+def preflight(name, boundary):
+    """Read what a run needs of the target directory before a reviewer session starts.
+
+    A table or a file that is missing or malformed is then reported at once, and not
+    after the sessions and the kernel checks.
+    """
+    proof_plan(name, boundary)
+    require(
+        getattr(registry.settings(name, boundary), "BLIND_CONTROL", None),
+        f"{name}/{boundary}: the tables name no BLIND_CONTROL",
+    )
+    registry.optional(name, "preflight", boundary)
+
+
+def stated_reference(name, boundary, reference, folder, work):
+    """Stop a run for the author unless the check file states the frozen reference.
+
+    The check file can only be written once the reference is frozen, so the first run
+    of a boundary ends here. No other reviewer session has started by then.
+    """
+    missing = checks.unstated(name, reference, boundary)
+    if missing:
+        selection = f"--target {name} --boundary {boundary}"
+        raise checks.waiting(
+            folder / "reference.json",
+            checks.check_file(name, boundary),
+            missing,
+            checks.reference_command(selection, work, TARGETS[name] == "models"),
+        )
+
+
 def review_target(name, boundary, work, key, base, seen):
     """Issue or independently replay exactly one registered declaration."""
     published = published_pilot(name, boundary, work)
@@ -226,12 +267,14 @@ def review_target(name, boundary, work, key, base, seen):
     entry = declaration(mapping(name), boundary)
     identity = {"target": name, "boundary": boundary, "declaration": entry}
     folder = work / name / boundary
+    preflight(name, boundary)
     if key:
         folder.mkdir(parents=True, exist_ok=True)
     pilot = Pilot(folder, key)
     print(f"Checking {name}/{boundary} ({entry})", flush=True)
     blocks, frozen = pilot.prepare(name, boundary)
     reference = pilot.review("reference", reference_prompt(name, blocks, boundary))
+    stated_reference(name, boundary, reference["payload"]["answer"], folder, work)
     result = pilot.run_target(name, reference, blocks, frozen, boundary)
     stages = ["reference", name + "-upstream", name + "-audit"]
     if TARGETS[name] == "criteria":
@@ -366,7 +409,7 @@ def main():
         sub.add_argument(
             "--work",
             type=Path,
-            default=ROOT / "catalog/lean_reviews",
+            default=ROOT / WORK,
             help="Root containing <target>/<boundary>/report.json",
         )
         sub.add_argument(
@@ -449,12 +492,22 @@ def main():
     )
     key = getattr(args, "key", None)
     seen = set()
-    decisions = [
-        review_target(name, b, args.work, key, base, seen)
-        if b
-        else conditions.review(name, subdomain, args.work, key, seen)
-        for name, b, subdomain in registrations(args.work, target, boundary, condition)
-    ]
+    try:
+        decisions = [
+            review_target(name, b, args.work, key, base, seen)
+            if b
+            else conditions.review(name, subdomain, args.work, key, seen)
+            for name, b, subdomain in registrations(
+                args.work, target, boundary, condition
+            )
+        ]
+    except checks.AuthorAction as stop:
+        # Only a run that issues a report waits for its author. A replay has to
+        # find every stage and every check file in place.
+        if args.cmd != "run":
+            raise
+        print(f"Lean review waits for the author: {stop}", file=sys.stderr)
+        return WAITING_FOR_AUTHOR
     if "revise" in decisions:
         return 1
     return 0 if all(d in ("pass", "human_approved") for d in decisions) else 2
