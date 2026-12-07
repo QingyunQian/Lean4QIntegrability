@@ -12,6 +12,14 @@
 
 引用它的表述：[均匀最近邻自旋 1/2 链](../models/spin_half_nearest_neighbor.zh.md) · [无超出相互作用范围的局域守恒量](../criteria/no_higher_local_charges.zh.md)
 
+## Grabowski & Mathieu 1996
+
+`Grabowski1996` · M. P. Grabowski、P. Mathieu. *The structure of conserved charges in open spin chains*. Journal of Physics A: Mathematical and General 29, 7635–7650 (1996). · [doi:10.1088/0305-4470/29/23/024](https://doi.org/10.1088/0305-4470/29/23/024) · [arXiv:hep-th/9604079](https://arxiv.org/abs/hep-th/9604079)
+
+公式和定理的编号依据：arXiv v2。
+
+引用它的表述：[对易局域守恒量层级](../criteria/local_conserved_quantity_hierarchy.zh.md)
+
 ## Hokkyo 2025
 
 `Hokkyo2025` · Akihiro Hokkyo. *Rigorous Test for Quantum Integrability and Nonintegrability*. arXiv:2501.18400 (2025). · [arXiv:2501.18400](https://arxiv.org/abs/2501.18400)
@@ -66,7 +74,7 @@
 
 公式和定理的编号依据：arXiv v1。
 
-引用它的表述：[均匀最近邻自旋 1/2 链](../models/spin_half_nearest_neighbor.zh.md) · [无超出相互作用范围的局域守恒量](../criteria/no_higher_local_charges.zh.md)
+引用它的表述：[均匀最近邻自旋 1/2 链](../models/spin_half_nearest_neighbor.zh.md) · [对易局域守恒量层级](../criteria/local_conserved_quantity_hierarchy.zh.md) · [无超出相互作用范围的局域守恒量](../criteria/no_higher_local_charges.zh.md)
 
 ## Shiraishi & Sanatani 2026
 

@@ -8,6 +8,23 @@ Criteria are grouped by label. A label records whether the literature calls mode
 
 ## Labeled integrable
 
+### [Hierarchy of commuting local conserved quantities](local_conserved_quantity_hierarchy.md)
+
+`LocalConservedQuantityHierarchy` · Awaiting formalization
+
+A finite-range chain family satisfies this criterion if it admits a hierarchy of pairwise commuting local conserved quantities of strictly increasing exact ranges on sufficiently long chains.
+
+$$
+   r<k(1),qquad
+
+orall ainmathbb N_{ge1},quad k(a)<k(a+1) land 2k(a)le B(a).
+   
+$$
+
+| Input | On-site degrees of freedom | Boundary | Physical constraint | Interaction range |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | Any | Any | None | Any |
+
 ### [Reshetikhin condition](reshetikhin_condition.md)
 
 `ReshetikhinCondition` · Lean declaration: `periodic` [`ReshetikhinCondition.criterion`](../../Lean4QIntegrability/Criteria/ReshetikhinCondition/Basic.lean)

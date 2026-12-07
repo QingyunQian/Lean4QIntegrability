@@ -8,6 +8,23 @@
 
 ## 标为可积
 
+### [对易局域守恒量层级](local_conserved_quantity_hierarchy.zh.md)
+
+`LocalConservedQuantityHierarchy` · 待形式化
+
+若有限程链族在充分长的链上具有一列彼此对易、确切范围严格递增的局域守恒量，则满足此判据。
+
+$$
+   r<k(1),qquad
+
+orall ainmathbb N_{ge1},quad k(a)<k(a+1) land 2k(a)le B(a).
+   
+$$
+
+| 输入 | 单点自由度 | 边界 | 物理约束 | 相互作用范围 |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | 任意 | 任意 | 无 | 任意 |
+
 ### [Reshetikhin 条件](reshetikhin_condition.zh.md)
 
 `ReshetikhinCondition` · Lean 声明：`periodic` [`ReshetikhinCondition.criterion`](../../Lean4QIntegrability/Criteria/ReshetikhinCondition/Basic.lean)

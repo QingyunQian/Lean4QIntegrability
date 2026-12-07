@@ -12,6 +12,14 @@ Formulas and theorems are numbered as in: arXiv v3.
 
 Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_neighbor.md) · [Absence of local conserved quantities beyond the interaction range](../criteria/no_higher_local_charges.md)
 
+## Grabowski & Mathieu 1996
+
+`Grabowski1996` · M. P. Grabowski and P. Mathieu. *The structure of conserved charges in open spin chains*. Journal of Physics A: Mathematical and General 29, 7635–7650 (1996). · [doi:10.1088/0305-4470/29/23/024](https://doi.org/10.1088/0305-4470/29/23/024) · [arXiv:hep-th/9604079](https://arxiv.org/abs/hep-th/9604079)
+
+Formulas and theorems are numbered as in: arXiv v2.
+
+Cited by: [Hierarchy of commuting local conserved quantities](../criteria/local_conserved_quantity_hierarchy.md)
+
 ## Hokkyo 2025
 
 `Hokkyo2025` · Akihiro Hokkyo. *Rigorous Test for Quantum Integrability and Nonintegrability*. arXiv:2501.18400 (2025). · [arXiv:2501.18400](https://arxiv.org/abs/2501.18400)
@@ -66,7 +74,7 @@ Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_
 
 Formulas and theorems are numbered as in: arXiv v1.
 
-Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_neighbor.md) · [Absence of local conserved quantities beyond the interaction range](../criteria/no_higher_local_charges.md)
+Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_neighbor.md) · [Hierarchy of commuting local conserved quantities](../criteria/local_conserved_quantity_hierarchy.md) · [Absence of local conserved quantities beyond the interaction range](../criteria/no_higher_local_charges.md)
 
 ## Shiraishi & Sanatani 2026
 
