@@ -13,6 +13,9 @@ namespace periodic
 nonrec abbrev xx : Prop :=
   Claim XXZ.periodic ReshetikhinCondition.criterion XXZ.xx
 
+nonrec abbrev xxx : Prop :=
+  Claim XXZ.periodic ReshetikhinCondition.criterion XXZ.xxx
+
 end periodic
 
 end Lean4QIntegrability.Tasks.XXZ.ReshetikhinCondition
