@@ -73,7 +73,7 @@ class ApprovalFixture(ReviewFixture):
         with self.mapping.open("a") as stream:
             stream.write('positive = "DemoChain.positive"\n')
         self.plan((SIGN, "sign"), (SELF_BOND, "selfBond"))
-        self.reveal = {"condition": dict(MATCH), "lean_crosswalk": dict(MATCH)}
+        self.reveal = {key: dict(MATCH) for key in conditions.CHECKS}
 
     def keypair(self, name):
         key = self.root / name
@@ -103,7 +103,7 @@ class ApprovalFixture(ReviewFixture):
         """Issue one report with the runner key. Returns its exit status and what it printed."""
         flag, key = selection
         if flag == "--condition":
-            self.answers["reference"] = {"reference": TERMS[key], "rationale": "The row."}
+            self.answers["reference"] = {"reference": TERMS[key], "sizes": None, "rationale": "The row."}
             self.answers["reveal"] = {"checks": self.reveal}
             path = conditions.check_file(NAME, key)
             path.parent.mkdir(exist_ok=True)

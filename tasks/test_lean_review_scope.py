@@ -461,7 +461,11 @@ class PredicateReceiptTests(unittest.TestCase):
         for key, term in TERMS.items():
             (self.files / (key + ".lean")).write_text(check_file(key, term))
             self.answers[key] = {
-                "reference": {"reference": term, "rationale": "The row lists three conditions."},
+                "reference": {
+                    "reference": term,
+                    "sizes": None,
+                    "rationale": "The row lists three conditions.",
+                },
                 "reveal": {"checks": {
                     name: {"status": "match", "location": key, "evidence": "Same conjuncts."}
                     for name in conditions.CHECKS

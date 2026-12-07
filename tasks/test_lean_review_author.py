@@ -63,6 +63,10 @@ OPEN_REFERENCE = {
     "rationale": "One bond.",
 }
 PREDICATE = "fun (p : Parameters) => p.J ≠ 0"
+FROZEN_PREDICATE = {"reference": PREDICATE, "sizes": None, "rationale": "The row."}
+# The same row when it also admits even chain lengths only.
+EVEN = "fun (N : ℕ) => Even N"
+EVEN_PREDICATE = FROZEN_PREDICATE | {"sizes": EVEN}
 # A check file as an author completes it: a tactic, the reference and the proofs.
 RING_CHECKS = f"""import Lean4QIntegrability.Models.DemoChain.Conditions
 
@@ -280,7 +284,7 @@ class ReferenceTests(AuthorFixture):
 
     def test_the_reference_of_a_predicate_is_written_without_an_option(self):
         path = conditions.check_file(NAME, "nonzero")
-        self.freeze({"reference": PREDICATE, "rationale": "The row."}, condition="nonzero")
+        self.freeze(FROZEN_PREDICATE, condition="nonzero")
         self.assertIn(
             f"def reference : Parameters → Prop :=\n  {PREDICATE}\n",
             self.show(condition="nonzero"),
@@ -298,15 +302,15 @@ class ReferenceTests(AuthorFixture):
         )
         proof = "theorem equivalent (p : Parameters) :\n    nonzero p ↔ reference p := Iff.rfl\n\n"
         path.write_text(path.read_text().replace("end ReviewChecks", proof + "end ReviewChecks"))
-        self.assertEqual(conditions.unstated(NAME, "nonzero", PREDICATE), [])
+        self.assertEqual(conditions.unstated(NAME, "nonzero", FROZEN_PREDICATE), [])
         # The whole parameter space: the term ignores `p`, and the file may set no option.
         whole = "fun (p : Parameters) => True"
-        self.freeze({"reference": whole, "rationale": "No condition."}, condition="nonzero")
+        self.freeze({"reference": whole, "sizes": None, "rationale": "No condition."}, condition="nonzero")
         self.show(condition="nonzero", write=True)
         self.assertNotIn("set_option", path.read_text())
         self.assertIn(proof, path.read_text())
         with patch.object(conditions, "prove", return_value={"equivalent": []}) as prove:
-            conditions.kernel(NAME, "nonzero", whole)
+            conditions.kernel(NAME, "nonzero", FROZEN_PREDICATE | {"reference": whole})
         # The runner compiles the prescribed definition with the linter off.
         self.assertIn(
             "set_option linter.unusedVariables false in\n"
@@ -314,10 +318,85 @@ class ReferenceTests(AuthorFixture):
             prove.call_args.args[1],
         )
         with patch.object(conditions, "prove", return_value={"equivalent": []}) as prove:
-            self.freeze({"reference": PREDICATE, "rationale": "The row."}, condition="nonzero")
+            self.freeze(FROZEN_PREDICATE, condition="nonzero")
             self.show(condition="nonzero", write=True)
-            conditions.kernel(NAME, "nonzero", PREDICATE)
+            conditions.kernel(NAME, "nonzero", FROZEN_PREDICATE)
         self.assertNotIn("set_option", prove.call_args.args[1])
+
+    def sized(self):
+        """Register a size set for the subdomain of the demo chain."""
+        with self.mapping.open("a") as stream:
+            stream.write('\n[sizes]\nnonzero = "DemoChain.evenSizes"\n')
+
+    def test_the_sizes_are_compared_when_the_row_and_the_model_both_state_them(self):
+        path = conditions.check_file(NAME, "nonzero")
+        # The row restricts the chain length and the model registers no size set.
+        self.freeze(EVEN_PREDICATE, condition="nonzero")
+        self.assertEqual(list(conditions.definitions(NAME, "nonzero", EVEN_PREDICATE)), ["reference"])
+        self.assertNotIn("referenceSizes", self.show(condition="nonzero"))
+        # With a registered set the check file states the frozen sizes as well.
+        self.sized()
+        printed = self.show(condition="nonzero")
+        self.assertIn(f"def referenceSizes : ℕ → Prop :=\n  {EVEN}\n", printed)
+        self.assertIn("0 < N → (N ∈ evenSizes ↔ referenceSizes N)", printed)
+        printed = self.show(condition="nonzero", write=True)
+        self.assertIn(
+            "does not state yet: theorem equivalent, theorem sizesEquivalent", printed
+        )
+        self.assertIn(
+            f"def reference : Parameters → Prop :=\n  {PREDICATE}\n\n"
+            f"def referenceSizes : ℕ → Prop :=\n  {EVEN}\n",
+            path.read_text(),
+        )
+        proofs = (
+            "theorem equivalent (p : Parameters) :\n    nonzero p ↔ reference p := Iff.rfl\n\n"
+            "theorem sizesEquivalent (N : ℕ) :\n"
+            "    0 < N → (N ∈ evenSizes ↔ referenceSizes N) := fun _ => Iff.rfl\n\n"
+        )
+        path.write_text(path.read_text().replace("end ReviewChecks", proofs + "end ReviewChecks"))
+        self.assertEqual(conditions.unstated(NAME, "nonzero", EVEN_PREDICATE), [])
+        both = {"equivalent": [], "sizesEquivalent": []}
+        with patch.object(conditions, "prove", return_value=both) as prove:
+            proved = conditions.kernel(NAME, "nonzero", EVEN_PREDICATE)
+        # The equivalence is stated once more on the registered name.
+        self.assertIn(
+            f"example (N : ℕ) : 0 < N → (N ∈ {PREFIX}DemoChain.evenSizes ↔ "
+            "ReviewChecks.referenceSizes N) := ReviewChecks.sizesEquivalent N",
+            prove.call_args.args[1],
+        )
+        self.assertEqual(
+            proved["sizes"],
+            {"reference": EVEN, "registered": "DemoChain.evenSizes", "proved": True},
+        )
+        self.assertIsNone(conditions.unmatched_sizes(proved["sizes"]))
+        with patch.object(conditions, "prove", return_value={"equivalent": []}):
+            with self.assertRaisesRegex(ValueError, "Missing equivalence theorem of the sizes"):
+                conditions.kernel(NAME, "nonzero", EVEN_PREDICATE)
+
+    def test_sizes_on_one_side_alone_are_not_compared(self):
+        self.sized()
+        # A registered set and a row that restricts nothing: the file states no sizes.
+        self.assertEqual(
+            list(conditions.statements(NAME, "nonzero", FROZEN_PREDICATE)), ["theorem equivalent"]
+        )
+        for answer, message in (
+            ({"reference": PREDICATE}, "does not say whether the row restricts"),
+            (FROZEN_PREDICATE | {"sizes": "fun N => Even N"}, "neither null nor a single-line term"),
+            (FROZEN_PREDICATE | {"sizes": EVEN + "\n"}, "neither null nor a single-line term"),
+        ):
+            with self.subTest(answer=answer), self.assertRaisesRegex(ValueError, message):
+                conditions.frozen_sizes(answer, "nonzero")
+        registered = {"reference": None, "registered": "DemoChain.evenSizes", "proved": False}
+        frozen = {"reference": EVEN, "registered": None, "proved": False}
+        self.assertIn("registers the size set DemoChain.evenSizes", conditions.unmatched_sizes(registered))
+        self.assertIn("registers no size set", conditions.unmatched_sizes(frozen))
+        self.assertIsNone(conditions.unmatched_sizes(frozen | {"reference": None}))
+        match = {key: {"status": "match", "evidence": "Same."} for key in conditions.CHECKS}
+        for sizes in (registered, frozen):
+            verdict = conditions.adjudicate(match, sizes=sizes)
+            self.assertEqual(verdict["decision"], "human")
+            self.assertEqual([f["check"] for f in verdict["findings"]], ["registered_sizes"])
+        self.assertEqual(conditions.adjudicate(match, sizes=None)["decision"], "pass")
 
 
 class OneSiteTests(AuthorFixture):
@@ -725,7 +804,7 @@ class EarlyStopTests(ReviewFixture):
             self.main("replay", "--boundary", "periodic")
 
     def test_the_first_run_of_a_predicate_freezes_the_reference_and_stops(self):
-        self.answers["reference"] = {"reference": PREDICATE, "rationale": "The row."}
+        self.answers["reference"] = FROZEN_PREDICATE
         self.answers["reveal"] = {
             "checks": {
                 key: {"status": "match", "location": "row", "evidence": "Same."}
@@ -815,7 +894,7 @@ class EarlyStopTests(ReviewFixture):
         self.assertEqual(self.asked, [])
         # The reference is frozen and its check file is written. The other stages
         # and the receipt are still missing, and each is reported the same way.
-        self.answers["reference"] = {"reference": PREDICATE, "rationale": "The row."}
+        self.answers["reference"] = FROZEN_PREDICATE
         self.assertEqual(self.main("run", "--condition", "nonzero")[0], 3)
         self.assertEqual(self.main("reference", "--condition", "nonzero", "--write")[0], 0)
         path = conditions.check_file(NAME, "nonzero")
@@ -1088,7 +1167,7 @@ class ReportTests(ReviewFixture):
         self.assertEqual(read(folder / "report.json"), replaced)
 
     def test_the_receipt_of_a_predicate_is_written_again_with_its_check_file(self):
-        self.answers["reference"] = {"reference": PREDICATE, "rationale": "The row."}
+        self.answers["reference"] = FROZEN_PREDICATE
         self.answers["reveal"] = {
             "checks": {
                 key: {"status": "match", "location": "row", "evidence": "Same."}
@@ -1111,6 +1190,59 @@ class ReportTests(ReviewFixture):
         self.assertEqual(self.main("run", "--condition", "nonzero")[0], 0)
         self.assertNotEqual(read(report), first)
         self.assertEqual(self.asked, ["reference", "reveal"])
+        self.assertEqual(self.main("replay", "--condition", "nonzero")[0], 0)
+
+    def test_a_row_that_restricts_the_chain_length_waits_for_a_size_set(self):
+        self.answers["reference"] = EVEN_PREDICATE
+        self.answers["reveal"] = {
+            "checks": {
+                key: {"status": "match", "location": "row", "evidence": "Same."}
+                for key in conditions.CHECKS
+            }
+        }
+        path = conditions.check_file(NAME, "nonzero")
+        proof = "theorem equivalent (p : Parameters) :\n    nonzero p ↔ reference p := Iff.rfl\n"
+        path.parent.mkdir()
+        path.write_text(
+            "namespace ReviewChecks\n\n" + conditions.reference_definition(PREDICATE)
+            + "\n" + proof + "\nend ReviewChecks\n"
+        )
+        report = conditions.folder(self.work, NAME, "nonzero") / "report.json"
+        # Without a registered size set the receipt goes to a person.
+        status, printed = self.main("run", "--condition", "nonzero")
+        self.assertEqual(status, 2)
+        payload = read(report)["payload"]
+        self.assertIsNone(payload["result"]["binding"]["registration"]["sizes"])
+        self.assertEqual(
+            [f["check"] for f in payload["verdict"]["findings"]], ["registered_sizes"]
+        )
+        self.assertIn("registers no size set", printed)
+        self.assertIn("remove", printed)
+        # Once the model registers one, the run waits for the check file to compare the
+        # sizes, and the stages signed for the old registration are removed.
+        with self.mapping.open("a") as stream:
+            stream.write('\n[sizes]\nnonzero = "DemoChain.evenSizes"\n')
+        status, printed = self.main("run", "--condition", "nonzero")
+        self.assertEqual(status, 3)
+        self.assertIn("does not state referenceSizes, theorem sizesEquivalent", printed)
+        self.main("reference", "--condition", "nonzero", "--write", key=False)
+        sizes = (
+            "theorem sizesEquivalent (N : ℕ) :\n"
+            "    0 < N → (N ∈ evenSizes ↔ referenceSizes N) := fun _ => Iff.rfl\n"
+        )
+        path.write_text(path.read_text().replace("end ReviewChecks", sizes + "\nend ReviewChecks"))
+        with self.assertRaisesRegex(ValueError, "Stale stage: definition"):
+            self.main("run", "--condition", "nonzero")
+        for stage in ("definition", "reveal"):
+            (report.parent / (stage + ".json")).unlink()
+        self.assertEqual(self.main("run", "--condition", "nonzero")[0], 0)
+        payload = read(report)["payload"]
+        self.assertEqual(
+            payload["result"]["kernel"]["sizes"],
+            {"reference": EVEN, "registered": "DemoChain.evenSizes", "proved": True},
+        )
+        self.assertEqual(payload["result"]["binding"]["registration"]["sizes"], "DemoChain.evenSizes")
+        self.assertEqual(self.asked, ["reference", "reveal", "reveal"])
         self.assertEqual(self.main("replay", "--condition", "nonzero")[0], 0)
 
 
