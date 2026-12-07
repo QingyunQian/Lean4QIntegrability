@@ -1286,6 +1286,79 @@ class FurtherEntryTests(ReviewFixture):
         self.assertNotIn(EVEN_SIZES, ring)
         self.assertEqual(chain, copy.split("noncomputable def evenOpen")[1])
 
+    def lifted(self, host, statement="∀ v0 ∈ {v1 : ℕ | 0 < v1 ∧ Even v1}, 0 < v0", last=False):
+        """The graph of the restricted open chain, with the proof Lean lifts out of it.
+
+        Lean names that proof after the declaration that needed it first, `host`.
+        """
+        chain = PREFIX + "DemoChain."
+        proof = f"{chain}{host}._proof_1"
+        match = f"{chain}{host}.match_1"
+        rows = [
+            {"name": chain + "evenOpen", "type": "Model", "body": f"sizes, {proof}, {match}"},
+            {"name": chain + "evenField", "type": chain + "Parameters → Prop", "body": "J ≠ 0"},
+            {"name": chain + "Parameters", "type": "Type", "body": "",
+             "fields": [chain + "Parameters.J"]},
+            {"name": chain + "Parameters.J", "type": chain + "Parameters → ℝ", "body": ""},
+            {"name": PREFIX + "Chain.offset._proof_1", "type": "0 < 1", "body": "",
+             "module": PREFIX + "Core.Lattice.Chain"},
+        ]  # fmt: skip
+        lifted = [
+            {"name": proof, "type": statement, "body": ""},
+            # A matcher that uses the lifted proof is named after it.
+            {"name": match, "type": "Sort", "body": f"casesOn {proof}"},
+        ]
+        rows = rows + lifted if last else lifted[::-1] + rows
+        module = PREFIX + "Models.DemoChain.Conditions"
+        return {
+            "roots": [{"name": chain + "evenOpen", "axioms": []}],
+            "declarations": [{"module": module, "fields": [], **row} for row in rows],
+        }
+
+    def test_a_lifted_proof_is_bound_by_its_statement_and_not_by_its_first_user(self):
+        # The same family, read while the ring comes first in the file and after the
+        # ring was removed: Lean names the lifted proof after another declaration.
+        before = packet.shared(self.lifted("evenPeriodic"))
+        after = packet.shared(self.lifted("evenOpen", last=True))
+        self.assertEqual(before, after)
+        text = json.dumps(before, ensure_ascii=False)
+        self.assertNotIn("evenPeriodic", text)
+        self.assertNotRegex(text, r"DemoChain\.\w+\._proof_1|\.match_1")
+        names = [row["name"] for row in before["declarations"]]
+        proof, match = sorted(names[-2:], key=lambda n: "match" in n)
+        self.assertRegex(proof, "^" + re.escape(packet.SHARED) + r"proof_[0-9a-f]{16}$")
+        self.assertRegex(match, "^" + re.escape(packet.SHARED) + r"match_[0-9a-f]{16}$")
+        rows = {row["name"]: row for row in before["declarations"]}
+        self.assertEqual(rows[PREFIX + "DemoChain.evenOpen"]["body"], f"sizes, {proof}, {match}")
+        self.assertEqual(rows[match]["body"], "casesOn " + proof)
+        # A constant of Core keeps its name: the report binds that file.
+        self.assertIn(PREFIX + "Chain.offset._proof_1", rows)
+        self.assertEqual(packet.constants(before), packet.constants(after))
+        self.assertEqual(packet.anonymous(NAME, before), packet.anonymous(NAME, after))
+        # Another statement is another constant, and so is what mentions it.
+        other = packet.shared(self.lifted("evenOpen", statement="∀ v0 ∈ {v1 : ℕ | 0 < v1}, 0 < v0"))
+        changed = {row["name"] for row in other["declarations"]} - set(rows)
+        self.assertEqual(len(changed), 2)
+        self.assertNotEqual(
+            packet.constants(other)[PREFIX + "DemoChain.evenOpen"],
+            packet.constants(before)[PREFIX + "DemoChain.evenOpen"],
+        )
+        # A control that changes the statement is read under the names of the original.
+        _, table = packet.anonymous(NAME, before)
+        control, extended = packet.anonymous(NAME, other, table["constants"])
+        self.assertEqual(extended["constants"] | table["constants"], extended["constants"])
+        self.assertEqual(len(set(extended["constants"].values())), len(table["constants"]) + 2)
+        self.assertNotIn(PREFIX + "Auxiliary", json.dumps(control, ensure_ascii=False))
+
+    def test_lifted_proofs_with_one_statement_are_one_constant(self):
+        graph = self.lifted("evenPeriodic")
+        twin = {**graph["declarations"][1], "name": PREFIX + "DemoChain.evenOpen._proof_2"}
+        merged = packet.shared({**graph, "declarations": [*graph["declarations"], twin]})
+        self.assertEqual(merged, packet.shared(graph))
+        graph["roots"][0]["name"] = PREFIX + "DemoChain.evenPeriodic._proof_1"
+        with self.assertRaisesRegex(ValueError, "A reviewed entry is an auxiliary constant"):
+            packet.shared(graph)
+
     def test_the_tables_of_further_entries_are_checked_before_any_session(self):
         both = FURTHER_TABLES
         pair = "def domain_sources(variant):\n    return ('theorem a : True', 'theorem a : True')\n"

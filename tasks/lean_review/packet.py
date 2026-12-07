@@ -52,6 +52,12 @@ BOUNDARY_SETTINGS = (SETTING, "Allowed sizes")
 GUIDE = "catalog/models/README.md"
 IDENT = re.compile(r"[^\W\d][\w']*(?:\.[^\W\d][\w']*)*")
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
+# Lean lifts a proof nested in a term into a theorem `<declaration>._proof_N` and the
+# branches of a `match` into a definition `<declaration>.match_N`, named after the
+# declaration that needed it first, and a later declaration with the same term uses
+# that constant again. `shared` names these constants by their content instead.
+AUXILIARY = re.compile(r"\.(_?proof|match)_\d+$")
+SHARED = PREFIX + "Auxiliary."
 
 
 def mapping(name):
@@ -169,10 +175,71 @@ def inspect(name, variant="original", boundary="periodic", roots=None):
         variant=variant,
         boundary=boundary,
     )
-    graph = json.loads(output)
+    graph = shared(json.loads(output))
     for row in graph["roots"]:
         require(set(row["axioms"]) <= ALLOWED, f"Unreviewed axiom: {row}")
     return graph
+
+
+def shared(graph):
+    """The graph with each auxiliary constant outside Core named by its content.
+
+    The name Lean gives such a constant says which declaration needed it first, so the
+    report of one boundary would name a declaration of another boundary and expire
+    with it. Here a lifted proof is named by its statement and a matcher by its type
+    and body, whichever declaration they were made for. Constants of Core keep their
+    names: a report binds the Core sources as files.
+    """
+    rows = graph["declarations"]
+    pending = {
+        r["name"]: r for r in rows if not core(r) and AUXILIARY.search(r["name"])
+    }
+    require(
+        not {r["name"] for r in graph["roots"]} & pending.keys(),
+        "A reviewed entry is an auxiliary constant",
+    )
+    names = {}
+
+    def rename(text):
+        return IDENT.sub(lambda m: names.get(m[0], m[0]), text)
+
+    def content(row):
+        return [rename(row["type"]), rename(row["body"]), [rename(f) for f in row["fields"]]]
+
+    while pending:
+        # An auxiliary constant can mention another one, which is named first.
+        ready = sorted(
+            name
+            for name, row in pending.items()
+            if not set(IDENT.findall(json.dumps(content(row), ensure_ascii=False)))
+            & (pending.keys() - {name})
+        )
+        require(ready, "Auxiliary constants mention each other in a circle")
+        for name in ready:
+            row = pending.pop(name)
+            kind = AUXILIARY.search(name)[1].lstrip("_")
+            text = json.dumps([kind, *content(row)], ensure_ascii=False)
+            names[name] = f"{SHARED}{kind}_{digest(text.encode())[:16]}"
+    kept, lifted = [], {}
+    for row in rows:
+        new = {
+            **row,
+            "name": rename(row["name"]),
+            "type": rename(row["type"]),
+            "body": rename(row["body"]),
+            "fields": [rename(f) for f in row["fields"]],
+        }
+        if row["name"] not in names:
+            kept.append(new)
+            continue
+        # Two constants with one name by content are one constant to a reader.
+        same = lifted.setdefault(new["name"], new)
+        require(
+            content(same) == content(new),
+            f"Auxiliary constants differ under one name: {new['name']}",
+        )
+    # Where Lean lists an auxiliary constant depends on its first name as well.
+    return {**graph, "declarations": [*kept, *(lifted[n] for n in sorted(lifted))]}
 
 
 def anonymous(name, graph, aliases=None):
@@ -182,6 +249,13 @@ def anonymous(name, graph, aliases=None):
     )
     if aliases is None:
         aliases = {n: f"D{i}" for i, n in enumerate(private)}
+    else:
+        # A mutation can change the statement of a lifted proof, which then has
+        # another name by content and no alias yet.
+        fresh = [n for n in private if n not in aliases and n.startswith(SHARED)]
+        taken = set(aliases.values())
+        free = [f"D{i}" for i in range(len(aliases) + len(fresh)) if f"D{i}" not in taken]
+        aliases = {**aliases, **dict(zip(fresh, free))}
     require(
         set(private) <= aliases.keys() and len(set(aliases.values())) == len(aliases),
         "Anonymization map does not cover this variant",
