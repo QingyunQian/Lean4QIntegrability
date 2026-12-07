@@ -1,0 +1,22 @@
+id = "SpinHalfNearestNeighbor"
+module = "Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Conditions"
+description = "Spin-1/2 chain with arbitrary uniform real oriented exchange and a uniform magnetic field."
+
+[boundaries]
+periodic = "SpinHalfNearestNeighbor.periodic"
+openFree = "SpinHalfNearestNeighbor.openFree"
+
+[conditions]
+symmetricExchange = "SpinHalfNearestNeighbor.symmetricExchange"
+nonsymmetricExchange = "SpinHalfNearestNeighbor.nonsymmetricExchange"
+freeSpins = "SpinHalfNearestNeighbor.freeSpins"
+isingLongitudinal = "SpinHalfNearestNeighbor.isingLongitudinal"
+isingTransverse = "SpinHalfNearestNeighbor.isingTransverse"
+isingMixed = "SpinHalfNearestNeighbor.isingMixed"
+xyNormalField = "SpinHalfNearestNeighbor.xyNormalField"
+xyInPlaneComponent = "SpinHalfNearestNeighbor.xyInPlaneComponent"
+xxx = "SpinHalfNearestNeighbor.xxx"
+xxzAxialField = "SpinHalfNearestNeighbor.xxzAxialField"
+xxzOffAxisField = "SpinHalfNearestNeighbor.xxzOffAxisField"
+xyzZeroField = "SpinHalfNearestNeighbor.xyzZeroField"
+xyzNonzeroField = "SpinHalfNearestNeighbor.xyzNonzeroField"

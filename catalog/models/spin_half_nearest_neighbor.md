@@ -109,3 +109,33 @@ The nonintegrable subdomains are `isingMixed`, `xyInPlaneComponent`, `xxzOffAxis
 Cutting the closing bond and retaining both end fields defines the free-end extension for every $J$. The eleven parameter regions remain defined on this chain. The full classification in `Sanatani2026a`, Table 1, has periodic boundary conditions.
 
 For `isingMixed`, choose the exchange axis as $z$ and the perpendicular field component along $x$. Yuuya Chiba gives the open Hamiltonian in `Chiba2024`, Section V.A, Eq. (130), with an overall minus sign relative to the same couplings here. By Eq. (132), every conserved quantity on this chain of range at most $k$ with $2k\le N$ is a linear combination of $I$ and $H_N$. The overall sign preserves this conclusion. [Eqs. (130)–(132)](https://arxiv.org/pdf/2307.16703v3#page=10)
+
+## Lean correspondence
+
+In `SpinHalfNearestNeighbor.Parameters`, `J : Matrix (Fin 3) (Fin 3) ℝ` and `b : Fin 3 → ℝ` are independent. The indices 0, 1 and 2 denote X, Y and Z. In `bondDensity p`, the row index of `p.J` selects the first Pauli factor and the column index selects the second. The operator `hamiltonian bc p N` translates that density over the allowed bonds and adds the field at every site. [Basic.lean](../../Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean)
+
+### Boundary `periodic`
+
+`SpinHalfNearestNeighbor.periodic` admits $N\ge2$. The translated density starts at every site, including the last. At $N=2$ both orientations occur.
+
+### Boundary `openFree`
+
+`SpinHalfNearestNeighbor.openFree` admits $N\ge1$. A bond starts at $j$ exactly when $j+2\le N$. At $N=1$ the Hamiltonian consists of the full single-site field.
+
+### Parameter subdomains
+
+| Subdomain ID | Lean predicate | Condition |
+| --- | --- | --- |
+| `symmetricExchange` | `SpinHalfNearestNeighbor.symmetricExchange` | `p.J.IsSymm` |
+| `nonsymmetricExchange` | `SpinHalfNearestNeighbor.nonsymmetricExchange` | `¬ symmetricExchange p` |
+| `freeSpins` | `SpinHalfNearestNeighbor.freeSpins` | `p.J = 0` |
+| `isingLongitudinal` | `SpinHalfNearestNeighbor.isingLongitudinal` | `symmetricExchange p ∧ p.J.rank = 1 ∧ fieldInImage p` The field lies in the image of J. |
+| `isingTransverse` | `SpinHalfNearestNeighbor.isingTransverse` | `symmetricExchange p ∧ p.J.rank = 1 ∧ fieldPerpImage p ∧ p.b ≠ 0` The field is orthogonal to the image of J. |
+| `isingMixed` | `SpinHalfNearestNeighbor.isingMixed` | `symmetricExchange p ∧ p.J.rank = 1 ∧ ¬ fieldInImage p ∧ ¬ fieldPerpImage p` The field lies outside both the image and its orthogonal complement. |
+| `xyNormalField` | `SpinHalfNearestNeighbor.xyNormalField` | `symmetricExchange p ∧ p.J.rank = 2 ∧ p.J.mulVec p.b = 0` |
+| `xyInPlaneComponent` | `SpinHalfNearestNeighbor.xyInPlaneComponent` | `symmetricExchange p ∧ p.J.rank = 2 ∧ p.J.mulVec p.b ≠ 0` |
+| `xxx` | `SpinHalfNearestNeighbor.xxx` | `symmetricExchange p ∧ p.J.rank = 3 ∧ distinctEigenvalues p = 1` The count uses the distinct real roots of the characteristic polynomial. |
+| `xxzAxialField` | `SpinHalfNearestNeighbor.xxzAxialField` | `symmetricExchange p ∧ p.J.rank = 3 ∧ distinctEigenvalues p = 2 ∧ fieldOnSimpleAxis p` The count uses the distinct real roots of the characteristic polynomial. The axis is the eigenspace of the real root of multiplicity one, including its zero vector. |
+| `xxzOffAxisField` | `SpinHalfNearestNeighbor.xxzOffAxisField` | `symmetricExchange p ∧ p.J.rank = 3 ∧ distinctEigenvalues p = 2 ∧ ¬ fieldOnSimpleAxis p` The count uses the distinct real roots of the characteristic polynomial. The axis is the eigenspace of the real root of multiplicity one, including its zero vector. |
+| `xyzZeroField` | `SpinHalfNearestNeighbor.xyzZeroField` | `symmetricExchange p ∧ p.J.rank = 3 ∧ distinctEigenvalues p = 3 ∧ p.b = 0` The count uses the distinct real roots of the characteristic polynomial. |
+| `xyzNonzeroField` | `SpinHalfNearestNeighbor.xyzNonzeroField` | `symmetricExchange p ∧ p.J.rank = 3 ∧ distinctEigenvalues p = 3 ∧ p.b ≠ 0` The count uses the distinct real roots of the characteristic polynomial. |
