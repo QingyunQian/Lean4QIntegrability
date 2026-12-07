@@ -1,0 +1,349 @@
+"""Which Lean reviews a change reaches, and that an unmeasured change reaches them all.
+
+A pull request once replayed every review, whatever it changed: a page of the
+documentation or the specification of a model without a formalization waited for the
+mutations of every registered chain. These cases describe a repository in tables, so
+they hold whichever entries are registered.
+"""
+
+import contextlib
+import io
+import json
+import sys
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+import replay_changed_reviews
+from replay_changed_reviews import EVERY, Scope
+
+PERIODIC = ("demo_chain", "periodic", None)
+OPEN = ("demo_chain", "openFree", None)
+NONZERO = ("demo_chain", None, "nonzero")
+CRITERION = ("demo_criterion", "periodic", None)
+CHAIN = [PERIODIC, OPEN, NONZERO]
+TARGET = "tasks/lean_review/targets/spin_half/demo_chain"
+REPORTS = "catalog/lean_reviews"
+LEDGER = REPORTS + "/approved_units"
+
+
+def scope(changed, tools=(), library=()):
+    """A scope over two entries, without a repository behind it."""
+    made = object.__new__(Scope)
+    made.base = "base"
+    made.registrations = [*CHAIN, CRITERION]
+    made.changed = dict(changed)
+    made.tools = list(tools)
+    made.tests = [p for p in made.changed if p.startswith(replay_changed_reviews.TESTS)]
+    made.folders = {
+        "demo_chain": TARGET,
+        "demo_criterion": "tasks/lean_review/targets/demo_criterion",
+    }
+    made.category = {"demo_chain": "models", "demo_criterion": "criteria"}
+    made.documents = {
+        "demo_chain": "The chain of `Bethe1931`.",
+        "demo_criterion": "The condition of `Reshetikhin1983`, not of Bethe1931.",
+    }
+    made.modules = {
+        "demo_chain": {
+            "Lean4QIntegrability.Models.DemoChain",
+            "Lean4QIntegrability.Core.Spin.Pauli",
+        },
+        "demo_criterion": {
+            "Lean4QIntegrability.Criteria.DemoCriterion",
+            "Lean4QIntegrability.Core.Spin.Pauli",
+            "Lean4QIntegrability.Core.Lattice.Chain",
+        },
+    }
+    made.library = set(library)
+    made.reasons = {}
+    for path in sorted(made.changed):
+        for reached in made.reach(path):
+            made.reasons.setdefault(reached, []).append(path)
+    return made
+
+
+class ReachTests(unittest.TestCase):
+    def reached(self, path, status="M", **given):
+        found = scope({path: status}, **given)
+        return EVERY if found.everything else found.selected
+
+    def test_what_no_replay_reads_reaches_no_review(self):
+        for path in (
+            "README.md",
+            "CONTRIBUTING.zh.md",
+            "README.i18n.toml",
+            "LICENSE",
+            "docs/local_setup.md",
+            ".github/ISSUE_TEMPLATE/model.yml",
+            ".github/pull_request_template.md",
+            "verifier/targets.toml",
+            "catalog/models/README.md",
+            "catalog/models/INDEX.zh.md",
+            "catalog/templates/model.md",
+            "catalog/knowledge/README.md",
+            "catalog/references/INDEX.md",
+            # A model that has no formalization yet, with its upstream receipt.
+            "catalog/models/other_chain.md",
+            "catalog/models/other_chain.i18n.toml",
+            "catalog/reviews/other_chain.json",
+            # The propositions of the tasks import the models, and no model imports them.
+            "Lean4QIntegrability.lean",
+            "Lean4QIntegrability/Tasks/DemoChain_DemoCriterion_periodic.lean",
+            "Lean4QIntegrability/Models/README.md",
+            "tasks/registry/demo_chain.toml",
+            "tasks/lean_review/README.md",
+        ):
+            with self.subTest(path=path):
+                found = scope({path: "M"})
+                self.assertEqual(found.selected, [])
+                self.assertFalse(found.needed)
+
+    def test_the_build_a_tool_and_an_unknown_path_reach_every_review(self):
+        for path in (
+            "lean-toolchain",
+            "lake-manifest.json",
+            "lakefile.toml",
+            ".github/workflows/status.yml",
+            "catalog/sites.md",
+            "catalog/boundaries.zh.md",
+            "catalog/reviews/_catalogs.human.json",
+            # Neither of these is known here.
+            "lakefile.lean",
+            "scripts/build.sh",
+            REPORTS + "/README.md",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(self.reached(path), EVERY)
+        tool = "tasks/lean_review/packet.py"
+        self.assertEqual(self.reached(tool, tools=[tool]), EVERY)
+        # The hooks of a family are a tool, as the rehearsal counts them.
+        hooks = "tasks/lean_review/targets/spin_half/hooks.py"
+        self.assertEqual(self.reached(hooks, tools=[hooks]), EVERY)
+
+    def test_the_files_of_an_entry_reach_its_reviews(self):
+        for path in (
+            "catalog/models/demo_chain.md",
+            "catalog/models/demo_chain.zh.md",
+            "catalog/models/demo_chain.toml",
+            "catalog/reviews/demo_chain.json",
+            TARGET + "/target.py",
+            TARGET + "/hooks.py",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(self.reached(path), CHAIN)
+        for path in (
+            "catalog/criteria/demo_criterion.md",
+            "catalog/criterion_reviews/demo_criterion.json",
+            "tasks/lean_review/targets/demo_criterion/Checks.lean",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(self.reached(path), [CRITERION])
+        # A receipt in the directory of the other kind belongs to no entry.
+        self.assertEqual(self.reached("catalog/criterion_reviews/demo_chain.json"), [])
+
+    def test_the_files_of_one_boundary_or_subdomain_reach_that_review(self):
+        cases = {
+            TARGET + "/boundaries/openFree/Checks.lean": [OPEN],
+            TARGET + "/boundaries/periodic/proof_plan.json": [PERIODIC],
+            TARGET + "/conditions/nonzero.lean": [NONZERO],
+            REPORTS + "/demo_chain/openFree/report.json": [OPEN],
+            REPORTS + "/demo_chain/periodic/human.json": [PERIODIC],
+            REPORTS + "/demo_chain/conditions/nonzero/reveal.json": [NONZERO],
+            # A part without a review of its own reaches every review of its entry.
+            REPORTS + "/demo_chain/twisted/report.json": CHAIN,
+            TARGET + "/conditions/positive.lean": CHAIN,
+            REPORTS + "/other_chain/periodic/report.json": [],
+        }
+        for path, expected in cases.items():
+            with self.subTest(path=path):
+                self.assertEqual(self.reached(path), expected)
+
+    def test_a_lean_module_reaches_the_entries_that_import_it(self):
+        cases = {
+            "Lean4QIntegrability/Models/DemoChain.lean": CHAIN,
+            "Lean4QIntegrability/Criteria/DemoCriterion.lean": [CRITERION],
+            "Lean4QIntegrability/Core/Lattice/Chain.lean": [CRITERION],
+            "Lean4QIntegrability/Core/Spin/Pauli.lean": [*CHAIN, CRITERION],
+            "Lean4QIntegrability/Models/OtherChain.lean": [],
+            "Lean4QIntegrability/Results/DemoChain/Proof.lean": [],
+        }
+        for path, expected in cases.items():
+            with self.subTest(path=path):
+                self.assertEqual(self.reached(path), expected)
+
+    def test_a_library_entry_reaches_the_specifications_that_cite_it(self):
+        library = replay_changed_reviews.LIBRARY
+        self.assertEqual(self.reached(library, library={"Chiba2024"}), [])
+        self.assertEqual(self.reached(library, library={"Bethe1931"}), CHAIN)
+        self.assertEqual(
+            self.reached(library, library={"Bethe1931", "Reshetikhin1983"}),
+            [*CHAIN, CRITERION],
+        )
+
+    def test_an_approval_added_to_the_ledger_reaches_its_report(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / LEDGER).mkdir(parents=True)
+            added = LEDGER + "/aa.json"
+            (root / added).write_text(
+                json.dumps({"payload": {"target": "demo_chain", "boundary": "openFree"}})
+            )
+            unknown = LEDGER + "/bb.json"
+            (root / unknown).write_text(
+                json.dumps({"payload": {"target": "other_chain", "boundary": "periodic"}})
+            )
+            (root / LEDGER / "cc.json").write_text("not a signed approval")
+            with patch.object(replay_changed_reviews, "ROOT", root):
+                self.assertEqual(self.reached(added, "A"), [OPEN])
+                # Changed or removed, an approval can leave any report waiting.
+                self.assertEqual(self.reached(added, "M"), EVERY)
+                self.assertEqual(self.reached(added, "D"), EVERY)
+                self.assertEqual(self.reached(unknown, "A"), EVERY)
+                self.assertEqual(self.reached(LEDGER + "/cc.json", "A"), EVERY)
+
+    def test_a_test_needs_the_job_and_no_replay(self):
+        found = scope({"tasks/test_lean_review.py": "M"})
+        self.assertEqual(found.selected, [])
+        self.assertTrue(found.needed)
+
+    def test_the_description_names_each_review_and_what_reached_it(self):
+        path = TARGET + "/boundaries/openFree/Checks.lean"
+        lines = scope({path: "M", "README.md": "M"}).describe()
+        self.assertIn(f"demo_chain/openFree: replayed, changed {path}", lines)
+        self.assertIn("demo_chain/periodic: unchanged since base, not replayed", lines)
+        self.assertIn("demo_chain/conditions/nonzero: unchanged since base, not replayed", lines)
+        lines = scope({"lean-toolchain": "M", path: "M"}).describe()
+        self.assertEqual(lines, ["Every review is replayed: lean-toolchain changed since base"])
+
+
+class ReplayTests(unittest.TestCase):
+    def setUp(self):
+        self.work = Path(self.enterContext(TemporaryDirectory()))
+        for registration, session in (
+            (PERIODIC, "s-periodic"),
+            (OPEN, "s-open"),
+            (NONZERO, "s-nonzero"),
+            (CRITERION, "s-criterion"),
+        ):
+            folder = replay_changed_reviews.report_folder(self.work, registration)
+            folder.mkdir(parents=True)
+            (folder / "reference.json").write_text(
+                json.dumps({"payload": {"session": session}})
+            )
+            (folder / "report.json").write_text(json.dumps({"payload": {"verdict": {}}}))
+
+    def replay(self, changed, decisions):
+        import review_lean
+        from lean_review import conditions
+
+        found = scope(changed)
+        found.work = self.work
+        calls = []
+
+        def boundary(name, boundary, work, key, base, seen):
+            calls.append(((name, boundary, None), key, base, set(seen)))
+            return decisions[(name, boundary, None)]
+
+        def subdomain(name, subdomain, work, key, seen):
+            calls.append(((name, None, subdomain), key, None, set(seen)))
+            return decisions[(name, None, subdomain)]
+
+        with (
+            patch.object(review_lean, "command") as command,
+            patch.object(review_lean, "review_target", boundary),
+            patch.object(conditions, "review", subdomain),
+        ):
+            status = replay_changed_reviews.replay(found)
+        command.assert_called_once_with(["lake", "build", "--wfail"])
+        return status, calls
+
+    def test_the_selected_reviews_are_replayed_without_a_key(self):
+        changed = {
+            REPORTS + "/demo_chain/openFree/report.json": "M",
+            TARGET + "/conditions/nonzero.lean": "M",
+        }
+        status, calls = self.replay(changed, {OPEN: "pass", NONZERO: "human_approved"})
+        self.assertEqual(status, 0)
+        self.assertEqual([c[0] for c in calls], [OPEN, NONZERO])
+        self.assertEqual([c[1] for c in calls], [None, None])
+        self.assertEqual(calls[0][2], "base")
+        # The sessions of the reviews that are not replayed are already seen.
+        self.assertEqual(calls[0][3], {"s-periodic", "s-criterion"})
+
+    def test_the_status_is_that_of_a_check(self):
+        changed = {"catalog/models/demo_chain.md": "M"}
+        done = {PERIODIC: "pass", OPEN: "units_approved", NONZERO: "pass"}
+        self.assertEqual(self.replay(changed, done)[0], 0)
+        self.assertEqual(self.replay(changed, {**done, OPEN: "human"})[0], 2)
+        self.assertEqual(self.replay(changed, {**done, OPEN: "human", NONZERO: "revise"})[0], 1)
+
+
+class CommandTests(unittest.TestCase):
+    def main(self, *argv):
+        out = io.StringIO()
+        with (
+            patch.object(sys, "argv", ["replay_changed_reviews.py", *argv]),
+            patch.object(replay_changed_reviews, "git", lambda *args: "base\n"),
+            contextlib.redirect_stdout(out),
+        ):
+            return replay_changed_reviews.main(), out.getvalue()
+
+    def plan(self, planned):
+        with TemporaryDirectory() as tmp:
+            output = Path(tmp) / "output"
+            output.write_text("lean=true\n")
+            with patch.object(replay_changed_reviews, "plan", lambda base: planned):
+                status, printed = self.main("--base", "base", "--plan", "--output", str(output))
+            self.assertEqual(status, 0)
+            return output.read_text(), printed
+
+    def test_a_plan_says_whether_the_job_is_needed(self):
+        written, printed = self.plan((scope({"README.md": "M"}), None))
+        self.assertEqual(written, "lean=true\nlean_review=false\n")
+        self.assertIn("Nothing that the lean-review job reads changed", printed)
+        written, printed = self.plan((scope({"catalog/models/demo_chain.md": "M"}), None))
+        self.assertEqual(written, "lean=true\nlean_review=true\n")
+        self.assertIn("demo_chain/periodic: replayed", printed)
+
+    def test_a_change_that_cannot_be_measured_replays_every_review(self):
+        written, printed = self.plan((None, "ValueError: no review target"))
+        self.assertEqual(written, "lean=true\nlean_review=true\n")
+        self.assertIn("could not be measured", printed)
+        with (
+            patch.object(replay_changed_reviews, "plan", lambda base: (None, "KeyError: x")),
+            patch.object(replay_changed_reviews.subprocess, "call", return_value=7) as call,
+        ):
+            status, _ = self.main("--base", "base")
+        self.assertEqual(status, 7)
+        self.assertEqual(call.call_args.args[0][1:], ["tasks/review_lean.py", "check", "--base", "base"])
+
+    def test_a_failed_coverage_check_is_no_measure(self):
+        import review_lean
+
+        with patch.object(review_lean, "check_coverage", side_effect=ValueError("missing review")):
+            found, failure = replay_changed_reviews.plan("base")
+        self.assertIsNone(found)
+        self.assertEqual(failure, "ValueError: missing review")
+
+    def test_every_review_or_none_needs_no_selection(self):
+        with patch.object(replay_changed_reviews.subprocess, "call", return_value=0) as call:
+            self.assertEqual(self.main("--base", "base", "--all")[0], 0)
+            self.assertEqual(call.call_count, 1)
+            everything = (scope({"lean-toolchain": "M"}), None)
+            with patch.object(replay_changed_reviews, "plan", lambda base: everything):
+                self.assertEqual(self.main("--base", "base")[0], 0)
+            self.assertEqual(call.call_count, 2)
+            nothing = (scope({"README.md": "M"}), None)
+            with (
+                patch.object(replay_changed_reviews, "plan", lambda base: nothing),
+                patch.object(replay_changed_reviews, "replay") as replay,
+            ):
+                self.assertEqual(self.main("--base", "base")[0], 0)
+            replay.assert_not_called()
+            self.assertEqual(call.call_count, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

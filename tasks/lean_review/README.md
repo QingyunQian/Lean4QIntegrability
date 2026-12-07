@@ -1,6 +1,6 @@
 # Lean 表述复核
 
-每次 PR 和推送都会运行 `lean-review`。CI 按登记对象与边界重放签名报告。每份报告都绑定实际 Lean 声明。签名材料位于 `catalog/lean_reviews/<对象>/<边界>/`，其中 `report.json` 给出裁决，`human.json` 在领域审核者签批后生成。模型的每个参数子域另有一份回执，位于 `catalog/lean_reviews/<对象>/conditions/<子域>/`。领域审核者签批过的 `Core/` 源文件和公共目录单元记在 `catalog/lean_reviews/approved_units/`。
+CI 的 `lean-review` 任务按登记对象与边界重放签名报告。推送到默认分支时重放全部报告，PR 只重放改动涉及的报告，见「CI 重放哪些报告」。每份报告都绑定实际 Lean 声明。签名材料位于 `catalog/lean_reviews/<对象>/<边界>/`，其中 `report.json` 给出裁决，`human.json` 在领域审核者签批后生成。模型的每个参数子域另有一份回执，位于 `catalog/lean_reviews/<对象>/conditions/<子域>/`。领域审核者签批过的 `Core/` 源文件和公共目录单元记在 `catalog/lean_reviews/approved_units/`。
 
 相关页面：[提交模型的 Lean 表述](../../Lean4QIntegrability/Models/README.zh.md) · [提交判据的 Lean 表述](../../Lean4QIntegrability/Criteria/README.zh.md) · [模型表述复核](../model_review/README.md) · [判据自然语言表述复核](../criterion_review/README.md)
 
@@ -589,7 +589,32 @@ Lean 回执随 PR 提交，由复核运行者签名。回执引用盲读前已�
 
 ## CI 与历史记录
 
-`lean-review` 检查登记覆盖、两份当前自然语言回执、签名的 Lean 材料、揭题裁决和 Lean 内核证明。新增登记需要同时添加该条目的对象目录和签名证据。缺项、签名无效、输入过期以及待裁决的报告均使检查失败。要由 GitHub 强制执行，在默认分支保护规则中将 `lean-review` 设为必过检查。
+`lean-review` 检查登记覆盖、两份当前自然语言回执、签名的 Lean 材料、揭题裁决和 Lean 内核证明。新增登记需要同时添加该条目的对象目录和签名证据。缺项、签名无效、输入过期以及待裁决的报告均使检查失败。要由 GitHub 强制执行，在默认分支保护规则中将 `lean-review` 设为必过检查。PR 的改动不涉及任何报告时这个任务被跳过，GitHub 把跳过的必过检查算作通过。
+
+### CI 重放哪些报告
+
+重放不调用模型，结果只取决于它读取的文件。一份报告读取的文件相对于一个全部通过的提交没有变化时，重放的结果也不变。[`replay_changed_reviews.py`](../replay_changed_reviews.py) 据此从 PR 的基线量出改动，只重放改动涉及的报告。基线是目标分支的提交，那里的每份报告都已重放过：推送到默认分支和手动启动的运行用 `--all`，即 `review_lean.py check`。
+
+| 改动的文件 | 重放的报告 |
+| --- | --- |
+| `lean-toolchain`、`lake-manifest.json`、`lakefile.toml`，复核工具，`catalog/` 下的公共目录及其签批，`.github/workflows/` | 全部 |
+| 条目的自然语言表述和 TOML，它的上游回执，对象目录里各边界共用的文件 | 该条目的全部报告 |
+| 对象目录的 `boundaries/<边界>/` 或 `conditions/<子域>.lean`，`catalog/lean_reviews/<对象>/` 下某种边界或某个子域的目录 | 这一份报告 |
+| `Lean4QIntegrability/` 下的 Lean 模块 | 登记模块导入了它的条目的全部报告 |
+| 文献库 `references.bib` | 表述中引用了有变化的文献条目的条目 |
+| `approved_units/` 中新增的签批 | 它所签批的那份报告。修改或删除签批时重放全部 |
+| 文档、`verifier/`、`tasks/registry/`、单元测试、没有 Lean 登记的条目 | 不重放 |
+
+表中没有列出的路径按最保守的情况处理，重放全部报告。量不出改动时也是如此，例如登记覆盖检查不通过。复核工具的定义与「提交演练」相同。`verifier/` 和任务登记只影响重放时打印的受影响任务与证明，这两份清单不在签名结果中。未重放的报告的会话仍计入会话独立性检查，所以新报告不能与任何已有报告共用会话。
+
+`scope` 任务先运行 `--plan`，逐份列出重放与否及原因。改动不涉及任何报告，也没有改动复核工具和单元测试时，`lean-review` 整个跳过，不安装 Lean。`lean`、`core` 和 `knowledge` 在改动不涉及 Lean 源码、`catalog/`、`tasks/`、`verifier/`、工具链和工作流时同样跳过。`scope` 任务自身失败时这四个任务照常运行。在本地可以用同一条命令查看一个分支会重放什么。
+
+```sh
+python3 tasks/replay_changed_reviews.py --base origin/main --plan
+python3 tasks/replay_changed_reviews.py --base origin/main
+```
+
+这个脚本不属于签名报告绑定的复核工具，修改它不使已签发的报告过期。它选出报告后调用的仍是 `review_lean.py` 中重放单份报告的函数。
 
 ### 提交演练
 
@@ -612,7 +637,7 @@ Lean 回执随 PR 提交，由复核运行者签名。回执引用盲读前已�
 
 审核会话是唯一不重新执行的部分。两份盲重建程序、审计结论和 Lean 复核各阶段的回答，取自仓库中这一模型的现行回执，回执重签后演练随之使用新的回答。提示词及其摘要、签名、Docker 中的重建运行和 Lean 内核检查都实际执行。现行提示词要求而录制回答中没有的字段，在脚本的 `SUPPLEMENTS` 中补上，目前没有。子域 `xx` 的参照和揭题回答同样取自它的现行回执，检查文件取自该模型的对象目录。演练先删去检查文件，参照冻结后再把它写回。
 
-演练只覆盖一个周期边界的模型和它的一个参数子域，本地约需七分钟。判据的签发、第二个模型因复用已审的 `Core/` 而自动通过、审核者答错时的处理，都不在其中。后两项由[回归测试](../test_lean_review_scope.py)用伪造的会话覆盖。CI 的 `lean-review` 任务以 `--base` 运行演练，只在复核工具相对 PR 基线有改动时执行。复核工具指 `tasks/` 下不属于任何一个对象目录的文件，族目录里的文件也算在内。提交一个条目只添加它自己的对象目录，不改动工具，所以不运行演练。`--keep` 保留临时副本，`--verbose` 显示每条命令的输出。
+演练只覆盖一个周期边界的模型和它的一个参数子域，本地约需七分钟。判据的签发、第二个模型因复用已审的 `Core/` 而自动通过、审核者答错时的处理，都不在其中。后两项由[回归测试](../test_lean_review_scope.py)用伪造的会话覆盖。CI 的 `lean-review` 任务以 `--base` 运行演练，只在复核工具相对 PR 基线有改动时执行。复核工具指 `tasks/` 下不属于任何一个对象目录的文件，族目录里的文件也算在内。单元测试 `test_*.py`、各目录的 `README` 及其配对记录、任务登记目录 `tasks/registry/` 不是工具，因为复核命令不运行也不读取它们。提交一个条目只添加它自己的对象目录，登记一个任务只在 `tasks/registry/` 加一行，都不改动工具，所以不运行演练。`--keep` 保留临时副本，`--verbose` 显示每条命令的输出。
 
 判据源码与 `lean:<声明>` 的对照现在由独立的 [Lean 对照审核](crosswalk.py) 完成。材料包括英文判据、登记模块、声明源码和依赖定义。相对于 PR 基线更换声明或修改模块源码时，还须审核 `prior-lean:<旧声明>`。判据自然语言审核保留数学条件、来源、测试和预期结果登记。[判据自然语言复核](../criterion_review/README.md)
 
