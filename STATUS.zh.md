@@ -8,7 +8,7 @@
 
 | 对象 | 已登记 | 表述完整 | 已形式化 | 已有证明 | 已验收 |
 | --- | --- | --- | --- | --- | --- |
-| 模型 | 1 | 1 | 0 |  |  |
+| 模型 | 1 | 1 | 1 |  |  |
 | 判据 | 1 | 1 | 1 |  |  |
 | 预期结果 | 0 | 0 | 0 | 0 | 0 |
 | 模型之间的特化 | 0 | 0 | 0 | 0 | 0 |
@@ -36,7 +36,7 @@
 
 这些模型的自然语言表述已完整，还没有 Lean 表述。写法见[提交模型的 Lean 表述](Lean4QIntegrability/Models/README.zh.md)。
 
-- [XXZ 链](catalog/models/xxz.zh.md)（`XXZ`）
+暂无。
 
 ### 待形式化的判据
 
@@ -78,7 +78,7 @@
 
 | 模型 | ID | 各边界的 Lean 声明 |
 | --- | --- | --- |
-| [XXZ 链](catalog/models/xxz.zh.md) | `XXZ` | 待形式化 |
+| [XXZ 链](catalog/models/xxz.zh.md) | `XXZ` | `periodic` [`XXZ.periodic`](Lean4QIntegrability/Models/XXZ/Basic.lean) |
 
 ## 判据
 
