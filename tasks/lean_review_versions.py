@@ -20,7 +20,13 @@ from model_review.storage import read
 # Signed policy fingerprint -> (commit that holds those tools, the (target, boundary)
 # pairs whose reports were issued with them). Empty while every report binds the
 # current tools.
-ARCHIVES = {}
+ARCHIVES = {
+    # Issued before a model kept each boundary in a directory of its own.
+    "7625c5cf900005aebab44e6a18d1939c19ea3328b363537735263208cef465ab": (
+        "190a57b5dbeb05725eba91501e78c280b39fe7f3",
+        {("reshetikhin_condition", "periodic")},
+    ),
+}
 
 
 def published_pilot(name, boundary, work):
@@ -62,7 +68,21 @@ def replay_pilot(root, name, boundary, work, base, seen, policy):
         # This driver must survive restoring the signed lean_review_versions.py.
         driver = tree / "tasks/_replay_archive.py"
         shutil.copyfile(__file__, driver)
-        for relative in policy:
+        # A boundary report leaves the tools of the subdomain receipts unbound, and
+        # the archived command line still imports them. They come from the same commit.
+        # So does this table: the one of today lists the report, and the archived
+        # command line would hand it on to an archive once more.
+        listed = subprocess.check_output(
+            ["git", "ls-tree", "--name-only", commit, "tasks/lean_review/"],
+            cwd=root,
+            text=True,
+        )
+        unbound = [
+            path
+            for path in [*listed.splitlines(), "tasks/lean_review_versions.py"]
+            if path not in policy and Path(path).suffix in (".py", ".md", ".lean")
+        ]
+        for relative in [*policy, *unbound]:
             data = subprocess.check_output(
                 ["git", "show", f"{commit}:{relative}"], cwd=root
             )
