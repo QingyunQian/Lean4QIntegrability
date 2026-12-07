@@ -1,0 +1,225 @@
+{
+  "payload": {
+    "stage": "reshetikhin_condition-audit",
+    "parent": "2c4c4cbd58d7e87dfeab9d7e7881d2502ff8e6581cf16d31ccd33735bde3b24e",
+    "prompt_sha256": "fd1cf4aeeddfce65ef9a2fdfd0b895c4f8a8b23a41f7818e079485262637d7d0",
+    "model": "gpt-6.2-astra",
+    "session": "01a24d55-bd2b-70d3-b3e2-6fe8803de650",
+    "answer": {
+      "checks": {
+        "applicable": {
+          "status": "match",
+          "location": "Scope 1–3; Applicable; IsBondDensity",
+          "evidence": "Applicable requires d ≥ 2, an allowed size above every natural bound, and one Hermitian two-site density generating every allowed ring of length at least two.",
+          "left_to_right": "Choose the published common density and, for each bound M, an allowed N ≥ M. These witness the two existentials in Applicable.",
+          "right_to_left": "Read d from H.dim and the allowed sizes from H.sizes. The density witness generates the required range-two periodic sum, including uniform one-site terms when h = a ⊗ I."
+        },
+        "property": {
+          "status": "match",
+          "location": "Criterion condition; Satisfies; LocalIdentity",
+          "evidence": "Satisfies chooses a representing h and one unrestricted complex two-site K. LocalIdentity uses the same K in rightBond K − leftBond K.",
+          "left_to_right": "Take the published h and K in the ordered product basis. Membership in D(H) supplies IsBondDensity, and the three-site equality supplies LocalIdentity.",
+          "right_to_left": "The first witness belongs to D(H). Reading the embeddings at starts 0 and 1 as A ⊗ I and I ⊗ A gives the published nested commutator and its stated sign."
+        },
+        "negation": {
+          "status": "match",
+          "location": "Criterion condition, final sentence; blind.negation; both natural-tree negations",
+          "evidence": "Within scope, falsity requires the double commutator of every representing h to lie outside the image of Δ(K) = I ⊗ K − K ⊗ I.",
+          "left_to_right": "If the property fails, an image preimage K for even one representing h would supply both witnesses and contradict failure.",
+          "right_to_left": "If every representing h misses the image, no witness pair exists. Applicability separately ensures that D(H) is nonempty."
+        },
+        "uniformity": {
+          "status": "match",
+          "location": "IsBondDensity; Satisfies; blind applicable and property binders",
+          "evidence": "The h binder precedes the size quantifier. K may depend on h and appears twice in one equation on Fin 3.",
+          "left_to_right": "Use the same published h at each size and start, and the same K on both overlapping bonds.",
+          "right_to_left": "The universal size test receives an already chosen h. Both K embeddings refer to a single bound variable, and neither depends on N."
+        },
+        "core": {
+          "status": "match",
+          "location": "Op; Op.embed; Boundary.starts; Chain.translationSum; Chain.shift; Chain.offset",
+          "evidence": "Op indexes complex matrix entries by full configurations. embed restricts row and column in embedding order and requires equality off the image. Periodic starts is Finset.univ and offset is addition modulo N.",
+          "left_to_right": "For start j, the published summand reads h on the ordered pair (j,(j+1) mod N) and multiplies by identity entries elsewhere. This is exactly the entry selected by embed.",
+          "right_to_left": "Summing the embedded entries visits each j once. At N=2 the two maps have orders (0,1) and (1,0). On Fin 3 the fixed starts 0 and 1 give the two ordered tensor embeddings."
+        },
+        "clause_placement": {
+          "status": "match",
+          "location": "criterion; Criterion.mk; Criterion.applicable; Criterion.property",
+          "evidence": "The first projection is Applicable and the second is Satisfies. Both require representation. Only applicability tests dimension and unboundedness, and only property tests LocalIdentity.",
+          "left_to_right": "Put the scope witness in Applicable. For the condition choose any representing h that admits K, independently of which h established scope.",
+          "right_to_left": "Project the first field for scope and the second for the condition. An empty D(H) makes both fields false, while a bounded family can still satisfy the property."
+        },
+        "typed_scope": {
+          "status": "match",
+          "location": "Scope settings; registered_boundaries.periodic; type of criterion; ChainFamily.mk",
+          "evidence": "The periodic registration has system type ChainFamily .periodic with one natural dimension, positive allowed sizes, and complex operators on all configurations.",
+          "left_to_right": "Encode each published periodic family with its dimension, size set, positivity proof and Hamiltonian matrices in the ordered basis.",
+          "right_to_left": "The type fixes the periodic boundary and full product space. Applicable adds the dimension bound, unbounded sizes and common local representation."
+        },
+        "degeneracy": {
+          "status": "match",
+          "location": "Scope 2; IsBondDensity; LocalIdentity",
+          "evidence": "N=1 is optional and H₁ is unrestricted. N=2 counts both directed starts. The local identity uses three ordered factors even if 3 is absent. Neither h nor K must be unique.",
+          "left_to_right": "Supply representation equalities only at allowed N ≥ 2. Use the published witness pair on V raised to the third tensor power without supplying a size-three membership proof.",
+          "right_to_left": "The guard 2 ≤ N skips H₁, Fin 2 supplies two starts at N=2, and LocalIdentity takes only h and K. Any one successful pair suffices."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean correspondence table; lean_graph root; reference.applicable and reference.property",
+          "evidence": "The root constructs Criterion.mk Applicable Satisfies. Unfolding IsBondDensity and the two bond embeddings gives the reference predicates. The reference writes the matrix commutators as products and differences.",
+          "left_to_right": "Translate D(H) membership to IsBondDensity and the ordered three-site equation to LocalIdentity, preserving h and K.",
+          "right_to_left": "Unfold the two criterion projections and their helpers. The resulting dimension, size, representation and operator clauses recover the reference and blind readings."
+        },
+        "0:structure:applicable.domain": {
+          "status": "match",
+          "location": "Natural tree 0, applicability input",
+          "evidence": "The generic chainFamily binder has an explicit periodic scope clause.",
+          "left_to_right": "Package the family at that clause's periodic boundary as ChainFamily .periodic.",
+          "right_to_left": "Read the typed input as a chainFamily whose boundary satisfies the clause."
+        },
+        "0:structure:applicable.body": {
+          "status": "match",
+          "location": "Natural tree 0, applicability conjunction; ChainFamily.mk; Applicable",
+          "evidence": "The tree spells out fixed dimension, full spaces, positivity and range. The entry stores the first three structural facts in the family and enforces range through the common density.",
+          "left_to_right": "Set H.dim to the tree's d, encode the full-space Hamiltonians, and retain d ≥ 2, the witnesses above each M, and the common Hermitian h.",
+          "right_to_left": "Choose d = H.dim. The Hamiltonian type supplies every full space and H.positive supplies positivity. The common bond sum supplies the range clause at each guarded size, with H₁ unrestricted."
+        },
+        "0:structure:property.domain": {
+          "status": "match",
+          "location": "Natural tree 0, property input",
+          "evidence": "The property is evaluated on the periodic instance of chainFamily.",
+          "left_to_right": "Use that periodic family as the typed argument to Satisfies.",
+          "right_to_left": "Read the argument of Satisfies as the same periodic family in the tree, without adding applicability as a property premise."
+        },
+        "0:structure:property.body.domain": {
+          "status": "match",
+          "location": "Natural tree 0, h binder; Satisfies",
+          "evidence": "The tree binds h in D(H). Lean binds a two-site matrix and requires IsBondDensity in the body.",
+          "left_to_right": "Take the matrix underlying h and retain its D(H) membership as the first conjunct.",
+          "right_to_left": "Pair the chosen matrix with its Hermiticity and representation proofs to obtain a witness in D(H)."
+        },
+        "0:structure:property.body.body": {
+          "status": "match",
+          "location": "Natural tree 0, body under h; blind.property",
+          "evidence": "The two extra conjuncts in the blind body expand membership in the tree's h domain. The remaining existential is the same K test.",
+          "left_to_right": "Unpack h's membership into Hermiticity and all guarded sum equalities, then append the tree's K and equation.",
+          "right_to_left": "Use the first two conjuncts to qualify h for the restricted binder, then use the last conjunct unchanged as its existential body."
+        },
+        "1:structure:applicable.domain": {
+          "status": "match",
+          "location": "Natural tree 1, applicability input",
+          "evidence": "The tree states periodicity in its scope atom and the entry states it in the input type.",
+          "left_to_right": "Use the boundary fixed by the scope atom when forming the typed family.",
+          "right_to_left": "The periodic type index supplies the boundary named by the scope atom."
+        },
+        "1:structure:applicable.body": {
+          "status": "match",
+          "location": "Natural tree 1, existential d enclosing sizes and density",
+          "evidence": "The tree identifies d with H's common on-site dimension. Positivity and unboundedness concern H.sizes, and h's matrix space uses that fixed d.",
+          "left_to_right": "Identify the tree's d with H.dim. Carry over its lower bound, size witnesses and density in this basis. Positivity and the full-space matrices populate the family fields.",
+          "right_to_left": "Choose H.dim for d. Under that binder use H.positive, the full operator type, the unboundedness witnesses and the same h. Its translated supports are consecutive ordered pairs."
+        },
+        "1:structure:property.domain": {
+          "status": "match",
+          "location": "Natural tree 1, property input",
+          "evidence": "The tree's property concerns the periodic family under review.",
+          "left_to_right": "Represent that family by the periodic ChainFamily argument, preserving its Hamiltonians.",
+          "right_to_left": "Interpret that typed argument as the tree's H with the same size set and ordered spaces."
+        },
+        "1:structure:property.body.domain": {
+          "status": "match",
+          "location": "Natural tree 1, h domain; Op",
+          "evidence": "End over the two-site complex space has matrix indices Fin 2 → Fin H.dim in the published product basis.",
+          "left_to_right": "Assign to h its coefficients ⟨r|h|c⟩ for every pair of two-site configurations.",
+          "right_to_left": "Use each matrix column as the image of its input basis vector and extend complex-linearly. This recovers the operator and preserves the adjoint."
+        },
+        "1:structure:property.body.body.args[1].domain": {
+          "status": "match",
+          "location": "Natural tree 1, universal representation clause; IsBondDensity",
+          "evidence": "S(H) intersected with {2,3,…} has exactly the two membership conditions supplied as Lean arguments.",
+          "left_to_right": "Given hN : N ∈ H.sizes and a proof of 2 ≤ N, apply the tree equality at that intersection member.",
+          "right_to_left": "For each member of the intersection, extract those two proofs and specialize the Lean equality."
+        },
+        "1:structure:property.body.body.args[2].domain": {
+          "status": "match",
+          "location": "Natural tree 1, K domain; Satisfies and LocalIdentity",
+          "evidence": "Both binders allow every complex two-site operator K, with no Hermiticity condition.",
+          "left_to_right": "Take K's full product-basis matrix and use it at both embedding starts.",
+          "right_to_left": "Extend the matrix action complex-linearly to obtain one K. Its two embeddings have exactly the tensor actions in the tree."
+        },
+        "probe:case-41": {
+          "status": "match",
+          "location": "Test row 1; case-41; of_commuting",
+          "evidence": "The probe predicts the published successful witness K=0.",
+          "left_to_right": "For the given representing h the inner commutator is zero, so the outer commutator and both embeddings of K=0 vanish.",
+          "right_to_left": "The same h and zero matrix certify the published property in this case. Commutation is a sufficient hypothesis."
+        },
+        "probe:case-42": {
+          "status": "match",
+          "location": "Test row 2; case-42; swap_localIdentity and of_swap",
+          "evidence": "The probe predicts success with the published K=2P and the specified right-minus-left sign.",
+          "left_to_right": "With A=P₁₂ and B=P₂₃, the squares are identity. Expansion gives 2(B−A)+2(BAB−ABA), and the braid equality cancels the last term.",
+          "right_to_left": "Embedding K=2P gives 2B−2A. Together with P in D(H), the local equality supplies the claimed property witness."
+        },
+        "probe:case-43": {
+          "status": "match",
+          "location": "Test row 3; case-43; alternating_outside",
+          "evidence": "The probe predicts inapplicability, as published. Sizes two and three already force inconsistent normalized traces.",
+          "left_to_right": "A common h forces tr(H_N)/(N d^N) = tr(h)/d². The prescribed values at N=2 and N=3 would make that single scalar both zero and one.",
+          "right_to_left": "The contradiction excludes the density witness required by Applicable. The reported Lean proof reaches the same exclusion using the constant-configuration diagonal."
+        },
+        "probe:contrast": {
+          "status": "match",
+          "location": "contrast; Scope 3; case-43",
+          "evidence": "The probe preserves the published failure for the original entry and distinguishes the size-dependent-density control.",
+          "left_to_right": "A single h must pass both sizes in case-43, which the trace contradiction rules out.",
+          "right_to_left": "The proposed even-size zero and odd-size identity each work at their own size with K=0. That gives witnesses only for the reordered quantifiers."
+        }
+      },
+      "candidate": {
+        "family": "Periodic qubits with S = {1} ∪ {2,4,6,…}, H₁ = X, and H_N = 3N I on every allowed even ring.",
+        "applicable": true,
+        "property": true,
+        "derivation": "The positive even sizes are unbounded. Take h = 3I on two sites. Each of the N directed starts contributes 3I, including both starts at N=2. H₁ is unconstrained. The two three-site embeddings of h commute, so K=0 works even though 3 is absent from S."
+      },
+      "mutations": [
+        {
+          "change": "Raise the representation threshold from N ≥ 2 to N ≥ 3 in IsBondDensity.",
+          "discriminating_test": "Allow all N ≥ 2 with d=2, H₂=2I and H_N=0 for N ≥ 3. Original applicability is false and mutated applicability is true.",
+          "reason": "Normalized trace per site forces a common density to have normalized trace one at size two and zero at size three. The mutant skips the first constraint and accepts h=0."
+        },
+        {
+          "change": "Allow the representing density to depend on N in applicability.",
+          "discriminating_test": "Use case-43. Original applicability is false and mutated applicability is true.",
+          "reason": "Choosing zero at even sizes and identity at odd sizes reproduces each individual Hamiltonian. No common density has both required traces."
+        },
+        {
+          "change": "Move unboundedness from Applicable into Satisfies.",
+          "discriminating_test": "Take periodic qubits, S={2}, H₂=0. The original gives applicable=false and property=true. The mutant gives applicable=true and property=false.",
+          "reason": "The family has representing h=0 and K=0. Its bounded size set isolates which projection enforces unboundedness."
+        }
+      ],
+      "coverage": [
+        {
+          "row": "Commuting representative",
+          "lean": "The supplied correspondence identifies of_commuting as the theorem using K=0.",
+          "probe": "case-41 gives a symbolic witness argument. No numerical probe is supplied.",
+          "mathematical_obligation": "Retain the given h in D(H) and evaluate the outer commutator with zero inner commutator."
+        },
+        {
+          "row": "Swap representative",
+          "lean": "The correspondence assigns the local equation to swap_localIdentity and the family property to of_swap.",
+          "probe": "case-42 symbolically recovers K=2P. No numerical probe is supplied.",
+          "mathematical_obligation": "Use the involution and braid identities for the ordered adjacent swaps, then use the hypothesis P ∈ D(H)."
+        },
+        {
+          "row": "Alternating scalar family",
+          "lean": "The correspondence reports that alternating_outside compares constant-configuration diagonal entries at sizes two and three.",
+          "probe": "case-43 uses normalized trace symbolically. contrast tests a quantifier mutation. Neither is a numerical evaluation.",
+          "mathematical_obligation": "Each translated copy of h has trace d^(N−2) tr(h). The normalized trace per site must therefore be constant, whereas the two prescribed sizes give zero and one."
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAED97nhyno4Zw2mJZDYo1d39g78KIpDfmDB2Ul\nQzzyFCyQAn3FNfdtHrDYfOB3KrxF3MEGiRayaXewIbj8+oQ00P\n-----END SSH SIGNATURE-----\n"
+}

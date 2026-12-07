@@ -1,0 +1,23 @@
+{
+  "payload": {
+    "stage": "reshetikhin_condition-crosswalk",
+    "parent": "b84149655e74f8b9c663fe7593c5b230387153f428b27e66afd1a01d9b83a211",
+    "prompt_sha256": "91b2d1a727a1392fdd72ada643f9a2894d86a4e41f4dd04287ebae0251c6731a",
+    "model": "gpt-6.2-astra",
+    "session": "01a24d58-53aa-72b3-b279-01b776e88a2d",
+    "answer": {
+      "lean:ReshetikhinCondition.criterion": {
+        "status": "match",
+        "location": "Lean4QIntegrability/Criteria/ReshetikhinCondition/Basic.lean — criterion, Applicable, IsBondDensity, Satisfies, LocalIdentity, leftBond, rightBond",
+        "evidence": [
+          "The registered declaration elaborates to Criterion.mk Applicable Satisfies at type Criterion (ChainFamily .periodic). The catalog projections select Applicable as the scope and Satisfies as the property.",
+          "ChainFamily.mk fixes one natural-number dimension d for the family, requires every allowed size to be positive, and assigns H_N to each N ∈ S. Op (Fin d) (Fin N) is a complex matrix indexed by all configurations Fin N → Fin d, giving the full unconstrained product basis. Applicable requires d ≥ 2, exactly ∀ m ∈ ℕ, ∃ N ∈ S, m ≤ N, and existence of a representing density.",
+          "IsBondDensity requires h.IsHermitian and uses the same two-site h for every N ∈ S with N ≥ 2. In translationSum, periodic starts are all of Fin N, shift sends factor k to (j+k) mod N, and Op.embed preserves factor order and acts as the identity elsewhere. This realizes the catalog densitySum on consecutive sites, includes uniform one-site terms via h = a ⊗ I, counts both (0,1) and (1,0) at N = 2, and leaves H₁ unrestricted.",
+          "Satisfies chooses its own representing h and then one arbitrary complex two-site operator K, which may depend on h. On three ordered sites, leftBond embeds at (0,1) and rightBond at (1,2). LocalIdentity therefore reads [h₁₂+h₂₃,[h₁₂,h₂₃]] = K₂₃−K₁₂ with the same K in both terms, independently of whether 3 ∈ S. Within scope, refutation requires the identity to fail for every representing h and every K.",
+          "The supplied previous declaration is null, so there are no earlier clauses to compare."
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAED/1LMnRxJ3kth9jsp3+AZWgWGDyUx9e7ckTN\nax3WeD0RdwX3ZdlESG3HXakAveGuZZKaGcha/9+k12F10oxlwI\n-----END SSH SIGNATURE-----\n"
+}

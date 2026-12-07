@@ -1,0 +1,95 @@
+--! FullSum
+private theorem sumZero {N d : ℕ} (hN : 2 ≤ N) :
+    Chain.translationSum .periodic hN (0 : Op (Fin d) (Fin 2)) = 0 := by
+  simp [Chain.translationSum]
+
+private theorem sumOne {N d : ℕ} (hN : 2 ≤ N) :
+    Chain.translationSum .periodic hN (1 : Op (Fin d) (Fin 2)) = (N : ℂ) • 1 := by
+  simp [Chain.translationSum, Boundary.starts, ← Nat.cast_smul_eq_nsmul ℂ]
+
+private theorem scalarIdentities (d : ℕ) :
+    LocalIdentity (0 : Op (Fin d) (Fin 2)) 0 ∧ LocalIdentity (1 : Op (Fin d) (Fin 2)) 0 := by
+  simp [LocalIdentity, leftBond, rightBond, Ring.lie_def]
+
+private theorem uniformDiagonal {d N : ℕ} (h : Op (Fin d) (Fin 2)) (hN : 2 ≤ N) (x : Fin d) :
+    Chain.translationSum .periodic hN h (fun _ => x) (fun _ => x) =
+      N * h (fun _ => x) (fun _ => x) := by
+  unfold Chain.translationSum
+  rw [Matrix.sum_apply]
+  simp [Boundary.starts, Op.embed_apply, Function.comp_def, nsmul_eq_mul]
+
+--! Baseline
+theorem onlyTwoFails : ¬ criterion.applicable onlyTwo ∧ ¬ criterion.property onlyTwo := by
+  suffices impossible : ¬ ∃ h, IsBondDensity onlyTwo h from
+    ⟨fun h => impossible h.2.2, fun ⟨h, hg, _⟩ => impossible ⟨h, hg⟩⟩
+  rintro ⟨h, _, gen⟩
+  change Op (Fin 2) (Fin 2) at h
+  change ∀ N (_ : 2 ≤ N) (hn : 2 ≤ N), Chain.translationSum .periodic hn h =
+    (if N = 2 then (2 : ℂ) • 1 else 0) at gen
+  have cell (N : ℕ) (hn : 2 ≤ N) := congrFun₂ (gen N hn hn) (fun _ => 0) (fun _ => 0)
+  have two := cell 2 (by decide)
+  have three := cell 3 (by decide)
+  rw [uniformDiagonal] at two three
+  norm_num [Matrix.smul_apply, Matrix.one_apply] at two three
+  rw [three] at two
+  norm_num at two
+
+theorem scalarFamilyHolds : criterion.applicable scalarFamily ∧ criterion.property scalarFamily := by
+  have gen : IsBondDensity scalarFamily 1 := ⟨Matrix.isHermitian_one, fun _ _ hn => sumOne hn⟩
+  exact ⟨⟨by decide, unbounded, 1, gen⟩, 1, gen, 0, (scalarIdentities 2).2⟩
+
+theorem singleSizeBaseline : ¬ criterion.applicable singleSize ∧ criterion.property singleSize := by
+  have gen : IsBondDensity singleSize 0 := ⟨Matrix.isHermitian_zero, fun _ _ hn => sumZero hn⟩
+  exact ⟨fun h => singleSizeBounded h.2.1, 0, gen, 0, (scalarIdentities 2).1⟩
+
+--! MoveUnbounded
+theorem singleSizeMoved : criterion.applicable singleSize ∧ ¬ criterion.property singleSize := by
+  have gen : IsBondDensity singleSize 0 := ⟨Matrix.isHermitian_zero, fun _ _ hn => sumZero hn⟩
+  exact ⟨⟨by decide, 0, gen⟩, fun h => singleSizeBounded h.1⟩
+
+--! PerSize
+theorem perSizeAlternating : criterion.property alternating := by
+  intro N _ hN
+  change ∃ h : Op (Fin 2) (Fin 2), h.IsHermitian ∧
+    Chain.translationSum .periodic hN h = (if Even N then 0 else (N : ℂ) • 1) ∧
+      ∃ K, LocalIdentity h K
+  by_cases even : Even N
+  · exact ⟨0, Matrix.isHermitian_zero, by simp [even, sumZero], 0, (scalarIdentities 2).1⟩
+  · exact ⟨1, Matrix.isHermitian_one, by simp [even, sumOne], 0, (scalarIdentities 2).2⟩
+
+--! PerSizeScope
+theorem perSizeAlternatingScope : criterion.applicable alternating := by
+  refine ⟨by decide, unbounded, ?_⟩
+  intro N _ hn
+  change ∃ h : Op (Fin 2) (Fin 2), h.IsHermitian ∧
+    Chain.translationSum .periodic hn h = (if Even N then 0 else (N : ℂ) • 1)
+  by_cases even : Even N
+  · exact ⟨0, Matrix.isHermitian_zero, by simp [even, sumZero]⟩
+  · exact ⟨1, Matrix.isHermitian_one, by simp [even, sumOne]⟩
+
+--! Threshold
+theorem skippedTwo : criterion.applicable onlyTwo ∧ criterion.property onlyTwo := by
+  have gen : IsBondDensity onlyTwo 0 := by
+    refine ⟨Matrix.isHermitian_zero, ?_⟩
+    intro N _ h₃
+    change Chain.translationSum .periodic (by omega : 2 ≤ N) (0 : Op (Fin 2) (Fin 2)) =
+      if N = 2 then (2 : ℂ) • 1 else 0
+    simp [sumZero, show N ≠ 2 by omega]
+  exact ⟨⟨by decide, unbounded, 0, gen⟩, 0, gen, 0, (scalarIdentities 2).1⟩
+
+--! SingleBond
+theorem singleBondFails : ¬ criterion.applicable scalarFamily ∧ ¬ criterion.property scalarFamily := by
+  suffices impossible : ¬ ∃ h, IsBondDensity scalarFamily h from
+    ⟨fun h => impossible h.2.2, fun ⟨h, hg, _⟩ => impossible ⟨h, hg⟩⟩
+  rintro ⟨h, _, gen⟩
+  change Op (Fin 2) (Fin 2) at h
+  change ∀ N (_ : 2 ≤ N) (hn : 2 ≤ N),
+    (if N = 2 then Op.embed (Chain.shift ⟨0, by omega⟩ hn) h
+      else Chain.translationSum .periodic hn h) = (N : ℂ) • 1 at gen
+  have cell (N : ℕ) (hn : 2 ≤ N) := congrFun₂ (gen N hn hn) (fun _ => 0) (fun _ => 0)
+  have two := cell 2 (by decide)
+  have three := cell 3 (by decide)
+  norm_num [Chain.translationSum, Boundary.starts, Matrix.sum_apply, Op.embed_apply,
+    Function.comp_def, Matrix.smul_apply, Matrix.one_apply, nsmul_eq_mul] at two three
+  rw [two] at three
+  norm_num at three

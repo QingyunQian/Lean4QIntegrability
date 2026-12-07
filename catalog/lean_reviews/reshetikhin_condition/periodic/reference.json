@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "0c958f75935e9a9311897377bb22ac32642bd04e1196adc0dd87c1fb975fb55f",
+    "model": "gpt-6.2-astra",
+    "session": "01a24d54-d707-7ad1-ad4b-1e1752bcddff",
+    "answer": {
+      "applicable": "fun H : ChainFamily .periodic =>\n  2 ≤ H.dim ∧\n  (∀ (M : ℕ), ∃ (N : ℕ), N ∈ H.sizes ∧ M ≤ N) ∧\n  (∃ (h : Op (Fin H.dim) (Fin 2)),\n    Matrix.IsHermitian h ∧\n    ∀ (N : ℕ) (hN : N ∈ H.sizes) (h₂ : 2 ≤ N),\n      Chain.translationSum .periodic h₂ h = H.hamiltonian N hN)",
+      "property": "fun H : ChainFamily .periodic =>\n  ∃ (h : Op (Fin H.dim) (Fin 2)),\n    (Matrix.IsHermitian h ∧\n      ∀ (N : ℕ) (hN : N ∈ H.sizes) (h₂ : 2 ≤ N),\n        Chain.translationSum .periodic h₂ h = H.hamiltonian N hN) ∧\n    ∃ (K : Op (Fin H.dim) (Fin 2)),\n      let e12 := Chain.shift (0 : Fin 3) (by decide : 2 ≤ 3)\n      let e23 := Chain.shift (1 : Fin 3) (by decide : 2 ≤ 3)\n      let h12 := Op.embed e12 h\n      let h23 := Op.embed e23 h\n      let C := h12 * h23 - h23 * h12\n      (h12 + h23) * C - C * (h12 + h23) = Op.embed e23 K - Op.embed e12 K",
+      "rationale": "The scope requires dimension at least two, unbounded allowed sizes, and one Hermitian two-site density that generates every allowed ring of length at least two. Its periodic sum enforces the range bound and counts both directed bonds at size two. The criterion selects a representing density and a single K. Starting the two embeddings at sites 0 and 1 places their factors on the ordered pairs (0,1) and (1,2) of a three-site tensor product, regardless of whether size three is allowed."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAED15HlaZEWhsGedJV56ROsawvt9rdjWeWOo+y\nlU4Oktln+y+dsPHRRwyqyOnbSMqxqz1gV/nOy/QdbVAbskVFQH\n-----END SSH SIGNATURE-----\n"
+}
