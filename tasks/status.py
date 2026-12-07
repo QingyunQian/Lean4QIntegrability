@@ -1068,19 +1068,6 @@ def render(state, language="zh"):
                 items.append(item + waiting(e["waiting"]))
             blocks[f"{stage}_{kind}"] = bullets(items)
 
-    # A model is counted as formalized from its first boundary on.  This row counts
-    # each (model, boundary) pair, so a boundary still open stays visible.
-    overview.insert(
-        1,
-        [
-            t("Model boundaries", "模型的边界"),
-            sum(len(e.get("boundaries", [])) for e in models),
-            sum(len(e.get("boundaries", [])) for e in models if e["stated"]),
-            sum(len(e.get("declarations", {})) for e in models),
-            "",
-            "",
-        ],
-    )
     overview.append(
         [
             t("Expected results", "预期结果"),

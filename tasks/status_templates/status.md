@@ -10,7 +10,7 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 
 An expected result has a complete statement once its registration is final, its model and criterion have full specifications, its boundary and subdomain are defined, and its evidence is recorded. It is formalized once the model and the criterion have Lean declarations for its boundary, the subdomain has a Lean predicate, and the proposition has been generated.
 
-Models and criteria are formalized one boundary at a time. A model counts as formalized once at least one of its boundaries has a Lean declaration. The row “Model boundaries” counts each combination of a model and a boundary. Combinations without a Lean declaration are listed under “Boundaries awaiting formalization”.
+Models and criteria are formalized one boundary at a time. A model counts as formalized once at least one of its boundaries has a Lean declaration. The column “Lean declaration by boundary” in the model and criterion tables shows the progress on each boundary. Boundaries still missing a declaration on an entry that already has a Lean formalization are listed under “Boundaries awaiting formalization”.
 
 ## Open work
 
