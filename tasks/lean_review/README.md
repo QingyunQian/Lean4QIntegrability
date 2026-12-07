@@ -37,7 +37,7 @@ python3 tasks/review_lean.py replay --target reshetikhin_condition --boundary pe
 
 `replay` 验证上游签名和各阶段的签名，重新导出 Lean 声明、运行重建程序、编译用例和变异补丁，最后逐项核对签名报告。返回 0 表示所选条目均获通过，2 表示流程已执行且尚有待人工裁决或待补证明的项目，已确认的表述差异返回 1，须修正后再复核。执行或验签出错也返回非零值。报告中保存原始裁决，人工审批另存，并绑定报告摘要。
 
-新一轮复核用单独的工作目录和运行者密钥。每步独占写入，重试时先验证已有冻结记录。独立会话重新表述参照命题后，证明作者需对照签名原文更新两个检查文件中的参照声明与证明。新增分歧候选和变异的具体证明登记在对象目录的证明对应表 `proof_plan.json` 中。直接执行的 Lean 源码来自仓库里可审查的证明文件。
+新一轮复核用单独的工作目录和运行者密钥。每步独占写入，重试时先验证已有冻结记录。独立会话重新表述参照命题后，证明作者用 `reference --write` 把签名的参照式写进这种边界的检查文件，再更新证明，见「检查文件的声明」。新增分歧候选和变异的具体证明登记在对象目录的证明对应表 `proof_plan.json` 中。直接执行的 Lean 源码来自仓库里可审查的证明文件。
 
 ```sh
 python3 tasks/review_lean.py run --target mixed_field_ising --boundary openFree --base origin/main --work "$work" --key "$review_signing_key"
@@ -119,6 +119,31 @@ targets/spin_half/<模型>/
 ```json
 {"mutations": {"<一条提议的指纹>": "xxSign", "<另一条提议的指纹>": "zzSign"}}
 ```
+
+**检查文件的声明。** 模型每种边界的 `Checks.lean` 含下列声明，名称和陈述的形式是固定的。参照定义的首行占一行，签名的参照式在下一行，缩进两格，与签名原文逐字节相同。定理都写在 `namespace ReviewChecks` 之内，文件至少有一条定理，每条定理的公理依赖都受检查。
+
+| 声明 | 形式 | 由谁写，工具怎样核对 |
+| --- | --- | --- |
+| `expand_entry` | 策略宏，写在 `namespace ReviewChecks` 之前，证出登记声明在给定输入上的一个矩阵元 | 作者写。运行者生成的用例引理、探测和变异检查都以 `by expand_entry` 为证明，并把文件中 `namespace ReviewChecks` 之前的部分用作这些引理的开头 |
+| `allowed_size` | 可选的策略宏，位置同上，见「模型用例」 | 作者写。只有允许尺寸不是全体正整数的模型需要 |
+| `refOneSite` | `noncomputable def refOneSite : Parameters → (Fin 1 → Fin 2) → (Fin 1 → Fin 2) → ℂ :=` | `reference --write` 写入，工具逐字节核对。测试用例表在这种边界上有一格点一行时使用 |
+| `refEntry` | `noncomputable def refEntry : Parameters → ℂ :=` | 同上。没有一格点一行时使用，与 `refOneSite` 二者取一 |
+| `refSizes` | `def refSizes : ℕ → Prop :=` | 同上，每种边界都有 |
+| `sizes` | `theorem sizes (p : Parameters) (N : ℕ) : N ∈ (<边界>.family p).sizes ↔ refSizes N` | 作者证明。工具按文字核对陈述，内核检查证明 |
+| `referenceEntry` | `theorem referenceEntry (p : Parameters) : <矩阵元> = refEntry p`，见「模型用例」 | 作者证明，使用 `refEntry` 时需要。运行者在文件末尾追加一条陈述在登记声明全名上的 `example`，由这条定理证出 |
+| 一格点引理 | 例如 `oneSite`：在一格点一行的前提下，登记的一格点矩阵等于 `refOneSite` | 作者陈述并证明，使用 `refOneSite` 时需要。工具只核对 `refOneSite` 的文字，不另行陈述这条引理 |
+
+子域的检查文件 `conditions/<子域>.lean` 含 `def reference : Parameters → Prop :=` 和 `theorem equivalent (p : Parameters) : <谓词> p ↔ reference p`，见「参数域用例」。判据的检查文件用自己取的名字陈述两个参照命题，工具只要求每个签名的参照式各占一行、缩进两格。
+
+`reference` 按冻结的参照阶段给出这些参照定义，先验证该阶段的签名。不带 `--write` 时打印参照定义和陈述已固定的定理。带 `--write` 时写入检查文件：文件中已有的同名参照定义在原位替换，缺少的插在 `namespace ReviewChecks` 一行之后，其余内容不动。检查文件不存在时新建一个，只有导入、`open`、命名空间和参照定义，宏和证明由作者补全。对判据只打印两个参照式，不写文件。
+
+```sh
+python3 tasks/review_lean.py reference --target mixed_field_ising --boundary openFree
+python3 tasks/review_lean.py reference --target mixed_field_ising --boundary openFree --write
+python3 tasks/review_lean.py reference --target mixed_field_ising --condition nonzeroCouplings --write
+```
+
+参照式可能用不到自己的参数，例如一个与参数无关的矩阵元。复核把警告当作错误，未使用变量的警告会使这样的定义编译失败。`reference --write` 在模型检查文件的这类定义之上多写一行 `set_option linter.unusedVariables false in`。子域的检查文件不得设置选项，这一行由运行者在编译时加在 `reference` 定义之上，文件本身不变。
 
 ### 判据的对象目录
 

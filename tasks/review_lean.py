@@ -8,7 +8,7 @@ from pathlib import Path
 
 import tomllib
 from catalog_paths import mappings
-from lean_review import conditions, discrepancy, registry, units
+from lean_review import conditions, discrepancy, reference, registry, units
 from lean_review.crosswalk import review_crosswalk
 from lean_review.packet import (
     HERE,
@@ -37,6 +37,9 @@ from model_review.storage import read
 FORMAT = "lean-review-v7"
 # Tools that only the receipts of subdomain predicates run. They bind these themselves.
 CONDITION_TOOLS = ("conditions.py", "condition-reference.md", "condition-reveal.md")
+HELP = {
+    "reference": "Print the frozen reference as the check file states it, or write it there",
+}
 
 
 def check_coverage(root=ROOT):
@@ -358,8 +361,8 @@ def main():
     cmds = parser.add_subparsers(dest="cmd", required=True)
     sections = cmds.add_parser("sections", help="Compare Lean review sections")
     sections.add_argument("--base", default="HEAD")
-    for action in ("run", "replay", "check", "approve"):
-        sub = cmds.add_parser(action)
+    for action in ("run", "replay", "check", "approve", "reference"):
+        sub = cmds.add_parser(action, help=HELP.get(action))
         sub.add_argument(
             "--work",
             type=Path,
@@ -370,12 +373,20 @@ def main():
             "--public-key", type=Path, help="Defaults to LEAN_REVIEW_PUBLIC_KEY"
         )
         if action != "check":
-            sub.add_argument("--target", choices=TARGETS, required=action == "approve")
+            sub.add_argument(
+                "--target", choices=TARGETS, required=action in ("approve", "reference")
+            )
             sub.add_argument("--boundary", help="Review the model on this boundary")
             sub.add_argument(
                 "--condition", help="Review the predicate of this parameter subdomain"
             )
-        if action != "approve":
+        if action == "reference":
+            sub.add_argument(
+                "--write",
+                action="store_true",
+                help="Put the definitions into the check file, creating it if needed",
+            )
+        elif action != "approve":
             sub.add_argument(
                 "--base", help="Git base for the criterion declaration comparison"
             )
@@ -418,6 +429,8 @@ def main():
     if args.cmd == "approve":
         approve_target(args)
         return 0
+    if args.cmd == "reference":
+        return reference.show(target, boundary, condition, args.work, args.write)
     command(["lake", "build", "--wfail"])
     command([sys.executable, "tasks/generate.py", "--check"])
     command([sys.executable, "tasks/status.py", "--check"])

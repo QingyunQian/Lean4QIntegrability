@@ -7,6 +7,21 @@ from model_review.evaluate import require
 from . import registry
 from .packet import ALLOWED, TARGETS, declaration, lean, mapping
 
+# The definitions of a model's check file that state the frozen reference: the field of
+# the reference answer, then the name, the type and whether the definition is
+# noncomputable. Each term is written from the specification before the author of the
+# term has seen the registered declaration.
+REFERENCES = {
+    "model_one_site": ("refOneSite", "Parameters → (Fin 1 → Fin 2) → (Fin 1 → Fin 2) → ℂ", True),
+    "model_entry": ("refEntry", "Parameters → ℂ", True),
+    "allowed_sizes": ("refSizes", "ℕ → Prop", False),
+}  # fmt: skip
+# A reference term may ignore a parameter, and a warning is an error in a review. This
+# line above a definition keeps the linter from rejecting a text the author cannot change.
+UNUSED = "set_option linter.unusedVariables false in\n"
+# The binders with which a reference term opens, as the prompts ask for them.
+BINDERS = re.compile(r"fun((?:\s*\([^()]*:[^()]*\))+)\s*=>")
+
 
 def integer(value):
     return type(value) is int
@@ -55,6 +70,103 @@ def reference_keys(name, boundary):
         return ["applicable", "property"]
     entry = registry.optional(name, "reference_entry", boundary)
     return ["model_one_site" if entry is None else "model_entry"]
+
+
+def check_file(name, boundary):
+    """Where the check file of a boundary lies. That of a model may not exist yet."""
+    if TARGETS[name] == "models":
+        return registry.boundary_folder(name, boundary) / "Checks.lean"
+    return registry.hooks(name).template(name, boundary)
+
+
+def definition(declared, kind, term, noncomputable=False):
+    """A reference definition as a check file states it.
+
+    The header is one line. The signed term follows byte for byte on a line of its
+    own, after two spaces.
+    """
+    modifier = "noncomputable " if noncomputable else ""
+    return f"{modifier}def {declared} : {kind} :=\n  {term}\n"
+
+
+def ignores_binder(term):
+    """Whether a binder of the opening `fun (...) =>` of a term goes unused in its body.
+
+    Such a term draws an unused-variable warning. A term that does not open in this
+    way is taken to ignore one.
+    """
+    opening = BINDERS.match(term)
+    if opening is None:
+        return True
+    body = term[opening.end() :]
+    names = " ".join(re.findall(r"\(([^():]*):", opening[1])).split()
+    return not all(
+        re.search(rf"(?<![\w.']){re.escape(n)}(?![\w'])", body) for n in names
+    )
+
+
+def unlinted(source, stated):
+    """A source with the unused-variable linter off for one definition that it states.
+
+    The line goes above the definition, and above its doc comment when it has one. A
+    definition that does not start a line is left as it is.
+    """
+    start = source.find(stated)
+    if start < 0 or (start and source[start - 1] != "\n"):
+        return source
+    comment = re.search(r"/--(?:(?!-/).)*-/\s*\Z", source[:start], re.DOTALL)
+    at = comment.start() if comment else start
+    return source[:at] + UNUSED + source[at:]
+
+
+def reference_definitions(name, reference, boundary):
+    """The definitions that state the frozen reference of a model boundary, by name."""
+    found = {}
+    for key in [*reference_keys(name, boundary), "allowed_sizes"]:
+        term = reference.get(key)
+        require(
+            isinstance(term, str) and term.strip() and "\n" not in term,
+            f"The frozen reference gives no single-line term {key}",
+        )
+        declared, kind, noncomputable = REFERENCES[key]
+        found[declared] = definition(declared, kind, term, noncomputable)
+    return found
+
+
+def sizes_statement(boundary):
+    """The theorem that proves the registered sizes equal to the reference, as stated."""
+    return (
+        "theorem sizes (p : Parameters) (N : ℕ) :\n"
+        f"    N ∈ ({boundary}.family p).sizes ↔ refSizes N"
+    )
+
+
+def unstated(name, reference, boundary):
+    """What the check file of a boundary lacks of the frozen reference, by name.
+
+    This is the textual part of the check, which needs no kernel. A model states each
+    term in the definition of `reference_definitions` and the theorem `sizes` on the
+    family of the boundary. A criterion states each term on a line of its own.
+    """
+    present = check_file(name, boundary).exists()
+    # A check file that is not written yet states nothing.
+    source = registry.hooks(name).template(name, boundary).read_text() if present else ""
+    if TARGETS[name] != "models":
+        return [
+            key
+            for key in reference_keys(name, boundary)
+            if "\n  " + reference[key] + "\n" not in source
+        ]
+    missing = [
+        declared
+        for declared, text in reference_definitions(name, reference, boundary).items()
+        if text not in source
+    ]
+    # The statement may be broken into lines in another way.
+    statement = r"\s+".join(map(re.escape, sizes_statement(boundary).split("\n    ")))
+    if not re.search("^" + statement + " :=", source, re.MULTILINE):
+        missing.append("theorem sizes")
+    return missing
 
 
 def exact_cases(name, cases, boundary="periodic", entry="periodic"):
@@ -144,25 +256,11 @@ def prove(name, source, variant="original", boundary="periodic"):
 def base_checks(name, reference, cases, boundary="periodic"):
     source = registry.hooks(name).template(name, boundary).read_text()
     model = TARGETS[name] == "models"
-    for k in reference_keys(name, boundary):
-        require(
-            "\n  " + reference[k] + "\n" in source,
-            f"Reviewed Lean source differs from the frozen reference: {k}",
-        )
-    if model:
-        # The size set is written from the settings table before the definition is seen.
-        sizes = reference["allowed_sizes"]
-        require(
-            f"def refSizes : ℕ → Prop :=\n  {sizes}\n" in source
-            and re.search(
-                r"^theorem sizes \(p : Parameters\) \(N : ℕ\) :\s+N ∈ \("
-                + boundary
-                + r"\.family p\)\.sizes ↔ refSizes N :=",
-                source,
-                re.MULTILINE,
-            ),
-            "Reviewed Lean source differs from the frozen reference: allowed_sizes",
-        )
+    missing = unstated(name, reference, boundary)
+    require(
+        not missing,
+        "Reviewed Lean source differs from the frozen reference: " + ", ".join(missing),
+    )
     spec = mapping(name)
     typename = "Model" if model else "Criterion"
     # Every registered chain has the system type of its boundary.
@@ -179,13 +277,6 @@ def base_checks(name, reference, cases, boundary="periodic"):
             # The check file states the frozen term. The runner states what it equals.
             n, row, column = located
             term = entry_term(name, entry, boundary, "p", n, row, column)
-            require(
-                "noncomputable def refEntry : Parameters → ℂ :=\n  "
-                + reference["model_entry"]
-                + "\n"
-                in source,
-                "Reviewed Lean source differs from the frozen reference: refEntry",
-            )
             source += (
                 f"example (p : Parameters) : {term} = ReviewChecks.refEntry p :=\n"
                 "  ReviewChecks.referenceEntry p\n"
@@ -198,5 +289,10 @@ def base_checks(name, reference, cases, boundary="periodic"):
     for extra in registry.optional(name, "baseline_proofs", boundary) or ():
         axioms.update(prove(name, extra, boundary=boundary))
     if model:
-        return {"axioms": axioms, "exact_cases": evidence, "allowed_sizes": sizes}
+        # The size set is written from the settings table before the definition is seen.
+        return {
+            "axioms": axioms,
+            "exact_cases": evidence,
+            "allowed_sizes": reference["allowed_sizes"],
+        }
     return {"axioms": axioms, "exact_cases": evidence}

@@ -19,7 +19,7 @@ from model_review.signatures import authenticated
 from model_review.storage import read
 
 from . import registry, units
-from .checks import prove
+from .checks import definition, ignores_binder, prove, unlinted
 from .evidence import upstream
 from .packet import (
     HERE,
@@ -86,16 +86,22 @@ def check_file(name, key):
     return registry.folder(name) / registry.CONDITIONS / (key + ".lean")
 
 
+def tools():
+    """The tools that issue and replay a predicate receipt, each with its digest."""
+    files = [*(HERE / tool for tool in TOOLS), *(ROOT / path for path in SHARED)]
+    return {os.path.relpath(p, ROOT): digest(p.read_bytes()) for p in sorted(files)}
+
+
 def policy(name, key):
     """The files a predicate receipt depends on: its tools and its own check file."""
-    files = [*(HERE / tool for tool in TOOLS), *(ROOT / path for path in SHARED)]
-    files.append(check_file(name, key))
+    path = check_file(name, key)
     require(
-        files[-1].exists(),
-        f"Missing {os.path.relpath(files[-1], ROOT)}: it states the frozen reference of "
+        path.exists(),
+        f"Missing {os.path.relpath(path, ROOT)}: it states the frozen reference of "
         f"{key} and proves the registered predicate equivalent to it",
     )
-    return {os.path.relpath(p, ROOT): digest(p.read_bytes()) for p in sorted(files)}
+    found = tools() | {os.path.relpath(path, ROOT): digest(path.read_bytes())}
+    return dict(sorted(found.items()))
 
 
 def sections(name, key):
@@ -147,6 +153,47 @@ def reference_prompt(name, key, graph):
     )
 
 
+def frozen_term(answer, key):
+    """The term of a frozen reference answer, a single line that opens as the prompt asks."""
+    term = answer.get("reference") if isinstance(answer, dict) else None
+    require(
+        isinstance(term, str) and "\n" not in term and term.startswith(OPENING),
+        f"The reference of {key} is not a single-line term beginning '{OPENING}'",
+    )
+    return term
+
+
+def reference_definition(term):
+    """The frozen reference as the check file of a predicate states it."""
+    return definition("reference", "Parameters → Prop", term)
+
+
+def equivalence_statement(name, key):
+    """The theorem that proves the registered predicate equivalent, as stated."""
+    predicate = mapping(name)["conditions"][key].rsplit(".", 1)[-1]
+    return f"theorem equivalent (p : Parameters) :\n    {predicate} p ↔ reference p"
+
+
+def unstated(name, key, term):
+    """What the check file of a predicate lacks of the frozen reference, by name.
+
+    This is the textual part of the check, which needs no kernel: the definition
+    `reference` with the signed term, and the statement of the theorem `equivalent`.
+    """
+    path = check_file(name, key)
+    if not path.exists():
+        return ["reference", "theorem equivalent"]
+    source = path.read_text()
+    missing = [] if reference_definition(term) in source else ["reference"]
+    # The statement may be broken into lines in another way.
+    statement = r"\s+".join(
+        map(re.escape, equivalence_statement(name, key).split("\n    "))
+    )
+    if not re.search("^" + statement + " :=", source, re.MULTILINE):
+        missing.append("theorem equivalent")
+    return missing
+
+
 def kernel(name, key, term):
     """Prove the registered predicate equivalent to the frozen reference."""
     spec = mapping(name)
@@ -162,16 +209,14 @@ def kernel(name, key, term):
         not FORBIDDEN.search(source),
         f"The check file of {key} declares syntax, instances or options",
     )
-    statement = (
-        r"^theorem equivalent \(p : Parameters\) :\s+"
-        + re.escape(predicate.rsplit(".", 1)[-1])
-        + r" p ↔ reference p :="
-    )
     require(
-        f"def reference : Parameters → Prop :=\n  {term}\n" in source
-        and re.search(statement, source, re.MULTILINE),
+        not unstated(name, key, term),
         f"The check file of {key} differs from the frozen reference",
     )
+    if ignores_binder(term):
+        # The check file may set no option and cannot change the signed term. The
+        # runner keeps the linter off the one definition whose text it prescribes.
+        source = unlinted(source, reference_definition(term))
     # Stated on the registered names, so that nothing in the check file can stand in
     # for the predicate or for the parameter type of a registered boundary.
     closing = "".join(
@@ -253,11 +298,7 @@ def review(name, key, work, signing_key, seen):
     graph = inspect(name, roots=[who["declaration"]])
     bound = binding(name, key, graph)
     reference = pilot.review("reference", reference_prompt(name, key, graph))
-    term = reference["payload"]["answer"].get("reference")
-    require(
-        isinstance(term, str) and "\n" not in term and term.startswith(OPENING),
-        f"The reference of {key} is not a single-line term beginning '{OPENING}'",
-    )
+    term = frozen_term(reference["payload"]["answer"], key)
     proved = kernel(name, key, term)
     frozen = pilot.record(
         "definition",
