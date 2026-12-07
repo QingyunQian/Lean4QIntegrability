@@ -10,6 +10,7 @@ from catalog_paths import is_spec
 from check_criteria import TESTS, clauses, referenced_clauses
 from check_models import sections, table_cells, table_rows
 from model_review.evaluate import require
+from model_review.gate import commit
 from model_review.packet import DEFINITIONS as MODEL_DEFINITIONS
 from model_review.packet import digest
 from model_review.signatures import canonical
@@ -127,8 +128,8 @@ def git(root, *args):
 
 
 def baseline(root, rev):
-    require(re.fullmatch(r"[a-fA-F0-9]{40,64}", rev), "基线须为完整 Git SHA")
-    return git(root, "rev-parse", "--verify", f"{rev}^{{commit}}").strip()
+    """The full ID of the base commit, from any Git ref that names one."""
+    return commit(root, rev)
 
 
 # Pre-bilingual revisions used Chinese metadata in the unsuffixed file.

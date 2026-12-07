@@ -106,4 +106,4 @@ python3 tasks/review_models.py check --base "$(git merge-base HEAD origin/main)"
 python3 tasks/review_models.py check
 ```
 
-第二条命令盘点所有完整模型，缺回执就报错。
+`--base` 接受任何能解析为提交的 Git 引用：分支名、标签或提交 ID，例如 `origin/main`。命令先用 Git 把它解析一次，此后只用完整的提交 ID，解析不出提交的引用报错。第二条命令盘点所有完整模型，缺回执就报错。

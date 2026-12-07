@@ -4,7 +4,7 @@
 
 ## 运行一次
 
-以下命令在仓库根目录执行。`base` 填本次 PR 的目标分支基线提交 SHA，与 CI 的比较基线一致。本地尚未提交的修改可以用 `git rev-parse HEAD`。复核运行者持有 `REVIEW_KEY` 指向的私钥，`CRITERION_REVIEW_PUBLIC_KEY` 为对应公钥的单行文本。人工裁决另用 `HUMAN_KEY` 和 `CRITERION_HUMAN_PUBLIC_KEY`。
+以下命令在仓库根目录执行。`base` 填本次 PR 的目标分支基线，与 CI 的比较基线一致。`--base` 接受任何能解析为提交的 Git 引用：分支名、标签或提交 ID，例如 `origin/main`。每条命令先用 Git 把它解析一次，此后只用完整的提交 ID，解析不出提交的引用报错。下面先取出提交 ID 再传给各条命令，这样分支在揭题和签发之间移动时，两步比较的仍是同一个基线。本地尚未提交的修改可以用 `HEAD`。复核运行者持有 `REVIEW_KEY` 指向的私钥，`CRITERION_REVIEW_PUBLIC_KEY` 为对应公钥的单行文本。人工裁决另用 `HUMAN_KEY` 和 `CRITERION_HUMAN_PUBLIC_KEY`。
 
 ```sh
 name=no_local_charges

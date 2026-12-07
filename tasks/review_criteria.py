@@ -38,14 +38,20 @@ def main():
     parser.add_argument("--root", type=Path, default=ROOT)
     commands = parser.add_subparsers(dest="command", required=True)
     gate = commands.add_parser("check", help="离线校验证据及裁决")
-    gate.add_argument("--base", help="PR 基线完整 SHA，省略时盘点全部完整判据")
+    gate.add_argument(
+        "--base",
+        help="PR 基线的 Git 提交，可以是分支名、标签或提交 ID，先解析为完整的提交 ID；"
+        "省略时盘点全部完整判据",
+    )
     cmds = {
         k: commands.add_parser(k)
         for k in ("packet", "impact", "freeze", "reveal", "run", "approve")
     }
     for cmd in cmds.values():
         cmd.add_argument("name", help="判据文件名，不带 .zh.md 或 .md")
-    cmds["impact"].add_argument("--base", required=True, help="变更前 Git SHA")
+    cmds["impact"].add_argument(
+        "--base", required=True, help="变更前的 Git 提交：分支名、标签或提交 ID"
+    )
     freeze = cmds["freeze"]
     freeze.add_argument("answer", type=Path)
     freeze.add_argument("--model", required=True)
@@ -62,7 +68,11 @@ def main():
             action="store_true",
             help="沿用现有回执中的两份签名冻结；盲审材料未变、只需重新揭题时使用",
         )
-        cmds[k].add_argument("--base", required=True, help="复核所比较的变更前 Git SHA")
+        cmds[k].add_argument(
+            "--base",
+            required=True,
+            help="复核所比较的变更前 Git 提交：分支名、标签或提交 ID",
+        )
     cmds["run"].add_argument("--audit", type=Path, required=True)
     approve = cmds["approve"]
     approve.add_argument("--kind", choices=("review", "draft"), default="review")

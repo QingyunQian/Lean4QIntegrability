@@ -21,7 +21,11 @@ def main():
     parser.add_argument("--root", type=Path, default=ROOT)
     commands = parser.add_subparsers(dest="command", required=True)
     gate = commands.add_parser("check", help="校验回执，不调用 LLM 或执行重建代码")
-    gate.add_argument("--base", help="变更前的完整 Git SHA；省略时检查全部完整模型")
+    gate.add_argument(
+        "--base",
+        help="变更前的 Git 提交，可以是分支名、标签或提交 ID，先解析为完整的提交 ID；"
+        "省略时检查全部完整模型",
+    )
     cmds = {
         key: commands.add_parser(key) for key in ("packet", "freeze", "run", "approve")
     }

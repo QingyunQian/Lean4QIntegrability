@@ -30,6 +30,7 @@ from criterion_review.gate import (
 )
 from criterion_review.packet import (
     CATALOGS,
+    baseline,
     binding,
     cases,
     git,
@@ -254,6 +255,28 @@ class CriterionReviewTests(unittest.TestCase):
             [("Alpha2020", "https://a.example/one"), ("Beta2021", "https://b.example/two")],
         )
         self.assertTrue(data["comparison"]["property"]["same_structure"])
+
+    def test_the_base_is_any_ref_that_names_a_commit(self):
+        git(self.root, "branch", "target")
+        for ref in ("target", "HEAD", "target~0", self.base[:10]):
+            self.assertEqual(baseline(self.root, ref), self.base)
+        # Every command that takes a base reads the same change from a branch name.
+        shown = self.cli("impact", NAME, "--base", self.base)
+        self.assertEqual(self.cli("impact", NAME, "--base", "target"), shown)
+        checked = self.cli("check", "--base", self.base, status=1)
+        self.assertIn(NAME, checked)
+        self.assertEqual(self.cli("check", "--base", "target", status=1), checked)
+        seals = [self.signed(answer(), "first"), self.signed(answer("r", "t"), "second")]
+        self.assertEqual(
+            reveal(self.root, NAME, seals, "target"), reveal(self.root, NAME, seals, self.base)
+        )
+        # What names no commit is refused: a missing branch, an option, a tree and a file.
+        for ref in ("missing", "--all", "HEAD:catalog", "HEAD:Demo.lean"):
+            with self.assertRaisesRegex(ValueError, "基线须为可解析为提交的 Git 引用：" + ref):
+                baseline(self.root, ref)
+        for command in (("check",), ("impact", NAME)):
+            refused = self.cli(*command, "--base", "missing", status=1)
+            self.assertIn("判据复核失败：基线须为可解析为提交的 Git 引用：missing", refused)
 
     def test_mapping_removal_preserves_math_audit_and_stale_blind_packet_is_rejected(self):
         seals, material, audit = self.materials()
