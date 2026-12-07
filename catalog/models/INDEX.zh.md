@@ -6,9 +6,9 @@
 
 ## [XXZ 链](xxz.zh.md)
 
-`XXZ` · Lean 声明：`periodic` [`XXZ.periodic`](../../Lean4QIntegrability/Models/XXZ/Basic.lean)
+`XXZ` · Lean 声明：`periodic` [`XXZ.periodic`](../../Lean4QIntegrability/Models/XXZ/Basic.lean)；`openFree` 待形式化
 
-自旋 1/2 周期链，含最近邻 XXZ 交换和可随格点变化的纵场，零场 XX 链、零场 XXX 链和交错纵场链都属于这一模型族。
+自旋 1/2 链，含最近邻 XXZ 交换和可随格点变化的纵场，零场 XX 链、零场 XXX 链和交错纵场链都属于这一模型族。
 
 $$
 H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+\Delta Z_jZ_{j+1}+h_{N,j}Z_j\bigr)
@@ -16,6 +16,6 @@ $$
 
 | 单点自由度 | 边界 | 物理约束 | 相互作用范围 | 允许尺寸 |
 | --- | --- | --- | --- | --- |
-| `spinHalf` | `periodic` | 无 | 2 个连续格点 | $N\ge1$ |
+| `spinHalf` | `periodic`, `openFree` | 无 | 2 个连续格点 | $N\ge1$ |
 
 子域：`zeroField`、`xx`、`xxx`、`zeroFieldEasyPlane`、`staggeredField`

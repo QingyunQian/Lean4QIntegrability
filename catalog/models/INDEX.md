@@ -6,9 +6,9 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 
 ## [XXZ chain](xxz.md)
 
-`XXZ` · Lean declaration: `periodic` [`XXZ.periodic`](../../Lean4QIntegrability/Models/XXZ/Basic.lean)
+`XXZ` · Lean declaration: `periodic` [`XXZ.periodic`](../../Lean4QIntegrability/Models/XXZ/Basic.lean); `openFree` awaiting formalization
 
-A spin-1/2 ring with nearest-neighbor XXZ exchange and a longitudinal field that may vary by site, containing the zero-field XX and XXX chains and the staggered-field chain.
+A spin-1/2 chain with nearest-neighbor XXZ exchange and a longitudinal field that may vary by site, containing the zero-field XX and XXX chains and the staggered-field chain.
 
 $$
 H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+\Delta Z_jZ_{j+1}+h_{N,j}Z_j\bigr)
@@ -16,6 +16,6 @@ $$
 
 | On-site degrees of freedom | Boundary | Physical constraint | Interaction range | Allowed sizes |
 | --- | --- | --- | --- | --- |
-| `spinHalf` | `periodic` | None | 2 consecutive sites | $N\ge1$ |
+| `spinHalf` | `periodic`, `openFree` | None | 2 consecutive sites | $N\ge1$ |
 
 Subdomains: `zeroField`, `xx`, `xxx`, `zeroFieldEasyPlane`, `staggeredField`

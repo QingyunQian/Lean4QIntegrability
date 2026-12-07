@@ -12,6 +12,14 @@ Formulas and theorems are numbered as in: arXiv v3.
 
 Cited by: [XXZ chain](../models/xxz.md)
 
+## Kitanine et al. 2007
+
+`Kitanine2007` · N. Kitanine, K. K. Kozlowski, J. M. Maillet, G. Niccoli, N. A. Slavnov and V. Terras. *Correlation functions of the open XXZ chain I*. Journal of Statistical Mechanics: Theory and Experiment 2007, P10009 (2007). · [doi:10.1088/1742-5468/2007/10/P10009](https://doi.org/10.1088/1742-5468/2007/10/P10009) · [arXiv:0707.1995](https://arxiv.org/abs/0707.1995)
+
+Formulas and theorems are numbered as in: arXiv v1.
+
+Cited by: [XXZ chain](../models/xxz.md)
+
 ## Kulish & Sklyanin 1982
 
 `Kulish1982` · P. P. Kulish and E. K. Sklyanin. *Quantum spectral transform method. Recent developments*. Integrable Quantum Field Theories (1982). · [doi:10.1007/3-540-11190-5_8](https://doi.org/10.1007/3-540-11190-5_8)
@@ -35,3 +43,11 @@ Cited by: [XXZ chain](../models/xxz.md)
 Formulas and theorems are numbered as in: arXiv v2.
 
 Cited by: [Reshetikhin condition](../criteria/reshetikhin_condition.md)
+
+## Žnidarič et al. 2008
+
+`Znidaric2008` · Marko Žnidarič, Tomaž Prosen and Peter Prelovšek. *Many-body localization in the Heisenberg XXZ magnet in a random field*. Physical Review B 77, 064426 (2008). · [doi:10.1103/PhysRevB.77.064426](https://doi.org/10.1103/PhysRevB.77.064426) · [arXiv:0706.2539](https://arxiv.org/abs/0706.2539)
+
+Formulas and theorems are numbered as in: arXiv v2.
+
+Cited by: [XXZ chain](../models/xxz.md)

@@ -60,7 +60,7 @@ None.
 
 The model or criterion has a Lean formalization that covers only some of its boundaries. Write a Lean declaration for a listed boundary and register it under `[boundaries]` in the TOML so the propositions on that boundary can be generated. Adding a boundary leaves the declarations, propositions and receipts of the other boundaries unchanged. [Submit a Lean model](Lean4QIntegrability/Models/README.md) · [Submit a Lean criterion](Lean4QIntegrability/Criteria/README.md)
 
-None.
+- Model `XXZ` / `openFree`, register in [model TOML](catalog/models/xxz.toml)
 
 ### Propositions awaiting proof
 
@@ -78,7 +78,7 @@ None.
 
 | Model | ID | Lean declaration by boundary |
 | --- | --- | --- |
-| [XXZ chain](catalog/models/xxz.md) | `XXZ` | `periodic` [`XXZ.periodic`](Lean4QIntegrability/Models/XXZ/Basic.lean) |
+| [XXZ chain](catalog/models/xxz.md) | `XXZ` | `periodic` [`XXZ.periodic`](Lean4QIntegrability/Models/XXZ/Basic.lean); `openFree` awaiting formalization |
 
 ## Criteria
 
