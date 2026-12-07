@@ -1,0 +1,111 @@
+# 均匀最近邻自旋 1/2 链
+
+[English](spin_half_nearest_neighbor.md) | 中文
+
+稳定 ID 为 `SpinHalfNearestNeighbor`。自旋 1/2 链，每条有向最近邻键采用同一个任意实交换矩阵，所有格点受同一个均匀磁场作用。
+
+## Hamiltonian
+
+$$
+H_N=\sum_j\left(
+  \sum_{\alpha,\beta\in\{x,y,z\}} J_{\alpha\beta}\,\sigma_j^\alpha\sigma_{j+1}^\beta
+  +\sum_{\alpha\in\{x,y,z\}} b_\alpha\,\sigma_j^\alpha
+\right).
+$$
+
+| 设定 | 取值 |
+| --- | --- |
+| 单点自由度 | `spinHalf` |
+| 边界 | `periodic`, `openFree` |
+| 物理约束 | 无 |
+| 相互作用范围 | 2 个连续格点 |
+| 允许尺寸 | `periodic` $N\ge2$，`openFree` $N\ge1$ |
+
+物理空间为 $\mathcal H_N=(\mathbb C^2)^{\otimes N}$。$(\sigma^x,\sigma^y,\sigma^z)=(X,Y,Z)$ 是[单点自由度目录](../sites.md)中 `spinHalf` 的 Pauli 矩阵。在从 $j$ 指向 $k$ 的键上，$J$ 的行指定 $j$ 处的算符，列指定 $k$ 处的算符。记
+
+$$
+B_{j,k}(J)=\sum_{\alpha,\beta}J_{\alpha\beta}\,\sigma_j^\alpha\sigma_k^\beta,
+\qquad F_j(\mathbf b)=\sum_\alpha b_\alpha\,\sigma_j^\alpha.
+$$
+
+公式把加性常数取为零。每个允许尺寸的每条键都连接不同格点，因此键项中的两个 Pauli 因子对易，实系数给出自伴的 $H_N$。
+
+### 边界 `periodic`
+
+按[边界条件目录](../boundaries.md)的 `periodic` 约定，首尾键从 $N-1$ 指向 $0$。求和为
+
+$$
+H_N=\sum_{j=0}^{N-1}B_{j,(j+1)\bmod N}(J)+\sum_{j=0}^{N-1}F_j(\mathbf b).
+$$
+
+当 $N=2$ 时，两条有向键合计为 $B_{0,1}(J+J^{\mathsf T})$，反对称部分抵消。最小尺寸取二，因为在 $N=1$ 时，乘积规则会把两个因子放在同一格点，实耦合也可能给出 $XY=iZ$。
+
+### 边界 `openFree`
+
+按[边界条件目录](../boundaries.md)的 `openFree` 约定，每条键从左指向右，两个端点各自保留完整的单点场。求和为
+
+$$
+H_N=\sum_{j=0}^{N-2}B_{j,j+1}(J)+\sum_{j=0}^{N-1}F_j(\mathbf b).
+$$
+
+当 $N=2$ 时，交换项 $B_{0,1}(J)$ 计一次。当 $N=1$ 时，键的求和为空，$H_1=F_0(\mathbf b)$。
+
+## 参数与子域
+
+完整参数空间为 $\theta=(J,\mathbf b)\in\mathbb R^{3\times3}\times\mathbb R^3$，十二个实系数各自独立。
+
+| 参数 | 物理含义 | 取值集合 | 对格点或尺寸的依赖 |
+| --- | --- | --- | --- |
+| $J$ | 有向键交换矩阵，轴按 $x,y,z$ 排列 | $\mathbb R^{3\times3}$ | 所有键和链长共用同一个矩阵 |
+| $\mathbf b$ | 同一组轴下的磁场 | $\mathbb R^3$ | 所有格点和链长共用同一个向量 |
+
+在重建程序的输入中，JSON 对象 `parameters` 恰有 `J` 和 `b` 两个键。`J` 取由三个行数组组成的数组，每行含三个实数型 JSON 数值，行和列都按 $x,y,z$ 排列。`b` 取含三个实数型 JSON 数值的数组，依同一轴序排列。这些数组的维数在每个链长都按自旋轴计数，包括 $N=3$ 的情况。每个输入都显式给出全部十二个系数，包括零系数。
+
+记 $S$ 为条件 $J=J^{\mathsf T}$，$r=\operatorname{rank}J$。对称矩阵 $J$ 的不同特征值个数记为 $d$，区分特征值的正负号。秩为一时，$L=\operatorname{im}J$ 是交换轴。当 $r=3$ 且 $d=2$ 时，$L$ 表示单重特征值的一维特征空间。正交性按欧氏内积定义。这些定义在所有格点共同旋转自旋坐标轴时保持不变。
+
+所有子域都按输入参数判定，适用于两种边界各自允许的所有尺寸。前两行划分完整参数空间，后十一行进一步划分 `symmetricExchange`，与 `Sanatani2026a` 表 1 逐行对应。
+
+| 子域 ID | 精确条件 | 研究动机 |
+| --- | --- | --- |
+| `symmetricExchange` | $S$ | 交换矩阵在键反向时保持不变 |
+| `nonsymmetricExchange` | $J\ne J^{\mathsf T}$ | 交换矩阵含非零反对称部分 |
+| `freeSpins` | $J=0$ | 任意磁场中的独立自旋 |
+| `isingLongitudinal` | $S,\ r=1,\ \mathbf b\in L$ | 纵场 Ising 链，含零场 |
+| `isingTransverse` | $S,\ r=1,\ \mathbf b\in L^\perp,\ \mathbf b\ne0$ | 横场 Ising 链 |
+| `isingMixed` | $S,\ r=1,\ \mathbf b\notin L\cup L^\perp$ | 混合场 Ising 链 |
+| `xyNormalField` | $S,\ r=2,\ J\mathbf b=0$ | 磁场垂直于交换平面的 XY 链，含零场 |
+| `xyInPlaneComponent` | $S,\ r=2,\ J\mathbf b\ne0$ | 磁场在交换平面内有非零分量 |
+| `xxx` | $S,\ r=3,\ d=1$ | 任意磁场中的各向同性 XXX 链 |
+| `xxzAxialField` | $S,\ r=3,\ d=2,\ \mathbf b\in L$ | 沿对称轴加场的 XXZ 链，含零场 |
+| `xxzOffAxisField` | $S,\ r=3,\ d=2,\ \mathbf b\notin L$ | 磁场具有垂直于 XXZ 对称轴的非零分量 |
+| `xyzZeroField` | $S,\ r=3,\ d=3,\ \mathbf b=0$ | 零场下三个交换本征值互异的 XYZ 链 |
+| `xyzNonzeroField` | $S,\ r=3,\ d=3,\ \mathbf b\ne0$ | 非零磁场下三个交换本征值互异的 XYZ 链 |
+
+## 测试用例
+
+每行未列出的交换矩阵元均为零。磁场分量依 $x,y,z$ 排列。
+
+| 边界 | $N$ | 参数 | 输入 | 结果 |
+| --- | --- | --- | --- | --- |
+| `periodic` | 2 | $J_{xy}=1,\ J_{yx}=-1,\ \mathbf b=(0,0,1)$ | $H_2\lvert01\rangle$ | $0$ |
+| `openFree` | 2 | $J_{xy}=1,\ J_{yx}=-1,\ \mathbf b=(0,0,1)$ | $H_2\lvert01\rangle$ | $-2i\lvert10\rangle$ |
+| `periodic` | 3 | $J_{xy}=1,\ J_{yx}=-1,\ \mathbf b=(0,0,1)$ | $H_3\lvert100\rangle$ | $\lvert100\rangle+2i\lvert010\rangle-2i\lvert001\rangle$ |
+| `periodic` | 2 | $J_{xx}=1,\ \mathbf b=(1,0,0)$ | $H_2\lvert00\rangle$ | $\lvert10\rangle+\lvert01\rangle+2\lvert11\rangle$ |
+| `openFree` | 2 | $J_{xx}=1,\ \mathbf b=(1,0,0)$ | $H_2\lvert00\rangle$ | $\lvert10\rangle+\lvert01\rangle+\lvert11\rangle$ |
+| `openFree` | 1 | $J_{xy}=1,\ \mathbf b=(1,2,3)$ | $H_1\lvert0\rangle$ | $3\lvert0\rangle+(1+2i)\lvert1\rangle$ |
+
+## 来源与依据
+
+### 边界 `periodic`
+
+Mizuki Sanatani（预印本署名 Mizuki Yamaguchi）、Yuuya Chiba 和 Naoto Shiraishi 在 `Sanatani2026a` 式 (1) 中采用 Pauli 矩阵、均匀系数、对称交换和周期格点编号 $1,\ldots,N$。本文格点编号从零开始，符号与归一化相同。允许任意实矩阵 $J$ 将该 Hamiltonian 扩展到了文献分类的假设之外。[式 (1) 与表 1](https://arxiv.org/html/2411.02162v1#T1)
+
+`Sanatani2026a` 表 1 将 `freeSpins`、`isingLongitudinal`、`isingTransverse`、`xyNormalField`、`xxx`、`xxzAxialField` 和 `xyzZeroField` 列为可积。全局自旋旋转把对称交换矩阵化为对角形，并将磁场变换到同一组坐标轴。上表的子域条件把文献分类写在原始坐标系中。
+
+不可积的子域为 `isingMixed`、`xyInPlaneComponent`、`xxzOffAxisField` 和 `xyzNonzeroField`。在这些子域上，`Sanatani2026b` 第 II 节定理 1 对所有 $3\le k\le\lfloor N/2\rfloor$ 排除了范围恰为 $k$ 的守恒量。范围恰为 $k$ 指算符可写成每项至多占据 $k$ 个连续格点的和，且无法改写成每项至多占据 $k-1$ 个连续格点的和。候选守恒量的系数可随格点变化。[定义 1–3 与定理 1](https://arxiv.org/html/2411.02163v1#S2)
+
+### 边界 `openFree`
+
+对任意 $J$，切去首尾键并保留两个端点处的磁场即得到这里的自由端开链。十一个分类子域在开链上都有定义。`Sanatani2026a` 表 1 的整族分类采用周期边界条件。
+
+对 `isingMixed`，取交换轴为 $z$ 轴，取垂直场分量沿 $x$ 轴。Yuuya Chiba 在 `Chiba2024` 第 V.A 节式 (130) 中给出开链 Hamiltonian，相同耦合下比本文多一个整体负号。由式 (132)，当 $2k\le N$ 时，这条开链上范围至多为 $k$ 的每一个守恒量都是 $I$ 和 $H_N$ 的线性组合。整体负号保持此结论。[式 (130)–(132)](https://arxiv.org/pdf/2307.16703v3#page=10)

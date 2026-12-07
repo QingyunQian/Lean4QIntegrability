@@ -1,0 +1,35 @@
+["/uniform-nearest-neighbor-spin-12-chain"]
+en = "316820c3b4713580d822c2987f4673d5e4fc14f1b6bfef6647fea2f581dccee7"
+zh = "a4e2fdee1592f7243940dc6eaef3d5756867eac4cec970c4fd69eae5508e41f7"
+
+["/uniform-nearest-neighbor-spin-12-chain/hamiltonian"]
+en = "84b4918afb998c935d7ce77aaa10864a403dd53bb47f838cb9c25f967b75b716"
+zh = "e16251ad73cf3bae2dcfbeaa1bfe14c6dd01c3b0695f377e4c04e6525707aaa8"
+
+["/uniform-nearest-neighbor-spin-12-chain/hamiltonian/boundary-periodic"]
+en = "773e0c8c225b417b105a14ffa72be53cf43c9173baa4d4b202400678e17502ce"
+zh = "cd8efb1111ff28716ee892c872773b58e6738aba3c78eeeee2e641a02a3aee8a"
+
+["/uniform-nearest-neighbor-spin-12-chain/hamiltonian/boundary-openfree"]
+en = "94dc7c0ceabfcd5f25e9ba0e4211ea63e670f89fe5ea54e1ce6f0edc2e6cc052"
+zh = "006aa394c590356c064f855c466e6ca892b75d7471ebfde1ed987c2d981b0b52"
+
+["/uniform-nearest-neighbor-spin-12-chain/parameters-and-subdomains"]
+en = "e2952ba82657d1cba48d3734239f32df396fdfce0fde3c07e57152190f25b2d5"
+zh = "2fabfd4a3d41f5e076945c6a1ce6de5efa09f835c07353e5b094b01e54d9180f"
+
+["/uniform-nearest-neighbor-spin-12-chain/test-cases"]
+en = "68f45118b4d523467da09c6a4af42db1081052e1f63941277a7818785f7eb5be"
+zh = "5236fec60ae75bf5afab783761b00187eca9933d3e86a07d4a51777cecf1d914"
+
+["/uniform-nearest-neighbor-spin-12-chain/sources-and-rationale"]
+en = "ba8fe1e35ec32ea92a6e1be22839e7c2378c61cde439f5dc5f8ea999149e154f"
+zh = "ee6482bc37a155b94cb4e451606dd174827c3dd7e27f5ab2d6e2d58eabc99023"
+
+["/uniform-nearest-neighbor-spin-12-chain/sources-and-rationale/boundary-periodic"]
+en = "c50b2a42bd59e48e892253bf593efb818e8f4cf340d474f4561a18569916926d"
+zh = "71013994bdb9033ada93c7f34cdadeef063fffa9da8d4d2bc8ed910538fbe848"
+
+["/uniform-nearest-neighbor-spin-12-chain/sources-and-rationale/boundary-openfree"]
+en = "df6b6325f20438c1a0ac79becb2ab1294211eba6e68a2fae8667c12501eb17ab"
+zh = "6a4a2c160d5187b4b8a585fe67beacc8ea05390c7e8eadd3442b7d6b182d559c"
