@@ -4,6 +4,14 @@ English | [中文](INDEX.zh.md)
 
 After each merge, CI runs `python3 tasks/status.py --write` to generate this page from the literature library [references.bib](references.bib) and from the specifications and expected results that cite it. It is for browsing only. Each work is listed under the key that cites it. To add a work, see [The literature library](README.md). Progress is tracked in [Current status](../../STATUS.md).
 
+## Chiba 2024
+
+`Chiba2024` · Yuuya Chiba. *Proof of absence of local conserved quantities in the mixed-field Ising chain*. Physical Review B 109, 035123 (2024). · [doi:10.1103/PhysRevB.109.035123](https://doi.org/10.1103/PhysRevB.109.035123) · [arXiv:2307.16703](https://arxiv.org/abs/2307.16703)
+
+Formulas and theorems are numbered as in: arXiv v3.
+
+Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_neighbor.md)
+
 ## Hokkyo 2025
 
 `Hokkyo2025` · Akihiro Hokkyo. *Rigorous Test for Quantum Integrability and Nonintegrability*. arXiv:2501.18400 (2025). · [arXiv:2501.18400](https://arxiv.org/abs/2501.18400)
@@ -43,6 +51,22 @@ Cited by: [XXZ chain](../models/xxz.md)
 Formulas and theorems are numbered as in: arXiv v2.
 
 Cited by: [Reshetikhin condition](../criteria/reshetikhin_condition.md)
+
+## Sanatani et al. 2026a
+
+`Sanatani2026a` · Mizuki Sanatani, Yuuya Chiba and Naoto Shiraishi. *Complete classification of integrability and nonintegrability for spin-$1/2$ chain with symmetric nearest-neighbor interaction*. Physical Review Research 8, 033240 (2026). · [doi:10.1103/k8xr-brs7](https://doi.org/10.1103/k8xr-brs7) · [arXiv:2411.02162](https://arxiv.org/abs/2411.02162)
+
+Formulas and theorems are numbered as in: arXiv v1.
+
+Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_neighbor.md)
+
+## Sanatani et al. 2026b
+
+`Sanatani2026b` · Mizuki Sanatani, Yuuya Chiba and Naoto Shiraishi. *Proof of the absence of local conserved quantities in general spin-$1/2$ chains with symmetric nearest-neighbor interaction*. Physical Review B 114, 094437 (2026). · [doi:10.1103/8l6f-z1jm](https://doi.org/10.1103/8l6f-z1jm) · [arXiv:2411.02163](https://arxiv.org/abs/2411.02163)
+
+Formulas and theorems are numbered as in: arXiv v1.
+
+Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_neighbor.md)
 
 ## Žnidarič et al. 2008
 

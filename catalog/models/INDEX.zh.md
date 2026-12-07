@@ -4,6 +4,25 @@
 
 每次合并后，CI 运行 `python3 tasks/status.py --write`，根据本目录的模型文档生成本页，请勿手工修改。它只供浏览，各条目摘自所链接的模型文档，数学内容以原文档为准。添加模型见[提交模型的自然语言表述](README.zh.md)，进度见[当前状态](../../STATUS.zh.md)。
 
+## [均匀最近邻自旋 1/2 链](spin_half_nearest_neighbor.zh.md)
+
+`SpinHalfNearestNeighbor` · 待形式化
+
+自旋 1/2 链，每条有向最近邻键采用同一个任意实交换矩阵，所有格点受同一个均匀磁场作用。
+
+$$
+H_N=\sum_j\left(
+  \sum_{\alpha,\beta\in\{x,y,z\}} J_{\alpha\beta}\,\sigma_j^\alpha\sigma_{j+1}^\beta
+  +\sum_{\alpha\in\{x,y,z\}} b_\alpha\,\sigma_j^\alpha
+\right).
+$$
+
+| 单点自由度 | 边界 | 物理约束 | 相互作用范围 | 允许尺寸 |
+| --- | --- | --- | --- | --- |
+| `spinHalf` | `periodic`, `openFree` | 无 | 2 个连续格点 | `periodic` $N\ge2$，`openFree` $N\ge1$ |
+
+子域：`symmetricExchange`、`nonsymmetricExchange`、`freeSpins`、`isingLongitudinal`、`isingTransverse`、`isingMixed`、`xyNormalField`、`xyInPlaneComponent`、`xxx`、`xxzAxialField`、`xxzOffAxisField`、`xyzZeroField`、`xyzNonzeroField`
+
 ## [XXZ 链](xxz.zh.md)
 
 `XXZ` · Lean 声明：`periodic` [`XXZ.periodic`](../../Lean4QIntegrability/Models/XXZ/Basic.lean)；`openFree` [`XXZ.openFree`](../../Lean4QIntegrability/Models/XXZ/Basic.lean)
