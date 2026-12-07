@@ -163,13 +163,15 @@ class Fixture(unittest.TestCase):
         for cached in (registry.settings, registry.hooks):
             cached.cache_clear()
             self.addCleanup(cached.cache_clear)
+        # The temporary root holds this one model. The targets that the repository
+        # registers have no file there, so they leave the tables for the test.
         for context in (
-            patch.dict(registry.FOLDERS, {NAME: self.target}),
+            patch.dict(registry.FOLDERS, {NAME: self.target}, clear=True),
             patch.object(registry, "TARGETS_DIR", self.root / "targets"),
             patch.object(registry, "_load", load),
-            patch.dict(packet.TARGETS, {NAME: "models"}),
-            patch.dict(packet.REVIEW_SECTIONS, {NAME: packet.SECTIONS["models"]}),
-            patch.dict(packet.REVIEW_BOUNDARIES, {NAME: ("periodic",)}),
+            patch.dict(packet.TARGETS, {NAME: "models"}, clear=True),
+            patch.dict(packet.REVIEW_SECTIONS, {NAME: packet.SECTIONS["models"]}, clear=True),
+            patch.dict(packet.REVIEW_BOUNDARIES, {NAME: ("periodic",)}, clear=True),
             patch.object(packet, "ROOT", self.root),
             patch.object(pipeline, "ROOT", self.root),
         ):
@@ -632,6 +634,27 @@ class RegistrationTests(Fixture):
             ValueError, f"missing mapping of {NAME}.*catalog/models/{NAME}.toml does not exist"
         ):
             review_lean.check_coverage(self.root)
+
+
+class RegisteredRepositoryTests(RegistrationTests):
+    """The same reports in a repository that registers a model of its own.
+
+    The tools read the review targets of the repository when they are imported. Such
+    a target has no specification and no mapping in the temporary root, and the
+    change report and the coverage check there are about the model of the fixture.
+    """
+
+    def setUp(self):
+        registered = "registered_chain"
+        for table, value in (
+            (registry.FOLDERS, ROOT / "tasks/lean_review/targets" / registered),
+            (packet.TARGETS, "models"),
+            (packet.REVIEW_SECTIONS, packet.SECTIONS["models"]),
+            (packet.REVIEW_BOUNDARIES, ("periodic",)),
+        ):
+            self.enterContext(patch.dict(table, {registered: value}))
+        super().setUp()
+        self.assertEqual(dict(packet.TARGETS), {NAME: "models"})
 
 
 class TargetDirectoryTests(Fixture):
