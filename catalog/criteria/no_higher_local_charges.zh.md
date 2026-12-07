@@ -49,3 +49,14 @@ Mizuki Sanatani、Yuuya Chiba 和 Naoto Shiraishi 用「不存在确切范围为
 对于任意自旋的均匀各向同性最近邻链，Naoto Shiraishi 和 Mizuki Sanatani 的二分定理在不可积分支上排除了确切范围满足 $3\le\ell\le N/2-1$ 的守恒量，因此给出 $B=2k+2$。[`Shiraishi2026`，式 (2) 后的主定理](https://arxiv.org/html/2504.14315v4#S0.E2)
 
 对于交换耦合、纵场和横场均非零的自旋 1/2 混合场 Ising 链，Yuuya Chiba 分别在周期边界和开边界下证明了相应的排除结论。将判据用于其他 Hamiltonian 或边界时，需要对相应链族证明判别条件。[`Chiba2024`，第 III、V 节，式 (11)、(132)](https://arxiv.org/pdf/2307.16703v3)
+
+## Lean 对照
+
+| 表述 | Lean 声明 |
+| --- | --- |
+| 适用范围 | `Applicable` 要求单点维数至少为二、允许链长无上界、每个允许链长上的 Hamiltonian 自伴，且在足够长的链上存在统一的有限作用范围上界。`ChainFamily` 给出正链长和完整张量积上的算符空间。 |
+| 相互作用范围 | `EventualRange H t` 表示在所有足够大的允许链长上，完整 Hamiltonian 都属于上界为 $t$ 的 `Chain.rangeLE` 空间。`IsInteractionRange H r` 要求 $r$ 为这样的最小上界。 |
+| 判别条件 | `Satisfies` 使用这个最小上界，然后依次量化每个 $k>r$、阈值 $B$、满足 $N\ge B$ 的允许链长以及所有算符 $Q$。`Chain.IsLocalCharge` 检查算符是否属于所选边界的局域空间并与 Hamiltonian 对易。结论要求 $Q$ 属于上界为 $r$ 的局域空间。 |
+| 测试用例 | `of_half_size_window` 取 $B=2k$。`not_of_cofinal_range_three` 使用任意大链长上的确切三程守恒量。`zero_interaction_range` 和 `zero_fails` 分别给出零 Hamiltonian 的作用范围和单格点反例。 |
+
+登记的两个声明为 `NoHigherLocalCharges.periodic` 和 `NoHigherLocalCharges.openFree`。二者将同一谓词分别用于链族指定的边界。[判据定义](../../Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean) · [测试用例证明](../../Lean4QIntegrability/Criteria/NoHigherLocalCharges/Examples.lean) · [登记文件](no_higher_local_charges.toml)

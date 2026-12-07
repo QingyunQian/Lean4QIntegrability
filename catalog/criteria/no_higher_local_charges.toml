@@ -1,0 +1,7 @@
+id = "NoHigherLocalCharges"
+module = "Lean4QIntegrability.Criteria.NoHigherLocalCharges.Basic"
+description = "Beyond the least eventual interaction range, every fixed range admits a length threshold above which each local conserved quantity reduces to the interaction range."
+
+[boundaries]
+periodic = "NoHigherLocalCharges.periodic"
+openFree = "NoHigherLocalCharges.openFree"
