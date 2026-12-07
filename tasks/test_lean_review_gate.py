@@ -1,4 +1,8 @@
-"""PR coverage and before/after declaration checks for the formalization gate."""
+"""PR coverage and before/after declaration checks for the formalization gate.
+
+The cases register a model and a criterion of their own, so they run before any entry
+is registered.
+"""
 
 import os
 import subprocess
@@ -8,27 +12,40 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from lean_review import crosswalk
+import review_lean
+from lean_review import crosswalk, packet, registry
 from lean_review.packet import REVIEW_BOUNDARIES, TARGETS
-from lean_review.pipeline import Pilot
+from lean_review.pipeline import Pilot, fingerprint
 from model_review.signatures import sign
 from model_review.storage import read, save
-from registered import needs
 from review_lean import FORMAT, approve_target, check_coverage, policy
 
-MODEL = "mixed_field_ising"
-CRITERION = "no_local_charges"
+MODEL = "demo_chain"
+CRITERION = "demo_criterion"
+# The boundaries that the review target of each supports.
+SUPPORTED = {MODEL: ("periodic", "openFree"), CRITERION: ("periodic",)}
 
 
-@needs(MODEL, CRITERION)
+class Reached(Exception):
+    """Raised where an approval goes on to read the registered declaration."""
+
+
 class LeanGateTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(TemporaryDirectory()))
+        # These two are the review targets, whatever the repository registers.
+        folders = {name: self.root / "targets" / name for name in SUPPORTED}
+        for context in (
+            patch.dict(TARGETS, {MODEL: "models", CRITERION: "criteria"}, clear=True),
+            patch.dict(REVIEW_BOUNDARIES, SUPPORTED, clear=True),
+            patch.dict(registry.FOLDERS, folders, clear=True),
+        ):
+            self.enterContext(context)
         for name, folder in TARGETS.items():
             directory = self.root / "catalog" / folder
             directory.mkdir(parents=True, exist_ok=True)
-            # The pilot model starts without its open chain. Every other target
-            # registers each boundary that its review supports.
+            # The model starts without its open chain. The criterion registers each
+            # boundary that its review supports.
             others = [
                 b for b in REVIEW_BOUNDARIES[name] if b != "periodic" and name != MODEL
             ]
@@ -59,7 +76,7 @@ class LeanGateTests(unittest.TestCase):
             check_coverage(self.root)
         extra.unlink()
         (self.root / "catalog/criteria" / (CRITERION + ".toml")).unlink()
-        with self.assertRaisesRegex(ValueError, "missing mapping.*no_local_charges"):
+        with self.assertRaisesRegex(ValueError, "missing mapping.*" + CRITERION):
             check_coverage(self.root)
 
     def test_gate_covers_each_boundary_of_a_criterion(self):
@@ -91,32 +108,47 @@ class LeanGateTests(unittest.TestCase):
                 os.environ, LEAN_REVIEW_PUBLIC_KEY=key.with_suffix(".pub").read_text()
             )
         )
+        # The model maps its open chain in the temporary catalog. Its review target has
+        # no files, so a report binds the shared tools alone.
+        model = self.root / "catalog/models" / (MODEL + ".toml")
+        model.write_text(model.read_text() + 'openFree = "Demo.free"\n')
+        self.enterContext(patch.object(packet, "ROOT", self.root))
+        self.enterContext(patch.object(registry, "files", return_value=[]))
         folder = self.root / MODEL / "openFree"
         folder.mkdir(parents=True)
-        report = sign(
-            {
-                "format": FORMAT,
-                "policy": policy(MODEL, "openFree"),
-                "target": MODEL,
-                "boundary": "periodic",
-                "declaration": "MixedFieldIsing.periodic",
-                "verdict": {"decision": "human"},
-            },
-            key,
-            "lean-review",
-        )
-        save(folder / "report.json", report)
-        from lean_review.pipeline import fingerprint
 
-        args = SimpleNamespace(
-            work=self.root,
-            target=MODEL,
-            boundary="openFree",
-            report_sha256=fingerprint(report),
-        )
+        def signed(boundary, declaration):
+            """File a report signed for this boundary in the folder of the open chain."""
+            report = sign(
+                {
+                    "format": FORMAT,
+                    "policy": policy(MODEL, "openFree"),
+                    "target": MODEL,
+                    "boundary": boundary,
+                    "declaration": declaration,
+                    "result": {"binding": {}},
+                    "verdict": {"decision": "human"},
+                },
+                key,
+                "lean-review",
+            )
+            save(folder / "report.json", report)
+            return SimpleNamespace(
+                work=self.root,
+                target=MODEL,
+                boundary="openFree",
+                report_sha256=fingerprint(report),
+            )
+
         with self.assertRaisesRegex(ValueError, "target or policy changed"):
-            approve_target(args)
+            approve_target(signed("periodic", "Demo.original"))
         self.assertFalse((folder / "human.json").exists())
+        # The report of the open chain itself passes this check.
+        with (
+            patch.object(review_lean, "inspect", side_effect=Reached),
+            self.assertRaises(Reached),
+        ):
+            approve_target(signed("openFree", "Demo.free"))
 
     def test_changed_module_requires_the_actual_pr_base_in_the_signed_packet(self):
         def git(*args):

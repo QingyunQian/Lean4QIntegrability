@@ -1,10 +1,11 @@
 """Skip a regression case while the entries it was written against are not registered.
 
-The regression cases of the Lean review tools read the documents, the Lean modules,
-the review targets and the receipts of registered models and criteria. Such a case
-names the entries it needs. It runs when all of them have a review target and is
-reported as skipped otherwise, so the tools can be checked before any entry exists
-and each case returns with the entries it reads.
+Most regression cases of the Lean review tools write the documents, the review
+targets and the receipts they read into a temporary directory, so they run whichever
+entries the repository registers. A case that tests what an entry keeps in its own
+review target, such as the tables of one chain, names the entries it needs. It runs
+when all of them have a review target and is reported as skipped otherwise, so each
+such case returns with the entries it reads.
 """
 
 import unittest

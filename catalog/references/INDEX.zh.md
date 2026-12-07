@@ -4,6 +4,14 @@
 
 每次合并后，CI 运行 `python3 tasks/status.py --write`，根据文献库 [references.bib](references.bib) 以及引用它的表述和预期结果生成本页，请勿手工修改。它只供浏览，每篇文献列在引用它所用的键名之下。添加文献见[文献库](README.zh.md)，进度见[当前状态](../../STATUS.zh.md)。
 
+## Chiba 2024
+
+`Chiba2024` · Yuuya Chiba. *Proof of absence of local conserved quantities in the mixed-field Ising chain*. Physical Review B 109, 035123 (2024). · [doi:10.1103/PhysRevB.109.035123](https://doi.org/10.1103/PhysRevB.109.035123) · [arXiv:2307.16703](https://arxiv.org/abs/2307.16703)
+
+公式和定理的编号依据：arXiv v3。
+
+引用它的表述：[均匀最近邻自旋 1/2 链](../models/spin_half_nearest_neighbor.zh.md)
+
 ## Hokkyo 2025
 
 `Hokkyo2025` · Akihiro Hokkyo. *Rigorous Test for Quantum Integrability and Nonintegrability*. arXiv:2501.18400 (2025). · [arXiv:2501.18400](https://arxiv.org/abs/2501.18400)
@@ -43,6 +51,22 @@
 公式和定理的编号依据：arXiv v2。
 
 引用它的表述：[Reshetikhin 条件](../criteria/reshetikhin_condition.zh.md)
+
+## Sanatani 等 2026a
+
+`Sanatani2026a` · Mizuki Sanatani、Yuuya Chiba、Naoto Shiraishi. *Complete classification of integrability and nonintegrability for spin-$1/2$ chain with symmetric nearest-neighbor interaction*. Physical Review Research 8, 033240 (2026). · [doi:10.1103/k8xr-brs7](https://doi.org/10.1103/k8xr-brs7) · [arXiv:2411.02162](https://arxiv.org/abs/2411.02162)
+
+公式和定理的编号依据：arXiv v1。
+
+引用它的表述：[均匀最近邻自旋 1/2 链](../models/spin_half_nearest_neighbor.zh.md)
+
+## Sanatani 等 2026b
+
+`Sanatani2026b` · Mizuki Sanatani、Yuuya Chiba、Naoto Shiraishi. *Proof of the absence of local conserved quantities in general spin-$1/2$ chains with symmetric nearest-neighbor interaction*. Physical Review B 114, 094437 (2026). · [doi:10.1103/8l6f-z1jm](https://doi.org/10.1103/8l6f-z1jm) · [arXiv:2411.02163](https://arxiv.org/abs/2411.02163)
+
+公式和定理的编号依据：arXiv v1。
+
+引用它的表述：[均匀最近邻自旋 1/2 链](../models/spin_half_nearest_neighbor.zh.md)
 
 ## Žnidarič 等 2008
 

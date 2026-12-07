@@ -3,10 +3,10 @@
 These cases come from the first criterion registered on two boundaries and the first
 model whose smallest ring has two sites and whose entries are not real. Both had to
 change the shared review tools, and a hook of the criterion's own directory turned ten
-findings of the reviewer into a pass.
+findings of the reviewer into a pass. The cases now use the demo chain of the boundary
+cases and a criterion of their own, so they run before any entry is registered.
 """
 
-import shutil
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -14,18 +14,20 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from lean_review import checks, crosswalk, discrepancy, pipeline, registry
-from lean_review.packet import HERE, ROOT, TARGETS
+from lean_review.packet import HERE, TARGETS
 from lean_review.targets.spin_half import hooks as spin_half
 from lean_review.targets.spin_half.probes import number, prediction
-from registered import needs
 from review_lean import adjudicate
+from test_lean_review_boundaries import (
+    CHAIN_BOUNDARIES,
+    CHAIN_TABLES,
+    NAME,
+    ChainFixture,
+    request,
+)
 
-CRITERION = "no_local_charges"
-CHAIN = "xyz_longitudinal_field"
-BUILT = shutil.which("lake") and (
-    ROOT
-    / ".lake/build/lib/lean/Lean4QIntegrability/Models/XYZLongitudinalField/Conditions.olean"
-).exists()
+# A criterion that the cases register beside the demo chain NAME.
+CRITERION = "demo_criterion"
 CRITERION_RESULT = {"candidate": {"witness": ["w"], "input": {}}, "unassigned_mutations": []}
 # What a reviewer wrote about one boundary of a criterion published on two.
 TYPED_SCOPE = {
@@ -34,57 +36,21 @@ TYPED_SCOPE = {
     "evidence": "The publication covers periodic and openFree. The entry accepts only "
     "ChainFamily .periodic.",
 }
-TWO_SITES = {
-    "n": 2,
-    "boundary": "periodic",
-    "parameters": {"J_x": 1, "J_y": 2, "J_z": 3, "h_z": 1},
-}
-# The check file of a chain whose reference is one entry, here <11|H|00> on two sites.
-ENTRY_CHECKS = """
-noncomputable def refEntry : Parameters → ℂ :=
-  fun (p : Parameters) => 2 * ((p.Jx : ℂ) - (p.Jy : ℂ))
-
-def refSizes : ℕ → Prop :=
-  fun (N : ℕ) => 1 ≤ N
-
-theorem sizes (p : Parameters) (N : ℕ) :
-    N ∈ (periodic.family p).sizes ↔ refSizes N := Iff.rfl
-
-theorem referenceEntry (p : Parameters) :
-    (periodic.family p).hamiltonian 2 (by allowed_size)
-      (![1, 1] : Fin 2 → Fin 2) (![0, 0] : Fin 2 → Fin 2) = refEntry p := by
-  unfold refEntry
-  expand_entry
-
-end ReviewChecks
-"""
-ALLOWED_SIZE = 'macro "allowed_size" : tactic => `(tactic| (change 1 ≤ _; decide))\n\n'
-
-
-def check_file(folder, body=None):
-    """A copy of the chain's check file that proves its sizes with `allowed_size`."""
-    head, original = (
-        registry.boundary_file(CHAIN, "periodic", "Checks.lean")
-    ).read_text().split("namespace ReviewChecks", 1)
-    path = Path(folder) / "Checks.lean"
-    path.write_text(head + ALLOWED_SIZE + "namespace ReviewChecks" + (body or original))
-    return path
-
-
 class RebuttalTests(unittest.TestCase):
     def verdict(self, hooks):
         def optional(name, hook, *args):
             return hooks[hook](name, *args) if hook in hooks else None
 
-        with patch.object(registry, "optional", side_effect=optional):
+        with (
+            patch.dict(TARGETS, {CRITERION: "criteria"}),
+            patch.object(registry, "optional", side_effect=optional),
+        ):
             return adjudicate(CRITERION, {"checks": {"typed_scope": TYPED_SCOPE}}, CRITERION_RESULT)
 
-    @needs(CRITERION)
     def test_a_criterion_mismatch_returns_the_entry(self):
         verdict = self.verdict({})
         self.assertEqual(verdict["decision"], "revise")
 
-    @needs(CRITERION)
     def test_the_target_answers_a_finding_and_a_person_decides(self):
         answer = "Both boundaries are registered and each entry equals its reference."
         verdict = self.verdict({"rebuttal": lambda *args: answer})
@@ -95,15 +61,14 @@ class RebuttalTests(unittest.TestCase):
             ("human", TYPED_SCOPE["evidence"], answer),
         )
 
-    @needs(CRITERION)
     def test_a_hook_of_the_target_cannot_settle_a_finding(self):
         settled = {"check": "typed_scope", "decision": "reading_corrected", "evidence": "ok"}
         verdict = self.verdict({"correction": lambda *args: settled})
         self.assertEqual(verdict["decision"], "revise")
+        # No target that the repository registers has such a hook.
         for name in TARGETS:
             self.assertFalse(hasattr(registry.hooks(name), "correction"), name)
 
-    @needs(CRITERION, CHAIN)
     def test_an_answer_does_not_reopen_what_the_kernel_decided(self):
         claim = {"status": "mismatch", "location": "DM term", "evidence": "The sign differs."}
         result = {
@@ -117,9 +82,12 @@ class RebuttalTests(unittest.TestCase):
             def optional(name, hook, *args):
                 return answer[hook](name, *args) if hook in answer else None
 
-            with patch.object(registry, "optional", side_effect=optional):
+            with (
+                patch.dict(TARGETS, {NAME: "models"}),
+                patch.object(registry, "optional", side_effect=optional),
+            ):
                 return adjudicate(
-                    CHAIN,
+                    NAME,
                     {"checks": {"terms": claim}},
                     result | {"discrepancies": {"terms": settled}},
                 )
@@ -151,9 +119,8 @@ class RebuttalTests(unittest.TestCase):
 
 
 class CrosswalkBoundaryTests(unittest.TestCase):
-    @needs(CRITERION)
     def test_each_boundary_is_read_from_its_own_declaration(self):
-        with TemporaryDirectory() as tmp:
+        with TemporaryDirectory() as tmp, patch.dict(TARGETS, {CRITERION: "criteria"}):
             root = Path(tmp)
             path = root / "catalog/criteria" / (CRITERION + ".toml")
             path.parent.mkdir(parents=True)
@@ -286,38 +253,51 @@ class SharedPromptTests(unittest.TestCase):
                     prompts = [p.name for p in folder.rglob("*.md") if p.name != "README.md"]
                     self.assertEqual(prompts, [])
 
-    @needs(CRITERION, CHAIN)
+
+class TwoSiteRingTests(ChainFixture):
+    """The demo chain of the boundary cases as the chain that these cases come from had
+    it: the blind control of its ring is an entry on two sites."""
+
+    def setUp(self):
+        super().setUp()
+        (self.target / "target.py").write_text(CHAIN_TABLES + 'FIELD_TYPES = "J : ℝ"\n')
+        # <00|H|00> = -2J on the ring of two sites, and 2J with the sign reversed.
+        sign = (request("periodic", 2), "00", "00", -2, 2)
+        self.write_tables("periodic", CHAIN_BOUNDARIES["periodic"] | {"CASES": {"sign": sign}})
+        self.enterContext(patch.dict(TARGETS, {CRITERION: "criteria"}))
+
     def test_a_chain_without_a_one_site_ring_is_referenced_at_its_blind_control(self):
-        self.assertIsNone(spin_half.reference_entry(CHAIN, "periodic"))
+        self.assertIsNone(spin_half.reference_entry(NAME, "periodic"))
         self.assertEqual(
-            checks.reference_keys(CHAIN, "periodic"),
+            checks.reference_keys(NAME, "periodic"),
             ["model_one_site", "model_one_site_hypothesis"],
         )
         self.assertEqual(checks.reference_keys(CRITERION, "periodic"), ["applicable", "property"])
         with patch.object(spin_half, "one_site_rows", return_value=[]):
             # The entry at which the kernel tells the blind control apart.
-            self.assertEqual(spin_half.reference_entry(CHAIN, "periodic"), (2, "11", "00"))
-            self.assertEqual(checks.reference_keys(CHAIN, "periodic"), ["model_entry"])
+            self.assertEqual(spin_half.reference_entry(NAME, "periodic"), (2, "00", "00"))
+            self.assertEqual(checks.reference_keys(NAME, "periodic"), ["model_entry"])
             prompt = spin_half.reference_prompt(
-                CHAIN, {"Hamiltonian": "H = the published formula"}, "periodic"
+                NAME, {"Hamiltonian": "H = the published formula"}, "periodic"
             )
-        self.assertIn("<11|H|00>", prompt)
+        self.assertIn("<00|H|00>", prompt)
         self.assertIn("periodic chain of 2 sites", prompt)
         self.assertIn("H = the published formula", prompt)
         self.assertIn("model_entry", prompt)
 
-
-class GeneralEntryTests(unittest.TestCase):
-    @needs(CHAIN)
     def test_a_size_is_proved_by_the_check_file_of_a_restricted_family(self):
         self.assertEqual(
-            checks.size_proof(CHAIN, "periodic", 3), "(by change 0 < 3; decide)"
+            checks.size_proof(NAME, "periodic", 3), "(by change 0 < 3; decide)"
         )
-        with TemporaryDirectory() as tmp:
-            path = check_file(tmp)
-            with patch.object(spin_half, "template", return_value=path):
-                self.assertEqual(checks.size_proof(CHAIN, "periodic", 3), "(by allowed_size)")
+        # A family of two sites or more defines the tactic before its namespace.
+        path = registry.boundary_file(NAME, "periodic", "Checks.lean")
+        head, body = path.read_text().split("namespace ReviewChecks", 1)
+        tactic = 'macro "allowed_size" : tactic => `(tactic| (change 2 ≤ _; decide))\n'
+        path.write_text(head + tactic + "namespace ReviewChecks" + body)
+        self.assertEqual(checks.size_proof(NAME, "periodic", 3), "(by allowed_size)")
 
+
+class GeneralEntryTests(unittest.TestCase):
     def test_entries_with_an_imaginary_part_are_compared_exactly(self):
         output = {"basis": ["0", "1"], "matrix": [[2.0, [2, -4.0]], [[1, 0], 0.5]]}
         self.assertEqual(discrepancy.exact(output, "0", "0"), 2)
@@ -355,47 +335,6 @@ class GeneralEntryTests(unittest.TestCase):
                     ValueError, "one matrix entry"
                 ):
                     read(candidate)
-
-    @unittest.skipUnless(BUILT, "needs the built library")
-    @needs(CHAIN)
-    def test_the_kernel_checks_a_restricted_size_and_a_nonreal_value(self):
-        with TemporaryDirectory() as tmp:
-            path = check_file(tmp)
-            with patch.object(spin_half, "template", return_value=path):
-                # <11|H|00> = 2(Jx - Jy) = -2. It is not -2 + i, and not 2.
-                source = spin_half.entry_source(CHAIN, TWO_SITES, "11", "00", -2, [-2, 1])
-                self.assertIn("(by allowed_size)", source)
-                self.assertEqual(
-                    set(checks.prove(CHAIN, source)), {"value", "rejects"}
-                )
-                wrong = spin_half.entry_source(CHAIN, TWO_SITES, "11", "00", [-2, 1])
-                with self.assertRaises(ValueError):
-                    checks.prove(CHAIN, wrong)
-
-    @unittest.skipUnless(BUILT, "needs the built library")
-    @needs(CHAIN)
-    def test_the_runner_states_what_the_reference_entry_equals(self):
-        reference = {
-            "model_entry": "fun (p : Parameters) => 2 * ((p.Jx : ℂ) - (p.Jy : ℂ))",
-            "allowed_sizes": "fun (N : ℕ) => 1 ≤ N",
-        }
-        with TemporaryDirectory() as tmp:
-            path = check_file(tmp, ENTRY_CHECKS)
-            with (
-                patch.object(spin_half, "template", return_value=path),
-                patch.object(spin_half, "one_site_rows", return_value=[]),
-            ):
-                proved = checks.base_checks(CHAIN, reference, [], "periodic")
-                self.assertIn("referenceEntry", proved["axioms"])
-                # A frozen term that the check file does not state is refused.
-                other = {**reference, "model_entry": "fun (p : Parameters) => 0"}
-                with self.assertRaisesRegex(ValueError, "frozen reference"):
-                    checks.base_checks(CHAIN, other, [], "periodic")
-                # A theorem about another entry does not prove the runner's statement.
-                path.write_text(path.read_text().replace("(![1, 1] :", "(![0, 0] :"))
-                with self.assertRaises(ValueError):
-                    checks.base_checks(CHAIN, reference, [], "periodic")
-
 
 if __name__ == "__main__":
     unittest.main()

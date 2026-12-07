@@ -3,16 +3,13 @@
 These cases come from one submission that added a subdomain predicate to a model with
 two boundaries. Both boundary reports were issued again in full, the ring was rejected
 because the specification also describes the open chain, and that rejection withdrew
-the review of a catalog unit from the open chain.
+the review of a catalog unit from the open chain. The cases use the demo chain of the
+boundary cases, so they run before any entry is registered.
 """
 
-import os
 import shutil
-import subprocess
 import unittest
 from pathlib import Path
-from tempfile import TemporaryDirectory
-from types import SimpleNamespace
 from unittest.mock import patch
 
 import review_lean
@@ -25,23 +22,17 @@ from lean_review.packet import (
     ROOT,
     SUBDOMAIN_NOTES,
     boundary_sections,
-    document_path,
     review_sections,
     subdomain_sections,
     subdomains,
 )
-from lean_review.pipeline import audit_fields, fingerprint
-from model_review.packet import digest
-from model_review.signatures import sign
-from registered import needs
-from model_review.storage import read, save
+from lean_review.pipeline import audit_fields
+from model_review.storage import read
 from review_lean import adjudicate, policy, registrations, review_parts
+from test_lean_review_approvals import TERMS as PREDICATES
+from test_lean_review_approvals import ApprovalFixture
+from test_lean_review_boundaries import NAME, RING, ChainFixture
 
-MODEL = "mixed_field_ising"
-ISING = PREFIX + "MixedFieldIsing."
-BUILT = shutil.which("lake") and (
-    ROOT / ".lake/build/lib/lean/Lean4QIntegrability/Models/MixedFieldIsing/Conditions.olean"
-).exists()
 MODEL_RESULT = {
     "candidate": {"observation": {"difference": None}},
     "observations": [],
@@ -54,21 +45,23 @@ OTHER_BOUNDARY = {
     "evidence": "The published boundary set is {periodic, openFree}. The registered "
     "entry alone fixes periodic. Its periodic clause matches at every size.",
 }
-ONE_SITE = {"n": 1, "boundary": "periodic", "parameters": {"J": 1, "g": 0, "h": 0}}
-
-
-def keys(folder):
-    """Throwaway keys of a review runner and of a domain reviewer."""
-    found = {}
-    for role in ("runner", "person"):
-        found[role] = folder / role
-        subprocess.run(
-            ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", found[role]], check=True
-        )
-    return found, {
-        "LEAN_REVIEW_PUBLIC_KEY": found["runner"].with_suffix(".pub").read_text().strip(),
-        "LEAN_HUMAN_PUBLIC_KEY": found["person"].with_suffix(".pub").read_text().strip(),
-    }
+# The ring of the demo chain at one site, where its one bond closes on the site.
+RING_SITE = {"n": 1, "boundary": "periodic", "parameters": {"J": 1}}
+DEMO = PREFIX + "DemoChain."
+# The criterion that the registrations below list beside the demo chain.
+CRITERION = "demo_criterion"
+# Two further subdomains of the demo chain, and the notes of a submission on two of its
+# three predicates. The third keeps a row without notes.
+SUBDOMAIN_ROWS = (
+    "| `positive` | $J>0$ | The bond aligns the spins. |\n"
+    "| `unit` | $J=1$ | The unit of energy. |\n"
+)
+NOTES = (
+    f"\n{SUBDOMAIN_NOTES}\n\n| Subdomain | Lean predicate |\n| --- | --- |\n"
+    "| `nonzero` | `nonzero` requires `p.J ≠ 0` |\n"
+    "| `positive` | `positive` requires `0 < p.J` |\n\n"
+    "`positive_nonzero` proves that `positive` lies in `nonzero`.\n"
+)
 
 
 def output(value):
@@ -78,8 +71,8 @@ def output(value):
 def without_notes(source):
     """A specification before any subdomain had notes: the text without their heading.
 
-    The cases below add the notes of a submission themselves, so they must hold both
-    before and after the model on which they are written gets notes of its own.
+    The cases below add the notes of a submission themselves, so they hold whatever
+    notes the specification they start from already has.
     """
     lines = source.splitlines(keepends=True)
     heading = SUBDOMAIN_NOTES + "\n"
@@ -91,6 +84,16 @@ def without_notes(source):
         len(lines),
     )
     return "".join(lines[:start] + lines[end:])
+
+
+def predicate_checks(predicate, term, extra=""):
+    """A check file of the demo chain: the reference and the equivalence of a predicate."""
+    return (
+        f"namespace ReviewChecks\n{extra}\n"
+        + conditions.reference_definition(term)
+        + f"\ntheorem equivalent (p : Parameters) :\n    {predicate} p ↔ reference p := "
+        "Iff.rfl\n\nend ReviewChecks\n"
+    )
 
 
 class BoundaryScopeTests(unittest.TestCase):
@@ -110,28 +113,36 @@ class BoundaryScopeTests(unittest.TestCase):
         ):
             self.assertIn(sentence, prompt)
 
-    @needs(MODEL)
+    def test_audit_rows_without_an_id_are_reported_as_such(self):
+        rows = [{"check": "sizes", "status": "match"}]
+        with self.assertRaisesRegex(ValueError, "carry their ID in the field id"):
+            audit_fields({"checks": rows})
+
+
+class ClaimedMismatchTests(ChainFixture):
+    """A mismatch that a reviewer claims rejects the demo chain only once the kernel
+    confirms it on the boundary under review."""
+
     def test_an_opinion_about_another_boundary_cannot_reject_the_formalization(self):
         audit = {"checks": {"boundaries": OTHER_BOUNDARY}}
         result = {**MODEL_RESULT, "discrepancies": {}}
-        verdict = adjudicate(MODEL, audit, result)
+        verdict = adjudicate(NAME, audit, result)
         self.assertEqual(verdict["decision"], "human")
         self.assertEqual(verdict["findings"][0]["decision"], "human")
         self.assertIn("names no input", discrepancy.settle(
-            MODEL, "periodic", None, None, None, OTHER_BOUNDARY
+            NAME, "periodic", None, None, None, OTHER_BOUNDARY
         )["reason"])
 
-    @needs(MODEL)
     def test_the_kernel_decides_a_claimed_mismatch(self):
         claim = {**OTHER_BOUNDARY, "discrepancy": {
-            "input": ONE_SITE, "row": "0", "column": "0", "specified": 0, "registered": -1,
+            "input": RING_SITE, "row": "0", "column": "0", "specified": 0, "registered": -1,
         }}
 
         def verdict(settled):
             result = {**MODEL_RESULT, "discrepancies": {"boundaries": settled}}
-            return adjudicate(MODEL, {"checks": {"boundaries": claim}}, result)
+            return adjudicate(NAME, {"checks": {"boundaries": claim}}, result)
 
-        entry = {"input": ONE_SITE, "row": "0", "column": "0"}
+        entry = {"input": RING_SITE, "row": "0", "column": "0"}
         refuted = verdict({"outcome": "refuted", **entry, "specified": -1, "registered": -1})
         self.assertEqual(refuted["decision"], "pass")
         self.assertEqual(refuted["findings"][0]["decision"], "reading_corrected")
@@ -142,9 +153,8 @@ class BoundaryScopeTests(unittest.TestCase):
         self.assertEqual(unverified["decision"], "human")
         # A criterion keeps the ruling of its own structure comparison.
         crosswalk = {**MODEL_RESULT, "crosswalk": {"lean:Demo": OTHER_BOUNDARY}}
-        self.assertEqual(adjudicate(MODEL, {"checks": {}}, crosswalk)["decision"], "revise")
+        self.assertEqual(adjudicate(NAME, {"checks": {}}, crosswalk)["decision"], "revise")
 
-    @needs(MODEL)
     def test_a_claim_is_compared_with_both_upstream_reconstructions(self):
         proved = []
 
@@ -156,7 +166,7 @@ class BoundaryScopeTests(unittest.TestCase):
 
         def settle(spec, registered=-1, **changes):
             check = {**OTHER_BOUNDARY, "discrepancy": {
-                "input": ONE_SITE, "row": "0", "column": "0",
+                "input": RING_SITE, "row": "0", "column": "0",
                 "specified": 0, "registered": registered, **changes,
             }}
             rows = [{"outputs": [output(spec[0]), output(spec[1]), output(-1)]}]
@@ -164,7 +174,7 @@ class BoundaryScopeTests(unittest.TestCase):
                 patch.object(discrepancy, "matrices", return_value=rows),
                 patch.object(discrepancy, "prove", prove),
             ):
-                return discrepancy.settle(MODEL, "periodic", {}, {}, {}, check)
+                return discrepancy.settle(NAME, "periodic", {}, {}, {}, check)
 
         # Both reconstructions give the value that the registered ring takes.
         self.assertEqual(settle((-1, -1.0))["outcome"], "refuted")
@@ -179,197 +189,188 @@ class BoundaryScopeTests(unittest.TestCase):
         for case in (settle((0, 1)), settle((0.5, 0.5)), settle((0, 0), registered=7)):
             self.assertEqual(case["outcome"], "unverified")
         for changes in (
-            {"input": {**ONE_SITE, "boundary": "openFree"}},
+            {"input": {**RING_SITE, "boundary": "openFree"}},
             {"row": "00"},
-            {"input": {**ONE_SITE, "n": 3}, "row": "000", "column": "000"},
-            {"input": {**ONE_SITE, "parameters": {"J": 0.5, "g": 0, "h": 0}}},
+            # The chain states no entry at four sites, and no entry without its coupling.
+            {"input": {**RING_SITE, "n": 4}, "row": "0000", "column": "0000"},
+            {"input": {**RING_SITE, "parameters": {}}},
         ):
             self.assertEqual(settle((0, 0), **changes)["outcome"], "unverified")
 
-    @unittest.skipUnless(BUILT, "needs the built Lean library")
-    @needs(MODEL)
-    def test_the_one_site_ring_and_open_chain_take_their_own_values(self):
-        """The reviewer's example: J=1 and no fields give 0 on free ends and -1 on the ring."""
 
-        def settle(boundary, specified, registered):
-            request = {**ONE_SITE, "boundary": boundary}
-            check = {**OTHER_BOUNDARY, "discrepancy": {
-                "input": request, "row": "0", "column": "0",
-                "specified": specified, "registered": registered,
-            }}
-            rows = [{"outputs": [output(specified), output(specified), output(specified)]}]
-            with patch.object(discrepancy, "matrices", return_value=rows):
-                return discrepancy.settle(MODEL, boundary, {}, {}, {}, check)
-
-        self.assertEqual(settle("periodic", -1, 0)["outcome"], "refuted")
-        self.assertEqual(settle("openFree", 0, -1)["outcome"], "refuted")
-        # Had the ring been closed like the open chain, the same input would reject it.
-        wrong = settle("periodic", 0, -1)
-        self.assertEqual(wrong["outcome"], "confirmed")
-        result = {**MODEL_RESULT, "discrepancies": {"boundaries": wrong}}
-        check = {"checks": {"boundaries": OTHER_BOUNDARY}}
-        self.assertEqual(adjudicate(MODEL, check, result)["decision"], "revise")
-
-    def test_audit_rows_without_an_id_are_reported_as_such(self):
-        rows = [{"check": "sizes", "status": "match"}]
-        with self.assertRaisesRegex(ValueError, "carry their ID in the field id"):
-            audit_fields({"checks": rows})
-
-
-@needs(MODEL)
-class SubdomainScopeTests(unittest.TestCase):
+class SubdomainScopeTests(ChainFixture):
     """Adding a subdomain predicate leaves the reports of the Hamiltonian valid."""
 
     def setUp(self):
-        self.source = without_notes((ROOT / document_path(MODEL)).read_text())
-        self.notes = (
-            f"\n{SUBDOMAIN_NOTES}\n\n| Subdomain | Lean predicate |\n| --- | --- |\n"
-            "| `nonzeroCouplings` | `nonzeroCouplings` requires all three couplings |\n"
-            "| `unitCoupling` | `unitCoupling` fixes $J=1$ |\n\n"
-            "`unit_subset` proves that `unitCoupling` lies in `nonzeroCouplings`.\n"
-        )
+        super().setUp()
+        row = "| `nonzero` | $J\\ne0$ | The bond is present. |\n"
+        source = without_notes(RING)
+        self.assertEqual(source.count(row), 1)
+        self.source = source.replace(row, row + SUBDOMAIN_ROWS)
+        self.notes = NOTES
 
     def test_a_new_subdomain_changes_its_own_part_of_the_specification_alone(self):
         before = self.source + self.notes
-        last = subdomains(review_sections(MODEL, before))["transverseField"][0]
-        note = "| `unitCoupling` | `unitCoupling` fixes $J=1$ |\n"
+        last = subdomains(review_sections(NAME, before))["unit"][0]
+        note = "| `positive` | `positive` requires `0 < p.J` |\n"
         after = (
-            before.replace(last, last + "\n| `isingLine` | $g=0,\\ h=0$ | Classical chain |")
-            .replace(note, note + "| `isingLine` | `isingLine` sets both fields to zero |\n")
-            .replace("`unit_subset` proves", "`line_g` unfolds `isingLine`.\n\n`unit_subset` proves")
+            before.replace(last, last + "\n| `negative` | $J<0$ | The bond is frustrated. |")
+            .replace(note, note + "| `negative` | `negative` requires `p.J < 0` |\n")
+            .replace(
+                "`positive_nonzero` proves",
+                "`negative_ne` unfolds `negative`.\n\n`positive_nonzero` proves",
+            )
         )
-        self.assertEqual(boundary_sections(MODEL, before, "periodic"), boundary_sections(MODEL, after, "periodic"))
-        old, new = (review_parts(MODEL, text) for text in (before, after))
         self.assertEqual(
-            {part for part in new if old.get(part) != new[part]}, {"subdomain isingLine"}
+            boundary_sections(NAME, before, "periodic"), boundary_sections(NAME, after, "periodic")
         )
-        blocks = review_sections(MODEL, after)
-        self.assertEqual(len(subdomains(blocks)["isingLine"][1]), 2)
-        for key in ("nonzeroCouplings", "unitCoupling", "transverseField"):
+        old, new = (review_parts(NAME, text) for text in (before, after))
+        self.assertEqual(
+            {part for part in new if old.get(part) != new[part]}, {"subdomain negative"}
+        )
+        blocks = review_sections(NAME, after)
+        self.assertEqual(len(subdomains(blocks)["negative"][1]), 2)
+        for key in ("nonzero", "positive", "unit"):
             self.assertEqual(
-                subdomain_sections(review_sections(MODEL, before), key),
+                subdomain_sections(review_sections(NAME, before), key),
                 subdomain_sections(blocks, key),
             )
 
     def test_a_boundary_report_reads_no_subdomain_and_a_predicate_reads_one(self):
-        blocks = review_sections(MODEL, self.source + self.notes)
-        model = boundary_sections(MODEL, self.source + self.notes, "periodic")
-        self.assertEqual(
-            list(subdomains(blocks)), ["nonzeroCouplings", "unitCoupling", "transverseField"]
-        )
+        blocks = review_sections(NAME, self.source + self.notes)
+        model = boundary_sections(NAME, self.source + self.notes, "periodic")
+        self.assertEqual(list(subdomains(blocks)), ["nonzero", "positive", "unit"])
         self.assertIn("| Subdomain ID |", model[PARAMETERS])
-        self.assertIn("Physical meaning", model[PARAMETERS])
-        self.assertIn("`Chain.productSum`", model[CROSSWALK])
+        self.assertIn("The parameter is", model[PARAMETERS])
+        self.assertIn("`hamiltonian p N`", model[CROSSWALK])
         for part in (model[PARAMETERS], model[CROSSWALK]):
             self.assertNotIn("lies in", part)
-            self.assertNotIn("| `unitCoupling` |", part)
-        unit = subdomain_sections(blocks, "unitCoupling")
-        self.assertIn("| `unitCoupling` |", unit["Subdomain"])
-        self.assertNotIn("nonzeroCouplings` |", unit["Subdomain"])
-        self.assertEqual(unit[PARAMETERS], model[PARAMETERS])
-        self.assertIn("lies in", unit["Lean notes"])
-        self.assertIn("fixes $J=1$", unit["Lean notes"])
-        self.assertNotIn("requires all three", unit["Lean notes"])
+            self.assertNotIn("| `positive` |", part)
+        positive = subdomain_sections(blocks, "positive")
+        self.assertIn("| `positive` |", positive["Subdomain"])
+        self.assertNotIn("nonzero` |", positive["Subdomain"])
+        self.assertEqual(positive[PARAMETERS], model[PARAMETERS])
+        self.assertIn("lies in", positive["Lean notes"])
+        self.assertIn("requires `0 < p.J`", positive["Lean notes"])
+        self.assertNotIn("requires `p.J ≠ 0`", positive["Lean notes"])
         # A subdomain without notes still has its row.
-        self.assertEqual(subdomain_sections(blocks, "transverseField")["Lean notes"], "")
+        self.assertEqual(subdomain_sections(blocks, "unit")["Lean notes"], "")
         with self.assertRaisesRegex(ValueError, "no row in the subdomain table"):
             subdomain_sections(blocks, "missing")
 
     def test_every_note_belongs_to_a_subdomain(self):
         stray = self.source + self.notes + "\nThe ring closes with one bond per site.\n"
         with self.assertRaisesRegex(ValueError, "names no subdomain"):
-            boundary_sections(MODEL, stray, "periodic")
+            boundary_sections(NAME, stray, "periodic")
         # Text after the next third-level heading is read by the boundary reports again.
         moved = self.source + self.notes + "\n### Short chains\n\nThe ring closes.\n"
-        self.assertIn("The ring closes.", boundary_sections(MODEL, moved, "periodic")[CROSSWALK])
+        self.assertIn("The ring closes.", boundary_sections(NAME, moved, "periodic")[CROSSWALK])
         # A specification without the heading is read whole by the boundary reports.
-        whole = boundary_sections(MODEL, self.source, "periodic")[CROSSWALK]
-        self.assertEqual(whole, review_sections(MODEL, self.source)[CROSSWALK])
+        whole = boundary_sections(NAME, self.source, "periodic")[CROSSWALK]
+        self.assertEqual(whole, review_sections(NAME, self.source)[CROSSWALK])
 
-    @needs("xxz")
-    def test_a_predicate_reviewed_with_its_boundary_keeps_its_row_there(self):
-        source = (ROOT / document_path("xxz")).read_text()
-        parameters = boundary_sections("xxz", source, "periodic")[PARAMETERS]
-        self.assertIn("| `staggeredField` |", parameters)
-        self.assertNotIn("| `zeroField` |", parameters)
+    def test_a_subdomain_that_restricts_the_chain_length_is_read_by_its_receipt_alone(self):
+        """Its row and the note on its size set reach the receipt of its predicate only.
+
+        A boundary report once reviewed a chain family written by hand for such a
+        subdomain and kept its row. The model registers a size set for it now, and the
+        receipt of the predicate reviews that set with the row.
+        """
+        before = self.source + self.notes
+        last = subdomains(review_sections(NAME, before))["unit"][0]
+        row = "| `even` | $J\\ne0$, even $N$ only | The two sublattices. |"
+        note = (
+            "The size set `evenSizes` of `even` holds the even chain lengths. "
+            "Propositions on `even` range over the chain lengths of the model in this set.\n"
+        )
+        after = before.replace(last, last + "\n" + row) + "\n" + note
+        self.document.write_text(after)
+        with self.mapping.open("a") as stream:
+            stream.write(
+                '\n[conditions]\neven = "DemoChain.even"\n\n[sizes]\neven = "DemoChain.evenSizes"\n'
+            )
+        self.enterContext(patch.object(conditions, "ROOT", self.root))
+        # The receipt reads the row and the note, and inspects the size set with the predicate.
+        receipt = conditions.sections(NAME, "even")
+        self.assertEqual(receipt["Subdomain"], row)
+        self.assertEqual(receipt["Lean notes"], note.strip())
+        self.assertEqual(conditions.roots(NAME, "even"), ["DemoChain.even", "DemoChain.evenSizes"])
+        # The report of a boundary reads neither, and its part of the page is unchanged.
+        self.assertEqual(
+            boundary_sections(NAME, after, "periodic"), boundary_sections(NAME, before, "periodic")
+        )
+        old, new = (review_parts(NAME, text) for text in (before, after))
+        self.assertEqual({part for part in new if old.get(part) != new[part]}, {"subdomain even"})
+        for part, text in new.items():
+            if part != "subdomain even":
+                self.assertNotIn("`even`", text, part)
+                self.assertNotIn("evenSizes", text, part)
 
     def test_a_boundary_binding_ignores_predicates_and_follows_its_constants(self):
-        root = Path(self.enterContext(TemporaryDirectory()))
-        mapping = Path("catalog/models") / (MODEL + ".toml")
-        conditions_file = Path("Lean4QIntegrability/Models/MixedFieldIsing/Conditions.lean")
         core = Path("Lean4QIntegrability/Core/Lattice/Chain.lean")
-        for rel in (
-            document_path(MODEL), mapping, conditions_file, core,
-            "lean-toolchain", "lake-manifest.json", *review_lean.registry.HERE.glob("x"),
-            "catalog/sites.md", "catalog/boundaries.md", "catalog/terms.md",
-        ):
-            (root / rel).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / rel, root / rel)
-        self.enterContext(patch.object(packet, "ROOT", root))
-        # The state before the submission: no notes and no mapping of the predicate.
-        entry = 'transverseField = "MixedFieldIsing.transverseField"\n'
-        document = root / document_path(MODEL)
-        document.write_text(self.source)
-        (root / mapping).write_text((root / mapping).read_text().replace(entry, ""))
+        (self.root / core).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / core, self.root / core)
+        # The state before the submission: neither the rows nor the notes of the new
+        # subdomains, and no mapping of a predicate.
+        self.document.write_text(without_notes(RING))
 
-        def graph(body="sum of three terms"):
+        def graph(body="sum of the bond terms"):
             rows = [
-                {"name": ISING + "periodic", "type": "Model", "body": "model periodic"},
-                {"name": ISING + "hamiltonian", "type": "Op", "body": body},
+                {"name": DEMO + "periodic", "type": "Model", "body": "model periodic"},
+                {"name": DEMO + "hamiltonian", "type": "Op", "body": body},
                 {"name": PREFIX + "Chain.productSum", "type": "Op", "body": "sum",
                  "module": PREFIX + "Core.Lattice.Chain"},
             ]
-            module = PREFIX + "Models.MixedFieldIsing.Basic"
+            module = PREFIX + "Models.DemoChain.Basic"
             return {
-                "roots": [{"name": ISING + "periodic", "axioms": []}],
+                "roots": [{"name": DEMO + "periodic", "axioms": []}],
                 "declarations": [{"module": module, "fields": [], **row} for row in rows],
             }
 
-        before = packet.binding(MODEL, graph(), "periodic")
-        self.assertEqual(set(before["constants"]), {ISING + "periodic", ISING + "hamiltonian"})
+        before = packet.binding(NAME, graph(), "periodic")
+        self.assertEqual(set(before["constants"]), {DEMO + "periodic", DEMO + "hamiltonian"})
         self.assertEqual(
             set(before["files"]), {str(core), "lean-toolchain", "lake-manifest.json"}
         )
-        # The submission: a predicate, its mapping and its notes.
-        with (root / conditions_file).open("a") as stream:
-            stream.write("\ndef transverseField (p : Parameters) : Prop := p.h = 0\n")
-        with (root / mapping).open("a") as stream:
-            stream.write(entry)
-        document.write_text(
-            document.read_text() + self.notes + "\n`transverseField` sets $h=0$.\n"
-        )
-        self.assertEqual(packet.binding(MODEL, graph(), "periodic"), before)
+        # The submission: predicates, their mapping, their rows and their notes.
+        with (self.root / packet.module_file(self.module + "Conditions")).open("a") as stream:
+            stream.write("\ndef positive (p : Parameters) : Prop := 0 < p.J\n")
+        with self.mapping.open("a") as stream:
+            stream.write('\n[conditions]\npositive = "DemoChain.positive"\n')
+        self.document.write_text(self.source + self.notes)
+        self.assertEqual(packet.binding(NAME, graph(), "periodic"), before)
         # The Hamiltonian, the declaration of the boundary and a Core source still count.
-        self.assertNotEqual(packet.binding(MODEL, graph("two terms"), "periodic")["constants"], before["constants"])
-        (root / mapping).write_text(
-            (root / mapping).read_text().replace(
-                'module = "Lean4QIntegrability.Models.MixedFieldIsing.Conditions"',
-                'module = "Lean4QIntegrability.Models.MixedFieldIsing.Other"',
+        self.assertNotEqual(
+            packet.binding(NAME, graph("one bond term"), "periodic")["constants"],
+            before["constants"],
+        )
+        self.mapping.write_text(
+            self.mapping.read_text().replace(
+                'module = "Lean4QIntegrability.Models.DemoChain.Conditions"',
+                'module = "Lean4QIntegrability.Models.DemoChain.Other"',
             )
         )
-        self.assertNotEqual(packet.binding(MODEL, graph(), "periodic")["registration"], before["registration"])
-        with (root / core).open("a") as stream:
+        self.assertNotEqual(
+            packet.binding(NAME, graph(), "periodic")["registration"], before["registration"]
+        )
+        with (self.root / core).open("a") as stream:
             stream.write("\n-- changed\n")
-        self.assertNotEqual(packet.binding(MODEL, graph(), "periodic")["files"], before["files"])
+        self.assertNotEqual(packet.binding(NAME, graph(), "periodic")["files"], before["files"])
 
     def test_boundary_reports_and_predicate_receipts_bind_separate_tools(self):
-        check = registry.folder(MODEL) / registry.CONDITIONS / "demo.lean"
-        self.assertEqual(conditions.check_file(MODEL, "demo"), check)
-        with TemporaryDirectory() as d:
-            copy = Path(d, "target")
-            shutil.copytree(registry.folder(MODEL), copy, ignore=shutil.ignore_patterns("__pycache__"))
-            (copy / registry.CONDITIONS).mkdir(exist_ok=True)
-            (copy / registry.CONDITIONS / "demo.lean").write_text("-- reference\n")
-            with (
-                patch.dict(registry.FOLDERS, {MODEL: copy}),
-                patch.object(registry, "TARGETS_DIR", Path(d)),
-            ):
-                names = [p.name for p in registry.files(MODEL, "periodic")]
-                own = conditions.policy(MODEL, "demo")
+        check = self.target / registry.CONDITIONS / "demo.lean"
+        self.assertEqual(conditions.check_file(NAME, "demo"), check)
+        check.parent.mkdir()
+        check.write_text("-- reference\n")
+        names = [p.name for p in registry.files(NAME, "periodic")]
+        own = conditions.policy(NAME, "demo")
         self.assertIn("target.py", names)
         self.assertNotIn("demo.lean", names)
-        boundary = policy(MODEL, "periodic")
-        for tool in review_lean.CONDITION_TOOLS:
+        # The demo target lies outside the repository. Its files are compared above, and
+        # the policy of the boundary is read here for the shared tools.
+        with patch.object(registry, "files", return_value=[]):
+            boundary = policy(NAME, "periodic")
+        for tool in ("conditions.py", "condition-reference.md", "condition-reveal.md"):
             self.assertNotIn("tasks/lean_review/" + tool, boundary)
             self.assertIn("tasks/lean_review/" + tool, own)
         for path in ("tasks/review_lean.py", "tasks/lean_review/audit.md"):
@@ -379,264 +380,169 @@ class SubdomainScopeTests(unittest.TestCase):
         self.assertTrue([p for p in own if p.endswith("demo.lean")])
         self.assertEqual({(HERE / t).exists() for t in conditions.TOOLS}, {True})
 
-    @needs("no_local_charges")
     def test_predicates_need_receipts_once_no_earlier_report_covers_them(self):
+        with self.mapping.open("a") as stream:
+            stream.write(
+                '\n[conditions]\nnonzero = "DemoChain.nonzero"\npositive = "DemoChain.positive"\n'
+            )
+        self.enterContext(patch.dict(packet.TARGETS, {CRITERION: "criteria"}))
+        self.enterContext(
+            patch.dict(
+                packet.REVIEW_BOUNDARIES,
+                {NAME: ("periodic", "openFree"), CRITERION: ("periodic",)},
+            )
+        )
         work = Path("unused")
         with patch.object(review_lean, "published_pilot", return_value={"rules": 1}):
             self.assertFalse([r for r in registrations(work) if r[2]])
         with patch.object(
             review_lean,
             "published_pilot",
-            lambda name, boundary, work: None if name == MODEL else {"rules": 1},
+            lambda name, boundary, work: None if name == NAME else {"rules": 1},
         ):
             found = registrations(work)
         self.assertEqual(
             [r for r in found if r[2]],
-            [(MODEL, None, key) for key in conditions.registered(MODEL)],
+            [(NAME, None, key) for key in conditions.registered(NAME)],
         )
-        self.assertIn((MODEL, "openFree", None), found)
+        self.assertEqual(conditions.registered(NAME), {
+            "nonzero": "DemoChain.nonzero", "positive": "DemoChain.positive",
+        })  # fmt: skip
+        self.assertIn((NAME, "openFree", None), found)
+        self.assertIn((CRITERION, "periodic", None), found)
         self.assertEqual(
-            registrations(work, MODEL, None, "unitCoupling"), [(MODEL, None, "unitCoupling")]
+            registrations(work, NAME, None, "positive"), [(NAME, None, "positive")]
         )
-        self.assertEqual(conditions.registered("no_local_charges"), {})
+        self.assertEqual(conditions.registered(CRITERION), {})
 
 
-def check_file(predicate, term, proof="Iff.rfl", extra=""):
-    return f"""import Lean4QIntegrability.Models.MixedFieldIsing.Conditions
+class PredicateReceiptTests(ApprovalFixture):
+    """One session and the kernel review a predicate of the demo chain.
 
-open Lean4QIntegrability Lean4QIntegrability.MixedFieldIsing
-
-namespace ReviewChecks
-{extra}
-/-- The subdomain as the reference author wrote it from its row. -/
-def reference : Parameters → Prop :=
-  {term}
-
-theorem equivalent (p : Parameters) :
-    {predicate} p ↔ reference p := {proof}
-
-end ReviewChecks
-"""
-
-
-TERMS = {
-    "nonzeroCouplings": "fun (p : Parameters) => p.J ≠ 0 ∧ p.g ≠ 0 ∧ p.h ≠ 0",
-    "unitCoupling": "fun (p : Parameters) => p.J = 1 ∧ p.g ≠ 0 ∧ p.h ≠ 0",
-}
-
-
-@needs(MODEL)
-class PredicateReceiptTests(unittest.TestCase):
-    """One session and the kernel review a predicate, and its units are approved once."""
+    The approval of its units once, and the receipts of later predicates that then pass,
+    are the cases of `test_lean_review_approvals`.
+    """
 
     def setUp(self):
-        self.work = Path(self.enterContext(TemporaryDirectory()))
-        self.keys, public = keys(self.work)
-        self.enterContext(patch.dict(os.environ, public))
-        self.files = self.work / "checks"
-        self.files.mkdir()
-        self.enterContext(
-            patch.object(
-                conditions, "check_file", lambda name, key: self.files / (key + ".lean")
+        super().setUp()
+        written = self.document.read_text()
+        note = "`positive` requires `0 < p.J`.\n"
+        self.assertEqual(written.count(note), 1)
+        self.document.write_text(
+            written.replace(
+                note, note + "\n`positive_nonzero` proves that `positive` lies in `nonzero`.\n"
             )
         )
-        self.prompts, self.answers = {}, {}
-        self.enterContext(patch.object(sessions, "answer", self.answer))
-        self.enterContext(patch.object(conditions, "upstream", lambda name: None))
-        self.enterContext(patch.object(conditions, "inspect", self.graph))
         self.proved = self.enterContext(
-            patch.object(conditions, "prove", return_value={"equivalent": ["propext"]})
+            patch.object(conditions, "prove", side_effect=self.check_file_proofs)
         )
-        notes = (
-            f"\n{SUBDOMAIN_NOTES}\n\n`unit_subset` proves that `unitCoupling` lies in "
-            "`nonzeroCouplings`.\n"
-        )
-        self.enterContext(
-            patch.object(
-                conditions,
-                "review_sections",
-                lambda name, source: review_sections(name, without_notes(source) + notes),
-            )
-        )
-        for key, term in TERMS.items():
-            (self.files / (key + ".lean")).write_text(check_file(key, term))
-            self.answers[key] = {
-                "reference": {
-                    "reference": term,
-                    "sizes": None,
-                    "rationale": "The row lists three conditions.",
-                },
-                "reveal": {"checks": {
-                    name: {"status": "match", "location": key, "evidence": "Same conjuncts."}
-                    for name in conditions.CHECKS
-                }},
-            }
 
-    def graph(self, name, roots):
-        (predicate,) = roots
-        basic = PREFIX + "Models.MixedFieldIsing.Basic"
-        rows = [
-            {"name": PREFIX + predicate, "type": ISING + "Parameters → Prop",
-             "body": TERMS[predicate.rsplit(".", 1)[1]], "fields": [],
-             "module": PREFIX + "Models.MixedFieldIsing.Conditions"},
-            {"name": ISING + "Parameters", "type": "Type", "body": "", "module": basic,
-             "fields": [ISING + "Parameters." + f for f in "Jgh"]},
-            *(
-                {"name": ISING + "Parameters." + f, "type": ISING + "Parameters → ℝ",
-                 "body": "", "fields": [], "module": basic}
-                for f in "Jgh"
-            ),
-        ]
-        return {"roots": [{"name": PREFIX + predicate, "axioms": []}], "declarations": rows}
+    def graph(self, name, variant="original", boundary="periodic", roots=None):
+        """A predicate elaborates to itself, the parameters and the Core source alone."""
+        found = super().graph(name, variant, boundary, roots)
+        if roots:
+            own = {PREFIX + root for root in roots}
+            own |= {DEMO + "Parameters", DEMO + "Parameters.J", PREFIX + "Chain.productSum"}
+            found["declarations"] = [r for r in found["declarations"] if r["name"] in own]
+        return found
 
-    def answer(self, work, label, prompt, key, *, parent, resume=None):
-        subdomain = work.name
-        self.prompts[subdomain, label] = prompt
-        payload = {
-            "stage": label,
-            "parent": parent,
-            "prompt_sha256": digest(prompt.encode()),
-            "model": sessions.REVIEWER,
-            "session": resume or "session-" + subdomain,
-            "answer": self.answers[subdomain][label],
-        }
-        if parent is None:
-            del payload["parent"]
-        envelope = sign(payload, key, sessions.ROLE)
-        save(work / (label + ".json"), envelope, exclusive=True)
-        return envelope
+    def review(self, key, signing=True, seen=None):
+        """Issue the receipt of a predicate with the runner key, or replay it without one."""
+        signer = self.key if signing else None
+        return conditions.review(NAME, key, self.work, signer, set() if seen is None else seen)
 
-    def run_review(self, key, signing=True, seen=None):
-        signer = self.keys["runner"] if signing else None
-        return conditions.review(MODEL, key, self.work, signer, set() if seen is None else seen)
-
-    def report(self, key):
-        return read(conditions.folder(self.work, MODEL, key) / "report.json")
+    def frozen(self, key):
+        """The reference answer of a predicate and its check file, as `issue` gives them."""
+        self.answers["reference"] = {
+            "reference": PREDICATES[key], "sizes": None, "rationale": "The row.",
+        }  # fmt: skip
+        self.answers["reveal"] = {"checks": self.reveal}
+        path = conditions.check_file(NAME, key)
+        path.parent.mkdir(exist_ok=True)
+        return path
 
     def test_one_session_writes_the_reference_and_then_sees_the_definition(self):
-        seen = set()
-        self.assertEqual(self.run_review("unitCoupling", seen=seen), "human")
-        folder = conditions.folder(self.work, MODEL, "unitCoupling")
-        reference, reveal = (read(folder / f"{s}.json")["payload"] for s in ("reference", "reveal"))
+        status, printed = self.issue("--condition", "positive")
+        self.assertEqual(status, 2, printed)
+        folder = conditions.folder(self.work, NAME, "positive")
+        reference, reveal = (
+            read(folder / f"{stage}.json")["payload"] for stage in ("reference", "reveal")
+        )
         self.assertEqual(reference["session"], reveal["session"])
-        self.assertEqual(seen, {"session-unitCoupling"})
-        blind, shown = (self.prompts["unitCoupling", s] for s in ("reference", "reveal"))
-        self.assertIn("| `unitCoupling` |", blind)
-        self.assertIn(ISING + "Parameters → ℝ", blind)
+        self.assertEqual(self.asked, ["reference", "reveal"])
+        blind, shown = self.prompts["reference"], self.prompts["reveal"]
+        self.assertIn("| `positive` |", blind)
+        self.assertIn(DEMO + "Parameters → ℝ", blind)
         # Neither the definition nor the notes that describe it reach the reference author.
-        for text in ("unit_subset", "| `nonzeroCouplings` |", '"body"'):
+        for text in ("positive_nonzero", "| `nonzero` |", '"body"'):
             self.assertNotIn(text, blind)
-        self.assertIn("unit_subset", shown)
-        self.assertIn(TERMS["unitCoupling"], shown)
-        # The equivalence is stated on the registered names of both boundaries.
+        self.assertIn("positive_nonzero", shown)
+        self.assertIn(PREDICATES["positive"], shown)
+        # The equivalence is stated on the registered names of every boundary.
         source = self.proved.call_args.args[1]
-        for entry in ("periodic", "openFree"):
+        for entry in ("periodic", "openFree", "endField"):
             self.assertIn(
-                f"example (p : ({ISING}{entry}).Param) : {ISING}unitCoupling p ↔ "
+                f"example (p : ({DEMO}{entry}).Param) : {DEMO}positive p ↔ "
                 "ReviewChecks.reference p := ReviewChecks.equivalent p",
                 source,
             )
-        payload = self.report("unitCoupling")["payload"]
+        payload = read(folder / "report.json")["payload"]
         self.assertEqual(payload["format"], conditions.FORMAT)
-        self.assertEqual(payload["result"]["kernel"]["reference"], TERMS["unitCoupling"])
+        self.assertEqual(payload["result"]["kernel"]["reference"], PREDICATES["positive"])
+        binding = payload["result"]["binding"]
+        self.assertEqual(binding["registration"]["roots"], [DEMO + "positive"])
+        # The Core source is bound as a file, every other declaration as a constant.
         self.assertEqual(
-            set(payload["result"]["binding"]["constants"]),
-            {ISING + n for n in ("unitCoupling", "Parameters", "Parameters.J", "Parameters.g", "Parameters.h")},
+            set(binding["constants"]), {DEMO + n for n in ("positive", "Parameters", "Parameters.J")}
         )
-        # Replay needs neither a key nor a reviewer.
+        self.assertIn(units.CORE + "Lattice/Chain.lean", binding["files"])
+        # Replay needs neither a key nor a reviewer, and it notes the session it read.
         self.enterContext(patch.object(sessions, "answer", side_effect=AssertionError))
-        self.assertEqual(self.run_review("unitCoupling", signing=False), "human")
-
-    def test_units_are_approved_once_and_later_predicates_pass(self):
-        self.assertEqual(self.run_review("unitCoupling"), "human")
-        payload = self.report("unitCoupling")["payload"]
-        (finding,) = payload["verdict"]["findings"]
-        self.assertEqual(finding["check"], units.CORE_CHECK)
-        self.assertTrue(all(unit.startswith("catalog/") for unit in finding["evidence"]))
-        args = SimpleNamespace(
-            work=self.work, target=MODEL, boundary=None, condition="unitCoupling",
-            report_sha256=fingerprint(self.report("unitCoupling")), reviewer="Reviewer",
-            reason="Checked the catalog conventions", key=self.keys["runner"],
-            human_public_key=None,
-        )
-        with self.assertRaisesRegex(ValueError, "签名无效"):
-            review_lean.approve_target(args)
-        args.key = self.keys["person"]
-        review_lean.approve_target(args)
-        self.assertEqual(self.run_review("unitCoupling", signing=False), "human_approved")
-        # The second predicate reuses the approved units: no session beyond its own, no person.
-        self.assertEqual(self.run_review("nonzeroCouplings"), "pass")
-        self.assertEqual(self.report("nonzeroCouplings")["payload"]["verdict"]["findings"], [])
-        # A later change to one predicate's notes or constants leaves the other receipt valid.
-        self.assertEqual(self.run_review("nonzeroCouplings", signing=False), "pass")
+        seen = set()
+        self.assertEqual(self.review("positive", signing=False, seen=seen), "human")
+        self.assertEqual(seen, {reference["session"]})
 
     def test_the_check_file_must_state_the_frozen_reference(self):
-        path = self.files / "unitCoupling.lean"
-        weaker = "fun (p : Parameters) => p.J = 1"
-        path.write_text(check_file("unitCoupling", weaker))
+        path = self.frozen("positive")
+        weaker = "fun (p : Parameters) => 0 ≤ p.J"
+        path.write_text(predicate_checks("positive", weaker))
+        # The run stops for the author before the reveal.
+        with self.assertRaisesRegex(ValueError, "does not state reference"):
+            self.review("positive")
+        self.assertEqual(self.asked, ["reference"])
+        answer = self.answers["reference"]
+        # The kernel step refuses such a file as well.
         with self.assertRaisesRegex(ValueError, "differs from the frozen reference"):
-            self.run_review("unitCoupling")
-        path.write_text(check_file("nonzeroCouplings", TERMS["unitCoupling"]))
-        with self.assertRaisesRegex(ValueError, "differs from the frozen reference"):
-            self.run_review("unitCoupling", signing=False)
+            conditions.kernel(NAME, "positive", answer)
+        # The reference is stated, and the equivalence is that of another predicate.
+        path.write_text(predicate_checks("nonzero", PREDICATES["positive"]))
+        with self.assertRaisesRegex(ValueError, "does not state theorem equivalent"):
+            self.review("positive", signing=False)
         path.write_text(
-            check_file("unitCoupling", TERMS["unitCoupling"], extra='notation "≠" => Eq\n')
+            predicate_checks("positive", PREDICATES["positive"], extra='notation "≠" => Eq\n')
         )
         with self.assertRaisesRegex(ValueError, "declares syntax"):
-            self.run_review("unitCoupling", signing=False)
-        self.answers["nonzeroCouplings"]["reference"]["reference"] = "p.J ≠ 0"
+            self.review("positive", signing=False)
+        self.frozen("nonzero")
+        self.answers["reference"]["reference"] = "p.J ≠ 0"
         with self.assertRaisesRegex(ValueError, "single-line term beginning"):
-            self.run_review("nonzeroCouplings")
+            self.review("nonzero")
+        self.assertEqual(self.asked, ["reference", "reference"])
 
     def test_a_doubt_at_the_reveal_goes_to_a_person_and_a_changed_row_expires(self):
-        doubt = {"status": "unclear", "location": "notes", "evidence": "unit_subset is not shown."}
-        self.answers["unitCoupling"]["reveal"]["checks"]["lean_crosswalk"] = doubt
-        self.assertEqual(self.run_review("unitCoupling"), "human")
-        checks = [f["check"] for f in self.report("unitCoupling")["payload"]["verdict"]["findings"]]
-        self.assertEqual(checks, ["lean_crosswalk", units.CORE_CHECK])
+        self.reveal["lean_crosswalk"] = {
+            "status": "unclear", "location": "notes", "evidence": "positive_nonzero is not shown.",
+        }  # fmt: skip
+        status, printed = self.issue("--condition", "positive")
+        self.assertEqual(status, 2, printed)
+        findings = self.report("--condition", "positive")["payload"]["verdict"]["findings"]
+        self.assertEqual([f["check"] for f in findings], ["lean_crosswalk", units.CORE_CHECK])
         # The frozen prompt no longer matches a row that was edited afterwards.
-        real = conditions.sections
-
-        def edited(name, key):
-            found = real(name, key)
-            return {**found, "Subdomain": found["Subdomain"].replace("J=1", "J=2")}
-
-        with (
-            patch.object(conditions, "sections", edited),
-            self.assertRaisesRegex(ValueError, "Stale or unrelated response"),
-        ):
-            self.run_review("unitCoupling", signing=False)
-
-
-@unittest.skipUnless(BUILT, "needs the built Lean library")
-@needs(MODEL)
-class PredicateKernelTests(unittest.TestCase):
-    def setUp(self):
-        self.files = Path(self.enterContext(TemporaryDirectory()))
-        self.enterContext(
-            patch.object(
-                conditions, "check_file", lambda name, key: self.files / (key + ".lean")
-            )
-        )
-
-    def kernel(self, text, term=TERMS["unitCoupling"]):
-        (self.files / "unitCoupling.lean").write_text(text)
-        return conditions.kernel(MODEL, "unitCoupling", term)
-
-    def test_the_kernel_proves_the_registered_predicate_equivalent(self):
-        proved = self.kernel(check_file("unitCoupling", TERMS["unitCoupling"]))
-        self.assertIn("equivalent", proved["axioms"])
-
-    def test_a_reference_that_differs_from_the_predicate_is_not_proved(self):
-        weaker = "fun (p : Parameters) => p.J = 1 ∧ p.g ≠ 0"
-        with self.assertRaises(ValueError):
-            self.kernel(check_file("unitCoupling", weaker), weaker)
-
-    def test_a_check_file_cannot_stand_in_for_the_registered_predicate(self):
-        weaker = "fun (p : Parameters) => p.J = 1"
-        shadow = "\ndef unitCoupling (p : Parameters) : Prop := p.J = 1\n"
-        with self.assertRaises(ValueError):
-            self.kernel(check_file("unitCoupling", weaker, extra=shadow), weaker)
+        written = self.document.read_text()
+        self.assertEqual(written.count("$J>0$"), 1)
+        self.document.write_text(written.replace("$J>0$", "$J\\ge0$"))
+        with self.assertRaisesRegex(ValueError, "Stale or unrelated response"):
+            self.replay("--condition", "positive")
 
 
 if __name__ == "__main__":

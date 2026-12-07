@@ -8,9 +8,9 @@
 
 | 对象 | 已登记 | 表述完整 | 已形式化 | 已有证明 | 已验收 |
 | --- | --- | --- | --- | --- | --- |
-| 模型 | 1 | 1 | 1 |  |  |
+| 模型 | 2 | 2 | 1 |  |  |
 | 判据 | 1 | 1 | 1 |  |  |
-| 预期结果 | 0 | 0 | 0 | 0 | 0 |
+| 预期结果 | 1 | 1 | 1 | 0 | 0 |
 | 模型之间的特化 | 0 | 0 | 0 | 0 | 0 |
 | 判据之间的关系 | 0 | 0 | 0 | 0 | 0 |
 
@@ -36,7 +36,7 @@
 
 这些模型的自然语言表述已完整，还没有 Lean 表述。写法见[提交模型的 Lean 表述](Lean4QIntegrability/Models/README.zh.md)。
 
-暂无。
+- [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md)（`SpinHalfNearestNeighbor`）
 
 ### 待形式化的判据
 
@@ -66,7 +66,7 @@
 
 模型和判据在所登记的边界上都已有 Lean 表述，参数域已有 Lean 谓词，命题已自动生成，还没有证明。关系的命题和推论的命题也列在这里。写法见[提交证明](Lean4QIntegrability/Results/README.zh.md)。
 
-暂无。
+- `XXZ_ReshetikhinCondition_periodic_xx`：[Tasks.XXZ.ReshetikhinCondition.periodic.xx](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean)
 
 ### 待验收的证明
 
@@ -78,6 +78,7 @@
 
 | 模型 | ID | 各边界的 Lean 声明 |
 | --- | --- | --- |
+| [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `SpinHalfNearestNeighbor` | 待形式化 |
 | [XXZ 链](catalog/models/xxz.zh.md) | `XXZ` | `periodic` [`XXZ.periodic`](Lean4QIntegrability/Models/XXZ/Basic.lean)；`openFree` [`XXZ.openFree`](Lean4QIntegrability/Models/XXZ/Basic.lean) |
 
 ## 判据
@@ -100,7 +101,9 @@
 
 「登记」一栏与证明进度无关。定稿的行已经说清要证明什么：引用的模型和判据都有完整的自然语言表述，边界和参数域取自模型文档。草稿的行在「进度」一栏列出还缺什么，其中标注「提议」的参数域尚未写进模型文档。猜想也可以定稿。
 
-暂无。
+| 模型 | 边界 | 参数域 | 判据（标签） | 预期 | 具体结论 | 登记 | 依据 | 进度 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [XXZ 链](catalog/models/xxz.zh.md) | `periodic` | 零场，$\Delta=0$（`xx`） | [Reshetikhin 条件](catalog/criteria/reshetikhin_condition.zh.md)（可积） | `holds` | 自伴密度 $h=X\otimes X+Y\otimes Y$ 在每个 $N\ge2$ 的周期链上生成 $H_N$，其中 $N=2$ 时两条有向键都计入。由 Pauli 矩阵乘法得 $[h_{12}+h_{23},[h_{12},h_{23}]]=4(h_{23}-h_{12})$，故可取 $K=4h$。 | 定稿 | 显式见证，可直接验算 | [待证明](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean) `XXZ_ReshetikhinCondition_periodic_xx` |
 
 ## 关系
 
