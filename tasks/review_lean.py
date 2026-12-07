@@ -313,11 +313,24 @@ def unregistered_notes(root, registered):
                 print("  " + line)
 
 
+def archived(name, boundaries, work):
+    """Whether every boundary report of a model is replayed from the archive table.
+
+    Such a report is verified with the tools of its commit, and `run`, `replay` and
+    `check` do not apply the rule on shared text to it. A boundary outside the table
+    is reviewed with the current tools, and then the rule applies to the model.
+    """
+    return all(published_pilot(name, b, work) is not None for b in boundaries)
+
+
 def show_sections(base, root=ROOT):
     """Print what changed in the review sections since the base and what each boundary needs.
 
     The shared text of a registered model that names a boundary is refused here as it
-    is when a report is issued, so that it is seen before any reviewer session.
+    is when a report is issued, so that it is seen before any reviewer session. A
+    model whose reports are all replayed from the archive table is exempt here as it
+    is there, and the places are printed as advice for the day its reports are issued
+    with the current tools.
     """
     listed, refused = set(), []
     for name, folder, before, after, was, now in history(base, root):
@@ -331,6 +344,15 @@ def show_sections(base, root=ROOT):
             print("  " + note)
         if folder == "models" and now:
             blocks = review_sections(name, after, None if name in TARGETS else folder)
+            places = boundary_mentions(blocks, now)
+            if places and archived(name, now, root / WORK):
+                print(
+                    "  提示：下列各处的共用文字点名了边界。各边界的报告都按存档表重放，"
+                    "不受此限。按当前工具重新签发时复核会拒绝这样的写法"
+                )
+                for line in mention_lines(places):
+                    print("  " + line)
+                continue
             try:
                 shared_text_names_no_boundary(name, blocks, now)
             except ValueError as error:

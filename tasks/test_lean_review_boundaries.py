@@ -22,6 +22,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+import lean_review_versions
 import review_lean
 from lean_review import checks, controls, packet, pipeline, registry
 from lean_review.packet import (
@@ -39,6 +40,8 @@ from lean_review.packet import (
 from lean_review.pipeline import Pilot, proof_plan
 from lean_review.targets.spin_half import hooks as spin_half
 from lean_review.targets.spin_half import probes
+from model_review.signatures import sign
+from model_review.storage import save
 
 NAME = "demo_chain"
 RING = """# Demo chain
@@ -535,6 +538,44 @@ class RegistrationTests(Fixture):
             review_lean.show_sections("HEAD", self.root)
         # The parts are printed first, and every boundary report reads this change.
         self.assertIn("触发 Lean 复核：periodic: Hamiltonian", printed.getvalue())
+
+    def test_the_change_report_exempts_a_model_replayed_from_the_archive_table(self):
+        named = RING.replace("of `spinHalf`.", "of `spinHalf`. Apply `periodic` modulo $N$.")
+        self.document.write_text(named)
+        # The report of the ring was issued with earlier tools and is listed for replay.
+        key = self.root / "runner"
+        subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", key], check=True)
+        public = key.with_suffix(".pub").read_text().strip()
+        self.enterContext(patch.dict(os.environ, LEAN_REVIEW_PUBLIC_KEY=public))
+        rules = {"tasks/review_lean.py": "earlier"}
+        work = self.root / packet.WORK
+        save(work / NAME / "periodic" / "report.json", sign({"policy": rules}, key, "lean-review"))
+        archive = {pipeline.fingerprint(rules): ("0" * 40, {(NAME, "periodic")})}
+        place = "  Hamiltonian: `periodic` →「### Boundary `periodic`」"
+
+        def refused():
+            with (
+                contextlib.redirect_stdout(io.StringIO()),
+                self.assertRaisesRegex(ValueError, "names a boundary.*\n" + place),
+            ):
+                review_lean.show_sections("HEAD", self.root)
+
+        refused()
+        with patch.object(lean_review_versions, "ARCHIVES", archive):
+            self.assertIsNotNone(review_lean.published_pilot(NAME, "periodic", work))
+            printed = self.sections()
+            self.assertIn("触发 Lean 复核：periodic: Hamiltonian", printed)
+            self.assertIn("提示：下列各处的共用文字点名了边界。各边界的报告都按存档表重放", printed)
+            self.assertIn(place, printed)
+            # A boundary outside the table is reviewed with the current tools, which
+            # refuse the page, as a run of that boundary does.
+            self.register("openFree")
+            refused()
+        # A report that the table lists under other tools is not replayed from it.
+        self.mapping.write_text(self.mapping.read_text().replace('openFree = "DemoChain.openFree"\n', ""))
+        other = {"another policy": ("0" * 40, {(NAME, "periodic")})}
+        with patch.object(lean_review_versions, "ARCHIVES", other):
+            refused()
 
     def test_a_specification_without_a_mapping_is_advised_and_not_refused(self):
         other = self.document.with_name("other_chain.md")

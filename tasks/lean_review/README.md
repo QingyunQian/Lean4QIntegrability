@@ -277,7 +277,7 @@ python3 tasks/review_lean.py sections --base HEAD
 
 还没有 TOML 的模型也列出，注明「尚无 Lean 登记」，设定表中的每种边界都是尚未形式化。
 
-已登记的模型若在共用文字中点名边界，命令在列完各对象之后报错，返回 1，见下文「共用文字不点名边界」。对还没有 TOML 的模型，同样的地方只作为建议列出，不算错误。
+已登记的模型若在共用文字中点名边界，命令在列完各对象之后报错，返回 1，见下文「共用文字不点名边界」。对还没有 TOML 的模型，同样的地方只作为建议列出，不算错误。各边界的报告都按存档表重放的模型也是如此，与 `run`、`replay` 和 `check` 一致：这些地方缩进列在对象之下，注明「提示」，不算错误。只要有一种登记的边界不按存档表重放，例如新登记的边界，命令照常报错。判定报告是否按存档表重放要验证报告的签名，所以只有这时 `sections` 才需要 `LEAN_REVIEW_PUBLIC_KEY`。
 
 [回归测试](../test_lean_review_sections.py)用混合场 Ising 和 `NoLocalCharges` 的文档逐章验证新增、修改和删除，并验证补充出处后，旧上游回执会被拒绝，有效重签后可以沿用已冻结的 Lean 证据。这两个条目登记之前，该测试跳过。
 
@@ -287,7 +287,7 @@ python3 tasks/review_lean.py sections --base HEAD
 
 - **什么算点名。** 行内代码中的一个标识符，按 `.` 分成各段后有一段是设定表「Boundary」一行中的边界 ID，例如 `periodic`、`.periodic`、`periodic.family` 和 `Chain.productSum .periodic N` 中的 `periodic`。或者它含有 TOML 的 `[boundaries]` 为一种边界登记的声明，例如登记为 `<Model>.periodic` 时的 `<Model>.periodic` 和 `Lean4QIntegrability.<Model>.periodic`。登记声明的名字不必与边界 ID 相同。还没有 TOML 的模型只按边界 ID 判定。
 - **哪些文字不查。** 设定表的「Boundary」一行。设定表的「Allowed sizes」一行，模型指南要求各边界尺寸不同时在这一行分别写出。「Test cases」和「Special boundaries」两张表的各行。边界小节，其中可以提到别的边界。「Parameters and subdomains」子域表的各行和 `### Parameter subdomains` 之下的说明，它们由子域的回执读取，而子域的精确条件可以限定边界。围栏代码块和 HTML 注释。
-- **何时检查。** `run`、`replay` 和 `check` 处理模型的一种边界时，在启动任何审核会话之前检查这个模型的文档，`sections` 检查每个已登记的模型。报错逐处列出章节、点名边界的标识符、应移入的小节 `### Boundary `<边界>`` 和这个标识符前后的文字。按存档表重放的报告用它签发时的工具，不受此限。判据不查。`check_models.py` 不查，所以没有 Lean 登记的模型文档不必为此修改。
+- **何时检查。** `run`、`replay` 和 `check` 处理模型的一种边界时，在启动任何审核会话之前检查这个模型的文档，`sections` 检查每个已登记的模型。报错逐处列出章节、点名边界的标识符、应移入的小节 `### Boundary `<边界>`` 和这个标识符前后的文字。按存档表重放的报告用它签发时的工具，不受此限：`replay` 和 `check` 不对这样的报告做这项检查，`sections` 对各边界报告都按存档表重放的模型只把这些地方列为提示。判据不查。`check_models.py` 不查，所以没有 Lean 登记的模型文档不必为此修改。
 - **查不到的。** 检查只认名字。不点名边界而只对一种边界成立的话它发现不了，例如「首尾相接的键与其余的键系数相同」，或测试用例表某一行的推导。这些仍按模型指南写进边界小节，由写文档和审文档的人把关。
 
 陈述移入小节后，这种边界的报告照常读到它，别的边界的报告不再读它。[回归测试](../test_lean_review_boundaries.py)验证按这一规则写成的文档在只于新边界的位置增补之后仍然通过，已有边界读到的内容不变。
