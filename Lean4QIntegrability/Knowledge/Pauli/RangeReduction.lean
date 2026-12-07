@@ -61,8 +61,9 @@ theorem reduce_of_top_zero {N k} (hN : k + 1 ≤ N) {Q : Op (Fin 2) (Fin N)}
 
 /-- Lift an endpoint classification on exactly k sites to a larger open window.
 If the window has additional support outside the endpoints, locality handles it. -/
-theorem lift_endpoint_zero {N m k} (hk : 0 < k) (hm : m + k ≤ N) {Q : Op (Fin 2) (Fin N)}
-    (hQ : Q ∈ Chain.rangeLE (Fin 2) .periodic N k) (P : Pauli → Pauli → Prop)
+theorem lift_endpoint_zero {b : Boundary} {N m k} (hk : 0 < k) (hm : m + k ≤ N)
+    {Q : Op (Fin 2) (Fin N)}
+    (hQ : Q ∈ Chain.rangeLE (Fin 2) b N k) (P : Pauli → Pauli → Prop)
     (level : ∀ (s : Fin N) (v : PauliWord k), P (v ⟨0, hk⟩) (v ⟨k - 1, by omega⟩) →
       (placed s v).coeff Q = 0)
     (j : Fin N) (l r : Fin m) (span : l.val + k = r.val + 1) (w : PauliWord m)

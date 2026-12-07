@@ -20,12 +20,12 @@
   "Lean4QIntegrability.Knowledge.Pauli.Locality": {
     "Lean4QIntegrability.PauliWord.Within": "def 79d90dc58748d019",
     "Lean4QIntegrability.PauliWord.Within.mono": "theorem 1a3b8d5e3e86f888",
-    "Lean4QIntegrability.PauliWord.coeff_eq_zero_of_not_within": "theorem b95f2748481e7ef2",
+    "Lean4QIntegrability.PauliWord.coeff_eq_zero_of_not_within": "theorem bf9a6886b7f7c2ee",
     "Lean4QIntegrability.PauliWord.embed_matrix": "theorem 539c968282ee50df",
     "Lean4QIntegrability.PauliWord.identity_matrix": "theorem 8d53944e56414cbb",
     "Lean4QIntegrability.PauliWord.mem_rangeLE": "theorem baf93797d274c614",
     "Lean4QIntegrability.PauliWord.rangeLE_eq_span": "theorem 46e5d281399fbd3f",
-    "Lean4QIntegrability.PauliWord.reconstruct": "theorem d8701bd8ddc30dfa",
+    "Lean4QIntegrability.PauliWord.reconstruct": "theorem 44a8feeee65820ce",
     "Lean4QIntegrability.PauliWord.span_all": "theorem 107f720e05a8444e"
   },
   "Lean4QIntegrability.Knowledge.Pauli.Multilinear": {
@@ -47,14 +47,14 @@
     "Lean4QIntegrability.probeWeight": "def 96443016383aa128"
   },
   "Lean4QIntegrability.Knowledge.Pauli.NearestNeighbor": {
-    "Lean4QIntegrability.Pauli.bondSum_isHermitian": "theorem 848b9261696db8b7",
-    "Lean4QIntegrability.Pauli.bondSum_mem_rangeLE": "theorem 01886f76638493d4",
+    "Lean4QIntegrability.Pauli.bondSum_isHermitian": "theorem 41dd42c3480e2f6a",
+    "Lean4QIntegrability.Pauli.bondSum_mem_rangeLE": "theorem a65c645d84404415",
     "Lean4QIntegrability.Pauli.bondWord": "private def 85c0f7a1728ea36b",
-    "Lean4QIntegrability.Pauli.fieldSum_isHermitian": "theorem fd75becb9672232b",
-    "Lean4QIntegrability.Pauli.fieldSum_mem_rangeLE": "theorem 81976d495b441e20",
+    "Lean4QIntegrability.Pauli.fieldSum_isHermitian": "theorem 91b53dbcd0f32dda",
+    "Lean4QIntegrability.Pauli.fieldSum_mem_rangeLE": "theorem 8507038eab78b41b",
     "Lean4QIntegrability.Pauli.siteWord": "private def 3c474ef432e5e76a",
     "Lean4QIntegrability.Pauli.site_isHermitian": "theorem 4423b9720f8fe4d0",
-    "Lean4QIntegrability.Pauli.site_mem_rangeLE": "theorem a77c14aa64431708"
+    "Lean4QIntegrability.Pauli.site_mem_rangeLE": "theorem 86831dfe720e93ac"
   },
   "Lean4QIntegrability.Knowledge.Pauli.PauliAlgebra": {
     "Lean4QIntegrability.Chain.offset_zero": "theorem 09f46549c896a7c3",
@@ -77,12 +77,12 @@
   },
   "Lean4QIntegrability.Knowledge.Pauli.RangeReduction": {
     "Lean4QIntegrability.eq_placed_of_support": "theorem 31044e866c0b6f08",
-    "Lean4QIntegrability.lift_endpoint_zero": "theorem 051b1151b0795ec9",
+    "Lean4QIntegrability.lift_endpoint_zero": "theorem cb08efca73cda3c4",
     "Lean4QIntegrability.reduce_of_top_zero": "theorem 3cbc0c9a79010ddd"
   },
   "Lean4QIntegrability.Knowledge.Pauli.Window": {
     "Lean4QIntegrability.OpenWithin": "def f56de356bcdd6248",
-    "Lean4QIntegrability.coeff_placed_zero": "theorem cd957a2770cffeec",
+    "Lean4QIntegrability.coeff_placed_zero": "theorem cf9974eb234c1083",
     "Lean4QIntegrability.instDecidableOpenWithin": "def ee7bb8ffd9b9430c",
     "Lean4QIntegrability.offset_add": "theorem d688b051e3da8273",
     "Lean4QIntegrability.offset_eq_add": "theorem e4b23dc8d5827269",
