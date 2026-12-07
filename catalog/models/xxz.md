@@ -94,3 +94,29 @@ In the last row the bond sum is empty, so $\Delta$ does not enter. In the basis 
 - The zero-field family also follows from Eq. (1) of the periodic XYZ chain of Yuji Nozawa and Kouhei Fukai, `Nozawa2020`, by taking $J_X=J_Y=1$, $J_Z=\Delta$. Their Eq. (1) also uses Pauli matrices without an overall factor and labels the sites $1,\ldots,L$. The paper constructs local conserved quantities explicitly. It assumes all three couplings nonzero and remarks that the construction still applies when some vanish, so $\Delta=0$ again lies outside the stated assumption.
 - The four items above describe `periodic`. On `openFree` the model follows the open chain of Marko Žnidarič, Tomaž Prosen and Peter Prelovšek, `Znidaric2008`, Section II, Eq. (2), with $n=N$ sites. The bond sum of the source runs over $j=1,\ldots,n-1$ and its field sum over $j=1,\ldots,n$, so no bond closes the chain and nothing is added at the ends. The source writes the Hamiltonian in canonical spin-1/2 variables $s^\alpha_j$, read here as half the Pauli matrices. Four times its Hamiltonian is then $H_N$ here with the same $\Delta$ and $h_{N,j-1}=2h_j$. The source labels the sites $1,\ldots,n$ and draws the fields at random from an interval symmetric about zero. Here the profile is an arbitrary real vector chosen separately at each size. The one-site chain uses the sums of `openFree`, which give $H_1=h_{1,0}Z_0$.
 - With a field on the two end sites only, the open chain is also the one of N. Kitanine, K. K. Kozlowski, J. M. Maillet, G. Niccoli, N. A. Slavnov and V. Terras, `Kitanine2007`, Section 2, Eq. (2.1), with $M=N\ge2$ sites, the same $\Delta$, $h_-=h_{N,0}$, $h_+=h_{N,N-1}$ and $h_{N,j}=0$ for $0<j<N-1$. The source uses Pauli matrices without an overall factor and labels the sites $1,\ldots,M$, so its site $m$ is site $m-1$ here. It writes the $ZZ$ term as $\Delta(\sigma^z_m\sigma^z_{m+1}-1)$, so its Hamiltonian equals $H_N-(N-1)\Delta I$ here. The chain without any field is the case $h_-=h_+=0$. At $N=1$ the two end fields of the source would act on the same site, and this correspondence is not used. The source goes on to parametrize $\Delta=\cosh\eta$ and $h_\pm=\sinh\eta\coth\xi_\pm$, while here $\Delta$ and the fields are arbitrary real numbers.
+
+## Lean correspondence
+
+The Lean formalization is in [Basic.lean](../../Lean4QIntegrability/Models/XXZ/Basic.lean) and [Conditions.lean](../../Lean4QIntegrability/Models/XXZ/Conditions.lean), in the namespace `Lean4QIntegrability.XXZ`.
+
+- **Parameters.** `Parameters` is a structure with the fields `Δ : ℝ` and `h : (N : ℕ) → Fin N → ℝ`. `p.Δ` is $\Delta$ and `p.h N j` is $h_{N,j}$.
+- **Basis and operators.** A basis state of the chain of $N$ sites is a function `Fin N → Fin 2` whose value at `j` is the state of site $j$. `Pauli.matrix .X`, `Pauli.matrix .Y` and `Pauli.matrix .Z` are the matrices $X,Y,Z$ of `spinHalf`, and `Op.site A j` is the site operator $A_j$.
+- **Hamiltonian.** `hamiltonian b p N` takes the boundary `b` as a parameter and is the sum of four terms. `Chain.productSum b N ![Pauli.matrix .X, Pauli.matrix .X]` is $\sum_jX_jX_{j+1}$ and `Chain.productSum b N ![Pauli.matrix .Y, Pauli.matrix .Y]` is $\sum_jY_jY_{j+1}$. `(p.Δ : ℂ) • Chain.productSum b N ![Pauli.matrix .Z, Pauli.matrix .Z]` is $\Delta\sum_jZ_jZ_{j+1}$. `∑ j ∈ b.starts N 1, (p.h N j : ℂ) • Op.site (Pauli.matrix .Z) j` is $\sum_jh_{N,j}Z_j$, where `b.starts N 1` is the set of positions at which the boundary `b` places a one-site term.
+- **Family.** `family b p` is a `ChainFamily b` with `dim := 2`, `sizes := {N | 1 ≤ N}` and the Hamiltonian `hamiltonian b p N` at each allowed size $N$.
+- **Subdomain predicates.** Each has the type `Parameters → Prop`. The table at the end of this section writes each at a parameter `p`.
+
+### Boundary `periodic`
+
+The boundary `periodic` is formalized by the declaration `XXZ.periodic`, a `Model (ChainFamily .periodic)` whose `Model.Param` is `Parameters` and whose `Model.family` is `family .periodic`. On this boundary `Boundary.starts` is the set of all sites, so each of the four sums runs over $j=0,\ldots,N-1$. `Chain.productAt` places the second factor of a bond term at `Chain.offset j 1`, the site $j+1$ modulo $N$, and multiplies the two factors as matrices. At $N=2$ the terms at $j=0$ and $j=1$ act on the same pair of sites, and at $N=1$ both factors act on site $0$.
+
+### Parameter subdomains
+
+| Subdomain ID | Lean predicate | Definition |
+| --- | --- | --- |
+| `zeroField` | `XXZ.zeroField` | `∀ (N : ℕ) (j : Fin N), p.h N j = 0`. At $N=0$ there is no `j`, so this is the condition at every allowed size. |
+| `xx` | `XXZ.xx` | `zeroField p ∧ p.Δ = 0` |
+| `xxx` | `XXZ.xxx` | `zeroField p ∧ p.Δ = 1` |
+| `zeroFieldEasyPlane` | `XXZ.zeroFieldEasyPlane` | `zeroField p ∧ ∃ γ : ℝ, 0 < γ ∧ γ < Real.pi ∧ p.Δ = Real.cos γ` |
+| `staggeredField` | `XXZ.staggeredField` | `∃ hs : ℝ, hs * p.Δ ≠ 0 ∧ ∀ N, 0 < N → Even N → ∀ j : Fin N, p.h N j = (-1) ^ j.val * hs`. One amplitude `hs` serves every positive even $N$. The hypotheses `0 < N` and `Even N` leave the profiles at odd $N$ unrestricted. |
+
+The row of the subdomain `staggeredField` admits even chain lengths only. Its predicate `XXZ.staggeredField` restricts the parameters and no chain length. The size set `XXZ.staggeredFieldSizes` is `{N | Even N}`, a `Set ℕ` whose positive elements are exactly the chain lengths the row admits. Propositions on this subdomain range over the chain lengths of the model that lie in this set.

@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "a6ff5288d7acaf66ac3e39766f9120d1ef4402663bdb8de3a117734bf3aa33cf",
+    "prompt_sha256": "34716f39d8cf50b4b12350d14403a1aed993da4e837de9c81a8fa6305e986216",
+    "model": "gpt-6.2-astra",
+    "session": "01a25052-69f8-7fe3-b45f-10a2aab6832d",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "XXZ.staggeredField and XXZ.Parameters.mk",
+          "evidence": "A single real hs satisfies hs * p.Δ ≠ 0 and gives p.h N j = (-1)^j.val * hs at every site of every positive even N. Odd-length profiles are arbitrary, and the constructor adds no constraints."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "XXZ.staggeredFieldSizes",
+          "evidence": "The registered set is {N | Even N}. The kernel proved agreement at every positive length with the row’s requirement “Even chain lengths only.”"
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for staggeredField, table entry and following paragraph",
+          "evidence": "The existential quantifier precedes the size quantifier, so one amplitude serves all positive even lengths. The Even N hypothesis leaves odd profiles unrestricted. The predicate takes only parameters, and the registered size set limits propositions to even model lengths."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEC9bocojN5E/IDKaJn6lcG3VU8w1ELMsHx9BQ\n6AktZJz21y/lzRYDlzoswlKuP+bRzBavD1yf2HkqpzDhWHTAcK\n-----END SSH SIGNATURE-----\n"
+}

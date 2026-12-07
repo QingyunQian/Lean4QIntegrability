@@ -37,3 +37,15 @@ zh = "5f46c2e724d0adfc1fc345fb7994b704861bc616a0d6367f23e6f40a2fcdfe20"
 ["/xxz-chain/sources-and-rationale"]
 en = "de930ffe06606dc781dc56b386e073c218fce2a4eb6027c39f2752dff063ae65"
 zh = "6e0e84c8faba8186abc7eaec5b6af63f70922eb8fefe4ca76a6466f74a7a602e"
+
+["/xxz-chain/lean-correspondence"]
+en = "19efa44f4f3c5844a9fb75bfd41b3d9a6de461c42b5246e526aeac3d62ad9a74"
+zh = "48275ff6a41634e15fbc0e3404c0369d0f1192f7e1c41c7fba8a91d4795035f8"
+
+["/xxz-chain/lean-correspondence/boundary-periodic"]
+en = "6011834e9b28be2494469e6a9d62c49fec6c745295f0738d3b1750668a63e3c4"
+zh = "9e154a04343aabc762bcf8f1f80ba69b035a2fc1e41b77ac7a9cb81f470d0273"
+
+["/xxz-chain/lean-correspondence/parameter-subdomains"]
+en = "30cc628acd4b654f1e8ab233dae0ccff19b2407cc1102e7fabb95540ebf23ae2"
+zh = "5496e373b6c8a747ed1dcf7c1267a72c20419ce3787b2b3abdad4cdd861b9434"
