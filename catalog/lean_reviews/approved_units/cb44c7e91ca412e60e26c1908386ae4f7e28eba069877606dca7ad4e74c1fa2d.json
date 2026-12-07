@@ -1,0 +1,24 @@
+{
+  "payload": {
+    "target": "reshetikhin_condition",
+    "boundary": "periodic",
+    "declaration": "ReshetikhinCondition.criterion",
+    "report_sha256": "cb44c7e91ca412e60e26c1908386ae4f7e28eba069877606dca7ad4e74c1fa2d",
+    "reviewer": "Yupeng Wang (maintainer confirmation, recorded by Codex)",
+    "reason": "The prior signed review matches all four Core files and six catalog units by digest. I confirm the remaining chainFamily entry: the boundary and on-site dimension are fixed, and each allowed positive size N has its own Hamiltonian H_N. ChainFamily permits a bounded size set. ReshetikhinCondition.Applicable separately requires an unbounded size set. Removing the sentence about NoLocalCharges preserves this distinction.",
+    "units": {
+      "Lean4QIntegrability/Core/Catalog/Basic.lean": "946b8fefc44e2e81a511afab6869ec2937202e5f921031d9816435d977b7158e",
+      "Lean4QIntegrability/Core/Lattice/Chain.lean": "0a5270382bd6eaa7ee895b37cd307e61677ad4f3948bc5e3d04d42e7dff1d37d",
+      "Lean4QIntegrability/Core/Lattice/Family.lean": "a6d235a1df8b7ac3c282ab1a030a623b24d63f133870d8f997117d0f1b151941",
+      "Lean4QIntegrability/Core/Lattice/Operator.lean": "b5470db509591ede149536e5223e3d8527dbb3a1f6538af8d657b38735807499",
+      "catalog/sites.md#General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1",
+      "catalog/boundaries.md#General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+      "catalog/boundaries.md#periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc",
+      "catalog/terms.md#General conventions": "e2cf260420e001622b7ab8988c7b435a01928eff7c32251eb64dd5a15cf4e955",
+      "catalog/terms.md#chainFamily": "9bd5919c1ebc95b6675f4fae708ab0d08d8f7045fa11d0b2410e4bf41eafdeac",
+      "catalog/terms.md#localSpace": "4cf0238ab8db8b94ea43d6863846c980f0645dfa6ad8ab694f1da963b32b23f1",
+      "catalog/terms.md#densitySum": "81925e882d283f725c725000673ececa50a5fa423eebb3bd93816f45a1ffce54"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAAYbGVhbi1mb3JtYWxpemF0aW9uLWh1bWFuAAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQCTW/FiJcsalUDHZrj29ZTqaLpqFzXByRO585w\nExKAfkzMckcOKvGTBhh0HoTD5Ui604OaSmzpjyXYbZTCzS4w8=\n-----END SSH SIGNATURE-----\n"
+}
