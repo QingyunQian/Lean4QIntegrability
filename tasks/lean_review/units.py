@@ -80,6 +80,35 @@ def approve(folder, work, identity, bound, sha, reviewer, reason, key):
     save(entry, approval, exclusive=True)
 
 
+def kept(folder, label):
+    """Why a run has to leave the report of a folder as it is, or None when it may replace it.
+
+    An approval is signed for one report. A run that wrote another report would leave
+    the approval without the report it was given for, so the choice is the user's.
+    """
+    if not (folder / "human.json").exists():
+        return None
+    return (
+        f"{label}: a domain reviewer approved the report on file, and this run would "
+        "write another one. `replay` verifies the approved report as it stands. To "
+        "issue a new report, either undo what changed since the approval, or remove "
+        f"human.json from {folder} and run again: the units it approved stay in "
+        f"{LEDGER}/, and the new report needs an approval of its own if its verdict is human"
+    )
+
+
+def replaceable(folder, rules, key, kept):
+    """Refuse at the start a run that would have to replace an approved report.
+
+    The files a report binds are known before anything is run. When they differ from
+    those of the approved report, the run could only end by writing another one.
+    """
+    path = folder / "report.json"
+    if key is None or kept is None or not path.exists():
+        return
+    require(authenticated(read(path), "lean-review").get("policy") == rules, kept)
+
+
 def decision(folder, work, identity, sha, verdict):
     """`human_approved` when a domain reviewer signed exactly this report."""
     path = folder / "human.json"
@@ -103,16 +132,17 @@ def decision(folder, work, identity, sha, verdict):
     return "human_approved"
 
 
-def unreviewed(folder, bound, reviewed):
+def unreviewed(folder, bound, reviewed, fresh=False):
     """Names of the units of this registration that no approval covers.
 
     A report issued while a unit lacked approval keeps that finding afterwards, so the
-    approval that settles the report does not change what the report says.
+    approval that settles the report does not change what the report says. A run that
+    may write the report again reads the ledger afresh, as it does for a first report.
     """
     units = system_units(bound)
     missing = sorted(unit for unit, h in units.items() if (unit, h) not in reviewed)
     path = folder / "report.json"
-    if not path.exists():
+    if fresh or not path.exists():
         return missing
     findings = authenticated(read(path), "lean-review")["verdict"]["findings"]
     issued = next((f["evidence"] for f in findings if f.get("check") == CORE_CHECK), [])

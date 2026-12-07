@@ -338,6 +338,8 @@ def proposal(change, request, row, original, mutated):
 
 SIGN = proposal("Reverse the sign of the bond.", ring(2), "00", -2, 2)
 SELF_BOND = proposal("Drop the bond of the one-site ring.", ring(1), "0", -1, 0)
+# The fixture below takes every Core and catalog unit as approved.
+UNREVIEWED = units.unreviewed
 REQUIRED = (
     "basis", "operator_terms", "boundaries", "sizes", "parameters", "constraints",
     "core", "blind_findings", "lean_crosswalk",
@@ -561,6 +563,160 @@ class EarlyStopTests(ReviewFixture):
                 self.main("run", "--boundary", "periodic")
         self.assertEqual(self.asked, [])
         self.assertFalse((self.work / NAME).exists())
+
+
+class ReportTests(ReviewFixture):
+    """A report follows from the frozen stages and the files of the target."""
+
+    def plan(self, **assigned):
+        path = self.target / "boundaries" / "periodic" / "proof_plan.json"
+        save(path, {"mutations": {pipeline.fingerprint(m): v for m, v in assigned.values()}})
+
+    def report(self):
+        return read(self.work / NAME / "periodic" / "report.json")
+
+    def frozen(self):
+        folder = self.work / NAME / "periodic"
+        return {p.name: p.read_bytes() for p in folder.iterdir() if p.name != "report.json"}
+
+    def test_a_completed_proof_plan_replaces_the_report_that_needed_it(self):
+        status, printed = self.main("run", "--boundary", "periodic")
+        self.assertEqual(status, 2)
+        first = self.report()
+        self.assertEqual(first["payload"]["verdict"]["decision"], "needs_proof")
+        stages, asked = self.frozen(), list(self.asked)
+        # A replay signs nothing, so it cannot follow the plan that changed.
+        self.plan(a=(SIGN, "sign"), b=(SELF_BOND, "selfBond"))
+        with self.assertRaisesRegex(ValueError, "Stale report.*`run` issues it again"):
+            self.main("replay", "--boundary", "periodic")
+        self.assertEqual(self.report(), first)
+        # The run with the completed plan asks no reviewer and keeps every stage.
+        status, printed = self.main("run", "--boundary", "periodic")
+        self.assertEqual(status, 0, printed)
+        self.assertEqual(self.asked, asked)
+        self.assertEqual(self.frozen(), stages)
+        second = self.report()
+        self.assertEqual(second["payload"]["verdict"], {"decision": "pass", "findings": []})
+        self.assertEqual(second["payload"]["stages"], first["payload"]["stages"])
+        self.assertNotEqual(second["payload"]["policy"], first["payload"]["policy"])
+        self.assertEqual(self.main("replay", "--boundary", "periodic")[0], 0)
+        # The same inputs give the same report, signature included.
+        self.assertEqual(self.main("run", "--boundary", "periodic")[0], 0)
+        self.assertEqual(self.report(), second)
+
+    def approve(self):
+        person = self.root / "person"
+        subprocess.run(
+            ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", person], check=True
+        )
+        public = person.with_suffix(".pub").read_text().strip()
+        self.enterContext(patch.dict(os.environ, LEAN_HUMAN_PUBLIC_KEY=public))
+        envelope = self.report()
+        data = envelope["payload"]
+        identity = {k: data[k] for k in ("target", "boundary", "declaration")}
+        units.approve(
+            self.work / NAME / "periodic", self.work, identity, data["result"]["binding"],
+            pipeline.fingerprint(envelope), "Reviewer", "Checked the conventions", person,
+        )  # fmt: skip
+
+    def test_an_approved_report_is_not_replaced(self):
+        self.plan(a=(SIGN, "sign"), b=(SELF_BOND, "selfBond"))
+        unit = ["catalog/sites.md#spinHalf"]
+        with patch.object(units, "unreviewed", return_value=unit):
+            self.assertEqual(self.main("run", "--boundary", "periodic")[0], 2)
+            approved = self.report()
+            self.assertEqual(approved["payload"]["verdict"]["decision"], "human")
+            self.approve()
+            # Nothing changed: the run verifies the approved report and leaves it.
+            status, printed = self.main("run", "--boundary", "periodic")
+            self.assertEqual(status, 0)
+            self.assertIn("human_approved", printed)
+            self.assertEqual(self.report(), approved)
+            # The target changed: the run refuses before it does anything.
+            asked = list(self.asked)
+            self.checks().write_text(RING_CHECKS + "\n-- another proof\n")
+            with (
+                patch.object(pipeline, "upstream", side_effect=AssertionError("started")),
+                self.assertRaisesRegex(
+                    ValueError,
+                    "a domain reviewer approved the report on file.*`replay` verifies"
+                    ".*remove\\s+human.json",
+                ),
+            ):
+                self.main("run", "--boundary", "periodic")
+            self.assertEqual(self.asked, asked)
+            self.assertEqual(self.report(), approved)
+            # Without the approval the report is issued again.
+            (self.work / NAME / "periodic" / "human.json").unlink()
+            status, printed = self.main("run", "--boundary", "periodic")
+        self.assertEqual(status, 2)
+        self.assertNotEqual(self.report(), approved)
+        self.assertEqual(self.report()["payload"]["verdict"]["decision"], "human")
+
+    def test_a_report_of_the_archive_table_is_replayed_and_not_issued(self):
+        self.main("run", "--boundary", "periodic")
+        issued = self.report()
+        with (
+            patch.object(review_lean, "published_pilot", return_value={"rules": 1}),
+            patch.object(review_lean, "replay_pilot", return_value="pass") as replayed,
+        ):
+            with self.assertRaisesRegex(
+                ValueError, "listed in the archive table.*`replay` verifies it.*remove its row"
+            ):
+                self.main("run", "--boundary", "periodic")
+            replayed.assert_not_called()
+            self.assertEqual(self.main("replay", "--boundary", "periodic")[0], 0)
+            replayed.assert_called_once()
+        self.assertEqual(self.report(), issued)
+
+    def test_a_run_reads_the_ledger_afresh_unless_the_report_is_approved(self):
+        folder = self.work / NAME / "periodic"
+        bound = {"files": {units.CORE + "Lattice/Chain.lean": "1"}, "catalogs": {}}
+        (unit,) = units.system_units(bound)
+        finding = {"check": units.CORE_CHECK, "decision": "human", "evidence": [unit]}
+        pilot = pipeline.Pilot(folder, self.key)
+        issued = pilot.report({"verdict": {"decision": "human", "findings": [finding]}})
+        self.assertEqual(pilot.report({"verdict": {"decision": "human", "findings": [finding]}}), issued)
+        # The unit was approved for another report since.
+        reviewed = {(unit, "1")}
+        self.assertEqual(UNREVIEWED(folder, bound, reviewed), [unit])
+        self.assertEqual(UNREVIEWED(folder, bound, reviewed, fresh=True), [])
+        # A stage is frozen for good. Only the report is written again.
+        pilot.record("inputs", {"a": 1})
+        with self.assertRaisesRegex(ValueError, "Stale stage: inputs"):
+            pilot.record("inputs", {"a": 2})
+        replaced = pilot.report({"verdict": {"decision": "pass", "findings": []}})
+        self.assertNotEqual(replaced, issued)
+        self.assertEqual(read(folder / "report.json"), replaced)
+        with self.assertRaisesRegex(ValueError, "kept by a person"):
+            pilot.report({"verdict": {"decision": "human", "findings": []}}, "kept by a person")
+        self.assertEqual(read(folder / "report.json"), replaced)
+
+    def test_the_receipt_of_a_predicate_is_written_again_with_its_check_file(self):
+        self.answers["reference"] = {"reference": PREDICATE, "rationale": "The row."}
+        self.answers["reveal"] = {
+            "checks": {
+                key: {"status": "match", "location": "row", "evidence": "Same."}
+                for key in conditions.CHECKS
+            }
+        }
+        path = conditions.check_file(NAME, "nonzero")
+        proof = "theorem equivalent (p : Parameters) :\n    nonzero p ↔ reference p := Iff.rfl\n"
+        path.parent.mkdir()
+        path.write_text(
+            "namespace ReviewChecks\n\n" + conditions.reference_definition(PREDICATE)
+            + "\n" + proof + "\nend ReviewChecks\n"
+        )
+        report = conditions.folder(self.work, NAME, "nonzero") / "report.json"
+        self.assertEqual(self.main("run", "--condition", "nonzero")[0], 0)
+        first = read(report)
+        path.write_text(path.read_text().replace(":= Iff.rfl", ":= by rfl"))
+        with self.assertRaisesRegex(ValueError, "Stale report"):
+            self.main("replay", "--condition", "nonzero")
+        self.assertEqual(self.main("run", "--condition", "nonzero")[0], 0)
+        self.assertNotEqual(read(report), first)
+        self.assertEqual(self.asked, ["reference", "reveal"])
+        self.assertEqual(self.main("replay", "--condition", "nonzero")[0], 0)
 
 
 if __name__ == "__main__":

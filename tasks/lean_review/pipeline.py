@@ -196,6 +196,32 @@ class Pilot:
         require(authenticated(record, sessions.ROLE) == data, f"Stale stage: {name}")
         return record
 
+    def report(self, data, kept=None):
+        """Sign the report of this run, in place of an earlier one that differs from it.
+
+        A report is derived from the frozen stages and the files of the target, so a
+        run writes it again when they give another result. The stages themselves are
+        never written again. `kept` says why the report on file has to stay, which is
+        the case once a person has approved it. A replay signs nothing and requires
+        the report as it stands.
+        """
+        path = self.work / "report.json"
+        if path.exists():
+            record = read(path)
+            if authenticated(record, sessions.ROLE) == data:
+                return record
+            require(
+                self.key is not None,
+                "Stale report: the frozen stages and the files of the target now give "
+                "another report than the one on file. `run` issues it again",
+            )
+            require(kept is None, kept)
+        require(self.key is not None, "Missing signed stage: report")
+        proposed = sign(data, self.key, sessions.ROLE)
+        authenticated(proposed, sessions.ROLE)
+        save(path, proposed)
+        return proposed
+
     def review(self, name, prompt, parent=None, resume=None):
         path = self.work / (name + ".json")
         if not path.exists():

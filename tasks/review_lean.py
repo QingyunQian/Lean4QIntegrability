@@ -262,11 +262,22 @@ def review_target(name, boundary, work, key, base, seen):
     """Issue or independently replay exactly one registered declaration."""
     published = published_pilot(name, boundary, work)
     if published is not None:
+        # An archived report is the evidence of the tools it was issued with.
+        require(
+            key is None,
+            f"{name}/{boundary}: the report on file is listed in the archive table "
+            "tasks/lean_review_versions.py and is replayed with the tools of its "
+            "commit, so a run does not write it again. `replay` verifies it. To issue "
+            "a report with the current tools, remove its row from the archive table, "
+            "and its human.json if a person approved it, and run again",
+        )
         return replay_pilot(ROOT, name, boundary, work, base, seen, published)
     rules = policy(name, boundary)
     entry = declaration(mapping(name), boundary)
     identity = {"target": name, "boundary": boundary, "declaration": entry}
     folder = work / name / boundary
+    kept = units.kept(folder, f"{name}/{boundary}")
+    units.replaceable(folder, rules, key, kept)
     preflight(name, boundary)
     if key:
         folder.mkdir(parents=True, exist_ok=True)
@@ -289,7 +300,9 @@ def review_target(name, boundary, work, key, base, seen):
     audit = audit_fields(
         authenticated(read(folder / (name + "-audit.json")), "lean-review")["answer"]
     )
-    unreviewed = units.unreviewed(folder, result["binding"], units.approved(work))
+    unreviewed = units.unreviewed(
+        folder, result["binding"], units.approved(work), key is not None and kept is None
+    )
     verdict = adjudicate(name, audit, result, boundary, unreviewed)
     pilot.prepare(name, boundary)
     require(
@@ -298,8 +311,7 @@ def review_target(name, boundary, work, key, base, seen):
     )
     seen.update(pilot.sessions.values())
     require(policy(name, boundary) == rules, "Review rules changed during run")
-    report = pilot.record(
-        "report",
+    report = pilot.report(
         {
             "format": FORMAT,
             "reviewer_model": reference["payload"]["model"],
@@ -309,6 +321,7 @@ def review_target(name, boundary, work, key, base, seen):
             "result": result,
             "verdict": verdict,
         },
+        kept,
     )
     sha = fingerprint(report)
     decision = units.decision(folder, work, identity, sha, verdict["decision"])

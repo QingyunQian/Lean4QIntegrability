@@ -299,6 +299,9 @@ def review(name, key, work, signing_key, seen):
     if signing_key:
         where.mkdir(parents=True, exist_ok=True)
     pilot = Pilot(where, signing_key)
+    kept = units.kept(where, f"{name}/{key}")
+    if check_file(name, key).exists():
+        units.replaceable(where, policy(name, key), signing_key, kept)
     print(f"Checking {name}/{key} ({who['declaration']})", flush=True)
     # The row is read from a specification whose own review is current.
     upstream(name)
@@ -339,7 +342,9 @@ def review(name, key, work, signing_key, seen):
         reference["payload"]["session"],
     )
     checks = findings(reveal["payload"]["answer"])
-    unreviewed = units.unreviewed(where, bound, units.approved(work))
+    unreviewed = units.unreviewed(
+        where, bound, units.approved(work), signing_key is not None and kept is None
+    )
     verdict = adjudicate(checks, unreviewed)
     require(
         not seen.intersection(pilot.sessions.values()),
@@ -350,8 +355,7 @@ def review(name, key, work, signing_key, seen):
         policy(name, key) == rules and binding(name, key, graph) == bound,
         "Review inputs changed during run",
     )
-    report = pilot.record(
-        "report",
+    report = pilot.report(
         {
             "format": FORMAT,
             "reviewer_model": reference["payload"]["model"],
@@ -364,6 +368,7 @@ def review(name, key, work, signing_key, seen):
             "result": {"binding": bound, "kernel": proved, "checks": checks},
             "verdict": verdict,
         },
+        kept,
     )
     sha = fingerprint(report)
     decision = units.decision(where, work, who, sha, verdict["decision"])
