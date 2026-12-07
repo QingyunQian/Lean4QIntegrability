@@ -28,4 +28,20 @@ $$
 
 ## 标为不可积
 
-暂无。
+### [无超出相互作用范围的局域守恒量](no_higher_local_charges.zh.md)
+
+`NoHigherLocalCharges` · 待形式化
+
+对于有限程链族，如果固定任意局域范围后，在所有足够长的链上，该范围内的每个守恒量都可以写成若干项之和，且每一项都落在 Hamiltonian 的相互作用范围内，则称该链族满足本判据。
+
+$$
+\forall\, k\in\mathbb N,\ k>r,\quad
+\exists\, B\in\mathbb N,\quad
+\forall\, N\in\Lambda,\ N\ge B,\quad
+\forall\, Q\in\mathcal L_{N,k},\qquad
+[H_N,Q]=0\ \Longrightarrow\ Q\in\mathcal L_{N,r}.
+$$
+
+| 输入 | 单点自由度 | 边界 | 物理约束 | 相互作用范围 |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | 任意 | 任意 | 无 | 任意 |

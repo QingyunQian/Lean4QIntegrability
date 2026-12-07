@@ -9,7 +9,7 @@
 | 对象 | 已登记 | 表述完整 | 已形式化 | 已有证明 | 已验收 |
 | --- | --- | --- | --- | --- | --- |
 | 模型 | 2 | 2 | 2 |  |  |
-| 判据 | 1 | 1 | 1 |  |  |
+| 判据 | 2 | 2 | 1 |  |  |
 | 预期结果 | 3 | 3 | 3 | 0 | 0 |
 | 模型之间的特化 | 0 | 0 | 0 | 0 | 0 |
 | 判据之间的关系 | 0 | 0 | 0 | 0 | 0 |
@@ -42,7 +42,7 @@
 
 这些判据的自然语言表述已完整，还没有 Lean 表述。写法见[提交判据的 Lean 表述](Lean4QIntegrability/Criteria/README.zh.md)。
 
-暂无。
+- [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（`NoHigherLocalCharges`）
 
 ### 待定稿的预期结果
 
@@ -95,7 +95,9 @@
 
 ### 标为不可积
 
-暂无。
+| 判据 | ID | 各边界的 Lean 声明 |
+| --- | --- | --- |
+| [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md) | `NoHigherLocalCharges` | 待形式化 |
 
 ## 预期结果
 

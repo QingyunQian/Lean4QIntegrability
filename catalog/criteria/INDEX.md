@@ -28,4 +28,20 @@ $$
 
 ## Labeled nonintegrable
 
-None.
+### [Absence of local conserved quantities beyond the interaction range](no_higher_local_charges.md)
+
+`NoHigherLocalCharges` · Awaiting formalization
+
+A finite-range chain family satisfies this criterion if, at every fixed local range and on all sufficiently long chains, every conserved quantity of that range can be written as a sum of terms within the interaction range of the Hamiltonian.
+
+$$
+\forall\, k\in\mathbb N,\ k>r,\quad
+\exists\, B\in\mathbb N,\quad
+\forall\, N\in\Lambda,\ N\ge B,\quad
+\forall\, Q\in\mathcal L_{N,k},\qquad
+[H_N,Q]=0\ \Longrightarrow\ Q\in\mathcal L_{N,r}.
+$$
+
+| Input | On-site degrees of freedom | Boundary | Physical constraint | Interaction range |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | Any | Any | None | Any |

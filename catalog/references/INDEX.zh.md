@@ -10,7 +10,7 @@
 
 公式和定理的编号依据：arXiv v3。
 
-引用它的表述：[均匀最近邻自旋 1/2 链](../models/spin_half_nearest_neighbor.zh.md)
+引用它的表述：[均匀最近邻自旋 1/2 链](../models/spin_half_nearest_neighbor.zh.md) · [无超出相互作用范围的局域守恒量](../criteria/no_higher_local_charges.zh.md)
 
 ## Hokkyo 2025
 
@@ -66,7 +66,15 @@
 
 公式和定理的编号依据：arXiv v1。
 
-引用它的表述：[均匀最近邻自旋 1/2 链](../models/spin_half_nearest_neighbor.zh.md)
+引用它的表述：[均匀最近邻自旋 1/2 链](../models/spin_half_nearest_neighbor.zh.md) · [无超出相互作用范围的局域守恒量](../criteria/no_higher_local_charges.zh.md)
+
+## Shiraishi & Sanatani 2026
+
+`Shiraishi2026` · Naoto Shiraishi、Mizuki Sanatani. *Dichotomy theorem separating complete integrability and nonintegrability of isotropic spin chains*. Physical Review B 113, L241111 (2026). · [doi:10.1103/lcn4-tbcm](https://doi.org/10.1103/lcn4-tbcm) · [arXiv:2504.14315](https://arxiv.org/abs/2504.14315)
+
+公式和定理的编号依据：arXiv v4。
+
+引用它的表述：[无超出相互作用范围的局域守恒量](../criteria/no_higher_local_charges.zh.md)
 
 ## Žnidarič 等 2008
 

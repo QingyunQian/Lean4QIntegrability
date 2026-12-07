@@ -10,7 +10,7 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 
 Formulas and theorems are numbered as in: arXiv v3.
 
-Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_neighbor.md)
+Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_neighbor.md) · [Absence of local conserved quantities beyond the interaction range](../criteria/no_higher_local_charges.md)
 
 ## Hokkyo 2025
 
@@ -66,7 +66,15 @@ Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_
 
 Formulas and theorems are numbered as in: arXiv v1.
 
-Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_neighbor.md)
+Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_neighbor.md) · [Absence of local conserved quantities beyond the interaction range](../criteria/no_higher_local_charges.md)
+
+## Shiraishi & Sanatani 2026
+
+`Shiraishi2026` · Naoto Shiraishi and Mizuki Sanatani. *Dichotomy theorem separating complete integrability and nonintegrability of isotropic spin chains*. Physical Review B 113, L241111 (2026). · [doi:10.1103/lcn4-tbcm](https://doi.org/10.1103/lcn4-tbcm) · [arXiv:2504.14315](https://arxiv.org/abs/2504.14315)
+
+Formulas and theorems are numbered as in: arXiv v4.
+
+Cited by: [Absence of local conserved quantities beyond the interaction range](../criteria/no_higher_local_charges.md)
 
 ## Žnidarič et al. 2008
 
