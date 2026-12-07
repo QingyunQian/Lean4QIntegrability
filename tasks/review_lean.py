@@ -48,7 +48,6 @@ from lean_review.pipeline import (
     proof_plan,
     reference_prompt,
 )
-from lean_review.units import CORE_CHECK
 from lean_review_versions import published_pilot, replay_pilot
 from model_review.evaluate import require
 from model_review.packet import digest
@@ -437,9 +436,7 @@ def adjudicate(name, audit, result, boundary="periodic", unreviewed=()):
                 )
     # Reusing reviewed Core needs no approval. A new or changed unit is approved once.
     if unreviewed:
-        findings.append(
-            {"check": CORE_CHECK, "decision": "human", "evidence": list(unreviewed)}
-        )
+        findings.append(units.finding(unreviewed))
     decisions = {finding["decision"] for finding in findings}
     for decision in ("revise", "needs_proof", "human"):
         if decision in decisions:
@@ -550,6 +547,8 @@ def review_target(name, boundary, work, key, base, seen):
     print(f"{name}/{boundary}: {decision}, report SHA-256 {sha}", flush=True)
     for finding in verdict["findings"]:
         print(" ", finding)
+    for line in units.notes(verdict["findings"]):
+        print(" ", line)
     outcomes = [row["outcome"] for row in result.get("mutations", ())]
     if outcomes:
         counts = ", ".join(f"{outcomes.count(o)} {o}" for o in dict.fromkeys(outcomes))
@@ -613,6 +612,11 @@ def approve_target(args):
         args.reason,
         args.key,
     )
+    print(f"Approved the report {args.report_sha256} and the units it binds")
+    # What the signature stands for beyond this report, as the run printed it.
+    report = authenticated(read(folder / "report.json"), "lean-review")
+    for line in units.notes(report["verdict"]["findings"]):
+        print(" ", line)
 
 
 def legacy(name, work):

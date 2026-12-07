@@ -61,7 +61,7 @@ python3 tasks/review_lean.py run --target mixed_field_ising --boundary openFree 
 python3 tasks/review_lean.py replay --target mixed_field_ising --boundary openFree --work "$work"
 ```
 
-`--work` 为所有条目的父目录，默认是 `catalog/lean_reviews/`。省略 `run` 或 `replay` 的对象与边界选项会处理全部登记。`check` 总是重放全部登记，并检查会话独立性。首次在开链边界上登记时，领域审核者另须核对线性区间：局域项只放在所有格点都落在链内的位置上，两端不相连。需要人工裁决时，领域审核者阅读目标目录的报告，核对输出的 SHA-256，填写姓名与自己的理由，用独立的人工密钥签名。
+`--work` 为所有条目的父目录，默认是 `catalog/lean_reviews/`。省略 `run` 或 `replay` 的对象与边界选项会处理全部登记。`check` 总是重放全部登记，并检查会话独立性。开链的线性区间没有单独的审核步骤，它随定义它的单元一起签批，见「复用 `Core/`」一节中的「开链的线性区间」。需要人工裁决时，领域审核者阅读目标目录的报告，核对输出的 SHA-256，填写姓名与自己的理由，用独立的人工密钥签名。
 
 ```sh
 python3 tasks/review_lean.py approve --target mixed_field_ising --boundary openFree --work "$work" \
@@ -282,7 +282,7 @@ python3 tasks/review_lean.py sections --base HEAD
 2. **模型回执。** 文档的定义章节变了，按[模型表述复核](../model_review/README.md)重新签发模型回执。Lean 复核以现行的模型回执为前置条件，重签之后已有边界冻结的 Lean 证据照常沿用，见上文「前置条件」。
 3. **Lean 声明。** 按[提交模型的 Lean 表述](../../Lean4QIntegrability/Models/README.zh.md)「以边界为参数」。Hamiltonian 和链族已经以边界为参数时，新增一个具名声明，类型为 `Model (ChainFamily .<边界>)`。已有的定义把边界写死时，为新边界另写定义。两种情况都不改已有边界的声明和它依赖的定义。在 TOML 的 `[boundaries]` 加一行，在模型文档「Lean correspondence」里新边界的小节写明登记的声明。运行 `lake build --wfail`、`python3 tasks/check_models.py` 和 `python3 tasks/generate.py`。此时 `sections` 把新边界列为新登记。
 4. **对象目录。** 新增 `boundaries/<边界>/`，放这种边界的 `target.py` 和内容为 `{"mutations": {}}` 的 `proof_plan.json`，见「模型的对象目录」。`target.py` 给出 `BLIND_CONTROL` 和 `CASES`，盲读对照的变异在 `CASES` 中须有一行。顶层的 `target.py` 不改，新边界自己的变异写进它目录里的 `target.py`。`Checks.lean` 在下一步写。
-5. **签发新边界的报告。** 第一次 `run` 冻结参照式后返回 3，用 `reference --write` 生成 `Checks.lean` 并补全证明，再 `run`。裁决为 `needs_proof` 时用 `plan --write` 列出提议，在 `proof_plan.json` 中逐条对应后再 `run`。需要时由领域审核者 `approve`。
+5. **签发新边界的报告。** 第一次 `run` 冻结参照式后返回 3，用 `reference --write` 生成 `Checks.lean` 并补全证明，再 `run`。裁决为 `needs_proof` 时用 `plan --write` 列出提议，在 `proof_plan.json` 中逐条对应后再 `run`。需要时由领域审核者 `approve`。新边界是 `openFree` 而 `catalog/boundaries.md#openFree` 或 `Chain.lean` 的现行摘要还没有人签批过时，报告为此转人工，签批即核对线性区间，见「复用 `Core/`」。
 
    ```sh
    python3 tasks/review_lean.py run --target <对象> --boundary <边界> --base origin/main --key "$review_signing_key"
@@ -504,11 +504,23 @@ theorem equivalent (p : Parameters) :
 
 新的系统类型、边界或目录单元，以及内容改变的 `Core/` 文件，都没有已审的摘要。报告在 `unreviewed_core` 项下列出它们并转领域审核者，由其核对单点维数、全链张量积基、边界给出的局域项位置和由此得到的局域空间。工具链、`lake-manifest.json` 和条目自己的源文件不计入。
 
+**开链的线性区间。** 开链上局域项只放在所有格点都落在链内的位置上，格点编号不取模，末格点与首格点之间没有键。这条约定由下列单元给出，表在 [`units.py`](units.py) 的 `OPEN_CHAIN` 中。
+
+| 单元 | 给出什么 | 哪些报告绑定它 |
+| --- | --- | --- |
+| `Lean4QIntegrability/Core/Lattice/Chain.lean` | `Boundary.starts` 在 `openFree` 上只保留满足 $j+m\le N$ 的起点，`Chain.productSum` 和 `Chain.translationSum` 在这些起点上求和 | 每个链模型在每种边界上的报告，因为两种边界写在同一个文件里 |
+| `catalog/boundaries.md#openFree` | 公开的约定：求和范围、短链和连续区间 | 在 `openFree` 上登记的条目的报告 |
+| `Lean4QIntegrability/Core/Lattice/Locality.lean` | `Chain.rangeLE` 在同样的起点上张成算符空间，判据说「支撑在 $k$ 个连续格点内」时用它 | 只有声明依赖它的判据。`ChainFamily` 所在的 `Family.lean` 导入这个文件，但模型的声明不依赖其中任何一条，模型的报告不绑定它，揭题材料也不附它的源码 |
+
+逐条目的复核把这些单元当作已知：盲读、参照式和变异检查核对的是模型怎样使用 `Chain.productSum`，不核对 `Boundary.starts` 与目录条目是否一致。这一项只由签批这些单元的人核对。所以报告的 `unreviewed_core` 项列出的单元中有上表的单元时，这一项另有 `linear_interval` 字段，写明签批这份报告即核对了线性区间，并逐个列出涉及的单元和它给出的部分。`run` 和 `replay` 在裁决之后打印这段话，`approve` 在签名之后再打印一次。没有另设签批步骤。
+
+签批按摘要记账，一个单元获批后它的全部内容都算已审。`Chain.lean` 在周期链的报告下获批时，开链的那一支随之获批，之后开链的报告只为 `catalog/boundaries.md#openFree` 转人工；这个目录单元若也已获批，开链的报告不再为线性区间转人工。所以不论报告属于哪种边界，只要 `Chain.lean` 在待签批之列，`linear_interval` 字段都会出现。
+
 `Core/` 改动后，依赖它的条目都要重新签发。先签发并签批其中一个，再签发其余条目，后者以账本为依据自动通过。报告保留签发时的裁决：带 `unreviewed_core` 项的报告在别的条目获批后仍需要自己的签批，也可以再次 `run`：没有签批的报告按当前账本重新签发，已冻结的各阶段材料继续使用。一份报告被退回时，账本不变，别的条目不会因此失去依据。
 
 ## 回执
 
-新签发的分边界 Lean 回执使用 `lean-review-v9`，它的文档摘要和对象目录都按边界计算，结果中的 `mutations` 逐条记录揭题会话所提变异的裁决，`kernel.reference` 记录参照式与登记声明之间由内核核对的陈述。此前的格式是 `lean-review-v8`、`lean-review-v7` 和 `lean-review-v6`，参数子域的回执使用 `lean-condition-v1`。仍在使用的四份 `lean-review-v4` 回执在签名结果中另有一份影响面清单，重放时沿用签名时的清单。确认当前自然语言审核有效和重现签发当时的审核证据，是重放时分别执行的两项检查。
+新签发的分边界 Lean 回执使用 `lean-review-v9`，它的文档摘要和对象目录都按边界计算，结果中的 `mutations` 逐条记录揭题会话所提变异的裁决，`kernel.reference` 记录参照式与登记声明之间由内核核对的陈述，`unreviewed_core` 项在待签批的单元定义开链时带有 `linear_interval` 字段。此前的格式是 `lean-review-v8`、`lean-review-v7` 和 `lean-review-v6`，参数子域的回执使用 `lean-condition-v1`。仍在使用的四份 `lean-review-v4` 回执在签名结果中另有一份影响面清单，重放时沿用签名时的清单。确认当前自然语言审核有效和重现签发当时的审核证据，是重放时分别执行的两项检查。
 
 | 回执 | 绑定 | 效果 |
 | --- | --- | --- |

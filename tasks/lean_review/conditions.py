@@ -375,6 +375,8 @@ def review(name, key, work, signing_key, seen):
     print(f"{name}/{key}: {decision}, report SHA-256 {sha}", flush=True)
     for finding in verdict["findings"]:
         print(" ", finding)
+    for line in units.notes(verdict["findings"]):
+        print(" ", line)
     return decision
 
 

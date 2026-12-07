@@ -16,6 +16,7 @@ import os
 import re
 import subprocess
 import sys
+import unittest
 from unittest.mock import patch
 
 import review_lean
@@ -29,7 +30,7 @@ from lean_review import (
     sessions,
     units,
 )
-from lean_review.packet import PREFIX
+from lean_review.packet import PREFIX, ROOT
 from lean_review.targets.spin_half import hooks as spin_half
 from lean_review.targets.spin_half import probes
 from model_review.packet import digest
@@ -799,6 +800,57 @@ class EarlyStopTests(ReviewFixture):
         self.assertEqual(self.asked, [])
 
 
+class OpenChainUnitTests(unittest.TestCase):
+    """The units that define the open chain, and what the finding says of them."""
+
+    def test_the_units_of_the_open_chain_are_those_the_sources_name(self):
+        chain, locality, entry = units.OPEN_CHAIN
+        lattice = ROOT / units.CORE / "Lattice"
+        # The table follows the code: where the free ends are defined, and by what.
+        self.assertIn(
+            "| .openFree => Finset.univ.filter fun j => j.val + m ≤ N",
+            (ROOT / chain).read_text(),
+        )
+        self.assertIn("∃ j ∈ b.starts N m", (ROOT / locality).read_text())
+        self.assertIn("\n## `openFree` ", (ROOT / "catalog/boundaries.md").read_text())
+        self.assertEqual(entry, "catalog/boundaries.md#openFree")
+        # The file of `ChainFamily` imports the locality file, and a model whose
+        # declarations use none of it does not bind it.
+        self.assertIn("Core.Lattice.Locality", (lattice / "Family.lean").read_text())
+        rows = [
+            {"name": PREFIX + "Chain.productSum", "module": PREFIX + "Core.Lattice.Chain"},
+            {"name": PREFIX + "ChainFamily", "module": PREFIX + "Core.Lattice.Family"},
+            {"name": PREFIX + "DemoChain.openFree", "module": PREFIX + "Models.DemoChain.Basic"},
+        ]
+        self.assertEqual(pipeline.open_chain_sources({"declarations": rows}), [chain])
+        rows.append({"name": PREFIX + "Chain.rangeLE", "module": PREFIX + "Core.Lattice.Locality"})
+        self.assertEqual(pipeline.open_chain_sources({"declarations": rows}), [chain, locality])
+
+    def test_the_finding_names_what_an_approval_of_the_open_chain_covers(self):
+        chain, locality, entry = units.OPEN_CHAIN
+        other = "catalog/sites.md#spinHalf"
+        self.assertEqual(
+            units.finding([other]),
+            {"check": units.CORE_CHECK, "decision": "human", "evidence": [other]},
+        )
+        self.assertEqual(units.notes([units.finding([other])]), [])
+        for listed in ([chain], [entry, other], [locality], [other, chain, entry]):
+            found = units.finding(listed)
+            self.assertEqual(found["evidence"], listed)
+            covered = found["linear_interval"]
+            self.assertEqual(covered["approval_covers"], units.LINEAR_INTERVAL)
+            self.assertEqual(list(covered["units"]), [u for u in listed if u != other])
+        self.assertIn("`Boundary.starts`", units.OPEN_CHAIN[chain])
+        for said in (
+            "approves the linear interval of the open chain",
+            "all of its sites lie on the chain",
+            "no bond joins the last site to the first",
+            "No other step of a review checks this",
+            "on any boundary",
+        ):
+            self.assertIn(said, units.LINEAR_INTERVAL)
+
+
 class ReportTests(ReviewFixture):
     """A report follows from the frozen stages and the files of the target."""
 
@@ -876,6 +928,53 @@ class ReportTests(ReviewFixture):
             self.work / NAME / "periodic", self.work, identity, data["result"]["binding"],
             pipeline.fingerprint(envelope), "Reviewer", "Checked the conventions", person,
         )  # fmt: skip
+
+    def test_run_replay_and_approve_say_what_the_approval_covers(self):
+        self.plan((SIGN, "sign"), (SELF_BOND, "selfBond"))
+        chain, _, entry = units.OPEN_CHAIN
+        listed = [chain, entry, "catalog/sites.md#spinHalf"]
+        said = "approves the linear interval of the open chain"
+        with patch.object(units, "unreviewed", return_value=listed):
+            status, printed = self.main("run", "--boundary", "periodic")
+            self.assertEqual(status, 2)
+            finding = self.report()["payload"]["verdict"]["findings"][-1]
+            self.assertEqual(finding, units.finding(listed))
+            self.assertEqual(list(finding["linear_interval"]["units"]), [chain, entry])
+            for output in (printed, self.main("replay", "--boundary", "periodic")[1]):
+                self.assertIn(said, output)
+                self.assertIn(f"{chain}: `Boundary.starts`", output)
+                self.assertIn(f"{entry}: the published convention", output)
+                self.assertNotIn("sites.md#spinHalf:", output)
+            # The command of the domain reviewer repeats it once the signature is made.
+            person = self.root / "person"
+            subprocess.run(
+                ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", person], check=True
+            )
+            public = person.with_suffix(".pub").read_text().strip()
+            self.enterContext(patch.dict(os.environ, LEAN_HUMAN_PUBLIC_KEY=public))
+            envelope = self.report()
+            data = envelope["payload"]
+            folder = self.work / NAME / "periodic"
+            identity = {k: data[k] for k in ("target", "boundary", "declaration")}
+            sha = pipeline.fingerprint(envelope)
+            waiting = (folder, identity, data["result"]["binding"])
+            with patch.object(review_lean, "awaiting", return_value=waiting):
+                status, printed = self.main(
+                    "approve", "--boundary", "periodic", "--report-sha256", sha,
+                    "--reviewer", "Reviewer", "--reason", "Compared the two.",
+                    "--key", str(person),
+                )  # fmt: skip
+            self.assertEqual(status, 0, printed)
+            self.assertIn("Approved the report " + sha, printed)
+            self.assertIn(said, printed)
+            self.assertTrue((self.work / units.LEDGER / (sha + ".json")).exists())
+        # A report whose new units leave the open chain alone prints no such line.
+        (folder / "human.json").unlink()
+        with patch.object(units, "unreviewed", return_value=["catalog/sites.md#spinHalf"]):
+            status, printed = self.main("run", "--boundary", "periodic")
+        self.assertEqual(status, 2)
+        self.assertNotIn("linear interval", printed)
+        self.assertNotIn("linear_interval", self.report()["payload"]["verdict"]["findings"][-1])
 
     def test_an_approved_report_is_not_replaced(self):
         self.plan((SIGN, "sign"), (SELF_BOND, "selfBond"))

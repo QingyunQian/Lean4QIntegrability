@@ -27,12 +27,14 @@ from .packet import (
     boundary_sections,
     core,
     document_path,
+    environment,
     inspect,
     mapping,
     review_sections,
     section_text,
     specification_binding,
 )
+from .units import OPEN_CHAIN
 
 
 def fingerprint(obj):
@@ -50,6 +52,18 @@ REFERENCE_CHECKED = (
     "compare the terms. In coverage count the statement as a Lean theorem for the test "
     "row or the matrix entry that it states."
 )
+
+
+def open_chain_sources(graph):
+    """The Core sources that place a local term on the open chain, of those that the
+    report of this graph binds.
+
+    The unblinded reviewer of an open chain reads them whole. A source that the
+    report does not bind is left out: its approval is not asked for with this report,
+    so the reviewer is not handed it as if it were. A model binds `Chain.lean` alone.
+    """
+    bound = environment(graph)
+    return [unit for unit in OPEN_CHAIN if unit in bound]
 
 
 def one_site_rows(name, boundary):
@@ -346,8 +360,7 @@ class Pilot:
             # entries of the model are left out, so that one more leaves this review valid.
             if boundary == "openFree":
                 reveal["linear_locality"] = "\n".join(
-                    (ROOT / "Lean4QIntegrability/Core/Lattice" / file).read_text()
-                    for file in ("Chain.lean", "Locality.lean")
+                    (ROOT / file).read_text() for file in open_chain_sources(graph)
                 )
             observations = matrices(
                 natural, blind, aliases["parameters"], boundary=boundary

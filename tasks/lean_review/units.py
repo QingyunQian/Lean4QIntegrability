@@ -13,6 +13,37 @@ from model_review.storage import read, save
 CORE = "Lean4QIntegrability/Core/"
 CORE_CHECK = "unreviewed_core"
 LEDGER = "approved_units"
+# Where a chain with free ends keeps a local term: only at the positions at which all
+# of its sites lie on the chain, with no index reduced and the two ends never joined.
+# These units state that convention, each the part given here. A registered open chain
+# reaches it through `Chain.lean` and the catalog entry. `Locality.lean` is imported by
+# the file of `ChainFamily`, and no declaration of a model depends on it: a report
+# binds it only for a criterion that bounds a support. The review of an entry takes
+# these units as given, and no session or theorem compares the Lean definitions with
+# the catalog entry. The person who approves them is that comparison.
+OPEN_CHAIN = {
+    CORE + "Lattice/Chain.lean": (
+        "`Boundary.starts` keeps on `openFree` the positions j with j + m ≤ N, and "
+        "`Chain.productSum` and `Chain.translationSum` sum a local term over them"
+    ),
+    CORE + "Lattice/Locality.lean": (
+        "`Chain.rangeLE` spans the operators placed at the same positions, which is "
+        "what a support within k consecutive sites means in a criterion"
+    ),
+    "catalog/boundaries.md#openFree": (
+        "the published convention: the range of the sum, short chains and "
+        "contiguous intervals"
+    ),
+}
+LINEAR_INTERVAL = (
+    "Approving this report approves the linear interval of the open chain: a local "
+    "term stands only at the positions at which all of its sites lie on the chain, no "
+    "site index is reduced modulo the size, and no bond joins the last site to the "
+    "first. Compare the Lean definitions with the entry `openFree` of "
+    "catalog/boundaries.md before signing. No other step of a review checks this, and "
+    "an approval covers the whole text of a unit for every later report that binds it, "
+    "on any boundary."
+)
 
 
 def system_units(bound):
@@ -21,6 +52,40 @@ def system_units(bound):
     for page, entries in bound["catalogs"].items():
         units.update({f"{page}#{unit}": h for unit, h in entries.items()})
     return units
+
+
+def linear_interval(unreviewed):
+    """What an approval of these units covers for the open chain, or None.
+
+    The answer does not depend on the boundary of the report. `Chain.lean` defines
+    both boundaries, so the person who approves it under the report of a ring has
+    approved the open chain as well, and no later report asks again.
+    """
+    stated = {unit: OPEN_CHAIN[unit] for unit in unreviewed if unit in OPEN_CHAIN}
+    return {"approval_covers": LINEAR_INTERVAL, "units": stated} if stated else None
+
+
+def finding(unreviewed):
+    """The finding that sends new or changed units to a domain reviewer.
+
+    Reusing reviewed Core needs no approval. A new or changed unit is approved once.
+    When the units include those that define the open chain, the finding names the
+    check that their approval stands for.
+    """
+    found = {"check": CORE_CHECK, "decision": "human", "evidence": list(unreviewed)}
+    covered = linear_interval(unreviewed)
+    return found | {"linear_interval": covered} if covered else found
+
+
+def notes(findings):
+    """Lines that tell a reader of the findings what approving the listed units covers."""
+    listed = [u for f in findings if f.get("check") == CORE_CHECK for u in f["evidence"]]
+    covered = linear_interval(listed)
+    if covered is None:
+        return []
+    return [covered["approval_covers"]] + [
+        f"  {unit}: {part}" for unit, part in covered["units"].items()
+    ]
 
 
 def approved(work):
