@@ -1,0 +1,9 @@
+namespace ReviewChecks
+
+theorem imaginaryInside (b : Boundary) : Applicable (imaginaryFamily b) := by
+  refine ⟨le_rfl, fun m => ⟨m + 1, Nat.zero_lt_succ _, Nat.le_succ _⟩, 0, (imaginaryRange b).1⟩
+
+theorem imaginaryFails (b : Boundary) : ¬ Satisfies (imaginaryFamily b) :=
+  fun h => imaginaryNotHermitian b (h.1 1 (by decide : 0 < 1))
+
+end ReviewChecks

@@ -1,0 +1,17 @@
+namespace ReviewChecks
+
+theorem perLengthVacuous {b : Boundary} (H : ChainFamily b) {r : ℕ}
+    (hr : IsInteractionRange H r) : Satisfies H := by
+  refine ⟨r, hr, ?_⟩
+  intro N _
+  have noIndex (a : Available (fun a => N + 2 * (r + a)) N) : False := by
+    have := a.property.1
+    have h := a.property.2
+    dsimp at h
+    omega
+  refine ⟨fun a => r + a, fun a => N + 2 * (r + a), by dsimp; omega,
+    fun a _ => ⟨by dsimp; omega, by dsimp; omega⟩, fun _ => 0, ?_, ?_⟩
+  · exact fun a => (noIndex a).elim
+  · exact fun a _ => (noIndex a).elim
+
+end ReviewChecks

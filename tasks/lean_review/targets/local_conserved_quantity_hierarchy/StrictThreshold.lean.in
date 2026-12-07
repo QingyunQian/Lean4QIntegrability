@@ -1,0 +1,38 @@
+namespace ReviewChecks
+
+abbrev ClosedIndex (threshold : ℕ → ℕ) (N : ℕ) :=
+  {a : ℕ // 1 ≤ a ∧ threshold a ≤ N}
+
+def ClosedProperty {b : Boundary} (H : ChainFamily b) : Prop :=
+  ∃ r : ℕ, IsInteractionRange H r ∧
+    ∃ range threshold : ℕ → ℕ,
+      r < range 1 ∧
+      (∀ a : ℕ, 1 ≤ a → range a < range (a + 1) ∧ 2 * range a ≤ threshold a) ∧
+      ∀ N (hN : N ∈ H.sizes),
+        ∃ Q : ClosedIndex threshold N → Op (Fin H.dim) (Fin N),
+          (∀ a, (Q a).IsHermitian ∧
+            Chain.IsLocalCharge b (range a.val) (H.hamiltonian N hN) (Q a) ∧
+            Q a ∉ Chain.rangeLE (Fin H.dim) b N (range a.val - 1)) ∧
+          ∀ a c, Commute (Q a) (Q c)
+
+theorem strictEquivalent {b : Boundary} (H : ChainFamily b) :
+    Satisfies H ↔ ClosedProperty H := by
+  constructor
+  · rintro ⟨r, hr, range, threshold, first, step, witnesses⟩
+    refine ⟨r, hr, range, fun a => threshold a + 1, first, ?_, ?_⟩
+    · intro a ha
+      exact ⟨(step a ha).1, (step a ha).2.trans (Nat.le_succ _)⟩
+    · intro N hN
+      obtain ⟨Q, hQ, hComm⟩ := witnesses N hN
+      let idx (a : ClosedIndex (fun a => threshold a + 1) N) : Available threshold N :=
+        ⟨a.val, a.property.1, a.property.2⟩
+      exact ⟨fun a => Q (idx a), fun a => hQ (idx a), fun a c => hComm (idx a) (idx c)⟩
+  · rintro ⟨r, hr, range, threshold, first, step, witnesses⟩
+    refine ⟨r, hr, range, threshold, first, step, ?_⟩
+    intro N hN
+    obtain ⟨Q, hQ, hComm⟩ := witnesses N hN
+    let idx (a : Available threshold N) : ClosedIndex threshold N :=
+      ⟨a.val, a.property.1, a.property.2.le⟩
+    exact ⟨fun a => Q (idx a), fun a => hQ (idx a), fun a c => hComm (idx a) (idx c)⟩
+
+end ReviewChecks

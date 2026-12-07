@@ -1,0 +1,311 @@
+{
+  "payload": {
+    "stage": "local_conserved_quantity_hierarchy-uniform_threshold-blind",
+    "parent": "76773092f59b1c70db48333075c41ef23d0361764db6de00259a54c0c742a559",
+    "prompt_sha256": "98a2da7a27fc6bdcb0cd4d479aaabb52115e96ba30b505cbf9991bedeecae7b5",
+    "model": "gpt-6.2-astra",
+    "session": "01a251be-add0-78f3-9921-2f9493f7087a",
+    "answer": {
+      "applicable": {
+        "op": "given",
+        "name": "H",
+        "domain": "ChainFamily(openFree)",
+        "depends": [],
+        "body": {
+          "op": "and",
+          "args": [
+            {
+              "op": "atom",
+              "text": "2 ≤ dim(@H)"
+            },
+            {
+              "op": "forall",
+              "name": "m",
+              "domain": "ℕ",
+              "depends": [],
+              "body": {
+                "op": "exists",
+                "name": "n",
+                "domain": "sizes(@H)",
+                "depends": [
+                  "H",
+                  "m"
+                ],
+                "body": {
+                  "op": "atom",
+                  "text": "@m ≤ @n"
+                }
+              }
+            },
+            {
+              "op": "forall",
+              "name": "n",
+              "domain": "sizes(@H)",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "atom",
+                "text": "IsHermitian(hamiltonian(@H, @n, @n.property))"
+              }
+            },
+            {
+              "op": "exists",
+              "name": "r",
+              "domain": "ℕ",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "exists",
+                "name": "N",
+                "domain": "ℕ",
+                "depends": [
+                  "H",
+                  "r"
+                ],
+                "body": {
+                  "op": "forall",
+                  "name": "n",
+                  "domain": "sizes(@H)",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "implies",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "@N ≤ @n"
+                      },
+                      {
+                        "op": "atom",
+                        "text": "hamiltonian(@H, @n, @n.property) ∈ rangeLE(Fin(dim(@H)), openFree, @n, @r)"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "property": {
+        "op": "given",
+        "name": "H",
+        "domain": "ChainFamily(openFree)",
+        "depends": [],
+        "body": {
+          "op": "exists",
+          "name": "r",
+          "domain": "ℕ",
+          "depends": [
+            "H"
+          ],
+          "body": {
+            "op": "and",
+            "args": [
+              {
+                "op": "exists",
+                "name": "N",
+                "domain": "ℕ",
+                "depends": [
+                  "H",
+                  "r"
+                ],
+                "body": {
+                  "op": "forall",
+                  "name": "n",
+                  "domain": "sizes(@H)",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "implies",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "@N ≤ @n"
+                      },
+                      {
+                        "op": "atom",
+                        "text": "hamiltonian(@H, @n, @n.property) ∈ rangeLE(Fin(dim(@H)), openFree, @n, @r)"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "op": "forall",
+                "name": "s",
+                "domain": "{s ∈ ℕ | s < @r}",
+                "depends": [
+                  "r"
+                ],
+                "body": {
+                  "op": "forall",
+                  "name": "M",
+                  "domain": "ℕ",
+                  "depends": [],
+                  "body": {
+                    "op": "exists",
+                    "name": "n",
+                    "domain": "sizes(@H)",
+                    "depends": [
+                      "H",
+                      "s",
+                      "M"
+                    ],
+                    "body": {
+                      "op": "and",
+                      "args": [
+                        {
+                          "op": "atom",
+                          "text": "@M ≤ @n"
+                        },
+                        {
+                          "op": "atom",
+                          "text": "hamiltonian(@H, @n, @n.property) ∉ rangeLE(Fin(dim(@H)), openFree, @n, @s)"
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "op": "exists",
+                "name": "R",
+                "domain": "ℕ → ℕ",
+                "depends": [
+                  "H",
+                  "r"
+                ],
+                "body": {
+                  "op": "exists",
+                  "name": "T",
+                  "domain": "ℕ → ℕ",
+                  "depends": [
+                    "H",
+                    "r",
+                    "R"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "@r < @R(1)"
+                      },
+                      {
+                        "op": "forall",
+                        "name": "k",
+                        "domain": "{k ∈ ℕ | 1 ≤ k}",
+                        "depends": [],
+                        "body": {
+                          "op": "and",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "@R(@k) < @R(@k + 1)"
+                            },
+                            {
+                              "op": "atom",
+                              "text": "2 * @R(@k) ≤ @T(@k)"
+                            },
+                            {
+                              "op": "atom",
+                              "text": "@T(@k) = @T(1)"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "op": "forall",
+                        "name": "n",
+                        "domain": "sizes(@H)",
+                        "depends": [
+                          "H"
+                        ],
+                        "body": {
+                          "op": "exists",
+                          "name": "Q",
+                          "domain": "{k ∈ ℕ | 1 ≤ k ∧ @T(k) ≤ @n} → Op(Fin(dim(@H)), Fin(@n))",
+                          "depends": [
+                            "H",
+                            "R",
+                            "T",
+                            "n"
+                          ],
+                          "body": {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "forall",
+                                "name": "i",
+                                "domain": "{k ∈ ℕ | 1 ≤ k ∧ @T(k) ≤ @n}",
+                                "depends": [
+                                  "T",
+                                  "n"
+                                ],
+                                "body": {
+                                  "op": "and",
+                                  "args": [
+                                    {
+                                      "op": "atom",
+                                      "text": "IsHermitian(@Q(@i))"
+                                    },
+                                    {
+                                      "op": "atom",
+                                      "text": "@Q(@i) ∈ rangeLE(Fin(dim(@H)), openFree, @n, @R(@i))"
+                                    },
+                                    {
+                                      "op": "atom",
+                                      "text": "Commute(hamiltonian(@H, @n, @n.property), @Q(@i))"
+                                    },
+                                    {
+                                      "op": "atom",
+                                      "text": "@Q(@i) ∉ rangeLE(Fin(dim(@H)), openFree, @n, @R(@i) - 1)"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "op": "forall",
+                                "name": "i",
+                                "domain": "{k ∈ ℕ | 1 ≤ k ∧ @T(k) ≤ @n}",
+                                "depends": [
+                                  "T",
+                                  "n"
+                                ],
+                                "body": {
+                                  "op": "forall",
+                                  "name": "j",
+                                  "domain": "{k ∈ ℕ | 1 ≤ k ∧ @T(k) ≤ @n}",
+                                  "depends": [
+                                    "T",
+                                    "n"
+                                  ],
+                                  "body": {
+                                    "op": "atom",
+                                    "text": "Commute(@Q(@i), @Q(@j))"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "negation": "Every applicable H violates the property. Strict growth in ℕ forces R(k) ≥ R(1) + k − 1 for every k ≥ 1. Taking k = T(1) + 2 gives 2R(k) > T(1), contradicting the required 2R(k) ≤ T(k) = T(1). Thus evidence of applicability alone suffices for a counterexample.",
+      "ambiguities": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEA4FJsdVTMksdGswamNpUKS6ANEpxGFZXcWvQ\nAwv3HHEbhPI2Y3a5m4TtDc+Wv3noJVb2mLlWLKOtUIHsxKUjQA\n-----END SSH SIGNATURE-----\n"
+}

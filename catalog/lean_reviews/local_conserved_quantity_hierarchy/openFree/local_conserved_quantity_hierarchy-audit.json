@@ -1,0 +1,434 @@
+{
+  "payload": {
+    "stage": "local_conserved_quantity_hierarchy-audit",
+    "parent": "fb8a21d2d8a384d777dbcf6cce51d1af8ae7e744311b363b9e44e1b9f9e4068f",
+    "prompt_sha256": "d571adb0b477748ff55233b0ac337ff1db29277083f315ae568651c3281384ad",
+    "model": "gpt-6.2-astra",
+    "session": "01a251b9-8229-7661-8bad-af538ddbda42",
+    "answer": {
+      "checks": {
+        "applicable": {
+          "status": "match",
+          "location": "Scope 1–3; D6 → D5 → D0",
+          "evidence": "D0 requires d≥2, unbounded allowed lengths, Hermiticity at each allowed length and a uniform eventual range bound.",
+          "left_to_right": "Use the common on-site dimension, the allowed size above each cutoff, and the published witnesses t,T for eventual locality.",
+          "right_to_left": "ChainFamily supplies positive sizes and full-chain matrices. D0 supplies the four scope conditions, with nonemptiness following from unboundedness at cutoff zero."
+        },
+        "property": {
+          "status": "match",
+          "location": "Condition 1–3; D4, D3, D2, D1",
+          "evidence": "D4 chooses the least eventual range, two sequences and then one simultaneous family at each allowed length. Individual and pairwise tests use that same family.",
+          "left_to_right": "Extend k,B arbitrarily at zero. At each N index the published Q by D1 and split exact range into membership and exclusion.",
+          "right_to_left": "Restrict k,B to positive indices. D3 identifies r as the least eventual bound. D4 gives strict growth, the inclusive threshold, Hermiticity, exact range, conservation and pairwise commutation."
+        },
+        "negation": {
+          "status": "match",
+          "location": "Both natural-tree negations; blind negation; D4",
+          "evidence": "On an applicable family the least r exists uniquely. Failure means every admissible sequence pair has an allowed N where every assignment fails an individual or pair test.",
+          "left_to_right": "For any proposed k,B use the failing length. No assignment there can be the family required by D4.",
+          "right_to_left": "Fix the least r and admissible k,B. Classically negating the remaining ∀N ∃Q gives a length at which every assignment fails. Its available set is nonempty because the empty assignment passes vacuously."
+        },
+        "uniformity": {
+          "status": "match",
+          "location": "D2 and D4 witness order; reference.property",
+          "evidence": "The Hamiltonian cutoff is uniform in N. The sequences are fixed before N. The operators may depend on N, with one choice shared by every pair there.",
+          "left_to_right": "Evaluate the reference's global dependent Q at N and its size proof, then package the positive index and threshold proofs into Available.",
+          "right_to_left": "After fixing k,B, use classical choice to select one entire D4 assignment per allowed N. Evaluate that assignment on the packaged index to construct the reference Q."
+        },
+        "core": {
+          "status": "match",
+          "location": "Op, Op.embed, Boundary.starts, Chain.offset, Chain.shift, Chain.rangeLE, Chain.IsLocalCharge",
+          "evidence": "Op uses complex matrices on site configurations. An open start j satisfies j+m≤N, so for i<m the offset (j+i)%N equals j+i. The span includes identity and arbitrary embedded blocks of m≤min(k,N).",
+          "left_to_right": "An operator supported in an allowed interval is its interval matrix tensored with identity outside. Op.embed has exactly those entries. Taking the complex span allows independent coefficients at all positions, including ends.",
+          "right_to_left": "Every embedded generator enforces equality of configurations off its interval, hence has the required support. A zero-site block is scalar. IsLocalCharge combines span membership with commutation with the supplied full H_N."
+        },
+        "clause_placement": {
+          "status": "match",
+          "location": "D5 = Criterion.mk D0 D4; Criterion.applicable and Criterion.property",
+          "evidence": "Scope assumptions occupy the first projection. Least range and the full charge hierarchy occupy the second.",
+          "left_to_right": "Translate scope to D0, including existence of an eventual bound. Translate the condition to D4, including minimality of its chosen bound.",
+          "right_to_left": "Projecting D5 returns D0 and D4 separately. Hermiticity of H is tested by D0, while Hermiticity of each available Q is tested by D4."
+        },
+        "typed_scope": {
+          "status": "match",
+          "location": "Scope table; registered_boundaries.openFree; D6; ChainFamily.mk",
+          "evidence": "The registered input is ChainFamily openFree with a common finite dimension, positive allowed lengths and operators on the full tensor product.",
+          "left_to_right": "Instantiate the published fixed boundary with openFree and encode the family's dimension, lengths and full Hamiltonians as the ChainFamily fields.",
+          "right_to_left": "Read those fields from any typed input. Its boundary is fixed to openFree, one of the published entries. D0 determines applicability on that type."
+        },
+        "degeneracy": {
+          "status": "match",
+          "location": "D0; D1; D4; Chain.rangeLE at zero",
+          "evidence": "r may equal zero. Every chosen k(a) is positive. Scalars have range at most zero. Unbounded lengths eventually activate each index, even if some individual lengths activate none.",
+          "left_to_right": "At an inactive length supply the empty function. Strict growth from k(1)>r and exact-range exclusion rule out scalar witnesses at active indices.",
+          "right_to_left": "For each positive a, unboundedness gives an allowed N≥B(a). The exclusion from range k(a)−1 prevents zero or scalar witnesses there. Sequence values at index zero are never inspected."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean correspondence table; D0–D6; supplied reference predicates",
+          "evidence": "D2 is eventual boundedness, D3 adds leastness, D1 implements availability, D4 supplies the hierarchy, and D5 installs D0 and D4 at D6's boundary.",
+          "left_to_right": "The reference leastness inequality excludes every smaller bound. Specialize its dependent Q to each allowed N, and reorder the applicability conjuncts.",
+          "right_to_left": "If t is an eventual bound, t<r contradicts D3, hence r≤t. Choose D4's per-length families to assemble the reference Q. These are mathematical equivalences of the supplied definitions."
+        },
+        "0:structure:applicable.domain": {
+          "status": "match",
+          "location": "Tree 0 applicability input; D6",
+          "evidence": "The general family binder is instantiated at openFree.",
+          "left_to_right": "Take the openFree instance of the given family.",
+          "right_to_left": "A ChainFamily openFree supplies a family at that fixed boundary."
+        },
+        "0:structure:applicable.body.args[1]": {
+          "status": "match",
+          "location": "Tree 0 scope premise 1; D0 and ChainFamily",
+          "evidence": "The tree groups positivity, nonemptiness, unboundedness, common dimension and Hermiticity. The blind slot contains just unboundedness.",
+          "left_to_right": "Project the size witness for each M, use d=H.dim and pass Hermiticity to D0's separate conjunct.",
+          "right_to_left": "Combine D0's size witnesses, dimension inequality and Hermiticity with ChainFamily.positive and the full Op type. M=0 gives nonemptiness."
+        },
+        "0:structure:applicable.body.args[2]": {
+          "status": "match",
+          "location": "Tree 0 scope premise 2; D0, D2 and rangeLE",
+          "evidence": "The tree groups eventual locality with position dependence. The aligned blind slot contains Hermiticity from premise 1.",
+          "left_to_right": "Send premise 2's t,T to D0's final conjunct and premise 1's Hermiticity to its preceding conjunct. The span allows independent summands at different starts.",
+          "right_to_left": "Unpack D2 for t,T and the guarded size assertion. Read position dependence from rangeLE and return the separate Hermiticity conjunct to premise 1."
+        },
+        "0:structure:applicable.body.args[3]": {
+          "status": "match",
+          "location": "Tree 0 scope premise 3; D2, rangeLE and IsLocalCharge",
+          "evidence": "Premise 3 defines locality and the Hamiltonian used. The aligned blind slot states the eventual bound using that locality.",
+          "left_to_right": "Use premise 3's interval span to interpret premise 2's bound as D2, and use the family's full H_N in the charge test.",
+          "right_to_left": "Unfold the space in D2 to recover the open interval span. IsLocalCharge uses H.hamiltonian itself, retaining end terms, and starts permits blocks touching either end."
+        },
+        "0:structure:property.domain": {
+          "status": "match",
+          "location": "Tree 0 condition input; D6.property",
+          "evidence": "The property is evaluated at the registered boundary.",
+          "left_to_right": "Specialize the condition to H with openFree intervals.",
+          "right_to_left": "Interpret the typed H as the openFree instance of the published condition."
+        },
+        "0:structure:property.body.domain": {
+          "status": "match",
+          "location": "Tree 0 least range r; D3",
+          "evidence": "Nat and ℕ denote nonnegative integers.",
+          "left_to_right": "Use the same r, including zero.",
+          "right_to_left": "Read the Lean natural r as the published integer r≥0."
+        },
+        "0:structure:property.body.body.args[0].domain": {
+          "status": "match",
+          "location": "Tree 0 cutoff T; D2",
+          "evidence": "Both cutoff domains include zero.",
+          "left_to_right": "Use T as the natural-number cutoff.",
+          "right_to_left": "Take the same cutoff from D2."
+        },
+        "0:structure:property.body.body.args[0].body.domain": {
+          "status": "match",
+          "location": "Tree 0 eventual range size binder; D2",
+          "evidence": "The blind binder incorporates T≤N.",
+          "left_to_right": "At any filtered size use its membership and lower bound in the tree.",
+          "right_to_left": "Given N∈Λ and T≤N, form the filtered size and apply its assertion."
+        },
+        "0:structure:property.body.body.args[0].body.depends": {
+          "status": "match",
+          "location": "Tree 0 eventual range size dependency",
+          "evidence": "Λ depends on H. Filtering Λ at T also depends on T.",
+          "left_to_right": "Move the T-dependent hypothesis into the size domain after T is fixed.",
+          "right_to_left": "Forget the filter in the binder and pass its T-dependent proof in the body."
+        },
+        "0:structure:property.body.body.args[0].body.body": {
+          "status": "match",
+          "location": "Tree 0 eventual membership implication; D2",
+          "evidence": "The consequent is range-r membership in both trees.",
+          "left_to_right": "Apply the implication using the filtered size's proof T≤N.",
+          "right_to_left": "Assume T≤N and evaluate the membership assertion at the resulting filtered size."
+        },
+        "0:structure:property.body.body.args[1].domain": {
+          "status": "match",
+          "location": "Tree 0 smaller range s; D3",
+          "evidence": "The tree guards all naturals by s<r. The blind binder ranges over smaller naturals.",
+          "left_to_right": "For a smaller s, use its proof s<r.",
+          "right_to_left": "For arbitrary s, assume s<r and package the smaller natural."
+        },
+        "0:structure:property.body.body.args[1].depends": {
+          "status": "match",
+          "location": "Tree 0 smaller-range dependency",
+          "evidence": "r occurs in the tree's guard and the blind binder's filter.",
+          "left_to_right": "Fix r and move s<r into the binder.",
+          "right_to_left": "Quantify over all s and return the dependence on r to the guard."
+        },
+        "0:structure:property.body.body.args[1].body": {
+          "status": "match",
+          "location": "Tree 0 failure of smaller eventual bounds; D3 and D2",
+          "evidence": "Classically, failure of an eventual bound gives a violating allowed size above every cutoff.",
+          "left_to_right": "For s<r and cutoff M, package the tree's violating N together with N∈Λ and M≤N as the filtered witness.",
+          "right_to_left": "Unpack each filtered witness under s<r. Taking M equal to any proposed eventual cutoff refutes that cutoff."
+        },
+        "0:structure:property.body.body.args[2].domain": {
+          "status": "match",
+          "location": "Tree 0 range sequence k; D4",
+          "evidence": "Only positive indices of k are used.",
+          "left_to_right": "Extend k to ℕ by setting k(0)=0.",
+          "right_to_left": "Restrict the Lean k to a≥1."
+        },
+        "0:structure:property.body.body.args[2].body.domain": {
+          "status": "match",
+          "location": "Tree 0 threshold sequence B; D1 and D4",
+          "evidence": "Availability and threshold inequalities inspect B only on positive indices.",
+          "left_to_right": "Extend B by B(0)=0. D1 still requires a≥1.",
+          "right_to_left": "Restrict B to positive indices, preserving every available set."
+        },
+        "0:structure:property.body.body.args[2].body.body.args[1].domain": {
+          "status": "match",
+          "location": "Tree 0 sequence inequalities; D4",
+          "evidence": "Both index domains begin at one.",
+          "left_to_right": "Apply the positive-index inequalities to a natural i with 1≤i.",
+          "right_to_left": "Use the positivity proof of each published index in D4."
+        },
+        "0:structure:property.body.body.args[2].body.body.args[2].domain": {
+          "status": "match",
+          "location": "Tree 0 length of charge family; ChainFamily.sizes",
+          "evidence": "Λ(H) is H.sizes.",
+          "left_to_right": "Use N∈Λ as the size membership proof.",
+          "right_to_left": "Read each Lean allowed N as a member of Λ."
+        },
+        "0:structure:property.body.body.args[2].body.body.args[2].body.domain": {
+          "status": "match",
+          "location": "Tree 0 assignment type; D1 and Op",
+          "evidence": "The domain is the available positive indices and the codomain is the full complex matrix algebra.",
+          "left_to_right": "At each subtype index take the matrix of the published operator in the configuration basis.",
+          "right_to_left": "Package a positive index and its threshold proof, then interpret the returned matrix as an endomorphism of the full tensor product."
+        },
+        "0:structure:property.body.body.args[2].body.body.args[2].body.depends": {
+          "status": "match",
+          "location": "Tree 0 assignment dependency on r; D3–D4",
+          "evidence": "After H,k,B,N are fixed, r occurs in neither the assignment type nor its individual or pair tests. H already determines its unique least range.",
+          "left_to_right": "Use the assignment chosen at H's unique r with the fixed sequences and N.",
+          "right_to_left": "Reuse that assignment in the context also listing r. Its obligations are identical."
+        },
+        "0:structure:property.body.body.args[2].body.body.args[2].body.body.args[0].domain": {
+          "status": "match",
+          "location": "Tree 0 individual index; D1",
+          "evidence": "Positive i with B(i)≤N is the Available subtype.",
+          "left_to_right": "Read positivity and the threshold inequality from the subtype to apply the tree's test.",
+          "right_to_left": "Build the subtype from those two proofs and apply the blind test."
+        },
+        "0:structure:property.body.body.args[2].body.body.args[2].body.body.args[0].body": {
+          "status": "match",
+          "location": "Tree 0 individual charge clauses; D4 and IsLocalCharge",
+          "evidence": "The tree uses one set-difference atom for exact range. The blind tree splits it into membership and nonmembership.",
+          "left_to_right": "Split the difference, convert the zero commutator to equality of products and retain Hermiticity.",
+          "right_to_left": "Combine membership and exclusion into the set difference. Equality of products gives zero commutator for the same Hermitian Q."
+        },
+        "0:structure:property.body.body.args[2].body.body.args[2].body.body.args[1].domain": {
+          "status": "match",
+          "location": "Tree 0 first pair index; D1",
+          "evidence": "Both bind the first index over A_N.",
+          "left_to_right": "Extract positivity and B(i)≤N from the first Available index.",
+          "right_to_left": "Package the first published index with those proofs."
+        },
+        "0:structure:property.body.body.args[2].body.body.args[2].body.body.args[1].body.domain": {
+          "status": "match",
+          "location": "Tree 0 second pair index; D1",
+          "evidence": "The second index independently ranges over the same A_N.",
+          "left_to_right": "Unpack the second Available index and apply pairwise commutation to the same assignment.",
+          "right_to_left": "Package the second index and apply the Lean pair test with the first index fixed."
+        },
+        "1:structure:applicable.domain": {
+          "status": "match",
+          "location": "Tree 1 scope input; D6",
+          "evidence": "The fixed boundary in this review is openFree.",
+          "left_to_right": "Instantiate the generic family binder at openFree.",
+          "right_to_left": "Use the typed family's fixed openFree boundary in the scope."
+        },
+        "1:structure:applicable.body": {
+          "status": "match",
+          "location": "Tree 1 scope conjunction; D0, ChainFamily, Op and rangeLE",
+          "evidence": "The tree spells out structural conventions alongside unboundedness, dimension, Hermiticity and eventual locality.",
+          "left_to_right": "Read d from the common site space, retain the unboundedness and Hermiticity witnesses, and use the same t,T in D2.",
+          "right_to_left": "Use H.dim for d, ChainFamily.positive for allowed sizes, and Op for the unconstrained tensor product. D0 gives unboundedness, Hermiticity and t,T. The open span permits position dependence and end supports. Any model parameters have already been fixed in H."
+        },
+        "1:structure:property.domain": {
+          "status": "match",
+          "location": "Tree 1 condition input; D6.property",
+          "evidence": "Tree 1 uses the boundary of the given chain family.",
+          "left_to_right": "Evaluate its property on the openFree instance.",
+          "right_to_left": "Use the typed input as the published family with that boundary."
+        },
+        "1:structure:property.body.domain": {
+          "status": "match",
+          "location": "Tree 1 least range r; D3",
+          "evidence": "Nat and ℕ are the same domain.",
+          "left_to_right": "Use the identical natural range r.",
+          "right_to_left": "Return the same nonnegative r."
+        },
+        "1:structure:property.body.body.args[0].domain": {
+          "status": "match",
+          "location": "Tree 1 threshold T; D2",
+          "evidence": "Both quantify a natural cutoff.",
+          "left_to_right": "Take the same T in D2.",
+          "right_to_left": "Use D2's witness as the tree cutoff."
+        },
+        "1:structure:property.body.body.args[0].body.domain": {
+          "status": "match",
+          "location": "Tree 1 eventual bound size domain; D2",
+          "evidence": "Filtering Allowed(H) by T≤N implements the guard.",
+          "left_to_right": "Instantiate the tree at the underlying allowed N and apply its lower-bound proof.",
+          "right_to_left": "From an allowed N satisfying T≤N, construct the filtered size."
+        },
+        "1:structure:property.body.body.args[0].body.depends": {
+          "status": "match",
+          "location": "Tree 1 guarded size dependency",
+          "evidence": "The extra dependency on T specifies the filter.",
+          "left_to_right": "Carry the tree's T≤N premise into the domain after T is chosen.",
+          "right_to_left": "Project the size to Allowed(H) and carry T≤N as a separate premise."
+        },
+        "1:structure:property.body.body.args[0].body.body": {
+          "status": "match",
+          "location": "Tree 1 eventual locality consequent; D2",
+          "evidence": "Both require H_N∈L(N,r) at and above T.",
+          "left_to_right": "Discharge the implication with the threshold proof.",
+          "right_to_left": "Assume the implication's antecedent and use filtered membership."
+        },
+        "1:structure:property.body.body.args[1].domain": {
+          "status": "match",
+          "location": "Tree 1 minimality binder; D3",
+          "evidence": "Only s<r is tested in either formulation.",
+          "left_to_right": "Apply the guarded natural statement at a smaller s.",
+          "right_to_left": "Under s<r use the corresponding restricted index."
+        },
+        "1:structure:property.body.body.args[1].depends": {
+          "status": "match",
+          "location": "Tree 1 minimality dependency",
+          "evidence": "The filtered domain depends on r exactly through s<r.",
+          "left_to_right": "Use the guard as the subtype proof for the fixed r.",
+          "right_to_left": "Bind unrestricted s and require the same guard before using the result."
+        },
+        "1:structure:property.body.body.args[1].body": {
+          "status": "match",
+          "location": "Tree 1 smaller-range witnesses; D2–D3",
+          "evidence": "Both trees exhibit violations arbitrarily far out for each smaller range.",
+          "left_to_right": "For s<r and T, put the violating N and T≤N into the filtered existential.",
+          "right_to_left": "Extract an allowed N, its lower bound and failed membership. This contradicts any proposed eventual cutoff. Conversely D3's negated eventual bound supplies such violations by classical quantifier negation."
+        },
+        "1:structure:property.body.body.args[2].domain": {
+          "status": "match",
+          "location": "Tree 1 domain of k; D4",
+          "evidence": "k(0) is unused.",
+          "left_to_right": "Extend the positive sequence by k(0)=0.",
+          "right_to_left": "Restrict the sequence to positive arguments."
+        },
+        "1:structure:property.body.body.args[2].body.domain": {
+          "status": "match",
+          "location": "Tree 1 domain of B; D4 and D1",
+          "evidence": "B(0) cannot activate an index in Available.",
+          "left_to_right": "Give B an arbitrary value at zero.",
+          "right_to_left": "Discard B(0), keeping every tested threshold."
+        },
+        "1:structure:property.body.body.args[2].body.body.args[1].domain": {
+          "status": "match",
+          "location": "Tree 1 growth and threshold binder; D4",
+          "evidence": "Both quantify over naturals at least one.",
+          "left_to_right": "Use the inequalities at the positive natural supplied by the blind binder.",
+          "right_to_left": "Pass each tree index's proof 1≤a to D4."
+        },
+        "1:structure:property.body.body.args[2].body.body.args[2].domain": {
+          "status": "match",
+          "location": "Tree 1 size of assignment; ChainFamily.sizes",
+          "evidence": "Allowed(H) denotes the same size set as H.sizes.",
+          "left_to_right": "Reuse allowed-size membership to invoke the per-length witness.",
+          "right_to_left": "Use the underlying allowed length and its membership proof."
+        },
+        "1:structure:property.body.body.args[2].body.body.args[2].body.domain": {
+          "status": "match",
+          "location": "Tree 1 family type; D1 and Op",
+          "evidence": "Configuration-basis matrices represent End_Complex(K_N), and both function domains select precisely the active positive indices.",
+          "left_to_right": "For each subtype index, take its tree operator's matrix on configurations Fin N → Fin H.dim.",
+          "right_to_left": "For a positive active index, form the subtype and use its matrix as the full-chain linear operator."
+        },
+        "1:structure:property.body.body.args[2].body.body.args[2].body.depends": {
+          "status": "match",
+          "location": "Tree 1 family dependency list; D3–D4",
+          "evidence": "Both choose Q after r,k,B,N. The explicit r dependency is redundant once H and the sequences are fixed.",
+          "left_to_right": "Evaluate the tree's choice at the unique least r for H. The resulting Q meets tests involving only H,k,B,N.",
+          "right_to_left": "Allow the same Q to ignore the additional r argument."
+        },
+        "1:structure:property.body.body.args[2].body.body.args[2].body.body.args[0].domain": {
+          "status": "match",
+          "location": "Tree 1 individual operator binder; Available",
+          "evidence": "Both include equality at B(a)=N and exclude index zero.",
+          "left_to_right": "Unpack the subtype's two inequalities and apply the individual operator test.",
+          "right_to_left": "Use those inequalities to construct the subtype for the published a."
+        },
+        "1:structure:property.body.body.args[2].body.body.args[2].body.body.args[1].domain": {
+          "status": "match",
+          "location": "Tree 1 first commutation index; Available",
+          "evidence": "The outer pair binder ranges over all active a.",
+          "left_to_right": "Use the underlying positive active index of the first subtype.",
+          "right_to_left": "Construct the first subtype from a and its availability proofs."
+        },
+        "1:structure:property.body.body.args[2].body.body.args[2].body.body.args[1].body.domain": {
+          "status": "match",
+          "location": "Tree 1 second commutation index; Available",
+          "evidence": "The inner binder covers every active c, including c=a.",
+          "left_to_right": "Unpack j as the second active index and apply the tree's commutator equation.",
+          "right_to_left": "Package c as j, apply Commute to the same pair and subtract the equal products."
+        },
+        "probe:case-49": {
+          "status": "match",
+          "location": "Published row 1; case-49",
+          "evidence": "The supplied Yes agrees with the published positive result.",
+          "left_to_right": "For k(a)=2a+2 and B(a)=2k(a), every active index gives an even range from 4 through N/2. Restrict the given simultaneous choices accordingly.",
+          "right_to_left": "For these sequences each even ℓ in the row is attained by a=(ℓ−2)/2, active because 2ℓ≤N. A witness for these sequences supplies the row's charges."
+        },
+        "probe:case-50": {
+          "status": "match",
+          "location": "Published row 2; case-50",
+          "evidence": "The supplied No within applicability agrees with the published negative result.",
+          "left_to_right": "Fix k=k(1)>r. Unboundedness supplies an allowed N above both cutoffs. The row forces Q into L(N,r)⊆L(N,k−1), contradicting exact range.",
+          "right_to_left": "A successful hierarchy would give a conserved exact-k(1) charge beyond every cutoff, contradicting this row's hypothesis. The row gives a sufficient obstruction."
+        },
+        "probe:contrast": {
+          "status": "match",
+          "location": "Contrast probe; both published rows; D4",
+          "evidence": "The probe identifies fixed ranges and thresholds as the distinction. Its size-dependent alternative is hypothetical.",
+          "left_to_right": "Row 1 provides persistence for every selected even range. Row 2 defeats the first selected range beyond its cutoff.",
+          "right_to_left": "Read D4 with k,B fixed before N and Q chosen after N. Thus a range varying with N cannot replace the first fixed range in row 2."
+        }
+      },
+      "candidate": {
+        "family": "Open-free qubits at every positive N, with H_N=Z at site 0 tensored with identity elsewhere, where Z=diag(1,−1).",
+        "applicable": true,
+        "property": true,
+        "derivation": "H_N is Hermitian and has least eventual range r=1 because it is a one-site nonscalar at every length. Set k(a)=a+1 and B(a)=2k(a). For each active a take the product of Z on the first k(a) sites. These Hermitian diagonal operators commute with H_N and each other. Each product lies in its stated interval space. Every shorter interval omits a Z site, so the product has zero trace inner product with every shorter-interval generator and with identity, by tr(Z)=0. Its positive squared norm proves exact range."
+      },
+      "mutations": [
+        {
+          "change": "Replace the availability test B(a)≤N with B(a)<N.",
+          "discriminating test": "For the candidate sequences, evaluate Available at a=1, N=4, B(1)=4. The original includes index 1 and the mutation excludes it.",
+          "reason": "Equality is a published witness obligation. This tests that obligation directly, since the existential property can mask a threshold change."
+        },
+        {
+          "change": "Choose the sequences k,B separately inside the universal quantifier over allowed lengths.",
+          "discriminating test": "Use the applicable situation of row 2. At each N choose k(a)=r+a and B(a)=2k(a)+N+1. The mutated property passes every N with an empty assignment, while row 2 refutes the original.",
+          "reason": "Moving the sequences lets each local threshold exceed the very length being tested. A single B(1) cannot exceed all allowed lengths."
+        },
+        {
+          "change": "Move the unbounded-size requirement from Applicable into Satisfies as an additional property conjunct.",
+          "discriminating test": "Use open-free qubits with sizes={1} and H_1=0. The original projections are (false,true) and the mutated projections are (true,false).",
+          "reason": "The original property has least eventual range zero and admits k(a)=a, B(a)=2a with no active indices. The family satisfies every remaining applicability clause, so moving unboundedness changes both projections."
+        }
+      ],
+      "coverage": [
+        {
+          "row": "Even exact ranges, r=2",
+          "expected": "Holds",
+          "evidence": "Case-49 gives a symbolic witness argument. The mathematical obligation is to use the simultaneous choices at each N for exactly the indices with 2k(a)≤N, including equality. The supplied Lean graph gives the predicate definitions. No row-specific Lean theorem or numerical probe is supplied."
+        },
+        {
+          "row": "Eventual collapse to range at most r for each fixed k>r",
+          "expected": "Fails within applicability",
+          "evidence": "Case-50 gives a symbolic contradiction using unboundedness and the maximum of two cutoffs. Inclusion L(N,r)⊆L(N,k(1)−1) follows from the generator length bound in rangeLE. No row-specific Lean theorem or numerical probe is supplied. The contrast probe explains the quantifiers and supplies no counterexample to the original declaration."
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDTNMk08vKM5YtlOtmuB2OrCZ+O/uUumKGCKf\noFpoh5M2vRfiV2O83Yh/LBBOaNIR9NF08QlJSJ8gHCSDUx7q4E\n-----END SSH SIGNATURE-----\n"
+}

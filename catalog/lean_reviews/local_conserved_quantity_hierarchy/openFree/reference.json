@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "d9b30b9c47588a14fc863e95e84b607b06149373c1742520947ca5059564ced6",
+    "model": "gpt-6.2-astra",
+    "session": "01a251b7-08ab-7a40-ae7c-a28861116f61",
+    "answer": {
+      "applicable": "fun H : ChainFamily .openFree => (∀ M : ℕ, ∃ N : ℕ, N ∈ H.sizes ∧ M ≤ N) ∧ 2 ≤ H.dim ∧ (∀ (N : ℕ) (hN : N ∈ H.sizes), Matrix.IsHermitian (H.hamiltonian N hN)) ∧ (∃ (t T : ℕ), ∀ (N : ℕ) (hN : N ∈ H.sizes), T ≤ N → H.hamiltonian N hN ∈ Chain.rangeLE (Fin H.dim) .openFree N t)",
+      "property": "fun H : ChainFamily .openFree =>\n  let eventualRange := fun t : ℕ => ∃ T : ℕ, ∀ (N : ℕ) (hN : N ∈ H.sizes), T ≤ N → H.hamiltonian N hN ∈ Chain.rangeLE (Fin H.dim) .openFree N t\n  ∃ r : ℕ, eventualRange r ∧ (∀ t : ℕ, eventualRange t → r ≤ t) ∧\n    ∃ (k B : ℕ → ℕ), ∃ Q : (N : ℕ) → (hN : N ∈ H.sizes) → (a : ℕ) → (ha : 1 ≤ a) → (hB : B a ≤ N) → Op (Fin H.dim) (Fin N),\n      r < k 1 ∧\n      (∀ (a : ℕ) (ha : 1 ≤ a), k a < k (a + 1) ∧ 2 * k a ≤ B a) ∧\n      (∀ (N : ℕ) (hN : N ∈ H.sizes) (a : ℕ) (ha : 1 ≤ a) (hB : B a ≤ N),\n        let q := Q N hN a ha hB\n        Matrix.IsHermitian q ∧ Chain.IsLocalCharge .openFree (k a) (H.hamiltonian N hN) q ∧ q ∉ Chain.rangeLE (Fin H.dim) .openFree N (k a - 1)) ∧\n      (∀ (N : ℕ) (hN : N ∈ H.sizes) (a : ℕ) (ha : 1 ≤ a) (hBa : B a ≤ N) (c : ℕ) (hc : 1 ≤ c) (hBc : B c ≤ N),\n        Commute (Q N hN a ha hBa) (Q N hN c hc hBc))",
+      "rationale": "ChainFamily .openFree already supplies positive allowed lengths, a common finite on-site dimension and full-chain operators. Applicability adds unbounded lengths, dimension at least two, Hermiticity at every allowed length and an eventual uniform range bound. The property selects the least such bound as r. Only positive indices of k and B are used. A single witness Q supplies every available operator at each length, so pairwise commutation constrains the same operators that satisfy Hermiticity and conservation. IsLocalCharge supplies the range upper bound and conservation, while exclusion from the preceding local space makes the range exact."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDkwrMyvZNdNyEGRluvFU6O4zqUJH+eP/h0vX\nzceU5akF9gj7RrDfu3gnG+Cp1bYc6HJj/Gv+2Gat5Li3ILQncP\n-----END SSH SIGNATURE-----\n"
+}
