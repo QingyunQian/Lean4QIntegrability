@@ -59,6 +59,8 @@ The full parameter space is $\theta=(J,\mathbf b)\in\mathbb R^{3\times3}\times\m
 | $J$ | Oriented exchange matrix, in axis order $x,y,z$ | $\mathbb R^{3\times3}$ | One matrix for all bonds and sizes |
 | $\mathbf b$ | Magnetic field in the same axes | $\mathbb R^3$ | One vector for all sites and sizes |
 
+For a reconstruction, the JSON object `parameters` has exactly two keys, `J` and `b`. Supply `J` as three rows of three real JSON numbers each. Both row and column indices follow the axis order $x,y,z$. Supply `b` as three real JSON numbers in an array in the same axis order. These array dimensions count spin axes at every chain length, including $N=3$. Each input supplies all twelve coefficients explicitly, including zeros.
+
 Write $S$ for $J=J^{\mathsf T}$ and $r=\operatorname{rank}J$. For symmetric $J$, let $d$ count its distinct eigenvalues, with their signs. At rank one, $L=\operatorname{im}J$ is the exchange axis. When $r=3$ and $d=2$, $L$ denotes the one-dimensional eigenspace of the simple eigenvalue. Orthogonality uses the Euclidean inner product. These definitions are invariant under a common rotation of the spin axes.
 
 All subdomains are conditions on the input parameters and apply at every allowed size of either boundary. The first two rows split the full parameter space. The remaining eleven rows partition `symmetricExchange` and correspond one for one to Table 1 of `Sanatani2026a`.
