@@ -23,7 +23,7 @@ import tempfile
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
-TARGET, BOUNDARY = "xyz_longitudinal_field", "periodic"
+TARGET, BOUNDARY = "xxz", "periodic"
 # Where the review targets live. A directory below it that holds `target.py` belongs
 # to one entry, except a `boundaries/` directory within it, see `lean_review.registry`.
 TARGETS = "tasks/lean_review/targets"
@@ -46,51 +46,11 @@ RESULT = {
     "discrepancies",
 }
 # Fields that the current prompts ask for and the recorded sessions were not asked.
-SUPPLEMENTS = {"reference": {"allowed_sizes": "fun (N : ℕ) => 1 ≤ N"}}
-# One parameter subdomain of the model: its key, the reference that a reviewer writes
-# from the row alone, and the check file that the runner then adds for the kernel.
-SUBDOMAIN = "zeroFieldGeneric"
-SUBDOMAIN_TERM = (
-    "fun (p : Parameters) => p.hz = 0 ∧ 0 < p.Jx ∧ 0 < p.Jy ∧ 0 < p.Jz ∧ "
-    "p.Jx ≠ p.Jy ∧ p.Jx ≠ p.Jz ∧ p.Jy ≠ p.Jz"
-)
-SUBDOMAIN_SESSIONS = {
-    "reference": {
-        "session": "rehearsed-subdomain-session",
-        "answer": {
-            "reference": SUBDOMAIN_TERM,
-            "sizes": None,
-            "rationale": "The row asks for zero field and three positive, distinct couplings.",
-        },
-    },
-    "reveal": {
-        "session": "rehearsed-subdomain-session",
-        "answer": {
-            "checks": {
-                check: {
-                    "status": "match",
-                    "location": SUBDOMAIN,
-                    "evidence": "The registered predicate states the conditions of the row.",
-                }
-                for check in ("condition", "sizes", "lean_crosswalk")
-            }
-        },
-    },
-}
-SUBDOMAIN_CHECK = f"""import Lean4QIntegrability.Models.XYZLongitudinalField.Conditions
-
-open Lean4QIntegrability Lean4QIntegrability.XYZLongitudinalField
-
-namespace ReviewChecks
-
-def reference : Parameters → Prop :=
-  {SUBDOMAIN_TERM}
-
-theorem equivalent (p : Parameters) :
-    {SUBDOMAIN} p ↔ reference p := Iff.rfl
-
-end ReviewChecks
-"""
+SUPPLEMENTS = {}
+# One parameter subdomain of the model. Its sessions and its check file are read from
+# the repository like those of the boundary.
+SUBDOMAIN = "xx"
+CONDITIONS = Path("tasks/lean_review/targets/spin_half") / TARGET / "conditions"
 
 # Runs in the copy. It answers each reviewer session from the recording and then
 # calls the real command, so prompts, signatures and kernel checks are all live.
@@ -209,13 +169,21 @@ class Rehearsal:
             if "prompt_sha256" in payload:
                 answer = {**payload["answer"], **SUPPLEMENTS.get(path.stem, {})}
                 lean[path.stem] = {"session": payload["session"], "answer": answer}
-        return model, lean
+        folder = ROOT / "catalog/lean_reviews" / TARGET / "conditions" / SUBDOMAIN
+        subdomain = {}
+        for stage in ("reference", "reveal"):
+            payload = json.loads((folder / f"{stage}.json").read_text())["payload"]
+            subdomain[stage] = {"session": payload["session"], "answer": payload["answer"]}
+        check = (ROOT / CONDITIONS / f"{SUBDOMAIN}.lean").read_text()
+        return model, lean, subdomain, check
 
     def withdraw(self):
         """Return to the state of a submission that has not been reviewed yet."""
         (self.tree / "catalog/reviews" / f"{TARGET}.json").unlink()
         # A report under another key is no evidence here, so this model comes first.
         shutil.rmtree(self.tree / "catalog/lean_reviews")
+        # The check file of the subdomain is written after its reference is frozen.
+        (self.tree / CONDITIONS / f"{SUBDOMAIN}.lean").unlink()
 
     def model_review(self, model):
         self.log("1. model review: two frozen blind reconstructions, then the audit")
@@ -298,19 +266,16 @@ class Rehearsal:
             command, *args, "--target", TARGET, "--condition", SUBDOMAIN, **expectation
         )
 
-    def subdomain_review(self, sha):
+    def subdomain_review(self, sha, sessions, text):
         self.log("4. one parameter subdomain: its own receipt, no person, same report")
         recording = self.tree.parent / "subdomain-sessions.json"
-        recording.write_text(json.dumps(SUBDOMAIN_SESSIONS))
+        recording.write_text(json.dumps(sessions))
         issue = ("tasks/_rehearse_lean.py", recording, "run")
         # The reference is frozen first, and the run waits for the check file that states it.
         self.subdomain(
             *issue, "--key", self.keys["runner"], expect=3, contains="does not exist yet"
         )
-        check = self.tree / "tasks/lean_review/targets/spin_half" / TARGET
-        check = check / "conditions" / f"{SUBDOMAIN}.lean"
-        check.parent.mkdir(exist_ok=True)
-        check.write_text(SUBDOMAIN_CHECK)
+        (self.tree / CONDITIONS / f"{SUBDOMAIN}.lean").write_text(text)
         # The units behind the predicate were approved with the boundary, so it passes.
         self.subdomain(
             *issue, "--key", self.keys["runner"], contains=f"{SUBDOMAIN}: pass"
@@ -320,13 +285,13 @@ class Rehearsal:
         self.lean("replay", contains=f"human_approved, report SHA-256 {sha}")
 
     def rehearse(self):
-        model, lean = self.recorded()
+        model, lean, subdomain, check = self.recorded()
         self.prepare()
         self.withdraw()
         self.log("0. a Lean review cannot start before the model review")
         self.lean("replay", expect="fails", contains=f"catalog/reviews/{TARGET}.json")
         self.model_review(model)
-        self.subdomain_review(self.lean_review(lean))
+        self.subdomain_review(self.lean_review(lean), subdomain, check)
         self.log(f"Rehearsal of {TARGET}/{BOUNDARY} passed")
 
 
@@ -367,6 +332,7 @@ def missing_receipts():
     recorded = (
         ROOT / "catalog/reviews" / f"{TARGET}.json",
         ROOT / "catalog/lean_reviews" / TARGET / BOUNDARY / "report.json",
+        ROOT / "catalog/lean_reviews" / TARGET / "conditions" / SUBDOMAIN / "report.json",
     )
     return [path.relative_to(ROOT).as_posix() for path in recorded if not path.exists()]
 
@@ -389,9 +355,9 @@ def main():
     if missing:
         sys.exit(
             f"No rehearsal: {TARGET}/{BOUNDARY} has no receipts in the repository, "
-            f"missing {', '.join(missing)}. Set TARGET, BOUNDARY and the SUBDOMAIN "
-            "tables of tasks/rehearse_submission.py to a model whose receipts the "
-            "repository holds"
+            f"missing {', '.join(missing)}. Set TARGET, BOUNDARY and SUBDOMAIN of "
+            "tasks/rehearse_submission.py to a model and one of its subdomains whose "
+            "receipts the repository holds"
         )
     tmp = Path(tempfile.mkdtemp(prefix="rehearse-submission-"))
     try:
