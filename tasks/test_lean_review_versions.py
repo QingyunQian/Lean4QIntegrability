@@ -33,6 +33,10 @@ class PolicyTests(unittest.TestCase):
                 with self.subTest(target=name, boundary=boundary, path=path):
                     # A family directory holds the files its targets share.
                     self.assertIn((ROOT / path).parent, homes)
+            if TARGETS[name] == "models":
+                # A model shares its top tables alone between the reports of its boundaries.
+                top = [path.name for path in bound if (ROOT / path).parent == own]
+                self.assertEqual(top, ["target.py"])
 
     def test_documentation_and_the_archive_table_stay_outside_the_policy(self):
         for report in REPORTS:

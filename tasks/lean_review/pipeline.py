@@ -121,9 +121,23 @@ def reference_prompt(name, blocks, boundary):
 def proof_plan(name, boundary):
     """Which Lean lemma settles each proposed mutation and candidate on this boundary.
 
-    A boundary with a directory of its own keeps its plan there. The plan of the
-    target lists the others under「<target>/<boundary>」.
+    A boundary of a model keeps its plan in its own directory, always in the form
+    {"mutations": {...}}: the fingerprint of each mutation the unblinded review
+    proposed, and the name of the checked mutation that settles it. A criterion keeps
+    one plan and lists each boundary under「<target>/<boundary>」, unless the boundary
+    has a plan in a directory of its own.
     """
+    if TARGETS[name] == "models":
+        path = registry.boundary_file(name, boundary, "proof_plan.json")
+        plan = read(path)
+        require(
+            isinstance(plan, dict)
+            and set(plan) == {"mutations"}
+            and isinstance(plan["mutations"], dict),
+            f"{name}: {registry.BOUNDARIES}/{boundary}/{path.name} has the one form "
+            '{"mutations": {...}}, without a key for the target or the boundary',
+        )
+        return plan
     own = registry.boundary_folder(name, boundary) / "proof_plan.json"
     if own.exists():
         return read(own)

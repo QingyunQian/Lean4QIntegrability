@@ -58,7 +58,7 @@ def reference_keys(name, boundary):
 
 
 def exact_cases(name, cases, boundary="periodic", entry="periodic"):
-    settings = registry.settings(name)
+    settings = registry.settings(name, boundary)
     fields = settings.FIELDS
     theorems, evidence = [], []
     for case in cases:

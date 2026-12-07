@@ -1,16 +1,35 @@
 """Review steps shared by the spin-1/2 chains.
 
-Each chain supplies its tables in `target.py`: CATEGORY, BOUNDARIES, BLIND_CONTROL,
-FIELDS (upstream parameter name to Lean projection, in constructor order), FIELD_TYPES
-(the types of the fields), VARIANTS (mutations of the Hamiltonian), CASES (a matrix
-entry that tells each mutation apart) and parameters(req), which renders a request as a
-Lean term. A chain with a restricted family also gives EXTRA_ROOTS, EXTRA_CHECKS,
-BLIND_NOTE, DOMAIN_VARIANTS and domain_sources(variant).
+Each chain supplies its tables in two places. `target.py` at the top of its directory
+holds what every boundary shares: CATEGORY, FIELDS (upstream parameter name to Lean
+projection, in constructor order), FIELD_TYPES (the types of the fields) and
+parameters(req), which renders a request as a Lean term. `boundaries/<boundary>/target.py`
+holds what belongs to one boundary: BLIND_CONTROL (the mutation of the blind control)
+and CASES (for each mutation checked on this boundary, a matrix entry that tells it
+apart). Beside it lie the `Checks.lean` and the `proof_plan.json` of the boundary. A
+table of a boundary replaces the shared table of the same name.
 
-A boundary added to a chain that already has reports keeps what belongs to it in
-`boundaries/<boundary>/`: its `Checks.lean`, its `proof_plan.json` and a `target.py`
-with the tables that differ on it, such as CASES and BLIND_CONTROL. The reports of
-the other boundaries bind none of these files.
+The mutations of the Hamiltonian are given by VARIANTS (name to old text and new
+text) and DEFINITION, the name after `def` of the definition in `<Model>/Basic.lean`
+that they patch. Both sit in the shared `target.py` when the boundaries share one
+Hamiltonian definition, and in the `target.py` of each boundary when each has its
+own. The old text of a mutation has to occur exactly once in the source of that
+definition, see `controls.definition_span`. Text elsewhere in the file does not
+count, so a mutation still applies when a declaration with the same terms is added.
+
+A boundary checks the mutations that have a row in its CASES. The patch of each is
+the row of that name in the VARIANTS of the boundary, or else in the shared VARIANTS.
+A boundary can therefore add mutations of its own to the shared ones without a
+change to the shared `target.py`, and a shared mutation that changes nothing on a
+boundary has no row in the CASES of that boundary.
+
+A chain with a restricted family also gives EXTRA_ROOTS, EXTRA_CHECKS, BLIND_NOTE,
+DOMAIN_VARIANTS and domain_sources(variant), in the `target.py` of the boundary they
+concern. A mutation of DOMAIN_VARIANTS patches the registered module and can span
+several declarations, so its old text has to occur exactly once in that file.
+
+The report of a boundary binds the shared `target.py` and its own directory, and
+nothing of another boundary.
 
 Every prompt is written here. A chain supplies data and no instruction to a reviewer.
 """
@@ -20,7 +39,7 @@ import json
 from model_review.evaluate import require
 
 from ...checks import entry_term, prove, scalar
-from ...controls import each, patches
+from ...controls import each, patch_definition, patches
 from ...packet import declaration, mapping, module_source
 from ...pipeline import one_site_row, one_site_rows
 from ...registry import boundary_file, settings
@@ -80,6 +99,13 @@ def reference_prompt(name, blocks, boundary):
     )
 
 
+def mutations(name, boundary):
+    """The patches a boundary can name in its CASES: those of its own VARIANTS, then
+    the shared ones under the names it does not define itself."""
+    own = getattr(settings(name, boundary), "VARIANTS", {})
+    return {**getattr(settings(name), "VARIANTS", {}), **own}
+
+
 def variant_sources(name, variant, boundary):
     spec = mapping(name)
     module = spec["module"]
@@ -94,11 +120,19 @@ def variant_sources(name, variant, boundary):
         )
         return {module: text.replace(old, new)}
     module = module.removesuffix(".Conditions") + ".Basic"
-    text = module_source(module)
-    old, new = table.VARIANTS[variant]
-    require(text.count(old) == 1, f"Control does not apply uniquely: {name}/{variant}")
+    label = f"{name}/{boundary}/{variant}"
+    found = mutations(name, boundary)
+    require(variant in found, f"{label}: VARIANTS has no mutation of this name")
+    definition = getattr(table, "DEFINITION", None)
+    require(
+        definition,
+        f"{label}: the tables give no DEFINITION, the name of the definition in "
+        f"{module} that the mutations of VARIANTS patch",
+    )
+    old, new = found[variant]
     return {
-        module: text.replace(old, new),
+        # The patch stays inside the definition. The rest of the file is as registered.
+        module: patch_definition(module_source(module), definition, old, new, label),
         spec["module"]: module_source(spec["module"]),
     }
 
@@ -147,6 +181,10 @@ def controls(name, boundary):
                 "result": "caught",
             }
         req, row, col, expected, changed = table.CASES[variant]
+        require(
+            req["boundary"] == boundary,
+            f"{name}/{boundary}: the case of {variant} is on another boundary",
+        )
         baseline = prove(
             name, entry_source(name, req, row, col, expected), boundary=boundary
         )
@@ -168,7 +206,9 @@ def controls(name, boundary):
             "result": "caught",
         }
 
-    return each({**table.VARIANTS, **domain}, check)
+    # The mutations checked on a boundary are the rows of its CASES. A shared mutation
+    # that changes nothing on this boundary has no row here.
+    return each([*table.CASES, *domain], check)
 
 
 def reveal(name, material, boundary):

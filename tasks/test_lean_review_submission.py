@@ -64,7 +64,7 @@ ALLOWED_SIZE = 'macro "allowed_size" : tactic => `(tactic| (change 1 ≤ _; deci
 def check_file(folder, body=None):
     """A copy of the chain's check file that proves its sizes with `allowed_size`."""
     head, original = (
-        registry.folder(CHAIN) / "Checks.lean"
+        registry.boundary_file(CHAIN, "periodic", "Checks.lean")
     ).read_text().split("namespace ReviewChecks", 1)
     path = Path(folder) / "Checks.lean"
     path.write_text(head + ALLOWED_SIZE + "namespace ReviewChecks" + (body or original))
@@ -259,14 +259,16 @@ class SharedPromptTests(unittest.TestCase):
         for name in TARGETS:
             if registry.hooks(name) is not spin_half:
                 continue
-            table = registry.settings(name)
-            for prompt in ("PROPOSED_CONTROL", "PROBE_PROTOCOL", "reference_prompt"):
-                self.assertFalse(hasattr(table, prompt), f"{name}: {prompt}")
-            material = {}
-            spin_half.reveal(name, material, "periodic")
-            self.assertIn("at most three sites", material["probe_protocol"])
-            self.assertIn("[real part, imaginary part]", material["probe_protocol"])
-            self.assertIn("for every term its sign reversed", material["proposed_controls"])
+            # The tables of every boundary are read with those the chain shares.
+            for boundary in registry.boundaries(name):
+                table = registry.settings(name, boundary)
+                for prompt in ("PROPOSED_CONTROL", "PROBE_PROTOCOL", "reference_prompt"):
+                    self.assertFalse(hasattr(table, prompt), f"{name}/{boundary}: {prompt}")
+                material = {}
+                spin_half.reveal(name, material, boundary)
+                self.assertIn("at most three sites", material["probe_protocol"])
+                self.assertIn("[real part, imaginary part]", material["probe_protocol"])
+                self.assertIn("for every term its sign reversed", material["proposed_controls"])
 
     def test_no_target_writes_what_a_reviewer_reads(self):
         # The pilot model keeps the prompt it was reviewed with.

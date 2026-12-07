@@ -2,8 +2,22 @@
 
 `target.py` holds a target's settings and imports nothing from the review tools.
 `hooks.py` holds the steps that differ between targets. A target without its own
-uses the one of the family directory that contains it. What belongs to one boundary
-alone is kept in `boundaries/<boundary>/`, and only the report of that boundary binds it.
+uses the one of the family directory that contains it.
+
+A model is reviewed once on each boundary, and every boundary keeps its files in
+`boundaries/<boundary>/`: the check file `Checks.lean`, `proof_plan.json` and a
+`target.py` with the tables of that boundary, such as BLIND_CONTROL and CASES. It can
+take names from the shared tables with `from ...target import`. The boundaries of a
+model are the directories found there. The top of the directory holds
+`target.py` with the tables every boundary shares, such as CATEGORY and FIELDS, and
+`conditions/` with the check files of the subdomain predicates. The report of a
+boundary binds the shared `target.py` and the directory of that boundary. It binds
+nothing of another boundary, so each report can be issued again without the others.
+A change to the shared `target.py` reaches the report of every boundary.
+
+A criterion keeps its files at the top of its directory and lists its boundaries as
+BOUNDARIES in `target.py`. A boundary it gains later can keep what belongs to it
+alone in `boundaries/<boundary>/`.
 """
 
 from functools import cache
@@ -15,6 +29,9 @@ HERE = Path(__file__).resolve().parent
 TARGETS_DIR = HERE / "targets"
 # The files of one boundary of a target. Each subdirectory belongs to one boundary report.
 BOUNDARIES = "boundaries"
+# What a model keeps for each boundary: these files, and these tables of `target.py`.
+BOUNDARY_FILES = ("Checks.lean", "proof_plan.json")
+BOUNDARY_TABLES = ("BLIND_CONTROL", "CASES")
 
 
 def _scan():
@@ -48,33 +65,96 @@ def boundary_folder(name, boundary):
     return folder(name) / BOUNDARIES / boundary
 
 
+def _shared(name):
+    """The tables at the top of a target's directory.
+
+    A model keeps there what all of its boundaries share. A file or a table of one
+    boundary at the top would be bound by the reports of the others, so it is refused
+    with the place where it belongs.
+    """
+    table = _load(folder(name), "target")
+    if table.CATEGORY != "models":
+        return table
+    own = f"{BOUNDARIES}/<boundary>/"
+    for filename in BOUNDARY_FILES:
+        if (folder(name) / filename).exists():
+            raise ValueError(
+                f"{name}: {filename} lies at the top of the target directory. Each "
+                f"boundary of a model keeps its own in {own}{filename}"
+            )
+    if hasattr(table, "BOUNDARIES"):
+        raise ValueError(
+            f"{name}: target.py lists BOUNDARIES. A model is reviewed on the boundaries "
+            f"that have a directory {own}, so remove the table"
+        )
+    for key in BOUNDARY_TABLES:
+        if hasattr(table, key):
+            raise ValueError(
+                f"{name}: target.py holds {key}, which belongs to one boundary. Move "
+                f"it to {own}target.py"
+            )
+    return table
+
+
+def model(name):
+    return _shared(name).CATEGORY == "models"
+
+
 @cache
 def settings(name, boundary=None):
     """The tables of a target, as they read for one boundary when it is given.
 
     `boundaries/<boundary>/target.py` adds to the tables of `target.py` and replaces
-    those it defines again. A boundary added later brings its own controls and cases
-    there and leaves `target.py`, which the earlier reports bind, as it was.
+    those it defines again. Every boundary of a model has this file. A criterion has
+    it only for a boundary that keeps tables of its own.
     """
-    shared = _load(folder(name), "target")
-    own = None if boundary is None else boundary_folder(name, boundary)
-    if own is None or not (own / "target.py").exists():
+    shared = _shared(name)
+    if boundary is None:
+        return shared
+    own = boundary_folder(name, boundary)
+    if not (own / "target.py").exists():
+        if shared.CATEGORY == "models":
+            raise ValueError(
+                f"{name}: missing {BOUNDARIES}/{boundary}/target.py, which holds "
+                "BLIND_CONTROL and the other tables of this boundary"
+            )
         return shared
     return SimpleNamespace(**{**vars(shared), **vars(_load(own, "target"))})
 
 
 def boundaries(name):
-    """The boundaries a target is reviewed on: those of `target.py`, then each that
-    has a directory of its own."""
-    listed = tuple(getattr(settings(name), "BOUNDARIES", ()))
+    """The boundaries a target is reviewed on.
+
+    Those of a model are the directories under `boundaries/`. Those of a criterion are
+    the ones `target.py` lists, then each that has a directory of its own.
+    """
+    table = _shared(name)
     own = folder(name) / BOUNDARIES
-    added = sorted(p.name for p in own.iterdir() if p.is_dir()) if own.is_dir() else []
-    return listed + tuple(b for b in added if b not in listed and b != "__pycache__")
+    found = (
+        sorted(p.name for p in own.iterdir() if p.is_dir() and p.name != "__pycache__")
+        if own.is_dir()
+        else []
+    )
+    if table.CATEGORY == "models":
+        return tuple(found)
+    listed = tuple(getattr(table, "BOUNDARIES", ()))
+    return listed + tuple(b for b in found if b not in listed)
 
 
 def boundary_file(name, boundary, filename):
-    """A file of this boundary: its own if it has one, else the one the target shares."""
+    """A file of this boundary.
+
+    A model keeps one for every boundary, and a missing one is an error. A criterion
+    falls back on the file at the top of its directory.
+    """
     own = boundary_folder(name, boundary) / filename
+    if model(name):
+        if not own.exists():
+            raise ValueError(
+                f"{name}: missing {BOUNDARIES}/{boundary}/{filename}. Every boundary "
+                f"of a model keeps its own {filename}"
+            )
+        return own
     return own if own.exists() else folder(name) / filename
 
 
@@ -117,8 +197,11 @@ def files(name, boundary):
     """The files that the report of one boundary of this target depends on.
 
     The directory of the target and its family, without the check files of the
-    subdomain predicates and without the directories of the other boundaries.
+    subdomain predicates and without the directories of the other boundaries. For a
+    model these are the shared `target.py`, the directory of this boundary and the
+    files of the family.
     """
+    _shared(name)
     own = folder(name)
     found = [
         p

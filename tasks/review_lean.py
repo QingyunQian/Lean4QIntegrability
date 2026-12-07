@@ -111,7 +111,9 @@ def policy(name, boundary):
 
     Tools shared by every target, plus the directory of this target. Another target's
     directory is left out, so adding or changing one keeps the other reports valid.
-    So is the directory of another boundary of this target.
+    So is the directory of another boundary of this target. A model keeps the files of
+    every boundary in such a directory, so its reports share the tables of the top
+    `target.py` alone and each can be issued again without the others.
     """
     files = [
         *(
