@@ -34,4 +34,9 @@ noncomputable def periodic : Model (ChainFamily .periodic) where
   Param := Parameters
   family := family .periodic
 
+/-- The XXZ chain on the open chain with free ends. -/
+noncomputable def openFree : Model (ChainFamily .openFree) where
+  Param := Parameters
+  family := family .openFree
+
 end Lean4QIntegrability.XXZ

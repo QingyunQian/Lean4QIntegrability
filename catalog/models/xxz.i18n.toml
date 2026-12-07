@@ -46,6 +46,10 @@ zh = "48275ff6a41634e15fbc0e3404c0369d0f1192f7e1c41c7fba8a91d4795035f8"
 en = "6011834e9b28be2494469e6a9d62c49fec6c745295f0738d3b1750668a63e3c4"
 zh = "9e154a04343aabc762bcf8f1f80ba69b035a2fc1e41b77ac7a9cb81f470d0273"
 
+["/xxz-chain/lean-correspondence/boundary-openfree"]
+en = "fd444f81bc9a56ee3bb15909912262af863b3bac5428c7fe5a03fd722cc226fe"
+zh = "d1683fa8b0e941cd945bfd7f3b76036cd1ae540c94a26268af06984b23f5275e"
+
 ["/xxz-chain/lean-correspondence/parameter-subdomains"]
 en = "30cc628acd4b654f1e8ab233dae0ccff19b2407cc1102e7fabb95540ebf23ae2"
 zh = "5496e373b6c8a747ed1dcf7c1267a72c20419ce3787b2b3abdad4cdd861b9434"

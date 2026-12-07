@@ -109,6 +109,10 @@ The Lean formalization is in [Basic.lean](../../Lean4QIntegrability/Models/XXZ/B
 
 The boundary `periodic` is formalized by the declaration `XXZ.periodic`, a `Model (ChainFamily .periodic)` whose `Model.Param` is `Parameters` and whose `Model.family` is `family .periodic`. On this boundary `Boundary.starts` is the set of all sites, so each of the four sums runs over $j=0,\ldots,N-1$. `Chain.productAt` places the second factor of a bond term at `Chain.offset j 1`, the site $j+1$ modulo $N$, and multiplies the two factors as matrices. At $N=2$ the terms at $j=0$ and $j=1$ act on the same pair of sites, and at $N=1$ both factors act on site $0$.
 
+### Boundary `openFree`
+
+The boundary `openFree` is formalized by the declaration `XXZ.openFree`, a `Model (ChainFamily .openFree)` whose `Model.Param` is `Parameters` and whose `Model.family` is `family .openFree`. On this boundary `Boundary.starts N m` is the set of the sites `j` with `j.val + m ≤ N`. A bond term has `m = 2`, so each of the three bond sums runs over $j=0,\ldots,N-2$. The field term has `m = 1`, so its sum runs over $j=0,\ldots,N-1$. `Chain.productAt` places the second factor of a bond term at `Chain.offset j 1`, the site $j+1$ modulo $N$. Every $j$ of a bond sum has $j+1\le N-1$, so this is the site $j+1$ itself and no index is reduced. At $N=2$ each bond sum has the one term at $j=0$. At $N=1$ the bond sums are empty and the field sum has the one term `(p.h 1 0 : ℂ) • Op.site (Pauli.matrix .Z) 0`.
+
 ### Parameter subdomains
 
 | Subdomain ID | Lean predicate | Definition |
