@@ -1,0 +1,13 @@
+{
+  "mutations": {
+    "f31eedd1b5ecded766822545cc730c73352b5dc42094a25bf615aa38b7652c6d": "from_one",
+    "a76e82d8bfc6e5e2b2b1e10ce9076cbb133c4b8528251afc1fddacbd9986805d": "after_length",
+    "030fe6e2239f657b4e0924defd178f6862d03c0dce75a2b61f415c2bb1a01b53": "move_dimension"
+  },
+  "candidate": {
+    "sha256": "fe872c7bd1d132731ea09afcd54cdfaadd1a996fd0843c5e861b48a42277aa52",
+    "theorems": [
+      "firstSiteZ"
+    ]
+  }
+}

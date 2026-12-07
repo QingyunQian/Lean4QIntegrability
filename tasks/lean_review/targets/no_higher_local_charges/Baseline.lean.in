@@ -1,0 +1,68 @@
+private theorem prefixCommute (a c N : ℕ) : Commute (prefixZ a N).matrix (prefixZ c N).matrix := by
+  change _ * _ = _ * _
+  simp only [PauliWord.matrix_mul]
+  have phase (m n : ℕ) : (prefixZ m N).phase (prefixZ n N) = 1 := by
+    unfold PauliWord.phase
+    apply Finset.prod_eq_one
+    intro i _
+    simp only [prefixZ]
+    split <;> split <;> rfl
+  simp only [phase, one_smul]
+  apply congrArg PauliWord.matrix
+  funext i
+  simp only [PauliWord.combine, prefixZ]
+  split <;> split <;> rfl
+
+private noncomputable def firstZ (b : Boundary) : ChainFamily b where
+  dim := 2
+  sizes := {N | 0 < N}
+  positive _ h := h
+  hamiltonian N _ := (prefixZ 1 N).matrix
+
+theorem firstSiteZ (b : Boundary) : (criterion b).applicable (firstZ b) ∧
+    IsInteractionRange (firstZ b) 1 ∧ ¬ (criterion b).property (firstZ b) := by
+  have exactOne (N) (hn : N ∈ (firstZ b).sizes) := prefixRange b hn (show 1 ≤ N from hn)
+  have hr : IsInteractionRange (firstZ b) 1 := by
+    refine ⟨⟨0, fun N hn _ => (exactOne N hn).1⟩, ?_⟩
+    rintro t ⟨B, bound⟩
+    exact (exactOne (B+1) (Nat.zero_lt_succ B)).2 (bound (B+1) (Nat.zero_lt_succ B) (Nat.le_succ B))
+  refine ⟨⟨show 2 ≤ 2 from le_rfl, fun B => ⟨B+1, Nat.zero_lt_succ _, Nat.le_succ _⟩,
+    fun N _ => PauliString.toOp_isHermitian _, 1, hr.1⟩, hr, ?_⟩
+  apply not_of_cofinal_charges hr (by decide : 1 < 2)
+  intro B
+  let N := B+2
+  have hN : 0 < N := by dsimp [N]; omega
+  have two := prefixRange b hN (show 2 ≤ N by dsimp [N]; omega)
+  exact ⟨N, hN, by dsimp [N]; omega, (prefixZ 2 N).matrix, ⟨two.1, prefixCommute 1 2 N⟩,
+    fun h => (by decide : ¬ 2 ≤ 1) (two.2 h)⟩
+
+theorem shortAccepts (b : Boundary) : (criterion b).property (shortZero b) := by
+  refine ⟨0, shortRange b, fun _ _ => ⟨3, ?_⟩⟩
+  intro N hn large
+  rcases hn with h | ⟨_, h⟩ <;> omega
+
+theorem scalarBaseline (b : Boundary) : ¬ (criterion b).applicable (scalarChain b) ∧
+    (criterion b).property (scalarChain b) :=
+  ⟨fun h => (by decide : ¬ 2 ≤ 1) h.1,
+    ⟨0, scalarRange b, fun _ _ => ⟨0, fun _ _ _ Q _ => scalarMember Q⟩⟩⟩
+
+theorem zeroRejected (b : Boundary) : ¬ (criterion b).property (zeroChain b) :=
+  zero_fails (show 2 ≤ 2 from le_rfl)
+    (fun B => ⟨B+1, Nat.zero_lt_succ _, Nat.le_succ _⟩) (fun _ _ => rfl)
+
+theorem separateCutoffs {b} (H : ChainFamily b) {r : ℕ} (hr : IsInteractionRange H r) :
+    (criterion b).property H ↔ ∀ k > r, ∃ B, ∀ N ≥ B, reductionAt H r k N := by
+  constructor
+  · rintro ⟨s, hs, absence⟩
+    obtain rfl := hr.unique hs
+    intro k hk
+    obtain ⟨B, bound⟩ := absence k hk
+    exact ⟨B, fun N hB hn => bound N hn hB⟩
+  · intro absence
+    refine ⟨r, hr, fun k hk => ?_⟩
+    obtain ⟨B, bound⟩ := absence k hk
+    exact ⟨B, fun N hn hB => bound N hB hn⟩
+
+/-- The synthetic absence relation N > k has an eventual threshold for each fixed range. -/
+theorem syntheticSeparate : ∀ k > 2, ∃ B : ℕ, ∀ N ≥ B, k < N :=
+  fun k _ => ⟨k+1, fun _ h => h⟩

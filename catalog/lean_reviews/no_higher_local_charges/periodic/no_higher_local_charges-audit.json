@@ -1,0 +1,218 @@
+{
+  "payload": {
+    "stage": "no_higher_local_charges-audit",
+    "parent": "45c902c1070e6376b5a88a464ec4e84b7b3f938813d216e75e3f31b0576b4c40",
+    "prompt_sha256": "44c84d8139cf79cfd486ea32d142b6b3970d09bef6497fd25700eb57cd0e01ae",
+    "model": "gpt-6.2-astra",
+    "session": "01a251b4-a0de-7ea3-85f3-35e0f2944dca",
+    "answer": {
+      "checks": {
+        "applicable": {
+          "status": "match",
+          "location": "Scope 1–3; Applicable; EventualRange",
+          "evidence": "The periodic family supplies positive sizes, one finite dimension and full-chain matrices. Applicable requires dimension at least two, unbounded sizes, Hermiticity at every allowed size and one eventual finite range bound.",
+          "left_to_right": "Use the published dimension, an allowed size above each requested bound, and the published witnesses t and B for eventual locality.",
+          "right_to_left": "Read d from H.dim. The unboundedness conjunct also gives nonemptiness. The last two conjuncts give self-adjointness everywhere and locality from B onward."
+        },
+        "property": {
+          "status": "match",
+          "location": "Criterion condition; Satisfies; IsInteractionRange; Chain.IsLocalCharge",
+          "evidence": "Satisfies selects the least eventual bound r and requires every conserved operator in the periodic range-k space to belong to the range-r space beyond B(k).",
+          "left_to_right": "Choose the published minimum as the existential r. For an arbitrary Lean Q, local-charge membership supplies both hypotheses of the published implication.",
+          "right_to_left": "IsLeast identifies the witness with the published minimum. For each published local Q commuting with H_N, form IsLocalCharge and apply the conclusion."
+        },
+        "negation": {
+          "status": "match",
+          "location": "Blind negation; both natural-tree negations; Satisfies on applicable families",
+          "evidence": "Applicability makes the set of eventual bounds nonempty, so its natural-number minimum exists and is unique.",
+          "left_to_right": "With that minimum fixed, negating the threshold clause gives one k > r and, for every B, an allowed N ≥ B and a commuting Q in range k outside range r.",
+          "right_to_left": "Any proposed Satisfies witness uses the same minimum. At the fixed k, its proposed B is defeated by the specified N and Q."
+        },
+        "uniformity": {
+          "status": "match",
+          "location": "Criterion condition, threshold sentence; Satisfies binders",
+          "evidence": "The order is fixed H and r, then ∀ k > r, ∃ B, ∀ allowed N ≥ B, ∀ Q.",
+          "left_to_right": "For each k, use the published B before taking N or Q.",
+          "right_to_left": "The Lean witness for that k works for every qualifying length and every operator there. Its dependence on r adds no freedom because H determines r."
+        },
+        "core": {
+          "status": "match",
+          "location": "Core ChainFamily.mk, Op, Boundary.starts, Chain.offset, Chain.shift, Op.embed, Chain.rangeLE and Chain.IsLocalCharge",
+          "evidence": "Op indexes complex matrices by full configurations. Periodic starts include every site, shift adds offsets modulo N, and embed enforces equality of configurations off the interval. rangeLE takes the complex span of identity and all such embeddings of length m ≤ min(k,N).",
+          "left_to_right": "Write each supported summand as its interval matrix tensored with identity outside. Its start and matrix give a generator, and arbitrary coefficients give span membership. A zero commutator gives Commute.",
+          "right_to_left": "Each embedded generator acts identically outside its periodic interval. At k=0 the empty interval contributes only scalars, and at k ≥ N an N-site embedding allows every matrix. Commute gives a zero commutator with the full H_N."
+        },
+        "clause_placement": {
+          "status": "match",
+          "location": "criterion; Criterion.mk, applicable and property projections",
+          "evidence": "The first field is Applicable. The second is Satisfies. Finite eventual range occurs in scope, and its minimum identifies the cutoff used in the property.",
+          "left_to_right": "Place the four scope conditions in the first field and the least-range charge test in the second.",
+          "right_to_left": "Projecting the first field tests scope independently of conserved charges. Projecting the second recovers the cutoff and charge implication without an applicability guard."
+        },
+        "typed_scope": {
+          "status": "match",
+          "location": "Scope boundary row; registered_boundaries.periodic; type of NoHigherLocalCharges.periodic",
+          "evidence": "The published fixed-boundary family specializes to ChainFamily periodic for this entry.",
+          "left_to_right": "Represent a published periodic family by its d, positive allowed sizes and configuration-basis Hamiltonians.",
+          "right_to_left": "Every input to the entry already carries the periodic index. Applying Applicable imposes exactly the remaining scope conditions."
+        },
+        "degeneracy": {
+          "status": "match",
+          "location": "Criterion condition, final sentence; rangeLE; Satisfies; zero-family row",
+          "evidence": "The conclusion permits the entire range-r space, including independent conserved operators. Scalar Hamiltonians have r=0, while d ≥ 2 permits a nonscalar one-site charge.",
+          "left_to_right": "A conserved operator already of range ≤ r satisfies the Lean conclusion regardless of spectral degeneracy or linear independence from H and I.",
+          "right_to_left": "Range-r membership is the entire published conclusion. For H=0 the one-site projector violates it at k=1 on every allowed size."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean correspondence table; reference predicates; graph D0–D5",
+          "evidence": "D5 specializes D4 to periodic. D4 pairs D0 and D3. D1 is eventual membership and D2 is IsLeast for D1.",
+          "left_to_right": "Reorder the reference scope conjuncts to obtain D0. Package eventualRange r and its lower-bound proof as D2, then use the reference threshold clause for D3.",
+          "right_to_left": "Unfold D5 and D4, project each field, and expand D1 and D2. This gives the reference predicates with the same allowed-size guards and full Hamiltonian."
+        },
+        "0:structure:applicable.domain": {
+          "status": "match",
+          "location": "Natural tree 0 applicability input; blind applicability input",
+          "evidence": "The generic input is reviewed at its periodic instance.",
+          "left_to_right": "Fix the tree's boundary to periodic and encode its family as ChainFamily periodic.",
+          "right_to_left": "Read the typed family as the tree's fixed periodic input."
+        },
+        "0:structure:applicable.body": {
+          "status": "match",
+          "location": "Natural tree 0 scope conjunction; blind Applicable expansion",
+          "evidence": "The tree spells out family data, boundary conventions and permitted position dependence. The blind tree displays the four tests on that data.",
+          "left_to_right": "Use the common d for H.dim, unboundedness for the size witnesses, self-adjointness for IsHermitian and the same t,T for EventualRange.",
+          "right_to_left": "ChainFamily supplies positive lengths and full matrices, and the four tests supply the remaining witnesses. Periodic rangeLE uses wrapped intervals, the commutator uses the given H_N, and arbitrary matrix coefficients allow position dependence. A model's fixed parameters are already reflected in H_N."
+        },
+        "0:structure:property.domain": {
+          "status": "match",
+          "location": "Natural tree 0 property input; blind property input",
+          "evidence": "The property has the same periodic family input as applicability.",
+          "left_to_right": "Instantiate the tree at the chosen periodic H.",
+          "right_to_left": "Use the typed H as that instance, retaining its sizes and Hamiltonians."
+        },
+        "0:structure:property.body": {
+          "status": "match",
+          "location": "Natural tree 0 localSpace, minimum and charge clauses; blind property body",
+          "evidence": "The tree gives the local-space definition explicitly and excludes eventual membership at each smaller bound. The blind tree unfolds that exclusion into cofinal failures.",
+          "left_to_right": "For s < r, negate the existence of a working threshold to obtain a violating allowed N above each M. Use rangeLE for the stated span and apply the local-Q clause to any full Q satisfying its membership guard.",
+          "right_to_left": "Cofinal violations refute every proposed threshold for each s < r. Together with eventual membership at r this proves minimality. Restrict the full-Q implication to local Q and recover the explicit span clause from Core."
+        },
+        "1:structure:applicable.domain": {
+          "status": "match",
+          "location": "Natural tree 1 applicability input; blind applicability input",
+          "evidence": "The scope includes the periodic boundary and fixes it throughout a family.",
+          "left_to_right": "Specialize the tree's chainFamily input to periodic.",
+          "right_to_left": "The type index provides exactly the fixed boundary of this scope instance."
+        },
+        "1:structure:applicable.body.args[1]": {
+          "status": "match",
+          "location": "Natural tree 1 scope args[0–1]; blind scope args[0–2]",
+          "evidence": "The positional comparison pairs the tree's dimension and operator-space clause with blind unboundedness. These conjuncts occur in different positions.",
+          "left_to_right": "Tree arg[0] supplies an allowed N ≥ M for each M. Tree arg[1] supplies d ≥ 2 and Hermiticity for the other blind conjuncts.",
+          "right_to_left": "Blind arg[1] recovers unboundedness in tree arg[0]. Take d=H.dim and use blind args[0,2] and the full configuration matrix type to recover tree arg[1]."
+        },
+        "1:structure:applicable.body.args[2]": {
+          "status": "match",
+          "location": "Natural tree 1 scope args[1–2]; blind scope args[2–3]",
+          "evidence": "The compared positions contain eventual locality on the left and Hermiticity on the right. Both are required by the complete conjunction.",
+          "left_to_right": "Tree arg[1] gives blind Hermiticity at every allowed N. Tree arg[2] gives blind arg[3] using the same nonnegative t and threshold T.",
+          "right_to_left": "Blind arg[2] supplies self-adjointness in tree arg[1]. Blind arg[3] supplies tree arg[2] because natural bounds represent nonnegative integers and rangeLE implements its span."
+        },
+        "1:structure:applicable.body.args[3]": {
+          "status": "match",
+          "location": "Natural tree 1 scope args[2–3]; blind scope arg[3]; periodic Core primitives",
+          "evidence": "The left position explains consistent boundary use. The right position quantifies the eventual bound.",
+          "left_to_right": "Take t,T from tree arg[2] and use arg[3]'s periodic intervals for the membership test in blind arg[3].",
+          "right_to_left": "Blind arg[3] yields the locality witnesses. The periodic family index, periodic rangeLE and use of H.hamiltonian in IsLocalCharge recover the boundary convention in tree arg[3]."
+        },
+        "1:structure:property.domain": {
+          "status": "match",
+          "location": "Natural tree 1 property input; blind property input",
+          "evidence": "Both predicates evaluate the family at the boundary under review.",
+          "left_to_right": "Take the periodic instance of the tree binder.",
+          "right_to_left": "Supply the registered periodic family to that binder."
+        },
+        "1:structure:property.body": {
+          "status": "match",
+          "location": "Natural tree 1 given minimum and local-Q binder; blind existential r and guarded full-Q binder",
+          "evidence": "On applicable inputs the set defining the tree's minimum is nonempty. The blind witness proves membership and excludes all smaller eventual bounds.",
+          "left_to_right": "Choose the given minimum. For each smaller s and proposed M, minimality forces some allowed N ≥ M outside range s. For any full Q meeting the local-charge guard, use the tree's local-Q implication.",
+          "right_to_left": "Eventual membership and cofinal failure at every smaller s identify the witness with the given minimum. For a tree-local Q commuting with H_N, combine those two facts to invoke the blind implication with the same B(k)."
+        },
+        "probe:case-35": {
+          "status": "match",
+          "location": "Test row 1; probe case-35",
+          "evidence": "Both predict that the property holds with B=2k.",
+          "left_to_right": "For N ≥ 2k, a violating Q has least range ℓ with 3 ≤ ℓ ≤ k ≤ N/2, contradicting the row hypothesis.",
+          "right_to_left": "The probe's B=2k and exclusion of every such Q establish the published conclusion for each k > 2."
+        },
+        "probe:case-36": {
+          "status": "match",
+          "location": "Test row 2; probe case-36",
+          "evidence": "Both predict failure at the single bound k=3.",
+          "left_to_right": "For any B, take the row's allowed N ≥ B and its exact-range-three charge.",
+          "right_to_left": "The probe witness belongs to range three and lies outside range two, so it defeats B even when witnessing sizes form a sparse subsequence."
+        },
+        "probe:case-37": {
+          "status": "match",
+          "location": "Test row 3; probe case-37",
+          "evidence": "Both give r=0 and failure at k=1 within scope.",
+          "left_to_right": "Zero belongs to range zero everywhere. Positive length and d ≥ 2 allow a nonscalar first-site projector commuting with zero.",
+          "right_to_left": "The projector lies in range one outside the scalar identities. Unbounded allowed lengths therefore defeat every B."
+        },
+        "probe:contrast": {
+          "status": "match",
+          "location": "All three test rows; contrast probe; Satisfies threshold order",
+          "evidence": "The contrast predicts success for row 1 and failure for rows 2 and 3. Its common-threshold alternative is a change to the criterion.",
+          "left_to_right": "Row 1 provides B separately for each k. Rows 2 and 3 each provide one k whose violations persist arbitrarily far.",
+          "right_to_left": "These witnesses give exactly the three published outcomes. Exclusions only through N/2 leave open violations at growing ranges, so row 1 alone does not establish a common B."
+        }
+      },
+      "candidate": {
+        "family": "Periodic qubits at every positive N, with H_N=Z at site 0 tensored with identity elsewhere, where Z=diag(1,-1).",
+        "applicable": true,
+        "property": false,
+        "derivation": "Every H_N is Hermitian and has exact range one, so r=1. For every N ≥ 2, Q=Z_0 Z_1 commutes with H_N and has exact range two. Its Hilbert–Schmidt inner product with identity and every single-site generator vanishes by tr(Z)=0, while its squared norm is positive. Thus k=2 defeats every threshold."
+      },
+      "mutations": [
+        {
+          "change": "Require the threshold to be B=1 for every k.",
+          "discriminating test": "Take periodic qubits at sizes {1,2}, with H_N=0, and evaluate the property field directly. The original property is true and the changed property is false.",
+          "reason": "The least eventual bound is zero because B=3 skips all allowed sizes. With B=1, a nonscalar one-site projector at N=1 violates k=1. This bounded family tests the property field outside applicability."
+        },
+        {
+          "change": "Move the existential threshold after the universal allowed length, retaining B ≤ N as the guard.",
+          "discriminating test": "Take periodic qubits at all positive sizes with H_N=0. Applicability is true, the original property is false, and the changed property is true.",
+          "reason": "The original fails at k=1 by the first-site projector. After choosing N, the changed clause can choose B=N+1 for each N."
+        },
+        {
+          "change": "Move the dimension-at-least-two requirement from applicability into the property as a conjunct.",
+          "discriminating test": "Take d=1, all positive periodic sizes and H_N=0. The original field values are (false,true) and the changed values are (true,false).",
+          "reason": "All full-chain matrices are scalars, so r=0 and the charge implication holds. Unboundedness, Hermiticity and eventual locality all hold, leaving the dimension requirement as the distinguishing clause."
+        }
+      ],
+      "coverage": [
+        {
+          "row": "Absence of exact conserved ranges 3 through N/2",
+          "lean": "The supplied correspondence identifies of_half_size_window as the theorem using B=2k.",
+          "probe": "case-35 gives the same symbolic prediction. No numerical evaluation is supplied.",
+          "obligation": "Given the row hypothesis and r=2, take the least range of a putative violating Q. It lies in the excluded interval for every allowed N ≥ 2k."
+        },
+        {
+          "row": "Exact range three at arbitrarily large lengths",
+          "lean": "The supplied correspondence identifies not_of_cofinal_range_three as the failure theorem.",
+          "probe": "case-36 gives the same symbolic prediction. No numerical evaluation is supplied.",
+          "obligation": "For every proposed B, the hypothesis must supply an allowed N ≥ B and an exact-range-three conserved Q. A finite list of examples cannot discharge that hypothesis."
+        },
+        {
+          "row": "Zero Hamiltonian",
+          "lean": "The supplied correspondence names zero_interaction_range and zero_fails. The example theorem bodies are not included in the declaration graph.",
+          "probe": "case-37 gives the same symbolic prediction. No numerical evaluation is supplied.",
+          "obligation": "Zero has least eventual bound zero. At each positive allowed length the first-site projector is nonscalar, belongs to range one and commutes with zero. Unboundedness supplies such a length above every threshold."
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEB0YBAunvrRZqkbBueA78cc09q6lnnaeg9pET\n56NQrB+o6UKYJ9ww9PmC4LtZ6loJVkpHzTrOg5E6v7tcchBNkD\n-----END SSH SIGNATURE-----\n"
+}

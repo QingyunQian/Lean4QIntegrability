@@ -1,0 +1,33 @@
+{
+  "payload": {
+    "stage": "criterion-probes",
+    "parent": "bb58248b9c15757e52142a66400979759677b6bb4a7f0fccf6a8f84f72724916",
+    "prompt_sha256": "6c2c19b3ffe0a6b21f540cde230d3072a0b654ba59c02881e3387a5c38017d4c",
+    "model": "gpt-6.2-astra",
+    "session": "01a251b3-fbcf-7d81-84e4-394ecbf7036d",
+    "answer": {
+      "case-35": {
+        "situation": "The least eventual Hamiltonian range is 2. At every allowed length N, exact conserved ranges from 3 through N/2 are absent.",
+        "answer": "The property holds.",
+        "reason": "For each fixed k > 2, choose the threshold 2k. At every allowed N ≥ 2k, a conserved operator of range at most k that lay outside range at most 2 would have an exact range between 3 and k. Since k ≤ N/2, the hypothesis excludes it."
+      },
+      "case-36": {
+        "situation": "The least eventual Hamiltonian range is 2. Exact-range-three conserved operators occur at arbitrarily large allowed lengths.",
+        "answer": "The property fails.",
+        "reason": "Fix k = 3. Beyond every threshold there is an allowed length with a conserved operator in range at most 3 and outside range at most 2. This defeats every threshold for that single k."
+      },
+      "case-37": {
+        "situation": "The Hamiltonian vanishes at every allowed length.",
+        "answer": "The property fails within applicability.",
+        "reason": "Zero belongs to the range-zero subspace at every length, so the least eventual Hamiltonian range is 0. That subspace consists of scalar identities. Since applicability gives local dimension at least 2, a projection onto one local basis state at a single site gives an exact-range-one operator at every positive allowed length. It commutes with zero, and applicability gives arbitrarily large allowed lengths."
+      },
+      "contrast": {
+        "situation": "The distinction is whether a single range bound above the Hamiltonian’s least eventual range admits violations at arbitrarily large allowed lengths.",
+        "answer": "Case 35 satisfies the property. Cases 36 and 37 violate it with fixed bounds 3 and 1, respectively.",
+        "reason": "The threshold may depend on the range bound k. Case 35 supplies a threshold for each k, while cases 36 and 37 supply one k for which every threshold fails.",
+        "alternative": "Requiring one threshold to work simultaneously for all k would be stronger. Case 35 leaves open the possibility of conserved operators whose exact ranges exceed N/2 and grow with N."
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAED+Lhy/IuzLq1bkwKgqgSUMQ7rCiz/c5jSvzp\n/7JKa12o7U/Ga/Ep+luwXAuBMlLyeqn/unQkJ8uYrIdDfMD3EE\n-----END SSH SIGNATURE-----\n"
+}

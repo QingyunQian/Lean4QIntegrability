@@ -1,0 +1,503 @@
+{
+  "payload": {
+    "target": "no_higher_local_charges",
+    "specification": {
+      "sections": {
+        "Criterion condition": "eddff43bff8598f98026920b2695b16f38cc83dbac38744728b6c2d7a5b57690",
+        "Scope": "bb05abef7c6d9a81deb9b51886625f6be5cf5624f5882e5ea3c4bb53e88ea68f",
+        "Test cases": "31b8ad97d88964637758ab8a62d3611e5677081ac2d0f36a83d4fb28348d5cbd",
+        "Lean correspondence": "c6dd6e38c3c97dc9980f0e8ff5eec32baa30701e8854b029677be84150dd6bc5"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+        },
+        "catalog/terms.md": {
+          "General conventions": "e2cf260420e001622b7ab8988c7b435a01928eff7c32251eb64dd5a15cf4e955",
+          "chainFamily": "9bd5919c1ebc95b6675f4fae708ab0d08d8f7045fa11d0b2410e4bf41eafdeac",
+          "localSpace": "4cf0238ab8db8b94ea43d6863846c980f0645dfa6ad8ab694f1da963b32b23f1",
+          "localCharge": "7d9e0d0fb5a0dcc3243dc98f43b34d177a32ba1ea8ac886d86209eeec5b73524"
+        }
+      }
+    },
+    "upstream_payload_sha256": "069d9535999eef1aa6237333c751da07915306c483d5f1ac8a897225e94e96e3",
+    "evidence": {
+      "trees": [
+        {
+          "applicable": {
+            "op": "given",
+            "name": "H",
+            "domain": "chainFamily",
+            "depends": [],
+            "body": {
+              "op": "and",
+              "args": [
+                {
+                  "op": "atom",
+                  "text": "Λ(@H) 是正整数的非空无界子集。@H 为 Λ(@H) 中每个尺寸指定一个哈密顿量。"
+                },
+                {
+                  "op": "exists",
+                  "name": "d",
+                  "domain": "Nat",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "@d ≥ 2，且 @d 有限。"
+                      },
+                      {
+                        "op": "forall",
+                        "name": "N",
+                        "domain": "Λ(@H)",
+                        "depends": [
+                          "H"
+                        ],
+                        "body": {
+                          "op": "and",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "尺寸 @N 的每个站点均采用同一个在全族固定的在位空间 ℂ^(@d)。维数包括任何固定正整数或半整数自旋所给出的 2s+1 维。"
+                            },
+                            {
+                              "op": "atom",
+                              "text": "@H 在尺寸 @N 的物理空间为完整的 K(@H,@N) = (ℂ^(@d))^{⊗@N}，无物理约束或扇区投影。"
+                            },
+                            {
+                              "op": "atom",
+                              "text": "H(@H,@N) ∈ End_ℂ(K(@H,@N))，且 H(@H,@N)† = H(@H,@N)。"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "op": "exists",
+                  "name": "t",
+                  "domain": "Nat",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "@t ≥ 0，且 @t 有限。"
+                      },
+                      {
+                        "op": "exists",
+                        "name": "T",
+                        "domain": "Nat",
+                        "depends": [
+                          "H",
+                          "t"
+                        ],
+                        "body": {
+                          "op": "forall",
+                          "name": "N",
+                          "domain": "Λ(@H)",
+                          "depends": [
+                            "H"
+                          ],
+                          "body": {
+                            "op": "implies",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@N ≥ @T。"
+                              },
+                              {
+                                "op": "atom",
+                                "text": "H(@H,@N) ∈ localSpace(@H,@N,@t)，其中 localSpace 使用 @H 的固定边界定义连续区间。"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "op": "atom",
+                  "text": "@H 的耦合可随位置变化。哈密顿量与候选守恒量均可具有或不具有平移不变性。"
+                },
+                {
+                  "op": "atom",
+                  "text": "@H 固定采用一个边界。任一按材料定义的边界均可选取，每个边界对应单独的链族。若模型含参数，其值在 @H 内固定，取自该模型为相应参数规定的定义域，包括边界修正参数。Λ(@H) 使用该固定边界的允许尺寸。"
+                },
+                {
+                  "op": "forall",
+                  "name": "N",
+                  "domain": "Λ(@H)",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "atom",
+                    "text": "尺寸 @N 的局部空间与交换子使用 @H 的同一边界。环上的区间可跨闭合键，开链的区间在链端以内，模型专用边界的区间继承自其基边界。交换子中的 H(@H,@N) 是完整哈密顿量，包含该边界规定的扭转、端场或其他修正。"
+                  }
+                }
+              ]
+            }
+          },
+          "property": {
+            "op": "given",
+            "name": "H",
+            "domain": "chainFamily",
+            "depends": [],
+            "body": {
+              "op": "and",
+              "args": [
+                {
+                  "op": "forall",
+                  "name": "N",
+                  "domain": "Λ(@H)",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "forall",
+                    "name": "m",
+                    "domain": "Nat",
+                    "depends": [],
+                    "body": {
+                      "op": "atom",
+                      "text": "localSpace(@H,@N,@m) 是 End_ℂ(K(@H,@N)) 中由全链恒等算符和所有支撑在固定边界下至多 @m 个连续站点内的算符生成的复线性空间。支撑内算符在支撑外张量因子上作用为恒等。各项可选不同区间及任意复系数，包括位置相关系数和允许的端部支撑。localSpace(@H,@N,0) = ℂI，精确范围是算符所属的最小非负整数上界。"
+                    }
+                  }
+                },
+                {
+                  "op": "exists",
+                  "name": "r",
+                  "domain": "Nat",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "@r ≥ 0。"
+                      },
+                      {
+                        "op": "exists",
+                        "name": "T",
+                        "domain": "Nat",
+                        "depends": [
+                          "H",
+                          "r"
+                        ],
+                        "body": {
+                          "op": "forall",
+                          "name": "N",
+                          "domain": "Λ(@H)",
+                          "depends": [
+                            "H"
+                          ],
+                          "body": {
+                            "op": "implies",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@N ≥ @T。"
+                              },
+                              {
+                                "op": "atom",
+                                "text": "H(@H,@N) ∈ localSpace(@H,@N,@r)。"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "op": "forall",
+                        "name": "u",
+                        "domain": "Nat",
+                        "depends": [],
+                        "body": {
+                          "op": "implies",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "0 ≤ @u < @r。"
+                            },
+                            {
+                              "op": "not",
+                              "args": [
+                                {
+                                  "op": "exists",
+                                  "name": "U",
+                                  "domain": "Nat",
+                                  "depends": [
+                                    "H",
+                                    "u"
+                                  ],
+                                  "body": {
+                                    "op": "forall",
+                                    "name": "N",
+                                    "domain": "Λ(@H)",
+                                    "depends": [
+                                      "H"
+                                    ],
+                                    "body": {
+                                      "op": "implies",
+                                      "args": [
+                                        {
+                                          "op": "atom",
+                                          "text": "@N ≥ @U。"
+                                        },
+                                        {
+                                          "op": "atom",
+                                          "text": "H(@H,@N) ∈ localSpace(@H,@N,@u)。"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "op": "forall",
+                        "name": "k",
+                        "domain": "Nat",
+                        "depends": [],
+                        "body": {
+                          "op": "implies",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "@k > @r。"
+                            },
+                            {
+                              "op": "exists",
+                              "name": "B",
+                              "domain": "Nat",
+                              "depends": [
+                                "H",
+                                "k"
+                              ],
+                              "body": {
+                                "op": "forall",
+                                "name": "N",
+                                "domain": "Λ(@H)",
+                                "depends": [
+                                  "H"
+                                ],
+                                "body": {
+                                  "op": "implies",
+                                  "args": [
+                                    {
+                                      "op": "atom",
+                                      "text": "@N ≥ @B。"
+                                    },
+                                    {
+                                      "op": "forall",
+                                      "name": "Q",
+                                      "domain": "localSpace(@H,@N,@k)",
+                                      "depends": [
+                                        "H",
+                                        "N",
+                                        "k"
+                                      ],
+                                      "body": {
+                                        "op": "implies",
+                                        "args": [
+                                          {
+                                            "op": "atom",
+                                            "text": "[H(@H,@N), @Q] = 0 于 End_ℂ(K(@H,@N))。"
+                                          },
+                                          {
+                                            "op": "atom",
+                                            "text": "@Q ∈ localSpace(@H,@N,@r)。"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "negation": "在 applicable 成立的固定链族 H 上，令 r 为完整 H_N 在充分大允许尺寸上的最小局部范围上界。否定 property 的充要证据是存在同一个固定自然数 k>r，使得对每个自然数阈值 B，都存在 N∈Λ 且 N≥B，以及作用在完整空间 K_N 上的复线性算符 Q∈L_{N,k}，满足 [H_N,Q]=0 且 Q∉L_{N,r}。这些 Q 可随 N 改变，精确范围落在 r+1 至 k，且可在任意大的允许尺寸上找到。有限多个例外尺寸、只在随 N 增长的上界下找到的见证，或在适用范围之外得到的例子，单凭这些信息均不足以否定该判据。"
+        },
+        {
+          "applicable": {
+            "op": "given",
+            "name": "H",
+            "domain": "chainFamily",
+            "depends": [],
+            "body": {
+              "op": "and",
+              "args": [
+                {
+                  "op": "atom",
+                  "text": "Λ(@H) 是正整数集的无界子集，因而非空。@H 是一维链族，采用一个固定边界，模型参数各取其规定域内的一个固定值。"
+                },
+                {
+                  "op": "exists",
+                  "name": "d",
+                  "domain": "Nat",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "@d ≥ 2，且 @d 有限。允许任意满足张量积约定的在位自由度，包括任意固定正整数或正半整数自旋 s，此时 @d = 2s+1。"
+                      },
+                      {
+                        "op": "forall",
+                        "name": "N",
+                        "domain": "Λ(@H)",
+                        "depends": [
+                          "H"
+                        ],
+                        "body": {
+                          "op": "atom",
+                          "text": "长度 @N 的每个站点均取 V = ℂ^@d。无物理约束，作用空间为完整的 K(@N) = V^(⊗@N)，维数为 @d^@N，不选取对称性扇区。不同站点上的算符对易，@H[@N] ∈ End(K(@N)) 且 @H[@N]† = @H[@N]。"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "op": "exists",
+                  "name": "t",
+                  "domain": "整数 ≥ 0",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "exists",
+                    "name": "T",
+                    "domain": "Nat",
+                    "depends": [
+                      "H",
+                      "t"
+                    ],
+                    "body": {
+                      "op": "forall",
+                      "name": "N",
+                      "domain": "Λ(@H)",
+                      "depends": [
+                        "H"
+                      ],
+                      "body": {
+                        "op": "implies",
+                        "args": [
+                          {
+                            "op": "atom",
+                            "text": "@N ≥ @T"
+                          },
+                          {
+                            "op": "atom",
+                            "text": "@H[@N] ∈ localSpace(@H,@N,@t)。这是全链恒等算符与支撑包含于至多 @t 个连续站点之内的各算符的复线性张成。每项在区间外作用为恒等，各项可选不同区间及独立系数。@t = 0 时此空间为 ℂI。耦合可随位置而变。"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "op": "atom",
+                  "text": "@H 的固定边界同时决定 localSpace 的连续区间及对易子中使用的完整哈密顿量。环的区间可以跨闭合键，开链的区间限于两端之内。扭转闭合键或端场按其定义计入完整哈密顿量。各边界分别给出链族。"
+                }
+              ]
+            }
+          },
+          "property": {
+            "op": "given",
+            "name": "H",
+            "domain": "chainFamily",
+            "depends": [],
+            "body": {
+              "op": "given",
+              "name": "r",
+              "domain": "min{u ∈ ℤ≥0 | 存在自然数阈值，使每个达到阈值的长度 n ∈ Λ(@H) 均满足 @H[n] ∈ localSpace(@H,n,u)}",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "forall",
+                "name": "k",
+                "domain": "{u ∈ Nat | u > @r}",
+                "depends": [
+                  "H",
+                  "r"
+                ],
+                "body": {
+                  "op": "exists",
+                  "name": "B",
+                  "domain": "Nat",
+                  "depends": [
+                    "H",
+                    "k"
+                  ],
+                  "body": {
+                    "op": "forall",
+                    "name": "N",
+                    "domain": "{n ∈ Λ(@H) | n ≥ @B}",
+                    "depends": [
+                      "H",
+                      "B"
+                    ],
+                    "body": {
+                      "op": "forall",
+                      "name": "Q",
+                      "domain": "localSpace(@H,@N,@k)",
+                      "depends": [
+                        "H",
+                        "N",
+                        "k"
+                      ],
+                      "body": {
+                        "op": "implies",
+                        "args": [
+                          {
+                            "op": "atom",
+                            "text": "[@H[@N],@Q] = 0 于完整物理空间 K(@N) 上。@Q 可为任意复算符，可有位置相关系数或端部支撑，无自伴性或平移不变性要求。"
+                          },
+                          {
+                            "op": "atom",
+                            "text": "@Q ∈ localSpace(@H,@N,@r)，即 @Q 的精确作用范围（使其属于该长度下相应 localSpace 的最小非负整数）至多为 @r。"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "negation": "在 applicable 成立的固定链族 H 上，令 r 为其最小最终作用范围。足以且必须有一个固定自然数 k > r，使对每个自然数 B 都存在允许长度 N ∈ Λ、N ≥ B，以及全链复算符 Q ∈ ℒ_{N,k}，满足 [H_N,Q] = 0 且 Q ∉ ℒ_{N,r}。等价地，可在同一边界及参数下给出趋于无穷的允许长度序列及相应守恒量，其精确范围始终落在 [r+1,k]。有限多个例外长度不足以否定判据；若允许长度集有界或不存在有限的最终范围界，则链族超出适用范围。"
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAvitVVmdugyLDJvvomxUrKhikMixT4Gc0sXF\n/EmiEAcj5qpTP0UvJsKYXsNe8A+T7hTb8QuPkwnzXSwBTqJhkB\n-----END SSH SIGNATURE-----\n"
+}

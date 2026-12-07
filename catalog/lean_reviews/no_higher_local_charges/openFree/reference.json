@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "48958a022d862e144212d9d2699209a065a9199310de0738fa7c993131de0516",
+    "model": "gpt-6.2-astra",
+    "session": "01a251b1-98eb-76a2-88d1-35085009f248",
+    "answer": {
+      "applicable": "fun H : ChainFamily .openFree =>\n  (∀ M : ℕ, ∃ N : ℕ, N ∈ H.sizes ∧ M ≤ N) ∧\n  2 ≤ H.dim ∧\n  (∀ (N : ℕ) (hN : N ∈ H.sizes), Matrix.IsHermitian (H.hamiltonian N hN)) ∧\n  (∃ (t : ℕ) (B : ℕ), ∀ (N : ℕ) (hN : N ∈ H.sizes), B ≤ N →\n    H.hamiltonian N hN ∈ Chain.rangeLE (Fin H.dim) .openFree N t)",
+      "property": "fun H : ChainFamily .openFree =>\n  let eventualRange : ℕ → Prop := fun t =>\n    ∃ B : ℕ, ∀ (N : ℕ) (hN : N ∈ H.sizes), B ≤ N →\n      H.hamiltonian N hN ∈ Chain.rangeLE (Fin H.dim) .openFree N t\n  ∃ r : ℕ, eventualRange r ∧ (∀ t : ℕ, eventualRange t → r ≤ t) ∧\n    (∀ k : ℕ, r < k → ∃ B : ℕ, ∀ (N : ℕ) (hN : N ∈ H.sizes), B ≤ N →\n      ∀ Q : Op (Fin H.dim) (Fin N),\n        Chain.IsLocalCharge .openFree k (H.hamiltonian N hN) Q →\n        Q ∈ Chain.rangeLE (Fin H.dim) .openFree N r)",
+      "rationale": "The chain family already supplies positive allowed lengths, a common finite on-site dimension, and Hamiltonians on the full tensor products. Applicability adds unbounded lengths, dimension at least two, self-adjointness at every allowed length, and an eventual uniform range bound. The property selects the least such bound r. For each k > r, one threshold works for every candidate charge at every allowed length beyond it. IsLocalCharge expresses both membership in the open-chain local space and commutation with the full Hamiltonian."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECT7+A3lmYxRp+oB4ogspADCNrInbzeXq3wLl\nm4n9xxJch/4DVFVEkjHDlfDewNWXdw2l1n4tv+j5LlJQ0e51AE\n-----END SSH SIGNATURE-----\n"
+}

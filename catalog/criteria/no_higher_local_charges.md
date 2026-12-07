@@ -49,3 +49,14 @@ Mizuki Sanatani, Yuuya Chiba and Naoto Shiraishi use the absence of conserved qu
 For uniform isotropic nearest-neighbor chains of arbitrary spin, the nonintegrable branch of the dichotomy of Naoto Shiraishi and Mizuki Sanatani excludes exact ranges $3\le\ell\le N/2-1$, giving $B=2k+2$. [`Shiraishi2026`, main theorem following Eq. (2)](https://arxiv.org/html/2504.14315v4#S0.E2)
 
 For the spin-1/2 mixed-field Ising chain with nonzero exchange and nonzero longitudinal and transverse fields, Yuuya Chiba proves the exclusion for periodic and open boundaries separately. Applying the criterion to another Hamiltonian or boundary requires establishing the stated exclusion for that family. [`Chiba2024`, Secs. III and V, Eqs. (11) and (132)](https://arxiv.org/pdf/2307.16703v3)
+
+## Lean correspondence
+
+| Specification | Lean declaration |
+| --- | --- |
+| Scope | `Applicable` requires on-site dimension at least two, unbounded allowed lengths, self-adjointness at every allowed length and an eventual finite range bound. `ChainFamily` supplies the positive lengths and the full tensor-product operator spaces. |
+| Interaction range | `EventualRange H t` means that the full Hamiltonian lies in `Chain.rangeLE` at bound $t$ at every sufficiently large allowed size. `IsInteractionRange H r` requires $r$ to be the least such bound. |
+| Criterion condition | `Satisfies` uses that least bound, then quantifies over each $k>r$, a threshold $B$, allowed lengths $N\ge B$ and all operators $Q$, in that order. `Chain.IsLocalCharge` tests the selected boundary's local space and commutation with the Hamiltonian. The conclusion places $Q$ in the range-$r$ space. |
+| Test cases | `of_half_size_window` takes $B=2k$. `not_of_cofinal_range_three` uses exact range three at arbitrarily large lengths. `zero_interaction_range` and `zero_fails` give the cutoff and the one-site counterexample for the zero Hamiltonian. |
+
+The two registered declarations are `NoHigherLocalCharges.periodic` and `NoHigherLocalCharges.openFree`. Both specialize the same predicate to the boundary carried by the chain family. [Criterion definitions](../../Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean) · [Test case proofs](../../Lean4QIntegrability/Criteria/NoHigherLocalCharges/Examples.lean) · [Registration](no_higher_local_charges.toml)

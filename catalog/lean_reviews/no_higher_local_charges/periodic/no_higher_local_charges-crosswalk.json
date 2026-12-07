@@ -1,0 +1,24 @@
+{
+  "payload": {
+    "stage": "no_higher_local_charges-crosswalk",
+    "parent": "0830111eb290866a1af3a712aeb11f061fda8051051b084e69855ef5c84e6e22",
+    "prompt_sha256": "3c74c776f69125e6d2a12b2852080f202969854e4c45486b6d99e3ce08546df9",
+    "model": "gpt-6.2-astra",
+    "session": "01a251ba-a70f-7501-b43a-ea5c20063312",
+    "answer": {
+      "lean:NoHigherLocalCharges.periodic": {
+        "status": "match",
+        "location": "Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean, declarations `periodic`, `criterion`, `Applicable`, `EventualRange`, `IsInteractionRange`, and `Satisfies`.",
+        "evidence": [
+          "`periodic` elaborates to `criterion Boundary.periodic` on `ChainFamily Boundary.periodic`. `Criterion.mk` assigns `Applicable` to the scope and `Satisfies` to the property. The family fixes both the boundary and one finite on-site dimension d across all lengths.",
+          "`ChainFamily.positive` requires every allowed N to be positive. `Applicable` requires d ≥ 2, an allowed N ≥ M for every natural M, and a Hermitian full Hamiltonian at every allowed N, including small lengths. `Op (Fin d) (Fin N)` is a complex matrix indexed by configurations `Fin N → Fin d`, giving the full unconstrained tensor-product space of the sites catalog.",
+          "`Chain.rangeLE` takes the complex span of the identity and arbitrary matrices embedded on intervals of length m ≤ N and m ≤ k. `Boundary.starts periodic` admits every start, and `Chain.shift` uses `(start + offset) % N`, including intervals across the closing bond. `Op.embed` acts as the identity off the interval. Each summand can have its own start and coefficient, as required by `localSpace`. At k = 0 the empty-interval matrices contribute only scalar identities. At k ≥ N an interval of length N admits every full-chain operator.",
+          "`Applicable` requires some natural t with `EventualRange H t`: one threshold M works for every allowed N ≥ M, testing the supplied full H_N in the periodic range-t space. `IsInteractionRange H r` makes r the least such t, including zero. Thus `Satisfies` selects a unique r fixed by H before quantifying over k. Position-dependent couplings and closing-bond contributions enter through that same H_N.",
+          "For every natural k > r, `Satisfies` requires one natural B, then quantifies over every allowed N ≥ B and every complex operator Q at that N. B may depend on H and k and is uniform in N and Q. `Chain.IsLocalCharge` requires periodic range-k membership and `Commute H_N Q`, equivalently [H_N,Q] = 0. The conclusion requires periodic range-r membership. Q has no Hermiticity or translation-invariance restriction, and every conserved Q of exact range at most r is allowed.",
+          "`previous` is null, so there are no earlier clauses to compare."
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEC+vEJg5tqPQ0ZM1sCKIdBUSQ7eJzZ9NnYV2z\n/aF8oEGphV19ZLUWUg3Oz7qcEmAtKvdeHUgeV1uKX7QgoMD80I\n-----END SSH SIGNATURE-----\n"
+}

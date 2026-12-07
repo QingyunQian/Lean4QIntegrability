@@ -1,0 +1,38 @@
+--! below_cutoff
+theorem belowCutoffAcceptsZero (b : Boundary) : (criterion b).property (zeroChain b) := by
+  exact ⟨0, zeroRange b, fun k hk => (Nat.not_lt_zero k hk).elim⟩
+
+--! from_one
+theorem fromOneRejectsShort (b : Boundary) : ¬ (criterion b).property (shortZero b) := by
+  rintro ⟨r, hr, all⟩
+  obtain rfl := (shortRange b).unique hr
+  have one := prefixRange b (by decide : 0 < 2) (by decide : 1 ≤ 2)
+  have rejected := all 1 (by decide) 2 (Or.inl rfl) (by decide)
+    (prefixZ 1 2).matrix ⟨one.1, Commute.zero_left _⟩
+  exact (by decide : ¬ 1 ≤ 0) (one.2 rejected)
+
+--! after_length
+theorem afterLengthAcceptsZero (b : Boundary) : (criterion b).property (zeroChain b) := by
+  exact ⟨0, zeroRange b, fun _ _ N _ => ⟨N+1, fun h => (Nat.not_succ_le_self N h).elim⟩⟩
+
+--! move_dimension
+theorem movedDimension (b : Boundary) : (criterion b).applicable (scalarChain b) ∧
+    ¬ (criterion b).property (scalarChain b) :=
+  ⟨⟨fun B => ⟨B+1, Nat.zero_lt_succ _, Nat.le_succ _⟩,
+    fun _ _ => Matrix.isHermitian_zero, 0, (scalarRange b).1⟩,
+    fun h => (by decide : ¬ 2 ≤ 1) h.1⟩
+
+--! uniform
+theorem sharedCutoff {b} (H : ChainFamily b) {r : ℕ} (hr : IsInteractionRange H r) :
+    (criterion b).property H ↔ ∃ B : ℕ, ∀ k > r, ∀ N ≥ B, reductionAt H r k N := by
+  constructor
+  · rintro ⟨s, hs, B, absence⟩
+    obtain rfl := hr.unique hs
+    exact ⟨B, fun k hk N hB hn => absence k hk N hn hB⟩
+  · rintro ⟨B, bound⟩
+    exact ⟨r, hr, B, fun k hk N hn hB => bound k hk N hB hn⟩
+
+/-- Apply the audited synthetic obstruction at k=N to refute a common cutoff. -/
+theorem syntheticNoShared : ¬ ∃ B : ℕ, ∀ k > 2, ∀ N ≥ B, k < N := by
+  rintro ⟨B, h⟩
+  exact (Nat.lt_irrefl _) (h (B+3) (by omega) (B+3) (by omega))

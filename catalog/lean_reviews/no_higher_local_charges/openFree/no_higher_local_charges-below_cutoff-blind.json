@@ -1,0 +1,217 @@
+{
+  "payload": {
+    "stage": "no_higher_local_charges-below_cutoff-blind",
+    "parent": "e251e71dc0a57577d094113b6f743c2212d76e7554150d49dcd1635111c4aabf",
+    "prompt_sha256": "e919103d47551d40822f9b9a36fb5f6a053031f8e7620ea71314ec7a3b8997d3",
+    "model": "gpt-6.2-astra",
+    "session": "01a251b7-31c7-7bb0-8d46-8739d0a7aa0f",
+    "answer": {
+      "applicable": {
+        "op": "given",
+        "name": "H",
+        "domain": "ChainFamily(openFree)",
+        "depends": [],
+        "body": {
+          "op": "and",
+          "args": [
+            {
+              "op": "atom",
+              "text": "2 ≤ @H.dim"
+            },
+            {
+              "op": "forall",
+              "name": "m",
+              "domain": "ℕ",
+              "depends": [],
+              "body": {
+                "op": "exists",
+                "name": "n",
+                "domain": "@H.sizes",
+                "depends": [
+                  "H",
+                  "m"
+                ],
+                "body": {
+                  "op": "atom",
+                  "text": "@m ≤ @n"
+                }
+              }
+            },
+            {
+              "op": "forall",
+              "name": "n",
+              "domain": "@H.sizes",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "atom",
+                "text": "IsHermitian(@H.hamiltonian(@n))"
+              }
+            },
+            {
+              "op": "exists",
+              "name": "r",
+              "domain": "ℕ",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "exists",
+                "name": "N",
+                "domain": "ℕ",
+                "depends": [
+                  "H",
+                  "r"
+                ],
+                "body": {
+                  "op": "forall",
+                  "name": "n",
+                  "domain": "{n ∈ @H.sizes | @N ≤ n}",
+                  "depends": [
+                    "H",
+                    "N"
+                  ],
+                  "body": {
+                    "op": "atom",
+                    "text": "@H.hamiltonian(@n) ∈ rangeLE(Fin(@H.dim), openFree, @n, @r)"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "property": {
+        "op": "given",
+        "name": "H",
+        "domain": "ChainFamily(openFree)",
+        "depends": [],
+        "body": {
+          "op": "exists",
+          "name": "r",
+          "domain": "ℕ",
+          "depends": [
+            "H"
+          ],
+          "body": {
+            "op": "and",
+            "args": [
+              {
+                "op": "exists",
+                "name": "N",
+                "domain": "ℕ",
+                "depends": [
+                  "H",
+                  "r"
+                ],
+                "body": {
+                  "op": "forall",
+                  "name": "n",
+                  "domain": "{n ∈ @H.sizes | @N ≤ n}",
+                  "depends": [
+                    "H",
+                    "N"
+                  ],
+                  "body": {
+                    "op": "atom",
+                    "text": "@H.hamiltonian(@n) ∈ rangeLE(Fin(@H.dim), openFree, @n, @r)"
+                  }
+                }
+              },
+              {
+                "op": "forall",
+                "name": "s",
+                "domain": "{s ∈ ℕ | s < @r}",
+                "depends": [
+                  "r"
+                ],
+                "body": {
+                  "op": "forall",
+                  "name": "M",
+                  "domain": "ℕ",
+                  "depends": [],
+                  "body": {
+                    "op": "exists",
+                    "name": "n",
+                    "domain": "{n ∈ @H.sizes | @M ≤ n}",
+                    "depends": [
+                      "H",
+                      "s",
+                      "M"
+                    ],
+                    "body": {
+                      "op": "atom",
+                      "text": "@H.hamiltonian(@n) ∉ rangeLE(Fin(@H.dim), openFree, @n, @s)"
+                    }
+                  }
+                }
+              },
+              {
+                "op": "forall",
+                "name": "k",
+                "domain": "{k ∈ ℕ | k < @r}",
+                "depends": [
+                  "r"
+                ],
+                "body": {
+                  "op": "exists",
+                  "name": "K",
+                  "domain": "ℕ",
+                  "depends": [
+                    "H",
+                    "r",
+                    "k"
+                  ],
+                  "body": {
+                    "op": "forall",
+                    "name": "n",
+                    "domain": "{n ∈ @H.sizes | @K ≤ n}",
+                    "depends": [
+                      "H",
+                      "K"
+                    ],
+                    "body": {
+                      "op": "forall",
+                      "name": "Q",
+                      "domain": "Op(Fin(@H.dim), Fin(@n))",
+                      "depends": [
+                        "H",
+                        "n"
+                      ],
+                      "body": {
+                        "op": "implies",
+                        "args": [
+                          {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@Q ∈ rangeLE(Fin(@H.dim), openFree, @n, @k)"
+                              },
+                              {
+                                "op": "atom",
+                                "text": "@H.hamiltonian(@n) * @Q = @Q * @H.hamiltonian(@n)"
+                              }
+                            ]
+                          },
+                          {
+                            "op": "atom",
+                            "text": "@Q ∈ rangeLE(Fin(@H.dim), openFree, @n, @r)"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "negation": "Within applicability, the natural numbers that eventually bound the Hamiltonian range form a nonempty set and hence have a least element r. A violation would require a fixed k < r such that for every threshold K there are an allowed size n ≥ K and an operator Q commuting with H.hamiltonian(n) that belongs to rangeLE at k but lies outside rangeLE at r. Such evidence is impossible: every generator of the open-free span at k is also a generator at r, so the former span is contained in the latter at every size.",
+      "ambiguities": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECDY7gQMqk+fiMxuwoTFKXRRZEMHqHkJfVWAk\n2G/npH6ulA0pbG47wOVyASLC/jrk79hrSG74Ww7iDnDMaz1SQH\n-----END SSH SIGNATURE-----\n"
+}
