@@ -1,0 +1,17 @@
+{
+  "payload": {
+    "stage": "xxz-original-blind",
+    "parent": "fd260f09291b040f1235f8dcd94b302f1c6cbf6313a0702196921e9329ddf4a6",
+    "prompt_sha256": "59e1e95298dd8cbc9fea648f342a2659df7c3c074625dd9ca0f818af7b8d12f5",
+    "model": "gpt-6.2-astra",
+    "session": "01a250a7-de72-7ee2-9ddf-9ba395b95cdf",
+    "answer": {
+      "code": "import json\nimport sys\n\n\ndef real_value(value):\n    if isinstance(value, list):\n        value, imag = value\n        if imag != 0:\n            raise ValueError('Expected a real coefficient')\n    return value\n\n\ndef solve(request):\n    n = request['n']\n    if type(n) is not int or n < 1:\n        raise ValueError('D6 requires a positive integer size')\n    parameters = request['parameters']\n    delta = real_value(parameters['D3'])\n    values = parameters['D1']\n    if len(values) != n:\n        raise ValueError('D1 requires one value per site at the requested size')\n    fields = [real_value(values[str(i)] if isinstance(values, dict) else values[i]) for i in range(n)]\n\n    dimension = 1 << n\n    basis = [format(column, f'0{n}b') for column in range(dimension)]\n    matrix = [[0] * dimension for _ in basis]\n    for column, ket in enumerate(basis):\n        signs = [1 if bit == '0' else -1 for bit in ket]\n        diagonal = sum(h * z for h, z in zip(fields, signs))\n        for i in range(n - 1):\n            diagonal += delta * signs[i] * signs[i + 1]\n            if ket[i] != ket[i + 1]:\n                flip_mask = 3 << (n - 2 - i)\n                matrix[column ^ flip_mask][column] += 2\n        matrix[column][column] = diagonal\n    return {'basis': basis, 'matrix': matrix}\n\n\nif __name__ == '__main__':\n    json.dump(solve(json.load(sys.stdin)), sys.stdout, allow_nan=False)\n",
+      "reading": "D6 fixes D4 at openFree for every registry ID. The local state space is Fin 2, the allowed sizes are integers n ≥ 1, and each matrix index is a function Fin n → Fin 2. D3 is a real scalar Δ. D1 is a family assigning each natural size m a function Fin m → ℝ, including the empty function at m = 0. At the requested size write h_i = D1(n,i). The Hamiltonian is H = ∑_{0 ≤ i < n−1}(X_i X_{i+1} + Y_i Y_{i+1} + Δ Z_i Z_{i+1}) + ∑_{0 ≤ i < n} h_i Z_i, with the Pauli matrices as supplied. A length-k product starts at i ∈ Fin n satisfying i+k ≤ n. Its factors multiply in increasing offset order at sites (i+j) mod n. This start condition keeps all sites of each admitted product distinct. At n = 1 only h_0 Z_0 survives. In each input column Z_i contributes the sign +1 on 0 and −1 on 1. On a bond with equal bits the X and Y flip amplitudes cancel. On unequal bits they add to 2 in the row with those bits exchanged.",
+      "ambiguities": [
+        "The material specifies the domain of D1 but leaves its JSON encoding unspecified. The program accepts its restriction to the requested size as a length-n array in site order or an object keyed by decimal site index."
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDpczFFQoChnXuzhPhKPcUIN1jhpQtPBfPOvd\nK/tSmUtG2bHRF937T5Op3Lf/KXtfUQt/1UZTzMVR1Cg+sR1SMD\n-----END SSH SIGNATURE-----\n"
+}

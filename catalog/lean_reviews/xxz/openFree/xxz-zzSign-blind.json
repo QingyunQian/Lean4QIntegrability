@@ -1,0 +1,17 @@
+{
+  "payload": {
+    "stage": "xxz-zzSign-blind",
+    "parent": "28e5453761fd07ca295681f6f3e115c918cf1cff44333dd5f116ea6026a39451",
+    "prompt_sha256": "0c09050669827d79a91a82d6886bc2f6932f1d951d8b6afdfc1a551b551424d1",
+    "model": "gpt-6.2-astra",
+    "session": "01a250a9-bc5d-7141-ab64-ad872730ee6e",
+    "answer": {
+      "code": "import json\nimport sys\n\n\ndef real(value):\n    if isinstance(value, list):\n        value, imag = value\n        if imag != 0:\n            raise ValueError('Expected a real parameter')\n    return value\n\n\ndef solve(request):\n    n = request['n']\n    if type(n) is not int or n < 1:\n        raise ValueError('Expected a positive integer size')\n    params = request['parameters']\n    coupling = real(params['D3'])\n    field = [real(value) for value in params['D1']]\n    if len(field) != n:\n        raise ValueError('Expected one D1 value per site')\n\n    dimension = 1 << n\n    basis = [format(col, f'0{n}b') for col in range(dimension)]\n    matrix = [[0] * dimension for _ in basis]\n    for col, ket in enumerate(basis):\n        z = [1 if bit == '0' else -1 for bit in ket]\n        diagonal = sum(h * spin for h, spin in zip(field, z))\n        for i in range(n - 1):\n            diagonal -= coupling * z[i] * z[i + 1]\n            if z[i] != z[i + 1]:\n                row = col ^ (3 << (n - 2 - i))\n                matrix[row][col] += 2\n        matrix[col][col] = diagonal\n    return {'basis': basis, 'matrix': matrix}\n\n\nif __name__ == '__main__':\n    json.dump(solve(json.load(sys.stdin)), sys.stdout)\n",
+      "reading": "D6 fixes the openFree boundary for every request. Its family has local dimension 2 and admits every integer size n ≥ 1. D3 is a real scalar. D1 assigns a real value D1(n,i) to each natural size n and each i ∈ Fin n. At the requested size, H = Σ_{i=0}^{n−2}(X_i X_{i+1} + Y_i Y_{i+1} − D3 Z_i Z_{i+1}) + Σ_{i=0}^{n−1} D1(n,i) Z_i. Each site operator uses the given Pauli matrix at its site and the identity elsewhere. A length-k product starts at i ∈ Fin n satisfying i+k ≤ n. Its factors occur in increasing offset order, multiplying even if site indices coincide. For D6 the allowed starts prevent repetitions. At n=1 the bond sum is empty and H = D1(1,0) Z. In each input column, Z has eigenvalue +1 on 0 and −1 on 1. On a bond, XX+YY exchanges unequal bits with amplitude 2 and annihilates equal bits. D6 is the sole entry listed.",
+      "ambiguities": [
+        "The material gives D1 as a function without specifying its JSON encoding. The program reads its values at the requested size as a length-n array in site order."
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEA9pzUBed1IP61WRq3RfoDHXgJyjazXffZMTa\ne7QnT/SWY6CzrE2NkksSmGEMiztlu3zMqnLSdsH6xuUwXs6yAO\n-----END SSH SIGNATURE-----\n"
+}
