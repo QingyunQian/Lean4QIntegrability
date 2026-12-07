@@ -4,9 +4,13 @@ The rehearsal copies the repository, removes the receipts of one registered mode
 issues them again with throwaway keys. Every command is the one a review runner types.
 The reviewer sessions are the only part that is replayed: their answers are read from
 the receipts that the repository already holds for this model. The receipt of one
-parameter subdomain follows the approval, with the answers written below. While the
-model has no receipts in the repository there is nothing to replay, and the rehearsal
-says so and succeeds.
+parameter subdomain follows the approval, with the answers written below. A model
+without receipts in the repository leaves nothing to replay. The rehearsal then fails
+and names the receipts it lacks, so that it never passes without having run.
+
+With `--base`, the rehearsal runs only when a review tool changed since that commit:
+a file under `tasks/` outside the own directory of every review target. A submission
+adds such a directory for its entry and changes no tool, so it is not rehearsed.
 """
 
 import argparse
@@ -16,10 +20,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET, BOUNDARY = "xyz_longitudinal_field", "periodic"
+# Where the review targets live. A directory below it that holds `target.py` belongs
+# to one entry, except a `boundaries/` directory within it, see `lean_review.registry`.
+TARGETS = "tasks/lean_review/targets"
 KEYS = {
     "runner": ("MODEL_REVIEW_PUBLIC_KEY", "LEAN_REVIEW_PUBLIC_KEY"),
     "person": ("MODEL_HUMAN_PUBLIC_KEY", "LEAN_HUMAN_PUBLIC_KEY"),
@@ -323,18 +330,69 @@ class Rehearsal:
         self.log(f"Rehearsal of {TARGET}/{BOUNDARY} passed")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--verbose", action="store_true", help="Show every output")
-    parser.add_argument("--keep", action="store_true", help="Keep the copy")
-    args = parser.parse_args()
+def git(*args):
+    return subprocess.run(
+        ["git", *args], cwd=ROOT, text=True, capture_output=True, check=True
+    ).stdout
+
+
+def entry_folders(commit):
+    """The own directory of every review target at a commit."""
+    found = set()
+    for line in git("ls-tree", "-r", "--name-only", commit, "--", TARGETS).splitlines():
+        path = PurePosixPath(line)
+        if path.name == "target.py" and "boundaries" not in path.parts:
+            found.add(path.parent)
+    return found
+
+
+def tool_changes(base):
+    """The files under `tasks/` that changed since `base` and belong to no single entry.
+
+    A file belongs to an entry when it lies in the own directory of a review target,
+    at `base` or now, so that adding, changing or withdrawing an entry is no change of
+    a tool. The directory of a family, such as the hooks that its chains share, is.
+    """
+    own = entry_folders(base) | entry_folders("HEAD")
+    changed = git("diff", "--name-only", "--no-renames", base, "HEAD", "--", "tasks")
+    return [
+        line
+        for line in changed.splitlines()
+        if not own.intersection(PurePosixPath(line).parents)
+    ]
+
+
+def missing_receipts():
+    """The receipts of the rehearsed model that the repository lacks."""
     recorded = (
         ROOT / "catalog/reviews" / f"{TARGET}.json",
         ROOT / "catalog/lean_reviews" / TARGET / BOUNDARY / "report.json",
     )
-    if not all(path.exists() for path in recorded):
-        print(f"No rehearsal: {TARGET}/{BOUNDARY} has no receipts in the repository")
-        return 0
+    return [path.relative_to(ROOT).as_posix() for path in recorded if not path.exists()]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--verbose", action="store_true", help="Show every output")
+    parser.add_argument("--keep", action="store_true", help="Keep the copy")
+    parser.add_argument(
+        "--base", help="Rehearse only if a review tool changed since this commit"
+    )
+    args = parser.parse_args()
+    if args.base:
+        changed = tool_changes(args.base)
+        if not changed:
+            print(f"No review tool changed since {args.base}, rehearsal skipped")
+            return 0
+        print("Review tools changed: " + ", ".join(changed), flush=True)
+    missing = missing_receipts()
+    if missing:
+        sys.exit(
+            f"No rehearsal: {TARGET}/{BOUNDARY} has no receipts in the repository, "
+            f"missing {', '.join(missing)}. Set TARGET, BOUNDARY and the SUBDOMAIN "
+            "tables of tasks/rehearse_submission.py to a model whose receipts the "
+            "repository holds"
+        )
     tmp = Path(tempfile.mkdtemp(prefix="rehearse-submission-"))
     try:
         tree = tmp / "repository"

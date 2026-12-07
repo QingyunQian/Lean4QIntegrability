@@ -120,7 +120,9 @@ jobs:
             base=$(git merge-base HEAD "origin/$DEFAULT_BRANCH")
           fi
           python3 tasks/review_lean.py check --base "$base"
-      # Issue the receipts of one model again in a copy, with throwaway keys.
+      # Issue the receipts of one model again in a copy, with throwaway keys. A change
+      # under tasks/ counts unless it lies in the own directory of a review target, which
+      # is what a submission adds. The rehearsal fails while its model has no receipts.
       - name: Rehearse a submission when the review tools changed
         env:
           BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -130,11 +132,7 @@ jobs:
           if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
             base=$(git merge-base HEAD "origin/$DEFAULT_BRANCH")
           fi
-          if git diff --quiet "$base" HEAD -- tasks; then
-            echo "No change under tasks/, rehearsal skipped"
-          else
-            python3 tasks/rehearse_submission.py
-          fi
+          python3 tasks/rehearse_submission.py --base "$base"
   core:
     runs-on: ubuntu-latest
     permissions:
