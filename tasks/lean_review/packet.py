@@ -161,8 +161,7 @@ def inspect(name, variant="original", boundary="periodic", roots=None):
     """
     spec = mapping(name)
     if roots is None:
-        roots = [declaration(spec, boundary)]
-        roots.extend(getattr(registry.settings(name, boundary), "EXTRA_ROOTS", ()))
+        roots = [declaration(spec, boundary), *further_roots(name, boundary)]
     roots = [PREFIX + x for x in roots]
     output = lean(
         name,
@@ -417,10 +416,30 @@ def boundary_view(blocks, boundary):
     return found
 
 
+# The key of the check that the audit answers for a further entry, before its declaration.
+FURTHER = "further_entry:"
+
+
+def further_roots(name, boundary):
+    """The declarations that the report of a boundary reviews beside its registered entry.
+
+    The `target.py` of the boundary lists them as EXTRA_ROOTS: the predicate of a
+    subdomain that restricts the chain length, and the family restricted to it. A
+    report without such a table reviews the registered entry alone.
+    """
+    return tuple(getattr(registry.settings(name, boundary), "EXTRA_ROOTS", ()))
+
+
+def further_checks(name, boundary):
+    """The checks that the audit answers beside the standing ones: one for each further
+    entry, keyed by its declaration. The family words what each asks, and a target
+    names no check of its own."""
+    return [FURTHER + root for root in further_roots(name, boundary)]
+
+
 def kept_subdomains(name, boundary):
     """The subdomains whose predicates the report of a boundary reviews as extra roots."""
-    extra = getattr(registry.settings(name, boundary), "EXTRA_ROOTS", ())
-    return {root.rsplit(".", 1)[-1] for root in extra}
+    return {root.rsplit(".", 1)[-1] for root in further_roots(name, boundary)}
 
 
 def boundary_reading(blocks, boundary, keep=()):

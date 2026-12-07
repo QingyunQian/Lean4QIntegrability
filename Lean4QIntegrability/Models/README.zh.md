@@ -37,6 +37,25 @@ noncomputable def periodic : Model (ChainFamily .periodic) where
 
 **参数域。** 预期结果用到的每个命名子域在 `Conditions.lean` 中写成 `Param → Prop` 的谓词，名字与模型文档中的子域 ID、预期结果中的 `condition` 一致。只补一个参数域也可以单独提交。
 
+**限制链长的参数域。** 谓词的类型是 `Param → Prop`，只约束参数。子域表的一行还限制链长时，例如只取偶数 $N$，谓词表达不了这一点。谓词照常写，它所谈的尺寸作为前提写在谓词里面。再在 `Conditions.lean` 中加上限制到这个参数域的链族。它是一个类型为 `Model (ChainFamily .<boundary>)` 的声明：`Param` 是满足谓词的参数构成的子类型，`sizes` 是这一行允许的链长，Hamiltonian 在这样的尺寸上取这种边界登记声明的 Hamiltonian。
+
+```lean
+def evenField (p : Parameters) : Prop :=
+  ∃ a : ℝ, a ≠ 0 ∧ ∀ N, 0 < N → Even N → ∀ j : Fin N, p.h N j = (-1) ^ j.val * a
+
+noncomputable def evenPeriodic : Model (ChainFamily .periodic) where
+  Param := {p : Parameters // evenField p}
+  family := fun p =>
+    { dim := 2
+      sizes := {N | 0 < N ∧ Even N}
+      positive := fun _ h => h.1
+      hamiltonian := fun N _ => hamiltonian .periodic p.1 N }
+```
+
+谓词在 `[conditions]` 下登记。受限链族随它所在边界的报告一起复核。在对象目录的 `boundaries/<boundary>/target.py` 中，把谓词和链族列为 `EXTRA_ROOTS`，在 `DOMAIN_VARIANTS` 中至少给出一条针对它们的变异，并在 `domain_sources` 中为每条变异给出一个命题和它的两条证明。这三张表的写法和复核随后检查的内容见 [Lean 表述复核流程](../../tasks/lean_review/README.md)的「限制链长的子域」一节。在模型文档中，把这项限制写在子域表该行的「精确条件」一格里。受限链族的说明写进「Lean correspondence」中它所在边界的小节，不写在 `### Parameter subdomains` 之下，边界的复核不读那里。
+
+TOML 目前没有登记受限链族的键。生成器把每条预期结果陈述在 `[boundaries]` 登记的声明上，包括它的全部尺寸，所以这样的参数域上的预期结果会成为一条同时涉及被排除链长的命题。注册表怎样引用受限链族，是 Lean 表述复核流程「待定事项」的第 5 项。在为这样的参数域提交定稿的预期结果之前，先与维护者商定。
+
 **常用引理。** 判据的适用范围通常要求自伴性和作用范围。把它们作为模型的定理一并证明，后面每条预期结果都能直接引用。这些证明用到的引理放在模型旁边。多个模型共用的引理可以提议收录到 `Knowledge/`，在 PR 中说明。CI 的 `knowledge` 任务在维护者签批新增声明之前不会通过。[向 Knowledge 收录声明](../Knowledge/README.md)
 
 **对照自然语言表述核对。** 用模型文档的「测试用例」检查 Lean 表述的符号、归一化和边界计数。

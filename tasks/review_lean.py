@@ -19,6 +19,7 @@ from lean_review import (
 )
 from lean_review.crosswalk import review_crosswalk
 from lean_review.packet import (
+    FURTHER,
     HERE,
     REVIEW_BOUNDARIES,
     ROOT,
@@ -397,6 +398,17 @@ def adjudicate(name, audit, result, boundary="periodic", unreviewed=()):
             # rejects the formalization only once the kernel has confirmed it.
             settled = result.get("discrepancies", {}).get(key)
             finding = discrepancy.finding(key, check, settled)
+            if key.startswith(FURTHER) and finding["decision"] == "reading_corrected":
+                # A further entry differs from the registered one in its sizes and
+                # its parameters. A matrix entry of the registered declaration that
+                # has the specified value says nothing of either.
+                finding = {
+                    "check": key,
+                    "decision": "human",
+                    "evidence": check["evidence"],
+                    "unverified": "The check is about a further entry, and no matrix "
+                    "entry of the registered declaration settles its domain.",
+                }
         elif (
             key == "sizes"
             and check["status"] != "mismatch"

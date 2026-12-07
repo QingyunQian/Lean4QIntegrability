@@ -37,6 +37,25 @@ When an existing definition fixes its boundary, for example a `hamiltonian` that
 
 **Parameter subdomains.** Write each named subdomain used by an expected result as a predicate `Param → Prop` in `Conditions.lean`. Its name matches the subdomain ID in the model specification and the `condition` of the expected result. You can also submit a single subdomain on its own.
 
+**Subdomains that restrict the chain length.** A predicate has the type `Param → Prop` and restricts the parameters alone. When the row of a subdomain also restricts the chain length, for example to even $N$, the predicate cannot express this. Write the predicate as usual, with the sizes it speaks of as hypotheses inside it. Then add to `Conditions.lean` the family restricted to the subdomain. It is a declaration of type `Model (ChainFamily .<boundary>)` whose `Param` is the subtype of the parameters that satisfy the predicate, whose `sizes` are the chain lengths that the row admits, and whose Hamiltonian at such a size is that of the registered declaration of the boundary.
+
+```lean
+def evenField (p : Parameters) : Prop :=
+  ∃ a : ℝ, a ≠ 0 ∧ ∀ N, 0 < N → Even N → ∀ j : Fin N, p.h N j = (-1) ^ j.val * a
+
+noncomputable def evenPeriodic : Model (ChainFamily .periodic) where
+  Param := {p : Parameters // evenField p}
+  family := fun p =>
+    { dim := 2
+      sizes := {N | 0 < N ∧ Even N}
+      positive := fun _ h => h.1
+      hamiltonian := fun N _ => hamiltonian .periodic p.1 N }
+```
+
+Register the predicate under `[conditions]`. The restricted family is reviewed with the report of its boundary. In `boundaries/<boundary>/target.py` of the review settings, list the predicate and the family as `EXTRA_ROOTS`, give at least one mutation of them in `DOMAIN_VARIANTS`, and give for each mutation a fact with its two proofs in `domain_sources`. The section “限制链长的子域” of the [Lean formalization review](../../tasks/lean_review/README.md) describes the three tables and what the review then checks. In the specification, state the restriction in the “Exact condition” cell of the subdomain row. Describe the restricted family in the subsection of its boundary within “Lean correspondence”, and not under `### Parameter subdomains`, which the review of a boundary does not read.
+
+The TOML has no key for a restricted family yet. The generator states every expected result on the declaration registered under `[boundaries]`, at all of its sizes, so an expected result on such a subdomain would become a proposition about the chain lengths that the subdomain excludes as well. How the registry names a restricted family is item 5 under “待定事项” of the Lean formalization review. Settle it with the maintainers before you submit a final expected result on such a subdomain.
+
 **Common lemmas.** The scope of a criterion usually places requirements on self-adjointness and on the interaction range. Prove these as theorems about the model, so that every later expected result can cite them directly. Keep the lemmas that these proofs need beside the model. A lemma that several models share can be proposed for `Knowledge/`. Say so in the PR. The `knowledge` CI check fails until a maintainer signs an approval of the new declarations. [Adding to Knowledge](../Knowledge/README.md)
 
 **Check against the specification.** Use the “Test cases” of the model specification to check the signs, normalization and boundary counting of the Lean formalization.
