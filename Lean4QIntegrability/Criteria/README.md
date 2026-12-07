@@ -37,12 +37,15 @@ periodic = "NoLocalCharges.criterion"
 
 `[boundaries]` maps each boundary ID to the Lean declaration of the criterion on this boundary. Each formalized boundary takes one row. When the settings table lists boundaries, only those boundaries can be registered here. The proposition of an expected result is generated only when the model and the criterion have both registered its boundary. A declaration for another boundary is never used in its place.
 
+`lake build` compiles only the modules that the root module `Lean4QIntegrability.lean` imports, directly or through other modules. A file that nothing imports is never compiled, and the build passes all the same. Add a `public import` line for the `module` to the root module, and one line for each other file of the criterion's directory that this module does not import. `python3 tasks/check_criteria.py` checks that the `module` can be reached from the root module along `import` lines. It does not check the other files of the directory.
+
 Then add a “Lean correspondence” section at the end of the criterion specification. Link the Lean file, give a table of the declarations that correspond to the scope and to the criterion condition, and explain the key notation and quantifiers.
 
 ## Checks before submission
 
 ```sh
 lake build --wfail
+python3 tasks/check_criteria.py
 python3 tasks/generate.py
 python3 tasks/status.py
 python3 tasks/review_lean.py check --base origin/main

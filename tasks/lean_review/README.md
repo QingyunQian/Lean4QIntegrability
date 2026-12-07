@@ -244,7 +244,7 @@ python3 tasks/review_lean.py sections --base HEAD
 | 检查 | 验证什么 | 现状 |
 | --- | --- | --- |
 | 构建 | `lake build --wfail` 零警告通过 | 已有 |
-| 登记 | TOML 中的声明可解析，ID、`[boundaries]` 中的边界和子域名与文档一致，任务和状态页可重新生成 | 已有 |
+| 登记 | TOML 中的声明可解析，ID、`[boundaries]` 中的边界和子域名与文档一致，任务和状态页可重新生成。`module` 能从根模块 `Lean4QIntegrability.lean` 沿 `import` 到达，否则 `lake build` 不编译它，构建会空过 | 已有。`module` 的检查在 `check_models.py` 和 `check_criteria.py` 中 |
 | 声明类型 | 模型声明的类型为 `Model S`，判据声明为 `Criterion S`，参数域谓词为 `Param → Prop` | 模型和判据的报告按 TOML 的声明和类型编译。谓词的类型在它自己的回执中对每个登记边界的 `Param` 核对，覆盖没有任务引用的子域 |
 | 可信基 | 登记声明和用例引理的依赖中只有 `propext`、`Quot.sound`、`Classical.choice`，没有 `sorryAx` 和自定义公理 | 对登记入口和具名用例引理逐个检查，子域回执检查等价引理 |
 | 模型用例 | 见「模型用例」 | 试点核验一格点符号矩阵和两格点公开整列 |

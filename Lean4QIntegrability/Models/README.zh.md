@@ -10,6 +10,8 @@
 
 **文件。** 每个模型在 `Lean4QIntegrability/Models/<Model>/` 下有两个必需的文件。`Basic.lean` 存放参数类型、Hamiltonian、尺寸族和各边界的 `Model` 声明。`Conditions.lean` 导入 `Basic.lean`，存放 `[conditions]` 中登记的全部谓词以及它们之间的关系，例如一个子域包含于另一个子域。还没有任何参数域谓词时也提交这两个文件。这样补一个参数域的 PR 只改 `Conditions.lean` 和 TOML，从 diff 就能看出 Hamiltonian 没有变。目录下的其他文件可以自由命名，例如对照测试用例的检查。`python3 tasks/status.py` 检查这一布局，登记的声明放错文件时会报告。
 
+**根模块。** `lake build` 只编译根模块 `Lean4QIntegrability.lean` 直接或间接导入的模块。没有被导入的文件不会被编译，构建照样通过。在根模块中加一行 `public import Lean4QIntegrability.Models.<Model>.Conditions`，目录下不经它导入的其他文件也各加一行。`python3 tasks/check_models.py` 检查 TOML 的 `module` 能从根模块沿 `import` 到达，目录下的其他文件它不检查。
+
 **算符。** 单点基为 `B` 的 $N$ 格点算符的类型是 `Op B (Fin N)`，`ChainFamily` 取 `B = Fin dim`。`Op.site A j` 把单点矩阵 `A` 放在格点 `j` 上，`Op.embed` 放置多格点算符。`Chain.productSum b N w` 把写成单点矩阵乘积的局域项在边界 `b` 允许的位置上求和，在每个尺寸上都有定义。`Chain.translationSum` 对 $m$ 个不同格点上的算符求和，要求 $m\le N$。自旋 $1/2$ 的单点矩阵取自 `Pauli.matrix`。自旋 $s$ 的单点矩阵由 `Spin` 命名空间给出，定义在 `Spin.Level q` 上，其中 $q=2s$。[算符](../Core/Lattice/Operator.lean) · [链与边界](../Core/Lattice/Chain.lean) · [局域空间](../Core/Lattice/Locality.lean) · [自旋矩阵](../Core/Spin/Basic.lean)
 
 **边界。** 模型按边界逐一形式化，每种边界对应一个 `Model` 声明。只完成一部分边界也可以提交，其余边界列在状态页的「待形式化的边界」，以后可以单独认领。模型文档新增一种边界，或给已有模型补一种边界时，新写一个声明并在 TOML 中加一行，不修改已有边界的声明和它们依赖的定义。已有的命题、证明和验收记录因此保持不变。只要模型文档按[模型指南](../../catalog/models/README.zh.md)「只属于一种边界的文字」的写法，只在属于新边界的位置增补，已有边界的 Lean 复核也保持有效。每种边界的报告只读文档为这种边界写的内容，不读只为别的边界写的内容。各边界的声明共用同一个参数类型，`[conditions]` 中的谓词对每种边界都适用。`System` 类型要与边界相符。周期链使用 `ChainFamily .periodic`，判据在它上面按可以跨越首尾的连续区间定义局域性。自由端开链的连续区间不同，使用 `ChainFamily .openFree`，这样开链的模型声明在类型上就不能与周期链的判据声明配对。
@@ -66,6 +68,7 @@ nonzeroCouplings = "MixedFieldIsing.nonzeroCouplings"
 
 ```sh
 lake build --wfail
+python3 tasks/check_models.py
 python3 tasks/generate.py
 python3 tasks/status.py
 python3 tasks/review_lean.py check --base origin/main

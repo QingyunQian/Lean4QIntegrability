@@ -37,12 +37,15 @@ periodic = "NoLocalCharges.criterion"
 
 `[boundaries]` 把边界 ID 映射到判据在这种边界上的 Lean 声明，每种已形式化的边界占一行。设定表列出了边界时，这里只能登记其中的边界。预期结果只在模型和判据都登记了它的边界时生成命题，另一种边界的声明不会被拿来代替。
 
+`lake build` 只编译根模块 `Lean4QIntegrability.lean` 直接或间接导入的模块。没有被导入的文件不会被编译，构建照样通过。在根模块中为 `module` 加一行 `public import`，判据目录下不经它导入的其他文件也各加一行。`python3 tasks/check_criteria.py` 检查 `module` 能从根模块沿 `import` 到达，目录下的其他文件它不检查。
+
 然后在判据文档末尾补写「Lean 对照」：链接 Lean 文件，用一张表列出适用范围和判别条件各自对应的声明，并解释关键记号和量词。
 
 ## 提交前检查
 
 ```sh
 lake build --wfail
+python3 tasks/check_criteria.py
 python3 tasks/generate.py
 python3 tasks/status.py
 python3 tasks/review_lean.py check --base origin/main
