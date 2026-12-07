@@ -3,11 +3,11 @@
     "binding": {
       "policy": "model-review-v6",
       "sections": {
-        "Title and summary": "cfc71e5034de3e187724cf32bf769496dbecc61245afec87a1a8c5f2ccd186e9",
-        "Hamiltonian": "7e142cd0af423700350a001addbf784d0bde20125399f974d8c5f2d3ebf00a9d",
+        "Title and summary": "c22833ffd3b38f8c71d3c661c3c5ea63816a25e7582a547907f29faa9c6e1d92",
+        "Hamiltonian": "bf7d79625184463722a9c3d4563dd0aff0bb84271d70c85e432d27e8b5d6f767",
         "Parameters and subdomains": "815ab327a933a11cafcad89727ef24090f909a542013eea69390dad59e552f7d",
-        "Test cases": "9dceff7e3f1bf93da209ded1995c2a1aaf0d66bcaced95286226b77bfee1dce2",
-        "Sources and rationale": "9f684046673ab92d76c7632bc284857ab06383b03ac2fd875e23005afb33b615"
+        "Test cases": "fe3e2e9be71882edeca12625abd8f79f3fb49eaeb9bf41dd4c0cde9ba24798c5",
+        "Sources and rationale": "efe12c9be1a3dec75ae28f74eb5e50ec4ce58984d76f5d4c484fa99f4d16e585"
       },
       "prompts": {
         "blind.md": "8130f74faf48d5c794b92f4cbad0eeb6e01584d0f3e492ffb58b5d570f897a3d",
@@ -20,7 +20,8 @@
         },
         "catalog/boundaries.md": {
           "General conventions": "454fb6640d35744f7b2a5673ea650e415c40a5b2c1b439c43ce5385c58286e0f",
-          "periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc"
+          "periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc",
+          "openFree": "e0a4dd6e9bb4b32838bcd7e90ddcc16044d8cee6bf2727059f5c2d840b9a085f"
         }
       },
       "references": {
@@ -28,36 +29,46 @@
           "eprint": "2501.18400",
           "numbering": "arXiv v3"
         },
+        "Kitanine2007": {
+          "doi": "10.1088/1742-5468/2007/10/P10009",
+          "eprint": "0707.1995",
+          "numbering": "arXiv v1"
+        },
         "Nozawa2020": {
           "doi": "10.1103/PhysRevLett.125.090602",
           "eprint": "2003.02856",
           "numbering": "arXiv v3"
+        },
+        "Znidaric2008": {
+          "doi": "10.1103/PhysRevB.77.064426",
+          "eprint": "0706.2539",
+          "numbering": "arXiv v2"
         }
       }
     },
     "runtime": "python@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89",
     "runs": [
       {
-        "packet_sha256": "42add675a307204eeea491da54bca6087566b75e0921bbf9648c00903b8a8fe3",
-        "session": "01a24f55-ee4c-7802-9839-eaaf48fa40ee",
+        "packet_sha256": "418e9f74d5ae1050733c5d1580a32dfbcf04a5f64a114931442c273dd91258c3",
+        "session": "01a25097-f1ca-7052-b652-cf1e4f96d6c1",
         "model": "gpt-6.2-astra",
-        "code": "import json\nimport sys\n\n\ndef reconstruct(data):\n    n = data[\"n\"]\n    delta = data[\"parameters\"][\"Delta\"]\n    field = data[\"parameters\"][\"h\"]\n    if type(n) is not int or n < 1 or data[\"boundary\"] != \"periodic\":\n        raise ValueError(\"Expected a positive size and periodic boundary\")\n    if not isinstance(field, list) or len(field) != n:\n        raise ValueError(\"Expected one field value per site\")\n\n    dimension = 1 << n\n    basis = [format(i, f\"0{n}b\") for i in range(dimension)]\n    matrix = [[0] * dimension for _ in basis]\n    for column, state in enumerate(basis):\n        spins = [1 if bit == \"0\" else -1 for bit in state]\n        diagonal = sum(h * z for h, z in zip(field, spins))\n        if n == 1:\n            diagonal += 2 + delta\n        else:\n            zz = 0\n            for j in range(n):\n                k = (j + 1) % n\n                zz += spins[j] * spins[k]\n                if spins[j] != spins[k]:\n                    # XX + YY exchanges opposite spins with amplitude two.\n                    row = column ^ (1 << (n - 1 - j)) ^ (1 << (n - 1 - k))\n                    matrix[row][column] += 2\n            diagonal += delta * zz\n        matrix[column][column] = diagonal\n    return {\"basis\": basis, \"matrix\": matrix}\n\n\nif __name__ == \"__main__\":\n    json.dump(reconstruct(json.load(sys.stdin)), sys.stdout, separators=(\",\", \":\"))\n    sys.stdout.write(\"\\n\")\n",
+        "code": "import json\nimport sys\n\n\ndef reconstruct(n, boundary, parameters):\n    delta = parameters[\"Delta\"]\n    field = parameters[\"h\"]\n    if n < 1 or len(field) != n:\n        raise ValueError(\"Expected one field component per site and n >= 1\")\n\n    bonds = [(j, j + 1) for j in range(n - 1)]\n    if boundary == \"periodic\":\n        bonds.append((n - 1, 0))\n    elif boundary != \"openFree\":\n        raise ValueError(\"Unknown boundary\")\n\n    dimension = 1 << n\n    basis = [format(s, f\"0{n}b\") for s in range(dimension)]\n    matrix = [[0] * dimension for _ in basis]\n    for column, state in enumerate(basis):\n        z = [1 if bit == \"0\" else -1 for bit in state]\n        diagonal = sum(h * spin for h, spin in zip(field, z))\n        zz = 0\n        for left, right in bonds:\n            zz += z[left] * z[right]\n            if left == right:\n                # On a single site, XX and YY are each the identity.\n                diagonal += 2\n            elif z[left] != z[right]:\n                # XX + YY exchanges opposite spins with amplitude two.\n                mask = (1 << (n - 1 - left)) | (1 << (n - 1 - right))\n                matrix[column ^ mask][column] += 2\n        matrix[column][column] = diagonal + delta * zz\n    return {\"basis\": basis, \"matrix\": matrix}\n\n\nif __name__ == \"__main__\":\n    json.dump(reconstruct(**json.load(sys.stdin)), sys.stdout, allow_nan=False)\n    sys.stdout.write(\"\\n\")\n",
         "ambiguities": []
       },
       {
-        "packet_sha256": "42add675a307204eeea491da54bca6087566b75e0921bbf9648c00903b8a8fe3",
-        "session": "01a24f55-ee4c-7b60-88e2-4b4c41f850c7",
+        "packet_sha256": "418e9f74d5ae1050733c5d1580a32dfbcf04a5f64a114931442c273dd91258c3",
+        "session": "01a25097-f690-7400-b3b6-ca027648dc47",
         "model": "gpt-6.2-astra",
-        "code": "import json\nimport sys\n\n\ndef reconstruct(data):\n    n = data[\"n\"]\n    if type(n) is not int or n < 1 or data[\"boundary\"] != \"periodic\":\n        raise ValueError(\"Expected a positive chain length and periodic boundary\")\n    delta = data[\"parameters\"][\"Delta\"]\n    field = data[\"parameters\"][\"h\"]\n    if not isinstance(field, list) or len(field) != n:\n        raise ValueError(\"Expected one field value per site\")\n\n    dim = 1 << n\n    basis = [format(i, f\"0{n}b\") for i in range(dim)]\n    matrix = [[0] * dim for _ in range(dim)]\n    for col, state in enumerate(basis):\n        spins = [1 if bit == \"0\" else -1 for bit in state]\n        diagonal = sum(h * spin for h, spin in zip(field, spins))\n        zz = 0\n        for j, spin in enumerate(spins):\n            k = (j + 1) % n\n            zz += spin * spins[k]\n            if j == k:\n                # X squared and Y squared each contribute the identity.\n                diagonal += 2\n            elif spin != spins[k]:\n                mask = (1 << (n - 1 - j)) | (1 << (n - 1 - k))\n                matrix[col ^ mask][col] += 2\n        matrix[col][col] = diagonal + delta * zz\n    return {\"basis\": basis, \"matrix\": matrix}\n\n\nif __name__ == \"__main__\":\n    json.dump(reconstruct(json.load(sys.stdin)), sys.stdout, allow_nan=False)\n    sys.stdout.write(\"\\n\")\n",
+        "code": "import json\nimport sys\n\n\ndef reconstruct(n, boundary, parameters):\n    delta = parameters[\"Delta\"]\n    field = parameters[\"h\"]\n    if n < 1 or len(field) != n:\n        raise ValueError(\"Expected a positive size and one field per site\")\n    bonds = [(j, j + 1) for j in range(n - 1)]\n    if boundary == \"periodic\":\n        bonds.append((n - 1, 0))\n    elif boundary != \"openFree\":\n        raise ValueError(\"Unknown boundary\")\n\n    dimension = 1 << n\n    basis = [format(state, f\"0{n}b\") for state in range(dimension)]\n    matrix = [[0] * dimension for _ in basis]\n    for column, state in enumerate(basis):\n        spins = [1 if bit == \"0\" else -1 for bit in state]\n        diagonal = sum(h * spin for h, spin in zip(field, spins))\n        zz = 0\n        for left, right in bonds:\n            zz += spins[left] * spins[right]\n            if left == right:\n                diagonal += 2  # X squared and Y squared each give identity.\n            elif spins[left] != spins[right]:\n                flip = (1 << (n - 1 - left)) | (1 << (n - 1 - right))\n                matrix[column ^ flip][column] += 2\n        matrix[column][column] = diagonal + delta * zz\n    return {\"basis\": basis, \"matrix\": matrix}\n\n\nif __name__ == \"__main__\":\n    json.dump(reconstruct(**json.load(sys.stdin)), sys.stdout, allow_nan=False)\n    sys.stdout.write(\"\\n\")\n",
         "ambiguities": []
       }
     ],
     "audit": {
       "reviewer_model": "gpt-6.2-astra",
-      "reviewer_session": "01a2504e-1f36-7003-a1e7-8f2c5490c9eb",
+      "reviewer_session": "01a25098-dc6d-7182-b32e-022c9e9758e2",
       "cases": [
         {
-          "line": 52,
+          "line": 62,
           "document_row": [
             "`periodic`",
             "2",
@@ -92,10 +103,10 @@
             0
           ],
           "kind": "exact",
-          "reason": "The stated zero family gives h₂=(0,0). Both starts exchange 01 into 10 with coefficient 2 and each contributes −1 on 01. Lines 15–19 and 33–38 allow this positive periodic size, real anisotropy and real profile of length N."
+          "reason": "At the specified zero-field XXX point (xxz.md lines 52, 54), each of the two periodic starts gives 2|10⟩ − |01⟩. The result cell thus places −2 in row 01 and 4 in row 10 of column 01."
         },
         {
-          "line": 53,
+          "line": 63,
           "document_row": [
             "`periodic`",
             "2",
@@ -130,10 +141,10 @@
             0
           ],
           "kind": "exact",
-          "reason": "Both starts give the same flip. On 01 the field contributes 1−(−2)=3 and ZZ contributes −2Δ=−1. Lines 15–19 and 33–38 allow this positive periodic size, real anisotropy and real profile of length N."
+          "reason": "The specified h₂ is a real two-site profile (lines 43–48). In column 01 the two exchanges give 4 in row 10. The diagonal is −2Δ + h₂,₀ − h₂,₁ = −1 + 1 + 2 = 2, as in the result cell."
         },
         {
-          "line": 54,
+          "line": 64,
           "document_row": [
             "`periodic`",
             "1",
@@ -167,7 +178,262 @@
             ]
           ],
           "kind": "sampled",
-          "reason": "The row covers all real Δ with h₁,₀=0. At Δ=−3/4 the result (2+Δ)I is 5I/4. The two diagonal entries coincide for every allowed substitution. Lines 15–19 and 33–38 allow this positive periodic size, real anisotropy and real profile of length N."
+          "reason": "The result (2+Δ)I holds on the one-site ring for every real Δ with h₁,₀=0. Modulo one, X²=Y²=Z²=I. At Δ=−3/4 the result is (5/4)I. Both diagonal entries coincide for every allowed point of this row."
+        },
+        {
+          "line": 65,
+          "document_row": [
+            "`openFree`",
+            "2",
+            "$\\Delta=1$, zero field",
+            "$H_2\\lvert01\\rangle$",
+            "$2\\lvert10\\rangle-\\lvert01\\rangle$"
+          ],
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 1,
+              "h": [
+                0,
+                0
+              ]
+            }
+          },
+          "basis": [
+            "00",
+            "01",
+            "10",
+            "11"
+          ],
+          "select": [
+            "01"
+          ],
+          "expected": [
+            0,
+            -1,
+            2,
+            0
+          ],
+          "kind": "exact",
+          "reason": "Open ends retain a single bond at N=2 (line 39). At the tabulated zero-field XXX point it contributes −1 to row 01 and 2 to row 10 of column 01."
+        },
+        {
+          "line": 66,
+          "document_row": [
+            "`openFree`",
+            "2",
+            "$\\Delta=1/2$, $h_{2,0}=1$, $h_{2,1}=-2$",
+            "$H_2\\lvert01\\rangle$",
+            "$2\\lvert10\\rangle+\\frac52\\lvert01\\rangle$"
+          ],
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 0.5,
+              "h": [
+                1,
+                -2
+              ]
+            }
+          },
+          "basis": [
+            "00",
+            "01",
+            "10",
+            "11"
+          ],
+          "select": [
+            "01"
+          ],
+          "expected": [
+            0,
+            2.5,
+            2,
+            0
+          ],
+          "kind": "exact",
+          "reason": "The two-site profile is allowed by lines 43–48. The single open bond exchanges 01 to 10 with coefficient 2. Column 01 has diagonal −1/2 + 1 − (−2) = 5/2."
+        },
+        {
+          "line": 67,
+          "document_row": [
+            "`openFree`",
+            "3",
+            "$\\Delta=-1/2$, $h_{3,0}=1$, $h_{3,1}=2$, $h_{3,2}=-3$",
+            "$H_3\\lvert100\\rangle$",
+            "$2\\lvert010\\rangle-2\\lvert100\\rangle$"
+          ],
+          "input": {
+            "n": 3,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": -0.5,
+              "h": [
+                1,
+                2,
+                -3
+              ]
+            }
+          },
+          "basis": [
+            "000",
+            "001",
+            "010",
+            "011",
+            "100",
+            "101",
+            "110",
+            "111"
+          ],
+          "select": [
+            "100"
+          ],
+          "expected": [
+            0,
+            0,
+            2,
+            0,
+            -2,
+            0,
+            0,
+            0
+          ],
+          "kind": "exact",
+          "reason": "At the tabulated real Δ and three-site profile, only the bond on sites 0,1 exchanges the input 100, giving 2 in row 010. The ZZ contributions cancel and the field gives −1+2−3=−2 in row 100."
+        },
+        {
+          "line": 68,
+          "document_row": [
+            "`openFree`",
+            "3",
+            "$\\Delta=-1/2$, $h_{3,0}=1$, $h_{3,1}=2$, $h_{3,2}=-3$",
+            "$H_3\\lvert010\\rangle$",
+            "$2\\lvert100\\rangle+2\\lvert001\\rangle-3\\lvert010\\rangle$"
+          ],
+          "input": {
+            "n": 3,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": -0.5,
+              "h": [
+                1,
+                2,
+                -3
+              ]
+            }
+          },
+          "basis": [
+            "000",
+            "001",
+            "010",
+            "011",
+            "100",
+            "101",
+            "110",
+            "111"
+          ],
+          "select": [
+            "010"
+          ],
+          "expected": [
+            0,
+            2,
+            -3,
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          "kind": "exact",
+          "reason": "For the same legal three-site input parameters, the two open bonds exchange 010 to 100 and 001 with amplitude 2 each. The diagonal in row 010 is −2Δ + 1−2−3 = −3."
+        },
+        {
+          "line": 69,
+          "document_row": [
+            "`openFree`",
+            "1",
+            "Any $\\Delta\\in\\mathbb R$ and any $h_{1,0}\\in\\mathbb R$",
+            "$H_1$",
+            "$h_{1,0}Z_0$"
+          ],
+          "input": {
+            "n": 1,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 0.75,
+              "h": [
+                -1.25
+              ]
+            }
+          },
+          "basis": [
+            "0",
+            "1"
+          ],
+          "select": [],
+          "expected": [
+            [
+              -1.25,
+              0
+            ],
+            [
+              0,
+              1.25
+            ]
+          ],
+          "kind": "sampled",
+          "reason": "On the one-site open chain the bond sum is empty for every real Δ. The result cell gives diag(h₁,₀, −h₁,₀) for every real h₁,₀. Take Δ=3/4 and h₁,₀=−5/4, which distinguishes the two ordered spin states."
+        },
+        {
+          "kind": "hidden",
+          "input": {
+            "n": 4,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": -0.75,
+              "h": [
+                0.5,
+                -1.25,
+                1.75,
+                3
+              ]
+            }
+          },
+          "reason": "Lines 15–19 and 43–48 allow a four-site ring, Δ=−3/4 and this vector in ℝ⁴. Distinct fields distinguish the site labels. All four bonds, including (3,0), act in the full 16-state basis. Compare that ordered basis and the whole matrix."
+        },
+        {
+          "kind": "hidden",
+          "input": {
+            "n": 4,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": -0.75,
+              "h": [
+                0.5,
+                -1.25,
+                1.75,
+                3
+              ]
+            }
+          },
+          "reason": "Lines 15–19 and 43–48 allow the same Δ and real four-site profile on an open chain. Lines 33–39 retain three bonds and all four fields. With this profile fixed, the (3,0) bond accounts for the entire difference from the ring. Compare all 16 basis states and the full matrix."
+        },
+        {
+          "kind": "hidden",
+          "input": {
+            "n": 1,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 1.5,
+              "h": [
+                -0.75
+              ]
+            }
+          },
+          "reason": "Lines 19, 29 and 43–48 allow N=1 with Δ=3/2 and h₁,₀=−3/4. The one-site product rule and a nonzero longitudinal field contribute simultaneously. Compare both ordered basis states and the full 2×2 matrix."
         },
         {
           "kind": "hidden",
@@ -175,63 +441,91 @@
             "n": 3,
             "boundary": "periodic",
             "parameters": {
-              "Delta": -1.25,
+              "Delta": 0,
               "h": [
-                0.25,
-                -2,
-                3.5
+                0.5,
+                -1,
+                2.25
               ]
             }
           },
-          "reason": "Lines 15–19 and 33–38 admit N=3, periodic, a common real Δ and independent real field components. Other sizes can have zero fields. All three bonds are distinct and the unequal fields distinguish site order. Compare all eight lexicographically ordered basis labels and the full 8×8 matrix."
+          "reason": "Lines 19 and 43–48 admit odd N, Δ=0 and any vector in ℝ³ in the full model. The zero-field condition of the named xx subdomain (line 53) applies only to that subdomain. Compare all eight ordered states and the full matrix with an inhomogeneous field."
         }
       ],
       "adjudications": {},
       "consistency": {
         "range": {
           "status": "match",
-          "evidence": "Lines 10, 17–24 and boundaries.md, Local terms. The XX, YY and ZZ products each have offsets {0,1}, span 2. The field has {0}, span 1. The maximum written span is 2. There is no physical projection. At N=1 the reduced bond is scalar because every Pauli squares to I, so actual support can shrink."
+          "evidence": "catalog/models/xxz.md lines 10, 17–24 and 33. Expand the sum as in catalog/boundaries.md lines 13–20. XX, YY and ΔZZ each have offsets {0,1} and span 1−0+1=2. The h term has offset {0} and span 1. Thus the maximum written span is 2. With the full tensor product as the physical space, compression by the identity preserves every term. At N=1 periodic index reduction makes the bond a scalar of support zero, while open summation drops it. These are size-dependent effects of the boundary."
         },
         "boundary": {
           "status": "match",
-          "evidence": "Lines 10 and 27–29 agree with boundaries.md, periodic. Each product and each field has starts j=0 through N−1, successor (j+1) mod N. The closing bond therefore has unit multiplicity per start. At N=2 commutation on distinct sites gives 2b₀ plus both site fields. At N=1 the result is (2+Δ)I+h₁,₀Z₀."
+          "evidence": "catalog/models/xxz.md lines 16, 24 and 27–39 agree with catalog/boundaries.md lines 40–50. On the ring, H_N=Σ_{j=0}^{N−1}(b_j+h_{N,j}Z_j), with j+1 taken modulo N. Each start counts once. At N=2 the two bond operators coincide and both contribute. At N=1 the three Pauli squares give H₁=(2+Δ)I+h₁,₀Z₀. For openFree the catalog bounds −min O ≤ j ≤ N−1−max O give 0 through N−2 for b_j and 0 through N−1 for the field, exactly the two sums on line 36. There is one bond at N=2. At N=1 only h₁,₀Z₀ survives. The selected endpoint fields occur once each at distinct sites for N≥2."
         },
         "symbols": {
           "status": "match",
-          "evidence": "Lines 15–24 and sites.md, spinHalf and Sites and basis. N counts spin-1/2 tensor factors. X flips 0 and 1, Y sends 0 to i|1⟩ and 1 to −i|0⟩, Z has diagonal (1,−1). Subscripts place these matrices on the indicated tensor factor. I is the full identity and bⱼ is the sum of the three bond products. The unconstrained basis contains all bit strings with site 0 most significant and columns label inputs. Lines 33–38 fix real Δ and the vector component h_N,j."
+          "evidence": "catalog/models/xxz.md lines 10–24, 43–48 and 55–56. N is a positive integer and j is the zero-based site index. b_j is the exchange in line 24. catalog/sites.md lines 13–30 and 57–67 specify placement of Pauli X,Y,Z, the full-chain identity I, and the lexicographic spin basis with site 0 first. Z|0⟩=|0⟩, Z|1⟩=−|1⟩. On distinct neighbors XX and YY reinforce on unlike spins and cancel on like spins. Thus the sign of each h_{N,j}Z_j is fixed by the input bit, and exchanging unlike spins has amplitude 2 per start. θ=(Δ,h) consists of the real ZZ coefficient and the family of real fields. The transverse coefficients equal 1. γ and h_s are auxiliary subdomain parameters. Line 17 imposes no constraint, so each matrix acts on all 2^N bit strings, across all magnetizations."
         },
         "quantifiers": {
           "status": "match",
-          "evidence": "Lines 19, 33–46. One real Δ serves every bond and every positive N. Each N has its own real N-vector. zeroField sets all entries at all sizes to zero. xx and xxx add respectively Δ=0 and Δ=1. zeroFieldEasyPlane adds existence of γ in (0,π) with Δ=cos γ, hence −1<Δ<1. For staggeredField a single real amplitude s with sΔ≠0 precedes the universal quantifiers over positive even N and all j<N. Every even profile equals ((−1)^j s) at its sites. Odd profiles remain free in the parameter family and only even rings enter this subdomain. No sector restriction appears."
+          "evidence": "catalog/models/xxz.md lines 19, 43–56. Fix a boundary, one real Δ for all bonds and sizes, and one h_N∈ℝ^N for each N≥1. The choice h_{N,j}=h_j is optional. Any finite test profile extends to a full family, for example by taking zero profiles at every other size. zeroField sets h_{N,j}=0 for every N and every j, with Δ arbitrary. xx and xxx impose Δ=0 and Δ=1 respectively on this entire zero-field family. zeroFieldEasyPlane further describes zero-field families with Δ=cos γ for some 0<γ<π, equivalently −1<Δ<1. For staggeredField there is one real h_s with h_sΔ≠0 common to every positive even N and every 0≤j<N, with h_{N,j}=(−1)^j h_s. Odd-size profiles remain free components of h, and only even chains belong to that subdomain. These conditions select sizes and parameter families. All their admissible chains still use the full spin space of lines 15–21."
         }
       },
       "sources": [
         {
           "reference": "Hokkyo2025",
-          "locator": "arXiv:2501.18400v3, §II.A p. 2 and §III.A Eq. (14) p. 4, Proposition 4 p. 5. https://arxiv.org/pdf/2501.18400v3",
           "status": "match",
-          "evidence": "Eq. (14) sums three same-axis nearest-neighbor Pauli products and a separate longitudinal single-site field. Lines 67–69 specialize and rescale these coefficients. Proposition 4 concerns nonuniform fields and 3≤k≤N/2, which includes the indicated nonzero staggered fields in its coupling domain.",
+          "locator": "arXiv:2501.18400v3, Sec. II.A p. 2 (ring convention), Sec. III.A p. 4, Eq. (14) and following paragraph. HTML subsection III.1. https://arxiv.org/pdf/2501.18400v3#page=4",
+          "evidence": "Both sums in Eq. (14) run from i=1 to N. The first couples equal Pauli components on successive sites, the second is h_i times a single z Pauli. The assumptions immediately below the equation give J_x=J_y≠0 and J_z≠0. This yields xxz.md lines 10, 29 and 91–93 with the stated rescaling and extensions.",
           "mapping": {
-            "parameters": "With Jx=Jy≠0 use Δ=Jz/Jx and h_N,j=h_(j+1)/Jx in source units. The source assumes Jz≠0. The model explicitly extends the formula to Δ=0.",
-            "sign": "Exchange and longitudinal field both enter with plus signs.",
-            "normalization": "Divide the entire source Hamiltonian by Jx. Both formulas use Pauli matrices, so no additional factors or constant shifts occur.",
-            "indexing": "Source i=1,…,N corresponds to j=i−1. Its successor becomes (j+1) mod N.",
-            "boundaries": "Section II.A identifies N+i with i. This closes the last bond to site zero in the model.",
-            "sizes": "Source Eq. (14) fixes N. Lines 19, 29 and 69 assemble rings for all N≥1 with independent profiles. N=2 retains both starts and N=1 multiplies coincident factors."
+            "parameters": "Put J=J_x=J_y. Then Δ=J_z/J and h_{N,i−1}=h_i/J. Taking J=1 gives the stated substitution directly. The document extends the formula to Δ=0.",
+            "sign": "Exchange and longitudinal field both enter with a plus sign. Division by signed J applies to both sums.",
+            "normalization": "H_N=H_source/J in Pauli units, with zero additive shift.",
+            "indexing": "Source i=1,…,N corresponds to j=i−1. Source N+1 is identified with 1.",
+            "boundaries": "Periodic. The i=N term has the same exchange coefficients and joins the last site to the first.",
+            "sizes": "The paper fixes an N-site ring. The model chooses a field vector at every N≥1. For N=2 it retains both starts, and for N=1 it evaluates each repeated Pauli factor on the one site."
           }
         },
         {
           "reference": "Nozawa2020",
-          "locator": "arXiv:2003.02856v3, p. 1, Model and k-support conserved quantities, Eq. (1), and p. 4, paragraph immediately before Commutativity with a magnetic field. https://arxiv.org/pdf/2003.02856v3",
           "status": "match",
-          "evidence": "Eq. (1) gives the zero-field periodic XYZ Hamiltonian. Line 70 specializes its coefficients. The authors assume nonzero couplings on p. 1 and explain on p. 4 how a vanishing coupling can require removal of a common coupling factor in a conserved charge.",
+          "locator": "arXiv:2003.02856v3, p. 1, Model and k-support conserved quantities, Eq. (1) and following text. See also the zero-coupling discussion on p. 4. https://arxiv.org/pdf/2003.02856v3#page=1",
+          "evidence": "Eq. (1) gives a zero-field periodic XYZ Hamiltonian with a separate Pauli product for each axis. The sentence below assumes three nonzero couplings. On p. 4 the authors discuss the charge formula if one or two couplings vanish, including possible division by a vanishing prefactor before specialization. This supports the qualification in xxz.md line 94.",
           "mapping": {
-            "parameters": "Set J_X=J_Y=1, J_Z=Δ and every model field component to zero. Δ=0 specializes the Hamiltonian beyond the initial nonzero-coupling assumption.",
-            "sign": "All three source exchanges enter additively, including +J_Z ZZ.",
-            "normalization": "Eq. (1) uses Pauli matrices with unit overall prefactor and no energy shift.",
-            "indexing": "Source i=1,…,L corresponds to model j=i−1 at N=L.",
-            "boundaries": "The periodic sum includes i=L, with successor site 1. This gives the model bond from N−1 to 0.",
-            "sizes": "Identify each source length L with N. The model applies its site-by-site periodic convention at every N≥1, including coincident sites at N=1 and repeated pairs at N=2."
+            "parameters": "Take J_X=J_Y=1, J_Z=Δ and h_N=0 at every size. Δ=0 is the XX specialization of the displayed Hamiltonian.",
+            "sign": "The three exchange terms are added with the displayed couplings.",
+            "normalization": "The source X_i,Y_i,Z_i are Pauli matrices. The multiplier is 1 and the energy shift is zero.",
+            "indexing": "L=N and i=j+1, taking site L+1 to site 1.",
+            "boundaries": "Periodic, with one bond starting at each i=1,…,L and zero field.",
+            "sizes": "One L-site ring maps to the model at N=L. On short rings the document evaluates the sum by starting site as in line 29. The support bounds on the paper’s charges concern those charges."
+          }
+        },
+        {
+          "reference": "Znidaric2008",
+          "status": "match",
+          "locator": "arXiv:0706.2539v2, Sec. II (Numerical Method), p. 2, Eq. (2) and the paragraph immediately below. https://arxiv.org/pdf/0706.2539v2#page=2",
+          "evidence": "Eq. (2) uses canonical spin-1/2 variables. Each product s^α_j s^α_{j+1} contributes a factor 1/4 in Pauli units, and each h_j s^z_j a factor 1/2. The limits printed over the two sums are n−1 and n. These give the factors and free ends in xxz.md lines 33–39 and 95.",
+          "mapping": {
+            "parameters": "Keep Δ and set h_{N,j−1}=2h_j. The source samples h_j uniformly from [−h,h]. The model allows any real profile independently at each size.",
+            "sign": "The XX, YY, ΔZZ and longitudinal-field terms all have the same signs after the substitution.",
+            "normalization": "With s^α=σ^α/2, H_N=4H_source and the additive shift is zero.",
+            "indexing": "The paper labels sites j=1,…,n. Its j corresponds to site j−1 in the model.",
+            "boundaries": "Open chain. The last exchange joins n−1 to n, the field acts at all n sites, and the displayed sums supply no additional end term.",
+            "sizes": "n=N. Extending the sums to N=1 leaves only the field, giving H₁=2h₁Z₀ in source parameters."
+          }
+        },
+        {
+          "reference": "Kitanine2007",
+          "status": "match",
+          "locator": "arXiv:0707.1995v1, Sec. 2, p. 5, Eq. (2.1) and subsequent definitions of the Pauli operators, Δ and h_±. https://arxiv.org/pdf/0707.1995v1#page=5",
+          "evidence": "Eq. (2.1) places h_− at site 1 and h_+ at site M. Every exchange contains Δ(σᶻ_m σᶻ_{m+1}−1), so summing the constants gives −(M−1)ΔI. This accounts for the energy shift in xxz.md line 96.",
+          "mapping": {
+            "parameters": "Use the same Δ, h_{N,0}=h_−, h_{N,N−1}=h_+, and zero interior fields. The paper later sets Δ=cosh η and h_±=sinh η coth ξ_±. The model takes its real parameters directly.",
+            "sign": "The source adds both endpoint fields and subtracts ΔI on each bond, giving a total offset of −(N−1)ΔI relative to the model.",
+            "normalization": "Pauli units and multiplier 1. H_source=H_N−(N−1)ΔI for the specified profile.",
+            "indexing": "Source m=1,…,M maps to j=m−1. The left and right fields thus act on sites 0 and N−1.",
+            "boundaries": "Open exchange with M−1 bonds and diagonal fields at the two ends only. Both fields zero recovers the field-free case up to the same constant.",
+            "sizes": "The comparison in the document uses M=N≥2. At M=1 both source end terms would act on the same spin, while the model specifies one field component."
           }
         }
       ]
@@ -414,6 +708,146 @@
       [
         {
           "basis": [
+            "00",
+            "01",
+            "10",
+            "11"
+          ],
+          "matrix": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              2,
+              0
+            ],
+            [
+              0,
+              2,
+              -1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "basis": [
+            "00",
+            "01",
+            "10",
+            "11"
+          ],
+          "matrix": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              2,
+              0
+            ],
+            [
+              0,
+              2,
+              -1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "basis": [
+            "00",
+            "01",
+            "10",
+            "11"
+          ],
+          "matrix": [
+            [
+              -0.5,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2.5,
+              2,
+              0
+            ],
+            [
+              0,
+              2,
+              -3.5,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1.5
+            ]
+          ]
+        },
+        {
+          "basis": [
+            "00",
+            "01",
+            "10",
+            "11"
+          ],
+          "matrix": [
+            [
+              -0.5,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2.5,
+              2,
+              0
+            ],
+            [
+              0,
+              2,
+              -3.5,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1.5
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "basis": [
             "000",
             "001",
             "010",
@@ -425,53 +859,53 @@
           ],
           "matrix": [
             [
+              -1.0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              6.0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              -3.0,
+              0,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2.0,
+              0,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              0,
               -2.0,
               0,
               0,
-              0,
-              0,
-              0,
-              0,
-              0
-            ],
-            [
-              0,
-              -4.0,
-              2,
-              0,
-              2,
-              0,
-              0,
-              0
-            ],
-            [
-              0,
-              2,
-              7.0,
-              0,
-              2,
-              0,
-              0,
-              0
-            ],
-            [
-              0,
-              0,
-              0,
-              0.0,
-              0,
-              2,
-              2,
-              0
-            ],
-            [
-              0,
-              2,
-              2,
-              0,
-              2.5,
-              0,
-              0,
               0
             ],
             [
@@ -480,7 +914,7 @@
               0,
               2,
               0,
-              -4.5,
+              5.0,
               2,
               0
             ],
@@ -488,10 +922,10 @@
               0,
               0,
               0,
-              2,
+              0,
               0,
               2,
-              6.5,
+              -6.0,
               0
             ],
             [
@@ -502,7 +936,7 @@
               0,
               0,
               0,
-              -5.5
+              -1.0
             ]
           ]
         },
@@ -519,9 +953,105 @@
           ],
           "matrix": [
             [
+              -1.0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              6.0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              -3.0,
+              0,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2.0,
+              0,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              0,
               -2.0,
               0,
               0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              0,
+              5.0,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              -6.0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              -1.0
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "basis": [
+            "000",
+            "001",
+            "010",
+            "011",
+            "100",
+            "101",
+            "110",
+            "111"
+          ],
+          "matrix": [
+            [
+              -1.0,
+              0,
+              0,
               0,
               0,
               0,
@@ -530,8 +1060,18 @@
             ],
             [
               0,
-              -4.0,
+              6.0,
               2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              -3.0,
               0,
               2,
               0,
@@ -540,8 +1080,92 @@
             ],
             [
               0,
+              0,
+              0,
+              2.0,
+              0,
               2,
-              7.0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              0,
+              -2.0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              0,
+              5.0,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              -6.0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              -1.0
+            ]
+          ]
+        },
+        {
+          "basis": [
+            "000",
+            "001",
+            "010",
+            "011",
+            "100",
+            "101",
+            "110",
+            "111"
+          ],
+          "matrix": [
+            [
+              -1.0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              6.0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              -3.0,
               0,
               2,
               0,
@@ -552,19 +1176,305 @@
               0,
               0,
               0,
-              0.0,
+              2.0,
               0,
               2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              0,
+              -2.0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              0,
+              5.0,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              -6.0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              -1.0
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "basis": [
+            "0",
+            "1"
+          ],
+          "matrix": [
+            [
+              -1.25,
+              0
+            ],
+            [
+              0,
+              1.25
+            ]
+          ]
+        },
+        {
+          "basis": [
+            "0",
+            "1"
+          ],
+          "matrix": [
+            [
+              -1.25,
+              0
+            ],
+            [
+              0,
+              1.25
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "basis": [
+            "0000",
+            "0001",
+            "0010",
+            "0011",
+            "0100",
+            "0101",
+            "0110",
+            "0111",
+            "1000",
+            "1001",
+            "1010",
+            "1011",
+            "1100",
+            "1101",
+            "1110",
+            "1111"
+          ],
+          "matrix": [
+            [
+              1.0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              -2.0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              0.5,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              -5.5,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              0,
+              6.5,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              0,
+              3.5,
+              2,
+              0,
+              0,
+              2,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              3.0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              -3.0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
               2,
               0
             ],
             [
               0,
               2,
+              0,
+              0,
               2,
               0,
+              0,
+              0,
+              3.0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              -3.0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              2,
+              0,
+              0,
+              2,
               2.5,
               0,
+              2,
+              0,
               0,
               0
             ],
@@ -572,9 +1482,53 @@
               0,
               0,
               0,
+              0,
+              0,
+              0,
+              0,
               2,
               0,
-              -4.5,
+              0,
+              0,
+              -6.5,
+              0,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              5.5,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              -0.5,
               2,
               0
             ],
@@ -582,10 +1536,184 @@
               0,
               0,
               0,
-              2,
+              0,
+              0,
+              0,
               0,
               2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2.0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              -7.0
+            ]
+          ]
+        },
+        {
+          "basis": [
+            "0000",
+            "0001",
+            "0010",
+            "0011",
+            "0100",
+            "0101",
+            "0110",
+            "0111",
+            "1000",
+            "1001",
+            "1010",
+            "1011",
+            "1100",
+            "1101",
+            "1110",
+            "1111"
+          ],
+          "matrix": [
+            [
+              1.0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              -2.0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              0.5,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              -5.5,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              0,
               6.5,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              0,
+              3.5,
+              2,
+              0,
+              0,
+              2,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              3.0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
               0
             ],
             [
@@ -596,7 +1724,1005 @@
               0,
               0,
               0,
-              -5.5
+              -3.0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              3.0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              -3.0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              2,
+              0,
+              0,
+              2,
+              2.5,
+              0,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              -6.5,
+              0,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              5.5,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              -0.5,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2.0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              -7.0
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "basis": [
+            "0000",
+            "0001",
+            "0010",
+            "0011",
+            "0100",
+            "0101",
+            "0110",
+            "0111",
+            "1000",
+            "1001",
+            "1010",
+            "1011",
+            "1100",
+            "1101",
+            "1110",
+            "1111"
+          ],
+          "matrix": [
+            [
+              1.75,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              -2.75,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              1.25,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              -6.25,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              0,
+              7.25,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              0,
+              2.75,
+              2,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              3.75,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              -3.75,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              2.25,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              -2.25,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              2,
+              1.75,
+              0,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              -5.75,
+              0,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              4.75,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0.25,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1.25,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              -6.25
+            ]
+          ]
+        },
+        {
+          "basis": [
+            "0000",
+            "0001",
+            "0010",
+            "0011",
+            "0100",
+            "0101",
+            "0110",
+            "0111",
+            "1000",
+            "1001",
+            "1010",
+            "1011",
+            "1100",
+            "1101",
+            "1110",
+            "1111"
+          ],
+          "matrix": [
+            [
+              1.75,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              -2.75,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              1.25,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              -6.25,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              0,
+              7.25,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              0,
+              2.75,
+              2,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              3.75,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              -3.75,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              2.25,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              -2.25,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              2,
+              1.75,
+              0,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              -5.75,
+              0,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              4.75,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0.25,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              1.25,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              -6.25
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "basis": [
+            "0",
+            "1"
+          ],
+          "matrix": [
+            [
+              2.75,
+              0
+            ],
+            [
+              0,
+              4.25
+            ]
+          ]
+        },
+        {
+          "basis": [
+            "0",
+            "1"
+          ],
+          "matrix": [
+            [
+              2.75,
+              0
+            ],
+            [
+              0,
+              4.25
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "basis": [
+            "000",
+            "001",
+            "010",
+            "011",
+            "100",
+            "101",
+            "110",
+            "111"
+          ],
+          "matrix": [
+            [
+              1.75,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              -2.75,
+              2,
+              0,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              3.75,
+              0,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              -0.75,
+              0,
+              2,
+              2,
+              0
+            ],
+            [
+              0,
+              2,
+              2,
+              0,
+              0.75,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              0,
+              -3.75,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              0,
+              2,
+              2.75,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              -1.75
+            ]
+          ]
+        },
+        {
+          "basis": [
+            "000",
+            "001",
+            "010",
+            "011",
+            "100",
+            "101",
+            "110",
+            "111"
+          ],
+          "matrix": [
+            [
+              1.75,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              -2.75,
+              2,
+              0,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              3.75,
+              0,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              -0.75,
+              0,
+              2,
+              2,
+              0
+            ],
+            [
+              0,
+              2,
+              2,
+              0,
+              0.75,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              0,
+              -3.75,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              0,
+              2,
+              2.75,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              -1.75
             ]
           ]
         }
@@ -609,6 +2735,8 @@
         "ambiguities": "clear",
         "consistency": "match",
         "sources": [
+          "match",
+          "match",
           "match",
           "match"
         ]
@@ -639,10 +2767,57 @@
         },
         {
           "cross": null,
+          "public": [
+            null,
+            null
+          ]
+        },
+        {
+          "cross": null,
+          "public": [
+            null,
+            null
+          ]
+        },
+        {
+          "cross": null,
+          "public": [
+            null,
+            null
+          ]
+        },
+        {
+          "cross": null,
+          "public": [
+            null,
+            null
+          ]
+        },
+        {
+          "cross": null,
+          "public": [
+            null,
+            null
+          ]
+        },
+        {
+          "cross": null,
+          "public": []
+        },
+        {
+          "cross": null,
+          "public": []
+        },
+        {
+          "cross": null,
+          "public": []
+        },
+        {
+          "cross": null,
           "public": []
         }
       ]
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg25ZYMmQgtOtdfSer/dfsS1B48w\n6EWTo+CT/OUsUHteEAAAAMbW9kZWwtcmV2aWV3AAAAAAAAAAZzaGE1MTIAAABTAAAAC3Nz\naC1lZDI1NTE5AAAAQHthPVnUwobYPndH+1kwPFAQaz/F1sV4UAfaIW70/zuMR4geHKs3kY\nPNxzQD12KSR6W3QadWFE32fkrRzlod6Q0=\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg25ZYMmQgtOtdfSer/dfsS1B48w\n6EWTo+CT/OUsUHteEAAAAMbW9kZWwtcmV2aWV3AAAAAAAAAAZzaGE1MTIAAABTAAAAC3Nz\naC1lZDI1NTE5AAAAQMWsrwjbsyao9Zpp5fyDMrehZkTa0VUOUGc4nOJlcZUtQaBLJuNs+U\ntmWU1aWHrCp7RLpv4uI5Qk0uEfYfCb9AI=\n-----END SSH SIGNATURE-----\n"
 }
