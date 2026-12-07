@@ -59,6 +59,26 @@ BASIS = (
     "and c the column. "
 )
 
+# The wrong writings at the ends of the chain that the unblinded reviewer is asked to
+# propose, by the boundary under review. Each text continues the list of `reveal`. On
+# the open chain the typical one is the ring written in its place, which keeps the bond
+# between the last and the first site. At two sites that bond only doubles the one bond
+# there is, so it first shows as a bond of its own at three sites. A boundary without a
+# row is asked as the ring is.
+END_MUTATIONS = {
+    "periodic": (
+        ", and at the two shortest allowed sizes a boundary bond dropped or counted "
+        "once too often"
+    ),
+    "openFree": (
+        ". At the ends of the open chain propose as well: the closing bond between the "
+        "last and the first site kept, as on a ring, and with it any other term that "
+        "wraps around the ends, once at each allowed size of at most three sites at "
+        "which it changes a matrix entry; an end bond dropped; a site term dropped or "
+        "doubled at an end site"
+    ),
+}
+
 
 def reference_entry(name, boundary):
     """The entry that the reference author derives for a chain without a one-site ring.
@@ -263,9 +283,9 @@ def reveal(name, material, boundary):
         "Propose the wrong writings that are most likely for this Hamiltonian, each as a "
         "separate, precise mutation: for every term its sign reversed and its coefficient "
         "rescaled, parameters or operators exchanged between terms, a term added or "
-        "omitted, a site-dependent parameter made uniform or shifted by one site, and at "
-        "the two shortest allowed sizes a boundary bond dropped or counted once too "
-        "often. Give each as an object with change, input, row, column, original, "
+        "omitted, a site-dependent parameter made uniform or shifted by one site"
+        + END_MUTATIONS.get(boundary, END_MUTATIONS["periodic"])
+        + ". Give each as an object with change, input, row, column, original, "
         "mutated and reason, as the instructions describe a mutation of a model: one "
         "input of the probe protocol and one matrix entry that tell the change apart, "
         "with the exact value of that entry before and after the change. Add other gaps "

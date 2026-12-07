@@ -1048,6 +1048,35 @@ class SpinHalfBoundaryTests(ChainFixture):
         with self.assertRaisesRegex(ValueError, "Invalid probe size/boundary"):
             spin_half.entry_source(NAME, request("twisted", 2), "00", "00", -1)
 
+    def test_each_boundary_is_asked_for_the_mutations_of_its_ends(self):
+        asked = {}
+        for boundary in CHAIN_BOUNDARIES:
+            material = {}
+            spin_half.reveal(NAME, material, boundary)
+            asked[boundary] = material["proposed_controls"]
+            # What every boundary is asked: the terms, and the form of a proposal.
+            self.assertIn("for every term its sign reversed", asked[boundary])
+            self.assertIn("shifted by one site", asked[boundary])
+            self.assertIn(". Give each as an object with change, input, row", asked[boundary])
+        ring = "at the two shortest allowed sizes a boundary bond dropped or counted once too often"
+        self.assertIn("shifted by one site, and " + ring + ". Give each", asked["periodic"])
+        # The open chain is asked for the ring written in its place, which shows as a
+        # bond of its own at three sites, and for its two ends.
+        free = asked["openFree"]
+        self.assertNotIn(ring, free)
+        for wording in (
+            "the closing bond between the last and the first site kept, as on a ring",
+            "once at each allowed size of at most three sites at which it changes a matrix entry",
+            "an end bond dropped",
+            "a site term dropped or doubled at an end site",
+        ):
+            self.assertIn(wording, free)
+            self.assertNotIn(wording, asked["periodic"])
+        # A boundary that the family has no wording for is asked as the ring is.
+        self.assertEqual(asked["endField"], asked["periodic"])
+        # The request is written by the family. The tables of a target hold no part of it.
+        self.assertEqual(set(spin_half.END_MUTATIONS), {"periodic", "openFree"})
+
     def test_the_probes_stay_on_the_boundary_under_review(self):
         calls = []
 
