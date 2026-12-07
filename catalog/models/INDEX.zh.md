@@ -6,7 +6,7 @@
 
 ## [均匀最近邻自旋 1/2 链](spin_half_nearest_neighbor.zh.md)
 
-`SpinHalfNearestNeighbor` · 待形式化
+`SpinHalfNearestNeighbor` · Lean 声明：`periodic` [`SpinHalfNearestNeighbor.periodic`](../../Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean)；`openFree` [`SpinHalfNearestNeighbor.openFree`](../../Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean)
 
 自旋 1/2 链，每条有向最近邻键采用同一个任意实交换矩阵，所有格点受同一个均匀磁场作用。
 

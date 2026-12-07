@@ -6,7 +6,7 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 
 ## [Uniform nearest-neighbor spin-1/2 chain](spin_half_nearest_neighbor.md)
 
-`SpinHalfNearestNeighbor` · Awaiting formalization
+`SpinHalfNearestNeighbor` · Lean declaration: `periodic` [`SpinHalfNearestNeighbor.periodic`](../../Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean); `openFree` [`SpinHalfNearestNeighbor.openFree`](../../Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean)
 
 A spin-1/2 chain with an arbitrary real exchange matrix on oriented nearest-neighbor bonds and a uniform magnetic field.
 
