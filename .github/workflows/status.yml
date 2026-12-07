@@ -1,10 +1,56 @@
 name: status
-on: [push, pull_request]
+# A branch is checked through its pull request, once for each commit. A push to the
+# default branch and a run started by hand check everything.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 # A pull request runs on GitHub's test merge. Its first parent, HEAD^1, is the commit of
 # the target branch that the merge was built on, and a change is measured from there.
 # pull_request.base.sha can be older, for instance the merge just before the commit in
 # which publish-status regenerated the pages, and would count those pages as changed.
 jobs:
+  # What a pull request needs of the jobs that install Lean. They are skipped when it
+  # changes nothing they read, and lean-review replays only the reviews it reaches,
+  # see tasks/replay_changed_reviews.py. Every other run needs all of them. A job is
+  # skipped only on the word of this one, so it runs when this job fails.
+  scope:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      lean: ${{ steps.measure.outputs.lean }}
+      lean_review: ${{ steps.measure.outputs.lean_review }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Measure the change
+        id: measure
+        env:
+          EVENT: ${{ github.event_name }}
+          LEAN_REVIEW_PUBLIC_KEY: ${{ vars.LEAN_REVIEW_PUBLIC_KEY }}
+        run: |
+          if [[ "$EVENT" != "pull_request" ]]; then
+            echo "lean=true" >> "$GITHUB_OUTPUT"
+            echo "lean_review=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          base=$(git rev-parse HEAD^1)
+          # Everything that lean, core and knowledge can read.
+          if git diff --quiet "$base" HEAD -- Lean4QIntegrability Lean4QIntegrability.lean \
+            lakefile.toml lake-manifest.json lean-toolchain catalog tasks verifier .github/workflows
+          then
+            echo "lean=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "lean=true" >> "$GITHUB_OUTPUT"
+          fi
+          python3 tasks/replay_changed_reviews.py --base "$base" --plan --output "$GITHUB_OUTPUT"
   bilingual-docs:
     runs-on: ubuntu-latest
     steps:
@@ -92,6 +138,8 @@ jobs:
             python3 tasks/review_criteria.py check --base "$BEFORE"
           fi
   lean:
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.lean != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -100,6 +148,8 @@ jobs:
         with:
           build-args: "--wfail"
   lean-review:
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.lean_review != 'false' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -134,10 +184,17 @@ jobs:
           else
             base="$BEFORE"
           fi
-          python3 tasks/review_lean.py check --base "$base"
+          # A pull request replays the reviews that its change reaches. They passed on
+          # the commit it is measured from, where every review was replayed.
+          if [[ "$EVENT" == "pull_request" ]]; then
+            python3 tasks/replay_changed_reviews.py --base "$base"
+          else
+            python3 tasks/replay_changed_reviews.py --base "$base" --all
+          fi
       # Issue the receipts of one model again in a copy, with throwaway keys. A change
       # under tasks/ counts unless it lies in the own directory of a review target, which
-      # is what a submission adds. The rehearsal fails while its model has no receipts.
+      # is what a submission adds, or is a unit test, a guide or a row of the task
+      # registry. The rehearsal fails while its model has no receipts.
       - name: Rehearse a submission when the review tools changed
         env:
           EVENT: ${{ github.event_name }}
@@ -153,6 +210,8 @@ jobs:
           fi
           python3 tasks/rehearse_submission.py --base "$base"
   core:
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.lean != 'false' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -186,6 +245,8 @@ jobs:
           python3 tasks/check_core.py --report "$base" >> "$GITHUB_STEP_SUMMARY"
           python3 tasks/check_core.py --receipts --base "$base"
   knowledge:
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.lean != 'false' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

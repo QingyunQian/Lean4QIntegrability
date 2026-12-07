@@ -127,12 +127,38 @@ class RehearsalTests(unittest.TestCase):
                 self.assertIn("has no receipts in the repository", printed)
                 self.git("reset", "-q", "--hard", self.base)
         # A file beside the directory of an entry belongs to no entry.
-        self.write(TARGETS / "README.md")
+        self.write(TARGETS / "shared.py")
         self.write(FAMILY / "demo_chain.py")
         self.commit()
         self.assertCountEqual(
             rehearse_submission.tool_changes(self.base),
-            [(FAMILY / "demo_chain.py").as_posix(), (TARGETS / "README.md").as_posix()],
+            [(FAMILY / "demo_chain.py").as_posix(), (TARGETS / "shared.py").as_posix()],
+        )
+
+    def test_what_no_review_command_reads_is_no_tool(self):
+        # A unit test, a guide with the record of its translation, and the rows of the
+        # task registry. Registering a task once rehearsed a whole submission.
+        for path in (
+            "tasks/test_lean_review.py",
+            "tasks/lean_review/README.md",
+            TARGETS / "README.zh.md",
+            "tasks/registry/README.i18n.toml",
+            "tasks/registry/demo_chain.toml",
+            "tasks/registry/i18n/demo_chain.toml",
+        ):
+            self.write(path, "# changed\n")
+        self.commit()
+        self.assertEqual(rehearse_submission.tool_changes(self.base), [])
+        status, printed = self.main("--base", self.base)
+        self.assertEqual(status, 0)
+        self.assertIn("rehearsal skipped", printed)
+        # A program beside the tests is still a tool, whatever it is named after.
+        self.write("tasks/registered.py", "# changed\n")
+        self.write("tasks/lean_review/latest.py", "# changed\n")
+        self.commit()
+        self.assertCountEqual(
+            rehearse_submission.tool_changes(self.base),
+            ["tasks/registered.py", "tasks/lean_review/latest.py"],
         )
 
     def test_the_tables_of_a_boundary_make_no_entry(self):

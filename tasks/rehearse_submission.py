@@ -9,8 +9,9 @@ without receipts in the repository leaves nothing to replay. The rehearsal then 
 and names the receipts it lacks, so that it never passes without having run.
 
 With `--base`, the rehearsal runs only when a review tool changed since that commit:
-a file under `tasks/` outside the own directory of every review target. A submission
-adds such a directory for its entry and changes no tool, so it is not rehearsed.
+a file under `tasks/` outside the own directory of every review target, other than a
+unit test, a guide or a row of the task registry. A submission adds such a directory
+for its entry and changes no tool, so it is not rehearsed.
 """
 
 import argparse
@@ -27,6 +28,8 @@ TARGET, BOUNDARY = "xxz", "periodic"
 # Where the review targets live. A directory below it that holds `target.py` belongs
 # to one entry, except a `boundaries/` directory within it, see `lean_review.registry`.
 TARGETS = "tasks/lean_review/targets"
+# Where the tasks are registered. A registration is data that no review reads.
+REGISTRY = PurePosixPath("tasks/registry")
 KEYS = {
     "runner": ("MODEL_REVIEW_PUBLIC_KEY", "LEAN_REVIEW_PUBLIC_KEY"),
     "person": ("MODEL_HUMAN_PUBLIC_KEY", "LEAN_HUMAN_PUBLIC_KEY"),
@@ -311,12 +314,27 @@ def entry_folders(commit):
     return found
 
 
-def tool_changes(base):
-    """The files under `tasks/` that changed since `base` and belong to no single entry.
+def unread(path):
+    """Whether no review command runs or reads this file under `tasks/`.
 
-    A file belongs to an entry when it lies in the own directory of a review target,
-    at `base` or now, so that adding, changing or withdrawing an entry is no change of
-    a tool. The directory of a family, such as the hooks that its chains share, is.
+    The unit tests, the guides with the records of their translations, and the task
+    registry, whose rows a submission adds as it adds the directory of its entry.
+    """
+    return (
+        path.name.startswith(("test_", "README"))
+        or path.name.endswith(".i18n.toml")
+        or REGISTRY in path.parents
+    )
+
+
+def tool_changes(base):
+    """The review tools that changed since `base`.
+
+    A tool is a file under `tasks/` that belongs to no single entry and that a review
+    command can run or read. A file belongs to an entry when it lies in the own
+    directory of a review target, at `base` or now, so that adding, changing or
+    withdrawing an entry is no change of a tool. The directory of a family, such as
+    the hooks that its chains share, is.
     """
     own = entry_folders(base) | entry_folders("HEAD")
     changed = git("diff", "--name-only", "--no-renames", base, "HEAD", "--", "tasks")
@@ -324,6 +342,7 @@ def tool_changes(base):
         line
         for line in changed.splitlines()
         if not own.intersection(PurePosixPath(line).parents)
+        and not unread(PurePosixPath(line))
     ]
 
 
