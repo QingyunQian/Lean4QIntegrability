@@ -10,7 +10,7 @@ Criteria are grouped by label. A label records whether the literature calls mode
 
 ### [Reshetikhin condition](reshetikhin_condition.md)
 
-`ReshetikhinCondition` · Awaiting formalization
+`ReshetikhinCondition` · Lean declaration: `periodic` [`ReshetikhinCondition.criterion`](../../Lean4QIntegrability/Criteria/ReshetikhinCondition/Basic.lean)
 
 A uniform periodic nearest-neighbor chain satisfies the criterion if it admits a bond density whose double commutator on three sites is the difference of two translates of one two-site operator.
 
