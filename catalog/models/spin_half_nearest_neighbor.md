@@ -1,0 +1,109 @@
+# Uniform nearest-neighbor spin-1/2 chain
+
+English | [中文](spin_half_nearest_neighbor.zh.md)
+
+Stable ID: `SpinHalfNearestNeighbor`. A spin-1/2 chain with an arbitrary real exchange matrix on oriented nearest-neighbor bonds and a uniform magnetic field.
+
+## Hamiltonian
+
+$$
+H_N=\sum_j\left(
+  \sum_{\alpha,\beta\in\{x,y,z\}} J_{\alpha\beta}\,\sigma_j^\alpha\sigma_{j+1}^\beta
+  +\sum_{\alpha\in\{x,y,z\}} b_\alpha\,\sigma_j^\alpha
+\right).
+$$
+
+| Setting | Value |
+| --- | --- |
+| On-site degrees of freedom | `spinHalf` |
+| Boundary | `periodic`, `openFree` |
+| Physical constraint | None |
+| Interaction range | 2 consecutive sites |
+| Allowed sizes | `periodic` $N\ge2$, `openFree` $N\ge1$ |
+
+The physical space is $\mathcal H_N=(\mathbb C^2)^{\otimes N}$. The operators $(\sigma^x,\sigma^y,\sigma^z)=(X,Y,Z)$ are the Pauli matrices of `spinHalf` in the [on-site catalog](../sites.md). On a bond directed from $j$ to $k$, the row of $J$ selects the operator at $j$ and the column selects the operator at $k$. Write
+
+$$
+B_{j,k}(J)=\sum_{\alpha,\beta}J_{\alpha\beta}\,\sigma_j^\alpha\sigma_k^\beta,
+\qquad F_j(\mathbf b)=\sum_\alpha b_\alpha\,\sigma_j^\alpha.
+$$
+
+The formula fixes the additive scalar at zero. Each bond joins distinct sites at every allowed size, so its two Pauli factors commute and real coefficients give a self-adjoint $H_N$.
+
+### Boundary `periodic`
+
+Under `periodic` in the [boundary catalog](../boundaries.md), the closing bond points from $N-1$ to $0$. The sum is
+
+$$
+H_N=\sum_{j=0}^{N-1}B_{j,(j+1)\bmod N}(J)+\sum_{j=0}^{N-1}F_j(\mathbf b).
+$$
+
+At $N=2$ the two directed bonds together give $B_{0,1}(J+J^{\mathsf T})$, so the antisymmetric part cancels. The minimum size is two because at $N=1$ the product rule would place both factors on one site and could give $XY=iZ$ for a real coupling.
+
+### Boundary `openFree`
+
+Under `openFree` in the [boundary catalog](../boundaries.md), the bonds point from left to right. Each end site carries the full on-site field. The sum is
+
+$$
+H_N=\sum_{j=0}^{N-2}B_{j,j+1}(J)+\sum_{j=0}^{N-1}F_j(\mathbf b).
+$$
+
+At $N=2$ the exchange term is $B_{0,1}(J)$ once. At $N=1$ the bond sum is empty and $H_1=F_0(\mathbf b)$.
+
+## Parameters and subdomains
+
+The full parameter space is $\theta=(J,\mathbf b)\in\mathbb R^{3\times3}\times\mathbb R^3$. All twelve real coefficients are independent.
+
+| Parameter | Physical meaning | Domain | Dependence on site or size |
+| --- | --- | --- | --- |
+| $J$ | Oriented exchange matrix, in axis order $x,y,z$ | $\mathbb R^{3\times3}$ | One matrix for all bonds and sizes |
+| $\mathbf b$ | Magnetic field in the same axes | $\mathbb R^3$ | One vector for all sites and sizes |
+
+Write $S$ for $J=J^{\mathsf T}$ and $r=\operatorname{rank}J$. For symmetric $J$, let $d$ count its distinct eigenvalues, with their signs. At rank one, $L=\operatorname{im}J$ is the exchange axis. When $r=3$ and $d=2$, $L$ denotes the one-dimensional eigenspace of the simple eigenvalue. Orthogonality uses the Euclidean inner product. These definitions are invariant under a common rotation of the spin axes.
+
+All subdomains are conditions on the input parameters and apply at every allowed size of either boundary. The first two rows split the full parameter space. The remaining eleven rows partition `symmetricExchange` and correspond one for one to Table 1 of `Sanatani2026a`.
+
+| Subdomain ID | Exact condition | Motivation |
+| --- | --- | --- |
+| `symmetricExchange` | $S$ | Exchange invariant under bond reversal |
+| `nonsymmetricExchange` | $J\ne J^{\mathsf T}$ | Exchange with a nonzero antisymmetric part |
+| `freeSpins` | $J=0$ | Independent spins in any field |
+| `isingLongitudinal` | $S,\ r=1,\ \mathbf b\in L$ | Ising exchange with longitudinal field, including zero field |
+| `isingTransverse` | $S,\ r=1,\ \mathbf b\in L^\perp,\ \mathbf b\ne0$ | Transverse-field Ising chain |
+| `isingMixed` | $S,\ r=1,\ \mathbf b\notin L\cup L^\perp$ | Mixed-field Ising chain |
+| `xyNormalField` | $S,\ r=2,\ J\mathbf b=0$ | XY chain with field normal to the exchange plane, including zero field |
+| `xyInPlaneComponent` | $S,\ r=2,\ J\mathbf b\ne0$ | Field has a nonzero component in the exchange plane |
+| `xxx` | $S,\ r=3,\ d=1$ | Isotropic XXX chain in any field |
+| `xxzAxialField` | $S,\ r=3,\ d=2,\ \mathbf b\in L$ | XXZ chain with axial field, including zero field |
+| `xxzOffAxisField` | $S,\ r=3,\ d=2,\ \mathbf b\notin L$ | Field has a nonzero component perpendicular to the XXZ axis |
+| `xyzZeroField` | $S,\ r=3,\ d=3,\ \mathbf b=0$ | Fully anisotropic XYZ chain at zero field |
+| `xyzNonzeroField` | $S,\ r=3,\ d=3,\ \mathbf b\ne0$ | Fully anisotropic XYZ chain in a nonzero field |
+
+## Test cases
+
+Unlisted exchange entries are zero in each row. Field components are ordered as $x,y,z$.
+
+| Boundary | $N$ | Parameters | Input | Result |
+| --- | --- | --- | --- | --- |
+| `periodic` | 2 | $J_{xy}=1,\ J_{yx}=-1,\ \mathbf b=(0,0,1)$ | $H_2\lvert01\rangle$ | $0$ |
+| `openFree` | 2 | $J_{xy}=1,\ J_{yx}=-1,\ \mathbf b=(0,0,1)$ | $H_2\lvert01\rangle$ | $-2i\lvert10\rangle$ |
+| `periodic` | 3 | $J_{xy}=1,\ J_{yx}=-1,\ \mathbf b=(0,0,1)$ | $H_3\lvert100\rangle$ | $\lvert100\rangle+2i\lvert010\rangle-2i\lvert001\rangle$ |
+| `periodic` | 2 | $J_{xx}=1,\ \mathbf b=(1,0,0)$ | $H_2\lvert00\rangle$ | $\lvert10\rangle+\lvert01\rangle+2\lvert11\rangle$ |
+| `openFree` | 2 | $J_{xx}=1,\ \mathbf b=(1,0,0)$ | $H_2\lvert00\rangle$ | $\lvert10\rangle+\lvert01\rangle+\lvert11\rangle$ |
+| `openFree` | 1 | $J_{xy}=1,\ \mathbf b=(1,2,3)$ | $H_1\lvert0\rangle$ | $3\lvert0\rangle+(1+2i)\lvert1\rangle$ |
+
+## Sources and rationale
+
+### Boundary `periodic`
+
+Mizuki Sanatani (published on arXiv as Mizuki Yamaguchi), Yuuya Chiba and Naoto Shiraishi use Pauli matrices, uniform coefficients, symmetric exchange and periodic site labels $1,\ldots,N$ in `Sanatani2026a`, Eq. (1). Here site numbering starts at zero and the sign and normalization are the same. Allowing all real $J$ extends that Hamiltonian beyond the hypothesis of their classification. [Eq. (1) and Table 1](https://arxiv.org/html/2411.02162v1#T1)
+
+Table 1 of `Sanatani2026a` lists `freeSpins`, `isingLongitudinal`, `isingTransverse`, `xyNormalField`, `xxx`, `xxzAxialField` and `xyzZeroField` as integrable. A global spin rotation diagonalizes the symmetric exchange and rotates the field in the same basis. The subdomain conditions above express the table in the original axes.
+
+The nonintegrable subdomains are `isingMixed`, `xyInPlaneComponent`, `xxzOffAxisField` and `xyzNonzeroField`. On these subdomains, Theorem 1 in Section II of `Sanatani2026b` excludes conserved quantities of exact range $k$ for every $3\le k\le\lfloor N/2\rfloor$. Exact range $k$ means that a sum of terms on at most $k$ consecutive sites cannot be written with at most $k-1$ sites per term. The coefficients of the candidate quantity may depend on the site. [Definitions 1–3 and Theorem 1](https://arxiv.org/html/2411.02163v1#S2)
+
+### Boundary `openFree`
+
+Cutting the closing bond and retaining both end fields defines the free-end extension for every $J$. The eleven parameter regions remain defined on this chain. The full classification in `Sanatani2026a`, Table 1, has periodic boundary conditions.
+
+For `isingMixed`, choose the exchange axis as $z$ and the perpendicular field component along $x$. Yuuya Chiba gives the open Hamiltonian in `Chiba2024`, Section V.A, Eq. (130), with an overall minus sign relative to the same couplings here. By Eq. (132), every conserved quantity on this chain of range at most $k$ with $2k\le N$ is a linear combination of $I$ and $H_N$. The overall sign preserves this conclusion. [Eqs. (130)–(132)](https://arxiv.org/pdf/2307.16703v3#page=10)
