@@ -25,16 +25,20 @@ from lean_review.packet import (
     TARGETS,
     WORK,
     binding,
+    boundary_mentions,
     boundary_reading,
+    check_shared_text,
     command,
     declaration,
     inspect,
     kept_subdomains,
     listed_boundaries,
     mapping,
+    mention_lines,
     registered_boundaries,
     review_sections,
     section_hashes,
+    shared_text_names_no_boundary,
     subdomains,
 )
 from lean_review.pipeline import (
@@ -281,21 +285,38 @@ def registration_notes(name, folder, after, was, now):
 def unregistered_notes(root, registered):
     """What `sections` says of the model specifications that have no mapping yet.
 
-    Their boundaries await a formalization.
+    Their boundaries await a formalization. Shared text that names a boundary is
+    pointed out as advice: the Lean review refuses it once the model is registered.
     """
     for path in specs(root / "catalog" / "models"):
         name = path.stem
         if name in registered:
             continue
         print(name, "尚无 Lean 登记")
-        blocks = review_sections(name, path.read_text(), "models")
+        try:
+            blocks = review_sections(name, path.read_text(), "models")
+            places = boundary_mentions(blocks)
+        except ValueError as error:
+            print(f"  {error}")
+            continue
         for boundary in listed_boundaries(blocks):
             print(f"  {boundary}：模型文档的设定表已列出，尚未形式化")
+        if places:
+            print(
+                "  建议：下列各处的共用文字点名了边界。登记 Lean 表述后复核会拒绝这样的"
+                "写法，请先把这些陈述移入所属边界的小节，见 catalog/models/README.zh.md"
+            )
+            for line in mention_lines(places):
+                print("  " + line)
 
 
 def show_sections(base, root=ROOT):
-    """Print what changed in the review sections since the base and what each boundary needs."""
-    listed = set()
+    """Print what changed in the review sections since the base and what each boundary needs.
+
+    The shared text of a registered model that names a boundary is refused here as it
+    is when a report is issued, so that it is seen before any reviewer session.
+    """
+    listed, refused = set(), []
     for name, folder, before, after, was, now in history(base, root):
         listed.add(name)
         changes = changed_parts(name, folder, before, after, was, now)
@@ -305,7 +326,14 @@ def show_sections(base, root=ROOT):
         )
         for note in registration_notes(name, folder, after, was, now):
             print("  " + note)
+        if folder == "models" and now:
+            blocks = review_sections(name, after, None if name in TARGETS else folder)
+            try:
+                shared_text_names_no_boundary(name, blocks, now)
+            except ValueError as error:
+                refused.append(str(error))
     unregistered_notes(root, listed)
+    require(not refused, "\n".join(refused))
     return 0
 
 
@@ -471,6 +499,8 @@ def review_target(name, boundary, work, key, base, seen):
     kept = units.kept(folder, f"{name}/{boundary}")
     units.replaceable(folder, rules, key, kept)
     preflight(name, boundary)
+    # Refused before a reviewer session starts, and at every replay.
+    check_shared_text(name)
     if key:
         folder.mkdir(parents=True, exist_ok=True)
     pilot = Pilot(folder, key, issue_command(name, boundary, work))

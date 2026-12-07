@@ -307,6 +307,12 @@ class ModelFormatTests(unittest.TestCase):
         # A specification without a mapping has no module to build.
         self.assertEqual(self.errors(example=SPEC, lean=sources), [])
 
+    def test_shared_text_may_name_a_boundary_while_the_model_has_no_lean_review(self):
+        # The Lean review refuses this once the model is registered. The format check does not.
+        named = SPEC.replace("$$H_N = 0$$", "$$H_N = 0$$\n\nApply `periodic` to the sum.")
+        self.assertNotEqual(named, SPEC)
+        self.assertEqual(self.errors(example=named), [])
+
     def test_optional_marker_is_removed_from_headings(self):
         source = SPEC + "\n## Physical constraint (optional)\n\n无。\n"
         [(_, _, message)] = self.errors(example=source)

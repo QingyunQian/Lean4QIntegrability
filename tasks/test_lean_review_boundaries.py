@@ -316,6 +316,121 @@ class SpecificationTests(Fixture):
             self.assertIn(sentence, prompt)
 
 
+class SharedTextTests(Fixture):
+    """The text that every boundary report reads names no boundary.
+
+    A page that says for one boundary what holds on it alone, from its first version,
+    gains a boundary without a change to what the earlier reports read. The review
+    refuses the shared text that names a boundary, where such a statement would lie.
+    """
+
+    RING_ENTRY = {"periodic": "DemoChain.periodic"}
+
+    def refused(self, source, registered=RING_ENTRY):
+        """The refusal of a page, as one string."""
+        with self.assertRaises(ValueError) as caught:
+            packet.shared_text_names_no_boundary(
+                NAME, packet.review_sections(NAME, source), registered
+            )
+        return str(caught.exception)
+
+    def accepted(self, source, registered=RING_ENTRY):
+        packet.shared_text_names_no_boundary(
+            NAME, packet.review_sections(NAME, source), registered
+        )
+
+    def test_a_page_written_by_the_rule_gains_a_boundary_and_still_passes(self):
+        self.accepted(RING)
+        packet.check_shared_text(NAME)
+        before = boundary_sections(NAME, RING, "periodic")
+        # The submission writes only into the places of the new boundaries.
+        self.document.write_text(submitted())
+        with self.mapping.open("a") as stream:
+            stream.write('openFree = "DemoChain.openFree"\nendField = "DemoChain.endField"\n')
+        packet.check_shared_text(NAME)
+        self.assertEqual(boundary_sections(NAME, submitted(), "periodic"), before)
+
+    def test_shared_text_that_names_a_boundary_is_refused_with_its_place(self):
+        entry = "The boundary `periodic` is formalized by the declaration `DemoChain.periodic`."
+        for section, old, new, words in (
+            (HAMILTONIAN, "of `spinHalf`.", "of `spinHalf`. Apply `periodic` modulo $N$.", ["periodic"]),
+            (PARAMETERS, "$J\\in\\mathbb R$.\n", "$J\\in\\mathbb R$, also on `periodic`.\n", ["periodic"]),
+            (CASES, "The one-site ring", "On `periodic` the one-site ring", ["periodic"]),
+            (CROSSWALK, "`hamiltonian p N` sums", entry + "\n\n`hamiltonian p N` sums", ["periodic", "DemoChain.periodic"]),
+            # A name inside a Lean expression is a name all the same.
+            (CROSSWALK, "sums the bond term", "is `Chain.productSum .periodic N` of the bond term", ["periodic"]),
+            (CROSSWALK, "sums the bond term", "has the sizes `(periodic.family p).sizes` and", ["periodic.family"]),
+            (CROSSWALK, "sums the bond term", "serves `Lean4QIntegrability.DemoChain.periodic` and", ["Lean4QIntegrability.DemoChain.periodic"]),
+        ):  # fmt: skip
+            with self.subTest(section=section, new=new):
+                self.assertEqual(RING.count(old), 1)
+                message = self.refused(RING.replace(old, new))
+                lines = message.splitlines()[1:]
+                self.assertEqual(len(lines), len(words))
+                for line, word in zip(lines, words, strict=True):
+                    # The section, the name, the subsection to move to and the text around.
+                    self.assertTrue(line.startswith(f"  {section}: `{word}` →「### Boundary `periodic`」: …"))
+                self.assertIn(new.split("`")[0][-20:], message)
+                self.assertIn("catalog/models/README.md", message)
+
+    def test_a_registered_declaration_is_named_whatever_it_is_called(self):
+        ring = {"periodic": "DemoChain.ring"}
+        for text, named in (
+            ("`DemoChain.ring` is the model", True),
+            ("`Lean4QIntegrability.DemoChain.ring.family` is its family", True),
+            ("`ring` solves it and `DemoChain.ringSum` adds up", False),
+        ):
+            with self.subTest(text=text):
+                source = RING.replace("`hamiltonian p N` sums", text + ". `hamiltonian p N` sums")
+                if named:
+                    self.assertIn(f"  {CROSSWALK}: `", self.refused(source, ring))
+                else:
+                    self.accepted(source, ring)
+        # Before a model has a mapping the names are the IDs of the settings row.
+        source = RING.replace("`hamiltonian p N` sums", "`DemoChain.ring` and `hamiltonian p N` sum")
+        self.accepted(source, None)
+        self.assertIn("`periodic`", self.refused(RING.replace("of `spinHalf`.", "of `periodic`."), None))
+
+    def test_what_is_written_for_one_boundary_or_one_subdomain_may_name_a_boundary(self):
+        entries = {b: "DemoChain." + b for b in ("periodic", "openFree", "endField")}
+        source = submitted()
+        self.accepted(source, entries)
+        for old, new in (
+            # A subsection of one boundary can compare it with another.
+            ("The open chain of one site has no bond.", "Unlike `periodic`, the open chain of one site has no bond."),
+            ("`open p` drops the closing bond.", "`open p` drops the closing bond of `DemoChain.periodic`."),
+            # The sizes are listed for each boundary in their settings row.
+            ("| Allowed sizes | $N\\ge1$ |", "| Allowed sizes | $N\\ge1$ on `periodic`, $N\\ge2$ on `openFree` |"),
+            # A subdomain can restrict the boundary, and its predicate has its own receipt.
+            ("| `nonzero` | $J\\ne0$ |", "| `nonzero` | $J\\ne0$, on `periodic` alone |"),
+            ("`nonzero` requires `p.J ≠ 0`.", "`nonzero` requires `p.J ≠ 0` and is used on `periodic`."),
+        ):
+            with self.subTest(new=new):
+                self.assertEqual(source.count(old), 1)
+                self.accepted(source.replace(old, new), entries)
+
+    def test_the_statement_passes_in_the_subsection_of_its_boundary(self):
+        entry = "The boundary `periodic` is formalized by the declaration `DemoChain.periodic`.\n\n"
+        shared = RING.replace("### Parameter subdomains", entry + "### Parameter subdomains")
+        self.assertIn("`DemoChain.periodic`", self.refused(shared))
+        moved = RING.replace(
+            "### Parameter subdomains", "### Boundary `periodic`\n\n" + entry + "### Parameter subdomains"
+        )
+        self.accepted(moved)
+        # The report of the ring reads the sentence, and that of another boundary does not.
+        self.assertIn(entry.strip(), boundary_sections(NAME, moved, "periodic")[CROSSWALK])
+        open_chain = submitted(moved)
+        self.add_boundary_folder()
+        self.assertNotIn(entry.strip(), boundary_sections(NAME, open_chain, "openFree")[CROSSWALK])
+
+    def test_the_rule_is_for_models(self):
+        self.document.write_text(RING.replace("of `spinHalf`.", "of `spinHalf` on `periodic`."))
+        with self.assertRaisesRegex(ValueError, "names a boundary"):
+            packet.check_shared_text(NAME)
+        with patch.dict(packet.TARGETS, {NAME: "criteria"}):
+            packet.check_shared_text(NAME)
+
+
 class RegistrationTests(Fixture):
     """The boundaries of a model are those its mapping registers.
 
@@ -410,13 +525,31 @@ class RegistrationTests(Fixture):
         )
         self.assertIn("  openFree：登记已撤下", self.sections())
 
-    def test_a_specification_without_a_mapping_is_listed_with_its_boundaries(self):
+    def test_the_change_report_refuses_shared_text_that_names_a_boundary(self):
+        named = RING.replace("of `spinHalf`.", "of `spinHalf`. Apply `periodic` modulo $N$.")
+        self.document.write_text(named)
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed), self.assertRaisesRegex(
+            ValueError, "Hamiltonian: `periodic` →「### Boundary `periodic`」"
+        ):
+            review_lean.show_sections("HEAD", self.root)
+        # The parts are printed first, and every boundary report reads this change.
+        self.assertIn("触发 Lean 复核：periodic: Hamiltonian", printed.getvalue())
+
+    def test_a_specification_without_a_mapping_is_advised_and_not_refused(self):
         other = self.document.with_name("other_chain.md")
-        other.write_text(RING.replace("DemoChain", "OtherChain"))
-        self.assertIn(
-            "other_chain 尚无 Lean 登记\n  periodic：模型文档的设定表已列出，尚未形式化",
-            self.sections(),
+        other.write_text(
+            RING.replace("DemoChain", "OtherChain").replace(
+                "of `spinHalf`.", "of `spinHalf`. Apply `periodic` modulo $N$."
+            )
         )
+        printed = self.sections()
+        self.assertIn("other_chain 尚无 Lean 登记\n  periodic：模型文档的设定表已列出，尚未形式化", printed)
+        self.assertIn("建议", printed)
+        self.assertIn("  Hamiltonian: `periodic` →「### Boundary `periodic`」", printed)
+        # A page written by the rule gets no advice.
+        other.write_text(RING.replace("DemoChain", "OtherChain"))
+        self.assertNotIn("建议", self.sections())
 
     def test_a_registered_boundary_needs_its_place_in_the_review_target(self):
         review_lean.check_coverage(self.root)

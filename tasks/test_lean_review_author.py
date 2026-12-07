@@ -594,6 +594,23 @@ class EarlyStopTests(ReviewFixture):
         self.assertFalse((self.work / NAME).exists())
 
 
+    def test_shared_text_that_names_a_boundary_is_refused_before_any_session(self):
+        written = self.document.read_text()
+        self.document.write_text(
+            written.replace("of `spinHalf`.", "of `spinHalf`. Apply `periodic` modulo $N$.")
+        )
+        for command in ("run", "replay"):
+            with self.assertRaisesRegex(
+                ValueError, "names a boundary.*\n  Hamiltonian: `periodic` →「### Boundary `periodic`」"
+            ):
+                self.main(command, "--boundary", "periodic")
+        self.assertEqual(self.asked, [])
+        self.assertFalse((self.work / NAME).exists())
+        # The page as the rule has it written is reviewed.
+        self.document.write_text(written)
+        self.main("run", "--boundary", "periodic")
+        self.assertEqual(len(self.asked), 4)
+
     def test_a_replay_without_a_report_names_the_folder_and_the_command(self):
         with self.assertRaisesRegex(
             ValueError,

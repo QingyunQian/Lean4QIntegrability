@@ -46,6 +46,10 @@ HAMILTONIAN, SPECIAL, CASES = "Hamiltonian", "Special boundaries", "Test cases"
 SETTING = "Boundary"
 TABLES = {SPECIAL: "Boundary ID", CASES: "Boundary"}
 BOUNDARY_NOTES = re.compile(r"### Boundar(?:y|ies)\b")
+# The settings rows that are written boundary by boundary. The guide has the sizes
+# listed for each boundary in their row when they differ.
+BOUNDARY_SETTINGS = (SETTING, "Allowed sizes")
+GUIDE = "catalog/models/README.md"
 IDENT = re.compile(r"[^\W\d][\w']*(?:\.[^\W\d][\w']*)*")
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 
@@ -445,6 +449,116 @@ def boundary_sections(name, source, boundary):
     if TARGETS[name] != "models":
         return blocks
     return boundary_reading(blocks, boundary, kept_subdomains(name, boundary))
+
+
+def shared_text(blocks):
+    """The text of a model specification that the report of every boundary reads.
+
+    Left out is what the specification writes for one boundary or one subdomain: the
+    boundary subsections, the rows of the test table and of the table of special
+    boundaries, the rows of the subdomain table and the notes on the subdomain
+    predicates. A subdomain is read by the receipt of its predicate, and its exact
+    condition may restrict the boundary. The settings rows「Boundary」and「Allowed
+    sizes」are left out as well.
+    """
+    listed = listed_boundaries(blocks)
+    found = {}
+    for title, body in blocks.items():
+        if title == PARAMETERS:
+            body = subdomain_table(body)[0]
+        elif title == CROSSWALK:
+            body = subdomain_notes(body)[0]
+        # No boundary is named None, so this drops every boundary subsection, and
+        # below every row of a table that is read row by row.
+        body = boundary_notes(body, None, listed)
+        if title in TABLES:
+            body = boundary_rows(body, TABLES[title], None)[0]
+        elif title == HAMILTONIAN:
+            body = "\n".join(
+                line
+                for line, shown in zip(
+                    body.splitlines(), visible_lines(body), strict=True
+                )
+                if not (
+                    len(table_cells(shown)) == 2
+                    and table_cells(shown)[0] in BOUNDARY_SETTINGS
+                )
+            )
+        found[title] = body
+    return found
+
+
+def named_boundary(span, declared):
+    """The boundary that a code span names, with the identifier that names it, or None.
+
+    `declared` gives each boundary ID with its registered declaration, or with None
+    while it has none. An identifier names a boundary when the ID is one of its
+    components, as in `periodic`, `.periodic` and `periodic.family`, or when it contains
+    the registered declaration, as in `XXZ.periodic`.
+    """
+    for word in IDENT.findall(span):
+        parts = word.split(".")
+        for boundary, entry in declared.items():
+            for name in ([boundary], entry.split(".") if entry else []):
+                if name and any(
+                    parts[i : i + len(name)] == name
+                    for i in range(len(parts) - len(name) + 1)
+                ):
+                    return boundary, word
+    return None
+
+
+def boundary_mentions(blocks, registered=None):
+    """Where the shared text of a model specification names one of its boundaries.
+
+    Each place is (section, boundary, identifier, the text around it). The names are
+    the code-formatted IDs of the settings row and the declarations that the mapping
+    registers under `[boundaries]`. Text in a fenced block is not read.
+    """
+    declared = dict.fromkeys(listed_boundaries(blocks)) | dict(registered or {})
+    found = []
+    for title, body in shared_text(blocks).items():
+        for shown in visible_lines(body):
+            for span in CODE.finditer(shown):
+                named = named_boundary(span[1], declared)
+                if named:
+                    start, end = max(span.start() - 60, 0), span.end() + 60
+                    found.append((title, *named, shown[start:end].strip()))
+    return found
+
+
+def mention_lines(places):
+    """One line for each place of `boundary_mentions`: where, and the subsection it belongs in."""
+    return [
+        f"  {title}: `{word}` →「### Boundary `{boundary}`」: …{text}…"
+        for title, boundary, word, text in places
+    ]
+
+
+def shared_text_names_no_boundary(name, blocks, registered=None):
+    """Refuse a model specification whose shared text names a boundary.
+
+    Every boundary report reads the shared text. A statement there that holds on one
+    boundary would have to move when the model gains another, and moving it expires
+    the reports issued so far. It belongs in the subsection of its boundary from the
+    first version of the page.
+    """
+    places = boundary_mentions(blocks, registered)
+    require(
+        not places,
+        f"{name}: the text that every boundary report reads names a boundary. Move "
+        "each statement below into the subsection of its boundary in the same "
+        f"section, or say it for every boundary without naming one, see {GUIDE}:\n"
+        + "\n".join(mention_lines(places)),
+    )
+
+
+def check_shared_text(name):
+    """Apply the rule above to the specification of a registered model as it stands."""
+    if TARGETS[name] != "models":
+        return
+    blocks = review_sections(name, (ROOT / document_path(name)).read_text())
+    shared_text_names_no_boundary(name, blocks, registered_boundaries(mapping(name)))
 
 
 def subdomain_sections(blocks, key):
