@@ -1,0 +1,528 @@
+{
+  "payload": {
+    "target": "xxz",
+    "specification": {
+      "sections": {
+        "Hamiltonian": "7e142cd0af423700350a001addbf784d0bde20125399f974d8c5f2d3ebf00a9d",
+        "Parameters and subdomains": "4cd57de12a3bcceb80e6b8e75d48c944290af9180fd46981cde1223260dfa202",
+        "Test cases": "d705ce58f9a4636def44ecb5f2a6f7af0262114fbf5a1c78c800a558e129b4be",
+        "Lean correspondence": "26d19ff2a84752d97163541b6deaf789437f4a81e8bff1bf46a79bd5320224bd"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1",
+          "spinHalf": "bea137915f978a79294df4f610c9ea9794faf03daa9dd7491948e7107e049abb"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+          "periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc"
+        }
+      }
+    },
+    "upstream_payload_sha256": "0feeaa1cecfb90ea1015672fff5686b2b105e81e99d71fc827c160ffb7c41791",
+    "evidence": {
+      "programs": [
+        "import json\nimport sys\n\n\ndef reconstruct(data):\n    n = data[\"n\"]\n    delta = data[\"parameters\"][\"Delta\"]\n    field = data[\"parameters\"][\"h\"]\n    if type(n) is not int or n < 1 or data[\"boundary\"] != \"periodic\":\n        raise ValueError(\"Expected a positive size and periodic boundary\")\n    if not isinstance(field, list) or len(field) != n:\n        raise ValueError(\"Expected one field value per site\")\n\n    dimension = 1 << n\n    basis = [format(i, f\"0{n}b\") for i in range(dimension)]\n    matrix = [[0] * dimension for _ in basis]\n    for column, state in enumerate(basis):\n        spins = [1 if bit == \"0\" else -1 for bit in state]\n        diagonal = sum(h * z for h, z in zip(field, spins))\n        if n == 1:\n            diagonal += 2 + delta\n        else:\n            zz = 0\n            for j in range(n):\n                k = (j + 1) % n\n                zz += spins[j] * spins[k]\n                if spins[j] != spins[k]:\n                    # XX + YY exchanges opposite spins with amplitude two.\n                    row = column ^ (1 << (n - 1 - j)) ^ (1 << (n - 1 - k))\n                    matrix[row][column] += 2\n            diagonal += delta * zz\n        matrix[column][column] = diagonal\n    return {\"basis\": basis, \"matrix\": matrix}\n\n\nif __name__ == \"__main__\":\n    json.dump(reconstruct(json.load(sys.stdin)), sys.stdout, separators=(\",\", \":\"))\n    sys.stdout.write(\"\\n\")\n",
+        "import json\nimport sys\n\n\ndef reconstruct(data):\n    n = data[\"n\"]\n    if type(n) is not int or n < 1 or data[\"boundary\"] != \"periodic\":\n        raise ValueError(\"Expected a positive chain length and periodic boundary\")\n    delta = data[\"parameters\"][\"Delta\"]\n    field = data[\"parameters\"][\"h\"]\n    if not isinstance(field, list) or len(field) != n:\n        raise ValueError(\"Expected one field value per site\")\n\n    dim = 1 << n\n    basis = [format(i, f\"0{n}b\") for i in range(dim)]\n    matrix = [[0] * dim for _ in range(dim)]\n    for col, state in enumerate(basis):\n        spins = [1 if bit == \"0\" else -1 for bit in state]\n        diagonal = sum(h * spin for h, spin in zip(field, spins))\n        zz = 0\n        for j, spin in enumerate(spins):\n            k = (j + 1) % n\n            zz += spin * spins[k]\n            if j == k:\n                # X squared and Y squared each contribute the identity.\n                diagonal += 2\n            elif spin != spins[k]:\n                mask = (1 << (n - 1 - j)) | (1 << (n - 1 - k))\n                matrix[col ^ mask][col] += 2\n        matrix[col][col] = diagonal + delta * zz\n    return {\"basis\": basis, \"matrix\": matrix}\n\n\nif __name__ == \"__main__\":\n    json.dump(reconstruct(json.load(sys.stdin)), sys.stdout, allow_nan=False)\n    sys.stdout.write(\"\\n\")\n"
+      ],
+      "cases": [
+        {
+          "line": 52,
+          "document_row": [
+            "`periodic`",
+            "2",
+            "$\\Delta=1$, zero field",
+            "$H_2\\lvert01\\rangle$",
+            "$4\\lvert10\\rangle-2\\lvert01\\rangle$"
+          ],
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 1,
+              "h": [
+                0,
+                0
+              ]
+            }
+          },
+          "basis": [
+            "00",
+            "01",
+            "10",
+            "11"
+          ],
+          "select": [
+            "01"
+          ],
+          "expected": [
+            0,
+            -2,
+            4,
+            0
+          ],
+          "kind": "exact",
+          "reason": "The stated zero family gives h₂=(0,0). Both starts exchange 01 into 10 with coefficient 2 and each contributes −1 on 01. Lines 15–19 and 33–38 allow this positive periodic size, real anisotropy and real profile of length N."
+        },
+        {
+          "line": 53,
+          "document_row": [
+            "`periodic`",
+            "2",
+            "$\\Delta=1/2$, $h_{2,0}=1$, $h_{2,1}=-2$",
+            "$H_2\\lvert01\\rangle$",
+            "$4\\lvert10\\rangle+2\\lvert01\\rangle$"
+          ],
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 0.5,
+              "h": [
+                1,
+                -2
+              ]
+            }
+          },
+          "basis": [
+            "00",
+            "01",
+            "10",
+            "11"
+          ],
+          "select": [
+            "01"
+          ],
+          "expected": [
+            0,
+            2,
+            4,
+            0
+          ],
+          "kind": "exact",
+          "reason": "Both starts give the same flip. On 01 the field contributes 1−(−2)=3 and ZZ contributes −2Δ=−1. Lines 15–19 and 33–38 allow this positive periodic size, real anisotropy and real profile of length N."
+        },
+        {
+          "line": 54,
+          "document_row": [
+            "`periodic`",
+            "1",
+            "Any $\\Delta\\in\\mathbb R$, $h_{1,0}=0$",
+            "$H_1$",
+            "$(2+\\Delta)I$"
+          ],
+          "input": {
+            "n": 1,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": -0.75,
+              "h": [
+                0
+              ]
+            }
+          },
+          "basis": [
+            "0",
+            "1"
+          ],
+          "select": [],
+          "expected": [
+            [
+              1.25,
+              0
+            ],
+            [
+              0,
+              1.25
+            ]
+          ],
+          "kind": "sampled",
+          "reason": "The row covers all real Δ with h₁,₀=0. At Δ=−3/4 the result (2+Δ)I is 5I/4. The two diagonal entries coincide for every allowed substitution. Lines 15–19 and 33–38 allow this positive periodic size, real anisotropy and real profile of length N."
+        },
+        {
+          "kind": "hidden",
+          "input": {
+            "n": 3,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": -1.25,
+              "h": [
+                0.25,
+                -2,
+                3.5
+              ]
+            }
+          },
+          "reason": "Lines 15–19 and 33–38 admit N=3, periodic, a common real Δ and independent real field components. Other sizes can have zero fields. All three bonds are distinct and the unequal fields distinguish site order. Compare all eight lexicographically ordered basis labels and the full 8×8 matrix."
+        }
+      ],
+      "outputs": [
+        [
+          {
+            "basis": [
+              "00",
+              "01",
+              "10",
+              "11"
+            ],
+            "matrix": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                -2,
+                4,
+                0
+              ],
+              [
+                0,
+                4,
+                -2,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                2
+              ]
+            ]
+          },
+          {
+            "basis": [
+              "00",
+              "01",
+              "10",
+              "11"
+            ],
+            "matrix": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                -2,
+                4,
+                0
+              ],
+              [
+                0,
+                4,
+                -2,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                2
+              ]
+            ]
+          }
+        ],
+        [
+          {
+            "basis": [
+              "00",
+              "01",
+              "10",
+              "11"
+            ],
+            "matrix": [
+              [
+                0.0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                2.0,
+                4,
+                0
+              ],
+              [
+                0,
+                4,
+                -4.0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                2.0
+              ]
+            ]
+          },
+          {
+            "basis": [
+              "00",
+              "01",
+              "10",
+              "11"
+            ],
+            "matrix": [
+              [
+                0.0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                2.0,
+                4,
+                0
+              ],
+              [
+                0,
+                4,
+                -4.0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                2.0
+              ]
+            ]
+          }
+        ],
+        [
+          {
+            "basis": [
+              "0",
+              "1"
+            ],
+            "matrix": [
+              [
+                1.25,
+                0
+              ],
+              [
+                0,
+                1.25
+              ]
+            ]
+          },
+          {
+            "basis": [
+              "0",
+              "1"
+            ],
+            "matrix": [
+              [
+                1.25,
+                0
+              ],
+              [
+                0,
+                1.25
+              ]
+            ]
+          }
+        ],
+        [
+          {
+            "basis": [
+              "000",
+              "001",
+              "010",
+              "011",
+              "100",
+              "101",
+              "110",
+              "111"
+            ],
+            "matrix": [
+              [
+                -2.0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                -4.0,
+                2,
+                0,
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                7.0,
+                0,
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0.0,
+                0,
+                2,
+                2,
+                0
+              ],
+              [
+                0,
+                2,
+                2,
+                0,
+                2.5,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                2,
+                0,
+                -4.5,
+                2,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                2,
+                0,
+                2,
+                6.5,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                -5.5
+              ]
+            ]
+          },
+          {
+            "basis": [
+              "000",
+              "001",
+              "010",
+              "011",
+              "100",
+              "101",
+              "110",
+              "111"
+            ],
+            "matrix": [
+              [
+                -2.0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                -4.0,
+                2,
+                0,
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                7.0,
+                0,
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0.0,
+                0,
+                2,
+                2,
+                0
+              ],
+              [
+                0,
+                2,
+                2,
+                0,
+                2.5,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                2,
+                0,
+                -4.5,
+                2,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                2,
+                0,
+                2,
+                6.5,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                -5.5
+              ]
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECsJhgiWcrDyFeusgyapkGetBkl9SFiFaDEks\nOlGeI7dXL2H4vXm5Pg6gGUPUaU+8HU0xOt0xu9gRbhyZAAms0I\n-----END SSH SIGNATURE-----\n"
+}

@@ -93,4 +93,4 @@ Lean 表述在 [Basic.lean](../../Lean4QIntegrability/Models/XXZ/Basic.lean) 和
 | `zeroFieldEasyPlane` | `XXZ.zeroFieldEasyPlane` | `zeroField p ∧ ∃ γ : ℝ, 0 < γ ∧ γ < Real.pi ∧ p.Δ = Real.cos γ` |
 | `staggeredField` | `XXZ.staggeredField` | `∃ hs : ℝ, hs * p.Δ ≠ 0 ∧ ∀ N, 0 < N → Even N → ∀ j : Fin N, p.h N j = (-1) ^ j.val * hs`。同一个幅度 `hs` 用于每个正偶数 $N$。前提 `0 < N` 和 `Even N` 使奇数 $N$ 上的场分布不受限制。 |
 
-子域 `staggeredField` 的那一行只取偶数链长。它的谓词 `XXZ.staggeredField` 只约束参数，不约束链长。尺寸集合 `XXZ.staggeredFieldSizes` 是 `{N | Even N}`，一个 `Set ℕ`，其元素恰为这一行允许的链长。这个子域上的命题写在 `Model.restrictSizes M XXZ.staggeredFieldSizes` 上，其中 `M` 是命题所在边界的登记声明：它的链族保留 `M` 的偶数尺寸，Hamiltonian 不变。
+子域 `staggeredField` 的那一行只取偶数链长。它的谓词 `XXZ.staggeredField` 只约束参数，不约束链长。尺寸集合 `XXZ.staggeredFieldSizes` 是 `{N | Even N}`，一个 `Set ℕ`，其正元素恰为这一行允许的链长。这个子域上的命题只涉及模型落在这个集合中的链长。

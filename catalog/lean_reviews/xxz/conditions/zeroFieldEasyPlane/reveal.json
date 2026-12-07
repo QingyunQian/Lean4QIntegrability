@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "c08367b583b360052706df57710ead0060fe744c37dac008045ed399cd2da6a2",
+    "prompt_sha256": "6b6419a3236260cbe33e6bebc3a371dd9a2dc9dfb585452c2440d9290cd43a3c",
+    "model": "gpt-6.2-astra",
+    "session": "01a25052-2695-7d93-903b-2e5224ace68d",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "Subdomain row zeroFieldEasyPlane; XXZ.zeroFieldEasyPlane and XXZ.zeroField",
+          "evidence": "The predicate requires every field component to vanish and Δ = cos γ for some 0 < γ < π. The latter is equivalent to −1 < Δ < 1. At N = 0, Fin 0 is empty, so the field condition adds no constraint."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Subdomain row zeroFieldEasyPlane; registered_sizes",
+          "evidence": "The row admits every chain length of the model, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes row zeroFieldEasyPlane; definition of XXZ.zeroFieldEasyPlane",
+          "evidence": "The registered definition is exactly the noted formula up to bound variable names: zeroField p ∧ ∃ γ : ℝ, 0 < γ ∧ γ < Real.pi ∧ p.Δ = Real.cos γ."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECkgry5FPMKziS1YIVAh1+DZnCME2Dxshykon\ndALOuGaz5J2WHTvtwR1o3+71z0vZ/1aGU85ufWgQS0UgUpo1UE\n-----END SSH SIGNATURE-----\n"
+}

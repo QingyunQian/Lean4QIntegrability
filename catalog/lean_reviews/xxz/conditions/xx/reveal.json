@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "39a603eaedf9d5394437a54ea3fdb9dc5410e33e9ced0d6535865c9592e5a52b",
+    "prompt_sha256": "58f0b714b97325effc6f95fbecb758ab4bdb903d11f71ea319a52e740c0231bc",
+    "model": "gpt-6.2-astra",
+    "session": "01a25051-b321-71f3-b771-a9d916600127",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "xx row; XXZ.xx and XXZ.zeroField",
+          "evidence": "The predicate requires exactly Δ = 0 and h N j = 0 at every site of every positive size. Fin 0 is empty, so N = 0 adds no condition."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "xx row; registered_sizes",
+          "evidence": "The row admits every chain length of the model, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes, xx row; XXZ.xx",
+          "evidence": "XXZ.xx p unfolds to zeroField p ∧ p.Δ = 0, exactly as stated."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBqT3ZClhS91I4IpprQV4+LqhQccb7FeyVkC7\nId4IKiMOLzgG/kBtKJzTP3/Emh9ZgVpe+rtquTDCR7TRyrjBcC\n-----END SSH SIGNATURE-----\n"
+}

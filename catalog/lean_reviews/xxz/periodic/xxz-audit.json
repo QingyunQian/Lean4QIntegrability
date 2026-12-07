@@ -1,0 +1,453 @@
+{
+  "payload": {
+    "stage": "xxz-audit",
+    "parent": "194399cefa9c5453c7bca01eb27167e8d7cb214a15f3bd9bff3958987ee38925",
+    "prompt_sha256": "c1a2b82957afd638e84b6e294ed5a06bff548ac16b9d4573364b11125fac28c0",
+    "model": "gpt-6.2-astra",
+    "session": "01a25051-3fb0-7d93-8d05-e69834c2b1b6",
+    "answer": {
+      "checks": {
+        "basis": {
+          "status": "match",
+          "location": "XXZ.family, Op, Op.tensor and the spinHalf catalog",
+          "evidence": "The family sets dim = 2. Matrix rows and columns are assignments Fin N → Fin 2. Reading sites in increasing order gives the published bitstrings, with the input ket indexing the column.",
+          "left_to_right": "Map |s₀…sₙ₋₁⟩ to the function j ↦ sⱼ. Op.tensor evaluates each local matrix at the corresponding row and column bits.",
+          "right_to_left": "Reading an assignment at sites 0 through N−1 recovers exactly one published basis string."
+        },
+        "operator_terms": {
+          "status": "match",
+          "location": "XXZ.hamiltonian and Pauli.matrix",
+          "evidence": "The four summands have coefficients 1, 1, Δ and h(N,j). X flips a bit, Y has upper-right entry −i and lower-left entry i, and Z has diagonal (1,−1).",
+          "left_to_right": "Expanding the published sum gives the XX, YY and ΔZZ product sums and the site-weighted Z sum in the declaration.",
+          "right_to_left": "Grouping the four Lean sums by their common periodic start j recovers the published summand, including the positive field sign."
+        },
+        "boundaries": {
+          "status": "match",
+          "location": "XXZ.periodic, Boundary.starts, Chain.productSum, Chain.productAt and Chain.offset",
+          "evidence": "Periodic starts are Finset.univ for spans one and two. Offset k is (j+k) mod N. List.prod multiplies the site operators in offset order.",
+          "left_to_right": "Each published bond occurs at its own start, including N−1, and each field occurs once at its site. At N=2 both starts count. At N=1 the single bond is X²+Y²+ΔZ²=(2+Δ)I.",
+          "right_to_left": "Each Lean bond start gives precisely the ordered pair (j,(j+1) mod N). Coincident operators from different starts retain their multiplicity, and coincident factors within one start multiply."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "XXZ.family, ChainFamily.positive and ChainFamily.hamiltonian",
+          "evidence": "The registered set is {N : ℕ | 1 ≤ N}. The helper XXZ.hamiltonian is total on ℕ, but family evaluation requires a size-membership proof.",
+          "left_to_right": "Every published N≥1 supplies the required membership proof.",
+          "right_to_left": "Every registered size satisfies 1≤N and hence is positive. The helper value at zero adds no registered size."
+        },
+        "parameters": {
+          "status": "match",
+          "location": "XXZ.Parameters.mk, Parameters.Δ and Parameters.h",
+          "evidence": "One real Δ is shared across sizes and bonds. The field type is (N : ℕ) → Fin N → ℝ, with independent real components at every positive size.",
+          "left_to_right": "Extend a published field family to N=0 by the unique function on Fin 0 and retain its scalar Δ.",
+          "right_to_left": "Restrict the Lean field to positive sizes. The empty zero-size component introduces no additional parameter choice."
+        },
+        "constraints": {
+          "status": "match",
+          "location": "XXZ.family and the matrix indices of Op",
+          "evidence": "The Hamiltonian acts directly on all binary site assignments. There is no state predicate or subspace projection.",
+          "left_to_right": "Every published tensor-product basis state indexes a row and a column.",
+          "right_to_left": "Every registered index consists solely of one allowed spinHalf label per site."
+        },
+        "core": {
+          "status": "match",
+          "location": "Op.tensor, Op.site, Pauli.matrix, Chain.productAt and Chain.productSum",
+          "evidence": "Op.tensor multiplies local matrix entries. Op.site updates the identity at one site. productAt uses ordinary ordered matrix multiplication, and productSum sums over starts.",
+          "left_to_right": "A published Aⱼ has entry A[sⱼ,tⱼ] times identity deltas elsewhere, exactly the tensor of the updated identity family.",
+          "right_to_left": "Expanding the Core construction places each Pauli at the specified site. On distinct sites XX+YY exchanges unequal bits with amplitude 2 and cancels on equal bits. On a repeated site the two squares give 2I."
+        },
+        "blind_findings": {
+          "status": "match",
+          "location": "blind.reading, blind.code and machine probes",
+          "evidence": "Both two-site probes reproduce their published columns. The one-site sample gives 1.25I. The hidden three-site comparison reports no difference and has no separate published test row. These probe results concern the reconstruction.",
+          "left_to_right": "At a fixed N the Lean field is read in site order as an N-entry array. The blind loop implements each periodic start and handles the repeated-site product separately.",
+          "right_to_left": "Either accepted JSON field encoding selects the same h(N,·) at the queried size. Every such profile extends to a Lean field family, for example by zero at other sizes."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "XXZ.periodic through XXZ.family to XXZ.hamiltonian, and reference_theorem",
+          "evidence": "D6 fixes periodic in D4, which calls D5 at registered sizes. D3 is Δ and D1 is h. The kernel-checked theorem gives every one-site entry under exactly h(1,0)=0.",
+          "left_to_right": "The published one-site row allows arbitrary real Δ and imposes zero field. These instantiate the theorem with no additional parameter restriction.",
+          "right_to_left": "At size one, equality of the bits at site zero is equality of basis assignments, so the theorem's conditional entry reconstructs (2+Δ)I."
+        }
+      },
+      "candidate": {
+        "input": {
+          "n": 3,
+          "boundary": "periodic",
+          "parameters": {
+            "Delta": 3,
+            "h": [
+              2,
+              3,
+              7
+            ]
+          }
+        },
+        "predicted": {
+          "row": "001",
+          "column": "001",
+          "value": -5
+        },
+        "derivation": "The three Z signs are +,+,−. Including the closing bond gives 3(1−1−1)=−3. The nonuniform field gives 2+3−7=−2. XX and YY have zero diagonal on distinct sites, giving −5."
+      },
+      "mutations": [
+        {
+          "change": "Reverse the sign of XX.",
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 0,
+              "h": [
+                0,
+                0
+              ]
+            }
+          },
+          "row": "11",
+          "column": "00",
+          "original": 0,
+          "mutated": -4,
+          "reason": "Each start originally gives 1−1=0 and now gives −1−1=−2."
+        },
+        {
+          "change": "Double the coefficient of XX.",
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 0,
+              "h": [
+                0,
+                0
+              ]
+            }
+          },
+          "row": "11",
+          "column": "00",
+          "original": 0,
+          "mutated": 2,
+          "reason": "Each start gives 2−1=1 after rescaling."
+        },
+        {
+          "change": "Reverse the sign of YY.",
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 0,
+              "h": [
+                0,
+                0
+              ]
+            }
+          },
+          "row": "11",
+          "column": "00",
+          "original": 0,
+          "mutated": 4,
+          "reason": "YY contributes i²=−1 per start before reversal, so reversing it gives 1+1 per start."
+        },
+        {
+          "change": "Double the coefficient of YY.",
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 0,
+              "h": [
+                0,
+                0
+              ]
+            }
+          },
+          "row": "11",
+          "column": "00",
+          "original": 0,
+          "mutated": -2,
+          "reason": "Each start gives 1−2=−1 after rescaling."
+        },
+        {
+          "change": "Reverse the sign of ΔZZ.",
+          "input": {
+            "n": 1,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                7
+              ]
+            }
+          },
+          "row": "1",
+          "column": "1",
+          "original": -2,
+          "mutated": -8,
+          "reason": "The ZZ square contributes +3, which becomes −3 in 2+3−7."
+        },
+        {
+          "change": "Double the coefficient of ΔZZ.",
+          "input": {
+            "n": 1,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                7
+              ]
+            }
+          },
+          "row": "1",
+          "column": "1",
+          "original": -2,
+          "mutated": 1,
+          "reason": "The bond anisotropy contribution rises from 3 to 6."
+        },
+        {
+          "change": "Reverse the sign of the longitudinal field term.",
+          "input": {
+            "n": 1,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                7
+              ]
+            }
+          },
+          "row": "1",
+          "column": "1",
+          "original": -2,
+          "mutated": 12,
+          "reason": "On |1⟩ the field changes from −7 to +7 while the bond gives 5."
+        },
+        {
+          "change": "Double the longitudinal field term.",
+          "input": {
+            "n": 1,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                7
+              ]
+            }
+          },
+          "row": "1",
+          "column": "1",
+          "original": -2,
+          "mutated": -9,
+          "reason": "The field contribution changes from −7 to −14."
+        },
+        {
+          "change": "Exchange the coefficients Δ and h(N,j) between the ZZ bond and the one-site Z term at each start.",
+          "input": {
+            "n": 1,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                7
+              ]
+            }
+          },
+          "row": "1",
+          "column": "1",
+          "original": -2,
+          "mutated": 6,
+          "reason": "Z² and Z have opposite eigenvalues on |1⟩, turning 2+3−7 into 2+7−3."
+        },
+        {
+          "change": "Exchange the XX and ZZ operators while retaining their respective coefficients 1 and Δ.",
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                0,
+                0
+              ]
+            }
+          },
+          "row": "10",
+          "column": "01",
+          "original": 4,
+          "mutated": 8,
+          "reason": "Only XX and YY exchange the bits, so their combined amplitude per start rises from 1+1 to 3+1."
+        },
+        {
+          "change": "Omit the YY term.",
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 0,
+              "h": [
+                0,
+                0
+              ]
+            }
+          },
+          "row": "10",
+          "column": "01",
+          "original": 4,
+          "mutated": 2,
+          "reason": "Each start loses one unit of exchange amplitude."
+        },
+        {
+          "change": "Add a uniform one-site Z term with coefficient one at every site.",
+          "input": {
+            "n": 1,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                7
+              ]
+            }
+          },
+          "row": "1",
+          "column": "1",
+          "original": -2,
+          "mutated": -3,
+          "reason": "The added operator has eigenvalue −1 on the chosen spin."
+        },
+        {
+          "change": "Use h(N,0) as the field coefficient at every site.",
+          "input": {
+            "n": 3,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                3,
+                7
+              ]
+            }
+          },
+          "row": "001",
+          "column": "001",
+          "original": -5,
+          "mutated": -1,
+          "reason": "The field becomes 2+2−2=2 while the bonds still give −3."
+        },
+        {
+          "change": "Replace h(N,j) by h(N,(j+1) mod N) in the field term.",
+          "input": {
+            "n": 3,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                3,
+                7
+              ]
+            }
+          },
+          "row": "001",
+          "column": "001",
+          "original": -5,
+          "mutated": 5,
+          "reason": "The shifted field gives 3+7−2=8, added to the bond diagonal −3."
+        },
+        {
+          "change": "Drop the closing bond at N=1.",
+          "input": {
+            "n": 1,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                7
+              ]
+            }
+          },
+          "row": "1",
+          "column": "1",
+          "original": -2,
+          "mutated": -7,
+          "reason": "Removing the sole bond subtracts its scalar 5."
+        },
+        {
+          "change": "Count the closing bond twice at N=1.",
+          "input": {
+            "n": 1,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                7
+              ]
+            }
+          },
+          "row": "1",
+          "column": "1",
+          "original": -2,
+          "mutated": 3,
+          "reason": "One extra copy of the sole bond adds 5."
+        },
+        {
+          "change": "Drop the closing bond at N=2.",
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 2,
+              "h": [
+                3,
+                7
+              ]
+            }
+          },
+          "row": "10",
+          "column": "01",
+          "original": 4,
+          "mutated": 2,
+          "reason": "The remaining start exchanges the unequal bits with amplitude 2."
+        },
+        {
+          "change": "Count the closing bond twice at N=2.",
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 2,
+              "h": [
+                3,
+                7
+              ]
+            }
+          },
+          "row": "10",
+          "column": "01",
+          "original": 4,
+          "mutated": 6,
+          "reason": "Three counted bonds now contribute exchange amplitude 2 each."
+        }
+      ],
+      "coverage": [
+        {
+          "row": "Periodic N=2, Δ=1, zero field, input 01",
+          "evidence": "Exact-case reconstruction probe agrees with 4|10⟩−2|01⟩. Each start contributes 2|10⟩−|01⟩. This derives the whole requested column; no Lean theorem for this row was supplied."
+        },
+        {
+          "row": "Periodic N=2, Δ=1/2, h=[1,−2], input 01",
+          "evidence": "Exact-case reconstruction probe agrees with 4|10⟩+2|01⟩. The two ZZ contributions total −1 and the fields add 1−(−2)=3. No Lean theorem for this row was supplied."
+        },
+        {
+          "row": "Periodic N=1, arbitrary real Δ and zero field",
+          "evidence": "The kernel-checked reference theorem proves every matrix entry for all parameters satisfying h(1,0)=0. The independent mathematical reduction uses X²=Y²=Z²=I. The reconstruction sample at Δ=−0.75 gives 1.25I."
+        },
+        {
+          "row": "Additional hidden probe, periodic N=3",
+          "evidence": "No published expected row exists at this input. The reconstruction comparison reports no difference. For example, the formula gives diagonal entry 001,001 equal to (−1.25)(−1)+0.25−2−3.5=−4. This probe supplies no general Lean theorem."
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDFIQWsgzTV8uE7391kMiS3fnOlEud7kazoXC\nrj4SNFJx8t48SXfzlsERcph4qrhJBCfviuRm7UJ+FJLXDEc90B\n-----END SSH SIGNATURE-----\n"
+}
