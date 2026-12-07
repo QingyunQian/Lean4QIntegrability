@@ -10,14 +10,13 @@
 
 ### [对易局域守恒量层级](local_conserved_quantity_hierarchy.zh.md)
 
-`LocalConservedQuantityHierarchy` · 待形式化
+`LocalConservedQuantityHierarchy` · Lean 声明：`periodic` [`LocalConservedQuantityHierarchy.periodic`](../../Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean)；`openFree` [`LocalConservedQuantityHierarchy.openFree`](../../Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean)
 
 若有限程链族在充分长的链上具有一列彼此对易、确切范围严格递增的局域守恒量，则满足此判据。
 
 $$
-   r<k(1),qquad
-
-orall ainmathbb N_{ge1},quad k(a)<k(a+1) land 2k(a)le B(a).
+   r<k(1),\qquad
+   \forall a\in\mathbb N_{\ge1},\quad k(a)<k(a+1) \land 2k(a)\le B(a).
    
 $$
 

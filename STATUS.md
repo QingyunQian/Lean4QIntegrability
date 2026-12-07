@@ -9,7 +9,7 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 | Object | Registered | Fully stated | Formalized | Proved | Verified |
 | --- | --- | --- | --- | --- | --- |
 | Models | 2 | 2 | 2 |  |  |
-| Criteria | 3 | 3 | 2 |  |  |
+| Criteria | 3 | 3 | 3 |  |  |
 | Expected results | 3 | 3 | 3 | 0 | 0 |
 | Model specializations | 0 | 0 | 0 | 0 | 0 |
 | Criterion relations | 0 | 0 | 0 | 0 | 0 |
@@ -42,7 +42,7 @@ None.
 
 These criteria have complete specifications and await Lean declarations. [Submit a Lean criterion](Lean4QIntegrability/Criteria/README.md)
 
-- [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) (`LocalConservedQuantityHierarchy`)
+None.
 
 ### Draft expected results
 
@@ -91,7 +91,7 @@ A criterion specifies its scope and condition. Its label records whether the lit
 
 | Criterion | ID | Lean declaration by boundary |
 | --- | --- | --- |
-| [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) | `LocalConservedQuantityHierarchy` | Awaiting formalization |
+| [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) | `LocalConservedQuantityHierarchy` | `periodic` [`LocalConservedQuantityHierarchy.periodic`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean); `openFree` [`LocalConservedQuantityHierarchy.openFree`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean) |
 | [Reshetikhin condition](catalog/criteria/reshetikhin_condition.md) | `ReshetikhinCondition` | `periodic` [`ReshetikhinCondition.criterion`](Lean4QIntegrability/Criteria/ReshetikhinCondition/Basic.lean) |
 
 ### Labeled nonintegrable

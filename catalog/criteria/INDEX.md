@@ -10,14 +10,13 @@ Criteria are grouped by label. A label records whether the literature calls mode
 
 ### [Hierarchy of commuting local conserved quantities](local_conserved_quantity_hierarchy.md)
 
-`LocalConservedQuantityHierarchy` · Awaiting formalization
+`LocalConservedQuantityHierarchy` · Lean declaration: `periodic` [`LocalConservedQuantityHierarchy.periodic`](../../Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean); `openFree` [`LocalConservedQuantityHierarchy.openFree`](../../Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean)
 
 A finite-range chain family satisfies this criterion if it admits a hierarchy of pairwise commuting local conserved quantities of strictly increasing exact ranges on sufficiently long chains.
 
 $$
-   r<k(1),qquad
-
-orall ainmathbb N_{ge1},quad k(a)<k(a+1) land 2k(a)le B(a).
+   r<k(1),\qquad
+   \forall a\in\mathbb N_{\ge1},\quad k(a)<k(a+1) \land 2k(a)\le B(a).
    
 $$
 

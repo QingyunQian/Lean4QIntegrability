@@ -9,7 +9,7 @@
 | 对象 | 已登记 | 表述完整 | 已形式化 | 已有证明 | 已验收 |
 | --- | --- | --- | --- | --- | --- |
 | 模型 | 2 | 2 | 2 |  |  |
-| 判据 | 3 | 3 | 2 |  |  |
+| 判据 | 3 | 3 | 3 |  |  |
 | 预期结果 | 3 | 3 | 3 | 0 | 0 |
 | 模型之间的特化 | 0 | 0 | 0 | 0 | 0 |
 | 判据之间的关系 | 0 | 0 | 0 | 0 | 0 |
@@ -42,7 +42,7 @@
 
 这些判据的自然语言表述已完整，还没有 Lean 表述。写法见[提交判据的 Lean 表述](Lean4QIntegrability/Criteria/README.zh.md)。
 
-- [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（`LocalConservedQuantityHierarchy`）
+暂无。
 
 ### 待定稿的预期结果
 
@@ -91,7 +91,7 @@
 
 | 判据 | ID | 各边界的 Lean 声明 |
 | --- | --- | --- |
-| [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md) | `LocalConservedQuantityHierarchy` | 待形式化 |
+| [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md) | `LocalConservedQuantityHierarchy` | `periodic` [`LocalConservedQuantityHierarchy.periodic`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean)；`openFree` [`LocalConservedQuantityHierarchy.openFree`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean) |
 | [Reshetikhin 条件](catalog/criteria/reshetikhin_condition.zh.md) | `ReshetikhinCondition` | `periodic` [`ReshetikhinCondition.criterion`](Lean4QIntegrability/Criteria/ReshetikhinCondition/Basic.lean) |
 
 ### 标为不可积
