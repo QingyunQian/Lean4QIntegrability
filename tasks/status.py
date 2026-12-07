@@ -1577,11 +1577,14 @@ def main():
                 "run `python3 tasks/status.py --write` and commit: " + ", ".join(stale)
             )
         if args.base and (touched := changed_since(args.base)):
+            # The base can be ahead of the branch, as in a pull request, so the pages go
+            # back to the last commit that the branch shares with it.
             sys.exit(
                 "CI regenerates these pages on the default branch; leave them out of "
                 "the change: "
                 + ", ".join(touched)
-                + f"\nRestore them with: git checkout {args.base} -- "
+                + "\nRestore them on the branch with: git checkout "
+                + f"$(git merge-base HEAD {args.base}) -- "
                 + " ".join(touched)
             )
     except ValueError as exc:
