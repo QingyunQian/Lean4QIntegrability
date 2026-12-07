@@ -44,10 +44,17 @@ boundary = "periodic"
 
 
 class ModelFormatTests(unittest.TestCase):
-    def errors(self, *, boundaries=None, sites=None, tasks=None, warnings=None, mapping=None, **files):
+    def errors(self, *, boundaries=None, sites=None, tasks=None, warnings=None, mapping=None, lean=None, **files):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / "models"
             folder.mkdir()
+            library = None
+            if lean is not None:
+                library = Path(tmp) / "library"
+                for name, source in lean.items():
+                    path = library / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(source, encoding="utf-8")
             catalogs = {"boundaries": BOUNDARY_CATALOG, "sites": SITE_CATALOG}
             for name, source in (("boundaries", boundaries), ("sites", sites)):
                 if source is not None:
@@ -71,6 +78,7 @@ class ModelFormatTests(unittest.TestCase):
                     catalogs["sites"],
                     registry,
                     warnings,
+                    library,
                 )
             ]
 
@@ -254,6 +262,56 @@ class ModelFormatTests(unittest.TestCase):
         )
         self.assertEqual(name, "example.toml")
         self.assertIn("Lean 声明覆盖的边界 `openFree` 不在模型设定表", message)
+
+    def test_the_module_of_a_mapping_is_imported_by_the_root_module(self):
+        module = "Lean4QIntegrability.Models.Example.Conditions"
+        mapping = f'module = "{module}"\n[boundaries]\nperiodic = "Example.model"\n'
+        model = "Lean4QIntegrability/Models/Example/"
+        sources = {
+            "Lean4QIntegrability.lean": "module\n\npublic import Lean4QIntegrability.Tasks\n",
+            "Lean4QIntegrability/Tasks.lean": "module\n\n-- Generated.\npublic import Mathlib\n",
+            model + "Basic.lean": "module\n\ndef model := 0\n",
+            model + "Conditions.lean": f"module\n\npublic import {module.replace('Conditions', 'Basic')}\n",
+        }
+
+        def errors(**changed):
+            return self.errors(example=SPEC, mapping=mapping, lean=sources | changed)
+
+        # The build passes without ever reading a module that nothing imports.
+        [(name, line, message)] = errors()
+        self.assertEqual((name, line), ("example.toml", 1))
+        self.assertIn(f"`{module}` 没有被根模块 `Lean4QIntegrability.lean` 直接或间接导入", message)
+        self.assertIn(f"加一行 `public import {module}`", message)
+        root = sources["Lean4QIntegrability.lean"]
+        for line in (f"public import {module}", f"import {module}", f"public meta import {module}"):
+            self.assertEqual(errors(**{"Lean4QIntegrability.lean": root + line + "\n"}), [])
+        # A proposition generated for the model imports it through the task modules.
+        task = "Lean4QIntegrability.Tasks.Example.Any"
+        through = {
+            "Lean4QIntegrability/Tasks.lean": f"module\n\npublic import {task}\n",
+            "Lean4QIntegrability/Tasks/Example/Any.lean": f"module\n\npublic import {module}\n",
+        }
+        self.assertEqual(errors(**through), [])
+        # Neither a comment nor a line below the first declaration imports anything.
+        for line in (f"-- public import {module}", f"/- import {module} -/", f"def x := 0\nimport {module}"):
+            with self.subTest(line=line):
+                [(_, _, message)] = errors(**{"Lean4QIntegrability.lean": root + line + "\n"})
+                self.assertIn("没有被根模块", message)
+        # Importing the definitions alone leaves the registered module out.
+        basic = root + f"public import {module.replace('Conditions', 'Basic')}\n"
+        [(_, _, message)] = errors(**{"Lean4QIntegrability.lean": basic})
+        self.assertIn("没有被根模块", message)
+        del sources[model + "Conditions.lean"]
+        [(_, _, message)] = errors()
+        self.assertIn("没有源文件 `Lean4QIntegrability/Models/Example/Conditions.lean`", message)
+        # A specification without a mapping has no module to build.
+        self.assertEqual(self.errors(example=SPEC, lean=sources), [])
+
+    def test_shared_text_may_name_a_boundary_while_the_model_has_no_lean_review(self):
+        # The Lean review refuses this once the model is registered. The format check does not.
+        named = SPEC.replace("$$H_N = 0$$", "$$H_N = 0$$\n\nApply `periodic` to the sum.")
+        self.assertNotEqual(named, SPEC)
+        self.assertEqual(self.errors(example=named), [])
 
     def test_optional_marker_is_removed_from_headings(self):
         source = SPEC + "\n## Physical constraint (optional)\n\n无。\n"

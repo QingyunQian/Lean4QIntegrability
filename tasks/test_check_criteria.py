@@ -69,9 +69,16 @@ boundary = "periodic"
 
 
 class CriterionFormatTests(unittest.TestCase):
-    def errors(self, *, model=None, task=None, warnings=None, mapping=None, knowledge=None, **files):
+    def errors(self, *, model=None, task=None, warnings=None, mapping=None, knowledge=None, lean=None, **files):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
+            library = None
+            if lean is not None:
+                library = root / "library"
+                for name, source in lean.items():
+                    path = library / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(source, encoding="utf-8")
             folder = root / "criteria"
             models = root / "models"
             tasks = root / "registry"
@@ -98,6 +105,7 @@ class CriterionFormatTests(unittest.TestCase):
                     tasks=tasks,
                     warnings=warnings,
                     knowledge=theorems,
+                    lean=library,
                 )
             ]
 
@@ -190,6 +198,22 @@ class CriterionFormatTests(unittest.TestCase):
         # A criterion for any boundary registers whichever boundaries are formalized.
         anywhere = SPEC.replace("| Boundary | `periodic` |", "| Boundary | Any |")
         self.assertEqual(self.errors(example=anywhere, mapping=other), [])
+
+    def test_the_module_of_a_mapping_is_imported_by_the_root_module(self):
+        module = "Lean4QIntegrability.Criteria.Example.Basic"
+        mapping = f'module = "{module}"\n[boundaries]\nperiodic = "Example.criterion"\n'
+        sources = {
+            "Lean4QIntegrability.lean": "module\n\npublic import Lean4QIntegrability.Tasks\n",
+            "Lean4QIntegrability/Tasks.lean": "module\n",
+            "Lean4QIntegrability/Criteria/Example/Basic.lean": "module\n\ndef criterion := 0\n",
+        }
+        [(name, line, message)] = self.errors(example=SPEC, mapping=mapping, lean=sources)
+        self.assertEqual((name, line), ("example.toml", 1))
+        self.assertIn(f"`{module}` 没有被根模块 `Lean4QIntegrability.lean` 直接或间接导入", message)
+        sources["Lean4QIntegrability.lean"] += f"public import {module}\n"
+        self.assertEqual(self.errors(example=SPEC, mapping=mapping, lean=sources), [])
+        # A criterion without a mapping has no module to build.
+        self.assertEqual(self.errors(example=SPEC, lean=sources), [])
 
     def test_registry_clause_references_resolve_inside_the_condition(self):
         numbered = SPEC.replace("每个 $k$", "1. 第一项。\n2. 第二项。\n\n每个 $k$", 1)

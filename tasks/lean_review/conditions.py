@@ -19,13 +19,21 @@ from model_review.signatures import authenticated
 from model_review.storage import read
 
 from . import registry, units
-from .checks import prove
+from .checks import (
+    definition,
+    ignores_binder,
+    prove,
+    reference_command,
+    unlinted,
+    waiting,
+)
 from .evidence import upstream
 from .packet import (
     HERE,
     PREFIX,
     ROOT,
     TARGETS,
+    WORK,
     constants,
     document_path,
     environment,
@@ -86,16 +94,30 @@ def check_file(name, key):
     return registry.folder(name) / registry.CONDITIONS / (key + ".lean")
 
 
+def issue_command(name, key, work):
+    """The command that issues the receipt of one subdomain predicate."""
+    line = f"python3 tasks/review_lean.py run --target {name} --condition {key}"
+    if work.resolve() != (ROOT / WORK).resolve():
+        line += f" --work {work}"
+    return line + " --key <signing key>"
+
+
+def tools():
+    """The tools that issue and replay a predicate receipt, each with its digest."""
+    files = [*(HERE / tool for tool in TOOLS), *(ROOT / path for path in SHARED)]
+    return {os.path.relpath(p, ROOT): digest(p.read_bytes()) for p in sorted(files)}
+
+
 def policy(name, key):
     """The files a predicate receipt depends on: its tools and its own check file."""
-    files = [*(HERE / tool for tool in TOOLS), *(ROOT / path for path in SHARED)]
-    files.append(check_file(name, key))
+    path = check_file(name, key)
     require(
-        files[-1].exists(),
-        f"Missing {os.path.relpath(files[-1], ROOT)}: it states the frozen reference of "
+        path.exists(),
+        f"Missing {os.path.relpath(path, ROOT)}: it states the frozen reference of "
         f"{key} and proves the registered predicate equivalent to it",
     )
-    return {os.path.relpath(p, ROOT): digest(p.read_bytes()) for p in sorted(files)}
+    found = tools() | {os.path.relpath(path, ROOT): digest(path.read_bytes())}
+    return dict(sorted(found.items()))
 
 
 def sections(name, key):
@@ -147,6 +169,47 @@ def reference_prompt(name, key, graph):
     )
 
 
+def frozen_term(answer, key):
+    """The term of a frozen reference answer, a single line that opens as the prompt asks."""
+    term = answer.get("reference") if isinstance(answer, dict) else None
+    require(
+        isinstance(term, str) and "\n" not in term and term.startswith(OPENING),
+        f"The reference of {key} is not a single-line term beginning '{OPENING}'",
+    )
+    return term
+
+
+def reference_definition(term):
+    """The frozen reference as the check file of a predicate states it."""
+    return definition("reference", "Parameters → Prop", term)
+
+
+def equivalence_statement(name, key):
+    """The theorem that proves the registered predicate equivalent, as stated."""
+    predicate = mapping(name)["conditions"][key].rsplit(".", 1)[-1]
+    return f"theorem equivalent (p : Parameters) :\n    {predicate} p ↔ reference p"
+
+
+def unstated(name, key, term):
+    """What the check file of a predicate lacks of the frozen reference, by name.
+
+    This is the textual part of the check, which needs no kernel: the definition
+    `reference` with the signed term, and the statement of the theorem `equivalent`.
+    """
+    path = check_file(name, key)
+    if not path.exists():
+        return ["reference", "theorem equivalent"]
+    source = path.read_text()
+    missing = [] if reference_definition(term) in source else ["reference"]
+    # The statement may be broken into lines in another way.
+    statement = r"\s+".join(
+        map(re.escape, equivalence_statement(name, key).split("\n    "))
+    )
+    if not re.search("^" + statement + " :=", source, re.MULTILINE):
+        missing.append("theorem equivalent")
+    return missing
+
+
 def kernel(name, key, term):
     """Prove the registered predicate equivalent to the frozen reference."""
     spec = mapping(name)
@@ -162,16 +225,14 @@ def kernel(name, key, term):
         not FORBIDDEN.search(source),
         f"The check file of {key} declares syntax, instances or options",
     )
-    statement = (
-        r"^theorem equivalent \(p : Parameters\) :\s+"
-        + re.escape(predicate.rsplit(".", 1)[-1])
-        + r" p ↔ reference p :="
-    )
     require(
-        f"def reference : Parameters → Prop :=\n  {term}\n" in source
-        and re.search(statement, source, re.MULTILINE),
+        not unstated(name, key, term),
         f"The check file of {key} differs from the frozen reference",
     )
+    if ignores_binder(term):
+        # The check file may set no option and cannot change the signed term. The
+        # runner keeps the linter off the one definition whose text it prescribes.
+        source = unlinted(source, reference_definition(term))
     # Stated on the registered names, so that nothing in the check file can stand in
     # for the predicate or for the parameter type of a registered boundary.
     closing = "".join(
@@ -220,7 +281,11 @@ def findings(answer):
 
 
 def adjudicate(checks, unreviewed=()):
-    """The equivalence is proved before a report exists. A doubt goes to a person."""
+    """The equivalence is proved before a report exists. A doubt goes to a person.
+
+    So do units that no domain reviewer has approved. A receipt that waits on them
+    alone is settled at replay once the ledger holds each, see `units.settlement`.
+    """
     found = [
         {"check": name, "decision": "human", "evidence": row["evidence"]}
         for name, row in checks.items()
@@ -242,21 +307,37 @@ def identity(name, key):
 def review(name, key, work, signing_key, seen):
     """Issue or independently replay the receipt of one registered predicate."""
     who = identity(name, key)
-    rules = policy(name, key)
+    shared = tools()
     where = folder(work, name, key)
     if signing_key:
         where.mkdir(parents=True, exist_ok=True)
-    pilot = Pilot(where, signing_key)
+    # A replay that finds no stage or no receipt names this folder and the command.
+    pilot = Pilot(where, signing_key, issue_command(name, key, work))
+    kept = units.kept(where, f"{name}/{key}")
+    if check_file(name, key).exists():
+        units.replaceable(where, policy(name, key), signing_key, kept)
     print(f"Checking {name}/{key} ({who['declaration']})", flush=True)
     # The row is read from a specification whose own review is current.
     upstream(name)
     graph = inspect(name, roots=[who["declaration"]])
     bound = binding(name, key, graph)
     reference = pilot.review("reference", reference_prompt(name, key, graph))
-    term = reference["payload"]["answer"].get("reference")
+    term = frozen_term(reference["payload"]["answer"], key)
+    # The check file can only be written once the reference is frozen. A run stops
+    # here for its author, before the kernel and the reveal.
+    missing = unstated(name, key, term)
+    if missing:
+        selection = f"--target {name} --condition {key}"
+        raise waiting(
+            where / "reference.json",
+            check_file(name, key),
+            missing,
+            reference_command(selection, work),
+        )
+    rules = policy(name, key)
     require(
-        isinstance(term, str) and "\n" not in term and term.startswith(OPENING),
-        f"The reference of {key} is not a single-line term beginning '{OPENING}'",
+        all(rules[path] == value for path, value in shared.items()),
+        "Review rules changed during run",
     )
     proved = kernel(name, key, term)
     frozen = pilot.record(
@@ -275,7 +356,10 @@ def review(name, key, work, signing_key, seen):
         reference["payload"]["session"],
     )
     checks = findings(reveal["payload"]["answer"])
-    unreviewed = units.unreviewed(where, bound, units.approved(work))
+    ledger = units.entries(work)
+    unreviewed = units.unreviewed(
+        where, bound, units.reviewed(ledger), signing_key is not None and kept is None
+    )
     verdict = adjudicate(checks, unreviewed)
     require(
         not seen.intersection(pilot.sessions.values()),
@@ -286,8 +370,7 @@ def review(name, key, work, signing_key, seen):
         policy(name, key) == rules and binding(name, key, graph) == bound,
         "Review inputs changed during run",
     )
-    report = pilot.record(
-        "report",
+    report = pilot.report(
         {
             "format": FORMAT,
             "reviewer_model": reference["payload"]["model"],
@@ -300,12 +383,16 @@ def review(name, key, work, signing_key, seen):
             "result": {"binding": bound, "kernel": proved, "checks": checks},
             "verdict": verdict,
         },
+        kept,
     )
     sha = fingerprint(report)
-    decision = units.decision(where, work, who, sha, verdict["decision"])
+    # The signed receipt keeps its verdict. Its decision follows the approvals on file.
+    decision, said = units.status(where, work, who, sha, report["payload"], ledger)
     print(f"{name}/{key}: {decision}, report SHA-256 {sha}", flush=True)
     for finding in verdict["findings"]:
         print(" ", finding)
+    for line in said:
+        print(" ", line)
     return decision
 
 

@@ -21,7 +21,7 @@ from check_models import (
     sections,
     settings,
 )
-from catalog_paths import english_path, mappings
+from catalog_paths import english_path, mappings, unbuilt
 from expected_results import hint, read_file, registry_files
 from status import (
     DRAFT,
@@ -328,8 +328,13 @@ def check_catalog(
     tasks: Path | None = None,
     warnings=None,
     knowledge: Path | None = None,
+    lean: Path | None = None,
 ):
-    """Yield (path, line, message) diagnostics for the entire criterion catalogue."""
+    """Yield (path, line, message) diagnostics for the entire criterion catalogue.
+
+    `lean` is the directory of the root Lean module. With it, the module of each
+    Lean mapping has to be one that `lake build` compiles.
+    """
     catalogs = {}
     errors = []
     for name, path, noun in (
@@ -466,14 +471,19 @@ def check_catalog(
         # A Lean declaration is registered per boundary.  When the criterion lists
         # its boundaries, each registered one must be among them.
         mapping = english_path(path).with_suffix(".toml")
-        if mapping.exists() and scope.get("Boundary"):
-            formal = tomllib.loads(mapping.read_text(encoding="utf-8")).get("boundaries", {})
+        registration = (
+            tomllib.loads(mapping.read_text(encoding="utf-8")) if mapping.exists() else {}
+        )
+        if scope.get("Boundary"):
+            formal = registration.get("boundaries", {})
             for boundary in sorted(set(formal) - set(scope["Boundary"])):
                 yield (
                     mapping,
                     1,
                     f"Lean 声明覆盖的边界 `{boundary}` 不在判据设定表的「Boundary」一行中。",
                 )
+        if lean is not None and (message := unbuilt(lean, registration)):
+            yield mapping, 1, message
         if draft:
             continue
         for i, line in enumerate(lines, 1):
@@ -521,6 +531,7 @@ def main():
             tasks=TASKS,
             warnings=warnings,
             knowledge=KNOWLEDGE,
+            lean=ROOT,
         )
     )
     for path, number, message in warnings:

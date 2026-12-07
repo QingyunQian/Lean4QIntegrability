@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,7 +14,7 @@ from unittest.mock import patch
 import references
 from model_review import legacy
 from model_review.evaluate import CHECKS, MAP, compare, verdict
-from model_review.gate import catalog_subject, check, check_one, human_payload
+from model_review.gate import catalog_subject, check, check_one, commit, human_payload
 from model_review.packet import CATALOGS, binding, digest, packet, public_rows
 from model_review.runner import frozen_run
 from model_review.signatures import sign
@@ -516,6 +517,37 @@ class ReviewTests(unittest.TestCase):
         sites.write_text(approved.replace("$d = 2$", "$d=2$ "))
         with self.assertRaisesRegex(ValueError, "公共目录人工审核"):
             check(self.root, base)
+
+    def test_the_base_of_a_check_is_any_ref_that_names_a_commit(self):
+        base = self.baseline()
+        self.git("branch", "target")
+        # A ref is resolved once, to the full ID that every later Git call is given.
+        for ref in (base, "target", "HEAD", "target~0", base[:10]):
+            self.assertEqual(commit(self.root, ref), base)
+            check(self.root, ref)
+        # The base selects the same change whatever names it.
+        extra = self.doc.with_name("new.md")
+        extra.write_text(self.doc.read_text())
+        for ref in (base, "target", "HEAD"):
+            with self.assertRaisesRegex(ValueError, "new.json"):
+                check(self.root, ref)
+        extra.unlink()
+        # What names no commit is refused: a missing branch, an option, a tree and a file.
+        for ref in ("missing", "--all", "-n1", "HEAD:catalog", "HEAD:catalog/models/example.md"):
+            with self.assertRaisesRegex(ValueError, "基线须为可解析为提交的 Git 引用：" + ref):
+                check(self.root, ref)
+
+        def cli(ref):
+            return subprocess.run(
+                [sys.executable, ROOT / "tasks/review_models.py", "--root", self.root,
+                 "check", "--base", ref],
+                text=True, capture_output=True, check=False,
+            )  # fmt: skip
+
+        self.assertEqual(cli("target").returncode, 0, cli("target").stderr)
+        refused = cli("missing")
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("模型复核失败：基线须为可解析为提交的 Git 引用：missing", refused.stderr)
 
     def test_hidden_compares_matrix_not_spectrum(self):
         pair = [{"basis": ["0", "1"], "matrix": [[0, s], [s, 0]]} for s in (1, -1)]

@@ -119,8 +119,26 @@ def check_one(root, doc, *, fresh=False):
     return "通过人工复核" if result["manual"] else "通过双盲复核"
 
 
+def commit(root, ref):
+    """The full ID of the commit that a Git ref names: a branch, a tag or an ID.
+
+    A base is resolved once, and every later Git call is given the full ID, so a
+    branch that moves during a check cannot change what is compared. A ref that
+    names no commit of this repository is refused.
+    """
+    found = subprocess.run(
+        ["git", "rev-parse", "--verify", "--quiet", "--end-of-options", ref + "^{commit}"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    require(found.returncode == 0, f"基线须为可解析为提交的 Git 引用：{ref}")
+    return found.stdout.strip()
+
+
 def changed_paths(root, base):
-    require(re.fullmatch(r"[a-fA-F0-9]{40,64}", base), "基线须为完整 Git 提交 ID")
+    """The paths that differ from a base commit, which `commit` has resolved."""
     out = subprocess.check_output(
         ["git", "diff", "--no-renames", "--name-only", "-z", base, "--"], cwd=root
     )
@@ -146,6 +164,8 @@ def is_draft(source, *, historical=False):
 
 def check(root, base=None):
     """Baseline only limits legacy models which have never been changed or reviewed."""
+    if base:
+        base = commit(root, base)
     changed = changed_paths(root, base) if base else set()
     catalog_change = bool(changed.intersection(CATALOGS))
     prompts = {"tasks/model_review/audit.md", "tasks/model_review/blind.md"}

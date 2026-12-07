@@ -3,8 +3,12 @@ en = "d3ba60949515842af584418793bd725f49c72c1073b6ea1747f3045233f68977"
 zh = "fa2f51da7e1b06b8e0cb669a258c2ba845fe85e1fa03166cf108a7f0e82ef99f"
 
 ["/model-name/hamiltonian"]
-en = "ae555052d60038c8524fe4390059ffe456d26a4a29aab37c11e4c6b8c5f32269"
-zh = "822f7962dd12e0fc9ae82fc3584d555ca6a7f41112d9bda228ec0291f0930697"
+en = "bfeaba254436bcdc831f3f182de52ba9d76497cc3c0554149cdab331d3eaa457"
+zh = "9711e84d878ab099ee33db4373ce622d39e0f2030e9dd5478eaeafe976e3ff5a"
+
+["/model-name/hamiltonian/boundary-boundaryid"]
+en = "f4514f75649283e3eb7c8b4922968eab9e289481a3fc5ba20dd3d7daa9ca85b1"
+zh = "49c6f203acfce1eeef97b9faa2b71cb1626851100be82b64de4f5fbea466fb27"
 
 ["/model-name/special-boundaries-optional"]
 en = "69ac9539f0e3c74b535f0871ddc83286cc08470c1fd972bfd832623cdab46255"
@@ -21,6 +25,10 @@ zh = "e2628b735c584ef3d1f82a2795516b84fa0dd252be6eb17d4d87062c3a2f43a7"
 ["/model-name/test-cases"]
 en = "7cae824164e9b0cf68f7feb116d8b4dba2d44804c6e244bcd9dc671c080d8e38"
 zh = "f299d4af45280e7fd9f7d675c8ac79ea21fd5b02979a12500c1ec4924702dd0d"
+
+["/model-name/test-cases/boundary-boundaryid"]
+en = "e87dd9836e8752d033e4858cac1af1b122b5182cc70f60bb06a94dbe3661c964"
+zh = "2adc4f308cf39de34c65105754eb25da9ac72396615cd4bbb943f7cf7fe4f702"
 
 ["/model-name/known-symmetries-and-conserved-quantities-optional"]
 en = "11bd8c1a45380ce2d88a9e97c5432fb8a92f9842e8ced66f3e4101d668cb2b48"

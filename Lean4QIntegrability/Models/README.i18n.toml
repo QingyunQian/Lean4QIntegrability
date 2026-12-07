@@ -3,20 +3,20 @@ en = "55c4f9cbfe48b29d6487efaf21860db9f6a538942b91df0cb3142c5901c6bec0"
 zh = "0e3f5e14a746420b92c882e36e1949b2888d034ebaf2e25e8d3516784dbe0fd0"
 
 ["/submitting-a-lean-formalization-of-a-model/what-to-write"]
-en = "1f08d8f5f30bf29d060c154549d54c574836875853d96ce363fab917ce8befb5"
-zh = "1f2b0ad9db5dd75f5308dd389e4921225f49003534b886ac525f951d975994f1"
+en = "acc98fa86476ccf1d6149ff6af5af1edfcf41314f325a090da3ee86aac2ec696"
+zh = "15233b21f68cea7cf5aea689c862c7a1d9d6b0657d4d93973cf2f58181505eb4"
 
 ["/submitting-a-lean-formalization-of-a-model/registration"]
-en = "824edc16bfc14837193f01d1dbecbcb5cad162686604777823cdcb642048cb2b"
-zh = "114cfb35529f5ecb3d663fe91001d2f3f426f146aa80af66b50ccbe180777426"
+en = "3ee4cc40723cad241e36c286ee821f11ebf84af42f402e31453a423e409b57d8"
+zh = "79bfd8aa234c81a75eca910d73a4d6d4da1ab7775d4b4a2f4678f0dbbddbef52"
 
 ["/submitting-a-lean-formalization-of-a-model/checks-before-submission"]
-en = "7fd27e792270ffbe645553baedd161591a5198ab9cbdde2ea8dd0e9d25325040"
-zh = "ba79d43e1220f6742954fa27a04bc1f2c6413076f322c7e1a44a86112ec61a95"
+en = "f860d785e5dca3c74abc99392e56c4731e2b6c60b495f1851564a3eb5a81b197"
+zh = "8ddc43eba6c44ae3f8c0d6fbf4a99fc623dc2fb94ec654abd5572b8ffe375943"
 
 ["/submitting-a-lean-formalization-of-a-model/review-before-the-merge"]
-en = "543feb24a6e612ff75d2bfd4255b1510ff2b7cd406aae957c9bdd323bfeeae02"
-zh = "eef2ff193f645a603f37e4a228443f30e156e2eaebe22038dd71446186ebc184"
+en = "72f96620656b27a2642fc4c9ad5db7447368dd1f883b4f084d07ee4acba90530"
+zh = "dc76b8456e00f186f7478e2b7583a0e6d3581456d225bbe0e17373f59e3cf0e8"
 
 ["/submitting-a-lean-formalization-of-a-model/after-the-merge"]
 en = "3312e69e2f91a592f57cd75b8905d9247b788ba7d8aa23b7736582d59294ccf8"

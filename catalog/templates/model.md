@@ -22,7 +22,11 @@ $$
 | Interaction range | [For example, 2 consecutive sites] |
 | Allowed sizes | [For example, $N\ge1$] |
 
-[Identify the source of each symbol. Define operators outside the catalog by matrices or in terms of catalog operators. You may give explicit sums with limits for each boundary.]
+[Identify the source of each symbol. Define operators outside the catalog by matrices or in terms of catalog operators. Write here only what holds on every boundary.]
+
+### Boundary `boundaryId`
+
+[Write here what holds on this boundary alone, also when it is the only boundary: the explicit sum with limits, the counting on short chains, the closing bond. Use one subsection per boundary. Delete a subsection that would stay empty.]
 
 ## Special boundaries (optional)
 
@@ -55,6 +59,10 @@ $$
 | Boundary | $N$ | Parameters | Input | Result |
 | --- | --- | --- | --- | --- |
 | `boundaryId` | [For example, 2] | [Numerical values or domains of symbolic parameters. Enter “None” if there are no parameters] | [For example, $H_2\lvert00\rangle$] | [Calculated state, matrix or matrix element, possibly containing parameters that can be evaluated directly] |
+
+### Boundary `boundaryId`
+
+[Derive the rows of this boundary here if you give derivations. Delete a subsection that would stay empty.]
 
 ## Known symmetries and conserved quantities (optional)
 

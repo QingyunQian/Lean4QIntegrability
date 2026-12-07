@@ -82,13 +82,17 @@ class LeanReviewTests(unittest.TestCase):
             with self.subTest(name=name, boundary=boundary):
                 reuse = adjudicate(name, {"checks": {}}, data, boundary)
                 self.assertEqual(reuse, {"decision": "pass", "findings": []})
-                units = ["Lean4QIntegrability/Core/Lattice/Chain.lean"]
-                changed = adjudicate(name, {"checks": {}}, data, boundary, units)
+                listed = ["Lean4QIntegrability/Core/Lattice/Chain.lean"]
+                changed = adjudicate(name, {"checks": {}}, data, boundary, listed)
                 self.assertEqual(changed["decision"], "human")
+                (finding,) = changed["findings"]
                 self.assertEqual(
-                    changed["findings"],
-                    [{"check": CORE_CHECK, "decision": "human", "evidence": units}],
+                    {k: finding[k] for k in ("check", "decision", "evidence")},
+                    {"check": CORE_CHECK, "decision": "human", "evidence": listed},
                 )
+                # The file defines both boundaries, so its approval under any report
+                # is the check of the open chain as well.
+                self.assertEqual(finding["linear_interval"], units.linear_interval(listed))
 
     @needs(MODEL)
     def test_kernel_settles_the_registered_sizes_but_no_other_extension(self):

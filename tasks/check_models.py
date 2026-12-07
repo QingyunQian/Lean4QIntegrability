@@ -6,7 +6,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from catalog_paths import english_path
+from catalog_paths import english_path, unbuilt
 from expected_results import read_file, registry_files
 from status import (
     CODE,
@@ -202,8 +202,13 @@ def check_catalog(
     sites: Path = SITE_CATALOG,
     tasks: Path | None = None,
     warnings: list | None = None,
+    lean: Path | None = None,
 ):
-    """Yield (path, line, message) diagnostics for the entire model catalogue."""
+    """Yield (path, line, message) diagnostics for the entire model catalogue.
+
+    `lean` is the directory of the root Lean module. With it, the module of each
+    Lean mapping has to be one that `lake build` compiles.
+    """
     boundary_ids, errors = read_options(registry, "边界")
     site_ids, site_errors = read_options(sites, "单点自由度")
     if errors or site_errors:
@@ -296,13 +301,16 @@ def check_catalog(
             )
         mapping = english_path(path).with_suffix(".toml")
         if mapping.exists():
-            formal = tomllib.loads(mapping.read_text(encoding="utf-8")).get("boundaries", {})
+            registration = tomllib.loads(mapping.read_text(encoding="utf-8"))
+            formal = registration.get("boundaries", {})
             for key in sorted(set(formal) - set(boundaries)):
                 yield (
                     mapping,
                     1,
                     f"Lean 声明覆盖的边界 `{key}` 不在模型设定表的「边界」一行中。",
                 )
+            if lean is not None and (message := unbuilt(lean, registration)):
+                yield mapping, 1, message
         for i, line in enumerate(lines, 1):
             if placeholders.intersection(PLACEHOLDER.findall(line)) or any(
                 f"`{sample}`" in line for sample in SAMPLES
@@ -382,7 +390,11 @@ def main():
     warnings = []
     errors = list(
         check_catalog(
-            folder, ROOT / "catalog/templates/model.md", tasks=TASKS, warnings=warnings
+            folder,
+            ROOT / "catalog/templates/model.md",
+            tasks=TASKS,
+            warnings=warnings,
+            lean=ROOT,
         )
     )
     for path, number, message in warnings:

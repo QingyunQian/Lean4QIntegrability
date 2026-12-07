@@ -7,12 +7,12 @@ en = "a9e639cd807f9ecf870fc04437d96c11c4ea562e8df8f319f9f57798ec494e14"
 zh = "70b1aa07f0eda7e6985f34349bfb1f8b55d19bfbe26eea3cf954ac4106fa0dc0"
 
 ["/submitting-a-lean-formalization-of-a-criterion/registration"]
-en = "a4720a6f892b03ba0b777692a4d5c1e83c02891201a031f74e4b6abe6cfde234"
-zh = "1b4f04b839583dba6321bd359dd8ee2ec966b0b16ba368589ca1d877cc25da04"
+en = "34d27ab99088488609a1e687db3e52357e6ea23bb5cc9d1b5722dcf09a91c9d4"
+zh = "89651f06f0a3031458a5f69366f281e1b20bb56d7a512b2b5eb52045395d8aac"
 
 ["/submitting-a-lean-formalization-of-a-criterion/checks-before-submission"]
-en = "7fd27e792270ffbe645553baedd161591a5198ab9cbdde2ea8dd0e9d25325040"
-zh = "ba79d43e1220f6742954fa27a04bc1f2c6413076f322c7e1a44a86112ec61a95"
+en = "7ecb4ff8fe5a877d13c04a5321a9e01b724acfff28b4bbc0c3c5a2ae2f896225"
+zh = "8bca344434dd52e3380a1364a4d7575657107ce07520992f844de16ad6496c56"
 
 ["/submitting-a-lean-formalization-of-a-criterion/review-before-the-merge"]
 en = "e09a6c8f89d43b549d08dbf08009f550d20138bb753d7df30d72e824afc6f4d4"

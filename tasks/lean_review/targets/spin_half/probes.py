@@ -35,7 +35,7 @@ def model_probes(
     name, natural, candidate, original, mutant, aliases, variant, observations, boundary
 ):
     def observe(program, req):
-        return matrices(natural, program, aliases, extra=req)[0]
+        return matrices(natural, program, aliases, boundary=boundary, extra=req)[0]
 
     req, row, col, old, new = settings(name, boundary).CASES[variant]
     old, new = number(old), number(new)
@@ -50,7 +50,7 @@ def model_probes(
 
     req = candidate["input"]
     require(
-        req["boundary"] == "periodic"
+        req["boundary"] == boundary
         and req not in [case["input"] for case in observations],
         "Candidate must use a new input on the registered boundary",
     )
@@ -67,14 +67,16 @@ def model_probes(
     )
     # The proof needs the size to be allowed, so the kernel rejects any other size.
     source = entry_source(name, req, row, col, expected)
-    axioms = prove(name, source)
+    axioms = prove(name, source, boundary=boundary)
     observed = observe(original, req)
     require(
         all(exact(out, row, col) == number(expected) for out in observed["outputs"][:2]),
         "Upstream programs disagree with the candidate's checked matrix entry",
     )
     return {
-        "blind_control": matrices(natural, mutant, aliases, replay=False),
+        "blind_control": matrices(
+            natural, mutant, aliases, boundary=boundary, replay=False
+        ),
         "calibration": {"original": nominal, variant: changed},
         "candidate": {"axioms": axioms, "observation": observed, "entry": entry},
     }

@@ -12,7 +12,7 @@ from model_review.signatures import authenticated, canonical, sign
 from model_review.storage import read, save
 from review_catalogs import catalog_text
 
-from . import registry, sessions
+from . import proposals, registry, sessions
 from .checks import base_checks
 from .controls import controls
 from .discrepancy import settle
@@ -27,31 +27,73 @@ from .packet import (
     boundary_sections,
     core,
     document_path,
+    environment,
+    further_checks,
     inspect,
     mapping,
     review_sections,
     section_text,
     specification_binding,
 )
+from .units import OPEN_CHAIN
 
 
 def fingerprint(obj):
     return digest(canonical(obj))
 
 
+# The input cell of a test row that gives the whole one-site operator, as `$H_1$`.
+WHOLE_OPERATOR = re.compile(r"\$\s*H_\{?1\}?\s*\$")
+# What the reveal says of the statement that ties the frozen reference to the entry.
+REFERENCE_CHECKED = (
+    "The runner wrote this statement on the registered declaration and on the terms of "
+    "reference, which definitions lists under their Lean names, and the kernel has "
+    "checked its proof. The statement says nothing of a parameter value that fails a "
+    "hypothesis it states, so compare each hypothesis with the specification as you "
+    "compare the terms. In coverage count the statement as a Lean theorem for the test "
+    "row or the matrix entry that it states."
+)
+
+
+def open_chain_sources(graph):
+    """The Core sources that place a local term on the open chain, of those that the
+    report of this graph binds.
+
+    The unblinded reviewer of an open chain reads them whole. A source that the
+    report does not bind is left out: its approval is not asked for with this report,
+    so the reviewer is not handed it as if it were. A model binds `Chain.lean` alone.
+    """
+    bound = environment(graph)
+    return [unit for unit in OPEN_CHAIN if unit in bound]
+
+
 def one_site_rows(name, boundary):
-    """The one-site rows of a model's test table on this boundary."""
+    """The rows of a model's test table that give the whole one-site matrix symbolically.
+
+    Such a row is on this boundary at N = 1. Its parameter cell begins with「Any」, so
+    its result holds on a range of parameters and not at one point. Its input cell is
+    `$H_1$` alone, so its result is the whole matrix. A row at fixed parameters, or one
+    with a single column such as `$H_1\\lvert1\\rangle$`, is no such row: a reference
+    author could complete the matrix only with knowledge from outside the row.
+    """
     return [
         r
         for r in public_rows(ROOT / document_path(name)).values()
-        if r[0] == f"`{boundary}`" and r[1] == "1"
+        if r[0] == f"`{boundary}`"
+        and r[1].strip(" $") == "1"
+        and r[2].startswith("Any")
+        and WHOLE_OPERATOR.fullmatch(r[3])
     ]
 
 
 def one_site_row(name, boundary):
-    """The symbolic one-site row of a model's test table on this boundary."""
+    """The row that the one-site reference of a model is written from on this boundary."""
     rows = one_site_rows(name, boundary)
-    require(len(rows) == 1, f"Expected one symbolic one-site row for {name}/{boundary}")
+    require(
+        len(rows) == 1,
+        f"Expected one row of the test table that gives the whole one-site matrix of "
+        f"{name}/{boundary} symbolically, and found {len(rows)}",
+    )
     return rows[0]
 
 
@@ -119,11 +161,26 @@ def reference_prompt(name, blocks, boundary):
 
 
 def proof_plan(name, boundary):
-    """Which Lean lemma settles each proposed mutation and candidate on this boundary.
+    """Which mutation of the target stands for each mutation the unblinded review proposed.
 
-    A boundary with a directory of its own keeps its plan there. The plan of the
-    target lists the others under「<target>/<boundary>」.
+    A boundary of a model keeps its plan in its own directory, always in the form
+    {"mutations": {...}}: the fingerprint of each proposal, and the mutation of
+    VARIANTS that it is assigned to, see `proposals.assignment`. A criterion keeps one
+    plan with the lemmas for its mutations and its candidate and lists each boundary
+    under「<target>/<boundary>」, unless the boundary has a plan in a directory of its own.
     """
+    if TARGETS[name] == "models":
+        path = registry.boundary_file(name, boundary, "proof_plan.json")
+        plan = read(path)
+        require(
+            isinstance(plan, dict)
+            and set(plan) == {"mutations"}
+            and isinstance(plan["mutations"], dict),
+            f"{name}: {registry.BOUNDARIES}/{boundary}/{path.name} has the one form "
+            '{"mutations": {...}}, without a key for the target or the boundary',
+        )
+        proposals.assignments(plan, boundary)
+        return plan
     own = registry.boundary_folder(name, boundary) / "proof_plan.json"
     if own.exists():
         return read(own)
@@ -133,11 +190,19 @@ def proof_plan(name, boundary):
 class Pilot:
     """Immutable signed stages can be resumed. Replay never contacts a reviewer."""
 
-    def __init__(self, work, key=None):
+    def __init__(self, work, key=None, issue=None):
         self.work = work
         self.key = key
+        # The command that issues the stages of this folder, for a replay that finds none.
+        self.issue = issue
         self.sessions = {}
         self.impact = None
+
+    def missing(self, what):
+        """What a replay says of a stage that is not on file: the folder and the command."""
+        if not self.issue:
+            return what
+        return f"{what}. {self.work} does not hold it. Issue it with\n  {self.issue}"
 
     def prepare(self, name, boundary):
         """Check today's upstream approval. Replay the evidence actually used at issuance."""
@@ -174,7 +239,7 @@ class Pilot:
     def record(self, name, data):
         path = self.work / (name + ".json")
         if not path.exists():
-            require(self.key is not None, f"Missing signed stage: {name}")
+            require(self.key is not None, self.missing(f"Missing signed stage: {name}"))
             proposed = sign(data, self.key, sessions.ROLE)
             authenticated(proposed, sessions.ROLE)
             save(path, proposed, exclusive=True)
@@ -182,10 +247,39 @@ class Pilot:
         require(authenticated(record, sessions.ROLE) == data, f"Stale stage: {name}")
         return record
 
+    def report(self, data, kept=None):
+        """Sign the report of this run, in place of an earlier one that differs from it.
+
+        A report is derived from the frozen stages and the files of the target, so a
+        run writes it again when they give another result. The stages themselves are
+        never written again. `kept` says why the report on file has to stay, which is
+        the case once a person has approved it. A replay signs nothing and requires
+        the report as it stands.
+        """
+        path = self.work / "report.json"
+        if path.exists():
+            record = read(path)
+            if authenticated(record, sessions.ROLE) == data:
+                return record
+            require(
+                self.key is not None,
+                "Stale report: the frozen stages and the files of the target now give "
+                "another report than the one on file. `run` issues it again",
+            )
+            require(kept is None, kept)
+        require(self.key is not None, self.missing("Missing signed stage: report"))
+        proposed = sign(data, self.key, sessions.ROLE)
+        authenticated(proposed, sessions.ROLE)
+        save(path, proposed)
+        return proposed
+
     def review(self, name, prompt, parent=None, resume=None):
         path = self.work / (name + ".json")
         if not path.exists():
-            require(self.key is not None, f"Missing independent review: {name}")
+            require(
+                self.key is not None,
+                self.missing(f"Missing independent review: {name}"),
+            )
             sessions.answer(
                 self.work, name, prompt, self.key, parent=parent, resume=resume
             )
@@ -225,7 +319,9 @@ class Pilot:
             HERE
             / ("blind-model.md" if TARGETS[name] == "models" else "blind-criterion.md")
         ).read_text()
-        prompt += getattr(registry.settings(name, boundary), "BLIND_NOTE", "")
+        # The family adds what it tells a blind reader of further entries. A target
+        # adds nothing: it supplies no instruction to a reviewer.
+        prompt += registry.optional(name, "blind_note", boundary) or ""
         blind = self.review(
             label + "-blind",
             prompt + "\n" + json.dumps(packet, ensure_ascii=False),
@@ -237,9 +333,12 @@ class Pilot:
         specification = section_text(blocks)
         natural = frozen["evidence"]
         graph = inspect(name, boundary=boundary)
+        ref = reference["payload"]["answer"]
+        # The proofs of the check file are checked before a further session starts,
+        # and the unblinded reviewer is told what the kernel has checked.
+        kernel = base_checks(name, ref, natural.get("cases", []), boundary)
         aliases, env = self.blind(name, "original", graph, None, boundary)
         blind = env["payload"]["answer"]
-        ref = reference["payload"]["answer"]
         situations = None
         reveal = {
             "specification": specification,
@@ -255,12 +354,16 @@ class Pilot:
             "aliases": aliases,
         }
         if TARGETS[name] == "models":
+            # The statement that ties the reference to the registered entry, without
+            # its axioms: the reviewer reads what was checked.
+            reveal["reference_theorem"] = {
+                key: kernel["reference"][key] for key in ("statement", "definitions")
+            } | {"kernel": REFERENCE_CHECKED}
             # The specification above is the part written for this boundary. The other
             # entries of the model are left out, so that one more leaves this review valid.
             if boundary == "openFree":
                 reveal["linear_locality"] = "\n".join(
-                    (ROOT / "Lean4QIntegrability/Core/Lattice" / file).read_text()
-                    for file in ("Chain.lean", "Locality.lean")
+                    (ROOT / file).read_text() for file in open_chain_sources(graph)
                 )
             observations = matrices(
                 natural, blind, aliases["parameters"], boundary=boundary
@@ -280,9 +383,7 @@ class Pilot:
                 "blind_findings",
                 "lean_crosswalk",
             ]
-            required.extend(
-                getattr(registry.settings(name, boundary), "EXTRA_CHECKS", ())
-            )
+            required.extend(further_checks(name, boundary))
             registry.optional(name, "reveal", reveal, boundary)
         else:
             # Every boundary of this criterion that has an entry, and its entry.
@@ -333,6 +434,8 @@ class Pilot:
             ]
         )
         validate_audit(audit, required)
+        if TARGETS[name] == "models":
+            proposals.validate(name, boundary, audit["mutations"])
         variant = registry.settings(name, boundary).BLIND_CONTROL
         alt, control_reading = self.blind(
             name, variant, graph, aliases["constants"], boundary
@@ -343,7 +446,7 @@ class Pilot:
         )
         result = {
             "observations": observations,
-            "kernel": base_checks(name, ref, natural.get("cases", []), boundary),
+            "kernel": kernel,
             "controls": controls(name, boundary),
             "binding": binding(name, graph, boundary),
         }
@@ -362,11 +465,29 @@ class Pilot:
             all(result["binding"][k] == v for k, v in frozen["specification"].items()),
             f"Lean 复核章节在运行期间发生变化：{name}",
         )
-        result["unassigned_mutations"] = [
-            m
-            for m in audit["mutations"]
-            if plan["mutations"].get(fingerprint(m)) not in result["controls"]
-        ]
+        if TARGETS[name] == "models":
+            # Each proposal is settled on its own entry. The rows of CASES above cover
+            # the mutations that no proposal uses, such as the blind control.
+            result["mutations"] = proposals.settle_all(
+                name,
+                boundary,
+                natural,
+                blind,
+                aliases["parameters"],
+                audit["mutations"],
+                plan,
+                result["controls"],
+            )
+            result["unassigned_mutations"] = proposals.pending(result["mutations"])
+            result["unmatched_plan_entries"] = proposals.unmatched(
+                audit["mutations"], plan
+            )
+        else:
+            result["unassigned_mutations"] = [
+                m
+                for m in audit["mutations"]
+                if plan["mutations"].get(fingerprint(m)) not in result["controls"]
+            ]
         run = SimpleNamespace(
             boundary=boundary,
             natural=natural,
