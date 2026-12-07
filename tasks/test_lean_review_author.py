@@ -11,6 +11,7 @@ boundary cases, so they run before any entry is registered.
 import contextlib
 import io
 import itertools
+import json
 import os
 import re
 import subprocess
@@ -34,11 +35,24 @@ from lean_review.targets.spin_half import probes
 from model_review.packet import digest
 from model_review.signatures import sign
 from model_review.storage import read, save
-from test_lean_review_boundaries import CHAIN_BOUNDARIES, CHAIN_TABLES, NAME, ChainFixture
+from test_lean_review_boundaries import (
+    CHAIN_BOUNDARIES,
+    CHAIN_TABLES,
+    NAME,
+    RING,
+    ChainFixture,
+)
 
 ONE_SITE = "fun (p : Parameters) (s t : Fin 1 → Fin 2) => if s 0 = t 0 then -(p.J : ℂ) else 0"
+# The one-site row of the ring admits every value of its parameter.
+HYPOTHESIS = "fun (p : Parameters) => True"
 SIZES = "fun (N : ℕ) => 1 ≤ N"
-RING_REFERENCE = {"model_one_site": ONE_SITE, "allowed_sizes": SIZES, "rationale": "The row."}
+RING_REFERENCE = {
+    "model_one_site": ONE_SITE,
+    "model_one_site_hypothesis": HYPOTHESIS,
+    "allowed_sizes": SIZES,
+    "rationale": "The row.",
+}
 # The open chain has no one-site row, so its reference is the entry of its blind control.
 OPEN_REFERENCE = {
     "model_entry": "fun (p : Parameters) => -(p.J : ℂ)",
@@ -59,13 +73,17 @@ namespace ReviewChecks
 noncomputable def refOneSite : Parameters → (Fin 1 → Fin 2) → (Fin 1 → Fin 2) → ℂ :=
   {ONE_SITE}
 
+set_option linter.unusedVariables false in
+def refOneSiteHypothesis : Parameters → Prop :=
+  {HYPOTHESIS}
+
 def refSizes : ℕ → Prop :=
   {SIZES}
 
 theorem sizes (p : Parameters) (N : ℕ) :
     N ∈ (periodic.family p).sizes ↔ refSizes N := Iff.rfl
 
-theorem oneSite (p : Parameters) (s t : Fin 1 → Fin 2) :
+theorem oneSite (p : Parameters) (_ : refOneSiteHypothesis p) (s t : Fin 1 → Fin 2) :
     (periodic.family p).hamiltonian 1 (by change 0 < 1; decide) s t = refOneSite p s t := by
   unfold refOneSite
   expand_entry
@@ -126,7 +144,7 @@ class ReferenceTests(AuthorFixture):
         self.freeze(RING_REFERENCE)
         printed = self.show()
         stated = checks.reference_definitions(NAME, RING_REFERENCE, "periodic")
-        self.assertEqual(list(stated), ["refOneSite", "refSizes"])
+        self.assertEqual(list(stated), ["refOneSite", "refOneSiteHypothesis", "refSizes"])
         for text in stated.values():
             self.assertIn(text, printed)
         self.assertIn(
@@ -135,6 +153,14 @@ class ReferenceTests(AuthorFixture):
             printed,
         )
         self.assertIn("-- theorem sizes (p : Parameters) (N : ℕ) :", printed)
+        # The theorem that the runner applies, with its name and its arguments in order.
+        self.assertIn(
+            "-- theorem oneSite (p : Parameters) (h : refOneSiteHypothesis p) "
+            "(s t : Fin 1 → Fin 2) :\n"
+            "--     (periodic.family p).hamiltonian 1 <proof that 1 is an allowed size> s t = "
+            "refOneSite p s t\n",
+            printed,
+        )
         # A chain without a one-site row states the entry of its blind control.
         self.freeze(OPEN_REFERENCE, "openFree")
         printed = self.show("openFree")
@@ -142,6 +168,7 @@ class ReferenceTests(AuthorFixture):
             f"noncomputable def refEntry : Parameters → ℂ :=\n  {OPEN_REFERENCE['model_entry']}\n",
             printed,
         )
+        self.assertIn("-- theorem referenceEntry (p : Parameters) :", printed)
         self.assertIn("(openFree.family p).hamiltonian 2", printed)
         self.assertIn("(![0, 0] : Fin 2 → Fin 2) = refEntry p", printed)
         # Nothing was written.
@@ -163,7 +190,7 @@ class ReferenceTests(AuthorFixture):
         self.checks().unlink()
         printed = self.show(write=True)
         self.assertIn("Created", printed)
-        self.assertIn("does not state yet: theorem sizes", printed)
+        self.assertIn("does not state yet: theorem sizes, theorem oneSite", printed)
         self.assertEqual(
             self.checks().read_text(),
             "import Lean4QIntegrability.Models.DemoChain.Conditions\n\n"
@@ -171,10 +198,15 @@ class ReferenceTests(AuthorFixture):
             "namespace ReviewChecks\n\n"
             "noncomputable def refOneSite : Parameters → (Fin 1 → Fin 2) → (Fin 1 → Fin 2) → ℂ"
             f" :=\n  {ONE_SITE}\n\n"
+            # The row admits every parameter, so its hypothesis ignores `p`.
+            "set_option linter.unusedVariables false in\n"
+            f"def refOneSiteHypothesis : Parameters → Prop :=\n  {HYPOTHESIS}\n\n"
             f"def refSizes : ℕ → Prop :=\n  {SIZES}\n\n"
             "end ReviewChecks\n",
         )
-        self.assertEqual(checks.unstated(NAME, RING_REFERENCE, "periodic"), ["theorem sizes"])
+        self.assertEqual(
+            checks.unstated(NAME, RING_REFERENCE, "periodic"), ["theorem sizes", "theorem oneSite"]
+        )
 
     def test_a_reference_issued_again_replaces_the_one_in_the_check_file(self):
         self.checks().write_text(RING_CHECKS)
@@ -227,7 +259,9 @@ class ReferenceTests(AuthorFixture):
         )
         # The sizes use their binder and carry no option.
         self.assertIn("\n\ndef refSizes : ℕ → Prop :=\n", written)
-        self.assertEqual(checks.unstated(NAME, constant, "openFree"), ["theorem sizes"])
+        self.assertEqual(
+            checks.unstated(NAME, constant, "openFree"), ["theorem sizes", "theorem referenceEntry"]
+        )
         # A later reference that uses the parameter drops the line again.
         self.freeze(OPEN_REFERENCE, "openFree")
         self.show("openFree", write=True)
@@ -281,6 +315,147 @@ class ReferenceTests(AuthorFixture):
             self.show(condition="nonzero", write=True)
             conditions.kernel(NAME, "nonzero", PREDICATE)
         self.assertNotIn("set_option", prove.call_args.args[1])
+
+
+class OneSiteTests(AuthorFixture):
+    """A one-site reference is written from a row that gives the whole matrix, and the
+    runner states what it equals on the registered declaration."""
+
+    ROW = "| `periodic` | 1 | Any $J\\in\\mathbb R$ | $H_1$ | $-JI$ |\n"
+
+    def setUp(self):
+        super().setUp()
+        (self.target / "target.py").write_text(CHAIN_TABLES + 'FIELD_TYPES = "J : ℝ"\n')
+        review_lean.registry.settings.cache_clear()
+
+    def rows(self, *rows):
+        """Write the rows of the ring in the test table, in place of its one-site row."""
+        self.assertEqual(RING.count(self.ROW), 1)
+        self.document.write_text(RING.replace(self.ROW, "".join(rows)))
+
+    def test_the_row_gives_the_whole_matrix_for_a_range_of_parameters(self):
+        one_site = ["model_one_site", "model_one_site_hypothesis"]
+        self.assertEqual(checks.reference_keys(NAME, "periodic"), one_site)
+        self.assertIsNone(spin_half.reference_entry(NAME, "periodic"))
+        self.assertEqual(checks.reference_theorem(NAME, "periodic"), "oneSite")
+        for row, keys in (
+            # The size and the operator may be written with their braces.
+            ("| `periodic` | $1$ | Any $J$, $J\\ne0$ | $H_{1}$ | $-JI$ |\n", one_site),
+            # One column of the matrix: the other column is not in the row.
+            ("| `periodic` | 1 | Any $J\\in\\mathbb R$ | $H_1\\lvert1\\rangle$ | "
+             "$-J\\lvert1\\rangle$ |\n", ["model_entry"]),
+            # The whole matrix at one point of the parameter space.
+            ("| `periodic` | 1 | $J=2$ | $H_1$ | $-2I$ |\n", ["model_entry"]),
+            # A longer chain, and the row of another boundary.
+            ("| `periodic` | 2 | Any $J\\in\\mathbb R$ | $H_2$ | $-2JZ_0Z_1$ |\n", ["model_entry"]),
+        ):  # fmt: skip
+            with self.subTest(row=row):
+                self.rows(row)
+                self.assertEqual(checks.reference_keys(NAME, "periodic"), keys)
+        # Without such a row the boundary is referenced at the entry of its blind control.
+        self.rows("| `periodic` | 1 | $J=2$ | $H_1$ | $-2I$ |\n")
+        self.assertEqual(spin_half.reference_entry(NAME, "periodic"), (1, "0", "0"))
+        self.assertEqual(checks.reference_theorem(NAME, "periodic"), "referenceEntry")
+        prompt = spin_half.reference_prompt(NAME, {"Hamiltonian": "H = the formula"}, "periodic")
+        self.assertIn("model_entry", prompt)
+        self.assertIn("<0|H|0>", prompt)
+        self.assertNotIn("model_one_site", prompt)
+        # Two such rows leave open which of them the reference states.
+        self.rows(self.ROW, "| `periodic` | 1 | Any $J>0$ | $H_1$ | $-JI$ |\n")
+        with self.assertRaisesRegex(ValueError, "whole one-site matrix .* and found 2"):
+            spin_half.reference_prompt(NAME, {}, "periodic")
+
+    def test_the_author_is_asked_for_the_matrix_and_the_hypothesis_of_the_row(self):
+        prompt = spin_half.reference_prompt(NAME, {}, "periodic")
+        for wording in (
+            "model_one_site, model_one_site_hypothesis, allowed_sizes and rationale",
+            "model_one_site_hypothesis is a single-line Lean term of type Parameters → Prop "
+            "beginning 'fun (p : Parameters) =>'",
+            "state every condition that the cell places on a parameter",
+            "Write 'fun (p : Parameters) => True' when the cell admits every value",
+            "the matrix entry <s|H_1|t> that the result cell gives, with s the row and t the column",
+            'Row: ["`periodic`", "1", "Any $J\\\\in\\\\mathbb R$", "$H_1$", "$-JI$"]',
+        ):
+            self.assertIn(wording, prompt)
+
+    def proved(self, reference=RING_REFERENCE, missing=()):
+        """Run the base checks. Returns their result and the source given to the kernel."""
+        sources = []
+
+        def prove(name, source, variant="original", boundary="periodic"):
+            sources.append(source)
+            found = re.findall(r"^theorem (\w+)", source, re.M)
+            return {theorem: ["propext"] for theorem in found if theorem not in missing}
+
+        with patch.object(checks, "prove", prove):
+            return checks.base_checks(NAME, reference, [], "periodic"), sources
+
+    def test_the_runner_states_the_one_site_matrix_on_the_registered_declaration(self):
+        self.checks().write_text(RING_CHECKS)
+        result, (source,) = self.proved()
+        statement = (
+            "(p : Parameters) (h : ReviewChecks.refOneSiteHypothesis p) (s t : Fin 1 → Fin 2) :\n"
+            "    (DemoChain.periodic.family p).hamiltonian 1 (by change 0 < 1; decide) s t = "
+            "ReviewChecks.refOneSite p s t"
+        )
+        # Stated after the check file, on full names, and proved by its theorem.
+        self.assertTrue(source.startswith(RING_CHECKS))
+        self.assertIn(f"example {statement} :=\n  ReviewChecks.oneSite p h s t\n", source)
+        self.assertEqual(
+            result["reference"],
+            {
+                "theorem": "oneSite",
+                "statement": statement,
+                "definitions": {
+                    "ReviewChecks.refOneSite": ONE_SITE,
+                    "ReviewChecks.refOneSiteHypothesis": HYPOTHESIS,
+                },
+                "axioms": ["propext"],
+            },
+        )
+        # The hypothesis is part of the frozen reference that the file has to state.
+        other = {**RING_REFERENCE, "model_one_site_hypothesis": "fun (p : Parameters) => p.J = 0"}
+        with self.assertRaisesRegex(ValueError, "frozen reference: refOneSiteHypothesis"):
+            self.proved(other)
+        with self.assertRaisesRegex(ValueError, "no single-line term model_one_site_hypothesis"):
+            self.proved({k: v for k, v in RING_REFERENCE.items() if k != "model_one_site"} | {
+                "model_one_site": ONE_SITE, "model_one_site_hypothesis": ""})  # fmt: skip
+        # The theorem has its fixed name, and an axiom of that name is no proof.
+        for written in ("theorem oneSiteMatrix (", "axiom oneSite ("):
+            self.checks().write_text(RING_CHECKS.replace("theorem oneSite (", written))
+            self.assertEqual(checks.unstated(NAME, RING_REFERENCE, "periodic"), ["theorem oneSite"])
+            with self.assertRaisesRegex(ValueError, "frozen reference: theorem oneSite"):
+                self.proved()
+        self.checks().write_text(RING_CHECKS)
+        with self.assertRaisesRegex(ValueError, "by `theorem oneSite` in the namespace"):
+            self.proved(missing=("oneSite",))
+
+    def test_the_runner_states_the_entry_of_a_boundary_without_such_a_row(self):
+        self.rows("| `periodic` | 1 | $J=2$ | $H_1$ | $-2I$ |\n")
+        reference = {"model_entry": "fun (p : Parameters) => -(p.J : ℂ)", "allowed_sizes": SIZES}
+        written = (
+            "namespace ReviewChecks\n"
+            + "".join(checks.reference_definitions(NAME, reference, "periodic").values())
+            + checks.sizes_statement("periodic")
+            + " := Iff.rfl\ntheorem referenceEntry (p : Parameters) : True := trivial\n"
+        )
+        self.checks().write_text(written)
+        result, (source,) = self.proved(reference)
+        statement = (
+            "(p : Parameters) :\n    (DemoChain.periodic.family p).hamiltonian 1 "
+            "(by change 0 < 1; decide)\n      (![0] : Fin 1 → Fin 2) (![0] : Fin 1 → Fin 2) = "
+            "ReviewChecks.refEntry p"
+        )
+        self.assertIn(f"example {statement} :=\n  ReviewChecks.referenceEntry p\n", source)
+        self.assertEqual(result["reference"]["theorem"], "referenceEntry")
+        self.assertEqual(result["reference"]["statement"], statement)
+        self.assertEqual(
+            result["reference"]["definitions"], {"ReviewChecks.refEntry": reference["model_entry"]}
+        )
+        self.checks().write_text(written.replace("theorem referenceEntry", "theorem entry"))
+        self.assertEqual(
+            checks.unstated(NAME, reference, "periodic"), ["theorem referenceEntry"]
+        )
 
 
 def ring(n, coupling=1):
@@ -366,6 +541,7 @@ class ReviewFixture(AuthorFixture):
         (self.target / "target.py").write_text(CHAIN_TABLES + 'FIELD_TYPES = "J : ℝ"\n')
         self.tables(RING_TABLES)
         self.asked = []
+        self.prompts = {}
         # What the two upstream programs compute: the chain as it is specified.
         self.upstream = ("original", "original")
         self.answers = {
@@ -433,6 +609,7 @@ class ReviewFixture(AuthorFixture):
 
     def answer(self, work, label, prompt, key, *, parent, resume=None):
         self.asked.append(label)
+        self.prompts[label] = prompt
         payload = {
             "stage": label,
             "parent": parent,
@@ -654,6 +831,37 @@ class ReportTests(ReviewFixture):
         self.assertEqual(self.main("run", "--boundary", "periodic")[0], 0)
         self.assertEqual(self.report(), second)
 
+    def test_the_report_and_the_reveal_hold_the_statement_about_the_reference(self):
+        self.plan((SIGN, "sign"), (SELF_BOND, "selfBond"))
+        self.assertEqual(self.main("run", "--boundary", "periodic")[0], 0)
+        stated = self.report()["payload"]["result"]["kernel"]["reference"]
+        self.assertEqual(stated["theorem"], "oneSite")
+        self.assertIn("(h : ReviewChecks.refOneSiteHypothesis p)", stated["statement"])
+        self.assertIn("= ReviewChecks.refOneSite p s t", stated["statement"])
+        self.assertEqual(stated["definitions"]["ReviewChecks.refOneSiteHypothesis"], HYPOTHESIS)
+        self.assertEqual(stated["axioms"], [])
+        # The unblinded reviewer reads the statement and that the kernel has checked it.
+        prompt = self.prompts[NAME + "-audit"]
+        material = json.loads(prompt[prompt.index("\n{") :])
+        self.assertEqual(
+            material["reference_theorem"],
+            {
+                "statement": stated["statement"],
+                "definitions": stated["definitions"],
+                "kernel": pipeline.REFERENCE_CHECKED,
+            },
+        )
+        self.assertIn("the kernel has checked its proof", pipeline.REFERENCE_CHECKED)
+        self.assertEqual(material["reference"], RING_REFERENCE)
+
+    def test_the_proofs_are_checked_before_the_blind_reading(self):
+        with (
+            patch.object(checks, "prove", side_effect=ValueError("unsolved goals")),
+            self.assertRaisesRegex(ValueError, "unsolved goals"),
+        ):
+            self.main("run", "--boundary", "periodic")
+        self.assertEqual(self.asked, ["reference"])
+
     def approve(self):
         person = self.root / "person"
         subprocess.run(
@@ -864,7 +1072,7 @@ class ProposalTests(ReviewFixture):
             mutations=[SIGN, SELF_BOND, DOUBLE],
         )  # fmt: skip
         self.assertEqual(status, 0)
-        self.assertEqual(payload["format"], "lean-review-v8")
+        self.assertEqual(payload["format"], "lean-review-v9")
         self.assertEqual(payload["verdict"], {"decision": "pass", "findings": []})
         self.assertEqual(payload["result"]["unassigned_mutations"], [])
         # CASES holds the blind control alone. The other mutations need no row there.

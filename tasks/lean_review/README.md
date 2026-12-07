@@ -131,7 +131,7 @@ targets/spin_half/<模型>/
 
 各边界共用一个 Hamiltonian 定义时，`DEFINITION` 和 `VARIANTS` 写在顶层的 `target.py`，变异只写一次。各边界各有自己的 Hamiltonian 定义时，它们写在各自边界目录的 `target.py`。每条变异的补丁先在这种边界自己的 `VARIANTS` 中按名字查找，找不到再查共用的 `VARIANTS`。所以一种边界可以在自己的 `VARIANTS` 里增补变异而不改动顶层的 `target.py`，例如只在环上才有区别的「去掉一格点自键」，或揭题会话新提出的变异。
 
-**`CASES` 的用途。** 一条变异要由内核证出它改变了某个矩阵元。揭题会话的每条提议自带这样一个矩阵元，证明对应表把提议对应到一条变异后，内核就在提议自己的矩阵元上核验，这条变异不需要 `CASES` 的行。`CASES` 只为没有提议可依的变异给出矩阵元。盲读对照的变异在揭题之前就要用到，必须有一行：盲读变异版的重建程序在这一行的输入上核对，没有一格点一行的边界还以它为参照矩阵元。作者想另外核验的变异也可以各设一行，例如揭题会话没有提出的一种边界写法。`CASES` 的每一行和 `DOMAIN_VARIANTS` 的每条变异都记入报告的 `controls`。
+**`CASES` 的用途。** 一条变异要由内核证出它改变了某个矩阵元。揭题会话的每条提议自带这样一个矩阵元，证明对应表把提议对应到一条变异后，内核就在提议自己的矩阵元上核验，这条变异不需要 `CASES` 的行。`CASES` 只为没有提议可依的变异给出矩阵元。盲读对照的变异在揭题之前就要用到，必须有一行：盲读变异版的重建程序在这一行的输入上核对，没有一行给出整个一格点矩阵的边界还以它为参照矩阵元。作者想另外核验的变异也可以各设一行，例如揭题会话没有提出的一种边界写法。`CASES` 的每一行和 `DOMAIN_VARIANTS` 的每条变异都记入报告的 `controls`。
 
 **变异只作用于一个定义。** `VARIANTS` 中每条变异的原文须在 `DEFINITION` 所指定义的源码中恰好出现一次。这个定义的源码从顶格写着 `def <名字>` 的那一行算起，`def` 之前可以有属性和 `noncomputable` 等修饰词，到下一个顶格的非空行之前为止。它前面的文档注释不算在内。文件其余部分出现相同的文字不计数，也不会被替换，所以在同一个文件里再写一个各项相同的定义，不影响已有变异的补丁。定义体的每一行都要缩进，Lean 的惯用写法本来如此。顶格的行会结束这个定义，例如顶格的注释。找不到这个定义，或它在文件中出现不止一次，程序报错。`DOMAIN_VARIANTS` 的变异修改登记的 `Conditions` 模块，一条变异可能同时改动谓词和紧随其后的引理，所以不限定在一个定义之内，原文仍须在整个文件中恰好出现一次。
 
@@ -177,16 +177,17 @@ python3 tasks/review_lean.py plan --target mixed_field_ising --boundary openFree
 | --- | --- | --- |
 | `expand_entry` | 策略宏，写在 `namespace ReviewChecks` 之前，证出登记声明在给定输入上的一个矩阵元 | 作者写。运行者生成的用例引理、探测和变异检查都以 `by expand_entry` 为证明，并把文件中 `namespace ReviewChecks` 之前的部分用作这些引理的开头 |
 | `allowed_size` | 可选的策略宏，位置同上，见「模型用例」 | 作者写。只有允许尺寸不是全体正整数的模型需要 |
-| `refOneSite` | `noncomputable def refOneSite : Parameters → (Fin 1 → Fin 2) → (Fin 1 → Fin 2) → ℂ :=` | `reference --write` 写入，工具逐字节核对。测试用例表在这种边界上有一格点一行时使用 |
-| `refEntry` | `noncomputable def refEntry : Parameters → ℂ :=` | 同上。没有一格点一行时使用，与 `refOneSite` 二者取一 |
+| `refOneSite` | `noncomputable def refOneSite : Parameters → (Fin 1 → Fin 2) → (Fin 1 → Fin 2) → ℂ :=` | `reference --write` 写入，工具逐字节核对。测试用例表在这种边界上有一行以符号形式给出整个一格点矩阵时使用，判定规则见「模型用例」 |
+| `refOneSiteHypothesis` | `def refOneSiteHypothesis : Parameters → Prop :=` | 同上，与 `refOneSite` 同时使用。它是那一行对参数的前提，没有前提时是 `fun (p : Parameters) => True` |
+| `refEntry` | `noncomputable def refEntry : Parameters → ℂ :=` | 同上。没有那样一行时使用，与 `refOneSite` 二者取一 |
 | `refSizes` | `def refSizes : ℕ → Prop :=` | 同上，每种边界都有 |
 | `sizes` | `theorem sizes (p : Parameters) (N : ℕ) : N ∈ (<边界>.family p).sizes ↔ refSizes N` | 作者证明。工具按文字核对陈述，内核检查证明 |
-| `referenceEntry` | `theorem referenceEntry (p : Parameters) : <矩阵元> = refEntry p`，见「模型用例」 | 作者证明，使用 `refEntry` 时需要。运行者在文件末尾追加一条陈述在登记声明全名上的 `example`，由这条定理证出 |
-| 一格点引理 | 例如 `oneSite`：在一格点一行的前提下，登记的一格点矩阵等于 `refOneSite` | 作者陈述并证明，使用 `refOneSite` 时需要。工具只核对 `refOneSite` 的文字，不另行陈述这条引理 |
+| `oneSite` | `theorem oneSite (p : Parameters) (h : refOneSiteHypothesis p) (s t : Fin 1 → Fin 2) : (<边界>.family p).hamiltonian 1 <尺寸证明> s t = refOneSite p s t` | 作者证明，使用 `refOneSite` 时需要。名称和参数顺序固定。运行者在文件末尾追加一条陈述在登记声明全名上的 `example`，以 `ReviewChecks.oneSite p h s t` 证出 |
+| `referenceEntry` | `theorem referenceEntry (p : Parameters) : <矩阵元> = refEntry p`，见「模型用例」 | 作者证明，使用 `refEntry` 时需要。运行者同样追加一条 `example`，以 `ReviewChecks.referenceEntry p` 证出 |
 
 子域的检查文件 `conditions/<子域>.lean` 含 `def reference : Parameters → Prop :=` 和 `theorem equivalent (p : Parameters) : <谓词> p ↔ reference p`，见「参数域用例」。判据的检查文件用自己取的名字陈述两个参照命题，工具只要求每个签名的参照式各占一行、缩进两格。
 
-`reference` 按冻结的参照阶段给出这些参照定义，先验证该阶段的签名。不带 `--write` 时打印参照定义和陈述已固定的定理。带 `--write` 时写入检查文件：文件中已有的同名参照定义在原位替换，缺少的插在 `namespace ReviewChecks` 一行之后，其余内容不动。检查文件不存在时新建一个，只有导入、`open`、命名空间和参照定义，宏和证明由作者补全。对判据只打印两个参照式，不写文件。
+`reference` 按冻结的参照阶段给出这些参照定义，先验证该阶段的签名。不带 `--write` 时打印参照定义和陈述已固定的定理，即 `sizes` 以及 `oneSite` 或 `referenceEntry`。带 `--write` 时写入检查文件：文件中已有的同名参照定义在原位替换，缺少的插在 `namespace ReviewChecks` 一行之后，其余内容不动。检查文件不存在时新建一个，只有导入、`open`、命名空间和参照定义，宏和证明由作者补全。对判据只打印两个参照式，不写文件。
 
 ```sh
 python3 tasks/review_lean.py reference --target mixed_field_ising --boundary openFree
@@ -348,7 +349,28 @@ example (p : Parameters) :
   ring
 ```
 
-上例是参照会话写出一格点矩阵的情形，它适用于测试用例表中有一格点周期链一行的模型。别的模型由参照会话写出一个矩阵元：它只读「Hamiltonian」一节和参数字段的类型，对全部参数推出指定行、列上的矩阵元，写成类型为 `Parameters → ℂ` 的 Lean 项并冻结。指定的矩阵元取盲读对照的区分用例，内核已证出登记声明和盲读对照的变异在这里取值不同，所以参照式约束的正是盲读必须分辨的那一项。检查文件把这一项原样记为 `refEntry`，再证明 `referenceEntry`。运行者在文件末尾追加一条陈述在登记声明全名上的 `example`，由 `referenceEntry` 证出，所以检查文件不能把参照式陈述在别的定义上。
+**参照式走哪条路。** 模型在一种边界上的参照式有两种写法，由测试用例表决定，规则在 `pipeline.one_site_rows` 中。表中这种边界上恰有一行同时满足下列三条时，参照会话写出一格点矩阵；一行也没有时写出一个矩阵元；多于一行时运行报错，由文档作者合并。
+
+1. 「$N$」一格是 `1`。
+2. 「Parameters」一格以 `Any` 开头，所以结果对一个范围内的参数成立，不是一个参数点上的数值。
+3. 「Input」一格只有 `$H_1$`，所以结果是整个矩阵。只给出一列的行，例如 `$H_1\lvert1\rangle$`，不算。
+
+不满足这三条的一格点行仍是普通的测试用例，由重建程序和用例引理核对。参照会话若拿到这样一行，只有借助行外的知识才能补全矩阵，所以不让它写一格点矩阵。
+
+**一格点矩阵。** 参照会话只读到那一行和参数字段的类型，写出两个单行的 Lean 项并冻结：`model_one_site` 是结果一格给出的矩阵元 $\langle s\rvert H_1\lvert t\rangle$，`model_one_site_hypothesis` 是参数一格对参数的全部前提，类型为 `Parameters → Prop`，没有前提时是 `fun (p : Parameters) => True`。检查文件把它们原样记为 `refOneSite` 和 `refOneSiteHypothesis`，再证明名称和参数顺序都固定的定理 `oneSite`。运行者在文件末尾追加下面这条陈述，写在登记声明和参照定义的全名上，由 `ReviewChecks.oneSite p h s t` 证出。所以内核核对的陈述由工具给出：对满足前提的全部参数和全部基矢，登记族在一格点上的 Hamiltonian 等于冻结的参照矩阵。检查文件不能换一个前提、换一个定义或只证其中几个矩阵元。`oneSite` 必须是 `theorem`，它的公理依赖受检查。
+
+```lean
+example (p : Parameters) (h : ReviewChecks.refOneSiteHypothesis p) (s t : Fin 1 → Fin 2) :
+    (MixedFieldIsing.periodic.family p).hamiltonian 1 (by change 0 < 1; decide) s t =
+      ReviewChecks.refOneSite p s t :=
+  ReviewChecks.oneSite p h s t
+```
+
+证明用不到前提时，例如前提是 `True`，`oneSite` 把它绑定为 `_`，写成 `(_ : refOneSiteHypothesis p)`。复核把警告当作错误，具名而未使用的前提编译不过。运行者按位置传入参数，绑定名可以任取。
+
+前提只由参照会话写出，内核不核对它是否写全、是否可满足：前提比那一行更强时，定理对被排除的参数不作断言，前提自相矛盾时定理空真。所以揭题材料把这条陈述、两个参照定义和「内核已核对其证明」一并交给揭题会话，要求它像核对参照式一样把前提与规格对照。陈述、参照定义和证明的公理依赖记入报告的 `kernel.reference`，两条路都有这一项。
+
+**一个矩阵元。** 没有那样一行的边界由参照会话写出一个矩阵元：它只读「Hamiltonian」一节和参数字段的类型，对全部参数推出指定行、列上的矩阵元，写成类型为 `Parameters → ℂ` 的 Lean 项并冻结。指定的矩阵元取盲读对照的区分用例，内核已证出登记声明和盲读对照的变异在这里取值不同，所以参照式约束的正是盲读必须分辨的那一项。检查文件把这一项原样记为 `refEntry`，再证明 `referenceEntry`。运行者在文件末尾追加一条陈述在登记声明全名上的 `example`，由 `referenceEntry` 证出，所以检查文件不能把参照式陈述在别的定义上。这条定理的名称同样固定，检查文件缺少它时运行在启动会话之前停下。
 
 ```lean
 noncomputable def refEntry : Parameters → ℂ :=
@@ -486,7 +508,7 @@ theorem equivalent (p : Parameters) :
 
 ## 回执
 
-新签发的分边界 Lean 回执使用 `lean-review-v8`，它的文档摘要和对象目录都按边界计算，结果中的 `mutations` 逐条记录揭题会话所提变异的裁决。此前的格式是 `lean-review-v7` 和 `lean-review-v6`，参数子域的回执使用 `lean-condition-v1`。仍在使用的四份 `lean-review-v4` 回执在签名结果中另有一份影响面清单，重放时沿用签名时的清单。确认当前自然语言审核有效和重现签发当时的审核证据，是重放时分别执行的两项检查。
+新签发的分边界 Lean 回执使用 `lean-review-v9`，它的文档摘要和对象目录都按边界计算，结果中的 `mutations` 逐条记录揭题会话所提变异的裁决，`kernel.reference` 记录参照式与登记声明之间由内核核对的陈述。此前的格式是 `lean-review-v8`、`lean-review-v7` 和 `lean-review-v6`，参数子域的回执使用 `lean-condition-v1`。仍在使用的四份 `lean-review-v4` 回执在签名结果中另有一份影响面清单，重放时沿用签名时的清单。确认当前自然语言审核有效和重现签发当时的审核证据，是重放时分别执行的两项检查。
 
 | 回执 | 绑定 | 效果 |
 | --- | --- | --- |

@@ -55,7 +55,7 @@ from model_review.packet import digest
 from model_review.signatures import authenticated
 from model_review.storage import read
 
-FORMAT = "lean-review-v8"
+FORMAT = "lean-review-v9"
 # Tools that only the receipts of subdomain predicates run. They bind these themselves.
 CONDITION_TOOLS = ("conditions.py", "condition-reference.md", "condition-reveal.md")
 # The exit status of a run that stopped for the author of a check file. 0 is a pass,

@@ -39,19 +39,46 @@ def fingerprint(obj):
     return digest(canonical(obj))
 
 
+# The input cell of a test row that gives the whole one-site operator, as `$H_1$`.
+WHOLE_OPERATOR = re.compile(r"\$\s*H_\{?1\}?\s*\$")
+# What the reveal says of the statement that ties the frozen reference to the entry.
+REFERENCE_CHECKED = (
+    "The runner wrote this statement on the registered declaration and on the terms of "
+    "reference, which definitions lists under their Lean names, and the kernel has "
+    "checked its proof. The statement says nothing of a parameter value that fails a "
+    "hypothesis it states, so compare each hypothesis with the specification as you "
+    "compare the terms. In coverage count the statement as a Lean theorem for the test "
+    "row or the matrix entry that it states."
+)
+
+
 def one_site_rows(name, boundary):
-    """The one-site rows of a model's test table on this boundary."""
+    """The rows of a model's test table that give the whole one-site matrix symbolically.
+
+    Such a row is on this boundary at N = 1. Its parameter cell begins with「Any」, so
+    its result holds on a range of parameters and not at one point. Its input cell is
+    `$H_1$` alone, so its result is the whole matrix. A row at fixed parameters, or one
+    with a single column such as `$H_1\\lvert1\\rangle$`, is no such row: a reference
+    author could complete the matrix only with knowledge from outside the row.
+    """
     return [
         r
         for r in public_rows(ROOT / document_path(name)).values()
-        if r[0] == f"`{boundary}`" and r[1] == "1"
+        if r[0] == f"`{boundary}`"
+        and r[1].strip(" $") == "1"
+        and r[2].startswith("Any")
+        and WHOLE_OPERATOR.fullmatch(r[3])
     ]
 
 
 def one_site_row(name, boundary):
-    """The symbolic one-site row of a model's test table on this boundary."""
+    """The row that the one-site reference of a model is written from on this boundary."""
     rows = one_site_rows(name, boundary)
-    require(len(rows) == 1, f"Expected one symbolic one-site row for {name}/{boundary}")
+    require(
+        len(rows) == 1,
+        f"Expected one row of the test table that gives the whole one-site matrix of "
+        f"{name}/{boundary} symbolically, and found {len(rows)}",
+    )
     return rows[0]
 
 
@@ -289,9 +316,12 @@ class Pilot:
         specification = section_text(blocks)
         natural = frozen["evidence"]
         graph = inspect(name, boundary=boundary)
+        ref = reference["payload"]["answer"]
+        # The proofs of the check file are checked before a further session starts,
+        # and the unblinded reviewer is told what the kernel has checked.
+        kernel = base_checks(name, ref, natural.get("cases", []), boundary)
         aliases, env = self.blind(name, "original", graph, None, boundary)
         blind = env["payload"]["answer"]
-        ref = reference["payload"]["answer"]
         situations = None
         reveal = {
             "specification": specification,
@@ -307,6 +337,11 @@ class Pilot:
             "aliases": aliases,
         }
         if TARGETS[name] == "models":
+            # The statement that ties the reference to the registered entry, without
+            # its axioms: the reviewer reads what was checked.
+            reveal["reference_theorem"] = {
+                key: kernel["reference"][key] for key in ("statement", "definitions")
+            } | {"kernel": REFERENCE_CHECKED}
             # The specification above is the part written for this boundary. The other
             # entries of the model are left out, so that one more leaves this review valid.
             if boundary == "openFree":
@@ -397,7 +432,7 @@ class Pilot:
         )
         result = {
             "observations": observations,
-            "kernel": base_checks(name, ref, natural.get("cases", []), boundary),
+            "kernel": kernel,
             "controls": controls(name, boundary),
             "binding": binding(name, graph, boundary),
         }

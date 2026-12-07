@@ -81,11 +81,14 @@ END_MUTATIONS = {
 
 
 def reference_entry(name, boundary):
-    """The entry that the reference author derives for a chain without a one-site ring.
+    """The entry that the reference author derives, or None for a one-site reference.
 
-    It is the entry of the blind control. The kernel proves that the registered
-    declaration and the mutated one take different values there, so the reference
-    constrains the term whose mutation the blind readings must tell apart.
+    A one-site reference is written when the test table gives the whole one-site
+    matrix on this boundary for a range of parameters, see `one_site_rows`. Any other
+    boundary is referenced at the entry of its blind control. The kernel proves that
+    the registered declaration and the mutated one take different values there, so
+    the reference constrains the term whose mutation the blind readings must tell
+    apart.
     """
     if one_site_rows(name, boundary):
         return None
@@ -112,14 +115,28 @@ def reference_prompt(name, blocks, boundary):
             + ".\n\n## Hamiltonian\n\n"
             + blocks["Hamiltonian"]
         )
+    # The row gives the matrix under the conditions of its parameter cell. The author
+    # writes those as a proposition, and the kernel proves the matrix under it.
     return (
         "You are an independent reference author. Use only this specification row and type "
-        "information. No tools. Return only a JSON object with model_one_site, allowed_sizes "
-        "and rationale. "
+        "information. No tools. Return only a JSON object with model_one_site, "
+        "model_one_site_hypothesis, allowed_sizes and rationale. The row is from the test "
+        f"table of the model on boundary {boundary}. Its cells are the boundary, the chain "
+        "length, the parameters, the input and the result. It gives the whole Hamiltonian "
+        "H_1 of the chain of one site at every parameter value that its parameter cell "
+        "admits. "
+        "model_one_site_hypothesis is a single-line Lean term of type Parameters → Prop "
+        "beginning 'fun (p : Parameters) =>'. It holds exactly for the parameter values "
+        "that the parameter cell admits: state every condition that the cell places on a "
+        "parameter, such as a field that it sets to zero, and add none. Write "
+        "'fun (p : Parameters) => True' when the cell admits every value. Use only the "
+        "fields of p, equality, order, arithmetic and logical connectives. "
         "model_one_site is a single-line Lean term of type Parameters → (Fin 1 → Fin 2) → "
         "(Fin 1 → Fin 2) → ℂ beginning 'fun (p : Parameters) (s t : Fin 1 → Fin 2) =>'. "
-        "Write the entry for all parameters under the row's hypotheses. Compare s 0 and t 0; "
-        "0 denotes spin up. Use explicit complex casts where appropriate. The fields are "
+        "It is the matrix entry <s|H_1|t> that the result cell gives, with s the row and t "
+        "the column, at the parameters that satisfy model_one_site_hypothesis. "
+        "Compare s 0 and t 0; 0 denotes spin up. Use explicit complex casts where "
+        "appropriate. The fields are "
         + settings(name, boundary).FIELD_TYPES
         + ". Row: "
         + json.dumps(one_site_row(name, boundary), ensure_ascii=False)

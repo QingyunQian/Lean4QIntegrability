@@ -14,9 +14,18 @@ from .packet import ALLOWED, ROOT, TARGETS, WORK, declaration, lean, mapping
 # term has seen the registered declaration.
 REFERENCES = {
     "model_one_site": ("refOneSite", "Parameters → (Fin 1 → Fin 2) → (Fin 1 → Fin 2) → ℂ", True),
+    "model_one_site_hypothesis": ("refOneSiteHypothesis", "Parameters → Prop", False),
     "model_entry": ("refEntry", "Parameters → ℂ", True),
     "allowed_sizes": ("refSizes", "ℕ → Prop", False),
 }  # fmt: skip
+# The symbolic statement about a model that a reference author writes, by its first
+# term: the other terms of the statement, and the theorem of the check file that ties
+# the statement to the registered entry. The name of that theorem and the order of its
+# arguments are fixed, because the runner applies it to a statement of its own.
+REFERENCE_PATHS = {
+    "model_one_site": (("model_one_site_hypothesis",), "oneSite"),
+    "model_entry": ((), "referenceEntry"),
+}
 # A reference term may ignore a parameter, and a warning is an error in a review. This
 # line above a definition keeps the linter from rejecting a text the author cannot change.
 UNUSED = "set_option linter.unusedVariables false in\n"
@@ -108,13 +117,75 @@ def entry_term(name, entry, boundary, pars, n, row, column):
     )
 
 
+def reference_path(name, boundary):
+    """The first term of the symbolic statement about a model on this boundary.
+
+    It is the one-site matrix when the test table gives that matrix whole and for a
+    range of parameters, see `pipeline.one_site_rows`. Otherwise the family names one
+    matrix entry, and the reference is that entry.
+    """
+    entry = registry.optional(name, "reference_entry", boundary)
+    return "model_one_site" if entry is None else "model_entry"
+
+
 def reference_keys(name, boundary):
-    """What the reference author writes: the predicates of a criterion, or one symbolic
-    statement about a model, which is the one-site matrix unless the family names an entry."""
+    """What the reference author writes: the predicates of a criterion, or the terms of
+    one symbolic statement about a model. A one-site matrix comes with the hypothesis
+    of its row on the parameters."""
     if TARGETS[name] != "models":
         return ["applicable", "property"]
-    entry = registry.optional(name, "reference_entry", boundary)
-    return ["model_one_site" if entry is None else "model_entry"]
+    path = reference_path(name, boundary)
+    return [path, *REFERENCE_PATHS[path][0]]
+
+
+def reference_theorem(name, boundary):
+    """The theorem of a model's check file that ties its reference to the registered entry."""
+    return REFERENCE_PATHS[reference_path(name, boundary)][1]
+
+
+def reference_statement(name, entry, boundary, size=None):
+    """What the reference of a model says of a declaration, and the term that proves it.
+
+    Returns the binders with the equation, then the proof by the theorem of the check
+    file. The runner states the equation on the registered declaration `entry` and on
+    the full names of the reference definitions, so nothing in the check file can
+    stand in for either side. `size` replaces the proof that the size is allowed, for
+    a statement that is printed and not compiled.
+    """
+    located = registry.optional(name, "reference_entry", boundary)
+    if located is None:
+        # For all parameters with the hypothesis of the row and all basis states.
+        allowed = size or size_proof(name, boundary, 1)
+        return (
+            "(p : Parameters) (h : ReviewChecks.refOneSiteHypothesis p) "
+            "(s t : Fin 1 → Fin 2) :\n"
+            f"    ({entry}.family p).hamiltonian 1 {allowed} s t = "
+            "ReviewChecks.refOneSite p s t",
+            "ReviewChecks.oneSite p h s t",
+        )
+    n, row, column = located
+    allowed = size or size_proof(name, boundary, n)
+    return (
+        f"(p : Parameters) :\n    ({entry}.family p).hamiltonian {n} {allowed}\n"
+        f"      {vector(row, n)} {vector(column, n)} = ReviewChecks.refEntry p",
+        "ReviewChecks.referenceEntry p",
+    )
+
+
+def author_statement(name, boundary):
+    """The theorem that ties the reference to the entry, as the check file states it.
+
+    Inside the namespace of the checks, on the declaration that the model directory
+    names after the boundary. The author chooses the proof that the size is allowed.
+    """
+    n = (registry.optional(name, "reference_entry", boundary) or (1,))[0]
+    stated, _ = reference_statement(
+        name, boundary, boundary, f"<proof that {n} is an allowed size>"
+    )
+    return (
+        f"theorem {reference_theorem(name, boundary)} "
+        + stated.replace("ReviewChecks.", "")
+    )
 
 
 def check_file(name, boundary):
@@ -211,6 +282,11 @@ def unstated(name, reference, boundary):
     statement = r"\s+".join(map(re.escape, sizes_statement(boundary).split("\n    ")))
     if not re.search("^" + statement + " :=", source, re.MULTILINE):
         missing.append("theorem sizes")
+    # The author chooses how this theorem proves its size allowed, so its text is
+    # not compared. The kernel checks it against the statement of the runner.
+    theorem = reference_theorem(name, boundary)
+    if not re.search(rf"^theorem {theorem}(?![\w'.])", source, re.MULTILINE):
+        missing.append("theorem " + theorem)
     return missing
 
 
@@ -317,15 +393,10 @@ def base_checks(name, reference, cases, boundary="periodic"):
         # The theorems of the check file are stated on this declaration.
         checked = spec["id"] + "." + boundary
         source += f"example : {entry} = {checked} := rfl\n"
-        located = registry.optional(name, "reference_entry", boundary)
-        if located is not None:
-            # The check file states the frozen term. The runner states what it equals.
-            n, row, column = located
-            term = entry_term(name, entry, boundary, "p", n, row, column)
-            source += (
-                f"example (p : Parameters) : {term} = ReviewChecks.refEntry p :=\n"
-                "  ReviewChecks.referenceEntry p\n"
-            )
+        # The check file states the frozen terms. The runner states what they equal
+        # on the registered declaration, and the theorem of the check file proves it.
+        statement, proof = reference_statement(name, entry, boundary)
+        source += f"example {statement} :=\n  {proof}\n"
         theorems, evidence = exact_cases(name, cases, boundary, entry)
         source += (
             "namespace ReviewChecks\n" + "\n".join(theorems) + "\nend ReviewChecks\n"
@@ -334,10 +405,26 @@ def base_checks(name, reference, cases, boundary="periodic"):
     for extra in registry.optional(name, "baseline_proofs", boundary) or ():
         axioms.update(prove(name, extra, boundary=boundary))
     if model:
+        theorem = reference_theorem(name, boundary)
+        # An axiom or a definition of this name would prove the statement unchecked.
+        require(
+            theorem in axioms,
+            f"The check file proves the statement of the runner by `theorem {theorem}` "
+            "in the namespace ReviewChecks, whose axioms are then checked",
+        )
         # The size set is written from the settings table before the definition is seen.
         return {
             "axioms": axioms,
             "exact_cases": evidence,
             "allowed_sizes": reference["allowed_sizes"],
+            "reference": {
+                "theorem": theorem,
+                "statement": statement,
+                "definitions": {
+                    "ReviewChecks." + REFERENCES[key][0]: reference[key]
+                    for key in reference_keys(name, boundary)
+                },
+                "axioms": axioms[theorem],
+            },
         }
     return {"axioms": axioms, "exact_cases": evidence}

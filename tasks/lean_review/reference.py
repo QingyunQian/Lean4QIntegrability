@@ -12,7 +12,7 @@ from model_review.evaluate import require
 from model_review.signatures import authenticated
 from model_review.storage import read
 
-from . import checks, conditions, registry, sessions
+from . import checks, conditions, sessions
 from .packet import PREFIX, ROOT, TARGETS, mapping
 
 NAMESPACE = "namespace ReviewChecks\n"
@@ -66,16 +66,7 @@ def statements(name, boundary, condition):
     """The theorems about the reference whose statements the review fixes."""
     if condition:
         return [conditions.equivalence_statement(name, condition)]
-    found = [checks.sizes_statement(boundary)]
-    located = registry.optional(name, "reference_entry", boundary)
-    if located is not None:
-        n, row, column = located
-        found.append(
-            "theorem referenceEntry (p : Parameters) :\n"
-            f"    ({boundary}.family p).hamiltonian {n} <proof that {n} is an allowed size>\n"
-            f"      {checks.vector(row, n)} {checks.vector(column, n)} = refEntry p"
-        )
-    return found
+    return [checks.sizes_statement(boundary), checks.author_statement(name, boundary)]
 
 
 def terms(name, answer, boundary):

@@ -289,7 +289,10 @@ class SharedPromptTests(unittest.TestCase):
     @needs(CRITERION, CHAIN)
     def test_a_chain_without_a_one_site_ring_is_referenced_at_its_blind_control(self):
         self.assertIsNone(spin_half.reference_entry(CHAIN, "periodic"))
-        self.assertEqual(checks.reference_keys(CHAIN, "periodic"), ["model_one_site"])
+        self.assertEqual(
+            checks.reference_keys(CHAIN, "periodic"),
+            ["model_one_site", "model_one_site_hypothesis"],
+        )
         self.assertEqual(checks.reference_keys(CRITERION, "periodic"), ["applicable", "property"])
         with patch.object(spin_half, "one_site_rows", return_value=[]):
             # The entry at which the kernel tells the blind control apart.
