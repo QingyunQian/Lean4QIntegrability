@@ -9,7 +9,7 @@ from lean_review.pipeline import fingerprint
 from lean_review_versions import ARCHIVES, frozen_impact, replay_pilot
 from model_review.storage import read
 from registered import needs
-from review_lean import policy
+from review_lean import issue_command, policy
 
 
 REPORTS = [(name, b) for name, boundaries in REVIEW_BOUNDARIES.items() for b in boundaries]
@@ -62,11 +62,19 @@ class ArchivedReplayTests(unittest.TestCase):
     def test_every_published_report_replays_under_the_rules_it_was_signed_with(self):
         for name, boundaries in REVIEW_BOUNDARIES.items():
             for boundary in boundaries:
-                current = fingerprint(policy(name, boundary))
                 path = ROOT / "catalog/lean_reviews" / name / boundary / "report.json"
-                signed = fingerprint(read(path)["payload"]["policy"])
                 with self.subTest(name=name, boundary=boundary):
+                    # A registered boundary without its report fails with its name.
+                    if not path.exists():
+                        self.fail(
+                            f"{name}/{boundary} is registered and has no signed report "
+                            f"{path.relative_to(ROOT)}. Issue it with\n"
+                            f"  {issue_command(name, boundary)}"
+                        )
+                    current = fingerprint(policy(name, boundary))
+                    signed = fingerprint(read(path)["payload"]["policy"])
                     if signed != current:
+                        self.assertIn(signed, ARCHIVES, f"{name}/{boundary}: unknown rules")
                         self.assertIn((name, boundary), ARCHIVES[signed][1])
 
     def test_archived_impact_survives_new_registrations(self):
