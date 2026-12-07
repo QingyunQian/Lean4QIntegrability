@@ -118,8 +118,19 @@ theorem rangeLE_eq_span (N k : ℕ) :
     rintro _ ⟨w, hw, rfl⟩
     exact mem_rangeLE hw
 
-theorem coeff_eq_zero_of_not_within {N k} {Q : Op (Fin 2) (Fin N)} (hQ : Q ∈ Chain.rangeLE (Fin 2) .periodic N k)
+/-- Every position that a boundary allows is a position on the ring, so each range space
+lies in the periodic one. -/
+private theorem rangeLE_le_periodic (b : Boundary) (N k : ℕ) :
+    Chain.rangeLE (Fin 2) b N k ≤ Chain.rangeLE (Fin 2) .periodic N k := by
+  apply Submodule.span_mono
+  rintro Q (hQ | ⟨m, h, hk, j, -, A, rfl⟩)
+  · exact Or.inl hQ
+  · exact Or.inr ⟨m, h, hk, j, Finset.mem_univ j, A, rfl⟩
+
+theorem coeff_eq_zero_of_not_within {b : Boundary} {N k} {Q : Op (Fin 2) (Fin N)}
+    (hQ : Q ∈ Chain.rangeLE (Fin 2) b N k)
     (w : PauliWord N) (hw : ¬ w.Within k) : w.coeff Q = 0 := by
+  replace hQ := rangeLE_le_periodic b N k hQ
   rw [rangeLE_eq_span] at hQ
   induction hQ using Submodule.span_induction with
   | mem A h =>
@@ -130,9 +141,11 @@ theorem coeff_eq_zero_of_not_within {N k} {Q : Op (Fin 2) (Fin N)} (hQ : Q ∈ C
   | add _ _ _ _ ha hb => simp [ha, hb]
   | smul a _ _ ha => simp [ha]
 
-theorem reconstruct {N k} {Q : Op (Fin 2) (Fin N)} (hQ : Q ∈ Chain.rangeLE (Fin 2) .periodic N k) :
+theorem reconstruct {b : Boundary} {N k} {Q : Op (Fin 2) (Fin N)}
+    (hQ : Q ∈ Chain.rangeLE (Fin 2) b N k) :
     (∑ w : PauliWord N, w.coeff Q • w.matrix) = Q := by
   classical
+  replace hQ := rangeLE_le_periodic b N k hQ
   rw [rangeLE_eq_span] at hQ
   induction hQ using Submodule.span_induction with
   | mem A h =>

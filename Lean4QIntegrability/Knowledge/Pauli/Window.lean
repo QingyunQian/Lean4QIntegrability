@@ -160,7 +160,8 @@ theorem openWithin_of_placed {N m k} (j : Fin N) (w : PauliWord m) (hN : m + k �
   have eq := (offset_injective j (by omega : a.val+u < N) (by omega : b.val+t < N)).mp e
   omega
 
-theorem coeff_placed_zero {m N k} {Q : Op (Fin 2) (Fin N)} (hQ : Q ∈ Chain.rangeLE (Fin 2) .periodic N k)
+theorem coeff_placed_zero {b : Boundary} {m N k} {Q : Op (Fin 2) (Fin N)}
+    (hQ : Q ∈ Chain.rangeLE (Fin 2) b N k)
     (j : Fin N) (w : PauliWord m) (hN : m + k ≤ N) (hw : ¬ OpenWithin w k) :
     (placed j w).coeff Q = 0 :=
   PauliWord.coeff_eq_zero_of_not_within hQ _ (fun h => hw (openWithin_of_placed j w hN h))
