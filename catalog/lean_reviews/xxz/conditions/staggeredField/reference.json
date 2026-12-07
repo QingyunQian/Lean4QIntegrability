@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "fb171c9259180584543ce8259590f170d070dace098e56774e821a1a7f09b685",
+    "model": "gpt-6.2-astra",
+    "session": "01a25052-69f8-7fe3-b45f-10a2aab6832d",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ hs : ℝ, hs * p.Δ ≠ 0 ∧ ∀ N : ℕ, 0 < N → Even N → ∀ j : Fin N, p.h N j = (-1 : ℝ) ^ (j : ℕ) * hs",
+      "sizes": "fun (N : ℕ) => Even N",
+      "rationale": "sizes renders “Even chain lengths only.” One real amplitude hs satisfies hs * p.Δ ≠ 0 and determines the alternating field at every site of every positive even length. Odd-length field components are unrestricted."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAxhqX1pJvW5VKz0Kl6g4yDftlVg41WuylWV/\nZbq4NYgnJ2wQp9fHct2DnP3ztZKdvVGf6XJCAibKPsdEjBVPoD\n-----END SSH SIGNATURE-----\n"
+}

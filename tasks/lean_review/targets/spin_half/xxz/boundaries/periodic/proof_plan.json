@@ -1,0 +1,22 @@
+{
+  "mutations": {
+    "8d591899b114797bb70a3af61937971435cbce99f849a424ea2dacb50b64425f": "xxSign",
+    "01f0db0aa8f6c67c5411b9306d13397a45fda854e67d88f3abd92e30c5ee768d": "xxDouble",
+    "4a611f4d50d5c9a1b89848cda6682a5b559b4d9042acf2f046151b5c0723e127": "yySign",
+    "476c6be8065ef513bf30e75085675841e399619d7fdf5e7483df71afeb5ea4f7": "yyDouble",
+    "11d9492d32b587cb7e899a307d0ea7668d60f1a029462fd89d18c0254f775051": "zzSign",
+    "51c9330c268aec197f93eec8423676e2fa46587078b2043e1bc3d0a58d926eec": "zzDouble",
+    "2b5ccabe3ba6ca32279407d0665c774ceb680d6dcd9f60aa21782bd67960bc96": "fieldSign",
+    "558ccb1a4dd0fc6635071554604648c65a8d5fa95de0b33f7e37a95ec8ee4ac9": "fieldDouble",
+    "2d935e8eff96d3b154e9acd3280adc944503f547b3655d71f5898b63bfa5b6b8": "coefficientsExchanged",
+    "19b4996becc91d4922459da102f049a1b28a38c6401a7b57c7b4870cae92585c": "anisotropyOnXX",
+    "df1ea0a47e872588204b51f538d3c45b5cdbc2d450732d274ace493a52ecdcb7": "yyDropped",
+    "ea8cb81ff17de525815c495e47d48cc83e49fcab886e5e76df2c13e23a8e0707": "unitFieldAdded",
+    "12b6e48bf721cc30bf6188d7e5aa7ea0cd59832c2ecc79062829423b06ca227b": "fieldUniform",
+    "07bb4eac78bcdba6b2d118c95b7f218fa10e8e1e2e04ac21ff6a22f5b3eba25e": "fieldShifted",
+    "dd1ab57989735f3c2cc7dfd3dbeb168aec567a168674e1f27588cdb54d0b9cc1": "closingBondDroppedAtOne",
+    "0d995f66b8235000dba7a40ed71356d14ecb936fefe6037926246987808a303c": "closingBondTwiceAtOne",
+    "9526f5a53eb4d63a93914a76b7b72ef52eb987b9fda47a7898ea7448990b8bf9": "closingBondDroppedAtTwo",
+    "4d1f1f5d7e06b024fa097192687a8a4f507da561a8d510cd9e2c3a1ae3a13bae": "closingBondTwiceAtTwo"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "payload": {
+    "stage": "xxz-zzSign-blind",
+    "parent": "0508192abbf14f72d7796631f268f5af6085ae61f45eb2295953b765dcbcfa08",
+    "prompt_sha256": "1c51b4a267cdfdef4fd657418a3bfcf50b39c49e8f2724a29f421cdf8aa06f10",
+    "model": "gpt-6.2-astra",
+    "session": "01a25052-6fc5-79a2-91f7-04e1589e269f",
+    "answer": {
+      "code": "import json\nimport sys\n\n\ndef real(value):\n    if isinstance(value, list):\n        value, imag = value\n        if imag != 0:\n            raise ValueError('Expected a real parameter')\n    return value\n\n\ndef solve(request):\n    n = request['n']\n    if type(n) is not int or n < 1:\n        raise ValueError('D6 requires a positive integer n')\n    parameters = request['parameters']\n    coupling = real(parameters['D3'])\n    fields = parameters['D1']\n    if isinstance(fields, dict):\n        fields = fields[str(n)]\n    if len(fields) != n:\n        raise ValueError('D1 requires one value per site')\n    fields = [real(value) for value in fields]\n    dim = 1 << n\n    basis = [format(k, '0%db' % n) for k in range(dim)]\n    matrix = [[0] * dim for _ in range(dim)]\n    masks = [1 << (n - 1 - i) for i in range(n)]\n    for col, ket in enumerate(basis):\n        signs = [1 if bit == '0' else -1 for bit in ket]\n        for i in range(n):\n            j = (i + 1) % n\n            matrix[col][col] += fields[i] * signs[i] - coupling * signs[i] * signs[j]\n            if i == j:\n                matrix[col][col] += 2\n            elif signs[i] != signs[j]:\n                row = col ^ masks[i] ^ masks[j]\n                matrix[row][col] += 2\n    return {'basis': basis, 'matrix': matrix}\n\n\nif __name__ == '__main__':\n    json.dump(solve(json.load(sys.stdin)), sys.stdout)\n",
+      "reading": "D6 fixes the periodic boundary and admits every integer n ≥ 1. D3 is a real scalar. D1 is a family assigning to every natural m a function Fin m → ℝ, including the empty function at m = 0. At size n, write h_i = D1(n,i). The basis consists of functions Fin n → Fin 2, written as lexicographically ordered bit strings with site 0 first. For each i from 0 through n−1, set j = (i+1) mod n and add X_i X_j + Y_i Y_j − D3 Z_i Z_j + h_i Z_i. Here Z has eigenvalues +1 on 0 and −1 on 1. At distinct sites, XX + YY exchanges unequal bits with amplitude 2 and annihilates equal bits. At n = 1 the products are ordinary same-site matrix products, so H = (2 − D3)I + h_0 Z. At n = 2 both starts contribute, giving exchange amplitude 4 between 01 and 10. Matrix columns index input kets.",
+      "ambiguities": [
+        "The material specifies the domain of D1 but leaves its JSON encoding unspecified. The program accepts a length-n array in site order or an object whose key str(n) selects that array."
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBtElDeim6yz1I65TPRDawmiCq7jvUlqPzCvK\nqDTZAkptM9nugiFF68b/BbjwLD6y0TOrPQymFz7e+nIH4BeKQO\n-----END SSH SIGNATURE-----\n"
+}

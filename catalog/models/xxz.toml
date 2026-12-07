@@ -1,0 +1,16 @@
+id = "XXZ"
+module = "Lean4QIntegrability.Models.XXZ.Conditions"
+description = "Spin-1/2 chain with XX and YY exchange of unit strength, ZZ exchange Δ and a longitudinal field that may vary by site and by size."
+
+[boundaries]
+periodic = "XXZ.periodic"
+
+[conditions]
+zeroField = "XXZ.zeroField"
+xx = "XXZ.xx"
+xxx = "XXZ.xxx"
+zeroFieldEasyPlane = "XXZ.zeroFieldEasyPlane"
+staggeredField = "XXZ.staggeredField"
+
+[sizes]
+staggeredField = "XXZ.staggeredFieldSizes"
