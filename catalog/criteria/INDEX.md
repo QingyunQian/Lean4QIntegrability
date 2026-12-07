@@ -47,7 +47,7 @@ $$
 
 ### [Absence of local conserved quantities beyond the interaction range](no_higher_local_charges.md)
 
-`NoHigherLocalCharges` · Awaiting formalization
+`NoHigherLocalCharges` · Lean declaration: `periodic` [`NoHigherLocalCharges.periodic`](../../Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean); `openFree` [`NoHigherLocalCharges.openFree`](../../Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean)
 
 A finite-range chain family satisfies this criterion if, at every fixed local range and on all sufficiently long chains, every conserved quantity of that range can be written as a sum of terms within the interaction range of the Hamiltonian.
 

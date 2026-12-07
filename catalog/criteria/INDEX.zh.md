@@ -47,7 +47,7 @@ $$
 
 ### [无超出相互作用范围的局域守恒量](no_higher_local_charges.zh.md)
 
-`NoHigherLocalCharges` · 待形式化
+`NoHigherLocalCharges` · Lean 声明：`periodic` [`NoHigherLocalCharges.periodic`](../../Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean)；`openFree` [`NoHigherLocalCharges.openFree`](../../Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean)
 
 对于有限程链族，如果固定任意局域范围后，在所有足够长的链上，该范围内的每个守恒量都可以写成若干项之和，且每一项都落在 Hamiltonian 的相互作用范围内，则称该链族满足本判据。
 
