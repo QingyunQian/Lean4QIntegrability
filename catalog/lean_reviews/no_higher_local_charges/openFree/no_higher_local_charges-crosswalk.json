@@ -1,0 +1,24 @@
+{
+  "payload": {
+    "stage": "no_higher_local_charges-crosswalk",
+    "parent": "4ff2cf0a52582cdd5038bd5921c46b274582fef8e7d727add6c6d231265beb67",
+    "prompt_sha256": "49f9420927c6f398bd4baee14f8d9a694951677e88d50ee41fe3164c7baf4092",
+    "model": "gpt-6.2-astra",
+    "session": "01a251b7-caea-74a3-8f39-f444daab2eff",
+    "answer": {
+      "lean:NoHigherLocalCharges.openFree": {
+        "status": "match",
+        "location": "Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean, declarations `openFree`, `criterion`, `Applicable`, `EventualRange`, `IsInteractionRange`, and `Satisfies`",
+        "evidence": [
+          "`openFree` elaborates to `criterion Boundary.openFree` on `ChainFamily Boundary.openFree`. The criterion assigns `Applicable` to its scope and `Satisfies` to its property. The same boundary is used for the Hamiltonian range, charge locality, and conclusion.",
+          "`ChainFamily` fixes one natural dimension d across all sites and lengths, requires every allowed length to be positive, and supplies H_N for each allowed N. `Op (Fin d) (Fin N)` is a complex matrix indexed by all configurations `Fin N → Fin d`, giving the full unconstrained tensor-product space. `Applicable` requires d ≥ 2, an allowed N ≥ M for every M, Hermiticity of H_N at every allowed length, and existence of a finite eventual range bound.",
+          "`Chain.rangeLE` is the complex span of the identity and arbitrary matrices embedded on intervals of length m ≤ N and m ≤ k. `Boundary.starts openFree` requires start + m ≤ N, so every offset used by `Chain.shift` stays inside the ends. `Op.embed` acts as the identity outside the interval. This realizes the catalog's `localSpace`, including independent coefficients at different positions and end-supported terms. At k = 0 the empty interval contributes only scalar multiples of the identity.",
+          "`EventualRange H t` chooses one threshold M and requires the full H_N to belong to the range-t space for every allowed N ≥ M. `IsInteractionRange H r` makes r the least natural t with that property, so the cutoff is fixed by H, includes its boundary terms, and can be zero.",
+          "`Satisfies` chooses that least r once for H, then quantifies over every natural k > r, some natural B, every allowed N ≥ B, and every full-chain operator Q, in that order. B may depend on H and k and is uniform over N and Q. `Chain.IsLocalCharge` requires exactly range-k membership and `Commute (H.hamiltonian N hN) Q`, equivalent to a vanishing commutator. Q may be any complex operator, with arbitrary position dependence. The sole conclusion is range-r membership, allowing every conserved quantity of exact range at most r.",
+          "`previous` is null, so there are no earlier clauses to compare."
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAED/9ZUUnwUD/q6g4VzirxdycmrgXn4/qVEgcE\nxC8IDzsbCC6Sr6QB8ZLNdkEG8veUQiNtu/SN0QtTm1DhzfKWwP\n-----END SSH SIGNATURE-----\n"
+}

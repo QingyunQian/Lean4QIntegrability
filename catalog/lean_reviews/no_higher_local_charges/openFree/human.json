@@ -1,0 +1,24 @@
+{
+  "payload": {
+    "target": "no_higher_local_charges",
+    "boundary": "openFree",
+    "declaration": "NoHigherLocalCharges.openFree",
+    "report_sha256": "77149d77e59cd17a170907cda25dd343ce5cc03877993c53fb32b3f7153ea400",
+    "reviewer": "Yupeng Wang",
+    "reason": "Yupeng Wang confirmed the correspondence of Locality.lean and the localCharge catalog entry and authorized this recorded approval. Chain.rangeLE spans the identity and arbitrary operators on allowed consecutive blocks. Blocks can wrap on a ring and lie entirely within the endpoints on an open chain. Chain.IsLocalCharge additionally requires commutation with the full Hamiltonian. These were the only outstanding findings.",
+    "units": {
+      "Lean4QIntegrability/Core/Catalog/Basic.lean": "946b8fefc44e2e81a511afab6869ec2937202e5f921031d9816435d977b7158e",
+      "Lean4QIntegrability/Core/Lattice/Chain.lean": "0a5270382bd6eaa7ee895b37cd307e61677ad4f3948bc5e3d04d42e7dff1d37d",
+      "Lean4QIntegrability/Core/Lattice/Family.lean": "a6d235a1df8b7ac3c282ab1a030a623b24d63f133870d8f997117d0f1b151941",
+      "Lean4QIntegrability/Core/Lattice/Locality.lean": "309900372ed757bc33fbdfa105a73e49ce76c899de340171b7c7154873afba30",
+      "Lean4QIntegrability/Core/Lattice/Operator.lean": "b5470db509591ede149536e5223e3d8527dbb3a1f6538af8d657b38735807499",
+      "catalog/sites.md#General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1",
+      "catalog/boundaries.md#General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+      "catalog/terms.md#General conventions": "e2cf260420e001622b7ab8988c7b435a01928eff7c32251eb64dd5a15cf4e955",
+      "catalog/terms.md#chainFamily": "9bd5919c1ebc95b6675f4fae708ab0d08d8f7045fa11d0b2410e4bf41eafdeac",
+      "catalog/terms.md#localSpace": "4cf0238ab8db8b94ea43d6863846c980f0645dfa6ad8ab694f1da963b32b23f1",
+      "catalog/terms.md#localCharge": "7d9e0d0fb5a0dcc3243dc98f43b34d177a32ba1ea8ac886d86209eeec5b73524"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAAYbGVhbi1mb3JtYWxpemF0aW9uLWh1bWFuAAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQFfiPMh35n+Gu37mG61p3/2XaTGTSc3m1GHbRn\nXzIBrmBFIywiWUmPHJOVn8uPIy/Xx9Kyx1IaHQyE/V2oBOngc=\n-----END SSH SIGNATURE-----\n"
+}

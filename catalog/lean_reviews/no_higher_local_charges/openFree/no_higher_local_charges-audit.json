@@ -1,0 +1,218 @@
+{
+  "payload": {
+    "stage": "no_higher_local_charges-audit",
+    "parent": "101ac4e70a6e9119d8515896337a047282bfb6349d52ee784f3b72c44c5e150a",
+    "prompt_sha256": "c8d3dc5e8e1e320e1bf3e3bf9cb225ba3bbbd45af27f26f0994f8fc703bc0af7",
+    "model": "gpt-6.2-astra",
+    "session": "01a251b5-9040-7341-9cf9-82ab172bc635",
+    "answer": {
+      "checks": {
+        "applicable": {
+          "status": "match",
+          "location": "Scope 1–3; Applicable, EventualRange, ChainFamily.mk",
+          "evidence": "The family type supplies positive sizes, one finite dimension and full complex operator spaces. Applicable requires dimension at least two, unbounded sizes, Hermiticity at every allowed size and a finite eventual range bound.",
+          "left_to_right": "Use the specified dimension, and use the specified range bound t and cutoff T as witnesses. For each B, unboundedness supplies an allowed N ≥ B.",
+          "right_to_left": "Read d from H.dim and the allowed lengths from H.sizes. ChainFamily.positive gives positivity. The four conjuncts supply the remaining scope conditions, with no translation-invariance assumption."
+        },
+        "property": {
+          "status": "match",
+          "location": "Criterion condition; Satisfies, IsInteractionRange, IsLocalCharge",
+          "evidence": "Satisfies chooses the least eventual range r, then binds k > r, B, allowed N ≥ B and Q in that order. Its conclusion is membership in the entire range-r space.",
+          "left_to_right": "Choose the published r and B(k). An IsLocalCharge witness supplies both hypotheses needed to apply the published implication to Q.",
+          "right_to_left": "IsLeast identifies the witness with the published r. For each commuting Q in the published k-local space, pair its locality and commutation proofs and apply Satisfies."
+        },
+        "negation": {
+          "status": "match",
+          "location": "Both natural negations; blind.negation; Satisfies",
+          "evidence": "On an applicable family the least eventual range exists uniquely. Failure requires one fixed k > r with counterexamples at arbitrarily large allowed lengths.",
+          "left_to_right": "For any proposed B at that k, select the supplied N ≥ B and commuting Q in rangeLE k outside rangeLE r. They refute that cutoff.",
+          "right_to_left": "Fix the unique r. Negating the remaining quantifiers classically gives a k for which every B admits an allowed N ≥ B and a Q satisfying the premise and violating the conclusion."
+        },
+        "uniformity": {
+          "status": "match",
+          "location": "Criterion condition, threshold paragraph; Satisfies",
+          "evidence": "B is chosen after k and before both N and Q. The extra dependency on r in the blind tree is determined by H.",
+          "left_to_right": "At fixed H and k, use the published B for every admitted N ≥ B and every Q at N.",
+          "right_to_left": "Take the existential B supplied for that k. Its position outside both universal binders makes it uniform over lengths and charges."
+        },
+        "core": {
+          "status": "match",
+          "location": "Op, Op.embed, Boundary.starts, Chain.shift, Chain.offset, Chain.rangeLE, Chain.IsLocalCharge",
+          "evidence": "Op indexes complex matrices by complete configurations. For an m-site generator, m ≤ min(k,N) and an open start j satisfies j+m ≤ N. Thus (j+i) mod N = j+i for i < m. Op.embed enforces equality of configurations off the interval.",
+          "left_to_right": "Represent each interval-supported summand by its matrix on that interval. Its embedding is a generator, and the complex span allows independent coefficients and positions.",
+          "right_to_left": "Each embedded generator acts as the identity outside a permitted interval. At k=0 the empty-interval matrix is scalar, so adjoining the identity gives exactly ℂI. IsLocalCharge adds HQ=QH for the full H."
+        },
+        "clause_placement": {
+          "status": "match",
+          "location": "criterion; Criterion.mk, Criterion.applicable, Criterion.property",
+          "evidence": "The first field is Applicable. The second is Satisfies. Existence of an eventual bound is a scope requirement, while its minimum and the charge implication occur in the property.",
+          "left_to_right": "Map the scope conditions into the first field and the least-range charge test into the second. An applicable zero family can therefore fail the property.",
+          "right_to_left": "Projecting the first field recovers the scope without testing charges. Projecting the second recovers the charge test with its least-range witness."
+        },
+        "typed_scope": {
+          "status": "match",
+          "location": "Scope, Boundary row and item 3; NoHigherLocalCharges.openFree",
+          "evidence": "The registered openFree entry has system type ChainFamily openFree. The published scope includes this fixed boundary.",
+          "left_to_right": "Instantiate the published family binder at openFree and encode its full Hamiltonians in ChainFamily openFree.",
+          "right_to_left": "Every input to this entry already has the selected boundary, which also specializes the local spaces used by both fields."
+        },
+        "degeneracy": {
+          "status": "match",
+          "location": "Criterion condition, last sentence; Satisfies conclusion; zero-family row",
+          "evidence": "The cutoff is the least eventual bound even for scalar Hamiltonians. The conclusion imposes no independence, spectral nondegeneracy or span{I,H} test.",
+          "left_to_right": "A conserved operator already in rangeLE r satisfies the conclusion even if independent of I and H. For zero H, r=0 and a nonscalar one-site charge violates it.",
+          "right_to_left": "Membership in rangeLE r gives the allowed decomposition for every low-range charge. At r=0 that space consists exactly of scalar multiples of I."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean correspondence table; reference.applicable and reference.property; declarations D0–D5",
+          "evidence": "D5 specializes D4 to openFree. D4 installs D0 and D3. D1 is eventual membership beyond a cutoff and D2 is IsLeast for that predicate. The reference reorders scope conjuncts and expands IsLeast.",
+          "left_to_right": "Pack the reference's eventualRange r and lower-bound proof into IsLeast. Reuse its k-dependent cutoff and charge implication unchanged.",
+          "right_to_left": "Unpack IsLeast into membership and r ≤ t for every eventual bound t. Unfold EventualRange and reorder Applicable's conjuncts to recover the reference."
+        },
+        "0:structure:applicable.domain": {
+          "status": "match",
+          "location": "Natural tree 0 and blind applicable.domain",
+          "evidence": "The natural family binder is instantiated at the registered boundary.",
+          "left_to_right": "An openFree instance supplies H : ChainFamily openFree.",
+          "right_to_left": "That type supplies a chain family with the fixed boundary permitted by tree 0."
+        },
+        "0:structure:applicable.body": {
+          "status": "match",
+          "location": "Natural tree 0 applicable.body; blind applicable.body; Applicable",
+          "evidence": "Tree 0 spells out tensor-product structure, optional position dependence and boundary conventions. The blind tree uses the family type and Core spaces for those facts.",
+          "left_to_right": "Use the common dimension as H.dim, the unbounded size set for the cutoff witnesses, and the given Hermiticity and t,T proofs for the other conjuncts.",
+          "right_to_left": "Recover the fixed full spaces and positive sizes from ChainFamily, and nonemptiness by taking B=0. Core supplies open intervals. The Hamiltonian field supplies the entire fixed family's operator at each length, and the span permits independent local coefficients."
+        },
+        "0:structure:property.domain": {
+          "status": "match",
+          "location": "Natural tree 0 and blind property.domain",
+          "evidence": "Both property binders concern the same family after specialization.",
+          "left_to_right": "Evaluate tree 0 on its openFree family instance.",
+          "right_to_left": "Use the blind tree's typed H as that instance, with its given sizes and Hamiltonians."
+        },
+        "0:structure:property.body": {
+          "status": "match",
+          "location": "Natural tree 0 property.body; blind property.body; rangeLE and IsInteractionRange",
+          "evidence": "The leading local-space clause describes Core's span. The remaining differences expand leastness, restrict length domains and move Q's locality between its domain and the implication.",
+          "left_to_right": "Use tree 0's eventual r. For each s<r, negating eventual membership gives a violating allowed length beyond each cutoff. For arbitrary Q, its locality premise puts it in tree 0's domain.",
+          "right_to_left": "Cofinal violations at s<r rule out every smaller eventual bound. Restore N≥B as a premise and give each local Q its membership proof. Core's embedded generators establish the leading local-space description."
+        },
+        "1:structure:applicable.domain": {
+          "status": "match",
+          "location": "Natural tree 1 and blind applicable.domain",
+          "evidence": "Tree 1 permits each fixed boundary separately.",
+          "left_to_right": "Choose openFree in the tree's fixed-boundary family binder.",
+          "right_to_left": "Read the boundary of the typed input as the tree's fixed choice."
+        },
+        "1:structure:applicable.body.args[1]": {
+          "status": "match",
+          "location": "Tree 1 applicability arguments 0–1; blind arguments 0–2",
+          "evidence": "The positional comparison pairs dimension and full-space conditions with unboundedness. These are distinct conjuncts reordered across the whole body.",
+          "left_to_right": "Tree 1 argument 0 supplies the blind unboundedness witnesses. Argument 1 supplies d≥2 and Hermiticity in the family type's full spaces.",
+          "right_to_left": "Blind argument 1 supplies unboundedness for tree argument 0. Choose d=H.dim for tree argument 1 and use blind arguments 0 and 2, together with the configuration-indexed matrix type."
+        },
+        "1:structure:applicable.body.args[2]": {
+          "status": "match",
+          "location": "Tree 1 applicability arguments 1–2; blind arguments 2–3",
+          "evidence": "The aligned nodes express eventual bounded range and all-size Hermiticity respectively. Both requirements occur in both complete bodies.",
+          "left_to_right": "Tree argument 2 gives the natural witnesses t,T for blind argument 3. Tree argument 1 gives Hermiticity at every allowed N for blind argument 2.",
+          "right_to_left": "Use blind argument 3's t,T for the nonnegative integer bound and cutoff in tree argument 2. Use blind argument 2 for the Hermiticity clause in tree argument 1."
+        },
+        "1:structure:applicable.body.args[3]": {
+          "status": "match",
+          "location": "Tree 1 applicability arguments 2–3; blind argument 3; EventualRange and IsLocalCharge",
+          "evidence": "Tree argument 3 explains boundary consistency. The aligned blind argument gives eventual range. Boundary consistency is encoded by the shared boundary index and Hamiltonian field.",
+          "left_to_right": "Tree argument 2 supplies blind argument 3's witnesses, using argument 3's open intervals and full H_N to interpret membership.",
+          "right_to_left": "Blind argument 3 supplies tree argument 2. Its rangeLE uses openFree, and IsLocalCharge uses that same index and H.hamiltonian N hN, recovering tree argument 3."
+        },
+        "1:structure:property.domain": {
+          "status": "match",
+          "location": "Natural tree 1 and blind property.domain",
+          "evidence": "The system type fixes the openFree instance of the natural property's family binder.",
+          "left_to_right": "Supply the selected open family to the blind property.",
+          "right_to_left": "Instantiate tree 1 with the same typed family's dimension, lengths and full operators."
+        },
+        "1:structure:property.body": {
+          "status": "match",
+          "location": "Tree 1 property.body; blind property.body; IsInteractionRange",
+          "evidence": "Tree 1 names the minimum directly. Applicability makes the set of eventual bounds nonempty. The blind tree characterizes its unique minimum and expands the restricted Q binder.",
+          "left_to_right": "Choose the minimum as existential r. It is eventual, and each smaller bound fails beyond every proposed cutoff at some allowed length. Apply the local-Q statement using the blind membership premise.",
+          "right_to_left": "The eventual witness and cofinal violations below it identify r with the tree's minimum. For each Q in the restricted domain, combine its membership with commutation and use the same B(k)."
+        },
+        "probe:case-35": {
+          "status": "match",
+          "location": "Test row 1; probe case-35",
+          "evidence": "The probe predicts the published success with B=2k.",
+          "left_to_right": "At N≥2k, a k-local charge outside range two would have least range ℓ with 3≤ℓ≤k≤N/2, contrary to the row hypothesis.",
+          "right_to_left": "The probe's implication at each such N gives exactly the published threshold witness for every k>2."
+        },
+        "probe:case-36": {
+          "status": "match",
+          "location": "Test row 2; probe case-36",
+          "evidence": "The probe predicts failure at the published fixed k=3.",
+          "left_to_right": "Select an allowed N≥B with an exact-range-three charge for each B. It lies in rangeLE 3 and outside rangeLE 2.",
+          "right_to_left": "Each probe witness commutes and has least range three since its range is at most three and exceeds two. These witnesses defeat every cutoff."
+        },
+        "probe:case-37": {
+          "status": "match",
+          "location": "Test row 3; probe case-37",
+          "evidence": "On the published scope the probe gives r=0 and failure at k=1. Its scope qualification follows from the dimension and unboundedness requirements.",
+          "left_to_right": "Zero belongs to the scalar space at every length. A nonscalar first-site matrix exists for d≥2 and commutes with zero at arbitrarily large allowed lengths.",
+          "right_to_left": "The probe's first-site witness belongs to rangeLE 1 and lies outside ℂI, giving the published exact-range-one obstruction."
+        },
+        "probe:contrast": {
+          "status": "match",
+          "location": "Criterion threshold paragraph; probes contrast, case-35 and case-36",
+          "evidence": "Cofinal higher charges refute the condition precisely when some fixed k bounds witness ranges along a cofinal set. The contrast is a logical probe.",
+          "left_to_right": "Failure supplies a fixed k and an allowed witness of range in (r,k] beyond every B.",
+          "right_to_left": "A cofinal set with that fixed bound defeats every B for k. Witness ranges escaping every fixed bound alone give no such refutation."
+        }
+      },
+      "candidate": {
+        "family": "Open qubits, all positive lengths, H_N=Z_0 with Z=diag(1,-1).",
+        "applicable": true,
+        "property": false,
+        "derivation": "H_N is Hermitian and has exact range one at every size, so r=1. For every N≥2, Q=Z_0 Z_1 commutes and has exact range two. Its nonzero Pauli-string coefficient on Z_0 Z_1 vanishes for every scalar or one-site summand by trace orthogonality. Thus k=2 defeats every cutoff."
+      },
+      "mutations": [
+        {
+          "change": "Require the charge implication from length one for every k.",
+          "discriminating_test": "Evaluate the property field on open qubits with sizes {2} and H_2=0. The original property is true and the changed property is false.",
+          "reason": "The original has least eventual bound zero and can choose B=3. The changed test at k=1 sees Z_0 at length two. This isolates the threshold in the raw property field of an inapplicable family."
+        },
+        {
+          "change": "Choose a single charge cutoff B before quantifying over k.",
+          "discriminating_test": "Test the quantifier block with r=2 and a synthetic obstruction relation having exact-range-N charges at every N≥3 and no intermediate-range obstructions.",
+          "reason": "For each fixed k, B=k+1 excludes all obstructions detectable at k. For any proposed common B, N=max(B,3) and k=N expose one. This is a logical control on the quantifier order, without a claim that the relation is realized by a Hamiltonian."
+        },
+        {
+          "change": "Move the dimension-at-least-two requirement from applicability into the property as a conjunct.",
+          "discriminating_test": "Use open chains of all positive lengths with d=1 and H_N=0. The original fields are (false,true) and the changed fields are (true,false).",
+          "reason": "All operators in dimension one are scalar, so the charge implication holds with r=0. Unboundedness, Hermiticity and eventual bounded range all hold, isolating the dimension conjunct."
+        }
+      ],
+      "coverage": [
+        {
+          "row": "Half-size exclusion window",
+          "lean": "The supplied correspondence attributes the B=2k proof to of_half_size_window.",
+          "probe": "Case-35 is a mathematical argument and agrees with the expected result. No numerical evaluation is supplied.",
+          "obligation": "For an application to a particular family, establish r=2 and the stated exclusion window. A violating k-local charge then has a least range in that window."
+        },
+        {
+          "row": "Cofinal exact range three",
+          "lean": "The supplied correspondence names not_of_cofinal_range_three for this implication.",
+          "probe": "Case-36 gives the fixed-k refutation and agrees with the expected result. No numerical evaluation is supplied.",
+          "obligation": "Establish r=2 and produce an exact-range-three commuting witness beyond every cutoff. A finite list of witnesses cannot establish cofinality."
+        },
+        {
+          "row": "Identically zero Hamiltonian",
+          "lean": "The supplied correspondence names zero_interaction_range and zero_fails. The example theorem bodies are absent from the supplied declaration graph.",
+          "probe": "Case-37 agrees on applicable families and uses a symbolic one-site witness. No numerical evaluation is supplied.",
+          "obligation": "Zero has least eventual bound zero. Positivity supplies a first site, d≥2 supplies a nonscalar matrix there, and unbounded sizes place this obstruction beyond every cutoff."
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECjWOROh0CCq6BXFpvIsR+eq/v617eVJKAKi0\n4Z+R+0QCVFHsMRVtGm3JwxSP9vZN1oxjHYLKUuNe3GCOTH5wEB\n-----END SSH SIGNATURE-----\n"
+}

@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "db25a40e3eece98a5a68fa512240fdebfd70e127f54341c4a245348fb2597345",
+    "model": "gpt-6.2-astra",
+    "session": "01a251b1-98eb-7313-94e3-9866dd25a204",
+    "answer": {
+      "applicable": "fun H : ChainFamily .periodic =>\n  (∀ (M : ℕ), ∃ (N : ℕ), N ∈ H.sizes ∧ M ≤ N) ∧\n  2 ≤ H.dim ∧\n  (∀ (N : ℕ) (hN : N ∈ H.sizes), Matrix.IsHermitian (H.hamiltonian N hN)) ∧\n  (∃ (t B : ℕ), ∀ (N : ℕ) (hN : N ∈ H.sizes) (_ : B ≤ N),\n    H.hamiltonian N hN ∈ Chain.rangeLE (Fin H.dim) .periodic N t)",
+      "property": "fun H : ChainFamily .periodic =>\n  let eventualRange := fun t : ℕ =>\n    ∃ (B : ℕ), ∀ (N : ℕ) (hN : N ∈ H.sizes) (_ : B ≤ N),\n      H.hamiltonian N hN ∈ Chain.rangeLE (Fin H.dim) .periodic N t\n  ∃ (r : ℕ), eventualRange r ∧\n    (∀ (t : ℕ), eventualRange t → r ≤ t) ∧\n    (∀ (k : ℕ) (_ : r < k), ∃ (B : ℕ),\n      ∀ (N : ℕ) (hN : N ∈ H.sizes) (_ : B ≤ N) (Q : Op (Fin H.dim) (Fin N)),\n        Chain.IsLocalCharge .periodic k (H.hamiltonian N hN) Q →\n        Q ∈ Chain.rangeLE (Fin H.dim) .periodic N r)",
+      "rationale": "The family type supplies positive allowed lengths, a common finite on-site basis, and Hamiltonians on the full tensor product. Applicability adds unbounded lengths, dimension at least two, self-adjointness at every allowed length, and a uniform range bound at sufficiently large lengths. The property selects the least such bound r. For each k > r, it places the threshold before N and Q so that one threshold works for every periodic k-local conserved quantity at every qualifying length."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBZszEn1/gxfxwpHpP6u3KedRG6GzzP7VGZc5\nOOCcFwCHmx6YObmib9VOwkL2tQ9KllC62VkcFrYqV5IiT31vYH\n-----END SSH SIGNATURE-----\n"
+}

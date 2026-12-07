@@ -1,0 +1,217 @@
+{
+  "payload": {
+    "stage": "no_higher_local_charges-below_cutoff-blind",
+    "parent": "8009edec6fe24f0225d3f248d13ae80d8d6d517a0eab5fb77fc4612995c2a4c9",
+    "prompt_sha256": "f36bd277f2d8cf03e610569c3b7ad1ec5215ef8b15bc272b128a467b237cc662",
+    "model": "gpt-6.2-astra",
+    "session": "01a251b6-3e12-7f01-8b7a-f8ca2e707fc5",
+    "answer": {
+      "applicable": {
+        "op": "given",
+        "name": "H",
+        "domain": "ChainFamily periodic",
+        "depends": [],
+        "body": {
+          "op": "and",
+          "args": [
+            {
+              "op": "atom",
+              "text": "2 ≤ @H.dim"
+            },
+            {
+              "op": "forall",
+              "name": "m",
+              "domain": "ℕ",
+              "depends": [],
+              "body": {
+                "op": "exists",
+                "name": "n",
+                "domain": "@H.sizes",
+                "depends": [
+                  "H",
+                  "m"
+                ],
+                "body": {
+                  "op": "atom",
+                  "text": "@m ≤ @n"
+                }
+              }
+            },
+            {
+              "op": "forall",
+              "name": "n",
+              "domain": "@H.sizes",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "atom",
+                "text": "IsHermitian(@H.hamiltonian(@n))"
+              }
+            },
+            {
+              "op": "exists",
+              "name": "r",
+              "domain": "ℕ",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "exists",
+                "name": "T",
+                "domain": "ℕ",
+                "depends": [
+                  "H",
+                  "r"
+                ],
+                "body": {
+                  "op": "forall",
+                  "name": "n",
+                  "domain": "@H.sizes ∩ [@T, ∞)",
+                  "depends": [
+                    "H",
+                    "T"
+                  ],
+                  "body": {
+                    "op": "atom",
+                    "text": "@H.hamiltonian(@n) ∈ rangeLE(Fin(@H.dim), periodic, @n, @r)"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "property": {
+        "op": "given",
+        "name": "H",
+        "domain": "ChainFamily periodic",
+        "depends": [],
+        "body": {
+          "op": "exists",
+          "name": "r",
+          "domain": "ℕ",
+          "depends": [
+            "H"
+          ],
+          "body": {
+            "op": "and",
+            "args": [
+              {
+                "op": "exists",
+                "name": "T",
+                "domain": "ℕ",
+                "depends": [
+                  "H",
+                  "r"
+                ],
+                "body": {
+                  "op": "forall",
+                  "name": "n",
+                  "domain": "@H.sizes ∩ [@T, ∞)",
+                  "depends": [
+                    "H",
+                    "T"
+                  ],
+                  "body": {
+                    "op": "atom",
+                    "text": "@H.hamiltonian(@n) ∈ rangeLE(Fin(@H.dim), periodic, @n, @r)"
+                  }
+                }
+              },
+              {
+                "op": "forall",
+                "name": "s",
+                "domain": "ℕ ∩ [0, @r)",
+                "depends": [
+                  "r"
+                ],
+                "body": {
+                  "op": "forall",
+                  "name": "U",
+                  "domain": "ℕ",
+                  "depends": [],
+                  "body": {
+                    "op": "exists",
+                    "name": "n",
+                    "domain": "@H.sizes ∩ [@U, ∞)",
+                    "depends": [
+                      "H",
+                      "s",
+                      "U"
+                    ],
+                    "body": {
+                      "op": "atom",
+                      "text": "@H.hamiltonian(@n) ∉ rangeLE(Fin(@H.dim), periodic, @n, @s)"
+                    }
+                  }
+                }
+              },
+              {
+                "op": "forall",
+                "name": "k",
+                "domain": "ℕ ∩ [0, @r)",
+                "depends": [
+                  "r"
+                ],
+                "body": {
+                  "op": "exists",
+                  "name": "N",
+                  "domain": "ℕ",
+                  "depends": [
+                    "H",
+                    "r",
+                    "k"
+                  ],
+                  "body": {
+                    "op": "forall",
+                    "name": "n",
+                    "domain": "@H.sizes ∩ [@N, ∞)",
+                    "depends": [
+                      "H",
+                      "N"
+                    ],
+                    "body": {
+                      "op": "forall",
+                      "name": "Q",
+                      "domain": "Op(Fin(@H.dim), Fin(@n))",
+                      "depends": [
+                        "H",
+                        "n"
+                      ],
+                      "body": {
+                        "op": "implies",
+                        "args": [
+                          {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@Q ∈ rangeLE(Fin(@H.dim), periodic, @n, @k)"
+                              },
+                              {
+                                "op": "atom",
+                                "text": "Commute(@H.hamiltonian(@n), @Q)"
+                              }
+                            ]
+                          },
+                          {
+                            "op": "atom",
+                            "text": "@Q ∈ rangeLE(Fin(@H.dim), periodic, @n, @r)"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "negation": "Within applicability, @H has a least eventual Hamiltonian range r. A violation would require one fixed k < r such that for every threshold N there is an allowed size n ≥ N and an operator Q commuting with the Hamiltonian at n, with Q in the periodic range-at-most-k span but outside the periodic range-at-most-r span. Such evidence is impossible: every generator of the former span is also a generator of the latter.",
+      "ambiguities": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBnFwYUjqDpQc/TPCX0Urp0oGLr376S2EgUVP\n2hDpFiNlZZe4sO0tCRjte7b8Axdtvvc3XdSwi29iGXgaCEhUgD\n-----END SSH SIGNATURE-----\n"
+}
