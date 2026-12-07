@@ -7,12 +7,20 @@ of the other predicates. Adding a subdomain therefore leaves every other report 
 One session writes the predicate from the row before it sees the definition. The kernel
 proves the registered predicate equivalent to that reference, and the same session then
 compares the definition and the notes.
+
+A row can also admit some chain lengths only. A predicate constrains the parameters
+and cannot say so, and the model then registers a size set for the subdomain, see
+`catalog_paths.size_sets`. The same session writes the admitted lengths as a second
+term, and the kernel proves the registered set equivalent to it at every positive
+length. A row that restricts the chain length without a registered set, or a set
+without such a row, goes to a person.
 """
 
 import json
 import os
 import re
 
+from catalog_paths import size_sets
 from model_review.evaluate import require
 from model_review.packet import digest
 from model_review.signatures import authenticated
@@ -46,11 +54,12 @@ from .packet import (
 )
 from .pipeline import Pilot, fingerprint
 
-FORMAT = "lean-condition-v1"
+FORMAT = "lean-condition-v2"
 FOLDER = "conditions"
-CHECKS = ("condition", "lean_crosswalk")
+CHECKS = ("condition", "sizes", "lean_crosswalk")
 STATUSES = ("match", "mismatch", "extension", "unclear")
 OPENING = "fun (p : Parameters) =>"
+SIZES_OPENING = "fun (N : ℕ) =>"
 # The tools that issue and replay a predicate receipt. A boundary report binds the others.
 TOOLS = (
     "conditions.py",
@@ -125,6 +134,17 @@ def sections(name, key):
     return subdomain_sections(review_sections(name, source), key)
 
 
+def size_set(name, key):
+    """The size set that the model registers for a subdomain, or None."""
+    return size_sets(mapping(name), f"catalog/models/{name}.toml").get(key)
+
+
+def roots(name, key):
+    """The declarations a receipt reads: the predicate and the size set, if registered."""
+    found = size_set(name, key)
+    return [registered(name)[key], *([found] if found else [])]
+
+
 def binding(name, key, graph):
     spec = mapping(name)
     return {
@@ -133,6 +153,7 @@ def binding(name, key, graph):
             "id": spec["id"],
             "module": spec["module"],
             "condition": key,
+            "sizes": size_set(name, key),
             "roots": [r["name"] for r in graph["roots"]],
         },
         # The upstream protocol names of the parameters and their Lean projections.
@@ -179,9 +200,52 @@ def frozen_term(answer, key):
     return term
 
 
+def frozen_sizes(answer, key):
+    """The chain lengths a frozen reference answer admits, as a term, or None.
+
+    None says that the row places no condition on the chain length.
+    """
+    require(
+        isinstance(answer, dict) and "sizes" in answer,
+        f"The reference of {key} does not say whether the row restricts the chain length",
+    )
+    term = answer["sizes"]
+    require(
+        term is None
+        or (isinstance(term, str) and "\n" not in term and term.startswith(SIZES_OPENING)),
+        f"The sizes of {key} are neither null nor a single-line term beginning "
+        f"'{SIZES_OPENING}'",
+    )
+    return term
+
+
+def compared_sizes(name, key, answer):
+    """The frozen term of the sizes when the model registers a set to compare with it.
+
+    The kernel compares the two only when both exist. One without the other is a
+    finding for a person, see `adjudicate`.
+    """
+    term = frozen_sizes(answer, key)
+    return term if term is not None and size_set(name, key) else None
+
+
 def reference_definition(term):
     """The frozen reference as the check file of a predicate states it."""
     return definition("reference", "Parameters → Prop", term)
+
+
+def sizes_definition(term):
+    """The frozen chain lengths as the check file states them."""
+    return definition("referenceSizes", "ℕ → Prop", term)
+
+
+def definitions(name, key, answer):
+    """The definitions that the check file states for a frozen reference, by name."""
+    found = {"reference": reference_definition(frozen_term(answer, key))}
+    sizes = compared_sizes(name, key, answer)
+    if sizes is not None:
+        found["referenceSizes"] = sizes_definition(sizes)
+    return found
 
 
 def equivalence_statement(name, key):
@@ -190,30 +254,55 @@ def equivalence_statement(name, key):
     return f"theorem equivalent (p : Parameters) :\n    {predicate} p ↔ reference p"
 
 
-def unstated(name, key, term):
+def sizes_statement(name, key):
+    """The theorem that proves the registered size set equivalent, as stated.
+
+    Every chain family admits positive sizes alone, so the set and the reference need
+    not agree on zero.
+    """
+    sizes = size_set(name, key).rsplit(".", 1)[-1]
+    return (
+        "theorem sizesEquivalent (N : ℕ) :\n"
+        f"    0 < N → (N ∈ {sizes} ↔ referenceSizes N)"
+    )
+
+
+def statements(name, key, answer):
+    """The theorems of a check file, each under the name of what a file may lack."""
+    found = {"theorem equivalent": equivalence_statement(name, key)}
+    if compared_sizes(name, key, answer) is not None:
+        found["theorem sizesEquivalent"] = sizes_statement(name, key)
+    return found
+
+
+def unstated(name, key, answer):
     """What the check file of a predicate lacks of the frozen reference, by name.
 
-    This is the textual part of the check, which needs no kernel: the definition
-    `reference` with the signed term, and the statement of the theorem `equivalent`.
+    This is the textual part of the check, which needs no kernel: each definition with
+    its signed term, and the statement of each theorem.
     """
+    stated, proved = definitions(name, key, answer), statements(name, key, answer)
     path = check_file(name, key)
     if not path.exists():
-        return ["reference", "theorem equivalent"]
+        return [*stated, *proved]
     source = path.read_text()
-    missing = [] if reference_definition(term) in source else ["reference"]
-    # The statement may be broken into lines in another way.
-    statement = r"\s+".join(
-        map(re.escape, equivalence_statement(name, key).split("\n    "))
-    )
-    if not re.search("^" + statement + " :=", source, re.MULTILINE):
-        missing.append("theorem equivalent")
+    missing = [declared for declared, text in stated.items() if text not in source]
+    for label, statement in proved.items():
+        # The statement may be broken into lines in another way.
+        pattern = r"\s+".join(map(re.escape, statement.split("\n    ")))
+        if not re.search("^" + pattern + " :=", source, re.MULTILINE):
+            missing.append(label)
     return missing
 
 
-def kernel(name, key, term):
-    """Prove the registered predicate equivalent to the frozen reference."""
+def kernel(name, key, answer):
+    """Prove the registered predicate equivalent to the frozen reference.
+
+    With a registered size set and frozen sizes, prove those two equivalent as well.
+    """
     spec = mapping(name)
     predicate = spec["conditions"][key]
+    term, sizes = frozen_term(answer, key), compared_sizes(name, key, answer)
     path = check_file(name, key)
     require(
         path.exists(),
@@ -226,13 +315,14 @@ def kernel(name, key, term):
         f"The check file of {key} declares syntax, instances or options",
     )
     require(
-        not unstated(name, key, term),
+        not unstated(name, key, answer),
         f"The check file of {key} differs from the frozen reference",
     )
-    if ignores_binder(term):
-        # The check file may set no option and cannot change the signed term. The
-        # runner keeps the linter off the one definition whose text it prescribes.
-        source = unlinted(source, reference_definition(term))
+    for text in definitions(name, key, answer).values():
+        if ignores_binder(text.split(":=\n  ", 1)[1].removesuffix("\n")):
+            # The check file may set no option and cannot change the signed term. The
+            # runner keeps the linter off the definitions whose text it prescribes.
+            source = unlinted(source, text)
     # Stated on the registered names, so that nothing in the check file can stand in
     # for the predicate or for the parameter type of a registered boundary.
     closing = "".join(
@@ -240,9 +330,28 @@ def kernel(name, key, term):
         "ReviewChecks.reference p := ReviewChecks.equivalent p\n"
         for entry in spec["boundaries"].values()
     )
+    if sizes is not None:
+        closing += (
+            f"\nexample (N : ℕ) : 0 < N → (N ∈ {PREFIX}{size_set(name, key)} ↔ "
+            "ReviewChecks.referenceSizes N) := ReviewChecks.sizesEquivalent N\n"
+        )
     axioms = prove(name, source + closing)
     require("equivalent" in axioms, "Missing equivalence theorem")
-    return {"reference": term, "axioms": axioms}
+    require(
+        sizes is None or "sizesEquivalent" in axioms,
+        "Missing equivalence theorem of the sizes",
+    )
+    return {
+        "reference": term,
+        # What the row says of the chain length, what the model registers for it,
+        # and whether the kernel compared the two.
+        "sizes": {
+            "reference": frozen_sizes(answer, key),
+            "registered": size_set(name, key),
+            "proved": sizes is not None,
+        },
+        "axioms": axioms,
+    }
 
 
 def reveal_prompt(name, key, graph, proved):
@@ -250,6 +359,7 @@ def reveal_prompt(name, key, graph, proved):
         "subdomain": key,
         "specification": section_text(sections(name, key)),
         "registered": mapping(name)["conditions"][key],
+        "registered_sizes": size_set(name, key),
         "definitions": graph["declarations"],
         "kernel": proved,
         "required_checks": list(CHECKS),
@@ -265,7 +375,7 @@ def findings(answer):
     checks = answer.get("checks") if isinstance(answer, dict) else None
     require(
         isinstance(checks, dict) and set(CHECKS) <= set(checks),
-        "The reveal does not cover condition and lean_crosswalk",
+        "The reveal does not cover " + ", ".join(CHECKS),
     )
     for name, row in checks.items():
         require(
@@ -280,17 +390,42 @@ def findings(answer):
     return checks
 
 
-def adjudicate(checks, unreviewed=()):
+def unmatched_sizes(sizes):
+    """Why the kernel could not compare the sizes of a subdomain, or None.
+
+    `sizes` is that part of the kernel result. The row and the registration have to
+    agree on whether the subdomain restricts the chain length at all.
+    """
+    reference, declared = sizes["reference"], sizes["registered"]
+    if reference is not None and declared is None:
+        return (
+            f"The reference reads a restriction of the chain length from the row, "
+            f"{reference}, and the model registers no size set for this subdomain. "
+            "Propositions on it would range over every size of the model"
+        )
+    if reference is None and declared is not None:
+        return (
+            f"The model registers the size set {declared} for this subdomain, and the "
+            "reference reads no restriction of the chain length from the row"
+        )
+    return None
+
+
+def adjudicate(checks, unreviewed=(), sizes=None):
     """The equivalence is proved before a report exists. A doubt goes to a person.
 
-    So do units that no domain reviewer has approved. A receipt that waits on them
-    alone is settled at replay once the ledger holds each, see `units.settlement`.
+    So do sizes that the kernel could not compare, and units that no domain reviewer
+    has approved. A receipt that waits on units alone is settled at replay once the
+    ledger holds each, see `units.settlement`.
     """
     found = [
         {"check": name, "decision": "human", "evidence": row["evidence"]}
         for name, row in checks.items()
         if row["status"] != "match"
     ]
+    doubt = unmatched_sizes(sizes) if sizes else None
+    if doubt:
+        found.append({"check": "registered_sizes", "decision": "human", "evidence": doubt})
     if unreviewed:
         found.append(
             {"check": units.CORE_CHECK, "decision": "human", "evidence": list(unreviewed)}
@@ -319,13 +454,14 @@ def review(name, key, work, signing_key, seen):
     print(f"Checking {name}/{key} ({who['declaration']})", flush=True)
     # The row is read from a specification whose own review is current.
     upstream(name)
-    graph = inspect(name, roots=[who["declaration"]])
+    graph = inspect(name, roots=roots(name, key))
     bound = binding(name, key, graph)
     reference = pilot.review("reference", reference_prompt(name, key, graph))
-    term = frozen_term(reference["payload"]["answer"], key)
+    answer = reference["payload"]["answer"]
+    frozen_term(answer, key)
     # The check file can only be written once the reference is frozen. A run stops
     # here for its author, before the kernel and the reveal.
-    missing = unstated(name, key, term)
+    missing = unstated(name, key, answer)
     if missing:
         selection = f"--target {name} --condition {key}"
         raise waiting(
@@ -339,7 +475,7 @@ def review(name, key, work, signing_key, seen):
         all(rules[path] == value for path, value in shared.items()),
         "Review rules changed during run",
     )
-    proved = kernel(name, key, term)
+    proved = kernel(name, key, answer)
     frozen = pilot.record(
         "definition",
         {
@@ -360,7 +496,7 @@ def review(name, key, work, signing_key, seen):
     unreviewed = units.unreviewed(
         where, bound, units.reviewed(ledger), signing_key is not None and kept is None
     )
-    verdict = adjudicate(checks, unreviewed)
+    verdict = adjudicate(checks, unreviewed, proved["sizes"])
     require(
         not seen.intersection(pilot.sessions.values()),
         "Reviewer session reused across targets",
@@ -393,6 +529,15 @@ def review(name, key, work, signing_key, seen):
         print(" ", finding)
     for line in said:
         print(" ", line)
+    if unmatched_sizes(proved["sizes"]):
+        # The stages after the reference were signed for the registration as it is.
+        stages = " and ".join(
+            os.path.relpath(where / (stage + ".json"), ROOT) for stage in ("definition", "reveal")
+        )
+        print(
+            f"  To compare the sizes, change the `[sizes]` table of the model or the row, "
+            f"remove {stages}, and run again. The frozen reference is used again."
+        )
     return decision
 
 
@@ -410,7 +555,7 @@ def awaiting(name, key, work, sha):
     )
     require(
         data["result"]["binding"]
-        == binding(name, key, inspect(name, roots=[who["declaration"]])),
+        == binding(name, key, inspect(name, roots=roots(name, key))),
         "Registered Lean predicate or specification changed since review",
     )
     require(

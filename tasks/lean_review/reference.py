@@ -48,8 +48,7 @@ def definitions(name, answer, boundary, condition):
     file of a predicate may set no option, and the runner adds that line when it compiles.
     """
     if condition:
-        frozen_term = conditions.frozen_term(answer, condition)
-        return {"reference": conditions.reference_definition(frozen_term)}
+        return conditions.definitions(name, condition, answer)
     found = checks.reference_definitions(name, answer, boundary)
     return {
         declared: (checks.UNUSED if checks.ignores_binder(signed_term(text)) else "") + text
@@ -62,10 +61,10 @@ def signed_term(text):
     return text.split(":=\n  ", 1)[1].removesuffix("\n")
 
 
-def statements(name, boundary, condition):
+def statements(name, answer, boundary, condition):
     """The theorems about the reference whose statements the review fixes."""
     if condition:
-        return [conditions.equivalence_statement(name, condition)]
+        return list(conditions.statements(name, condition, answer).values())
     return [checks.sizes_statement(boundary), checks.author_statement(name, boundary)]
 
 
@@ -138,7 +137,7 @@ def show(name, boundary, condition, work, write):
             print(f"-- {key}\n  {value}")
         return 0
     found = definitions(name, answer, boundary, condition)
-    proofs = statements(name, boundary, condition)
+    proofs = statements(name, answer, boundary, condition)
     if not write:
         print(f"-- The frozen reference of {folder / 'reference.json'}, to state in {label}")
         print("\n".join(found.values()))
@@ -155,7 +154,7 @@ def show(name, boundary, condition, work, write):
     state = "Created" if created else "Updated" if updated != source else "Unchanged:"
     print(f"{state} {label} with {', '.join(found)}")
     lacking = (
-        conditions.unstated(name, condition, signed_term(found["reference"]))
+        conditions.unstated(name, condition, answer)
         if condition
         else checks.unstated(name, answer, boundary)
     )

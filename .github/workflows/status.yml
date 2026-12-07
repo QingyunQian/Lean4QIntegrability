@@ -213,6 +213,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: python3 -m unittest discover -s tasks -p test_generate.py
       - run: python3 tasks/generate.py --check
       # The pages are built here and written only by publish-status after the merge.
       # A contribution leaves them unchanged, so two contributions never conflict over them.

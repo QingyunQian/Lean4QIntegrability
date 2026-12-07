@@ -68,6 +68,45 @@ def declarations(mapping, where):
     return dict(table)
 
 
+# The Core module of `Model.restrictSizes`. A proposition on a subdomain that admits
+# some chain lengths only is stated on the model restricted to those sizes.
+SIZE_RESTRICTION = "Lean4QIntegrability.Core.Catalog.SizeRestriction"
+RESTRICT = "Model.restrictSizes"
+
+
+def size_sets(mapping, where):
+    """The Lean size set of each subdomain that admits some chain lengths only.
+
+    The mapping of a model holds a `[sizes]` table from subdomain ID to a declaration
+    of type `Set ℕ`. The subdomain then reads the chain family of every boundary at
+    those of its sizes that lie in the set. A subdomain without a row reads every
+    size of the model.
+    """
+    table = mapping.get("sizes", {})
+    row = '每行写成 `子域 ID = "Lean 声明"`，声明的类型是 `Set ℕ`'
+    if not isinstance(table, dict) or not all(
+        isinstance(value, str) and value for value in table.values()
+    ):
+        raise ValueError(f"{where} 的 `[sizes]` 表{row}。")
+    extra = sorted(set(table) - set(mapping.get("conditions", {})))
+    if extra:
+        raise ValueError(
+            f"{where} 的 `[sizes]` 表为 {'、'.join(f'`{key}`' for key in extra)} 登记了"
+            "尺寸集合，而 `[conditions]` 表中没有这个子域的谓词。尺寸集合属于一个"
+            "登记了谓词的子域。"
+        )
+    return dict(table)
+
+
+def model_term(declaration, sizes=None):
+    """The model that a proposition about one subdomain is stated on.
+
+    `declaration` is the model on one boundary and `sizes` the size set of the
+    subdomain, if it has one.
+    """
+    return declaration if sizes is None else f"({RESTRICT} {declaration} {sizes})"
+
+
 def lean_file(root, module):
     return root.joinpath(*module.split(".")).with_suffix(".lean")
 

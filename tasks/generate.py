@@ -24,7 +24,14 @@ from pathlib import Path
 
 import tomllib
 
-from catalog_paths import declarations, mappings
+from catalog_paths import (
+    RESTRICT,
+    SIZE_RESTRICTION,
+    declarations,
+    mappings,
+    model_term,
+    size_sets,
+)
 from expected_results import (
     EXPECTATIONS,
     IDENT,
@@ -90,6 +97,13 @@ def catalog(kind, root=None):
                 entry, f"catalog/{kind}/{path.name}"
             ).items()
         }
+        if kind == "models":
+            entry["sizes"] = {
+                identifier(condition): identifier(declaration, True)
+                for condition, declaration in size_sets(
+                    entry, f"catalog/{kind}/{path.name}"
+                ).items()
+            }
         entries[key] = entry
     return entries
 
@@ -165,13 +179,13 @@ def render(root=None):
         # is never substituted.
         if boundary not in m["boundaries"] or boundary not in c["boundaries"]:
             return None
+        # A subdomain that admits some chain lengths only reads the model at those.
         grouped[model, criterion][boundary][condition] = " ".join(
-            identifier(x, True)
-            for x in (
-                EXPECTATIONS[expectation],
-                m["boundaries"][boundary],
-                c["boundaries"][boundary],
-                m["conditions"][condition],
+            (
+                identifier(EXPECTATIONS[expectation], True),
+                model_term(m["boundaries"][boundary], m["sizes"].get(condition)),
+                identifier(c["boundaries"][boundary], True),
+                identifier(m["conditions"][condition], True),
             )
         )
         return {
@@ -236,15 +250,14 @@ def render(root=None):
             identifier(entry["module"], True)
             for entry in (models[model], criteria[criterion])
         ]
+        stated = [p for propositions in targets.values() for p in propositions.values()]
         imports += [
             module
             for claim, module in CLAIM_MODULES.items()
-            if any(
-                proposition.split()[0] == claim
-                for propositions in targets.values()
-                for proposition in propositions.values()
-            )
+            if any(proposition.split()[0] == claim for proposition in stated)
         ]
+        if any(RESTRICT in proposition for proposition in stated):
+            imports.append(SIZE_RESTRICTION)
         namespace = f"Lean4QIntegrability.Tasks.{model}.{criterion}"
         files[module_file(root, namespace)] = source(namespace, imports, targets)
     return files, index
@@ -268,9 +281,10 @@ def relations(root=None):
         if proposition is None:
             return
         for part in proposition.split():
-            # A hypothesis-free relation carries the constant predicate verbatim.
+            # A hypothesis-free relation carries the constant predicate verbatim. A
+            # subdomain with a size set carries its model in parentheses.
             if part not in ("(fun", "_", "=>", "True)"):
-                identifier(part, True)
+                identifier(part.strip("()"), True)
         file = grouped[module]
         file["imports"] += [identifier(mod, True) for mod in imports]
         if name in file["groups"][group]:

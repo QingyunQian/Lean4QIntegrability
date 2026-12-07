@@ -33,7 +33,7 @@ RESTATED = ("variant", "mutated", *ENTRY)
 # caught: the kernel proved the proposal's own numbers. restated: it proved the
 # author's. named: the mutation is caught by proofs of its own and not at an entry.
 # differs: the registered declaration was not shown to have the specified value.
-CAUGHT, RESTATEMENT, NAMED, DIFFERS = "caught", "restated", "named", "differs"
+CAUGHT, RESTATEMENT, DIFFERS = "caught", "restated", "differs"
 UNSETTLED, UNASSIGNED = "unsettled", "unassigned"
 
 
@@ -188,16 +188,14 @@ def patched(name, boundary, variant, where, claimed, value):
         return None
 
 
-def settle_all(name, boundary, natural, blind, aliases, mutations, plan, controls):
+def settle_all(name, boundary, natural, blind, aliases, mutations, plan):
     """One row for each proposed mutation, in the order of the audit.
 
     A row says what became of the proposal and holds the evidence: the entry, the value
     of the registered declaration, the value of the patched one and the axioms of both
     proofs. Equal entries are evaluated once.
     """
-    table = registry.settings(name, boundary)
     known = registry.hooks(name).mutations(name, boundary)
-    domain = getattr(table, "DOMAIN_VARIANTS", {})
     chosen = assignments(plan, boundary)
     rows = [
         {
@@ -240,10 +238,7 @@ def settle_all(name, boundary, natural, blind, aliases, mutations, plan, control
             continue
         variant = row["variant"] = plan_entry["variant"]
         if variant not in known:
-            if variant in domain and variant in controls:
-                row["outcome"] = NAMED
-            else:
-                row.update(outcome=UNSETTLED, reason=f"VARIANTS has no mutation {variant}.")
+            row.update(outcome=UNSETTLED, reason=f"VARIANTS has no mutation {variant}.")
             continue
         if "outcome" in row:
             continue
@@ -358,17 +353,6 @@ def findings(rows):
                     "restated": row["restated"],
                 }
             )
-        elif row["outcome"] == NAMED:
-            found.append(
-                {
-                    "check": check,
-                    "decision": "human",
-                    "evidence": f"The proof plan assigns「{row['change']}」to the "
-                    f"mutation {row['variant']}, which the kernel catches by proofs "
-                    "of its own and not at the proposed entry. Confirm that the "
-                    "mutation is the proposed change.",
-                }
-            )
     return found
 
 
@@ -398,10 +382,7 @@ def show(name, boundary, work, write):
     path = registry.boundary_file(name, boundary, "proof_plan.json")
     plan = proof_plan(name, boundary)
     chosen = assignments(plan, boundary)
-    known = {
-        *registry.hooks(name).mutations(name, boundary),
-        *getattr(registry.settings(name, boundary), "DOMAIN_VARIANTS", {}),
-    }
+    known = set(registry.hooks(name).mutations(name, boundary))
     print(f"{name}/{boundary}: {len(mutations)} proposed mutations")
     for row in mutations:
         mark = fingerprint(row)

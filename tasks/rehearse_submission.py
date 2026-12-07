@@ -52,6 +52,7 @@ SUBDOMAIN_SESSIONS = {
         "session": "rehearsed-subdomain-session",
         "answer": {
             "reference": SUBDOMAIN_TERM,
+            "sizes": None,
             "rationale": "The row asks for zero field and three positive, distinct couplings.",
         },
     },
@@ -64,7 +65,7 @@ SUBDOMAIN_SESSIONS = {
                     "location": SUBDOMAIN,
                     "evidence": "The registered predicate states the conditions of the row.",
                 }
-                for check in ("condition", "lean_crosswalk")
+                for check in ("condition", "sizes", "lean_crosswalk")
             }
         },
     },

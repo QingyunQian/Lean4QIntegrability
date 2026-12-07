@@ -348,6 +348,8 @@ def registered_roots():
                 roots[f"{label} {key}/{boundary}"] = PREFIX + declaration
             for condition, declaration in sorted(entry.get("conditions", {}).items()):
                 roots[f"{label} {key} domain {condition}"] = PREFIX + declaration
+            for condition, declaration in sorted(entry.get("sizes", {}).items()):
+                roots[f"{label} {key} sizes {condition}"] = PREFIX + declaration
     for key, target in sorted(generated_targets().items()):
         roots[f"proposition {key}"] = PREFIX + target["statement"]
     return roots

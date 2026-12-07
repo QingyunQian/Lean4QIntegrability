@@ -11,7 +11,7 @@ It reads no catalogue itself: the generator passes in what the mappings declare.
 
 import tomllib
 
-from catalog_paths import mappings
+from catalog_paths import SIZE_RESTRICTION, mappings, model_term
 from expected_results import IDENT
 
 KINDS = {"implies": "Criterion.Implies", "excludes": "Criterion.Excludes"}
@@ -108,9 +108,17 @@ def specialization_proposition(entry, models):
     if missing:
         return None, [], missing
     special, general = models[entry["model"]], models[general_model]
+    # Each side is the model as its subdomain reads it. A subdomain with a size set
+    # reads the model at those sizes, and the families of the two sides have to agree.
+    sizes = [
+        special.get("sizes", {}).get(entry["condition"]),
+        general.get("sizes", {}).get(general_condition),
+    ]
+    if any(sizes):
+        imports.append(SIZE_RESTRICTION)
     terms = [
-        special["boundaries"][boundary],
-        general["boundaries"][boundary],
+        model_term(special["boundaries"][boundary], sizes[0]),
+        model_term(general["boundaries"][boundary], sizes[1]),
         special["conditions"][entry["condition"]],
         general["conditions"][general_condition],
         "id" if same else entry["map_lean"]["declaration"],
