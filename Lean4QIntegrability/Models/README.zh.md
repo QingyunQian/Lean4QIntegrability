@@ -12,7 +12,26 @@
 
 **算符。** 单点基为 `B` 的 $N$ 格点算符的类型是 `Op B (Fin N)`，`ChainFamily` 取 `B = Fin dim`。`Op.site A j` 把单点矩阵 `A` 放在格点 `j` 上，`Op.embed` 放置多格点算符。`Chain.productSum b N w` 把写成单点矩阵乘积的局域项在边界 `b` 允许的位置上求和，在每个尺寸上都有定义。`Chain.translationSum` 对 $m$ 个不同格点上的算符求和，要求 $m\le N$。自旋 $1/2$ 的单点矩阵取自 `Pauli.matrix`。自旋 $s$ 的单点矩阵由 `Spin` 命名空间给出，定义在 `Spin.Level q` 上，其中 $q=2s$。[算符](../Core/Lattice/Operator.lean) · [链与边界](../Core/Lattice/Chain.lean) · [局域空间](../Core/Lattice/Locality.lean) · [自旋矩阵](../Core/Spin/Basic.lean)
 
-**边界。** 模型按边界逐一形式化，每种边界对应一个 `Model` 声明。只完成一部分边界也可以提交，其余边界列在状态页的「待形式化的边界」，以后可以单独认领。模型文档新增一种边界，或给已有模型补一种边界时，新写一个声明并在 TOML 中加一行，不修改已有边界的声明和它们依赖的定义。已有的命题、证明和验收记录因此保持不变。只要模型文档按[模型指南](../../catalog/models/README.zh.md)「只属于一种边界的文字」的写法，只在属于新边界的位置增补，已有边界的 Lean 复核也保持有效。每种边界的报告只读文档为这种边界写的内容，不读只为别的边界写的内容。各边界的声明共用同一个参数类型，`[conditions]` 中的谓词对每种边界都适用。`System` 类型要与边界相符。周期链使用 `ChainFamily .periodic`，判据在它上面按可以跨越首尾的连续区间定义局域性。自由端开链的连续区间不同，使用 `ChainFamily .openFree`，这样开链的模型声明在类型上就不能与周期链的判据声明配对。同一个公式覆盖多种边界时，以边界为参数定义一次，再给每种登记的边界一个具名声明，例如示例中的 `periodic` 和 `openFree`。
+**边界。** 模型按边界逐一形式化，每种边界对应一个 `Model` 声明。只完成一部分边界也可以提交，其余边界列在状态页的「待形式化的边界」，以后可以单独认领。模型文档新增一种边界，或给已有模型补一种边界时，新写一个声明并在 TOML 中加一行，不修改已有边界的声明和它们依赖的定义。已有的命题、证明和验收记录因此保持不变。只要模型文档按[模型指南](../../catalog/models/README.zh.md)「只属于一种边界的文字」的写法，只在属于新边界的位置增补，已有边界的 Lean 复核也保持有效。每种边界的报告只读文档为这种边界写的内容，不读只为别的边界写的内容。各边界的声明共用同一个参数类型，`[conditions]` 中的谓词对每种边界都适用。`System` 类型要与边界相符。周期链使用 `ChainFamily .periodic`，判据在它上面按可以跨越首尾的连续区间定义局域性。自由端开链的连续区间不同，使用 `ChainFamily .openFree`，这样开链的模型声明在类型上就不能与周期链的判据声明配对。
+
+**以边界为参数。** 公式在每种边界上都相同时，从第一次提交起就把 Hamiltonian 和链族写成以边界为参数的定义，只登记一种边界时也这样写。`Chain.productSum b` 就是为此提供的，它按边界 `b` 决定局域项放在哪些位置。每种登记的边界再各有一个具名声明，类型为 `Model (ChainFamily .<boundary>)`，例如下面的 `periodic`。以后补一种边界只新增一个这样的声明，不改任何已有的定义，已有的报告都不过期。
+
+```lean
+noncomputable def hamiltonian (b : Boundary) (p : Parameters) (N : ℕ) : Op (Fin 2) (Fin N) :=
+  (-(p.J : ℂ)) • Chain.productSum b N ![Pauli.matrix .Z, Pauli.matrix .Z]
+
+noncomputable def family (b : Boundary) (p : Parameters) : ChainFamily b where
+  dim := 2
+  sizes := {N | 1 ≤ N}
+  positive := fun _ h => h
+  hamiltonian := fun N _ => hamiltonian b p N
+
+noncomputable def periodic : Model (ChainFamily .periodic) where
+  Param := Parameters
+  family := family .periodic
+```
+
+已有的定义把边界写死时，例如 `hamiltonian` 中直接写了 `.periodic`，后补的边界另写自己的定义。把已有的定义改写成以边界为参数来合并两者，是对已有边界的改动，它的报告须重新签发。允许尺寸或公式因边界而异时，各边界各有自己的链族或 Hamiltonian。定义体的每一行都要缩进，Lean 的惯用写法本来如此。复核把变异限定在一个定义之内，这个定义到下一个顶格的非空行为止。
 
 **参数域。** 预期结果用到的每个命名子域在 `Conditions.lean` 中写成 `Param → Prop` 的谓词，名字与模型文档中的子域 ID、预期结果中的 `condition` 一致。只补一个参数域也可以单独提交。
 
@@ -58,7 +77,7 @@ python3 tasks/review_lean.py check --base origin/main
 
 最后一条命令重放 Lean 表述的复核。CI 把它作为 `lean-review` 检查运行，通过后 PR 才能合并。它需要的公钥按 [Lean 表述复核流程](../../tasks/lean_review/README.md)设置。`[boundaries]` 中的每种边界都要在 PR 中有以下内容，命令才会通过。
 
-- `tasks/lean_review/targets/` 下这个模型的对象目录，包括检查文件和 `proof_plan.json`。给已有报告的模型补一种边界时，把属于新边界的内容都放进对象目录里的 `boundaries/<boundary>/`，其余文件保持原样。每份报告绑定共用的文件和自己边界的目录，所以已有的报告继续有效。
+- `tasks/lean_review/targets/` 下这个模型的对象目录。顶层的 `target.py` 存放各边界共用的表格。每种边界在 `boundaries/<boundary>/` 中有自己的检查文件 `Checks.lean`、`proof_plan.json` 和 `target.py`，第一种边界也是如此。各边界共用一个 Hamiltonian 定义时，它的变异只在共用的 `target.py` 中写一次。每份报告绑定共用的 `target.py` 和自己边界的目录，不绑定别的边界的目录。因此补一种边界，或重新签发一种边界，都不影响其余边界的报告。改动共用的 `target.py` 会使每种边界的报告过期，所以补边界时不改它，新边界自己的变异写进它目录里的 `target.py`。各个表格的写法见 Lean 表述复核流程的「对象目录」一节。
 - `catalog/lean_reviews/<target>/<boundary>/` 下可以重放的签名回执，由复核运行者用 `python3 tasks/review_lean.py run` 签发。`<target>` 是对象目录的名称。
 - 报告的裁决要求时，领域审核者的签批。
 - 每个登记的参数域谓词各有一份回执，用 `--condition` 签发。
