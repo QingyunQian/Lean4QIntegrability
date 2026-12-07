@@ -1,0 +1,755 @@
+{
+  "payload": {
+    "stage": "review",
+    "binding": {
+      "policy": "criterion-review-v7",
+      "sections": {
+        "Title and summary": "661461cbdceb3ac1f3586b1591fb702679d43f89a107ef492d1ff6245d806ee1",
+        "Criterion condition": "eddff43bff8598f98026920b2695b16f38cc83dbac38744728b6c2d7a5b57690",
+        "Scope": "bb05abef7c6d9a81deb9b51886625f6be5cf5624f5882e5ea3c4bb53e88ea68f",
+        "Test cases": "7fdd6ac1e43f9c2b4e1ada7b98a4e41eab56b2984a37449377f70bd0e97767b5",
+        "Sources and rationale": "d9bdb6bcb4578cf9e1f09a5b5314fb87f9f0cc75acddd0601254f8536a3c5c03"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "84f301ab4e20074aeef3892c743fedcd3ed9fedd0d58b42b91676f472341ef93"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "454fb6640d35744f7b2a5673ea650e415c40a5b2c1b439c43ce5385c58286e0f"
+        },
+        "catalog/terms.md": {
+          "General conventions": "4bcd3cffcf0023b5f0bed8989cb3b5503b8b8dfdb9f231cc0a97fa15c3bf7246",
+          "chainFamily": "7dffef8ea07bcc108870ec56b7a7ba5dce70b841c1281c9fdb8aedd55b993a80",
+          "localSpace": "fb7abe121fa93d5d55f7452acdd02c377c5ba722006a9f2524f0e253641758f0",
+          "localCharge": "1646a676864c9937ce01fe7ca8a4ef24ef53821f935a41489de708427a30586b"
+        }
+      },
+      "references": {
+        "Chiba2024": {
+          "doi": "10.1103/PhysRevB.109.035123",
+          "eprint": "2307.16703",
+          "numbering": "arXiv v3"
+        },
+        "Sanatani2026b": {
+          "doi": "10.1103/8l6f-z1jm",
+          "eprint": "2411.02163",
+          "numbering": "arXiv v1"
+        },
+        "Shiraishi2026": {
+          "doi": "10.1103/lcn4-tbcm",
+          "eprint": "2504.14315",
+          "numbering": "arXiv v4"
+        }
+      },
+      "prompts": {
+        "blind.md": "7ac6e3563c192236833abb3c46b72ddd3b604afb37bd988959db963da5e492a0",
+        "audit.md": "587b131eb9a1bfb8295adf0eac364ec664895fec5877d324d696efc56c01066e"
+      }
+    },
+    "freezes": [
+      {
+        "payload": {
+          "stage": "blind",
+          "packet_id": "f6d2a744eebffb5a4e5c9453fce93e5514c6fc2774448ec2561d31d71043fd9f",
+          "session": "01a251a3-d7b6-7d41-a96b-5d80fccc4a73",
+          "model": "gpt-6.2-sol",
+          "answer": {
+            "packet_id": "f6d2a744eebffb5a4e5c9453fce93e5514c6fc2774448ec2561d31d71043fd9f",
+            "applicable": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "atom",
+                    "text": "Λ(@H) 是正整数的非空无界子集。@H 为 Λ(@H) 中每个尺寸指定一个哈密顿量。"
+                  },
+                  {
+                    "op": "exists",
+                    "name": "d",
+                    "domain": "Nat",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "and",
+                      "args": [
+                        {
+                          "op": "atom",
+                          "text": "@d ≥ 2，且 @d 有限。"
+                        },
+                        {
+                          "op": "forall",
+                          "name": "N",
+                          "domain": "Λ(@H)",
+                          "depends": [
+                            "H"
+                          ],
+                          "body": {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "尺寸 @N 的每个站点均采用同一个在全族固定的在位空间 ℂ^(@d)。维数包括任何固定正整数或半整数自旋所给出的 2s+1 维。"
+                              },
+                              {
+                                "op": "atom",
+                                "text": "@H 在尺寸 @N 的物理空间为完整的 K(@H,@N) = (ℂ^(@d))^{⊗@N}，无物理约束或扇区投影。"
+                              },
+                              {
+                                "op": "atom",
+                                "text": "H(@H,@N) ∈ End_ℂ(K(@H,@N))，且 H(@H,@N)† = H(@H,@N)。"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "op": "exists",
+                    "name": "t",
+                    "domain": "Nat",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "and",
+                      "args": [
+                        {
+                          "op": "atom",
+                          "text": "@t ≥ 0，且 @t 有限。"
+                        },
+                        {
+                          "op": "exists",
+                          "name": "T",
+                          "domain": "Nat",
+                          "depends": [
+                            "H",
+                            "t"
+                          ],
+                          "body": {
+                            "op": "forall",
+                            "name": "N",
+                            "domain": "Λ(@H)",
+                            "depends": [
+                              "H"
+                            ],
+                            "body": {
+                              "op": "implies",
+                              "args": [
+                                {
+                                  "op": "atom",
+                                  "text": "@N ≥ @T。"
+                                },
+                                {
+                                  "op": "atom",
+                                  "text": "H(@H,@N) ∈ localSpace(@H,@N,@t)，其中 localSpace 使用 @H 的固定边界定义连续区间。"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "op": "atom",
+                    "text": "@H 的耦合可随位置变化。哈密顿量与候选守恒量均可具有或不具有平移不变性。"
+                  },
+                  {
+                    "op": "atom",
+                    "text": "@H 固定采用一个边界。任一按材料定义的边界均可选取，每个边界对应单独的链族。若模型含参数，其值在 @H 内固定，取自该模型为相应参数规定的定义域，包括边界修正参数。Λ(@H) 使用该固定边界的允许尺寸。"
+                  },
+                  {
+                    "op": "forall",
+                    "name": "N",
+                    "domain": "Λ(@H)",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "atom",
+                      "text": "尺寸 @N 的局部空间与交换子使用 @H 的同一边界。环上的区间可跨闭合键，开链的区间在链端以内，模型专用边界的区间继承自其基边界。交换子中的 H(@H,@N) 是完整哈密顿量，包含该边界规定的扭转、端场或其他修正。"
+                    }
+                  }
+                ]
+              }
+            },
+            "property": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "forall",
+                    "name": "N",
+                    "domain": "Λ(@H)",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "forall",
+                      "name": "m",
+                      "domain": "Nat",
+                      "depends": [],
+                      "body": {
+                        "op": "atom",
+                        "text": "localSpace(@H,@N,@m) 是 End_ℂ(K(@H,@N)) 中由全链恒等算符和所有支撑在固定边界下至多 @m 个连续站点内的算符生成的复线性空间。支撑内算符在支撑外张量因子上作用为恒等。各项可选不同区间及任意复系数，包括位置相关系数和允许的端部支撑。localSpace(@H,@N,0) = ℂI，精确范围是算符所属的最小非负整数上界。"
+                      }
+                    }
+                  },
+                  {
+                    "op": "exists",
+                    "name": "r",
+                    "domain": "Nat",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "and",
+                      "args": [
+                        {
+                          "op": "atom",
+                          "text": "@r ≥ 0。"
+                        },
+                        {
+                          "op": "exists",
+                          "name": "T",
+                          "domain": "Nat",
+                          "depends": [
+                            "H",
+                            "r"
+                          ],
+                          "body": {
+                            "op": "forall",
+                            "name": "N",
+                            "domain": "Λ(@H)",
+                            "depends": [
+                              "H"
+                            ],
+                            "body": {
+                              "op": "implies",
+                              "args": [
+                                {
+                                  "op": "atom",
+                                  "text": "@N ≥ @T。"
+                                },
+                                {
+                                  "op": "atom",
+                                  "text": "H(@H,@N) ∈ localSpace(@H,@N,@r)。"
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "op": "forall",
+                          "name": "u",
+                          "domain": "Nat",
+                          "depends": [],
+                          "body": {
+                            "op": "implies",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "0 ≤ @u < @r。"
+                              },
+                              {
+                                "op": "not",
+                                "args": [
+                                  {
+                                    "op": "exists",
+                                    "name": "U",
+                                    "domain": "Nat",
+                                    "depends": [
+                                      "H",
+                                      "u"
+                                    ],
+                                    "body": {
+                                      "op": "forall",
+                                      "name": "N",
+                                      "domain": "Λ(@H)",
+                                      "depends": [
+                                        "H"
+                                      ],
+                                      "body": {
+                                        "op": "implies",
+                                        "args": [
+                                          {
+                                            "op": "atom",
+                                            "text": "@N ≥ @U。"
+                                          },
+                                          {
+                                            "op": "atom",
+                                            "text": "H(@H,@N) ∈ localSpace(@H,@N,@u)。"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "op": "forall",
+                          "name": "k",
+                          "domain": "Nat",
+                          "depends": [],
+                          "body": {
+                            "op": "implies",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@k > @r。"
+                              },
+                              {
+                                "op": "exists",
+                                "name": "B",
+                                "domain": "Nat",
+                                "depends": [
+                                  "H",
+                                  "k"
+                                ],
+                                "body": {
+                                  "op": "forall",
+                                  "name": "N",
+                                  "domain": "Λ(@H)",
+                                  "depends": [
+                                    "H"
+                                  ],
+                                  "body": {
+                                    "op": "implies",
+                                    "args": [
+                                      {
+                                        "op": "atom",
+                                        "text": "@N ≥ @B。"
+                                      },
+                                      {
+                                        "op": "forall",
+                                        "name": "Q",
+                                        "domain": "localSpace(@H,@N,@k)",
+                                        "depends": [
+                                          "H",
+                                          "N",
+                                          "k"
+                                        ],
+                                        "body": {
+                                          "op": "implies",
+                                          "args": [
+                                            {
+                                              "op": "atom",
+                                              "text": "[H(@H,@N), @Q] = 0 于 End_ℂ(K(@H,@N))。"
+                                            },
+                                            {
+                                              "op": "atom",
+                                              "text": "@Q ∈ localSpace(@H,@N,@r)。"
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "negation": "在 applicable 成立的固定链族 H 上，令 r 为完整 H_N 在充分大允许尺寸上的最小局部范围上界。否定 property 的充要证据是存在同一个固定自然数 k>r，使得对每个自然数阈值 B，都存在 N∈Λ 且 N≥B，以及作用在完整空间 K_N 上的复线性算符 Q∈L_{N,k}，满足 [H_N,Q]=0 且 Q∉L_{N,r}。这些 Q 可随 N 改变，精确范围落在 r+1 至 k，且可在任意大的允许尺寸上找到。有限多个例外尺寸、只在随 N 增长的上界下找到的见证，或在适用范围之外得到的例子，单凭这些信息均不足以否定该判据。",
+            "probes": {
+              "case-41": {
+                "situation": "在适用的链族中，r=2。每个允许尺寸 N 都排除了精确范围为整数 ℓ 且 3≤ℓ≤N/2 的守恒量。",
+                "answer": "property 成立。对每个固定整数 k≥3，可取共同阈值 B=2k。",
+                "reason": "若允许尺寸 N≥2k，则 k≤N/2。在 L_{N,k} 中守恒而不属于 L_{N,2} 的算符，其精确范围必在 3 至 k，整个区间都被题设排除。同一阈值适用于所有候选 Q。仅凭这里的范围排除信息，无法判定 N<2k 时是否有例外。"
+              },
+              "case-42": {
+                "situation": "在适用的链族中，r=2，精确范围为 3 的守恒量出现在任意大的允许尺寸上。",
+                "answer": "property 失败，固定上界取最小可能值 k=3。",
+                "reason": "每个阈值 B 之后都能取到允许尺寸 N 及一个守恒的 Q∈L_{N,3}，其精确范围保证 Q∉L_{N,2}。这排除了任何适用于 k=3 的共同阈值。若这样的证据只出现在有上界的一组尺寸，便无法据此判定失败。"
+              },
+              "case-43": {
+                "situation": "每个允许尺寸的 H_N 都为零。先取满足其余作用空间、边界及尺寸前提的链族。",
+                "answer": "r=0，property 失败，固定上界可取 k=1。",
+                "reason": "零算符属于 L_{N,0}。在任一正尺寸上，把非标量在位矩阵 diag(1,−1,0,…,0) 放在站点 0，所得算符精确范围为 1，且与 H_N=0 交换。Λ 无界，因此任意阈值之后都存在这种见证。单凭零哈密顿量无法确认其余适用前提。例如允许尺寸只有 {1} 时，链族超出适用范围。"
+              },
+              "contrast": {
+                "situation": "取 case-41 的适用情形，并采用普通开链或环的区间。比较逐个 k 选出的阈值与覆盖所有 k 的单一阈值。",
+                "answer": "case-41 给出的条件保证原命题。换成单一阈值的命题在上述情形中失败。",
+                "reason": "固定 r=2 时，L_{N,r} 的复维数至多为 1+N∑_{j=1}^r d^{2j}，因为每种长度至多有 N 个区间。自伴 H_N 的一组正交归一特征基给出 d^N 个线性独立且与 H_N 交换的秩一投影。对任意拟定的共同阈值，可选更大的允许 N，使 d^N 超过该维数上界且 N>r。至少一个投影在 L_{N,r} 外，而取 k=N 时整个链是一个允许区间，该投影属于 L_{N,k}。这个推导选出的 k 随 N 变化，因此单凭这种证据也无法判定原命题失败。",
+                "alternative": "对固定链族 H，存在一个自然数 B，使所有 k>r、所有达到 B 的允许尺寸以及这些尺寸上的所有 k-局部守恒量 Q 同时满足 Q∈L_{N,r}。"
+              }
+            },
+            "ambiguities": [
+              {
+                "location": "Criterion condition 的 ℕ 及逻辑树中的 Nat",
+                "reading_a": "自然数包括 0。",
+                "reading_b": "自然数从 1 开始。材料另行明确允许范围上界和相互作用范围等于 0。",
+                "impact": "本次采用 reading_a，使同一个 Nat 域能直接容纳范围 0。采用 reading_b 时必须另外用非负整数域表示可取 0 的范围变量。公式中 k>r≥0 已排除 k=0，所有允许尺寸均为正，因此阈值 0 和 1 筛出的允许尺寸相同，判别结果不变。"
+              }
+            ]
+          }
+        },
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAga8Q9k9uoHTeN6P+GoFSrA/zcMp\n6KH5R60Zc17LfwwxQAAAAQY3JpdGVyaW9uLXJldmlldwAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEBO8byH8gGssV1haLZWxrl215Q1ALBV8jgsoT74sJCq7zE2Gn\nYxVZxtass7AmN8RRmou0yEOzUxlxf864RTvwgG\n-----END SSH SIGNATURE-----\n"
+      },
+      {
+        "payload": {
+          "stage": "blind",
+          "packet_id": "f6d2a744eebffb5a4e5c9453fce93e5514c6fc2774448ec2561d31d71043fd9f",
+          "session": "01a251a3-d7b6-79d2-837e-af1472bc334d",
+          "model": "gpt-6.2-astra",
+          "answer": {
+            "packet_id": "f6d2a744eebffb5a4e5c9453fce93e5514c6fc2774448ec2561d31d71043fd9f",
+            "applicable": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "atom",
+                    "text": "Λ(@H) 是正整数集的无界子集，因而非空。@H 是一维链族，采用一个固定边界，模型参数各取其规定域内的一个固定值。"
+                  },
+                  {
+                    "op": "exists",
+                    "name": "d",
+                    "domain": "Nat",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "and",
+                      "args": [
+                        {
+                          "op": "atom",
+                          "text": "@d ≥ 2，且 @d 有限。允许任意满足张量积约定的在位自由度，包括任意固定正整数或正半整数自旋 s，此时 @d = 2s+1。"
+                        },
+                        {
+                          "op": "forall",
+                          "name": "N",
+                          "domain": "Λ(@H)",
+                          "depends": [
+                            "H"
+                          ],
+                          "body": {
+                            "op": "atom",
+                            "text": "长度 @N 的每个站点均取 V = ℂ^@d。无物理约束，作用空间为完整的 K(@N) = V^(⊗@N)，维数为 @d^@N，不选取对称性扇区。不同站点上的算符对易，@H[@N] ∈ End(K(@N)) 且 @H[@N]† = @H[@N]。"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "op": "exists",
+                    "name": "t",
+                    "domain": "整数 ≥ 0",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "exists",
+                      "name": "T",
+                      "domain": "Nat",
+                      "depends": [
+                        "H",
+                        "t"
+                      ],
+                      "body": {
+                        "op": "forall",
+                        "name": "N",
+                        "domain": "Λ(@H)",
+                        "depends": [
+                          "H"
+                        ],
+                        "body": {
+                          "op": "implies",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "@N ≥ @T"
+                            },
+                            {
+                              "op": "atom",
+                              "text": "@H[@N] ∈ localSpace(@H,@N,@t)。这是全链恒等算符与支撑包含于至多 @t 个连续站点之内的各算符的复线性张成。每项在区间外作用为恒等，各项可选不同区间及独立系数。@t = 0 时此空间为 ℂI。耦合可随位置而变。"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "op": "atom",
+                    "text": "@H 的固定边界同时决定 localSpace 的连续区间及对易子中使用的完整哈密顿量。环的区间可以跨闭合键，开链的区间限于两端之内。扭转闭合键或端场按其定义计入完整哈密顿量。各边界分别给出链族。"
+                  }
+                ]
+              }
+            },
+            "property": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "given",
+                "name": "r",
+                "domain": "min{u ∈ ℤ≥0 | 存在自然数阈值，使每个达到阈值的长度 n ∈ Λ(@H) 均满足 @H[n] ∈ localSpace(@H,n,u)}",
+                "depends": [
+                  "H"
+                ],
+                "body": {
+                  "op": "forall",
+                  "name": "k",
+                  "domain": "{u ∈ Nat | u > @r}",
+                  "depends": [
+                    "H",
+                    "r"
+                  ],
+                  "body": {
+                    "op": "exists",
+                    "name": "B",
+                    "domain": "Nat",
+                    "depends": [
+                      "H",
+                      "k"
+                    ],
+                    "body": {
+                      "op": "forall",
+                      "name": "N",
+                      "domain": "{n ∈ Λ(@H) | n ≥ @B}",
+                      "depends": [
+                        "H",
+                        "B"
+                      ],
+                      "body": {
+                        "op": "forall",
+                        "name": "Q",
+                        "domain": "localSpace(@H,@N,@k)",
+                        "depends": [
+                          "H",
+                          "N",
+                          "k"
+                        ],
+                        "body": {
+                          "op": "implies",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "[@H[@N],@Q] = 0 于完整物理空间 K(@N) 上。@Q 可为任意复算符，可有位置相关系数或端部支撑，无自伴性或平移不变性要求。"
+                            },
+                            {
+                              "op": "atom",
+                              "text": "@Q ∈ localSpace(@H,@N,@r)，即 @Q 的精确作用范围（使其属于该长度下相应 localSpace 的最小非负整数）至多为 @r。"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "negation": "在 applicable 成立的固定链族 H 上，令 r 为其最小最终作用范围。足以且必须有一个固定自然数 k > r，使对每个自然数 B 都存在允许长度 N ∈ Λ、N ≥ B，以及全链复算符 Q ∈ ℒ_{N,k}，满足 [H_N,Q] = 0 且 Q ∉ ℒ_{N,r}。等价地，可在同一边界及参数下给出趋于无穷的允许长度序列及相应守恒量，其精确范围始终落在 [r+1,k]。有限多个例外长度不足以否定判据；若允许长度集有界或不存在有限的最终范围界，则链族超出适用范围。",
+            "probes": {
+              "case-41": {
+                "situation": "在适用范围内，r = 2，每个允许长度 N 都排除了精确范围 ℓ 满足 3 ≤ ℓ ≤ N/2 的守恒量。",
+                "answer": "property 成立。对每个固定 k > 2 可取 B = 2k。",
+                "reason": "任取允许的 N ≥ 2k。若 Q ∈ ℒ_{N,k} 守恒而不属于 ℒ_{N,2}，其精确范围必满足 3 ≤ ℓ ≤ k ≤ N/2，与已知排除区间矛盾。该 B 对所有候选 Q 同时有效。"
+              },
+              "case-42": {
+                "situation": "在适用范围内，r = 2，在任意大的允许长度上都可找到精确范围为三的守恒量。",
+                "answer": "property 失败，固定 k = 3 即可。",
+                "reason": "给定任何 B，总有允许的 N ≥ B 和一个在该长度与完整 H_N 对易的 Q。精确范围三保证 Q ∈ ℒ_{N,3} 且 Q ∉ ℒ_{N,2}，因此不存在适用于 k = 3 的阈值。"
+              },
+              "case-43": {
+                "situation": "在其余适用前提成立的链族上，每个允许长度都满足 H_N = 0。",
+                "answer": "r = 0，property 在 k = 1 处失败。",
+                "reason": "零算符在每个长度都属于 ℂI。因 d ≥ 2，可在站点 0 取 |0⟩⟨0| 并在其余站点取恒等。所得 Q 非标量、精确范围为一，且与零哈密顿量对易。允许长度无界，任何 B 之后都有这种见证。"
+              },
+              "contrast": {
+                "situation": "取 d = 2 的开链，允许所有正整数长度，H_N = Z₀，其中 Z = diag(1,−1)。链族的 r = 1。在 N ≥ 2 时，末端算符 Z_{N−1} 是独立于 I 和 H_N 的单站点守恒量。",
+                "answer": "Z_{N−1} 本身符合原结论的范围要求；它已足以否定下述替代命题。",
+                "reason": "Z_{N−1} 属于 ℒ_{N,1}，但 I 和 H_N 的任意线性组合在固定首站点状态时都无法区分末站点的两个基态。取 k = 2，对每个阈值均能用这个末端算符反驳替代结论。要反驳原命题须另给超出范围一的守恒量；本例的 Z₀Z₁ 就是这样的见证。它的两个站点上均为无迹因子，故与恒等和所有单站点项在迹内积下正交，精确范围为二。",
+                "alternative": "对每个固定 k > r，充分大的每个允许长度上的所有 k-局域守恒量均属于 span_ℂ{I,H_N}。"
+              }
+            },
+            "ambiguities": []
+          }
+        },
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAga8Q9k9uoHTeN6P+GoFSrA/zcMp\n6KH5R60Zc17LfwwxQAAAAQY3JpdGVyaW9uLXJldmlldwAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAECjnkgHBJ+4WiNvxd26lHbHGzxXxgUpkmAFD/gYMTv1DznMg9\n2lRMWxgnsPyWl3kogRRX/0dhlp3UTMXHvjNKIH\n-----END SSH SIGNATURE-----\n"
+      }
+    ],
+    "impact": {
+      "previous": null,
+      "changed_sections": [
+        "Criterion condition",
+        "Scope"
+      ],
+      "registrations": {},
+      "model_definitions": {},
+      "clauses": []
+    },
+    "audit": {
+      "review_id": "9de2536baea46da7a1cc2386c6ae712db7c9744a76437fdf06c3f66f095fc6ec",
+      "session": "01a251a5-a68e-7fb0-9807-e191602e59de",
+      "model": "gpt-6.2-astra",
+      "checks": {
+        "applicable": {
+          "status": "match",
+          "location": "Both frozen answers, applicable. Packet.md lines 18, 35–45, 60–69, 104–114 and 122–132.",
+          "evidence": "Both take one family H with fixed boundary and fixed model parameters. Its allowed lengths form an unbounded subset of the positive integers. One finite d≥2 works at every site of every allowed N, and each H_N is self-adjoint on the full unconstrained tensor product. One finite t≥0 bounds the range of the complete H_N on an entire allowed tail. The boundary determines both the intervals and which Hamiltonian enters the commutator. Both permit position dependence. An unbounded sequence of exact Hamiltonian ranges with no eventual finite bound fails applicability. Finitely many exceptional Hamiltonian ranges do not."
+        },
+        "property": {
+          "status": "match",
+          "location": "Both frozen answers, property. Packet.md lines 18–30 and 126–136.",
+          "evidence": "With H applicable, both use the least eventual range bound r of the full H_N. At each fixed k>r they require a threshold beyond which ker([H_N,·]) ∩ ℒ_{N,k} is contained in ℒ_{N,r} at every allowed length. The commutator is exact on the full space. Membership is in a complex linear span of interval-supported terms, so even a sum extending across the chain can have exact range one. Both readings admit independent charges of exact range ≤r and test all complex candidates, including end-supported ones."
+        },
+        "negation": {
+          "status": "match",
+          "location": "Both frozen answers, negation. Packet.md lines 20–30, 43–45 and 128–136.",
+          "evidence": "Negating the universal implication on an applicable H gives ∃ fixed k>r, ∀B, ∃N∈Λ with N≥B, ∃Q∈ℒ_{N,k} with [H_N,Q]=0 and Q∉ℒ_{N,r}. Nesting puts the exact range of Q in [r+1,k]. Choosing each new B above the previous N constructs run 2's increasing sequence. Conversely an unbounded sequence supplies a witness beyond every B, as required by run 1. Q may change with N. A finite list of sizes or a sequence for which only growing range bounds are known does not establish this negation."
+        },
+        "scope": {
+          "status": "match",
+          "location": "Scope table and premises 1–3, packet.md lines 35–45. Catalog conventions at lines 60–69, 98, 104–114 and 122–132.",
+          "evidence": "The input is chainFamily. The on-site row allows every catalog-compatible fixed finite d≥2, including d=2s+1 for any fixed positive integer or half-integer spin. The physical-constraint row selects the full tensor product at all lengths. The interaction-range row allows every finite eventual bound, including zero, with position-dependent couplings. The boundary row allows each defined boundary as a separate family. Ring intervals may wrap, open intervals stay inside the ends, and the complete boundary correction enters H_N. Both responses retain the unbounded positive length set of premise 1, the eventual bound and optional translation symmetry of premise 2, and the common boundary convention of premise 3."
+        },
+        "symbols": {
+          "status": "match",
+          "location": "Packet.md lines 18–30, 43–45, 60–81, 104–114 and 120–136. Both answers' applicable and property binders.",
+          "evidence": "chainFamily supplies H, its component H_N and its allowed set Λ. The site catalog supplies site index j, V=ℂᵈ, full space K_N=V^{⊗N}, identity I and placement of on-site operators. Scope supplies d≥2, spin s with d=2s+1, and self-adjointness H_N†=H_N. S_j^z in the example is the on-site spin component at j. The boundary catalog supplies intervals and site sums. localSpace supplies ℒ_{N,k}, its complex span, nesting and scalar level ℒ_{N,0}. The criterion defines exact range ℓ by least membership, t as an eventual upper bound and r as the least such bound. k is a tested upper bound, B its length threshold, and localCharge supplies Q and the ordinary commutator H_NQ−QH_N. In the trees, m is a dummy range, u a competing bound, and T,U witnesses for eventual membership. H(@H,@N) and @H[@N] denote the same component, and both uses of End refer to operators on the full complex tensor product."
+        },
+        "uniformity": {
+          "status": "match",
+          "location": "Packet.md lines 20–30, 43–45 and 124. Both frozen answers, property and negation.",
+          "evidence": "The family fixes the boundary, parameters, d, Λ and intrinsic r. Applicability has one t(H) and a tail threshold T(H,t). The charge test has order ∀k>r ∃B(H,k) ∀N∈Λ with N≥B ∀Q∈ℒ_{N,k}. One B covers all those N and all candidates at each N. Unbounded Λ meets every such tail, even when it omits infinitely many lengths. Short-length exceptions may be discarded, and the range-attainment threshold for H need not equal B. Both actual reconstructions allow B to vary with k."
+        },
+        "label": {
+          "status": "match",
+          "location": "Reveal document, Title and summary and Sources and rationale. Packet.md line 30. arXiv:2411.02163v1, p. 2, Sec. II after Definition 3. arXiv:2504.14315v4, p. 2, theorem after Eq. (2), and PDF p. 12, Supplemental Sec. II.",
+          "evidence": "The cited papers use nonintegrability in the sense of absence of nontrivial, exactly conserved quantities of fixed finite range. In their nearest-neighbor setting the higher ranges begin at three. NoHigherLocalCharges adopts that label and defines its cutoff by the family's own r. Both reconstructions preserve the allowance for shorter independent charges. The extension to other ranges and boundaries is a project criterion. Its failure supplies a higher local charge and by itself makes no classification of complete integrability."
+        },
+        "structure:applicable.body": {
+          "status": "match",
+          "location": "comparison.applicable.differences['structure:applicable.body']. Run 1 applicable.body, six conjuncts. Run 2 applicable.body, four conjuncts. Packet.md lines 35–45, 60–79, 104–114 and 122–132.",
+          "evidence": "Under the common given H, the first conjuncts describe the same allowed lengths. The dimension witnesses have the same scope, the eventual-range witnesses have the same scope, and the remaining clauses specify family parameters, permissible position dependence and the boundary convention. Run 1 expressly includes zero in Nat. Run 2 types t as a nonnegative integer. Hence t=0 is available on both sides.",
+          "left_to_right": "Combine run 1's length clause and fixed-family clause to obtain run 2's first atom, using the catalog's one-dimensional chainFamily. Keep d(H). For every N∈Λ(H), combine the common site space, full tensor product and self-adjointness atoms. The tensor product gives dimension d^N and commutation on distinct sites. Keep t(H) and T(H,t) and instantiate the same implication N≥T ⇒ H_N∈ℒ_{N,t} for all N∈Λ(H). Expanding localSpace gives run 2's span, independent coefficients and scalar level. Run 1's position and boundary clauses supply the permitted couplings, open or wrapping intervals, and the complete corrected H_N at every length.",
+          "right_to_left": "Split run 2's first atom into the unbounded nonempty positive length set and the fixed boundary and parameter assignment. The given chainFamily supplies a component for each allowed N. Reuse its one d and split the all-N atom into the site, space and self-adjointness clauses. Preserve t and T and write t's domain as finite Nat with t≥0 under run 1's convention. Its all-N tail implication is unchanged. The arbitrary coefficients in localSpace and the permission for varying couplings impose no translation requirement on Q or H. Apply the fixed boundary rule separately at each allowed N, using the catalog's inherited intervals and prescribed corrections for a special boundary. This recovers run 1's final universal N without a new witness."
+        },
+        "structure:property.body": {
+          "status": "match",
+          "location": "comparison.property.differences['structure:property.body']. Run 1 property.body, universal localSpace definition and existential r. Run 2 property.body, given minimum r and restricted k and N domains. Packet.md lines 18–30, 43–45 and 126–136.",
+          "evidence": "For fixed applicable H define E_H(u) to mean ∃T ∀N∈Λ(H), N≥T ⇒ H_N∈ℒ_{N,u}. Scope premise 2 makes {u∈ℤ≥0 : E_H(u)} nonempty. It has a unique minimum even when the exact range of H_N varies with N. Run 1 characterizes that minimum by attainment and exclusion of every smaller bound. Run 2 binds it directly. The extra definition in run 1 is true for every allowed N and every nonnegative m by the catalog.",
+          "left_to_right": "Run 1's r(H)≥0 and T(H,r) prove E_H(r). For every unrestricted u with 0≤u<r its negated ∃U(H,u) excludes E_H(u), so substitute this same unique r in run 2. Restrict run 1's ∀k to k>r. Carry B(H,k) across unchanged and restrict its all-N implication to N∈Λ(H) with N≥B. For each such N the domain of Q depends on exactly H,N,k. Run 1's all-N, all-m definition instantiated at m=k and m=r gives run 2's complex candidate space and exact-range conclusion. The two commutator atoms act on the same K_N.",
+          "right_to_left": "Take run 2's minimum as the existential r in run 1. Membership of the minimum gives a T(H,r) valid at every allowed N≥T. For each u<r, any proposed U(H,u) valid for all allowed N≥U would place u in the minimized set, a contradiction. Restore the all-N, all-m localSpace clause directly from the catalog, including m=0. Extend run 2's restricted ∀k and ∀N to run 1's full domains using the guards k>r and N≥B. The restricted-domain dependencies on H,r and H,B thus become guards. Keep B(H,k), every candidate Q and the implication [H_N,Q]=0 ⇒ Q∈ℒ_{N,r}. A failing fixed k and its arbitrarily late pairs (N,Q) transfer unchanged in either direction."
+        },
+        "probe:1:contrast": {
+          "status": "match",
+          "location": "Run 1, probes.contrast, using case-41 on an ordinary ring or open chain. Packet.md lines 23–30 and 48.",
+          "evidence": "The actual reading holds with B(k)=2k. The proposed alternative ∃B ∀k>2 fails. For each B take an allowed N≥B so large that d^N>1+N(d²+d⁴), an upper bound on dim ℒ_{N,2} obtained by counting intervals of lengths one and two. The d^N rank-one projections from an eigenbasis of H_N are linearly independent and commute with H_N, so one lies outside ℒ_{N,2}. It belongs to ℒ_{N,N}. Setting k=N refutes the common threshold. Run 1 correctly uses the varying k only against the alternative."
+        },
+        "probe:1:case-41": {
+          "status": "match",
+          "location": "Run 1, probes.case-41. Packet.md line 48 and reveal.cases['case-41'].",
+          "evidence": "For fixed integer k≥3 and N≥2k, a conserved Q∈ℒ_{N,k} outside ℒ_{N,2} would have exact range 3≤ℓ≤k≤N/2, excluded by hypothesis. This proves the public expectation and run 1's B=2k for all Q. The argument does not require this threshold to be minimal."
+        },
+        "probe:1:case-42": {
+          "status": "match",
+          "location": "Run 1, probes.case-42. Packet.md line 50 and reveal.cases['case-42'].",
+          "evidence": "Exact range three gives a commuting Q∈ℒ_{N,3} outside ℒ_{N,2}. Arbitrarily large allowed witness lengths defeat every B for the single k=3, the least tested bound. Run 1 correctly distinguishes this from a bounded set of exceptions."
+        },
+        "probe:1:case-43": {
+          "status": "match",
+          "location": "Run 1, probes.case-43. Packet.md lines 43 and 52 and reveal.cases['case-43'].",
+          "evidence": "Zero belongs to ℒ_{N,0} at every length, so r=0. Run 1's diag(1,−1,0,…) at site 0 is nonscalar for each d≥2, has exact range one and commutes with zero. Unbounded Λ gives witnesses for k=1 beyond every B. The qualification that the other scope premises must hold is correct."
+        },
+        "ambiguity:1:1": {
+          "status": "match",
+          "location": "Run 1, ambiguities[0] and its t,r binders. Run 2, applicable's t domain, property's minimum and probes.case-43. Packet.md lines 18–25, 43–44 and 128–132.",
+          "evidence": "Run 1 explicitly adopts zero-inclusive Nat. Run 2 uses ℤ≥0 for the minimization and an explicit integer ≥0 for t, and computes r=0 for H=0. It does not assert a positive-only range. The packet leaves the conventional spelling of ℕ open for k and B. Since k>r≥0 and all N are positive, deleting k=0 changes no test and replacing a threshold 0 by 1 preserves its tail. A positive-only minimum would change the zero-Hamiltonian case, but the explicit least nonnegative integer and scalar level rule it out. Neither frozen response uses it."
+        },
+        "probe:2:contrast": {
+          "status": "match",
+          "location": "Run 2, probes.contrast, open spin-1/2 family H_N=Z₀. Packet.md lines 23–30.",
+          "evidence": "The probe correctly separates the counterexample conditions. Here r=1. At every N≥2, Z_{N−1} commutes with H_N and belongs to ℒ_{N,1}. It violates the alternative span{I,H_N} conclusion because its eigenvalue varies with the last spin at fixed first spin. At the family level both propositions fail. For the actual criterion use k=2 and Z₀Z₁, which commutes and is trace-orthogonal to I and every one-site term, hence has exact range two. Run 2 explicitly supplies this second witness. It does not claim that its family gives opposite truth values, or adopt the span restriction as its reading."
+        },
+        "probe:2:case-41": {
+          "status": "match",
+          "location": "Run 2, probes.case-41. Packet.md line 48 and reveal.cases['case-41'].",
+          "evidence": "At N≥2k the entire set of possible violating exact ranges {3,…,k} lies in the excluded interval [3,N/2]. Thus the common threshold 2k works for all candidates at that k, as run 2 answers."
+        },
+        "probe:2:case-42": {
+          "status": "match",
+          "location": "Run 2, probes.case-42. Packet.md line 50 and reveal.cases['case-42'].",
+          "evidence": "For any B choose an allowed N≥B with the stipulated range-three charge. It satisfies the antecedent at k=3 and fails membership in ℒ_{N,2}. Run 2 gives the resulting failure with a fixed k."
+        },
+        "probe:2:case-43": {
+          "status": "match",
+          "location": "Run 2, probes.case-43. Packet.md lines 43 and 52 and reveal.cases['case-43'].",
+          "evidence": "The least eventual bound for H_N=0 is zero. Run 2's one-site projector |0⟩⟨0| tensored with identity is nonscalar for d≥2 and commutes at every allowed length. Its exact range is one, so unbounded Λ defeats every threshold for k=1."
+        }
+      },
+      "sources": {
+        "source-1.1": {
+          "reference": "Sanatani2026b",
+          "status": "match",
+          "locator": "2411.02163v1.pdf, p. 2, Sec. II, Eq. (1), Definitions 1–3, paragraph after Definition 3 and Theorem 1. Integrable exceptions in Table I, p. 3. Position-indexed expansion in Sec. V B, p. 4, Eq. (7).",
+          "evidence": "Definition 2 uses least possible range of a sum and explicitly permits a staggered one-site sum. Definition 3 adds commutation. Theorem 1 excludes the stated exact ranges outside Table I and equivalent models. The v1 byline gives Mizuki Yamaguchi, Yuuya Chiba and Naoto Shiraishi. The bibliography uses the published byline Mizuki Sanatani, Yuuya Chiba and Naoto Shiraishi, Phys. Rev. B 114, 094437 (2026). [APS publication record](https://journals.aps.org/prb/abstract/10.1103/8l6f-z1jm)",
+          "mapping": {
+            "quantifiers": "For each Hamiltonian of Eq. (1) on the nonintegrable branch, the exclusion covers every conserved quantity of each integer exact range in the theorem's window. H is shift invariant with symmetric real nearest-neighbor exchange and uniform field. Eq. (7) gives Q coefficients indexed by both string and site. For the project, a violation at upper bound k has some exact range ℓ between 3 and k.",
+            "boundaries": "Sec. II identifies N+1 with 1. The proof uses the periodic Hamiltonian and cyclic intervals. The project's other boundaries each require evidence for their own H_N.",
+            "sizes": "Theorem 1 includes both endpoints 3≤ℓ≤N/2. For every fixed k>2, N≥2k covers every integer ℓ from 3 to k. Hence B=2k suffices.",
+            "normalization": "Eq. (1) uses Pauli matrices. Converting to spin operators Sᵅ=σᵅ/2 rescales the written couplings. Eq. (7) uses real Pauli-string coefficients for observables. For the project's complex Q, its Hermitian real and imaginary parts both commute with self-adjoint H and stay in ℒ_{N,k}. If both are in ℒ_{N,2}, so is Q. Identity shifts and a nonzero overall energy scale preserve the commutator test.",
+            "label": "Sec. II calls fixed finite ranges ≥3 nontrivial and characterizes nonintegrability by their absence. The intrinsic cutoff r, eventual family formulation and broader model domain belong to the project."
+          }
+        },
+        "source-2.1": {
+          "reference": "Shiraishi2026",
+          "status": "match",
+          "locator": "2504.14315v4.pdf, p. 2, Setup and main result, Eqs. (1)–(2), unnumbered Theorem and the sentence immediately following its two branches. Exact-range definition on PDF p. 12, Supplemental Sec. II, before Eq. (S.31). Finite-chain translation phase on PDF p. 14, Eq. (S.45).",
+          "evidence": "The theorem for uniform isotropic nearest-neighbor spin-S chains expressly gives 3≤ℓ≤N/2−1 on the D₃≠0 branch. The supplement defines ℓ-local by a decomposition of maximum support ℓ and impossibility at ℓ−1. The v4 byline gives Naoto Shiraishi and Mizuki Yamaguchi. The published byline gives Naoto Shiraishi and Mizuki Sanatani, Phys. Rev. B 113, L241111 (2026). [APS publication record](https://journals.aps.org/prb/abstract/10.1103/lcn4-tbcm)",
+          "mapping": {
+            "quantifiers": "Fix a spin S and one shift-invariant SU(2)-invariant interaction of Eq. (1). D₃ is the three-support part of Eq. (2). For D₃≠0 the theorem excludes all charges of each exact range in the window. D₃=0 is the other branch. Shift invariance in the theorem's hypothesis qualifies H. The shift-invariant candidate in the illustrative Eq. (S.31) is not an extra hypothesis in the theorem statement.",
+            "boundaries": "The finite-size application is to the cyclic shift-invariant chain. Eq. (S.45) uses translation phases with period dividing the chain length. The theorem supplies no separate result for open ends, end fields or a twisted bond.",
+            "sizes": "For fixed k≥3, k≤N/2−1 is equivalent to N≥2k+2. At each such size every integer exact range from 3 through k is excluded. The bound B=2k+2 is sufficient. The subtraction of one in the original window matters.",
+            "normalization": "Eq. (1) writes h as a polynomial in S_i·S_{i+1} through degree 2S on local dimension 2S+1. A scalar shift of the bond drops out of Eq. (2), and multiplying h by nonzero a multiplies D₃ by a³. Its vanishing test and the conserved-operator range test are invariant under these conventions. No norm of Q is prescribed.",
+            "label": "The theorem names the D₃≠0 branch nonintegrable and the D₃=0 branch completely integrable. The cited paragraph uses the former exclusion on that model class. The project does not assert this dichotomy for all its applicable families."
+          }
+        },
+        "source-3.1": {
+          "reference": "Chiba2024",
+          "status": "match",
+          "locator": "2307.16703v3.pdf, p. 2, Sec. II, Eqs. (1)–(7). P. 3, Sec. III, Eqs. (8)–(11) and paragraph on all momenta after Eq. (11). P. 10, Sec. V A, Eqs. (130)–(132) and Result for OBC. Sec. V B gives the open-boundary proof.",
+          "evidence": "For nonzero J, h_z and h_x, Eq. (11) reduces each periodic momentum component to zero for q≠0 and a combination of I and H for q=0. Eq. (132) independently reduces the open-chain candidate to a combination of I and H_OBC. Both are stronger than the project's conclusion at r=2. The author, title and journal identifiers agree with Yuuya Chiba, Phys. Rev. B 109, 035123 (2024). [APS publication record](https://journals.aps.org/prb/abstract/10.1103/PhysRevB.109.035123)",
+          "mapping": {
+            "quantifiers": "Fix the spin-1/2 mixed-field Ising Hamiltonian with all three couplings nonzero. Eq. (4) includes independent complex coefficients for strings at each site and a scalar identity term. The periodic proof covers every momentum component, hence their arbitrary sums. Eq. (131) treats position-indexed open-chain coefficients directly. At either boundary every commuting candidate within the stated bound lies in span_ℂ{I,H_N}.",
+            "boundaries": "Eq. (1) closes the ZZ bond periodically. Eq. (130) stops the bonds at N−1 and retains fields on all N sites. Eq. (131) even allows strings on the infinite line whose support intervals overlap the chain. Every candidate supported inside the project's open chain embeds by exterior identities and is included. This gives the required implication for open ends without transferring the periodic proof.",
+            "sizes": "Chiba's L is an upper bound, and both results use L≤N/2 inclusively. With nonzero exchange the eventual intrinsic range is two. Taking L=k and N≥2k gives B=2k separately for each boundary.",
+            "normalization": "The paper uses Pauli X,Z and an overall minus sign in H. In Eq. (11) the Hamiltonian coefficient is −c_ZZ/J with the q=0 restriction, and Eq. (132) gives −c^(2)_{Z₁Z₂}/J for H_OBC. The free scalar and Hamiltonian coefficients give exactly the asserted span. Moving to a spin-matrix convention with adjusted couplings preserves the operator and its range.",
+            "label": "Chiba proves a model-specific absence of independent local charges, for the two specified Hamiltonians. Since I and the corresponding H_N lie in ℒ_{N,2}, that result implies the project's higher-range exclusion. The project permits other short charges in families where they exist."
+          }
+        }
+      }
+    },
+    "result": {
+      "decision": "pass",
+      "fixes": [],
+      "manual": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAga8Q9k9uoHTeN6P+GoFSrA/zcMp\n6KH5R60Zc17LfwwxQAAAAQY3JpdGVyaW9uLXJldmlldwAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEAIOWiUsxL5Qe2jHRKu4nXlJ3oW4WzLyC7Ae+IwS7cYzptWWO\n0U/Ov2Q3sbJ/WVr3tLiYmEmpMGUbsucRjPaMAC\n-----END SSH SIGNATURE-----\n"
+}
