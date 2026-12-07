@@ -970,8 +970,10 @@ class ReportTests(ReviewFixture):
             self.assertIn("Approved the report " + sha, printed)
             self.assertIn(said, printed)
             self.assertTrue((self.work / units.LEDGER / (sha + ".json")).exists())
-        # A report whose new units leave the open chain alone prints no such line.
+        # A report whose new units leave the open chain alone prints no such line. The
+        # approval is taken back with its entry, so that the unit below waits again.
         (folder / "human.json").unlink()
+        (self.work / units.LEDGER / (sha + ".json")).unlink()
         with patch.object(units, "unreviewed", return_value=["catalog/sites.md#spinHalf"]):
             status, printed = self.main("run", "--boundary", "periodic")
         self.assertEqual(status, 2)
@@ -1005,12 +1007,14 @@ class ReportTests(ReviewFixture):
                 self.main("run", "--boundary", "periodic")
             self.assertEqual(self.asked, asked)
             self.assertEqual(self.report(), approved)
-            # Without the approval the report is issued again.
+            # Without the approval the report is issued again. The units it approved
+            # stay in the ledger, so the new report waits on them no longer.
             (self.work / NAME / "periodic" / "human.json").unlink()
+        with patch.object(units, "unreviewed", UNREVIEWED):
             status, printed = self.main("run", "--boundary", "periodic")
-        self.assertEqual(status, 2)
+        self.assertEqual(status, 0, printed)
         self.assertNotEqual(self.report(), approved)
-        self.assertEqual(self.report()["payload"]["verdict"]["decision"], "human")
+        self.assertEqual(self.report()["payload"]["verdict"], {"decision": "pass", "findings": []})
 
     def test_a_report_of_the_archive_table_is_replayed_and_not_issued(self):
         self.main("run", "--boundary", "periodic")

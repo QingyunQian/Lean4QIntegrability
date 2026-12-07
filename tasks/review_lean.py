@@ -61,6 +61,9 @@ CONDITION_TOOLS = ("conditions.py", "condition-reference.md", "condition-reveal.
 # The exit status of a run that stopped for the author of a check file. 0 is a pass,
 # 2 a report that awaits a person or a proof, and 1 a confirmed difference or an error.
 WAITING_FOR_AUTHOR = 3
+# The decisions with which a review is done: the report passed, a domain reviewer
+# approved this very report, or it waited on units alone and each is approved since.
+DONE = ("pass", "human_approved", units.SETTLED)
 HELP = {
     "reference": "Print the frozen reference as the check file states it, or write it there",
     "plan": "List the proposed mutations of the frozen audit with their place in the proof plan",
@@ -531,8 +534,9 @@ def review_target(name, boundary, work, key, base, seen):
     audit = audit_fields(
         authenticated(read(folder / (name + "-audit.json")), "lean-review")["answer"]
     )
+    ledger = units.entries(work)
     unreviewed = units.unreviewed(
-        folder, result["binding"], units.approved(work), key is not None and kept is None
+        folder, result["binding"], units.reviewed(ledger), key is not None and kept is None
     )
     verdict = adjudicate(name, audit, result, boundary, unreviewed)
     pilot.prepare(name, boundary)
@@ -555,11 +559,12 @@ def review_target(name, boundary, work, key, base, seen):
         kept,
     )
     sha = fingerprint(report)
-    decision = units.decision(folder, work, identity, sha, verdict["decision"])
+    # The signed report keeps its verdict. Its decision follows the approvals on file.
+    decision, said = units.status(folder, work, identity, sha, report["payload"], ledger)
     print(f"{name}/{boundary}: {decision}, report SHA-256 {sha}", flush=True)
     for finding in verdict["findings"]:
         print(" ", finding)
-    for line in units.notes(verdict["findings"]):
+    for line in said:
         print(" ", line)
     outcomes = [row["outcome"] for row in result.get("mutations", ())]
     if outcomes:
@@ -611,9 +616,20 @@ def awaiting(args):
 
 
 def approve_target(args):
+    """Sign the approval of one report that awaits a domain reviewer.
+
+    A report that the ledger settles already may still be approved: the reviewer
+    then signs this very report, and a replay reports `human_approved`.
+    """
     folder, identity, bound = awaiting(args)
     if args.human_public_key:
         os.environ["LEAN_HUMAN_PUBLIC_KEY"] = args.human_public_key.read_text().strip()
+    verdict = authenticated(read(folder / "report.json"), "lean-review")["verdict"]
+    ledger = units.entries(args.work)
+    cover = units.settlement(verdict, bound, ledger)
+    # What the signature stands for beyond this report, as the run printed it. The
+    # units that wait are read before the signature enters them in the ledger.
+    said = units.notes(verdict["findings"], bound, ledger)
     units.approve(
         folder,
         args.work,
@@ -625,9 +641,14 @@ def approve_target(args):
         args.key,
     )
     print(f"Approved the report {args.report_sha256} and the units it binds")
-    # What the signature stands for beyond this report, as the run printed it.
-    report = authenticated(read(folder / "report.json"), "lean-review")
-    for line in units.notes(report["verdict"]["findings"]):
+    if cover is not None:
+        print(
+            f"  The report needed no approval: a replay reported {units.SETTLED}. It "
+            "is signed all the same and replays as human_approved from now on."
+        )
+        for line in units.settled_lines(cover):
+            print(" ", line)
+    for line in said:
         print(" ", line)
 
 
@@ -776,7 +797,7 @@ def main():
         return WAITING_FOR_AUTHOR
     if "revise" in decisions:
         return 1
-    return 0 if all(d in ("pass", "human_approved") for d in decisions) else 2
+    return 0 if all(d in DONE for d in decisions) else 2
 
 
 if __name__ == "__main__":

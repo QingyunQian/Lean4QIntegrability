@@ -272,7 +272,11 @@ def findings(answer):
 
 
 def adjudicate(checks, unreviewed=()):
-    """The equivalence is proved before a report exists. A doubt goes to a person."""
+    """The equivalence is proved before a report exists. A doubt goes to a person.
+
+    So do units that no domain reviewer has approved. A receipt that waits on them
+    alone is settled at replay once the ledger holds each, see `units.settlement`.
+    """
     found = [
         {"check": name, "decision": "human", "evidence": row["evidence"]}
         for name, row in checks.items()
@@ -342,8 +346,9 @@ def review(name, key, work, signing_key, seen):
         reference["payload"]["session"],
     )
     checks = findings(reveal["payload"]["answer"])
+    ledger = units.entries(work)
     unreviewed = units.unreviewed(
-        where, bound, units.approved(work), signing_key is not None and kept is None
+        where, bound, units.reviewed(ledger), signing_key is not None and kept is None
     )
     verdict = adjudicate(checks, unreviewed)
     require(
@@ -371,11 +376,12 @@ def review(name, key, work, signing_key, seen):
         kept,
     )
     sha = fingerprint(report)
-    decision = units.decision(where, work, who, sha, verdict["decision"])
+    # The signed receipt keeps its verdict. Its decision follows the approvals on file.
+    decision, said = units.status(where, work, who, sha, report["payload"], ledger)
     print(f"{name}/{key}: {decision}, report SHA-256 {sha}", flush=True)
     for finding in verdict["findings"]:
         print(" ", finding)
-    for line in units.notes(verdict["findings"]):
+    for line in said:
         print(" ", line)
     return decision
 
