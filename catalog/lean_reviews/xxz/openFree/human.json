@@ -1,0 +1,23 @@
+{
+  "payload": {
+    "target": "xxz",
+    "boundary": "openFree",
+    "declaration": "XXZ.openFree",
+    "report_sha256": "2af598b54c25bf57bf6d173a2a2eeb748da051a923855b12b701b82e38376624",
+    "reviewer": "Yupeng Wang（维护者授权，Claude 复核并代签）",
+    "reason": "核对了 Core/Lattice/Chain.lean：Boundary.starts .openFree N m 只保留 j.val + m ≤ N 的起点，Chain.productAt 在这些起点上把第 a 个因子放在 j+a，不取模，末格点与首格点之间没有键。与 catalog/boundaries.md 的 openFree 条目一致：求和范围 −min O ≤ j ≤ N−1−max O，短链为空和，N=1 时单点项取一次，连续区间不回绕。XXZ 开链的 26 条变异提议均被内核抓住，揭题审核九项均为 match。",
+    "units": {
+      "Lean4QIntegrability/Core/Catalog/Basic.lean": "946b8fefc44e2e81a511afab6869ec2937202e5f921031d9816435d977b7158e",
+      "Lean4QIntegrability/Core/Lattice/Chain.lean": "0a5270382bd6eaa7ee895b37cd307e61677ad4f3948bc5e3d04d42e7dff1d37d",
+      "Lean4QIntegrability/Core/Lattice/Family.lean": "a6d235a1df8b7ac3c282ab1a030a623b24d63f133870d8f997117d0f1b151941",
+      "Lean4QIntegrability/Core/Lattice/Operator.lean": "b5470db509591ede149536e5223e3d8527dbb3a1f6538af8d657b38735807499",
+      "Lean4QIntegrability/Core/Spin/Pauli.lean": "02375956f945b665268e647dce806ae1d091cfeb9a68032899254a76f8b1002b",
+      "catalog/sites.md#General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1",
+      "catalog/sites.md#spinHalf": "bea137915f978a79294df4f610c9ea9794faf03daa9dd7491948e7107e049abb",
+      "catalog/boundaries.md#General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+      "catalog/boundaries.md#periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc",
+      "catalog/boundaries.md#openFree": "e0a4dd6e9bb4b32838bcd7e90ddcc16044d8cee6bf2727059f5c2d840b9a085f"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAAYbGVhbi1mb3JtYWxpemF0aW9uLWh1bWFuAAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQIomLErvfK2dRLgRBAElpUxAIcZ1hRyoF2HIet\nkmLXKj2LUwDB74CfehXzsvQ5ZHBcXkW/JD3ta/OXb4uWlruwI=\n-----END SSH SIGNATURE-----\n"
+}
