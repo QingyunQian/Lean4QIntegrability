@@ -1,0 +1,64 @@
+{
+  "payload": {
+    "target": "xxz",
+    "condition": "xx",
+    "declaration": "XXZ.xx",
+    "binding": {
+      "sections": {
+        "Parameters and subdomains": "4cd57de12a3bcceb80e6b8e75d48c944290af9180fd46981cde1223260dfa202",
+        "Subdomain": "92ea3ef7f2f5dd8fcad7bcca627f80f7252791f6cdbacab31881a75d0a394239",
+        "Lean notes": "48dc62f96768f00ed3096ecb40882ab6c81faeb0c3023408ea496b51fe0eb088"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+        }
+      },
+      "registration": {
+        "id": "XXZ",
+        "module": "Lean4QIntegrability.Models.XXZ.Conditions",
+        "condition": "xx",
+        "sizes": null,
+        "roots": [
+          "Lean4QIntegrability.XXZ.xx"
+        ]
+      },
+      "fields": {
+        "Delta": "Δ",
+        "h": "h"
+      },
+      "constants": {
+        "Lean4QIntegrability.XXZ.Parameters": "d7c67d7ba589f728c5c4475f73559bdaab34391fd1bbd8b282fe4161ff753d96",
+        "Lean4QIntegrability.XXZ.Parameters.h": "75b819b803a31ce45e019e981c745d2d56afc0a57eac5e268f7d43be1f2c1908",
+        "Lean4QIntegrability.XXZ.Parameters.mk": "23603ad1be87d1bc87380d13fd98517177befc72c0b0d237c0c734f163897f18",
+        "Lean4QIntegrability.XXZ.Parameters.Δ": "22571ad9ec7aa6b09fa4565289fe0ac77ce9f951a6884ab54ab19eb1ad7a39ca",
+        "Lean4QIntegrability.XXZ.xx": "bd688587e1e5978449984cac87315cf22d9b2a89090ef9f7ce4c7b6b101ee6ad",
+        "Lean4QIntegrability.XXZ.zeroField": "580784e78356a949bd14f2e2d34822acff8b44ae8b75975fe03a1e66228cd039"
+      },
+      "files": {
+        "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      }
+    },
+    "reference_sha256": "6dc774b953a05cf66cf575fb957862fd397aed8b608645a017909b9d77bb9730",
+    "kernel": {
+      "reference": "fun (p : Parameters) => p.Δ = 0 ∧ ∀ (N : ℕ) (j : Fin N), p.h N j = 0",
+      "sizes": {
+        "reference": null,
+        "registered": null,
+        "proved": false
+      },
+      "axioms": {
+        "equivalent": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDxZ1LblCC6YmbXlDMFNSz4w2f9fII5FmyHz8\nYUjfLWPHeYZ3kDiXu5j0QCbvu1teoBGMm1KaS3TuNsbY2wIxcG\n-----END SSH SIGNATURE-----\n"
+}

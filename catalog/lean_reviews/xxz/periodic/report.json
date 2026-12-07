@@ -1,0 +1,3306 @@
+{
+  "payload": {
+    "format": "lean-review-v9",
+    "reviewer_model": "gpt-6.2-astra",
+    "target": "xxz",
+    "boundary": "periodic",
+    "declaration": "XXZ.periodic",
+    "policy": {
+      "tasks/criterion_review/evaluate.py": "6b3d3b8e7d8245a4306e3a0c551dadbe9b840976c09c17cbe930d2346a4e5a35",
+      "tasks/lean_review/Inspect.lean": "a46114438e56518ff39da06d4477b73242d7bb21290d40383334a83e09f745a3",
+      "tasks/lean_review/audit.md": "21e04bfa0cfd80fa901831e7fea28a968a6693debee18572a48a9508d638514a",
+      "tasks/lean_review/blind-criterion.md": "43106b9625e277f9dfe09c7eeb2f31d53ae58d6b622f71575dd8bf6cb0a4190e",
+      "tasks/lean_review/blind-model.md": "22d69d74a09fccef8c068a8aa369673f658e9822aa85f22c74c127a6f98335cd",
+      "tasks/lean_review/checks.py": "3e4c04ad34f60c51d00f1cde928875a840fccf9331665fefc063e7c282587a78",
+      "tasks/lean_review/controls.py": "be90da5550eee10134dc28cfb535795cf2db01faec6439b06c105eb88697cb1a",
+      "tasks/lean_review/crosswalk.py": "24b3925e036c2e8509329650267ec115e57406654520e504fa33e8a773a65074",
+      "tasks/lean_review/discrepancy.py": "35656f9cebe096fd6df6977de005422ecad04cfca74975c2c4e92312054f4cb8",
+      "tasks/lean_review/evidence.py": "236f1c71c4bc6150dbe4ada7460c187b2a7a79c57f93b3d146bc28de443ae48e",
+      "tasks/lean_review/impact.py": "2d135437aebfc768a53d2698aeffaa1b4004580177d110ca8f676035a3190ea0",
+      "tasks/lean_review/packet.py": "f04c8f597ebf9a7fb973e256ec58cd5ed4e8130479021d4ce0560dc08fff3c69",
+      "tasks/lean_review/pipeline.py": "bda506229d614c4c48fcf0b109b14815a1b59d464e3a1b2b4104a3bdc2c88b52",
+      "tasks/lean_review/proposals.py": "90824065f871c03e5e1c0ad7b6a3c2260655d0fc85c0bc37e9aedacb8eb844af",
+      "tasks/lean_review/reference-criterion.md": "123d9593ee7cb0a378a1fc1b52a0633ab104615cc9d6454bab2abc2249502d74",
+      "tasks/lean_review/reference.py": "2906340ba00b693dad414ec113f2b6c4ba5c6438dc1ac06d5b8d5ff23e8553ab",
+      "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
+      "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
+      "tasks/lean_review/targets/spin_half/hooks.py": "581bdb47b9ad102bb536628d7602a681c661fda03f1ff666f6f7042b57bd3ef7",
+      "tasks/lean_review/targets/spin_half/probes.py": "bc637622b4b496da678d31cb4834b299cf6b9c1c71efd6446058adb4158fe8f0",
+      "tasks/lean_review/targets/spin_half/xxz/boundaries/periodic/Checks.lean": "6bb8122322e00ca8396e16aa727d910ca06662d2592f83273f85a03c364143ad",
+      "tasks/lean_review/targets/spin_half/xxz/boundaries/periodic/proof_plan.json": "55483eb12c438cac82d3634369f522497ed62958f93fd993603ca2169c98af5e",
+      "tasks/lean_review/targets/spin_half/xxz/boundaries/periodic/target.py": "5d7e6b6bc20ff374335711a3664c5936acfc667ada2838d012bc3531b473bb19",
+      "tasks/lean_review/targets/spin_half/xxz/target.py": "878baa1c9259459d694ee669da162ffd526e8b6f726581c5384edab906550839",
+      "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
+      "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
+      "tasks/model_review/runner.py": "bd4fbabd6dbea5f0eff62a64d0219be4de19a83f91bec51dc1c24977f25b87e7",
+      "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
+      "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617",
+      "tasks/review_lean.py": "baac5b8759f570b98158e36770f866913290bc43b039f823e9781454ccae6dbf"
+    },
+    "stages": {
+      "reference": "fdb472e3579f28cd0781896416a824716ec82ada3120a772ad91ec0b8555f3dc",
+      "xxz-upstream": "9c7b9cca34972a38f0ff886de585933095d0c4403004621bdc03981c3ef19b34",
+      "xxz-audit": "8a1100bfda3aa38352056fa295a55c56f1ae29e64d8e174152f19c8eaa84e3c5",
+      "xxz-original-packet": "977da25fd4699c2cc1c5c6f027c27c224367ca39a5eae09ecec7892b128f65b5",
+      "xxz-original-blind": "fc918d8ec34602ff9a1f275a97ec54e4b0232affafe87abb3a7d49de1448a6fe",
+      "xxz-zzSign-packet": "0508192abbf14f72d7796631f268f5af6085ae61f45eb2295953b765dcbcfa08",
+      "xxz-zzSign-blind": "6052a5e22871ac6e49af1a842c83606f5f6d5377fa18bb778122d0aa9610186b"
+    },
+    "result": {
+      "observations": [
+        {
+          "source": "exact",
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 1,
+              "h": [
+                0,
+                0
+              ]
+            }
+          },
+          "anonymous_input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "D3": 1,
+              "D1": [
+                0,
+                0
+              ]
+            }
+          },
+          "outputs": [
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  -2,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  4,
+                  -2,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  -2,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  4,
+                  -2,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  -2,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  4,
+                  -2,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2
+                ]
+              ]
+            }
+          ],
+          "comparisons": [
+            {
+              "cross": null,
+              "public": [
+                null,
+                null
+              ]
+            },
+            {
+              "cross": null,
+              "public": [
+                null,
+                null
+              ]
+            }
+          ],
+          "difference": null
+        },
+        {
+          "source": "exact",
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 0.5,
+              "h": [
+                1,
+                -2
+              ]
+            }
+          },
+          "anonymous_input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "D3": 0.5,
+              "D1": [
+                1,
+                -2
+              ]
+            }
+          },
+          "outputs": [
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  0.0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2.0,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  4,
+                  -4.0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2.0
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  0.0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2.0,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  4,
+                  -4.0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2.0
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  0.0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2.0,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  4,
+                  -4.0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2.0
+                ]
+              ]
+            }
+          ],
+          "comparisons": [
+            {
+              "cross": null,
+              "public": [
+                null,
+                null
+              ]
+            },
+            {
+              "cross": null,
+              "public": [
+                null,
+                null
+              ]
+            }
+          ],
+          "difference": null
+        },
+        {
+          "source": "sampled",
+          "input": {
+            "n": 1,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": -0.75,
+              "h": [
+                0
+              ]
+            }
+          },
+          "anonymous_input": {
+            "n": 1,
+            "boundary": "periodic",
+            "parameters": {
+              "D3": -0.75,
+              "D1": [
+                0
+              ]
+            }
+          },
+          "outputs": [
+            {
+              "basis": [
+                "0",
+                "1"
+              ],
+              "matrix": [
+                [
+                  1.25,
+                  0
+                ],
+                [
+                  0,
+                  1.25
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "0",
+                "1"
+              ],
+              "matrix": [
+                [
+                  1.25,
+                  0
+                ],
+                [
+                  0,
+                  1.25
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "0",
+                "1"
+              ],
+              "matrix": [
+                [
+                  1.25,
+                  0
+                ],
+                [
+                  0,
+                  1.25
+                ]
+              ]
+            }
+          ],
+          "comparisons": [
+            {
+              "cross": null,
+              "public": [
+                null,
+                null
+              ]
+            },
+            {
+              "cross": null,
+              "public": [
+                null,
+                null
+              ]
+            }
+          ],
+          "difference": null
+        },
+        {
+          "source": "hidden",
+          "input": {
+            "n": 3,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": -1.25,
+              "h": [
+                0.25,
+                -2,
+                3.5
+              ]
+            }
+          },
+          "anonymous_input": {
+            "n": 3,
+            "boundary": "periodic",
+            "parameters": {
+              "D3": -1.25,
+              "D1": [
+                0.25,
+                -2,
+                3.5
+              ]
+            }
+          },
+          "outputs": [
+            {
+              "basis": [
+                "000",
+                "001",
+                "010",
+                "011",
+                "100",
+                "101",
+                "110",
+                "111"
+              ],
+              "matrix": [
+                [
+                  -2.0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  -4.0,
+                  2,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  7.0,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0.0,
+                  0,
+                  2,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  2,
+                  0,
+                  2.5,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  -4.5,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  2,
+                  6.5,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  -5.5
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "000",
+                "001",
+                "010",
+                "011",
+                "100",
+                "101",
+                "110",
+                "111"
+              ],
+              "matrix": [
+                [
+                  -2.0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  -4.0,
+                  2,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  7.0,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0.0,
+                  0,
+                  2,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  2,
+                  0,
+                  2.5,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  -4.5,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  2,
+                  6.5,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  -5.5
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "000",
+                "001",
+                "010",
+                "011",
+                "100",
+                "101",
+                "110",
+                "111"
+              ],
+              "matrix": [
+                [
+                  -2.0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  -4.0,
+                  2,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  7.0,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0.0,
+                  0,
+                  2,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  2,
+                  0,
+                  2.5,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  -4.5,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  2,
+                  6.5,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  -5.5
+                ]
+              ]
+            }
+          ],
+          "comparisons": [
+            {
+              "cross": null,
+              "public": []
+            },
+            {
+              "cross": null,
+              "public": []
+            }
+          ],
+          "difference": null
+        }
+      ],
+      "kernel": {
+        "axioms": {
+          "sizes": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "oneSite": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "receipt0": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "receipt1": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "receipt2": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "receipt3": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "exact_cases": [
+          {
+            "theorem": "receipt0",
+            "input": {
+              "n": 2,
+              "boundary": "periodic",
+              "parameters": {
+                "Delta": 1,
+                "h": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "case_line": 52,
+            "select": [
+              "01"
+            ],
+            "row": "00",
+            "column": "01",
+            "expected": 0,
+            "source": "exact"
+          },
+          {
+            "theorem": "receipt1",
+            "input": {
+              "n": 2,
+              "boundary": "periodic",
+              "parameters": {
+                "Delta": 1,
+                "h": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "case_line": 52,
+            "select": [
+              "01"
+            ],
+            "row": "01",
+            "column": "01",
+            "expected": -2,
+            "source": "exact"
+          },
+          {
+            "theorem": "receipt2",
+            "input": {
+              "n": 2,
+              "boundary": "periodic",
+              "parameters": {
+                "Delta": 1,
+                "h": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "case_line": 52,
+            "select": [
+              "01"
+            ],
+            "row": "10",
+            "column": "01",
+            "expected": 4,
+            "source": "exact"
+          },
+          {
+            "theorem": "receipt3",
+            "input": {
+              "n": 2,
+              "boundary": "periodic",
+              "parameters": {
+                "Delta": 1,
+                "h": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "case_line": 52,
+            "select": [
+              "01"
+            ],
+            "row": "11",
+            "column": "01",
+            "expected": 0,
+            "source": "exact"
+          }
+        ],
+        "allowed_sizes": "fun (N : ℕ) => 1 ≤ N",
+        "reference": {
+          "theorem": "oneSite",
+          "statement": "(p : Parameters) (h : ReviewChecks.refOneSiteHypothesis p) (s t : Fin 1 → Fin 2) :\n    (XXZ.periodic.family p).hamiltonian 1 (by change 0 < 1; decide) s t = ReviewChecks.refOneSite p s t",
+          "definitions": {
+            "ReviewChecks.refOneSite": "fun (p : Parameters) (s t : Fin 1 → Fin 2) => if s 0 = t 0 then 2 + (p.Δ : ℂ) else 0",
+            "ReviewChecks.refOneSiteHypothesis": "fun (p : Parameters) => p.h 1 0 = 0"
+          },
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      },
+      "controls": {
+        "zzSign": {
+          "patch": {
+            "Lean4QIntegrability/Models/XXZ/Basic.lean": "-    + (p.Δ : ℂ) • Chain.productSum b N ![Pauli.matrix .Z, Pauli.matrix .Z]\n+    + (-(p.Δ : ℂ)) • Chain.productSum b N ![Pauli.matrix .Z, Pauli.matrix .Z]\n"
+          },
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                0,
+                0
+              ]
+            }
+          },
+          "row": "00",
+          "column": "00",
+          "original": 6,
+          "mutated": -6,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "result": "caught"
+        },
+        "xxDropped": {
+          "patch": {
+            "Lean4QIntegrability/Models/XXZ/Basic.lean": "-  Chain.productSum b N ![Pauli.matrix .X, Pauli.matrix .X]\n-    + Chain.productSum b N ![Pauli.matrix .Y, Pauli.matrix .Y]\n+  Chain.productSum b N ![Pauli.matrix .Y, Pauli.matrix .Y]\n"
+          },
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 0,
+              "h": [
+                0,
+                0
+              ]
+            }
+          },
+          "row": "11",
+          "column": "00",
+          "original": 0,
+          "mutated": -2,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "result": "caught"
+        },
+        "yyDropped": {
+          "patch": {
+            "Lean4QIntegrability/Models/XXZ/Basic.lean": "-    + Chain.productSum b N ![Pauli.matrix .Y, Pauli.matrix .Y]\n"
+          },
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 0,
+              "h": [
+                0,
+                0
+              ]
+            }
+          },
+          "row": "11",
+          "column": "00",
+          "original": 0,
+          "mutated": 2,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "result": "caught"
+        },
+        "zzDropped": {
+          "patch": {
+            "Lean4QIntegrability/Models/XXZ/Basic.lean": "-    + (p.Δ : ℂ) • Chain.productSum b N ![Pauli.matrix .Z, Pauli.matrix .Z]\n"
+          },
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                0,
+                0
+              ]
+            }
+          },
+          "row": "00",
+          "column": "00",
+          "original": 6,
+          "mutated": 0,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "result": "caught"
+        }
+      },
+      "binding": {
+        "sections": {
+          "Hamiltonian": "7e142cd0af423700350a001addbf784d0bde20125399f974d8c5f2d3ebf00a9d",
+          "Parameters and subdomains": "4cd57de12a3bcceb80e6b8e75d48c944290af9180fd46981cde1223260dfa202",
+          "Test cases": "d705ce58f9a4636def44ecb5f2a6f7af0262114fbf5a1c78c800a558e129b4be",
+          "Lean correspondence": "26d19ff2a84752d97163541b6deaf789437f4a81e8bff1bf46a79bd5320224bd"
+        },
+        "catalogs": {
+          "catalog/sites.md": {
+            "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1",
+            "spinHalf": "bea137915f978a79294df4f610c9ea9794faf03daa9dd7491948e7107e049abb"
+          },
+          "catalog/boundaries.md": {
+            "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+            "periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc"
+          }
+        },
+        "registration": {
+          "id": "XXZ",
+          "module": "Lean4QIntegrability.Models.XXZ.Conditions",
+          "roots": [
+            "Lean4QIntegrability.XXZ.periodic"
+          ]
+        },
+        "constants": {
+          "Lean4QIntegrability.XXZ.Parameters": "d7c67d7ba589f728c5c4475f73559bdaab34391fd1bbd8b282fe4161ff753d96",
+          "Lean4QIntegrability.XXZ.Parameters.h": "75b819b803a31ce45e019e981c745d2d56afc0a57eac5e268f7d43be1f2c1908",
+          "Lean4QIntegrability.XXZ.Parameters.mk": "23603ad1be87d1bc87380d13fd98517177befc72c0b0d237c0c734f163897f18",
+          "Lean4QIntegrability.XXZ.Parameters.Δ": "22571ad9ec7aa6b09fa4565289fe0ac77ce9f951a6884ab54ab19eb1ad7a39ca",
+          "Lean4QIntegrability.XXZ.family": "7941d283b12357e7b866ad29aba254fc2770c6573a13aa9c3cf02e2f2674e155",
+          "Lean4QIntegrability.XXZ.hamiltonian": "63e81bf77bb6c564cfcc5f060d5622ee2e4c8882614552c777518385c70f286a",
+          "Lean4QIntegrability.XXZ.periodic": "af1065e3a97a07f30bf8ef5812abf8651fcb52d7646c12ce24c89e63dfd21ea4"
+        },
+        "files": {
+          "Lean4QIntegrability/Core/Catalog/Basic.lean": "946b8fefc44e2e81a511afab6869ec2937202e5f921031d9816435d977b7158e",
+          "Lean4QIntegrability/Core/Lattice/Chain.lean": "0a5270382bd6eaa7ee895b37cd307e61677ad4f3948bc5e3d04d42e7dff1d37d",
+          "Lean4QIntegrability/Core/Lattice/Family.lean": "a6d235a1df8b7ac3c282ab1a030a623b24d63f133870d8f997117d0f1b151941",
+          "Lean4QIntegrability/Core/Lattice/Operator.lean": "b5470db509591ede149536e5223e3d8527dbb3a1f6538af8d657b38735807499",
+          "Lean4QIntegrability/Core/Spin/Pauli.lean": "02375956f945b665268e647dce806ae1d091cfeb9a68032899254a76f8b1002b",
+          "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+          "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+        }
+      },
+      "discrepancies": {},
+      "mutations": [
+        {
+          "fingerprint": "8d591899b114797bb70a3af61937971435cbce99f849a424ea2dacb50b64425f",
+          "change": "Reverse the sign of XX.",
+          "variant": "xxSign",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/XXZ/Basic.lean": "-  Chain.productSum b N ![Pauli.matrix .X, Pauli.matrix .X]\n+  -Chain.productSum b N ![Pauli.matrix .X, Pauli.matrix .X]\n"
+          },
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 0,
+              "h": [
+                0,
+                0
+              ]
+            }
+          },
+          "row": "11",
+          "column": "00",
+          "original": 0,
+          "mutated": -4,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "01f0db0aa8f6c67c5411b9306d13397a45fda854e67d88f3abd92e30c5ee768d",
+          "change": "Double the coefficient of XX.",
+          "variant": "xxDouble",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/XXZ/Basic.lean": "-  Chain.productSum b N ![Pauli.matrix .X, Pauli.matrix .X]\n+  (2 : ℂ) • Chain.productSum b N ![Pauli.matrix .X, Pauli.matrix .X]\n"
+          },
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 0,
+              "h": [
+                0,
+                0
+              ]
+            }
+          },
+          "row": "11",
+          "column": "00",
+          "original": 0,
+          "mutated": 2,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "4a611f4d50d5c9a1b89848cda6682a5b559b4d9042acf2f046151b5c0723e127",
+          "change": "Reverse the sign of YY.",
+          "variant": "yySign",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/XXZ/Basic.lean": "-    + Chain.productSum b N ![Pauli.matrix .Y, Pauli.matrix .Y]\n+    - Chain.productSum b N ![Pauli.matrix .Y, Pauli.matrix .Y]\n"
+          },
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 0,
+              "h": [
+                0,
+                0
+              ]
+            }
+          },
+          "row": "11",
+          "column": "00",
+          "original": 0,
+          "mutated": 4,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "476c6be8065ef513bf30e75085675841e399619d7fdf5e7483df71afeb5ea4f7",
+          "change": "Double the coefficient of YY.",
+          "variant": "yyDouble",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/XXZ/Basic.lean": "-    + Chain.productSum b N ![Pauli.matrix .Y, Pauli.matrix .Y]\n+    + (2 : ℂ) • Chain.productSum b N ![Pauli.matrix .Y, Pauli.matrix .Y]\n"
+          },
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 0,
+              "h": [
+                0,
+                0
+              ]
+            }
+          },
+          "row": "11",
+          "column": "00",
+          "original": 0,
+          "mutated": -2,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "11d9492d32b587cb7e899a307d0ea7668d60f1a029462fd89d18c0254f775051",
+          "change": "Reverse the sign of ΔZZ.",
+          "variant": "zzSign",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/XXZ/Basic.lean": "-    + (p.Δ : ℂ) • Chain.productSum b N ![Pauli.matrix .Z, Pauli.matrix .Z]\n+    + (-(p.Δ : ℂ)) • Chain.productSum b N ![Pauli.matrix .Z, Pauli.matrix .Z]\n"
+          },
+          "input": {
+            "n": 1,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                7
+              ]
+            }
+          },
+          "row": "1",
+          "column": "1",
+          "original": -2,
+          "mutated": -8,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "51c9330c268aec197f93eec8423676e2fa46587078b2043e1bc3d0a58d926eec",
+          "change": "Double the coefficient of ΔZZ.",
+          "variant": "zzDouble",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/XXZ/Basic.lean": "-    + (p.Δ : ℂ) • Chain.productSum b N ![Pauli.matrix .Z, Pauli.matrix .Z]\n+    + (2 * (p.Δ : ℂ)) • Chain.productSum b N ![Pauli.matrix .Z, Pauli.matrix .Z]\n"
+          },
+          "input": {
+            "n": 1,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                7
+              ]
+            }
+          },
+          "row": "1",
+          "column": "1",
+          "original": -2,
+          "mutated": 1,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "2b5ccabe3ba6ca32279407d0665c774ceb680d6dcd9f60aa21782bd67960bc96",
+          "change": "Reverse the sign of the longitudinal field term.",
+          "variant": "fieldSign",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/XXZ/Basic.lean": "-    + ∑ j ∈ b.starts N 1, (p.h N j : ℂ) • Op.site (Pauli.matrix .Z) j\n+    + ∑ j ∈ b.starts N 1, (-(p.h N j : ℂ)) • Op.site (Pauli.matrix .Z) j\n"
+          },
+          "input": {
+            "n": 1,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                7
+              ]
+            }
+          },
+          "row": "1",
+          "column": "1",
+          "original": -2,
+          "mutated": 12,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "558ccb1a4dd0fc6635071554604648c65a8d5fa95de0b33f7e37a95ec8ee4ac9",
+          "change": "Double the longitudinal field term.",
+          "variant": "fieldDouble",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/XXZ/Basic.lean": "-    + ∑ j ∈ b.starts N 1, (p.h N j : ℂ) • Op.site (Pauli.matrix .Z) j\n+    + ∑ j ∈ b.starts N 1, (2 * (p.h N j : ℂ)) • Op.site (Pauli.matrix .Z) j\n"
+          },
+          "input": {
+            "n": 1,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                7
+              ]
+            }
+          },
+          "row": "1",
+          "column": "1",
+          "original": -2,
+          "mutated": -9,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "2d935e8eff96d3b154e9acd3280adc944503f547b3655d71f5898b63bfa5b6b8",
+          "change": "Exchange the coefficients Δ and h(N,j) between the ZZ bond and the one-site Z term at each start.",
+          "variant": "coefficientsExchanged",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/XXZ/Basic.lean": "-    + (p.Δ : ℂ) • Chain.productSum b N ![Pauli.matrix .Z, Pauli.matrix .Z]\n-    + ∑ j ∈ b.starts N 1, (p.h N j : ℂ) • Op.site (Pauli.matrix .Z) j\n+    + (∑ j ∈ b.starts N 2, (p.h N j : ℂ) • Chain.productAt ![Pauli.matrix .Z, Pauli.matrix .Z] j)\n+    + ∑ j ∈ b.starts N 1, (p.Δ : ℂ) • Op.site (Pauli.matrix .Z) j\n"
+          },
+          "input": {
+            "n": 1,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                7
+              ]
+            }
+          },
+          "row": "1",
+          "column": "1",
+          "original": -2,
+          "mutated": 6,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "19b4996becc91d4922459da102f049a1b28a38c6401a7b57c7b4870cae92585c",
+          "change": "Exchange the XX and ZZ operators while retaining their respective coefficients 1 and Δ.",
+          "variant": "anisotropyOnXX",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/XXZ/Basic.lean": "-  Chain.productSum b N ![Pauli.matrix .X, Pauli.matrix .X]\n+  (p.Δ : ℂ) • Chain.productSum b N ![Pauli.matrix .X, Pauli.matrix .X]\n-    + (p.Δ : ℂ) • Chain.productSum b N ![Pauli.matrix .Z, Pauli.matrix .Z]\n+    + Chain.productSum b N ![Pauli.matrix .Z, Pauli.matrix .Z]\n"
+          },
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                0,
+                0
+              ]
+            }
+          },
+          "row": "10",
+          "column": "01",
+          "original": 4,
+          "mutated": 8,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "df1ea0a47e872588204b51f538d3c45b5cdbc2d450732d274ace493a52ecdcb7",
+          "change": "Omit the YY term.",
+          "variant": "yyDropped",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/XXZ/Basic.lean": "-    + Chain.productSum b N ![Pauli.matrix .Y, Pauli.matrix .Y]\n"
+          },
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 0,
+              "h": [
+                0,
+                0
+              ]
+            }
+          },
+          "row": "10",
+          "column": "01",
+          "original": 4,
+          "mutated": 2,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "ea8cb81ff17de525815c495e47d48cc83e49fcab886e5e76df2c13e23a8e0707",
+          "change": "Add a uniform one-site Z term with coefficient one at every site.",
+          "variant": "unitFieldAdded",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/XXZ/Basic.lean": "+    + ∑ j ∈ b.starts N 1, Op.site (Pauli.matrix .Z) j\n"
+          },
+          "input": {
+            "n": 1,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                7
+              ]
+            }
+          },
+          "row": "1",
+          "column": "1",
+          "original": -2,
+          "mutated": -3,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "12b6e48bf721cc30bf6188d7e5aa7ea0cd59832c2ecc79062829423b06ca227b",
+          "change": "Use h(N,0) as the field coefficient at every site.",
+          "variant": "fieldUniform",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/XXZ/Basic.lean": "-    + ∑ j ∈ b.starts N 1, (p.h N j : ℂ) • Op.site (Pauli.matrix .Z) j\n+    + ∑ j ∈ b.starts N 1, (p.h N ⟨0, j.pos⟩ : ℂ) • Op.site (Pauli.matrix .Z) j\n"
+          },
+          "input": {
+            "n": 3,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                3,
+                7
+              ]
+            }
+          },
+          "row": "001",
+          "column": "001",
+          "original": -5,
+          "mutated": -1,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "07bb4eac78bcdba6b2d118c95b7f218fa10e8e1e2e04ac21ff6a22f5b3eba25e",
+          "change": "Replace h(N,j) by h(N,(j+1) mod N) in the field term.",
+          "variant": "fieldShifted",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/XXZ/Basic.lean": "-    + ∑ j ∈ b.starts N 1, (p.h N j : ℂ) • Op.site (Pauli.matrix .Z) j\n+    + ∑ j ∈ b.starts N 1, (p.h N (Chain.offset j 1) : ℂ) • Op.site (Pauli.matrix .Z) j\n"
+          },
+          "input": {
+            "n": 3,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                3,
+                7
+              ]
+            }
+          },
+          "row": "001",
+          "column": "001",
+          "original": -5,
+          "mutated": 5,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "dd1ab57989735f3c2cc7dfd3dbeb168aec567a168674e1f27588cdb54d0b9cc1",
+          "change": "Drop the closing bond at N=1.",
+          "variant": "closingBondDroppedAtOne",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/XXZ/Basic.lean": "-  Chain.productSum b N ![Pauli.matrix .X, Pauli.matrix .X]\n-    + Chain.productSum b N ![Pauli.matrix .Y, Pauli.matrix .Y]\n-    + (p.Δ : ℂ) • Chain.productSum b N ![Pauli.matrix .Z, Pauli.matrix .Z]\n+  Chain.productSum (if N = 1 then Boundary.openFree else b) N ![Pauli.matrix .X, Pauli.matrix .X]\n+    + Chain.productSum (if N = 1 then Boundary.openFree else b) N ![Pauli.matrix .Y, Pauli.matrix .Y]\n+    + (p.Δ : ℂ) • Chain.productSum (if N = 1 then Boundary.openFree else b) N ![Pauli.matrix .Z, Pauli.matrix .Z]\n"
+          },
+          "input": {
+            "n": 1,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                7
+              ]
+            }
+          },
+          "row": "1",
+          "column": "1",
+          "original": -2,
+          "mutated": -7,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "0d995f66b8235000dba7a40ed71356d14ecb936fefe6037926246987808a303c",
+          "change": "Count the closing bond twice at N=1.",
+          "variant": "closingBondTwiceAtOne",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/XXZ/Basic.lean": "+    + (if N = 1 then ∑ j ∈ (b.starts N 2).filter (fun j => j.val + 1 = N), (Chain.productAt ![Pauli.matrix .X, Pauli.matrix .X] j + Chain.productAt ![Pauli.matrix .Y, Pauli.matrix .Y] j + (p.Δ : ℂ) • Chain.productAt ![Pauli.matrix .Z, Pauli.matrix .Z] j) else 0)\n"
+          },
+          "input": {
+            "n": 1,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                7
+              ]
+            }
+          },
+          "row": "1",
+          "column": "1",
+          "original": -2,
+          "mutated": 3,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "9526f5a53eb4d63a93914a76b7b72ef52eb987b9fda47a7898ea7448990b8bf9",
+          "change": "Drop the closing bond at N=2.",
+          "variant": "closingBondDroppedAtTwo",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/XXZ/Basic.lean": "-  Chain.productSum b N ![Pauli.matrix .X, Pauli.matrix .X]\n-    + Chain.productSum b N ![Pauli.matrix .Y, Pauli.matrix .Y]\n-    + (p.Δ : ℂ) • Chain.productSum b N ![Pauli.matrix .Z, Pauli.matrix .Z]\n+  Chain.productSum (if N = 2 then Boundary.openFree else b) N ![Pauli.matrix .X, Pauli.matrix .X]\n+    + Chain.productSum (if N = 2 then Boundary.openFree else b) N ![Pauli.matrix .Y, Pauli.matrix .Y]\n+    + (p.Δ : ℂ) • Chain.productSum (if N = 2 then Boundary.openFree else b) N ![Pauli.matrix .Z, Pauli.matrix .Z]\n"
+          },
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 2,
+              "h": [
+                3,
+                7
+              ]
+            }
+          },
+          "row": "10",
+          "column": "01",
+          "original": 4,
+          "mutated": 2,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        {
+          "fingerprint": "4d1f1f5d7e06b024fa097192687a8a4f507da561a8d510cd9e2c3a1ae3a13bae",
+          "change": "Count the closing bond twice at N=2.",
+          "variant": "closingBondTwiceAtTwo",
+          "outcome": "caught",
+          "patch": {
+            "Lean4QIntegrability/Models/XXZ/Basic.lean": "+    + (if N = 2 then ∑ j ∈ (b.starts N 2).filter (fun j => j.val + 1 = N), (Chain.productAt ![Pauli.matrix .X, Pauli.matrix .X] j + Chain.productAt ![Pauli.matrix .Y, Pauli.matrix .Y] j + (p.Δ : ℂ) • Chain.productAt ![Pauli.matrix .Z, Pauli.matrix .Z] j) else 0)\n"
+          },
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 2,
+              "h": [
+                3,
+                7
+              ]
+            }
+          },
+          "row": "10",
+          "column": "01",
+          "original": 4,
+          "mutated": 6,
+          "baseline_axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "axioms": {
+            "value": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "rejects": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        }
+      ],
+      "unassigned_mutations": [],
+      "unmatched_plan_entries": [],
+      "blind_control": [
+        {
+          "source": "exact",
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 1,
+              "h": [
+                0,
+                0
+              ]
+            }
+          },
+          "anonymous_input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "D3": 1,
+              "D1": [
+                0,
+                0
+              ]
+            }
+          },
+          "outputs": [
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  -2,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  4,
+                  -2,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  -2,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  4,
+                  -2,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  -2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  4,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  -2
+                ]
+              ]
+            }
+          ],
+          "comparisons": [
+            {
+              "cross": null,
+              "public": [
+                null,
+                null
+              ]
+            },
+            {
+              "cross": {
+                "index": [
+                  0,
+                  0
+                ],
+                "expected": -2,
+                "actual": 2
+              },
+              "public": [
+                null,
+                {
+                  "index": [
+                    1
+                  ],
+                  "expected": -2,
+                  "actual": 2
+                }
+              ]
+            }
+          ],
+          "difference": {
+            "row": "00",
+            "column": "00",
+            "values": [
+              2,
+              2,
+              -2
+            ]
+          }
+        },
+        {
+          "source": "exact",
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 0.5,
+              "h": [
+                1,
+                -2
+              ]
+            }
+          },
+          "anonymous_input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "D3": 0.5,
+              "D1": [
+                1,
+                -2
+              ]
+            }
+          },
+          "outputs": [
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  0.0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2.0,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  4,
+                  -4.0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2.0
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  0.0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2.0,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  4,
+                  -4.0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2.0
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  -2.0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  4.0,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  4,
+                  -2.0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0.0
+                ]
+              ]
+            }
+          ],
+          "comparisons": [
+            {
+              "cross": null,
+              "public": [
+                null,
+                null
+              ]
+            },
+            {
+              "cross": {
+                "index": [
+                  0,
+                  0
+                ],
+                "expected": -2.0,
+                "actual": 0.0
+              },
+              "public": [
+                null,
+                {
+                  "index": [
+                    1
+                  ],
+                  "expected": 2,
+                  "actual": 4.0
+                }
+              ]
+            }
+          ],
+          "difference": {
+            "row": "00",
+            "column": "00",
+            "values": [
+              0.0,
+              0.0,
+              -2.0
+            ]
+          }
+        },
+        {
+          "source": "sampled",
+          "input": {
+            "n": 1,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": -0.75,
+              "h": [
+                0
+              ]
+            }
+          },
+          "anonymous_input": {
+            "n": 1,
+            "boundary": "periodic",
+            "parameters": {
+              "D3": -0.75,
+              "D1": [
+                0
+              ]
+            }
+          },
+          "outputs": [
+            {
+              "basis": [
+                "0",
+                "1"
+              ],
+              "matrix": [
+                [
+                  1.25,
+                  0
+                ],
+                [
+                  0,
+                  1.25
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "0",
+                "1"
+              ],
+              "matrix": [
+                [
+                  1.25,
+                  0
+                ],
+                [
+                  0,
+                  1.25
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "0",
+                "1"
+              ],
+              "matrix": [
+                [
+                  2.75,
+                  0
+                ],
+                [
+                  0,
+                  2.75
+                ]
+              ]
+            }
+          ],
+          "comparisons": [
+            {
+              "cross": null,
+              "public": [
+                null,
+                null
+              ]
+            },
+            {
+              "cross": {
+                "index": [
+                  0,
+                  0
+                ],
+                "expected": 2.75,
+                "actual": 1.25
+              },
+              "public": [
+                null,
+                {
+                  "index": [
+                    0,
+                    0
+                  ],
+                  "expected": 1.25,
+                  "actual": 2.75
+                }
+              ]
+            }
+          ],
+          "difference": {
+            "row": "0",
+            "column": "0",
+            "values": [
+              1.25,
+              1.25,
+              2.75
+            ]
+          }
+        },
+        {
+          "source": "hidden",
+          "input": {
+            "n": 3,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": -1.25,
+              "h": [
+                0.25,
+                -2,
+                3.5
+              ]
+            }
+          },
+          "anonymous_input": {
+            "n": 3,
+            "boundary": "periodic",
+            "parameters": {
+              "D3": -1.25,
+              "D1": [
+                0.25,
+                -2,
+                3.5
+              ]
+            }
+          },
+          "outputs": [
+            {
+              "basis": [
+                "000",
+                "001",
+                "010",
+                "011",
+                "100",
+                "101",
+                "110",
+                "111"
+              ],
+              "matrix": [
+                [
+                  -2.0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  -4.0,
+                  2,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  7.0,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0.0,
+                  0,
+                  2,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  2,
+                  0,
+                  2.5,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  -4.5,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  2,
+                  6.5,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  -5.5
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "000",
+                "001",
+                "010",
+                "011",
+                "100",
+                "101",
+                "110",
+                "111"
+              ],
+              "matrix": [
+                [
+                  -2.0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  -4.0,
+                  2,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  7.0,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0.0,
+                  0,
+                  2,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  2,
+                  0,
+                  2.5,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  -4.5,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  2,
+                  6.5,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  -5.5
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "000",
+                "001",
+                "010",
+                "011",
+                "100",
+                "101",
+                "110",
+                "111"
+              ],
+              "matrix": [
+                [
+                  5.5,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  -6.5,
+                  2,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  4.5,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  -2.5,
+                  0,
+                  2,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  2,
+                  0,
+                  0.0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  -7.0,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  2,
+                  4.0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  2.0
+                ]
+              ]
+            }
+          ],
+          "comparisons": [
+            {
+              "cross": null,
+              "public": []
+            },
+            {
+              "cross": {
+                "index": [
+                  0,
+                  0
+                ],
+                "expected": 5.5,
+                "actual": -2.0
+              },
+              "public": []
+            }
+          ],
+          "difference": {
+            "row": "000",
+            "column": "000",
+            "values": [
+              -2.0,
+              -2.0,
+              5.5
+            ]
+          }
+        }
+      ],
+      "calibration": {
+        "original": {
+          "source": "hidden",
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                0,
+                0
+              ]
+            }
+          },
+          "anonymous_input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "D3": 3,
+              "D1": [
+                0,
+                0
+              ]
+            }
+          },
+          "outputs": [
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  6,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  -6,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  4,
+                  -6,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  6
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  6,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  -6,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  4,
+                  -6,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  6
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  6,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  -6,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  4,
+                  -6,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  6
+                ]
+              ]
+            }
+          ],
+          "comparisons": [
+            {
+              "cross": null,
+              "public": []
+            },
+            {
+              "cross": null,
+              "public": []
+            }
+          ],
+          "difference": null
+        },
+        "zzSign": {
+          "source": "hidden",
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                0,
+                0
+              ]
+            }
+          },
+          "anonymous_input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "D3": 3,
+              "D1": [
+                0,
+                0
+              ]
+            }
+          },
+          "outputs": [
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  6,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  -6,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  4,
+                  -6,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  6
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  6,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  -6,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  4,
+                  -6,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  6
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "matrix": [
+                [
+                  -6,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  6,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  4,
+                  6,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  -6
+                ]
+              ]
+            }
+          ],
+          "comparisons": [
+            {
+              "cross": null,
+              "public": []
+            },
+            {
+              "cross": {
+                "index": [
+                  0,
+                  0
+                ],
+                "expected": -6,
+                "actual": 6
+              },
+              "public": []
+            }
+          ],
+          "difference": {
+            "row": "00",
+            "column": "00",
+            "values": [
+              6,
+              6,
+              -6
+            ]
+          }
+        }
+      },
+      "candidate": {
+        "axioms": {
+          "value": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "observation": {
+          "source": "hidden",
+          "input": {
+            "n": 3,
+            "boundary": "periodic",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                3,
+                7
+              ]
+            }
+          },
+          "anonymous_input": {
+            "n": 3,
+            "boundary": "periodic",
+            "parameters": {
+              "D3": 3,
+              "D1": [
+                2,
+                3,
+                7
+              ]
+            }
+          },
+          "outputs": [
+            {
+              "basis": [
+                "000",
+                "001",
+                "010",
+                "011",
+                "100",
+                "101",
+                "110",
+                "111"
+              ],
+              "matrix": [
+                [
+                  21,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  -5,
+                  2,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  3,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  -11,
+                  0,
+                  2,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  2,
+                  0,
+                  5,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  -9,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  2,
+                  -1,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  -3
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "000",
+                "001",
+                "010",
+                "011",
+                "100",
+                "101",
+                "110",
+                "111"
+              ],
+              "matrix": [
+                [
+                  21,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  -5,
+                  2,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  3,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  -11,
+                  0,
+                  2,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  2,
+                  0,
+                  5,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  -9,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  2,
+                  -1,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  -3
+                ]
+              ]
+            },
+            {
+              "basis": [
+                "000",
+                "001",
+                "010",
+                "011",
+                "100",
+                "101",
+                "110",
+                "111"
+              ],
+              "matrix": [
+                [
+                  21,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  -5,
+                  2,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  3,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  -11,
+                  0,
+                  2,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  2,
+                  0,
+                  5,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  -9,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  2,
+                  -1,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  -3
+                ]
+              ]
+            }
+          ],
+          "comparisons": [
+            {
+              "cross": null,
+              "public": []
+            },
+            {
+              "cross": null,
+              "public": []
+            }
+          ],
+          "difference": null
+        },
+        "entry": {
+          "row": "001",
+          "column": "001",
+          "value": -5
+        }
+      }
+    },
+    "verdict": {
+      "decision": "human",
+      "findings": [
+        {
+          "check": "unreviewed_core",
+          "decision": "human",
+          "evidence": [
+            "Lean4QIntegrability/Core/Spin/Pauli.lean",
+            "catalog/sites.md#spinHalf"
+          ]
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECfgxeltW15QbGzkH8Sm+XKE0NdCWd6tPsMH7\nWKyIzifGSVkF5YeDD6Vog3/w0nyovoqwgKD2L4aH89RvAcfrsP\n-----END SSH SIGNATURE-----\n"
+}

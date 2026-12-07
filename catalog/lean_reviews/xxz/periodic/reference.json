@@ -1,0 +1,15 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "c23cfb87e6c4d7ab4732ea4ee3022a6acfdb6c2453f6c18f42788c695fc0b315",
+    "model": "gpt-6.2-astra",
+    "session": "01a25050-0aa6-7332-8b43-d045f50ae2fa",
+    "answer": {
+      "model_one_site": "fun (p : Parameters) (s t : Fin 1 → Fin 2) => if s 0 = t 0 then 2 + (p.Δ : ℂ) else 0",
+      "model_one_site_hypothesis": "fun (p : Parameters) => p.h 1 0 = 0",
+      "allowed_sizes": "fun (N : ℕ) => 1 ≤ N",
+      "rationale": "The row allows every real Δ and requires h₁,₀ = 0. Since H₁ = (2 + Δ)I, matching spins give 2 + Δ and differing spins give zero. The periodic settings allow every N ≥ 1."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECAko0sB9Aao3lv52BbJrOV31/NnEdIbAoWOl\nC/yRR+vxh573XMCrkGoYf38J2dqfRv3c6+xrhNrWwXnNxtg5AC\n-----END SSH SIGNATURE-----\n"
+}
