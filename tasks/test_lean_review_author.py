@@ -23,6 +23,7 @@ from lean_review import (
     conditions,
     discrepancy,
     pipeline,
+    proposals,
     reference,
     sessions,
     units,
@@ -338,6 +339,16 @@ def proposal(change, request, row, original, mutated):
 
 SIGN = proposal("Reverse the sign of the bond.", ring(2), "00", -2, 2)
 SELF_BOND = proposal("Drop the bond of the one-site ring.", ring(1), "0", -1, 0)
+# The ring as its author leaves it for a first run: CASES holds the blind control
+# alone, and the other mutations wait for the proposals of the review.
+RING_TABLES = {
+    "BLIND_CONTROL": "sign",
+    "VARIANTS": {
+        "selfBond": CHAIN_BOUNDARIES["periodic"]["VARIANTS"]["selfBond"],
+        "double": ("(-(p.J : ℂ))", "(-2 * (p.J : ℂ))"),
+    },
+    "CASES": {"sign": (ring(1), "0", "0", -1, 1)},
+}
 # The fixture below takes every Core and catalog unit as approved.
 UNREVIEWED = units.unreviewed
 REQUIRED = (
@@ -353,8 +364,10 @@ class ReviewFixture(AuthorFixture):
     def setUp(self):
         super().setUp()
         (self.target / "target.py").write_text(CHAIN_TABLES + 'FIELD_TYPES = "J : ℝ"\n')
-        self.checks().write_text(RING_CHECKS)
+        self.tables(RING_TABLES)
         self.asked = []
+        # What the two upstream programs compute: the chain as it is specified.
+        self.upstream = ("original", "original")
         self.answers = {
             "reference": dict(RING_REFERENCE),
             NAME + "-original-blind": {"code": "original", "reading": "", "ambiguities": []},
@@ -387,6 +400,7 @@ class ReviewFixture(AuthorFixture):
             patch.object(spin_half, "prove", kernel),
             patch.object(probes, "prove", kernel),
             patch.object(discrepancy, "prove", kernel),
+            patch.object(proposals, "prove", kernel),
             patch.object(units, "unreviewed", return_value=[]),
             patch.object(review_lean, "policy", self.policy),
             patch.object(review_lean, "check_coverage"),
@@ -398,6 +412,20 @@ class ReviewFixture(AuthorFixture):
             patch.object(conditions, "prove", self.check_file_proofs),
         ):
             self.enterContext(context)
+
+    def tables(self, tables):
+        """Write the tables of the ring, with its completed check file and an empty plan."""
+        self.write_tables("periodic", tables)
+        self.checks().write_text(RING_CHECKS)
+        self.plan()
+
+    def plan(self, *assigned, **stale):
+        """Write the proof plan: (proposal, assignment) pairs, then entries by their key."""
+        found = {pipeline.fingerprint(m): v for m, v in assigned} | stale
+        save(self.target / "boundaries" / "periodic" / "proof_plan.json", {"mutations": found})
+
+    def report(self):
+        return read(self.work / NAME / "periodic" / "report.json")
 
     def policy(self, name, boundary):
         files = review_lean.registry.files(name, boundary)
@@ -439,9 +467,10 @@ class ReviewFixture(AuthorFixture):
     def matrices(self, report, blind, aliases, *, boundary="periodic", replay=True, extra=None):
         """The two upstream programs and a blind reading, at the signed case or at a probe."""
         request = extra or ring(1)
-        upstream, third = matrix(request), matrix(request, blind["code"])
-        difference = None if upstream == third else {"index": [0, 0]}
-        outputs = [upstream, upstream, third]
+        first, second = (matrix(request, variant) for variant in self.upstream)
+        third = matrix(request, blind["code"])
+        difference = None if first == third else {"index": [0, 0]}
+        outputs = [first, second, third]
         return [{"source": "exact", "input": request, "outputs": outputs, "difference": difference}]
 
     def check_file_proofs(self, name, source, variant="original", boundary="periodic"):
@@ -568,13 +597,6 @@ class EarlyStopTests(ReviewFixture):
 class ReportTests(ReviewFixture):
     """A report follows from the frozen stages and the files of the target."""
 
-    def plan(self, **assigned):
-        path = self.target / "boundaries" / "periodic" / "proof_plan.json"
-        save(path, {"mutations": {pipeline.fingerprint(m): v for m, v in assigned.values()}})
-
-    def report(self):
-        return read(self.work / NAME / "periodic" / "report.json")
-
     def frozen(self):
         folder = self.work / NAME / "periodic"
         return {p.name: p.read_bytes() for p in folder.iterdir() if p.name != "report.json"}
@@ -586,7 +608,7 @@ class ReportTests(ReviewFixture):
         self.assertEqual(first["payload"]["verdict"]["decision"], "needs_proof")
         stages, asked = self.frozen(), list(self.asked)
         # A replay signs nothing, so it cannot follow the plan that changed.
-        self.plan(a=(SIGN, "sign"), b=(SELF_BOND, "selfBond"))
+        self.plan((SIGN, "sign"), (SELF_BOND, "selfBond"))
         with self.assertRaisesRegex(ValueError, "Stale report.*`run` issues it again"):
             self.main("replay", "--boundary", "periodic")
         self.assertEqual(self.report(), first)
@@ -620,7 +642,7 @@ class ReportTests(ReviewFixture):
         )  # fmt: skip
 
     def test_an_approved_report_is_not_replaced(self):
-        self.plan(a=(SIGN, "sign"), b=(SELF_BOND, "selfBond"))
+        self.plan((SIGN, "sign"), (SELF_BOND, "selfBond"))
         unit = ["catalog/sites.md#spinHalf"]
         with patch.object(units, "unreviewed", return_value=unit):
             self.assertEqual(self.main("run", "--boundary", "periodic")[0], 2)
@@ -717,6 +739,315 @@ class ReportTests(ReviewFixture):
         self.assertNotEqual(read(report), first)
         self.assertEqual(self.asked, ["reference", "reveal"])
         self.assertEqual(self.main("replay", "--condition", "nonzero")[0], 0)
+
+
+DOUBLE = proposal("Double the coupling of the bond.", ring(2), "00", -2, -4)
+# The same change with a mutated value that the reviewer got wrong, and with a wrong
+# reading of the registered value.
+WRONG_MUTATED = {**DOUBLE, "mutated": -5}
+WRONG_ORIGINAL = {**DOUBLE, "original": -3}
+# An entry at which the proposed change makes no difference.
+BLIND_ENTRY = proposal("Drop the bond of the one-site ring.", ring(2), "00", -2, 0)
+
+
+class ProposalTests(ReviewFixture):
+    """A proposed mutation is settled on the entry that its reviewer named."""
+
+    def issue(self, *assigned, mutations=None, **stale):
+        """Run the review with these proposals and this plan. Returns status and result."""
+        if mutations is not None:
+            self.answers[NAME + "-audit"]["mutations"] = mutations
+        self.plan(*assigned, **stale)
+        status, printed = self.main("run", "--boundary", "periodic")
+        payload = self.report()["payload"]
+        rows = {row["change"]: row for row in payload["result"]["mutations"]}
+        return status, payload, rows, printed
+
+    def settle(self, mutations, *assigned, controls=()):
+        plan = {"mutations": {pipeline.fingerprint(m): v for m, v in assigned}}
+        return proposals.settle_all(
+            NAME, "periodic", {}, {"code": "original"}, {}, mutations, plan, controls
+        )
+
+    def test_the_audit_is_asked_for_an_entry_and_both_values(self):
+        prompt = (pipeline.HERE / "audit.md").read_text()
+        self.assertIn(
+            "For a model each has change, input, row, column, original, mutated and reason",
+            prompt,
+        )
+        self.assertIn("For a criterion each has change, discriminating test and reason", prompt)
+        material = {}
+        spin_half.reveal(NAME, material, "periodic")
+        self.assertIn(
+            "an object with change, input, row, column, original, mutated and reason",
+            material["proposed_controls"],
+        )
+
+    def test_a_proposal_has_the_form_the_audit_is_asked_for(self):
+        proposals.validate(NAME, "periodic", [SIGN, SELF_BOND, {**DOUBLE, "mutated": [0, -4]}])
+        free = {"change": "Reverse the sign.", "discriminating_test": "N=2: -2 → 2", "reason": "r"}
+        for row, message in (
+            (free, "an object with change, input, row, column, original, mutated, reason"),
+            ({**SIGN, "change": " "}, "change is a sentence"),
+            ({**SIGN, "input": {**ring(2), "boundary": "openFree"}}, "on the boundary periodic"),
+            ({**SIGN, "input": ring(4), "row": "0000", "column": "0000"}, "from 1 to 3"),
+            ({**SIGN, "input": {"n": 2, "boundary": "periodic"}}, "n, boundary and parameters"),
+            ({**SIGN, "row": "0"}, "row is a string of 2 characters 0 and 1"),
+            ({**SIGN, "column": "0a"}, "column is a string of 2 characters"),
+            ({**SIGN, "original": -2.0}, "original is an integer or"),
+            ({**SIGN, "mutated": [2, 0, 0]}, "mutated is an integer or"),
+            ({**SIGN, "input": ring(2, "1/2")}, "the input is not exact"),
+        ):
+            with self.subTest(message=message), self.assertRaisesRegex(
+                ValueError, "Invalid proposed mutation 2: .*" + message
+            ):
+                proposals.validate(NAME, "periodic", [SELF_BOND, row])
+        with self.assertRaisesRegex(ValueError, "same mutation twice"):
+            proposals.validate(NAME, "periodic", [SIGN, dict(SIGN)])
+        # The run refuses an audit in another form where it accepts the answer.
+        self.answers[NAME + "-audit"]["mutations"] = [free]
+        with self.assertRaisesRegex(ValueError, "Invalid proposed mutation 1"):
+            self.main("run", "--boundary", "periodic")
+        self.assertNotIn("report", self.stages())
+
+    def test_the_kernel_settles_a_proposal_on_its_own_entry(self):
+        status, payload, rows, _ = self.issue(
+            (SIGN, "sign"), (SELF_BOND, "selfBond"), (DOUBLE, "double"),
+            mutations=[SIGN, SELF_BOND, DOUBLE],
+        )  # fmt: skip
+        self.assertEqual(status, 0)
+        self.assertEqual(payload["format"], "lean-review-v8")
+        self.assertEqual(payload["verdict"], {"decision": "pass", "findings": []})
+        self.assertEqual(payload["result"]["unassigned_mutations"], [])
+        # CASES holds the blind control alone. The other mutations need no row there.
+        self.assertEqual(list(payload["result"]["controls"]), ["sign"])
+        row = rows[DOUBLE["change"]]
+        self.assertEqual(
+            {k: row[k] for k in ("outcome", "variant", "input", "row", "column", "original", "mutated")},
+            {"outcome": "caught", "variant": "double", "input": ring(2), "row": "00",
+             "column": "00", "original": -2, "mutated": -4},
+        )  # fmt: skip
+        self.assertEqual(row["fingerprint"], pipeline.fingerprint(DOUBLE))
+        self.assertEqual(set(row["axioms"]), {"value", "rejects"})
+        self.assertEqual(set(row["baseline_axioms"]), {"value"})
+        (patched,) = row["patch"].values()
+        self.assertIn("+  (-2 * (p.J : ℂ))", patched)
+        self.assertNotIn("proposed", row)
+        self.assertEqual(rows[SELF_BOND["change"]]["mutated"], 0)
+
+    def test_a_mutation_that_is_not_the_proposed_change_settles_nothing(self):
+        # The plan names the reversed sign for the proposal to double the coupling.
+        status, payload, rows, printed = self.issue(
+            (SIGN, "sign"), (DOUBLE, "sign"), (SELF_BOND, "missing"),
+            mutations=[SIGN, DOUBLE, SELF_BOND],
+        )  # fmt: skip
+        self.assertEqual(status, 2)
+        self.assertEqual(payload["verdict"]["decision"], "needs_proof")
+        self.assertEqual(rows[SIGN["change"]]["outcome"], "caught")
+        self.assertEqual(rows[DOUBLE["change"]]["outcome"], "unsettled")
+        self.assertIn("patched by sign has the value -4", rows[DOUBLE["change"]]["reason"])
+        self.assertIn("VARIANTS has no mutation missing", rows[SELF_BOND["change"]]["reason"])
+        pending = payload["result"]["unassigned_mutations"]
+        self.assertEqual(
+            [row["fingerprint"] for row in pending],
+            [pipeline.fingerprint(m) for m in (DOUBLE, SELF_BOND)],
+        )
+        self.assertIn("proposed mutations: 1 caught, 2 unsettled", printed)
+
+    def test_a_proposal_without_an_assignment_needs_one(self):
+        status, payload, rows, _ = self.issue((SIGN, ""), mutations=[SIGN, SELF_BOND])
+        self.assertEqual(status, 2)
+        self.assertEqual({row["outcome"] for row in rows.values()}, {"unassigned"})
+        (finding,) = payload["verdict"]["findings"]
+        self.assertEqual((finding["check"], finding["decision"]), ("mutations", "needs_proof"))
+        self.assertEqual(len(finding["evidence"]), 2)
+
+    def test_wrong_numbers_are_restated_in_the_plan_and_confirmed_by_a_person(self):
+        for wrong, reason in (
+            (WRONG_MUTATED, "patched by double has the value -5"),
+            (WRONG_ORIGINAL, "gives -2 at this entry and the proposal states the original value -3"),
+        ):
+            with self.subTest(proposal=wrong):
+                (row,) = self.settle([wrong], (wrong, "double"))
+                self.assertEqual(row["outcome"], "unsettled")
+                self.assertIn(reason, row["reason"])
+                self.assertIn("The plan can restate the value", row["reason"])
+                # The author's value is proved as well, and not taken on trust.
+                (row,) = self.settle([wrong], (wrong, {"variant": "double", "mutated": -6}))
+                self.assertEqual(row["outcome"], "unsettled")
+                self.assertIn("has the value -6 at this entry as restated", row["reason"])
+                restated = {"variant": "double", "mutated": -4}
+                (row,) = self.settle([wrong], (wrong, restated))
+                self.assertEqual(
+                    (row["outcome"], row["original"], row["mutated"]), ("restated", -2, -4)
+                )
+                self.assertEqual(
+                    row["proposed"],
+                    {"input": ring(2), "row": "00", "column": "00", "specified": -2,
+                     "original": wrong["original"], "mutated": wrong["mutated"]},
+                )  # fmt: skip
+                self.assertEqual(row["restated"], restated)
+                self.assertEqual(set(row["axioms"]), {"value", "rejects"})
+        # Numbers that were right all along need no person, restated or not.
+        (row,) = self.settle([DOUBLE], (DOUBLE, {"variant": "double", "mutated": -4}))
+        self.assertEqual(row["outcome"], "caught")
+        status, payload, rows, _ = self.issue(
+            (SIGN, "sign"), (WRONG_MUTATED, {"variant": "double", "mutated": -4}),
+            mutations=[SIGN, WRONG_MUTATED],
+        )  # fmt: skip
+        self.assertEqual(status, 2)
+        self.assertEqual(payload["verdict"]["decision"], "human")
+        (finding,) = payload["verdict"]["findings"]
+        self.assertEqual(finding["decision"], "human")
+        self.assertEqual(finding["check"], "mutation " + pipeline.fingerprint(WRONG_MUTATED)[:12])
+        self.assertEqual(finding["proposed"]["mutated"], -5)
+        self.assertEqual(finding["restated"]["mutated"], -4)
+        self.assertIn("Confirm that the mutation is the proposed change", finding["evidence"])
+
+    def test_an_entry_that_tells_nothing_apart_is_restated_with_another(self):
+        (row,) = self.settle([BLIND_ENTRY], (BLIND_ENTRY, "selfBond"))
+        self.assertEqual(row["outcome"], "unsettled")
+        (row,) = self.settle([BLIND_ENTRY], (BLIND_ENTRY, {"variant": "selfBond", "mutated": -2}))
+        self.assertIn("does not tell the mutation apart", row["reason"])
+        moved = {"variant": "selfBond", "mutated": 0, "input": ring(1), "row": "0", "column": "0"}
+        (row,) = self.settle([BLIND_ENTRY], (BLIND_ENTRY, moved))
+        self.assertEqual(
+            (row["outcome"], row["input"], row["row"], row["original"], row["mutated"]),
+            ("restated", ring(1), "0", -1, 0),
+        )
+        self.assertEqual(row["proposed"]["input"], ring(2))
+        # The plan gives an entry whole, on this boundary, or not at all.
+        for entry, message in (
+            ({"variant": "selfBond", "mutated": 0, "row": "0"}, "input, row and column together"),
+            ({**moved, "input": {**ring(1), "boundary": "openFree"}}, "on the boundary periodic"),
+            ({"variant": "selfBond"}, "an object with variant and mutated"),
+            ({"variant": "selfBond", "mutated": 0.5}, "mutated is an integer"),
+            (["selfBond"], "the name of a mutation, or an object"),
+        ):
+            self.plan((BLIND_ENTRY, entry))
+            with self.assertRaisesRegex(ValueError, "proof_plan.json, entry .*" + message):
+                self.main("run", "--boundary", "periodic")
+        self.assertEqual(self.asked, [])
+
+    def test_a_registered_value_that_differs_from_the_specification_rejects(self):
+        # Both upstream programs double the coupling. The registered chain does not.
+        self.upstream = ("double", "double")
+        result = {
+            "observations": [],
+            "candidate": {"observation": {"difference": None}},
+            "mutations": self.settle([SIGN], (SIGN, "sign")),
+        }
+        (row,) = result["mutations"]
+        self.assertEqual(row["outcome"], "differs")
+        self.assertEqual(
+            (row["baseline"]["outcome"], row["baseline"]["specified"], row["baseline"]["registered"]),
+            ("confirmed", -4, -2),
+        )
+        result["unassigned_mutations"] = proposals.pending(result["mutations"])
+        verdict = review_lean.adjudicate(NAME, {"checks": {}}, result)
+        self.assertEqual(verdict["decision"], "revise")
+        (finding,) = verdict["findings"]
+        self.assertEqual(finding["counterexample"]["registered"], -2)
+        # Restating the entry in the plan does not skip the entry of the proposal.
+        moved = {"variant": "sign", "mutated": 1, "input": ring(1), "row": "0", "column": "0"}
+        (row,) = self.settle([SIGN], (SIGN, moved))
+        self.assertEqual(row["outcome"], "differs")
+        # Without a common upstream value a person decides.
+        self.upstream = ("original", "double")
+        result["mutations"] = self.settle([SIGN], (SIGN, "sign"))
+        verdict = review_lean.adjudicate(NAME, {"checks": {}}, result)
+        self.assertEqual(verdict["decision"], "human")
+        self.assertIn("no common exact value", verdict["findings"][0]["unverified"])
+
+    def test_a_mutation_outside_the_hamiltonian_is_confirmed_by_a_person(self):
+        self.tables(RING_TABLES | {"DOMAIN_VARIANTS": {"oddSizes": ("a", "b")}})
+        rows = self.settle([SIGN, SELF_BOND], (SIGN, "oddSizes"), (SELF_BOND, "oddSizes"),
+                           controls={"oddSizes": {"result": "caught"}})  # fmt: skip
+        self.assertEqual([row["outcome"] for row in rows], ["named", "named"])
+        findings = proposals.findings(rows)
+        self.assertEqual({f["decision"] for f in findings}, {"human"})
+        self.assertIn("by proofs of its own and not at the proposed entry", findings[0]["evidence"])
+        # A domain mutation that the kernel did not catch settles nothing.
+        (row, _) = self.settle([SIGN, SELF_BOND], (SIGN, "oddSizes"))
+        self.assertEqual(row["outcome"], "unsettled")
+
+    def test_equal_entries_are_proved_once(self):
+        asked = []
+
+        def counting(name, source, variant="original", boundary="periodic"):
+            asked.append(variant)
+            return kernel(name, source, variant, boundary)
+
+        other = {**SIGN, "change": "Negate the coupling."}
+        with (
+            patch.object(discrepancy, "prove", counting),
+            patch.object(proposals, "prove", counting),
+        ):
+            rows = self.settle([SIGN, other, DOUBLE], (SIGN, "sign"), (other, "sign"), (DOUBLE, "double"))
+        self.assertEqual([row["outcome"] for row in rows], ["caught"] * 3)
+        self.assertEqual(sorted(asked), ["double", "original", "sign"])
+
+    def test_the_plan_command_lists_every_proposal_with_its_fingerprint(self):
+        self.answers[NAME + "-audit"]["mutations"] = [SIGN, SELF_BOND, WRONG_MUTATED]
+        with self.assertRaisesRegex(ValueError, "No frozen audit"):
+            self.main("plan", "--boundary", "periodic")
+        self.assertEqual(self.main("run", "--boundary", "periodic")[0], 2)
+        restated = {"variant": "double", "mutated": -4}
+        self.plan((SIGN, "sign"), (WRONG_MUTATED, restated), earlier="closing")
+        status, printed = self.main("plan", "--boundary", "periodic")
+        self.assertEqual(status, 0)
+        self.assertIn(f"{NAME}/periodic: 3 proposed mutations", printed)
+        self.assertIn(
+            f"{pipeline.fingerprint(SIGN)}\n  change: Reverse the sign of the bond.\n"
+            '  entry:  n=2 {"J":1} <00|H|00>, original -2, mutated 2\n  plan:   sign\n',
+            printed,
+        )
+        self.assertIn(
+            f"{pipeline.fingerprint(SELF_BOND)}\n  change: Drop the bond of the one-site ring.\n"
+            '  entry:  n=1 {"J":1} <0|H|0>, original -1, mutated 0\n'
+            "  plan:   unassigned, not in the plan\n",
+            printed,
+        )
+        self.assertIn('plan:   double, restated {"mutated":-4}', printed)
+        self.assertIn(
+            "Entries of the plan that match no proposal of this audit:\n  earlier: \"closing\"",
+            printed,
+        )
+        # Listing writes nothing.
+        path = self.target / "boundaries" / "periodic" / "proof_plan.json"
+        before = read(path)
+        self.assertNotIn(pipeline.fingerprint(SELF_BOND), before["mutations"])
+        status, printed = self.main("plan", "--boundary", "periodic", "--write")
+        self.assertIn("Added 1 entries", printed)
+        after = read(path)["mutations"]
+        # Every entry is kept as it was, the stale one included, and the new one is empty.
+        self.assertEqual(
+            list(after.items()), [*before["mutations"].items(), (pipeline.fingerprint(SELF_BOND), "")]
+        )
+        status, printed = self.main("plan", "--boundary", "periodic", "--write")
+        self.assertIn("plan:   unassigned\n", printed)
+        self.assertNotIn("Added", printed)
+        self.assertEqual(read(path)["mutations"], after)
+        self.plan((SIGN, "sing"))
+        self.assertIn("sing (no mutation of this name)", self.main("plan", "--boundary", "periodic")[1])
+
+    def test_a_run_reports_the_plan_entries_that_match_no_proposal(self):
+        status, payload, rows, printed = self.issue(
+            (SIGN, "sign"), (SELF_BOND, "selfBond"), earlier="double"
+        )
+        self.assertEqual(status, 0)
+        self.assertEqual(payload["result"]["unmatched_plan_entries"], ["earlier"])
+        self.assertIn(
+            "proof_plan.json: entry earlier matches no proposal of the frozen audit", printed
+        )
+
+    def test_the_patch_of_an_assigned_mutation_is_checked_before_any_session(self):
+        tables = RING_TABLES | {"VARIANTS": {"double": ("(-(q.J : ℂ))", "x")}}
+        self.tables(tables)
+        self.plan((DOUBLE, "double"))
+        with self.assertRaisesRegex(ValueError, "periodic/double: the old text occurs 0 times"):
+            self.main("run", "--boundary", "periodic")
+        self.assertEqual(self.asked, [])
 
 
 if __name__ == "__main__":

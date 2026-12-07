@@ -8,7 +8,15 @@ from pathlib import Path
 
 import tomllib
 from catalog_paths import mappings
-from lean_review import checks, conditions, discrepancy, reference, registry, units
+from lean_review import (
+    checks,
+    conditions,
+    discrepancy,
+    proposals,
+    reference,
+    registry,
+    units,
+)
 from lean_review.crosswalk import review_crosswalk
 from lean_review.packet import (
     HERE,
@@ -41,7 +49,7 @@ from model_review.packet import digest
 from model_review.signatures import authenticated
 from model_review.storage import read
 
-FORMAT = "lean-review-v7"
+FORMAT = "lean-review-v8"
 # Tools that only the receipts of subdomain predicates run. They bind these themselves.
 CONDITION_TOOLS = ("conditions.py", "condition-reference.md", "condition-reveal.md")
 # The exit status of a run that stopped for the author of a check file. 0 is a pass,
@@ -49,6 +57,7 @@ CONDITION_TOOLS = ("conditions.py", "condition-reference.md", "condition-reveal.
 WAITING_FOR_AUTHOR = 3
 HELP = {
     "reference": "Print the frozen reference as the check file states it, or write it there",
+    "plan": "List the proposed mutations of the frozen audit with their place in the proof plan",
 }
 
 
@@ -157,6 +166,8 @@ def adjudicate(name, audit, result, boundary="periodic", unreviewed=()):
         findings.append(
             {"check": "mutations", "decision": "needs_proof", "evidence": pending}
         )
+    if TARGETS[name] == "models":
+        findings.extend(proposals.findings(result.get("mutations", ())))
     findings.extend(registry.optional(name, "findings", result) or [])
     if TARGETS[name] == "criteria" and not result["candidate"]["witness"]:
         findings.append(
@@ -328,6 +339,12 @@ def review_target(name, boundary, work, key, base, seen):
     print(f"{name}/{boundary}: {decision}, report SHA-256 {sha}", flush=True)
     for finding in verdict["findings"]:
         print(" ", finding)
+    outcomes = [row["outcome"] for row in result.get("mutations", ())]
+    if outcomes:
+        counts = ", ".join(f"{outcomes.count(o)} {o}" for o in dict.fromkeys(outcomes))
+        print(f"  proposed mutations: {counts}")
+    for stale in result.get("unmatched_plan_entries", ()):
+        print(f"  proof_plan.json: entry {stale} matches no proposal of the frozen audit")
     for kind in ("tasks", "proof_targets"):
         print(f"  affected {kind}:", ", ".join(pilot.impact[kind]) or "none")
     return decision
@@ -417,7 +434,7 @@ def main():
     cmds = parser.add_subparsers(dest="cmd", required=True)
     sections = cmds.add_parser("sections", help="Compare Lean review sections")
     sections.add_argument("--base", default="HEAD")
-    for action in ("run", "replay", "check", "approve", "reference"):
+    for action in ("run", "replay", "check", "approve", "reference", "plan"):
         sub = cmds.add_parser(action, help=HELP.get(action))
         sub.add_argument(
             "--work",
@@ -430,9 +447,12 @@ def main():
         )
         if action != "check":
             sub.add_argument(
-                "--target", choices=TARGETS, required=action in ("approve", "reference")
+                "--target",
+                choices=TARGETS,
+                required=action in ("approve", "reference", "plan"),
             )
             sub.add_argument("--boundary", help="Review the model on this boundary")
+        if action not in ("check", "plan"):
             sub.add_argument(
                 "--condition", help="Review the predicate of this parameter subdomain"
             )
@@ -441,6 +461,12 @@ def main():
                 "--write",
                 action="store_true",
                 help="Put the definitions into the check file, creating it if needed",
+            )
+        elif action == "plan":
+            sub.add_argument(
+                "--write",
+                action="store_true",
+                help="Add the proposals that the proof plan lacks, with an empty assignment",
             )
         elif action != "approve":
             sub.add_argument(
@@ -487,6 +513,13 @@ def main():
         return 0
     if args.cmd == "reference":
         return reference.show(target, boundary, condition, args.work, args.write)
+    if args.cmd == "plan":
+        require(
+            TARGETS[target] == "models",
+            "`plan` lists the proposals of a model boundary. A criterion keeps the "
+            "lemmas for its mutations in a plan of its own form",
+        )
+        return proposals.show(target, boundary, args.work, args.write)
     command(["lake", "build", "--wfail"])
     command([sys.executable, "tasks/generate.py", "--check"])
     command([sys.executable, "tasks/status.py", "--check"])

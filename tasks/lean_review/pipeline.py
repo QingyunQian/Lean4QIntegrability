@@ -12,7 +12,7 @@ from model_review.signatures import authenticated, canonical, sign
 from model_review.storage import read, save
 from review_catalogs import catalog_text
 
-from . import registry, sessions
+from . import proposals, registry, sessions
 from .checks import base_checks
 from .controls import controls
 from .discrepancy import settle
@@ -119,13 +119,13 @@ def reference_prompt(name, blocks, boundary):
 
 
 def proof_plan(name, boundary):
-    """Which Lean lemma settles each proposed mutation and candidate on this boundary.
+    """Which mutation of the target stands for each mutation the unblinded review proposed.
 
     A boundary of a model keeps its plan in its own directory, always in the form
-    {"mutations": {...}}: the fingerprint of each mutation the unblinded review
-    proposed, and the name of the checked mutation that settles it. A criterion keeps
-    one plan and lists each boundary under「<target>/<boundary>」, unless the boundary
-    has a plan in a directory of its own.
+    {"mutations": {...}}: the fingerprint of each proposal, and the mutation of
+    VARIANTS that it is assigned to, see `proposals.assignment`. A criterion keeps one
+    plan with the lemmas for its mutations and its candidate and lists each boundary
+    under「<target>/<boundary>」, unless the boundary has a plan in a directory of its own.
     """
     if TARGETS[name] == "models":
         path = registry.boundary_file(name, boundary, "proof_plan.json")
@@ -137,6 +137,7 @@ def proof_plan(name, boundary):
             f"{name}: {registry.BOUNDARIES}/{boundary}/{path.name} has the one form "
             '{"mutations": {...}}, without a key for the target or the boundary',
         )
+        proposals.assignments(plan, boundary)
         return plan
     own = registry.boundary_folder(name, boundary) / "proof_plan.json"
     if own.exists():
@@ -373,6 +374,8 @@ class Pilot:
             ]
         )
         validate_audit(audit, required)
+        if TARGETS[name] == "models":
+            proposals.validate(name, boundary, audit["mutations"])
         variant = registry.settings(name, boundary).BLIND_CONTROL
         alt, control_reading = self.blind(
             name, variant, graph, aliases["constants"], boundary
@@ -402,11 +405,29 @@ class Pilot:
             all(result["binding"][k] == v for k, v in frozen["specification"].items()),
             f"Lean 复核章节在运行期间发生变化：{name}",
         )
-        result["unassigned_mutations"] = [
-            m
-            for m in audit["mutations"]
-            if plan["mutations"].get(fingerprint(m)) not in result["controls"]
-        ]
+        if TARGETS[name] == "models":
+            # Each proposal is settled on its own entry. The rows of CASES above cover
+            # the mutations that no proposal uses, such as the blind control.
+            result["mutations"] = proposals.settle_all(
+                name,
+                boundary,
+                natural,
+                blind,
+                aliases["parameters"],
+                audit["mutations"],
+                plan,
+                result["controls"],
+            )
+            result["unassigned_mutations"] = proposals.pending(result["mutations"])
+            result["unmatched_plan_entries"] = proposals.unmatched(
+                audit["mutations"], plan
+            )
+        else:
+            result["unassigned_mutations"] = [
+                m
+                for m in audit["mutations"]
+                if plan["mutations"].get(fingerprint(m)) not in result["controls"]
+            ]
         run = SimpleNamespace(
             boundary=boundary,
             natural=natural,

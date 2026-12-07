@@ -5,9 +5,10 @@ holds what every boundary shares: CATEGORY, FIELDS (upstream parameter name to L
 projection, in constructor order), FIELD_TYPES (the types of the fields) and
 parameters(req), which renders a request as a Lean term. `boundaries/<boundary>/target.py`
 holds what belongs to one boundary: BLIND_CONTROL (the mutation of the blind control)
-and CASES (for each mutation checked on this boundary, a matrix entry that tells it
-apart). Beside it lie the `Checks.lean` and the `proof_plan.json` of the boundary. A
-table of a boundary replaces the shared table of the same name.
+and CASES (a matrix entry that tells a mutation apart, for the blind control and for
+each mutation that no proposal of the audit uses). Beside it lie the `Checks.lean` and
+the `proof_plan.json` of the boundary. A table of a boundary replaces the shared table
+of the same name.
 
 The mutations of the Hamiltonian are given by VARIANTS (name to old text and new
 text) and DEFINITION, the name after `def` of the definition in `<Model>/Basic.lean`
@@ -17,11 +18,16 @@ own. The old text of a mutation has to occur exactly once in the source of that
 definition, see `controls.definition_span`. Text elsewhere in the file does not
 count, so a mutation still applies when a declaration with the same terms is added.
 
-A boundary checks the mutations that have a row in its CASES. The patch of each is
-the row of that name in the VARIANTS of the boundary, or else in the shared VARIANTS.
-A boundary can therefore add mutations of its own to the shared ones without a
-change to the shared `target.py`, and a shared mutation that changes nothing on a
-boundary has no row in the CASES of that boundary.
+The patch of a mutation is the row of that name in the VARIANTS of the boundary, or
+else in the shared VARIANTS. A boundary can therefore add mutations of its own to the
+shared ones without a change to the shared `target.py`.
+
+The audit proposes mutations, each with a matrix entry and the value before and after
+the change. The `proof_plan.json` of the boundary assigns a proposal to a mutation,
+and `proposals.settle_all` proves the two values on the entry of the proposal. Such
+a mutation needs no row in CASES. A row of CASES gives the entry for a mutation that
+no proposal brings one for. The blind control always has a row, because its
+reimplementation is checked before the audit is revealed.
 
 A chain with a restricted family also gives EXTRA_ROOTS, EXTRA_CHECKS, BLIND_NOTE,
 DOMAIN_VARIANTS and domain_sources(variant), in the `target.py` of the boundary they
@@ -41,7 +47,8 @@ from model_review.evaluate import require
 from ...checks import entry_term, prove, scalar
 from ...controls import each, patch_definition, patches
 from ...packet import declaration, mapping, module_source
-from ...pipeline import one_site_row, one_site_rows
+from ...pipeline import one_site_row, one_site_rows, proof_plan
+from ...proposals import assignments
 from ...registry import boundary_file, settings
 
 BASIS = (
@@ -100,8 +107,8 @@ def reference_prompt(name, blocks, boundary):
 
 
 def mutations(name, boundary):
-    """The patches a boundary can name in its CASES: those of its own VARIANTS, then
-    the shared ones under the names it does not define itself."""
+    """The patches a boundary can name in its CASES and its proof plan: those of its
+    own VARIANTS, then the shared ones under the names it does not define itself."""
     own = getattr(settings(name, boundary), "VARIANTS", {})
     return {**getattr(settings(name), "VARIANTS", {}), **own}
 
@@ -141,7 +148,8 @@ def preflight(name, boundary):
     """Check the tables of a boundary before a reviewer session starts.
 
     The blind control has a row in CASES, every row is on this boundary, and the patch
-    of every mutation that the boundary checks applies to the source as it stands.
+    of every mutation that the boundary checks or its proof plan names applies to the
+    source as it stands.
     """
     table = settings(name, boundary)
     cases = getattr(table, "CASES", {})
@@ -154,7 +162,12 @@ def preflight(name, boundary):
             row[0]["boundary"] == boundary,
             f"{name}/{boundary}: the case of {variant} is on another boundary",
         )
-    for variant in [*cases, *getattr(table, "DOMAIN_VARIANTS", {})]:
+    assigned = {
+        found["variant"]
+        for found in assignments(proof_plan(name, boundary), boundary).values()
+        if found and found["variant"] in mutations(name, boundary)
+    }
+    for variant in [*cases, *getattr(table, "DOMAIN_VARIANTS", {}), *sorted(assigned)]:
         patches(name, variant, boundary)
 
 
@@ -244,16 +257,19 @@ def reveal(name, material, boundary):
         "entry so that the terms that the published test rows constrain least contribute "
         "to it."
     )
-    # The reviewer proposes the mutations. Each frozen proposal then needs a
-    # kernel-checked witness against its actual patch.
+    # The reviewer proposes the mutations. Each frozen proposal is then settled by the
+    # kernel on the entry it names, see `proposals.settle_all`.
     material["proposed_controls"] = (
         "Propose the wrong writings that are most likely for this Hamiltonian, each as a "
         "separate, precise mutation: for every term its sign reversed and its coefficient "
         "rescaled, parameters or operators exchanged between terms, a term added or "
         "omitted, a site-dependent parameter made uniform or shifted by one site, and at "
         "the two shortest allowed sizes a boundary bond dropped or counted once too "
-        "often. For each give an input and a matrix entry that tell it apart, with both "
-        "values. Add other gaps you find."
+        "often. Give each as an object with change, input, row, column, original, "
+        "mutated and reason, as the instructions describe a mutation of a model: one "
+        "input of the probe protocol and one matrix entry that tell the change apart, "
+        "with the exact value of that entry before and after the change. Add other gaps "
+        "you find in the same form."
     )
 
 
