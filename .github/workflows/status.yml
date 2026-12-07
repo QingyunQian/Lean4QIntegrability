@@ -1,5 +1,9 @@
 name: status
 on: [push, pull_request]
+# A pull request runs on GitHub's test merge. Its first parent, HEAD^1, is the commit of
+# the target branch that the merge was built on, and a change is measured from there.
+# pull_request.base.sha can be older, for instance the merge just before the commit in
+# which publish-status regenerated the pages, and would count those pages as changed.
 jobs:
   bilingual-docs:
     runs-on: ubuntu-latest
@@ -44,14 +48,18 @@ jobs:
       - run: python3 -m unittest discover -s tasks -p test_model_review.py
       - name: Verify signed model reviews
         env:
-          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           MODEL_REVIEW_PUBLIC_KEY: ${{ vars.MODEL_REVIEW_PUBLIC_KEY }}
           MODEL_HUMAN_PUBLIC_KEY: ${{ vars.MODEL_HUMAN_PUBLIC_KEY }}
         run: |
-          base="$BEFORE"
-          if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
+          if [[ "$EVENT" == "pull_request" ]]; then
+            base=$(git rev-parse HEAD^1)
+          elif [[ -z "$BEFORE" || "$BEFORE" =~ ^0+$ ]]; then
             base=$(git merge-base HEAD "origin/$DEFAULT_BRANCH")
+          else
+            base="$BEFORE"
           fi
           python3 tasks/review_models.py check --base "$base"
   criterion-review:
@@ -71,11 +79,14 @@ jobs:
       - run: python3 -m unittest discover -s tasks -p test_criterion_review.py
       - name: Verify signed criterion reviews
         env:
-          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
           CRITERION_REVIEW_PUBLIC_KEY: ${{ vars.CRITERION_REVIEW_PUBLIC_KEY }}
           CRITERION_HUMAN_PUBLIC_KEY: ${{ vars.CRITERION_HUMAN_PUBLIC_KEY }}
         run: |
-          if [[ -z "$BEFORE" || "$BEFORE" =~ ^0+$ ]]; then
+          if [[ "$EVENT" == "pull_request" ]]; then
+            python3 tasks/review_criteria.py check --base "$(git rev-parse HEAD^1)"
+          elif [[ -z "$BEFORE" || "$BEFORE" =~ ^0+$ ]]; then
             python3 tasks/review_criteria.py check
           else
             python3 tasks/review_criteria.py check --base "$BEFORE"
@@ -106,7 +117,8 @@ jobs:
       - run: python3 -m unittest discover -s tasks -p 'test_lean_review*.py'
       - name: Replay signed English formalization reviews
         env:
-          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           LEAN_REVIEW_PUBLIC_KEY: ${{ vars.LEAN_REVIEW_PUBLIC_KEY }}
           LEAN_HUMAN_PUBLIC_KEY: ${{ vars.CRITERION_HUMAN_PUBLIC_KEY }}
@@ -115,9 +127,12 @@ jobs:
           CRITERION_REVIEW_PUBLIC_KEY: ${{ vars.CRITERION_REVIEW_PUBLIC_KEY }}
           CRITERION_HUMAN_PUBLIC_KEY: ${{ vars.CRITERION_HUMAN_PUBLIC_KEY }}
         run: |
-          base="$BEFORE"
-          if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
+          if [[ "$EVENT" == "pull_request" ]]; then
+            base=$(git rev-parse HEAD^1)
+          elif [[ -z "$BEFORE" || "$BEFORE" =~ ^0+$ ]]; then
             base=$(git merge-base HEAD "origin/$DEFAULT_BRANCH")
+          else
+            base="$BEFORE"
           fi
           python3 tasks/review_lean.py check --base "$base"
       # Issue the receipts of one model again in a copy, with throwaway keys. A change
@@ -125,12 +140,16 @@ jobs:
       # is what a submission adds. The rehearsal fails while its model has no receipts.
       - name: Rehearse a submission when the review tools changed
         env:
-          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          base="$BEFORE"
-          if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
+          if [[ "$EVENT" == "pull_request" ]]; then
+            base=$(git rev-parse HEAD^1)
+          elif [[ -z "$BEFORE" || "$BEFORE" =~ ^0+$ ]]; then
             base=$(git merge-base HEAD "origin/$DEFAULT_BRANCH")
+          else
+            base="$BEFORE"
           fi
           python3 tasks/rehearse_submission.py --base "$base"
   core:
@@ -153,12 +172,16 @@ jobs:
       - run: python3 tasks/check_core.py --check
       - name: Report Core changes and replay affected verification receipts
         env:
-          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          base="$BEFORE"
-          if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
+          if [[ "$EVENT" == "pull_request" ]]; then
+            base=$(git rev-parse HEAD^1)
+          elif [[ -z "$BEFORE" || "$BEFORE" =~ ^0+$ ]]; then
             base=$(git merge-base HEAD "origin/$DEFAULT_BRANCH")
+          else
+            base="$BEFORE"
           fi
           python3 tasks/check_core.py --report "$base" >> "$GITHUB_STEP_SUMMARY"
           python3 tasks/check_core.py --receipts --base "$base"
@@ -217,7 +240,7 @@ jobs:
       # A contribution leaves them unchanged, so two contributions never conflict over them.
       - name: Build the status pages and keep the change free of them
         env:
-          BEFORE: ${{ github.event.pull_request.base.sha }}
+          EVENT: ${{ github.event_name }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           ON_DEFAULT: ${{ github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
         run: |
@@ -225,8 +248,9 @@ jobs:
             python3 tasks/status.py --check
             exit 0
           fi
-          base="$BEFORE"
-          if [[ -z "$base" ]]; then
+          if [[ "$EVENT" == "pull_request" ]]; then
+            base=$(git rev-parse HEAD^1)
+          else
             base=$(git merge-base HEAD "origin/$DEFAULT_BRANCH")
           fi
           {
