@@ -10,7 +10,7 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 | --- | --- | --- | --- | --- | --- |
 | Models | 1 | 1 | 1 |  |  |
 | Criteria | 1 | 1 | 1 |  |  |
-| Expected results | 0 | 0 | 0 | 0 | 0 |
+| Expected results | 1 | 1 | 1 | 0 | 0 |
 | Model specializations | 0 | 0 | 0 | 0 | 0 |
 | Criterion relations | 0 | 0 | 0 | 0 | 0 |
 
@@ -66,7 +66,7 @@ None.
 
 These Lean propositions have been generated and await proofs. They include the propositions of relations and of corollaries. [Submit a proof](Lean4QIntegrability/Results/README.md)
 
-None.
+- `XXZ_ReshetikhinCondition_periodic_xx`: [Tasks.XXZ.ReshetikhinCondition.periodic.xx](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean)
 
 ### Proofs awaiting verification
 
@@ -102,7 +102,9 @@ Every expectation requires a nonempty parameter domain. `holds` and `fails` also
 
 Registration records whether the statement is final, independently of proof progress. A final entry has complete model and criterion specifications and draws its boundary and subdomain from the model. A draft lists outstanding items under Progress. A proposed subdomain still needs to be added to the model. Conjectures can also have final registrations.
 
-None.
+| Model | Boundary | Subdomain | Criterion (label) | Expectation | Conclusion | Registration | Evidence | Progress |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [XXZ chain](catalog/models/xxz.md) | `periodic` | Zero field, $\Delta=0$ (`xx`) | [Reshetikhin condition](catalog/criteria/reshetikhin_condition.md) (integrable) | `holds` | The self-adjoint density $h=X\otimes X+Y\otimes Y$ generates $H_N$ for every $N\ge2$, counting both directed bonds at $N=2$. Pauli multiplication gives $[h_{12}+h_{23},[h_{12},h_{23}]]=4(h_{23}-h_{12})$, so take $K=4h$. | Final | Explicit witness | [Awaiting proof](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean) `XXZ_ReshetikhinCondition_periodic_xx` |
 
 ## Relations
 
