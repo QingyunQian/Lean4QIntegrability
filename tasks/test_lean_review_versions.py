@@ -2,14 +2,16 @@
 
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from lean_review import registry
 from lean_review.packet import REVIEW_BOUNDARIES, ROOT, TARGETS
 from lean_review.pipeline import fingerprint
 from lean_review_versions import ARCHIVES, frozen_impact, replay_pilot
 from model_review.storage import read
-from registered import needs
 from review_lean import issue_command, policy
+from test_lean_review_boundaries import load
 
 
 REPORTS = [(name, b) for name, boundaries in REVIEW_BOUNDARIES.items() for b in boundaries]
@@ -44,12 +46,46 @@ class PolicyTests(unittest.TestCase):
             self.assertNotIn("tasks/lean_review/README.md", files)
             self.assertNotIn("tasks/lean_review_versions.py", files)
 
-    @needs("xxz", "xyz_longitudinal_field", "mixed_field_ising")
-    def test_spin_half_chains_share_their_family_hooks(self):
-        hooks = "tasks/lean_review/targets/spin_half/hooks.py"
-        for name in ("xxz", "xyz_longitudinal_field"):
-            self.assertIn(hooks, policy(name, "periodic"))
-        self.assertNotIn(hooks, policy("mixed_field_ising", "periodic"))
+
+class FamilyHooksTests(unittest.TestCase):
+    """A chain binds the hooks of its family, and a target with hooks of its own binds
+    no family's. The targets lie in a directory of their own."""
+
+    def setUp(self):
+        targets = Path(self.enterContext(TemporaryDirectory()))
+        self.family = targets / "chains"
+        self.chain, self.solo = self.family / "chain", targets / "solo"
+        for path, text in (
+            (self.family / "hooks.py", "FAMILY = True\n"),
+            (self.family / "probes.py", ""),
+            (self.chain / "target.py", 'CATEGORY = "models"\nFIELDS = {}\n'),
+            (self.chain / "boundaries/periodic/target.py", ""),
+            (self.solo / "target.py", 'CATEGORY = "criteria"\nBOUNDARIES = ("periodic",)\n'),
+            (self.solo / "hooks.py", "FAMILY = False\n"),
+        ):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+        for cached in (registry.settings, registry.hooks):
+            cached.cache_clear()
+            self.addCleanup(cached.cache_clear)
+        self.enterContext(patch.object(registry, "TARGETS_DIR", targets))
+        self.enterContext(patch.dict(registry.FOLDERS, registry._scan(), clear=True))
+        self.enterContext(patch.object(registry, "_load", load))
+
+    def test_a_report_binds_the_hooks_its_target_runs(self):
+        self.assertEqual(set(registry.FOLDERS), {"chain", "solo"})
+        for name, own, other in (
+            ("chain", self.family / "hooks.py", self.solo / "hooks.py"),
+            ("solo", self.solo / "hooks.py", self.family / "hooks.py"),
+        ):
+            with self.subTest(target=name):
+                bound = registry.files(name, "periodic")
+                self.assertIn(own, bound)
+                self.assertNotIn(other, bound)
+                self.assertEqual(registry.hooks(name).FAMILY, name == "chain")
+        # The family shares its other files with its chains as well.
+        self.assertIn(self.family / "probes.py", registry.files("chain", "periodic"))
+        self.assertNotIn(self.family / "probes.py", registry.files("solo", "periodic"))
 
 
 class ArchivedReplayTests(unittest.TestCase):

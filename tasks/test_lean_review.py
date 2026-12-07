@@ -4,20 +4,31 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from lean_review import units
+from lean_review import packet, registry, units
 from lean_review.checks import exact_cases
 from lean_review.pipeline import Pilot, fingerprint
+from lean_review.targets.spin_half import hooks as spin_half
 from lean_review.units import CORE, CORE_CHECK
-from registered import needs
 from review_lean import adjudicate
+from test_lean_review_boundaries import NAME, ChainFixture, load
 
-MODEL = "mixed_field_ising"
-CRITERION = "no_local_charges"
-RESHETIKHIN = "reshetikhin_condition"
+# The model of the boundary cases, and a criterion that some cases register beside it.
+MODEL = NAME
+CRITERION = "demo_criterion"
+# The hooks of a criterion whose condition has a weaker variant. A report needs a family
+# that satisfies the condition and not the variant, and the kernel has to prove both.
+WITNESS_HOOKS = '''
+def findings(name, result):
+    if "separatesVariant" in result["kernel"]["axioms"]:
+        return []
+    witness = result["candidate"]["witness"]
+    return [{"check": "separating_witness", "decision": "needs_proof", "evidence": witness}]
+'''
 
 
-class LeanReviewTests(unittest.TestCase):
-    @needs(MODEL)
+class ExactCaseTests(ChainFixture):
+    """The exact rows of a test table, stated on the registered family of the demo chain."""
+
     def test_exact_column_uses_document_values_and_binary_basis(self):
         case = {
             "kind": "exact",
@@ -25,7 +36,7 @@ class LeanReviewTests(unittest.TestCase):
             "input": {
                 "n": 1,
                 "boundary": "periodic",
-                "parameters": {"J": 1, "g": 2, "h": 3},
+                "parameters": {"J": 1},
             },
             "basis": ["0", "1"],
             "select": ["0"],
@@ -35,15 +46,15 @@ class LeanReviewTests(unittest.TestCase):
         self.assertEqual(
             [(r["row"], r["column"]) for r in rows], [("0", "0"), ("1", "0")]
         )
+        self.assertIn("(periodic.family ({ J := 1 } : Parameters))", statements[0])
         self.assertIn("Complex.I", statements[1])
         self.assertIn("(![1] : Fin 1 → Fin 2) (![0] : Fin 1 → Fin 2)", statements[1])
         self.assertEqual(exact_cases(MODEL, [{**case, "expected": [-4, [-2, 1.0]]}]), ([], []))
-        floating = {**case["input"], "parameters": {"J": 1, "g": 2.0, "h": 3}}
+        floating = {**case["input"], "parameters": {"J": 1.0}}
         self.assertEqual(exact_cases(MODEL, [{**case, "input": floating}]), ([], []))
 
-    @needs(MODEL)
     def test_open_reference_and_cases_cannot_cover_the_ring(self):
-        target = "MixedFieldIsing.openFree"
+        target = "DemoChain.openFree"
         case = {
             "kind": "exact",
             "line": 2,
@@ -53,21 +64,29 @@ class LeanReviewTests(unittest.TestCase):
             "input": {
                 "n": 1,
                 "boundary": "openFree",
-                "parameters": {"J": 1, "g": 2, "h": 3},
+                "parameters": {"J": 1},
             },
         }
         statements, cells = exact_cases(MODEL, [case], "openFree", target)
         self.assertIn(target + ".family", statements[0])
         self.assertEqual(len(cells), 2)
         self.assertEqual(exact_cases(MODEL, [case], "periodic"), ([], []))
-        data = {
-            "candidate": {"observation": {"difference": None}},
-            "observations": [],
-            "unassigned_mutations": [],
-        }
 
-    @needs(MODEL, RESHETIKHIN)
+
+class VerdictTests(ChainFixture):
+    """The verdict on a report of the demo chain, or of a criterion beside it."""
+
+    def criterion(self, hooks=""):
+        """Register a criterion beside the demo chain, with these hooks in its directory."""
+        folder = self.root / "targets" / CRITERION
+        folder.mkdir()
+        (folder / "hooks.py").write_text(hooks)
+        own = {MODEL: spin_half, CRITERION: load(folder, "hooks")}
+        self.enterContext(patch.dict(packet.TARGETS, {CRITERION: "criteria"}))
+        self.enterContext(patch.object(registry, "hooks", side_effect=own.__getitem__))
+
     def test_only_unreviewed_core_or_catalog_units_require_domain_approval(self):
+        self.criterion()
         model = {
             "candidate": {"observation": {"difference": None}},
             "observations": [],
@@ -77,7 +96,7 @@ class LeanReviewTests(unittest.TestCase):
         for name, data, boundary in (
             (MODEL, model, "periodic"),
             (MODEL, model, "openFree"),
-            (RESHETIKHIN, criterion, "periodic"),
+            (CRITERION, criterion, "periodic"),
         ):
             with self.subTest(name=name, boundary=boundary):
                 reuse = adjudicate(name, {"checks": {}}, data, boundary)
@@ -94,7 +113,6 @@ class LeanReviewTests(unittest.TestCase):
                 # is the check of the open chain as well.
                 self.assertEqual(finding["linear_interval"], units.linear_interval(listed))
 
-    @needs(MODEL)
     def test_kernel_settles_the_registered_sizes_but_no_other_extension(self):
         data = {
             "candidate": {"observation": {"difference": None}},
@@ -120,6 +138,56 @@ class LeanReviewTests(unittest.TestCase):
             verdict("sizes", "extension", without_reference)["decision"], "human"
         )
 
+    def test_reviewed_code_can_disagree_without_rejecting_model(self):
+        finding = {
+            "observations": [{"input": {"n": 1}, "difference": {"row": "1"}}],
+            "candidate": {"observation": {"input": {"n": 2}, "difference": None}},
+            "unassigned_mutations": [],
+        }
+        self.assertEqual(
+            adjudicate(MODEL, {"checks": {}}, finding)["decision"], "human"
+        )
+
+    def test_a_hook_of_the_target_can_require_a_checked_witness(self):
+        self.criterion(WITNESS_HOOKS)
+        result = {
+            "candidate": {"witness": ["variantHolds", "conditionFails"]},
+            "kernel": {"axioms": {}},
+            "unassigned_mutations": [],
+        }
+        verdict = adjudicate(CRITERION, {"checks": {}}, result)
+        finding = next(f for f in verdict["findings"] if f["check"] == "separating_witness")
+        self.assertEqual(finding["decision"], "needs_proof")
+        self.assertEqual(verdict["decision"], "needs_proof")
+        result["kernel"]["axioms"]["separatesVariant"] = ["Classical.choice"]
+        verdict = adjudicate(CRITERION, {"checks": {}}, result)
+        self.assertEqual(verdict, {"decision": "pass", "findings": []})
+
+    def test_mutation_needs_its_own_proof(self):
+        data = {
+            "candidate": {"observation": {"difference": None}},
+            "observations": [],
+            "unassigned_mutations": ["unproven changed term"],
+        }
+        self.assertEqual(
+            adjudicate(MODEL, {"checks": {}}, data)["decision"], "needs_proof"
+        )
+
+    def test_confirmed_crosswalk_mismatch_rejects_the_formalization(self):
+        result = {
+            "unassigned_mutations": [],
+            "observations": [],
+            "candidate": {"observation": {"difference": None}},
+            "crosswalk": {
+                "lean:Demo": {"status": "mismatch", "evidence": "changed quantifier"}
+            },
+        }
+        self.assertEqual(
+            adjudicate(MODEL, {"checks": {}}, result)["decision"], "revise"
+        )
+
+
+class LeanReviewTests(unittest.TestCase):
     def test_an_approval_of_a_unit_outlives_the_report_it_was_given_for(self):
         import subprocess
 
@@ -309,56 +377,6 @@ class LeanReviewTests(unittest.TestCase):
                 else:
                     self.assertEqual(read(folder / "report.json"), read(report))
                     self.assertEqual(read(folder / "human.json"), read(approval))
-
-    @needs(MODEL)
-    def test_reviewed_code_can_disagree_without_rejecting_model(self):
-        finding = {
-            "observations": [{"input": {"n": 1}, "difference": {"row": "1"}}],
-            "candidate": {"observation": {"input": {"n": 2}, "difference": None}},
-            "unassigned_mutations": [],
-        }
-        self.assertEqual(
-            adjudicate(MODEL, {"checks": {}}, finding)["decision"], "human"
-        )
-
-    @needs(CRITERION)
-    def test_uniform_cutoff_requires_a_checked_separating_witness(self):
-        result = {
-            "candidate": {"witness": ["tripleApplies", "tripleFails"]},
-            "kernel": {"axioms": {}},
-            "unassigned_mutations": [],
-        }
-        verdict = adjudicate(CRITERION, {"checks": {}}, result)
-        finding = next(f for f in verdict["findings"] if f["check"] == "uniform_threshold")
-        self.assertEqual(finding["decision"], "needs_proof")
-        result["kernel"]["axioms"]["separatesUniformThreshold"] = ["Classical.choice"]
-        verdict = adjudicate(CRITERION, {"checks": {}}, result)
-        self.assertEqual(verdict, {"decision": "pass", "findings": []})
-
-    @needs(MODEL)
-    def test_mutation_needs_its_own_proof(self):
-        data = {
-            "candidate": {"observation": {"difference": None}},
-            "observations": [],
-            "unassigned_mutations": ["unproven changed term"],
-        }
-        self.assertEqual(
-            adjudicate(MODEL, {"checks": {}}, data)["decision"], "needs_proof"
-        )
-
-    @needs(MODEL)
-    def test_confirmed_crosswalk_mismatch_rejects_the_formalization(self):
-        result = {
-            "unassigned_mutations": [],
-            "observations": [],
-            "candidate": {"observation": {"difference": None}},
-            "crosswalk": {
-                "lean:Demo": {"status": "mismatch", "evidence": "changed quantifier"}
-            },
-        }
-        self.assertEqual(
-            adjudicate(MODEL, {"checks": {}}, result)["decision"], "revise"
-        )
 
     def test_signed_stages_reject_tampering_and_wrong_parent(self):
         import subprocess
