@@ -135,7 +135,7 @@ targets/spin_half/<模型>/
 
 **`CASES` 的用途。** 一条变异要由内核证出它改变了某个矩阵元。揭题会话的每条提议自带这样一个矩阵元，证明对应表把提议对应到一条变异后，内核就在提议自己的矩阵元上核验，这条变异不需要 `CASES` 的行。`CASES` 只为没有提议可依的变异给出矩阵元。盲读对照的变异在揭题之前就要用到，必须有一行：盲读变异版的重建程序在这一行的输入上核对，没有一行给出整个一格点矩阵的边界还以它为参照矩阵元。作者想另外核验的变异也可以各设一行，例如揭题会话没有提出的一种边界写法。`CASES` 的每一行和 `DOMAIN_VARIANTS` 的每条变异都记入报告的 `controls`。
 
-**变异只作用于一个定义。** `VARIANTS` 中每条变异的原文须在 `DEFINITION` 所指定义的源码中恰好出现一次。这个定义的源码从顶格写着 `def <名字>` 的那一行算起，`def` 之前可以有属性和 `noncomputable` 等修饰词，到下一个顶格的非空行之前为止。它前面的文档注释不算在内。文件其余部分出现相同的文字不计数，也不会被替换，所以在同一个文件里再写一个各项相同的定义，不影响已有变异的补丁。定义体的每一行都要缩进，Lean 的惯用写法本来如此。顶格的行会结束这个定义，例如顶格的注释。找不到这个定义，或它在文件中出现不止一次，程序报错。`DOMAIN_VARIANTS` 的变异修改登记的 `Conditions` 模块，一条变异可能同时改动谓词和紧随其后的引理，所以不限定在一个定义之内，原文仍须在整个文件中恰好出现一次。
+**变异只作用于一个定义。** `VARIANTS` 中每条变异的原文须在 `DEFINITION` 所指定义的源码中恰好出现一次。这个定义的源码从顶格写着 `def <名字>` 的那一行算起，`def` 之前可以有属性和 `noncomputable` 等修饰词，到下一个顶格的非空行之前为止。它前面的文档注释不算在内。文件其余部分出现相同的文字不计数，也不会被替换，所以在同一个文件里再写一个各项相同的定义，不影响已有变异的补丁。定义体的每一行都要缩进，Lean 的惯用写法本来如此。顶格的行会结束这个定义，例如顶格的注释。找不到这个定义，或它在文件中出现不止一次，程序报错。`DOMAIN_VARIANTS` 的变异修改登记的 `Conditions` 模块，每条变异自己写明所改的定义，同样只作用于这个定义。所以另一种边界的受限链族可以与已有的逐字相同，已有边界的变异照常适用。一条变异只改一个定义，补丁后的模块仍须通过编译：关于谓词或受限链族的引理写在登记模块之外，否则改动定义会使同一文件里的引理编译失败。
 
 **模型边界的 `proof_plan.json`。** 它只有 `mutations` 一个键，没有以对象名和边界名命名的键。`mutations` 把揭题会话提出的每条变异对应到这种边界 `VARIANTS` 中的一条变异。键是提议的指纹，即审计回答 `mutations` 中这一项按签名所用的规范 JSON 计算的 SHA-256。几条提议可以对应同一条变异。值有三种写法。
 
@@ -178,13 +178,14 @@ python3 tasks/review_lean.py plan --target mixed_field_ising --boundary openFree
 | 表 | 内容 |
 | --- | --- |
 | `EXTRA_ROOTS` | 额外入口的声明名，从模型 ID 写起，例如 `("DemoChain.evenField", "DemoChain.evenPeriodic")`。谓词和受限链族都列入，不含这种边界登记的声明 |
-| `DOMAIN_VARIANTS` | 变异名到（原文，新文）。补丁作用于登记的 `Conditions` 模块，原文须在整个文件中恰好出现一次。至少一条，名字不与 `VARIANTS` 重复 |
+| `DOMAIN_VARIANTS` | 变异名到（定义名，原文，新文）。定义名是登记的 `Conditions` 模块中 `def` 之后的名字，通常是谓词或这种边界的受限链族。补丁只作用于这个定义，原文须在它的源码中恰好出现一次，规则同「变异只作用于一个定义」。至少一条，名字不与 `VARIANTS` 重复 |
 | `domain_sources(variant)` | 对每条变异返回一个字典，含四段 Lean 文字：`fact` 是关于额外入口的一个命题；`original` 是在登记模块上对 `¬ (fact)` 的证明，`mutated` 是在补丁后的模块上对 `fact` 的证明，都是 `:=` 之后的文字；`preamble` 是命题用到的定义，例如一组参数，可以为空 |
 
 ```python
 EXTRA_ROOTS = ("DemoChain.evenField", "DemoChain.evenPeriodic")
 DOMAIN_VARIANTS = {
     "oddSizes": (
+        "evenPeriodic",
         "sizes := {N | 0 < N ∧ Even N}\n      positive := fun _ h => h.1",
         "sizes := {N | 0 < N}\n      positive := fun _ h => h",
     ),
@@ -323,7 +324,7 @@ python3 tasks/review_lean.py sections --base HEAD
 
 2. **模型回执。** 文档的定义章节变了，按[模型表述复核](../model_review/README.md)重新签发模型回执。Lean 复核以现行的模型回执为前置条件，重签之后已有边界冻结的 Lean 证据照常沿用，见上文「前置条件」。
 3. **Lean 声明。** 按[提交模型的 Lean 表述](../../Lean4QIntegrability/Models/README.zh.md)「以边界为参数」。Hamiltonian 和链族已经以边界为参数时，新增一个具名声明，类型为 `Model (ChainFamily .<边界>)`。已有的定义把边界写死时，为新边界另写定义。两种情况都不改已有边界的声明和它依赖的定义。在 TOML 的 `[boundaries]` 加一行，在模型文档「Lean correspondence」里新边界的小节写明登记的声明。运行 `lake build --wfail`、`python3 tasks/check_models.py` 和 `python3 tasks/generate.py`。此时 `sections` 把新边界列为新登记。
-4. **对象目录。** 新增 `boundaries/<边界>/`，放这种边界的 `target.py` 和内容为 `{"mutations": {}}` 的 `proof_plan.json`，见「模型的对象目录」。`target.py` 给出 `BLIND_CONTROL` 和 `CASES`，盲读对照的变异在 `CASES` 中须有一行。顶层的 `target.py` 不改，新边界自己的变异写进它目录里的 `target.py`。`Checks.lean` 在下一步写。
+4. **对象目录。** 新增 `boundaries/<边界>/`，放这种边界的 `target.py` 和内容为 `{"mutations": {}}` 的 `proof_plan.json`，见「模型的对象目录」。`target.py` 给出 `BLIND_CONTROL` 和 `CASES`，盲读对照的变异在 `CASES` 中须有一行。顶层的 `target.py` 不改，新边界自己的变异写进它目录里的 `target.py`。模型有限制链长的子域而新边界也要受限链族时，在 `Conditions.lean` 里为新边界另写一个，写法可以与已有的逐字相同，再在新边界的 `target.py` 里给出 `EXTRA_ROOTS`、`DOMAIN_VARIANTS` 和 `domain_sources`，见「限制链长的子域」。已有边界的受限链族和它的三张表都不改。`Checks.lean` 在下一步写。
 5. **签发新边界的报告。** 第一次 `run` 冻结参照式后返回 3，用 `reference --write` 生成 `Checks.lean` 并补全证明，再 `run`。裁决为 `needs_proof` 时用 `plan --write` 列出提议，在 `proof_plan.json` 中逐条对应后再 `run`。需要时由领域审核者 `approve`。新边界是 `openFree` 而 `catalog/boundaries.md#openFree` 或 `Chain.lean` 的现行摘要还没有人签批过时，报告为此转人工，签批即核对线性区间，见「复用 `Core/`」。
 
    ```sh

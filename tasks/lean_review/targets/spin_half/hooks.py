@@ -32,11 +32,13 @@ reimplementation is checked before the audit is revealed.
 The report of a boundary can review further entries beside the registered
 declaration: the predicate of a subdomain that restricts the chain length, and the
 family of the model restricted to it. The `target.py` of that boundary then gives
-EXTRA_ROOTS (their declarations), DOMAIN_VARIANTS (name to old text and new text of a
-mutation of the registered module) and domain_sources(variant), which returns one
-fact about the further entries with its two proofs, see `domain_source`. A mutation
-of DOMAIN_VARIANTS can span several declarations, so its old text has to occur
-exactly once in that file. What a reviewer is told of the further entries is written
+EXTRA_ROOTS (their declarations), DOMAIN_VARIANTS (name to the definition of the
+registered module that the mutation patches, its old text and its new text) and
+domain_sources(variant), which returns one fact about the further entries with its
+two proofs, see `domain_source`. As for VARIANTS, the old text has to occur exactly
+once in the source of that definition and text elsewhere in the file does not count.
+The restricted family of another boundary can therefore be written with the same
+terms. What a reviewer is told of the further entries is written
 here, in FURTHER_BLIND and FURTHER_AUDIT, and the audit answers one required check
 for each of them, see `packet.further_checks`.
 
@@ -196,13 +198,12 @@ def variant_sources(name, variant, boundary):
     table = settings(name, boundary)
     domain_changes = getattr(table, "DOMAIN_VARIANTS", {})
     if variant in domain_changes:
-        old, new = domain_changes[variant]
-        text = module_source(module)
-        require(
-            text.count(old) == 1,
-            f"Domain mutation does not apply uniquely: {variant}",
-        )
-        return {module: text.replace(old, new)}
+        label = f"{name}/{boundary}/{variant}"
+        definition, old, new = domain_mutation(domain_changes[variant], label)
+        # The patch stays inside the definition, as for a mutation of the Hamiltonian.
+        return {
+            module: patch_definition(module_source(module), definition, old, new, label)
+        }
     module = module.removesuffix(".Conditions") + ".Basic"
     label = f"{name}/{boundary}/{variant}"
     found = mutations(name, boundary)
@@ -308,6 +309,22 @@ def entry_source(name, req, row, col, expected, rejected=None):
 
 
 DOMAIN_FACT = ("preamble", "fact", "original", "mutated")
+
+
+def domain_mutation(row, label):
+    """A row of DOMAIN_VARIANTS: the definition it patches, the old text and the new.
+
+    The definition is named as after `def` in the registered module, such as the
+    predicate of the subdomain or the restricted family of this boundary.
+    """
+    require(
+        isinstance(row, (tuple, list))
+        and len(row) == 3
+        and all(isinstance(part, str) and part for part in row),
+        f"{label}: a mutation of DOMAIN_VARIANTS is (definition, old text, new text). "
+        "The definition is the one in the registered module that the mutation patches",
+    )
+    return tuple(row)
 
 
 def domain_fact(name, boundary, variant):

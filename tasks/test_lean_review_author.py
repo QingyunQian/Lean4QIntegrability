@@ -1135,7 +1135,7 @@ ODD_FACT = {
 }
 FURTHER_TABLES = RING_TABLES | {
     "EXTRA_ROOTS": FURTHER_ROOTS,
-    "DOMAIN_VARIANTS": {"oddSizes": (EVEN_SIZES, "sizes := {N | 0 < N}")},
+    "DOMAIN_VARIANTS": {"oddSizes": ("evenPeriodic", EVEN_SIZES, "sizes := {N | 0 < N}")},
 }
 ODD = proposal("The restricted ring admits the odd chain lengths.", ring(1), "0", -1, 0)
 
@@ -1268,6 +1268,24 @@ class FurtherEntryTests(ReviewFixture):
         self.assertEqual(finding["decision"], "human")
         self.assertIn("to the mutation oddSizes", finding["evidence"])
 
+    def test_a_domain_mutation_leaves_the_same_family_of_another_boundary(self):
+        # The open chain restricted to the same subdomain, written with the same terms.
+        copy = RESTRICTED.replace(
+            "end Lean4QIntegrability.DemoChain\n",
+            "noncomputable def evenOpen : Model (ChainFamily .openFree) where\n"
+            "  Param := {p : Parameters // evenField p}\n"
+            f"  family := fun p => {{ {EVEN_SIZES} }}\n\n"
+            "end Lean4QIntegrability.DemoChain\n",
+        )
+        self.assertEqual(copy.count(EVEN_SIZES), 2)
+        (self.root / packet.module_file(self.module + "Conditions")).write_text(copy)
+        review_lean.preflight(NAME, "periodic")
+        (patched,) = spin_half.variant_sources(NAME, "oddSizes", "periodic").values()
+        ring, chain = patched.split("noncomputable def evenOpen")
+        self.assertIn("sizes := {N | 0 < N} }", ring)
+        self.assertNotIn(EVEN_SIZES, ring)
+        self.assertEqual(chain, copy.split("noncomputable def evenOpen")[1])
+
     def test_the_tables_of_further_entries_are_checked_before_any_session(self):
         both = FURTHER_TABLES
         pair = "def domain_sources(variant):\n    return ('theorem a : True', 'theorem a : True')\n"
@@ -1278,13 +1296,17 @@ class FurtherEntryTests(ReviewFixture):
             (both | {"EXTRA_ROOTS": ("Other.evenField",)}, {}, "by its name from DemoChain on"),
             (both | {"EXTRA_ROOTS": ("DemoChain.periodic",)}, {}, "not the registered entry"),
             (both | {"EXTRA_ROOTS": FURTHER_ROOTS[:1] * 2}, {}, "lists each further declaration once"),
-            (both | {"DOMAIN_VARIANTS": {"selfBond": (EVEN_SIZES, "sizes := {N | 0 < N}")}}, {},
+            (both | {"DOMAIN_VARIANTS": {"selfBond": ("evenPeriodic", EVEN_SIZES, "sizes := {N | 0 < N}")}}, {},
              "selfBond is a name in DOMAIN_VARIANTS and in VARIANTS"),
             (both, {"sources": pair}, r"domain_sources\('oddSizes'\) returns a dict with the Lean texts"),
             (both, {"sources": "X = 1\n"}, r"domain_sources\('oddSizes'\) returns a dict"),
             (both, {"fact": blank}, "of which only preamble may be empty"),
-            (both | {"DOMAIN_VARIANTS": {"oddSizes": ("sizes := {N | Odd N}", "sizes := ∅")}}, {},
-             "Domain mutation does not apply uniquely: oddSizes"),
+            (both | {"DOMAIN_VARIANTS": {"oddSizes": ("evenPeriodic", "sizes := {N | Odd N}", "sizes := ∅")}}, {},
+             "the old text occurs 0 times in the definition evenPeriodic"),
+            (both | {"DOMAIN_VARIANTS": {"oddSizes": (EVEN_SIZES, "sizes := {N | 0 < N}")}}, {},
+             r"a mutation of DOMAIN_VARIANTS is \(definition, old text, new text\)"),
+            (both | {"DOMAIN_VARIANTS": {"oddSizes": ("evenOpen", EVEN_SIZES, "sizes := {N | 0 < N}")}}, {},
+             "found 0 top-level definitions `def evenOpen`"),
         ):  # fmt: skip
             with self.subTest(message=message):
                 self.further(tables, **kwargs)
@@ -1564,7 +1586,7 @@ class ProposalTests(ReviewFixture):
         self.assertIn("no common exact value", verdict["findings"][0]["unverified"])
 
     def test_a_mutation_outside_the_hamiltonian_is_confirmed_by_a_person(self):
-        self.tables(RING_TABLES | {"DOMAIN_VARIANTS": {"oddSizes": ("a", "b")}})
+        self.tables(RING_TABLES | {"DOMAIN_VARIANTS": {"oddSizes": ("d", "a", "b")}})
         rows = self.settle([SIGN, SELF_BOND], (SIGN, "oddSizes"), (SELF_BOND, "oddSizes"),
                            controls={"oddSizes": {"result": "caught"}})  # fmt: skip
         self.assertEqual([row["outcome"] for row in rows], ["named", "named"])
