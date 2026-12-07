@@ -109,6 +109,10 @@ Lean 表述在 [Basic.lean](../../Lean4QIntegrability/Models/XXZ/Basic.lean) 和
 
 边界 `periodic` 由声明 `XXZ.periodic` 形式化，它是一个 `Model (ChainFamily .periodic)`，其 `Model.Param` 是 `Parameters`，`Model.family` 是 `family .periodic`。在这种边界上 `Boundary.starts` 是全体格点的集合，所以四个求和都取 $j=0,\ldots,N-1$。`Chain.productAt` 把键项的第二个因子放在 `Chain.offset j 1`，即格点 $j+1$ 按 $N$ 取模，并把两个因子按矩阵相乘。$N=2$ 时 $j=0$ 和 $j=1$ 的两项作用在同一对格点上，$N=1$ 时两个因子都作用在格点 $0$ 上。
 
+### 边界 `openFree`
+
+边界 `openFree` 由声明 `XXZ.openFree` 形式化，它是一个 `Model (ChainFamily .openFree)`，其 `Model.Param` 是 `Parameters`，`Model.family` 是 `family .openFree`。在这种边界上 `Boundary.starts N m` 是满足 `j.val + m ≤ N` 的格点 `j` 的集合。键项有 `m = 2`，所以三个键项的求和都取 $j=0,\ldots,N-2$。场项有 `m = 1`，所以它的求和取 $j=0,\ldots,N-1$。`Chain.productAt` 把键项的第二个因子放在 `Chain.offset j 1`，即格点 $j+1$ 按 $N$ 取模。键项求和中的每个 $j$ 都满足 $j+1\le N-1$，所以这就是格点 $j+1$ 本身，下标没有取模。$N=2$ 时每个键项的求和只有 $j=0$ 一项。$N=1$ 时键项的求和为空，场项的求和只有 `(p.h 1 0 : ℂ) • Op.site (Pauli.matrix .Z) 0` 一项。
+
 ### 参数子域
 
 | 子域 ID | Lean 谓词 | 定义 |

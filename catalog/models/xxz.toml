@@ -4,6 +4,7 @@ description = "Spin-1/2 chain with XX and YY exchange of unit strength, ZZ excha
 
 [boundaries]
 periodic = "XXZ.periodic"
+openFree = "XXZ.openFree"
 
 [conditions]
 zeroField = "XXZ.zeroField"

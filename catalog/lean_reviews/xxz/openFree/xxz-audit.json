@@ -1,0 +1,617 @@
+{
+  "payload": {
+    "stage": "xxz-audit",
+    "parent": "a552749b399e94477cdad506414053d8b7a7dd33cc53f5c8fe7196d9c2b9b47c",
+    "prompt_sha256": "aac9023d2e9f5428446112e8fc55fb14dfe1bc1dd3fc09b2bd9b878bb35f1a97",
+    "model": "gpt-6.2-astra",
+    "session": "01a250a8-34d7-7fd3-9b66-9e259ec25182",
+    "answer": {
+      "checks": {
+        "basis": {
+          "status": "match",
+          "location": "spinHalf catalog; XXZ.family; Core.Op",
+          "evidence": "The family sets dim = 2. Both matrix indices have type Fin N → Fin 2, with the first index the output row.",
+          "left_to_right": "Map a published bitstring to the function returning its j-th bit at site j, starting at the left with site 0.",
+          "right_to_left": "Reading a function at sites 0 through N−1 recovers exactly one published bitstring. Lexicographic order enumerates these labels."
+        },
+        "operator_terms": {
+          "status": "match",
+          "location": "Hamiltonian; XXZ.hamiltonian; Pauli.matrix",
+          "evidence": "The four summands are XX, YY, ΔZZ and h(N,j)Z, all added with the published signs. The Pauli matrices have the catalog normalization.",
+          "left_to_right": "Group the three published bond sums by Pauli operator to obtain the three length-two productSum calls. Each field component multiplies Z at its own site.",
+          "right_to_left": "Expanding the calls gives diagonal entries Σj Δ z_j z_{j+1} over bonds plus Σj h_j z_j over sites, where z_j = (−1)^{s_j}. XX and YY cancel on equal-bit flips and add to 2 on unequal-bit exchanges."
+        },
+        "boundaries": {
+          "status": "match",
+          "location": "XXZ.openFree; Boundary.starts; Chain.productSum, productAt and offset",
+          "evidence": "The registered entry fixes openFree. Its starts satisfy j+m ≤ N. At N=2 there is one bond and two fields. At N=1 there is one field and no bond.",
+          "left_to_right": "Every published bond start satisfies j+2 ≤ N, and every site satisfies j+1 ≤ N for its field. Each occurs once in its respective sum.",
+          "right_to_left": "For every admitted offset a<m, j+a<N, so (j+a) mod N equals j+a. No bond wraps, and the field sum supplies exactly one component at each end site, including the sole site at N=1."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Allowed sizes; XXZ.family; ChainFamily.positive and hamiltonian",
+          "evidence": "Registered sizes are exactly {N : ℕ | 1 ≤ N}. The helper XXZ.hamiltonian is total on ℕ, but its N=0 value is outside the registered family.",
+          "left_to_right": "Every published positive integer supplies the membership proof required to access the family Hamiltonian.",
+          "right_to_left": "Membership entails 1 ≤ N, also satisfying ChainFamily.positive."
+        },
+        "parameters": {
+          "status": "match",
+          "location": "Parameters and subdomains; XXZ.Parameters.mk; XXZ.hamiltonian",
+          "evidence": "One real Δ is shared by every bond and size. The real field can vary independently with N and j. There are no subdomain rows.",
+          "left_to_right": "Set p.Δ to the published scalar and p.h N j to the j-th component at each positive N. At N=0 the domain Fin 0 determines a unique empty profile.",
+          "right_to_left": "Restricting p.h to each positive N yields an arbitrary real N-vector. The empty profile carries no additional parameter value."
+        },
+        "constraints": {
+          "status": "match",
+          "location": "Physical constraint row; XXZ.family; Core.Op",
+          "evidence": "The Hamiltonian acts directly on all configurations in Fin N → Fin 2, with no projector or state predicate.",
+          "left_to_right": "All 2^N published tensor-basis states index the registered matrix.",
+          "right_to_left": "Every registered index assigns one of the two published spins to each site and thus belongs to the physical space."
+        },
+        "core": {
+          "status": "match",
+          "location": "Op.tensor, Op.site, Pauli.matrix; Chain.productAt and productSum",
+          "evidence": "Op.tensor multiplies local entries at the supplied row and column. Op.site updates the identity family at one site. productAt multiplies those site matrices in offset order, and productSum sums the allowed starts.",
+          "left_to_right": "The catalog tensor placement gives A[row_j,col_j] times identity deltas elsewhere, exactly the entry computed by Op.site. The Y entries are −i at (0,1) and i at (1,0).",
+          "right_to_left": "Expanding each registered length-two product gives the ordinary product on its two consecutive sites. The identity deltas preserve every spectator spin."
+        },
+        "blind_findings": {
+          "status": "match",
+          "location": "Blind reading and solve; aliases D1, D3, D5, D6; machine probes",
+          "evidence": "The reconstruction uses the correct spin signs, field components and open bond count. All six probe comparisons report no difference. The hidden N=4 input has no published test row.",
+          "left_to_right": "For a column s, the published XX+YY exchange gives the code's increment of 2. Its mask flips exactly bits i and i+1 with site 0 most significant.",
+          "right_to_left": "Every diagonal increment comes from one specified ZZ or field term. The array or keyed-object choice encodes a single size slice of h. The numerical comparisons concern the reconstruction; the supplied one-site theorem separately checks the registered entry."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean correspondence; XXZ.openFree → XXZ.family → XXZ.hamiltonian; reference_theorem",
+          "evidence": "D6 constructs the openFree model with D0 parameters and D4 specialized to openFree. D4 supplies D5 at every registered size. The reference theorem checks every one-site entry under hypothesis True.",
+          "left_to_right": "The published Δ and h select D3 and D1. The published one-site formula gives h on row=column=0, −h on row=column=1 and zero otherwise, exactly refOneSite.",
+          "right_to_left": "Unfolding the model's family projection recovers the stated four sums. The theorem quantifies over all p and both matrix indices, covering the whole one-site row without a parameter restriction."
+        }
+      },
+      "candidate": {
+        "input": {
+          "n": 3,
+          "boundary": "openFree",
+          "parameters": {
+            "Delta": 3,
+            "h": [
+              2,
+              -4,
+              7
+            ]
+          }
+        },
+        "predicted": {
+          "row": "111",
+          "column": "111",
+          "value": 1
+        },
+        "derivation": "This fully aligned three-site column is absent from the published probes. Both ZZ products have eigenvalue +1, contributing 6. The three fields contribute −2+4−7 = −5. Neither flip operator contributes to the diagonal."
+      },
+      "mutations": [
+        {
+          "change": "Reverse the sign of XX.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                5
+              ]
+            }
+          },
+          "row": "11",
+          "column": "00",
+          "original": 0,
+          "mutated": -2,
+          "reason": "The equal-bit flip amplitudes change from 1−1 to −1−1."
+        },
+        {
+          "change": "Double the coefficient of XX.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                5
+              ]
+            }
+          },
+          "row": "11",
+          "column": "00",
+          "original": 0,
+          "mutated": 1,
+          "reason": "The flip amplitude becomes 2−1."
+        },
+        {
+          "change": "Reverse the sign of YY.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                5
+              ]
+            }
+          },
+          "row": "11",
+          "column": "00",
+          "original": 0,
+          "mutated": 2,
+          "reason": "YY normally contributes i² = −1, which changes to +1 alongside XX."
+        },
+        {
+          "change": "Double the coefficient of YY.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                5
+              ]
+            }
+          },
+          "row": "11",
+          "column": "00",
+          "original": 0,
+          "mutated": -1,
+          "reason": "The flip amplitude becomes 1−2."
+        },
+        {
+          "change": "Reverse the sign of ΔZZ.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                5
+              ]
+            }
+          },
+          "row": "00",
+          "column": "00",
+          "original": 10,
+          "mutated": 4,
+          "reason": "The field contributes 7 and the bond changes from +3 to −3."
+        },
+        {
+          "change": "Double the coefficient of ΔZZ.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                5
+              ]
+            }
+          },
+          "row": "00",
+          "column": "00",
+          "original": 10,
+          "mutated": 13,
+          "reason": "The aligned bond contributes 6 in place of 3."
+        },
+        {
+          "change": "Reverse the sign of the longitudinal field term.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                5
+              ]
+            }
+          },
+          "row": "00",
+          "column": "00",
+          "original": 10,
+          "mutated": -4,
+          "reason": "The field sum changes from +7 to −7 with bond contribution 3."
+        },
+        {
+          "change": "Double the longitudinal field term.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                5
+              ]
+            }
+          },
+          "row": "00",
+          "column": "00",
+          "original": 10,
+          "mutated": 17,
+          "reason": "The two field contributions sum to 14 after rescaling."
+        },
+        {
+          "change": "Exchange the coefficients of XX and ZZ.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                5
+              ]
+            }
+          },
+          "row": "11",
+          "column": "00",
+          "original": 0,
+          "mutated": 2,
+          "reason": "XX now flips with amplitude 3, YY with −1, and ZZ is diagonal."
+        },
+        {
+          "change": "Exchange Δ and h(N,j) between the ZZ bond at start j and the on-site field, assigning Δ to every field site.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                5
+              ]
+            }
+          },
+          "row": "00",
+          "column": "00",
+          "original": 10,
+          "mutated": 8,
+          "reason": "The single bond now contributes 2 and the two fields contribute 3 each."
+        },
+        {
+          "change": "Omit XX from every bond.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                5
+              ]
+            }
+          },
+          "row": "11",
+          "column": "00",
+          "original": 0,
+          "mutated": -1,
+          "reason": "Only the YY amplitude −1 survives."
+        },
+        {
+          "change": "Omit YY from every bond.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                5
+              ]
+            }
+          },
+          "row": "11",
+          "column": "00",
+          "original": 0,
+          "mutated": 1,
+          "reason": "Only the XX amplitude +1 survives."
+        },
+        {
+          "change": "Omit ΔZZ from every bond.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                5
+              ]
+            }
+          },
+          "row": "00",
+          "column": "00",
+          "original": 10,
+          "mutated": 7,
+          "reason": "Removing the aligned bond's diagonal contribution leaves the field sum."
+        },
+        {
+          "change": "Omit the longitudinal field sum.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                5
+              ]
+            }
+          },
+          "row": "00",
+          "column": "00",
+          "original": 10,
+          "mutated": 3,
+          "reason": "The diagonal retains only Δ."
+        },
+        {
+          "change": "Add a unit transverse field Σj X_j.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                5
+              ]
+            }
+          },
+          "row": "01",
+          "column": "00",
+          "original": 0,
+          "mutated": 1,
+          "reason": "Only the added X at site 1 produces this single flip."
+        },
+        {
+          "change": "Use h(N,0) at every field site.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                5
+              ]
+            }
+          },
+          "row": "00",
+          "column": "00",
+          "original": 10,
+          "mutated": 7,
+          "reason": "The right field changes from 5 to 2."
+        },
+        {
+          "change": "Replace each field coefficient h(N,j) by h(N,(j+1) mod N).",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                5
+              ]
+            }
+          },
+          "row": "01",
+          "column": "01",
+          "original": -6,
+          "mutated": 0,
+          "reason": "Shifting swaps the fields, changing 2−5 to 5−2 while ZZ contributes −3."
+        },
+        {
+          "change": "Add the closing XX+YY+ΔZZ bond from the last site to the first.",
+          "input": {
+            "n": 1,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2
+              ]
+            }
+          },
+          "row": "0",
+          "column": "0",
+          "original": 2,
+          "mutated": 7,
+          "reason": "At one site the added bond is X²+Y²+3Z² = 5I."
+        },
+        {
+          "change": "Add the closing XX+YY+ΔZZ bond from the last site to the first.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                5
+              ]
+            }
+          },
+          "row": "10",
+          "column": "01",
+          "original": 2,
+          "mutated": 4,
+          "reason": "The closing bond adds a second exchange on the same pair."
+        },
+        {
+          "change": "Add the closing XX+YY+ΔZZ bond from the last site to the first.",
+          "input": {
+            "n": 3,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                -4,
+                7
+              ]
+            }
+          },
+          "row": "001",
+          "column": "100",
+          "original": 0,
+          "mutated": 2,
+          "reason": "Only a bond between sites 2 and 0 can exchange these endpoint bits directly."
+        },
+        {
+          "change": "Drop the bond starting at site 0.",
+          "input": {
+            "n": 3,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                -4,
+                7
+              ]
+            }
+          },
+          "row": "010",
+          "column": "100",
+          "original": 2,
+          "mutated": 0,
+          "reason": "Only the left bond produces this exchange."
+        },
+        {
+          "change": "Drop the bond ending at the last site.",
+          "input": {
+            "n": 3,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                -4,
+                7
+              ]
+            }
+          },
+          "row": "001",
+          "column": "010",
+          "original": 2,
+          "mutated": 0,
+          "reason": "Only the right bond produces this exchange."
+        },
+        {
+          "change": "Drop the field at the left end.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                5
+              ]
+            }
+          },
+          "row": "00",
+          "column": "00",
+          "original": 10,
+          "mutated": 8,
+          "reason": "The removed field contributes +2 on 00."
+        },
+        {
+          "change": "Double the field at the left end.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                5
+              ]
+            }
+          },
+          "row": "00",
+          "column": "00",
+          "original": 10,
+          "mutated": 12,
+          "reason": "The extra left field adds 2."
+        },
+        {
+          "change": "Drop the field at the right end.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                5
+              ]
+            }
+          },
+          "row": "00",
+          "column": "00",
+          "original": 10,
+          "mutated": 5,
+          "reason": "The removed field contributes +5 on 00."
+        },
+        {
+          "change": "Double the field at the right end.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "Delta": 3,
+              "h": [
+                2,
+                5
+              ]
+            }
+          },
+          "row": "00",
+          "column": "00",
+          "original": 10,
+          "mutated": 15,
+          "reason": "The extra right field adds 5."
+        }
+      ],
+      "coverage": [
+        {
+          "row": 1,
+          "evidence": "Exact-case reconstruction probe reports no difference. The single unequal bond sends |01⟩ to 2|10⟩−|01⟩. This column is supported by direct calculation; no Lean theorem for it is supplied."
+        },
+        {
+          "row": 2,
+          "evidence": "Exact-case reconstruction probe reports no difference. On |01⟩ the field gives 3 and ZZ gives −1/2, yielding 2|10⟩+(5/2)|01⟩ by calculation. No Lean theorem for this column is supplied."
+        },
+        {
+          "row": 3,
+          "evidence": "Exact-case reconstruction probe reports no difference. On |100⟩ only the left bond exchanges, the ZZ signs cancel and the field gives −1+2−3 = −2. The calculated column is 2|010⟩−2|100⟩. No Lean theorem for it is supplied."
+        },
+        {
+          "row": 4,
+          "evidence": "Exact-case reconstruction probe reports no difference. On |010⟩ both bonds exchange. The diagonal is 1+(1−2−3) = −3, giving 2|100⟩+2|001⟩−3|010⟩ by calculation. No Lean theorem for this column is supplied."
+        },
+        {
+          "row": 5,
+          "evidence": "The kernel-checked reference theorem proves H₁ = diag(h₁,₀,−h₁,₀) entrywise for every parameter, including both off-diagonal zeros. The sampled reconstruction probe at Δ=0.75 and h=[−1.25] reports no difference from diag(−1.25,1.25)."
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBCa7WyfCFFmncZy98NRYaIX3rlifPpvCITZ+\nKHmj5EXQ9roDPyx7lM4lvTbZn+o6G5FFdQSMolyJrGDnYdHw0D\n-----END SSH SIGNATURE-----\n"
+}
