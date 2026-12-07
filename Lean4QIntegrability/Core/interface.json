@@ -25,6 +25,10 @@
     "Lean4QIntegrability.Model.Specializes.of_subset": "theorem 0ce3c4a21de365c3",
     "Lean4QIntegrability.NotApplicableClaim.specialize": "theorem 4f3b80c09e03e4ca"
   },
+  "Lean4QIntegrability.Core.Catalog.SizeRestriction": {
+    "Lean4QIntegrability.ChainFamily.restrict": "def 63de9011050c70fc",
+    "Lean4QIntegrability.Model.restrictSizes": "def a78dbf7ae034c2ca"
+  },
   "Lean4QIntegrability.Core.Lattice.Chain": {
     "Lean4QIntegrability.Boundary": "inductive d04694c9008fcced",
     "Lean4QIntegrability.Boundary.starts": "def 7e2b0acc5d1c2e8d",

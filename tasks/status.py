@@ -43,7 +43,7 @@ from pathlib import Path
 
 import tomllib
 import references
-from catalog_paths import INDEX, OVERVIEWS, declarations, mappings, specs
+from catalog_paths import INDEX, OVERVIEWS, declarations, mappings, size_sets, specs
 from check_i18n import registry_fields
 import generate
 from expected_results import (
@@ -186,6 +186,11 @@ def model_layout(key, data, where):
         if not declares(texts[1], predicate):
             yield (
                 f"参数域 `{condition}` 的谓词 `{predicate}` 须定义在 `{rel(files[1])}`。"
+            )
+    for condition, sizes in size_sets(data, where).items():
+        if not declares(texts[1], sizes):
+            yield (
+                f"参数域 `{condition}` 的尺寸集合 `{sizes}` 须定义在 `{rel(files[1])}`。"
             )
 
 
