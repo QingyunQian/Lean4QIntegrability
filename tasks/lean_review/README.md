@@ -71,7 +71,7 @@ python3 tasks/review_lean.py approve --target mixed_field_ising --boundary openF
 
 只为 `unreviewed_core` 一项转人工的报告不必逐份签批。签批其中一份后，只等同一批单元的其余报告在重放时了结，状态为 `units_approved`，见「复用 `Core/`」。这样的报告仍可以 `approve`：命令照常签名并写入账本，同时说明这份报告原本不需要签批，列出已覆盖其单元的签批，此后它重放为 `human_approved`。
 
-参数子域用 `--condition` 指定，与 `--boundary` 二选一，取值是 TOML 的 `[conditions]` 中的键。第一次 `run` 冻结参照式后停下，返回 3，提示检查文件尚未写明这个参照式。用 `reference --write` 把签名的参照式写进该子域的检查文件，证出等价后再次 `run`，见「参数域用例」。
+参数子域用 `--condition` 指定，与 `--boundary` 二选一，取值是 TOML 的 `[conditions]` 中的键。第一次 `run` 冻结参照式后停下，返回 3，提示检查文件尚未写明这个参照式。用 `reference --write` 把签名的参照式写进该子域的检查文件，证出等价后再次 `run`，见「参数域用例」。回执目录 `catalog/lean_reviews/<对象>/conditions/<子域>/` 中缺少某个阶段文件或回执时，`replay` 和 `check` 在读第一个缺少的文件时报错，写明这个目录和签发它的 `run --condition` 命令，与边界报告的提示相同。
 
 ```sh
 python3 tasks/review_lean.py run --target mixed_field_ising --condition nonzeroCouplings --key "$review_signing_key"

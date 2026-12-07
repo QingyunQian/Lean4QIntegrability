@@ -33,6 +33,7 @@ from .packet import (
     PREFIX,
     ROOT,
     TARGETS,
+    WORK,
     constants,
     document_path,
     environment,
@@ -91,6 +92,14 @@ def folder(work, name, key):
 
 def check_file(name, key):
     return registry.folder(name) / registry.CONDITIONS / (key + ".lean")
+
+
+def issue_command(name, key, work):
+    """The command that issues the receipt of one subdomain predicate."""
+    line = f"python3 tasks/review_lean.py run --target {name} --condition {key}"
+    if work.resolve() != (ROOT / WORK).resolve():
+        line += f" --work {work}"
+    return line + " --key <signing key>"
 
 
 def tools():
@@ -302,7 +311,8 @@ def review(name, key, work, signing_key, seen):
     where = folder(work, name, key)
     if signing_key:
         where.mkdir(parents=True, exist_ok=True)
-    pilot = Pilot(where, signing_key)
+    # A replay that finds no stage or no receipt names this folder and the command.
+    pilot = Pilot(where, signing_key, issue_command(name, key, work))
     kept = units.kept(where, f"{name}/{key}")
     if check_file(name, key).exists():
         units.replaceable(where, policy(name, key), signing_key, kept)

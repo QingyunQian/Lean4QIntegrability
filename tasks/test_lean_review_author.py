@@ -801,6 +801,38 @@ class EarlyStopTests(ReviewFixture):
             self.main("replay", "--boundary", "periodic")
         self.assertEqual(self.asked, [])
 
+    def test_a_replay_without_a_receipt_names_the_folder_and_the_command(self):
+        issue = (
+            f"review_lean.py run --target {NAME} --condition nonzero "
+            f"--work {re.escape(str(self.work))} --key <signing key>"
+        )
+        with self.assertRaisesRegex(
+            ValueError,
+            f"(?s)Missing independent review: reference\\. .*reviews/{NAME}/conditions/"
+            f"nonzero does not hold it\\. Issue it with\n  python3 tasks/{issue}$",
+        ):
+            self.main("replay", "--condition", "nonzero")
+        self.assertEqual(self.asked, [])
+        # The reference is frozen and its check file is written. The other stages
+        # and the receipt are still missing, and each is reported the same way.
+        self.answers["reference"] = {"reference": PREDICATE, "rationale": "The row."}
+        self.assertEqual(self.main("run", "--condition", "nonzero")[0], 3)
+        self.assertEqual(self.main("reference", "--condition", "nonzero", "--write")[0], 0)
+        path = conditions.check_file(NAME, "nonzero")
+        proof = "theorem equivalent (p : Parameters) :\n    nonzero p ↔ reference p := Iff.rfl\n\n"
+        path.write_text(path.read_text().replace("end ReviewChecks", proof + "end ReviewChecks"))
+        with self.assertRaisesRegex(
+            ValueError, f"(?s)Missing signed stage: definition\\. .*Issue it with\n  .*{issue}$"
+        ):
+            self.main("replay", "--condition", "nonzero")
+        self.assertEqual(self.asked, ["reference"])
+        # In the default folder of the receipts the command needs no --work.
+        self.assertEqual(
+            conditions.issue_command(NAME, "nonzero", self.root / packet.WORK),
+            f"python3 tasks/review_lean.py run --target {NAME} --condition nonzero "
+            "--key <signing key>",
+        )
+
 
 class OpenChainUnitTests(unittest.TestCase):
     """The units that define the open chain, and what the finding says of them."""
