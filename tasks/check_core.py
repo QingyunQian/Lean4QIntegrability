@@ -10,11 +10,13 @@ statement.  This tool answers three questions about such a change.
    stale one.  A pull request then shows a new lemma as an added line and a
    changed definition as a changed digest.
 2. Is everything downstream confirmed again?  `--receipts` requires a receipt
-   for every target with a registered proof, replays the verifier for every
-   result with a receipt and compares the statement and proof digests with the
-   stored ones.  The propositions of relations and of their corollaries are
-   among them.  `--check` also resolves the Lean names that the
-   catalog pages and guides cite.
+   for every target with a registered proof and a registered proof for every
+   receipt, replays the verifier and compares the statement and proof digests
+   with the stored ones.  The propositions of relations and of their
+   corollaries are among them.  With `--base` it replays the receipts that the
+   change since that revision reaches, among them each receipt that the change
+   itself adds or edits; without it, every receipt.  `--check` also resolves
+   the Lean names that the catalog pages and guides cite.
 3. Does Core still hold only what models and criteria share?  `--report` lists
    the changed declarations, the registered entries they reach and how many
    entries use each Core definition.  This part only informs.
@@ -57,6 +59,14 @@ REGISTRIES = (
     "catalog/criteria/",
     "catalog/knowledge/",
 )
+RESULTS = "catalog/results/"
+TARGETS = "verifier/targets.toml"
+# An import of a module of this library, in either syntax of the module system.
+IMPORT = re.compile(
+    r"^(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?(Lean4QIntegrability(?:\.[\w']+)+)\s*$",
+    re.MULTILINE,
+)
+IMPORT_LINE = re.compile(r"^[\w \t]*\bimport\b.*\bLean4QIntegrability\b", re.MULTILINE)
 RECEIPT_KEYS = (
     "toolchain",
     "manifest_sha256",
@@ -253,59 +263,185 @@ def changed_paths(base):
     )
 
 
+def reaches_every_proof(path):
+    """Whether a change to this path can alter any statement or any proof."""
+    if path in PROOF_FILES:
+        return True
+    if path.startswith("verifier/"):
+        return path != TARGETS
+    return (
+        path.startswith(REGISTRIES)
+        and path.endswith(".toml")
+        and not path.endswith(".i18n.toml")
+    )
+
+
 def affects_proofs(paths):
     def relevant(path):
-        if path in PROOF_FILES or path.startswith("verifier/"):
+        if reaches_every_proof(path) or path == TARGETS:
             return True
         if path.startswith("Lean4QIntegrability/"):
             return path.endswith(".lean")
-        return (
-            path.startswith(REGISTRIES)
-            and path.endswith(".toml")
-            and not path.endswith(".i18n.toml")
-        )
+        # A receipt is what the status page shows as verified, so one that a change
+        # adds or edits is replayed even when no proof changed with it.
+        return path.startswith(RESULTS) and path.endswith(".json")
 
     return [path for path in paths if relevant(path)]
+
+
+def proofs(targets, generated=None):
+    """{target: the Lean modules behind its statement and its proof}, for each proved target.
+
+    A proof is one registered in targets.toml or one the generator composed for a
+    corollary of a relation.  The second kind appears when the last of its two
+    premises is proved.  A proof registered by hand takes precedence, as in
+    verifier/check.py.
+    """
+    found = {}
+    for name in sorted({*targets, *(generated or {})}):
+        target, composed = targets.get(name, {}), (generated or {}).get(name, {})
+        if "proof" in target:
+            modules = target.get("proof_module", [])
+        elif "proof" in composed:
+            modules = composed.get("proof_modules", [])
+        else:
+            continue
+        modules = [modules] if isinstance(modules, str) else list(modules)
+        statement = [
+            module
+            for module in (
+                composed.get("module", target.get("module")),
+                target.get("additional_import"),
+            )
+            if module
+        ]
+        found[name] = statement + modules
+    return found
+
+
+def missing_receipts(targets, results, generated=None):
+    """Targets with a proof but no receipt; CI would otherwise never verify them.
+
+    The change that proves the last premise of a corollary also brings its receipt.
+    """
+    return [
+        name
+        for name in proofs(targets, generated)
+        if not (results / f"{name}.json").exists()
+    ]
+
+
+def orphan_receipts(targets, results, generated=None):
+    """Receipts that no registered or composed proof stands behind.
+
+    The status page reads a receipt as the evidence that a proposition is verified,
+    and a replay starts from the proofs, so such a receipt would never be replayed.
+    """
+    proved = proofs(targets, generated)
+    return sorted(
+        path.stem for path in results.glob("*.json") if path.stem not in proved
+    )
+
+
+def imported(modules, root=None):
+    """The modules of this library that the given ones import, themselves included."""
+    root = ROOT if root is None else root
+    found, waiting = set(), list(modules)
+    while waiting:
+        module = waiting.pop()
+        if module in found:
+            continue
+        found.add(module)
+        source = (root / (module.replace(".", "/") + ".lean")).read_text()
+        direct = IMPORT.findall(source)
+        if len(direct) != len(IMPORT_LINE.findall(source)):
+            raise ValueError(f"an import of {module} could not be read")
+        waiting += direct
+    return found
+
+
+def reached_receipts(paths, proved, old_targets, new_targets, root=None):
+    """The proved targets whose receipts a change reaches, or None for all of them.
+
+    - The toolchain, the dependencies, the generator, a registry or the verifier
+      reaches every receipt.
+    - A row of targets.toml reaches the target it registers.
+    - A Lean module reaches the targets whose statement or proof imports it.
+    - A receipt reaches its own target.
+
+    The measure is sound only from a base where every receipt matched.  The default
+    branch is that base: each push to it replays every receipt.
+    """
+    if any(reaches_every_proof(path) for path in paths):
+        return None
+    reached = set()
+    modules = set()
+    for path in paths:
+        if path == TARGETS:
+            reached |= {
+                name
+                for name in {*old_targets, *new_targets}
+                if old_targets.get(name) != new_targets.get(name)
+            }
+        elif path.startswith(RESULTS) and path.endswith(".json"):
+            reached.add(path[len(RESULTS) : -len(".json")])
+        elif path.startswith("Lean4QIntegrability/") and path.endswith(".lean"):
+            modules.add(path[: -len(".lean")].replace("/", "."))
+    if modules:
+        try:
+            reached |= {
+                name
+                for name, behind in proved.items()
+                if modules & imported(behind, root)
+            }
+        except (OSError, ValueError):
+            # An import graph that cannot be read measures nothing.
+            return None
+    return reached & set(proved)
 
 
 def receipt_differences(stored, fresh):
     return [key for key in RECEIPT_KEYS if stored.get(key) != fresh.get(key)]
 
 
-def missing_receipts(targets, results, generated=None):
-    """Targets with a proof but no receipt; CI would otherwise never verify them.
-
-    A proof is one registered in targets.toml or one the generator composed for a
-    corollary of a relation.  The second kind appears when the last of its two
-    premises is proved, so the change that proves it also brings the receipt.
-    """
-    proved = {**(generated or {}), **targets}
-    return [
-        name
-        for name, target in sorted(proved.items())
-        if "proof" in target and not (results / f"{name}.json").exists()
-    ]
+def targets_at(revision):
+    """The table of verification targets at a Git revision; empty where it is absent."""
+    shown = subprocess.run(
+        ["git", "show", f"{revision}:{TARGETS}"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return tomllib.loads(shown.stdout) if shown.returncode == 0 else {}
 
 
 def check_receipts(base):
-    results = ROOT / "catalog" / "results"
-    targets = tomllib.loads((ROOT / "verifier/targets.toml").read_text())
+    """(receipts to renew, receipts without a proof), each with what was found."""
+    results = ROOT / RESULTS
+    targets = tomllib.loads((ROOT / TARGETS).read_text())
     generated = generated_targets()
-    # Checked before the base filter: deleting a receipt touches no replay input.
+    proved = proofs(targets, generated)
+    # Both are checked before the base filter: neither touches a replay input.
     stale = [
-        (target, [f"no receipt in catalog/results/{target}.json"])
+        (target, [f"no receipt in {RESULTS}{target}.json"])
         for target in missing_receipts(targets, results, generated)
     ]
+    orphans = orphan_receipts(targets, results, generated)
+    chosen = None
     if base is not None:
-        relevant = affects_proofs(changed_paths(base))
-        if not relevant:
-            print("No change to a statement or proof input; receipts not replayed.")
-            return stale
-    # A corollary of a relation has a composed proof and no entry in targets.toml;
-    # its receipt is replayed like the others.
-    for target in sorted({*targets, *generated}):
+        chosen = reached_receipts(
+            affects_proofs(changed_paths(base)), proved, targets_at(base), targets
+        )
+        if chosen is not None and not chosen:
+            print("No change reaches a statement, a proof or a receipt; none replayed.")
+            return stale, orphans
+    for target in proved:
         path = results / f"{target}.json"
         if not path.exists():
+            continue
+        if chosen is not None and target not in chosen:
+            print(f"{target}: unchanged since {base}, not replayed")
             continue
         with tempfile.TemporaryDirectory(prefix="core-check-") as folder:
             fresh = Path(folder) / "receipt.json"
@@ -324,16 +460,21 @@ def check_receipts(base):
                     )
                 )
                 continue
-            keys = receipt_differences(
-                json.loads(path.read_text()), json.loads(fresh.read_text())
-            )
+            try:
+                stored = json.loads(path.read_text())
+            except ValueError:
+                stored = None
+            if not isinstance(stored, dict):
+                stale.append((target, ["the stored receipt is no JSON object"]))
+                continue
+            keys = receipt_differences(stored, json.loads(fresh.read_text()))
         print(
             f"{target}: "
             + ("matches its receipt" if not keys else "differs in " + ", ".join(keys))
         )
         if keys:
             stale.append((target, keys))
-    return stale
+    return stale, orphans
 
 
 # --- 3. Report -----------------------------------------------------------------
@@ -441,25 +582,31 @@ def main():
     mode.add_argument(
         "--receipts",
         action="store_true",
-        help="require a receipt for every registered proof, replay the verifier and compare with the stored receipts",
+        help="require a receipt for every registered proof and a proof for every receipt, replay the verifier and compare with the stored receipts",
     )
     parser.add_argument(
         "--base",
-        help="with --receipts: skip the replay when nothing since this revision can alter a statement or a proof",
+        help="with --receipts: replay only the receipts that the change since this revision reaches",
     )
     args = parser.parse_args()
     if args.report:
         print(report(args.report), end="")
         return 0
     if args.receipts:
-        stale = check_receipts(args.base)
+        stale, orphans = check_receipts(args.base)
         for target, keys in stale:
             print(
                 f"Receipt for {target} must be renewed: {', '.join(keys)}\n"
-                f"  python3 verifier/check.py {target} --self-test --receipt catalog/results/{target}.json",
+                f"  python3 verifier/check.py {target} --self-test --receipt {RESULTS}{target}.json",
                 file=sys.stderr,
             )
-        return 1 if stale else 0
+        for target in orphans:
+            print(
+                f"{RESULTS}{target}.json has no registered proof behind it. Register "
+                f"the proof of {target} in {TARGETS}, or remove the receipt.",
+                file=sys.stderr,
+            )
+        return 1 if stale or orphans else 0
     fresh = current_interface()
     if not args.check:
         SNAPSHOT.write_text(render_snapshot(fresh))

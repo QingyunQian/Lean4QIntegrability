@@ -9,7 +9,11 @@ from check_core import (
     cited_names,
     cited_text,
     compare,
+    imported,
     missing_receipts,
+    orphan_receipts,
+    proofs,
+    reached_receipts,
     receipt_differences,
     render_report,
     render_snapshot,
@@ -165,6 +169,8 @@ class ReceiptTests(unittest.TestCase):
             "verifier/check.py",
             "lean-toolchain",
             "STATUS.md",
+            "catalog/results/Demo_periodic_full.json",
+            "catalog/results/README.md",
         ]
         self.assertEqual(
             affects_proofs(paths),
@@ -174,6 +180,7 @@ class ReceiptTests(unittest.TestCase):
                 "tasks/registry/mixed_field_ising.toml",
                 "verifier/check.py",
                 "lean-toolchain",
+                "catalog/results/Demo_periodic_full.json",
             ],
         )
 
@@ -221,6 +228,160 @@ class ReceiptTests(unittest.TestCase):
             )
             (results / "corollary.json").write_text("{}")
             self.assertEqual(missing_receipts(targets, results, generated), [])
+
+    def test_a_receipt_needs_a_proof(self):
+        # A receipt alone once showed an unproved proposition as verified: nothing
+        # replayed it, because a replay starts from the registered proofs.
+        targets = {"hand": {"proof": "@a"}, "importOnly": {"additional_import": "M"}}
+        generated = {
+            "corollary": {"statement": "T", "proof": "Claim.specialize (@a) (@r)"},
+            "stated": {"statement": "U"},
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            results = Path(folder)
+            for name in ("hand", "corollary"):
+                (results / f"{name}.json").write_text("{}")
+            self.assertEqual(orphan_receipts(targets, results, generated), [])
+            for name in ("stated", "importOnly", "unknown"):
+                (results / f"{name}.json").write_text('{"status": "verified"}')
+            self.assertEqual(
+                orphan_receipts(targets, results, generated),
+                ["importOnly", "stated", "unknown"],
+            )
+
+    def test_the_modules_behind_a_proof(self):
+        targets = {
+            "hand": {"proof": "@a", "proof_module": P + "Results.A"},
+            "both": {
+                "proof": "@b",
+                "proof_module": [P + "Results.B", P + "Results.B2"],
+                "additional_import": P + "Knowledge.K",
+            },
+        }
+        generated = {
+            "hand": {"module": P + "Tasks.A", "statement": "S"},
+            "both": {
+                "module": P + "Tasks.B",
+                "statement": "T",
+                "proof": "composed",
+                "proof_modules": [P + "Results.Unused"],
+            },
+            "corollary": {
+                "module": P + "Tasks.C",
+                "statement": "U",
+                "proof": "composed",
+                "proof_modules": [P + "Results.A", P + "Results.B"],
+            },
+            "stated": {"module": P + "Tasks.D", "statement": "V"},
+        }
+        self.assertEqual(
+            proofs(targets, generated),
+            {
+                "both": [
+                    P + "Tasks.B",
+                    P + "Knowledge.K",
+                    P + "Results.B",
+                    P + "Results.B2",
+                ],
+                "corollary": [P + "Tasks.C", P + "Results.A", P + "Results.B"],
+                "hand": [P + "Tasks.A", P + "Results.A"],
+            },
+        )
+
+
+# Two proofs that share Core and nothing else.
+FILES = {
+    "Core/Chain": "module\n\npublic import Mathlib.Data.Fin.Basic\n",
+    "Core/Unused": "module\n",
+    "Tasks/A": "module\n\npublic import Lean4QIntegrability.Core.Chain\n",
+    "Tasks/B": "module\n\npublic import Lean4QIntegrability.Core.Chain\n",
+    "Results/A": "module\n\nimport all Lean4QIntegrability.Tasks.A\n-- import Lean4QIntegrability.Core.Unused\n",
+    "Results/B": "module\n\npublic meta import Lean4QIntegrability.Tasks.B\nimport Lean4QIntegrability.Results.Lemma'\n",
+    "Results/Lemma'": "module\n",
+}
+PROVED = {
+    "A": [P + "Tasks.A", P + "Results.A"],
+    "B": [P + "Tasks.B", P + "Results.B"],
+}
+ROW_A = {"proof": "@a", "proof_module": P + "Results.A"}
+ROW_B = {"proof": "@b", "proof_module": P + "Results.B"}
+
+
+class ReachedReceiptTests(unittest.TestCase):
+    """Which receipts a change replays."""
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for name, text in FILES.items():
+            path = self.root / "Lean4QIntegrability" / f"{name}.lean"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+
+    def reached(self, paths, old=None, new=None):
+        both = {"A": ROW_A, "B": ROW_B}
+        return reached_receipts(
+            paths,
+            PROVED,
+            both if old is None else old,
+            both if new is None else new,
+            self.root,
+        )
+
+    def test_imports_are_followed_in_either_syntax(self):
+        self.assertEqual(
+            imported([P + "Results.B"], self.root),
+            {P + "Results.B", P + "Results.Lemma'", P + "Tasks.B", P + "Core.Chain"},
+        )
+
+    def test_an_edited_receipt_is_replayed(self):
+        self.assertEqual(self.reached(["catalog/results/A.json"]), {"A"})
+
+    def test_a_receipt_of_no_proof_is_left_to_the_orphan_check(self):
+        self.assertEqual(self.reached(["catalog/results/Stated.json"]), set())
+
+    def test_a_proof_submission_replays_its_own_receipt(self):
+        paths = [
+            "Lean4QIntegrability/Results/B.lean",
+            "verifier/targets.toml",
+            "catalog/results/B.json",
+        ]
+        self.assertEqual(self.reached(paths, old={"A": ROW_A}), {"B"})
+
+    def test_a_changed_row_of_the_target_table_reaches_its_target(self):
+        changed = {"A": dict(ROW_A, proof="@other"), "B": ROW_B}
+        self.assertEqual(self.reached(["verifier/targets.toml"], new=changed), {"A"})
+        self.assertEqual(self.reached(["verifier/targets.toml"]), set())
+
+    def test_a_module_reaches_the_proofs_that_import_it(self):
+        lean = "Lean4QIntegrability/{}.lean".format
+        self.assertEqual(self.reached([lean("Core/Chain")]), {"A", "B"})
+        self.assertEqual(self.reached([lean("Tasks/A")]), {"A"})
+        self.assertEqual(self.reached([lean("Results/Lemma'")]), {"B"})
+        # Imported by a comment alone, and a module that nothing imports.
+        self.assertEqual(self.reached([lean("Core/Unused")]), set())
+        self.assertEqual(self.reached([lean("Results/New")]), set())
+
+    def test_what_every_proof_reads_reaches_every_receipt(self):
+        for path in (
+            "lean-toolchain",
+            "lake-manifest.json",
+            "tasks/generate.py",
+            "verifier/check.py",
+            "verifier/Compare.lean",
+            "tasks/registry/demo_chain.toml",
+            "catalog/knowledge/demo.toml",
+        ):
+            with self.subTest(path=path):
+                self.assertIsNone(self.reached([path, "catalog/results/A.json"]))
+
+    def test_an_import_graph_that_cannot_be_read_reaches_every_receipt(self):
+        lean = self.root / "Lean4QIntegrability"
+        (lean / "Tasks/A.lean").write_text("module\n\nimport Lean4QIntegrability\n")
+        self.assertIsNone(self.reached(["Lean4QIntegrability/Core/Unused.lean"]))
+        (lean / "Tasks/A.lean").write_text(
+            "module\n\nimport Lean4QIntegrability.Core.Missing\n"
+        )
+        self.assertIsNone(self.reached(["Lean4QIntegrability/Core/Unused.lean"]))
 
 
 if __name__ == "__main__":

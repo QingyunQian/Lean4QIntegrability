@@ -182,7 +182,9 @@ class Scope:
                 if any(f"`{key}`" in document for key in self.library)
                 for r in self.of(name)
             ]
-        if kind in ("templates", "knowledge", "references"):
+        # The receipts of proofs under `results` are replayed by check_core.py. No
+        # review reads them: a review settles a statement, and a proof changes none.
+        if kind in ("templates", "knowledge", "references", "results"):
             return []
         if kind in ("models", "criteria") and len(parts) == 2:
             name = entry_name(path)

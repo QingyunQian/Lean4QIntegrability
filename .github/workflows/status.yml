@@ -12,9 +12,10 @@ on:
 # which publish-status regenerated the pages, and would count those pages as changed.
 jobs:
   # What a pull request needs of the jobs that install Lean. They are skipped when it
-  # changes nothing they read, and lean-review replays only the reviews it reaches,
-  # see tasks/replay_changed_reviews.py. Every other run needs all of them. A job is
-  # skipped only on the word of this one, so it runs when this job fails.
+  # changes nothing they read, lean-review replays only the reviews it reaches, see
+  # tasks/replay_changed_reviews.py, and core only the receipts it reaches, see
+  # tasks/check_core.py. Every other run needs all of them. A job is skipped only on
+  # the word of this one, so it runs when this job fails.
   scope:
     runs-on: ubuntu-latest
     permissions:
@@ -243,7 +244,14 @@ jobs:
             base="$BEFORE"
           fi
           python3 tasks/check_core.py --report "$base" >> "$GITHUB_STEP_SUMMARY"
-          python3 tasks/check_core.py --receipts --base "$base"
+          # A pull request replays the receipts that its change reaches, among them
+          # each receipt it adds or edits. They matched on the commit it is measured
+          # from, where every receipt was replayed.
+          if [[ "$EVENT" == "pull_request" ]]; then
+            python3 tasks/check_core.py --receipts --base "$base"
+          else
+            python3 tasks/check_core.py --receipts
+          fi
   knowledge:
     needs: scope
     if: ${{ !cancelled() && needs.scope.outputs.lean != 'false' }}
@@ -322,6 +330,28 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           python3 tasks/status.py --check --base "$base"
       - run: python3 -m unittest discover -s tasks -p test_criteria.py
+  # The one check for the default branch to require, so it runs whatever became of
+  # the others. GitHub counts a skipped job as passed, and a job is skipped both when scope
+  # found nothing for it to read and when a job it needs failed. tasks/merge_gate.py
+  # tells the two apart. A new job joins `needs` here, and a test fails until it does.
+  merge-gate:
+    if: ${{ always() }}
+    needs: [scope, bilingual-docs, model-format, references, model-review, criterion-review, lean, lean-review, core, knowledge, relations, status]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m unittest discover -s tasks -p test_merge_gate.py
+      - name: Require every other check
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 tasks/merge_gate.py
   # After each push to the default branch, rewrite the status pages and commit them,
   # so that they can be read on GitHub.
   publish-status:
