@@ -1,0 +1,8 @@
+id = "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges"
+description = "No chain family in the common scope both admits a hierarchy of commuting local conserved quantities and lacks local conserved quantities beyond its interaction range."
+
+[relation]
+kind = "excludes"
+from = "LocalConservedQuantityHierarchy"
+to = "NoHigherLocalCharges"
+extra_hypotheses = false

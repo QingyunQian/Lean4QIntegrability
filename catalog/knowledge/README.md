@@ -87,6 +87,8 @@ The definitions and hypothesis predicates that the proposition uses need a maint
 
 ## Recorded theorems
 
-None yet. When you add the first one, create a two-column table here: “Theorem” and “Conclusion that can be cited”.
+| Theorem | Conclusion that can be cited |
+| --- | --- |
+| [Exclusion between the hierarchy of commuting local conserved quantities and the absence of local conserved quantities beyond the interaction range](local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.md) | In the common scope of the two criteria, `LocalConservedQuantityHierarchy` and `NoHigherLocalCharges` cannot both hold, with no extra hypotheses. |
 
 The criteria labeled “integrable” or “nonintegrable” are listed in the [criterion catalog](../../STATUS.md#criteria), and the theorems in this directory carry no label. Lemmas that can be verified independently are listed under [auxiliary theorems](../../STATUS.md#auxiliary-theorems).
