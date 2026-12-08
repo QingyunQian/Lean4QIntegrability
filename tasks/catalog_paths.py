@@ -131,17 +131,21 @@ def imports(source):
     return found
 
 
+def generated_modules(root):
+    """The modules of the generated propositions.  The root module imports none of them."""
+    return [
+        ".".join(path.relative_to(root).with_suffix("").parts)
+        for path in sorted((root / GENERATED).rglob("*.lean"))
+    ]
+
+
 def built_modules(root):
     """Every module of this library that `lake build` compiles.
 
     They are the root module, the generated propositions, and what those import,
     directly or through others.
     """
-    found, pending = set(), [ROOT_MODULE]
-    pending += [
-        ".".join(path.relative_to(root).with_suffix("").parts)
-        for path in sorted((root / GENERATED).rglob("*.lean"))
-    ]
+    found, pending = set(), [ROOT_MODULE, *generated_modules(root)]
     while pending:
         module = pending.pop()
         path = lean_file(root, module)

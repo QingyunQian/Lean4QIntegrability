@@ -223,5 +223,23 @@ class ReceiptTests(unittest.TestCase):
             self.assertEqual(missing_receipts(targets, results, generated), [])
 
 
+
+class LeanScriptTests(unittest.TestCase):
+    def test_the_script_imports_every_generated_proposition(self):
+        # The root module imports none of them, and a proposition without a proof
+        # is imported by nothing else.
+        import check_core
+        from unittest import mock
+
+        done = mock.Mock(returncode=0, stdout="")
+        with mock.patch.object(check_core.subprocess, "run", return_value=done) as run:
+            check_core.lean("#core_reach X")
+        lines = run.call_args.kwargs["input"].splitlines()
+        self.assertEqual(lines[0], "import Lean4QIntegrability")
+        self.assertIn("import Lean4QIntegrability.Tasks.Anchor", lines)
+        for module in check_core.generated_modules(check_core.ROOT):
+            self.assertIn(f"import {module}", lines)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -31,7 +31,7 @@ import tempfile
 from pathlib import Path
 
 import tomllib
-from catalog_paths import GUIDE, INDEX, english_path, mappings
+from catalog_paths import GUIDE, INDEX, ROOT_MODULE, english_path, generated_modules, mappings
 from generate import catalog
 from generate import targets as generated_targets
 
@@ -82,7 +82,9 @@ def lean(*commands):
         check=True,
         stdout=subprocess.DEVNULL,
     )
-    source = "import Lean4QIntegrability\n" + COMMANDS.read_text() + "\n".join(commands)
+    # The root module does not import the generated propositions, so each is imported by name.
+    imports = "".join(f"import {name}\n" for name in (ROOT_MODULE, *generated_modules(ROOT)))
+    source = imports + COMMANDS.read_text() + "\n".join(commands)
     run = subprocess.run(
         [lake(), "env", "lean", "-DwarningAsError=true", "--stdin"],
         cwd=ROOT,
