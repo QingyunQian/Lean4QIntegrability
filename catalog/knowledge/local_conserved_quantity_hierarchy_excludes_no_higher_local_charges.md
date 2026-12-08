@@ -1,60 +1,62 @@
-# 对易局域守恒量层级与无超出相互作用范围的局域守恒量互斥
+# Exclusion between the hierarchy of commuting local conserved quantities and the absence of local conserved quantities beyond the interaction range
 
-稳定 ID 为 `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges`。这是一条判据关系：[对易局域守恒量层级](../criteria/local_conserved_quantity_hierarchy.zh.md)（`LocalConservedQuantityHierarchy`）与[无超出相互作用范围的局域守恒量](../criteria/no_higher_local_charges.zh.md)（`NoHigherLocalCharges`）互斥（`excludes`）。
+English | [中文](local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.zh.md)
 
-## 适用范围
+Stable ID: `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges`. This is a relation between criteria: the [hierarchy of commuting local conserved quantities](../criteria/local_conserved_quantity_hierarchy.md) (`LocalConservedQuantityHierarchy`) and the [absence of local conserved quantities beyond the interaction range](../criteria/no_higher_local_charges.md) (`NoHigherLocalCharges`) exclude each other (`excludes`).
 
-固定一种边界条件，考虑该边界下的链族 $H=(H_N)_{N\in\Lambda}$。两条判据的适用范围逐项相同：
+## Scope
 
-1. 允许的正链长集合 $\Lambda$ 无上界。
-2. 所有格点和链长采用同一个单点空间 $V=\mathbb C^d$，其中 $d\ge2$ 有限。
-3. 每个 $H_N$ 都是 $V^{\otimes N}$ 上的自伴算符。
-4. 存在有限整数 $t\ge0$，使 $H_N\in\mathcal L_{N,t}$ 在每个充分大的允许链长上成立。
+Fix a boundary and consider a chain family $H=(H_N)_{N\in\Lambda}$ on that boundary. The two criteria have the same scope, item by item:
 
-两条判据用同一个边界定义局域空间 $\mathcal L_{N,k}$，并用同一个 $r$：使 $H_N\in\mathcal L_{N,r}$ 在每个充分大的允许链长上成立的最小非负整数。第 4 项保证 $r$ 存在，最小性保证它唯一。
+1. The set $\Lambda$ of allowed positive lengths is unbounded.
+2. Every site and every length uses the same on-site space $V=\mathbb C^d$, where $d\ge2$ is finite.
+3. Each $H_N$ is a self-adjoint operator on $V^{\otimes N}$.
+4. There is a finite integer $t\ge0$ such that $H_N\in\mathcal L_{N,t}$ at every sufficiently large allowed length.
 
-本关系对每种边界分别成立。两条判据目前都在 `periodic` 和 `openFree` 上有 Lean 声明。
+Both criteria define the local spaces $\mathcal L_{N,k}$ with the same boundary and use the same $r$: the least nonnegative integer for which $H_N\in\mathcal L_{N,r}$ at every sufficiently large allowed length. Item 4 guarantees that $r$ exists, and being the least makes it unique.
 
-## 前提
+The relation holds on each boundary separately. Both criteria currently have Lean declarations on `periodic` and `openFree`.
 
-无额外前提。下面的证明只用到两条判据共同的适用范围和各自的判别条件。
+## Hypotheses
 
-## 结论
+There is no extra hypothesis. The proof below uses only the common scope of the two criteria and their criterion conditions.
 
-对每个链族 $H$：若 $H$ 同时在两条判据的适用范围内，并满足 `LocalConservedQuantityHierarchy` 的判别条件，则 $H$ 不满足 `NoHigherLocalCharges` 的判别条件。互斥是对称的，等价地，满足 `NoHigherLocalCharges` 的链族不满足 `LocalConservedQuantityHierarchy`。
+## Conclusion
 
-## 证明
+For every chain family $H$: if $H$ is in the scope of both criteria and satisfies the criterion condition of `LocalConservedQuantityHierarchy`, then $H$ does not satisfy the criterion condition of `NoHigherLocalCharges`. Exclusion is symmetric, so equivalently a chain family that satisfies `NoHigherLocalCharges` does not satisfy `LocalConservedQuantityHierarchy`.
 
-设 $H$ 在两条判据的适用范围内，且同时满足两条判据的判别条件，下面推出矛盾。
+## Proof
 
-**第一步：两条判据中的 $r$ 相同。** 两份表述都把 $r$ 定义为集合 $S=\{t\in\mathbb N: \exists M,\ \forall N\in\Lambda,\ N\ge M \Rightarrow H_N\in\mathcal L_{N,t}\}$ 的最小元。适用范围第 4 项说明 $S$ 非空，所以最小元存在且唯一。两条判据的判别条件都以「存在满足该最小性的 $r$」开头，因此它们取到的是同一个 $r$。
+Let $H$ be in the scope of both criteria and satisfy both criterion conditions. We derive a contradiction.
 
-**第二步：取出层级的第一个见证。** 由 `LocalConservedQuantityHierarchy` 的判别条件，存在序列 $k,B:\mathbb N_{\ge1}\to\mathbb N$，满足 $r<k(1)$，并且对每个 $N\in\Lambda$ 有一族算符 $(Q_{N,a})_{a\in A_N}$，其中 $A_N=\{a\ge1: B(a)\le N\}$。当 $B(1)\le N$ 时 $1\in A_N$，由条件 2，$Q_{N,1}$ 满足
+**Step 1: both criteria use the same $r$.** Both specifications define $r$ as the least element of the set $S=\{t\in\mathbb N: \exists M,\ \forall N\in\Lambda,\ N\ge M \Rightarrow H_N\in\mathcal L_{N,t}\}$. Item 4 of the scope shows that $S$ is nonempty, so the least element exists and is unique. Both criterion conditions begin with “there exists an $r$ with this minimality”, so they pick the same $r$.
+
+**Step 2: take the first witness of the hierarchy.** By the criterion condition of `LocalConservedQuantityHierarchy` there are sequences $k,B:\mathbb N_{\ge1}\to\mathbb N$ with $r<k(1)$, and for each $N\in\Lambda$ a family $(Q_{N,a})_{a\in A_N}$ of operators, where $A_N=\{a\ge1: B(a)\le N\}$. When $B(1)\le N$ we have $1\in A_N$, and by condition 2 the operator $Q_{N,1}$ satisfies
 
 $$
 Q_{N,1}\in\mathcal L_{N,k(1)},\qquad Q_{N,1}\notin\mathcal L_{N,k(1)-1},\qquad [H_N,Q_{N,1}]=0 .
 $$
 
-因为 $k(1)>r\ge0$，所以 $k(1)\ge1$，$k(1)-1$ 是非负整数。
+Since $k(1)>r\ge0$, we have $k(1)\ge1$, and $k(1)-1$ is a nonnegative integer.
 
-**第三步：用 `NoHigherLocalCharges` 取阈值。** 在 `NoHigherLocalCharges` 的判别条件中取 $k=k(1)$。由 $k(1)>r$，存在 $B'\in\mathbb N$，使每个满足 $N\ge B'$ 的 $N\in\Lambda$ 和每个满足 $[H_N,Q]=0$ 的 $Q\in\mathcal L_{N,k(1)}$ 都有 $Q\in\mathcal L_{N,r}$。
+**Step 3: take the threshold of `NoHigherLocalCharges`.** Set $k=k(1)$ in the criterion condition of `NoHigherLocalCharges`. Since $k(1)>r$, there is a $B'\in\mathbb N$ such that, at every length $N\ge B'$ with $N\in\Lambda$, every operator that satisfies $[H_N,Q]=0$ and $Q\in\mathcal L_{N,k(1)}$ also satisfies $Q\in\mathcal L_{N,r}$.
 
-**第四步：选链长。** 由适用范围第 1 项，$\Lambda$ 无上界，所以存在 $N\in\Lambda$ 满足 $N\ge\max(B(1),B')$。
+**Step 4: choose the length.** By item 1 of the scope, $\Lambda$ is unbounded, so there is an $N\in\Lambda$ with $N\ge\max(B(1),B')$.
 
-**第五步：矛盾。** 对这个 $N$，第二步给出 $Q_{N,1}\in\mathcal L_{N,k(1)}$ 且 $[H_N,Q_{N,1}]=0$。第三步于是给出 $Q_{N,1}\in\mathcal L_{N,r}$。局域空间随范围单调：$\mathcal L_{N,k}$ 是恒等算符和支撑在至多 $k$ 个相邻格点的区间上的算符张成的空间，当 $k\le l$ 时，长度至多 $k$ 的区间也是长度至多 $l$ 的区间，所以 $\mathcal L_{N,k}\subseteq\mathcal L_{N,l}$。由 $r<k(1)$ 得 $r\le k(1)-1$，从而
+**Step 5: the contradiction.** For this $N$, step 2 gives $Q_{N,1}\in\mathcal L_{N,k(1)}$ and $[H_N,Q_{N,1}]=0$. Step 3 then gives $Q_{N,1}\in\mathcal L_{N,r}$. The local spaces grow with the range: $\mathcal L_{N,k}$ is the span of the identity and of the operators supported on an interval of at most $k$ adjacent sites, and when $k\le l$ an interval of length at most $k$ is also an interval of length at most $l$, so $\mathcal L_{N,k}\subseteq\mathcal L_{N,l}$. From $r<k(1)$ we get $r\le k(1)-1$, and therefore
 
 $$
 Q_{N,1}\in\mathcal L_{N,r}\subseteq\mathcal L_{N,k(1)-1},
 $$
 
-与第二步中的 $Q_{N,1}\notin\mathcal L_{N,k(1)-1}$ 矛盾。$\blacksquare$
+which contradicts $Q_{N,1}\notin\mathcal L_{N,k(1)-1}$ from step 2. $\blacksquare$
 
-证明只用到层级的第一个见证的范围和守恒性，以及 $\Lambda$ 无上界。见证的自伴性、见证之间的对易、条件 $2k(a)\le B(a)$、$d\ge2$ 和 $H_N$ 的自伴性都没有用到。
+The proof uses only the range and the conservation of the first witness of the hierarchy, and the fact that $\Lambda$ is unbounded. It does not use that the witnesses are self-adjoint, that they commute with one another, the condition $2k(a)\le B(a)$, $d\ge2$, or that $H_N$ is self-adjoint.
 
-**Lean 对照。** 两条判据的 Lean 定义中，`Applicable` 逐项相同。`NoHigherLocalCharges.IsInteractionRange` 写成 `IsLeast`，`LocalConservedQuantityHierarchy.IsInteractionRange` 写成「该界成立，且每个更小的界都不成立」，二者对同一个集合等价，所以第一步在 Lean 中同样成立。第五步的单调性是 `Chain.rangeLE_mono`。生成的命题是 `Criterion.Excludes`，额外前提为恒真谓词。
+**Lean correspondence.** In the Lean definitions of the two criteria, `Applicable` is the same item by item. `NoHigherLocalCharges.IsInteractionRange` is written with `IsLeast`, and `LocalConservedQuantityHierarchy.IsInteractionRange` as “the bound holds and no smaller bound holds”. The two are equivalent for the same set, so step 1 also holds in Lean. The monotonicity in step 5 is `Chain.rangeLE_mono`. The generated proposition is a `Criterion.Excludes` whose extra hypothesis is the predicate that is always true.
 
-## 来源与依据
+## Sources and rationale
 
-依据类型：本库的证明，完整推导见「证明」一节。
+Kind of rationale: a proof in this repository. The full derivation is in the “Proof” section.
 
-推导即[对易局域守恒量层级](../criteria/local_conserved_quantity_hierarchy.zh.md)「测试用例」表第二行的展开。
+The derivation expands the second row of the “Test cases” table of the [hierarchy of commuting local conserved quantities](../criteria/local_conserved_quantity_hierarchy.md).
