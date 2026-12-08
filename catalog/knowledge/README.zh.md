@@ -87,6 +87,8 @@ extra_hypotheses = false
 
 ## 已收录的定理
 
-暂无。新增第一条时，在这里建一张两列的表：「定理」和「可以引用的结论」。
+| 定理 | 可以引用的结论 |
+| --- | --- |
+| [对易局域守恒量层级与无超出相互作用范围的局域守恒量互斥](local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.md) | 在两条判据共同的适用范围内，`LocalConservedQuantityHierarchy` 与 `NoHigherLocalCharges` 不能同时成立，无额外前提。 |
 
 带「可积」或「不可积」标签的判据列在[判据目录](../../STATUS.zh.md#判据)，本目录的定理不带标签。可独立验收的引理另见[辅助定理](../../STATUS.zh.md#辅助定理)。
