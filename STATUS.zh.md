@@ -11,7 +11,7 @@
 | 模型 | 2 | 2 | 2 |  |  |
 | 判据 | 3 | 3 | 3 |  |  |
 | 预期结果 | 5 | 5 | 5 | 1 | 1 |
-| 模型之间的特化 | 1 | 1 | 1 | 0 | 0 |
+| 模型之间的特化 | 3 | 3 | 1 | 0 | 0 |
 | 判据之间的关系 | 2 | 2 | 2 | 0 | 0 |
 
 预期结果的「表述完整」指已定稿：引用的模型和判据都有完整的自然语言表述，边界和子域已在模型文档中定义，依据齐全。「已形式化」指模型和判据在所登记的边界上都已有 Lean 声明，参数域已有 Lean 谓词，命题已自动生成。
@@ -129,6 +129,8 @@
 | 特例一端 | 一般一端 | 边界 | 参数映射 | 进度 |
 | --- | --- | --- | --- | --- |
 | [XXZ 链](catalog/models/xxz.zh.md) `zeroFieldEasyPlane` | [XXZ 链](catalog/models/xxz.zh.md) `zeroField` | `periodic` | 恒等 | [待证明](Lean4QIntegrability/Tasks/Specializations/XXZ.lean) `XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField` |
+| [XXZ 链](catalog/models/xxz.zh.md) `xxx` | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) `xxx` | `openFree` | $J=\operatorname{diag}(1,1,\Delta),\ \mathbf b=0$ | 等待：参数映射待形式化，在登记中用 `map_lean` 给出 Lean 声明 |
+| [XXZ 链](catalog/models/xxz.zh.md) `zeroField` | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) `symmetricExchange` | `openFree` | $J=\operatorname{diag}(1,1,\Delta),\ \mathbf b=0$ | 等待：参数映射待形式化，在登记中用 `map_lean` 给出 Lean 声明 |
 
 ### 判据之间的关系
 

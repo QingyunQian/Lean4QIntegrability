@@ -11,7 +11,7 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 | Models | 2 | 2 | 2 |  |  |
 | Criteria | 3 | 3 | 3 |  |  |
 | Expected results | 5 | 5 | 5 | 1 | 1 |
-| Model specializations | 1 | 1 | 1 | 0 | 0 |
+| Model specializations | 3 | 3 | 1 | 0 | 0 |
 | Criterion relations | 2 | 2 | 2 | 0 | 0 |
 
 An expected result has a complete statement once its registration is final, its model and criterion have full specifications, its boundary and subdomain are defined, and its evidence is recorded. It is formalized once the model and the criterion have Lean declarations for its boundary, the subdomain has a Lean predicate, and the proposition has been generated.
@@ -131,6 +131,8 @@ Each registered relation has a Lean proposition of its own, proved and verified 
 | Special side | General side | Boundary | Parameter map | Progress |
 | --- | --- | --- | --- | --- |
 | [XXZ chain](catalog/models/xxz.md) `zeroFieldEasyPlane` | [XXZ chain](catalog/models/xxz.md) `zeroField` | `periodic` | identity | [Awaiting proof](Lean4QIntegrability/Tasks/Specializations/XXZ.lean) `XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField` |
+| [XXZ chain](catalog/models/xxz.md) `xxx` | [Uniform nearest-neighbor spin-1/2 chain](catalog/models/spin_half_nearest_neighbor.md) `xxx` | `openFree` | $J=\operatorname{diag}(1,1,\Delta),\ \mathbf b=0$ | Waiting: give the Lean declaration of the parameter map as `map_lean` |
+| [XXZ chain](catalog/models/xxz.md) `zeroField` | [Uniform nearest-neighbor spin-1/2 chain](catalog/models/spin_half_nearest_neighbor.md) `symmetricExchange` | `openFree` | $J=\operatorname{diag}(1,1,\Delta),\ \mathbf b=0$ | Waiting: give the Lean declaration of the parameter map as `map_lean` |
 
 ### Criterion relations
 
