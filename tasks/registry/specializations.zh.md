@@ -10,7 +10,7 @@
 
 1. 确认两端的子域都已写进各自模型文档的子域表。模型和子域的 ID 见[模型一览](../../catalog/models/INDEX.zh.md)。
 2. 在特例一端模型的注册表文件末尾加一条 `[[specialization]]`，照下面的例子填写。
-3. 运行 `python3 tasks/prepare.py`，把注册表文件和这条命令改动的文件一起提交。
+3. 运行 `python3 tasks/prepare.py`，把注册表文件和这条命令改动的文件一起提交。这条命令生成了命题时，提交前运行 `lake build --wfail`。
 
 ```toml
 [[specialization]]
@@ -82,6 +82,8 @@ map = '$\Delta=J_z,\ h_{N,j}=h_z$'
 ### 生成的命题
 
 两端的模型在这种边界上都有 Lean 声明、两个子域都有 Lean 谓词之后，生成器为这条特化写出命题 `Tasks.Specializations.<Model>.<boundary>.<condition>_to_<GeneralModel>_<generalCondition>`，内容是一条 `Model.Specializes`。跨模型的特化还须先在登记中用 `map_lean` 给出参数映射的 Lean 声明。此前它在[当前状态](../../STATUS.zh.md#关系)中显示为等待，并注明缺哪一项。验收目标名为 `<Model>_<boundary>_<condition>_specializes_<GeneralModel>_<generalCondition>`。
+
+命题用到的 `Model.Specializes` 定义须有维护者的签批，CI 的 `relations` 任务在签批前失败。这个定义只在第一条特化生成命题时和它改变之后需要签批。`python3 tasks/prepare.py` 在结尾列出等待签批的项目。这不是登记的错误，在 PR 中写明等待签批即可。贡献者不运行签批命令。[签批](relations/README.zh.md#定义和前提谓词的签批)
 
 命题的三项义务就是「一条特化断言什么」的三项。两端是同一模型时参数映射为恒等映射，用 `Model.Specializes.of_subset` 从子域非空和子域包含即可证明。一端的子域登记了尺寸集合时，这一端写成 `Model.restrictSizes` 限制到该集合的模型。特化要求两端的链族相同，所以两端允许的尺寸也须相同。两端登记的是同一个尺寸集合时仍可用 `of_subset`，否则须直接证明两端的链族相同。证明放在 `Lean4QIntegrability/Results/<Model>/Specializations.lean`，登记和验收的步骤与预期结果的证明相同。只有通过验收的特化才算已验收。[提交证明](../../Lean4QIntegrability/Results/README.zh.md)
 

@@ -203,8 +203,7 @@ class CriterionFormatTests(unittest.TestCase):
         module = "Lean4QIntegrability.Criteria.Example.Basic"
         mapping = f'module = "{module}"\n[boundaries]\nperiodic = "Example.criterion"\n'
         sources = {
-            "Lean4QIntegrability.lean": "module\n\npublic import Lean4QIntegrability.Tasks\n",
-            "Lean4QIntegrability/Tasks.lean": "module\n",
+            "Lean4QIntegrability.lean": "module\n\npublic import Mathlib\n",
             "Lean4QIntegrability/Criteria/Example/Basic.lean": "module\n\ndef criterion := 0\n",
         }
         [(name, line, message)] = self.errors(example=SPEC, mapping=mapping, lean=sources)

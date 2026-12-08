@@ -2,8 +2,10 @@
 
 import re
 
-# `lake build` compiles this module and whatever it imports, and nothing else.
+# `lake build` compiles this module, every module under GENERATED, which
+# lakefile.toml lists through a glob, and whatever those import. Nothing else.
 ROOT_MODULE = "Lean4QIntegrability"
+GENERATED = "Lean4QIntegrability/Tasks"
 IMPORT = re.compile(r"(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?([^\s]+)\s*$")
 
 
@@ -129,9 +131,21 @@ def imports(source):
     return found
 
 
+def generated_modules(root):
+    """The modules of the generated propositions.  The root module imports none of them."""
+    return [
+        ".".join(path.relative_to(root).with_suffix("").parts)
+        for path in sorted((root / GENERATED).rglob("*.lean"))
+    ]
+
+
 def built_modules(root):
-    """Every module of this library that the root module imports, itself or through others."""
-    found, pending = set(), [ROOT_MODULE]
+    """Every module of this library that `lake build` compiles.
+
+    They are the root module, the generated propositions, and what those import,
+    directly or through others.
+    """
+    found, pending = set(), [ROOT_MODULE, *generated_modules(root)]
     while pending:
         module = pending.pop()
         path = lean_file(root, module)
@@ -146,8 +160,9 @@ def built_modules(root):
 def unbuilt(root, mapping):
     """Why `lake build` does not compile the module of a mapping, or None when it does.
 
-    A module that the root module does not import, directly or through other
-    modules, is never compiled, and the build then passes without having read it.
+    A module that neither the root module nor a generated proposition imports,
+    directly or through other modules, is never compiled, and the build then
+    passes without having read it.
     """
     module = mapping.get("module")
     if not isinstance(module, str):
