@@ -4,3 +4,10 @@
 proof_module = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.XXX"
 proof = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.periodicXXX"
 
+[LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic]
+proof_module = "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.Basic"
+proof = "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.periodic"
+
+[LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree]
+proof_module = "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.Basic"
+proof = "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.openFree"
