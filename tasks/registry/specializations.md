@@ -2,7 +2,7 @@
 
 English | [中文](specializations.zh.md)
 
-A specialization states that, on one boundary, substituting the parameters of one subdomain into the model of another subdomain gives the same Hamiltonian on both sides at every allowed size. You submit one `[[specialization]]` entry in `tasks/registry/<model>.toml`, in the file of the model on the special side, next to its `[[task]]` entries. A specialization carries no evidence, and comparing the two model specifications is enough to check it.
+A specialization states that, on one boundary, substituting the parameters of one subdomain into the model of another subdomain gives the same Hamiltonian on both sides at every allowed size. You submit one `[[specialization]]` entry in `tasks/registry/<model>.toml`, in the file of the model on the special side, next to its `[[task]]` entries. The two subdomains may belong to the same model: a subdomain that lies inside another one specializes to it. A specialization carries no evidence, and comparing the two model specifications is enough to check it.
 
 You can also fill in the “提交模型特化” (submit a model specialization) form under **Issues → New issue** on GitHub, and a maintainer or a volunteer will turn it into a `[[specialization]]`. A correspondence up to an overall constant, an overall factor or a change of basis, and any comparison between different boundaries, is not a specialization. Write it as a theorem in the [knowledge base](../../catalog/knowledge/README.md).
 
@@ -10,7 +10,7 @@ You can also fill in the “提交模型特化” (submit a model specialization
 
 1. Make sure both subdomains are in the subdomain tables of their model specifications. The IDs of models and subdomains are listed in the [model overview](../../catalog/models/INDEX.md).
 2. Add a `[[specialization]]` at the end of the registry file of the model on the special side, following the example below.
-3. Run `python3 tasks/prepare.py`, and commit the registry file together with the files the command changes. When the command has generated a proposition, run `lake build --wfail` before you submit.
+3. Run `python3 tasks/prepare.py`, and commit the registry file together with the files the command changes. When the command has generated a proposition, CI compiles it. If Lean is installed, you can run `lake build --wfail` first.
 
 ```toml
 [[specialization]]

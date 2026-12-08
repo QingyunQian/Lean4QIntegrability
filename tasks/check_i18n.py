@@ -427,6 +427,12 @@ Bring the other language in line with each side that changed and compare the two
 versions (docs/i18n/README.md). Then record the pairs you reviewed:
   python3 tasks/check_i18n.py --write {paths}"""
 
+# The guides send a change to the registry through one command, which records its fields.
+REGISTRY_HELP = """
+Bring the other language of each registry field in line and compare the two versions
+(docs/i18n/README.md#expected-result-fields). Then record the fields you reviewed:
+  python3 tasks/prepare.py"""
+
 
 def stale_detail(current, saved):
     """Say which language of an entry changed since its confirmation."""
@@ -492,8 +498,11 @@ def run(root, selected, write=False):
                             stale.append(base)
         except (OSError, ValueError, TypeError) as exc:
             errors.append(f"{base.relative_to(root)}: {exc}")
-    if stale:
-        paths = " ".join(str(base.relative_to(root)) for base in stale)
+    if any(base in registries for base in stale):
+        errors.append(REGISTRY_HELP)
+    if paths := " ".join(
+        str(base.relative_to(root)) for base in stale if base not in registries
+    ):
         errors.append(STALE_HELP.format(paths=paths))
     if errors:
         raise ValueError("\n".join(errors))

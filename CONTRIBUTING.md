@@ -2,7 +2,7 @@
 
 English | [中文](CONTRIBUTING.zh.md)
 
-Each kind of contribution has its own guide, kept in the directory it applies to. Find what you want to contribute in the table below. The linked guide is all you need to read. The two specification guides, the two Lean formalization guides, the expected-result guide and the status page are available in English and Chinese. The other guides are in Chinese.
+Each kind of contribution has its own guide, kept in the directory it applies to. Find what you want to contribute in the table below. Start from the linked guide. It links the specifications, the glossary and the other pages that the contribution draws on. The guides in the table and the status page are available in English and Chinese. The review guides are in Chinese.
 
 | I want to contribute | What to submit | Guide |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ Each kind of contribution has its own guide, kept in the directory it applies to
 | A relation between criteria (`implies`, `excludes`) | A document in the knowledge base and a `[relation]` table in the TOML file beside it | [Relations between criteria](catalog/knowledge/README.md#relations-between-criteria) |
 | A proof | Lean source that compiles and an entry in the verification targets | [Submit a proof](Lean4QIntegrability/Results/README.md) |
 
-Lemmas, explicit witnesses and theorems that fall outside these three kinds of relation belong in the [knowledge base](catalog/knowledge/README.md).
+The witness or the argument behind an expected result is written in the `summary` of its entry. The [knowledge base](catalog/knowledge/README.md) collects theorems that stand on their own: lemmas, reusable witnesses and theorems outside these three kinds of relation. It gains an entry only when a maintainer decides to admit it, so propose one in an issue or in your PR.
 
 The contributions form a pipeline, and a different person can take each step.
 
@@ -49,6 +49,12 @@ Leave these pages out of your change, so that two open pull requests never confl
 - A new or revised complete criterion specification goes through a format check, two independent blind reconstructions of its predicates and an unblinded review. The person running the review attaches a signed receipt to the PR. The review can pass automatically when the evidence is complete and consistent. The [criterion review guide](tasks/criterion_review/README.md) explains when a human decision is required.
 - The `lean-review` CI check replays the signed review of every registered Lean formalization against its reviewed English specification: each registered boundary of each model and criterion, and each parameter subdomain that has a receipt. A pull request replays only the reviews whose files it changes, and every review is replayed again after the merge. A new Lean registration needs review coverage in the same PR: the directory of review settings and the signed receipts of every registered boundary. [Lean formalization review](tasks/lean_review/README.md)
 - A PR that submits the Lean formalization of a model or a criterion leaves the shared review tools unchanged, including the files that a family of review targets shares. When a submission shows a defect in them, fix it in a separate PR with a regression test and merge that PR first, so that the receipts of the submission are issued by tools that its author did not change.
+
+## Pull requests and merging
+
+- Name the branch after the change, for example `register-xxz-zerofield-reshetikhin`. Write the title and the description of the PR in English or in Chinese, under the three headings of the [PR template](.github/pull_request_template.md), which is in Chinese: what the PR contributes, what reviewers should check, and the commands you ran with their results.
+- CI runs on every PR. The `merge-gate` check passes once every other check has passed. A check that the change does not reach is skipped, and `merge-gate` counts it as passed.
+- A maintainer merges the PR after `merge-gate` passes, with a merge commit. GitHub then deletes the branch, and CI regenerates the status pages.
 
 ## Lean code checks
 

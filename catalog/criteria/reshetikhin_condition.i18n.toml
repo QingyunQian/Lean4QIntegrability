@@ -1,6 +1,6 @@
 ["/reshetikhin-condition"]
 en = "26253c6d97f2265cb09a79f72916eca202b8ae2c0aef3fa42e3b1deb8a7a5b1b"
-zh = "6bd1d66ee127ebb971621e3e93b363658a234ca6423d419cb19608b7a9ea6011"
+zh = "0ba353865902f42630b0e3785b2c4a98cf3a15edfe12a38f1dc908e59683234f"
 
 ["/reshetikhin-condition/criterion-condition"]
 en = "16f4df362c41caf4d9fbb55a56dadee0ecfccc12ddc56f5c3fc09567aadc1f76"
@@ -12,7 +12,7 @@ zh = "80d562a6c36e92f24bc8da5379a36ac7168c7e3f0aabe933dcb5db68bf964bd1"
 
 ["/reshetikhin-condition/test-cases"]
 en = "fa00bd556bdad7cac6ace3d78f6ccfdc467de58863d60cfb3046744af35ffec8"
-zh = "af6aa83ec2fedbfa25d4087d8d5b644c981649a089473452e33e65a853894643"
+zh = "1ed651a5ba92091f75e6f23447e0fc753792d0ed7e2efd738483db90dfb5c80e"
 
 ["/reshetikhin-condition/sources-and-rationale"]
 en = "381e837731043d88c40a631c5f2c93942d9eb90b450f9fad3f2aa9441c6cbceb"

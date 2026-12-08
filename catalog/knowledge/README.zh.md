@@ -36,7 +36,7 @@ TOML 与文档同名，例如 `my_theorem.md` 旁是 `my_theorem.toml`。
 
 1. 按「怎么写」写一份文档，在「前提」一节逐项编号列出额外前提，并写「来源与依据」一节。没有额外前提时，在「前提」一节写明没有。
 2. 在文档旁的 TOML 里加 `[relation]` 表，两个端点填[判据目录](../criteria/INDEX.zh.md)中的 ID。
-3. 运行 `python3 tasks/prepare.py`，把文档、TOML 和这条命令改动的文件一起提交。这条命令生成了命题时，提交前运行 `lake build --wfail`。
+3. 运行 `python3 tasks/prepare.py`，把文档、TOML 和这条命令改动的文件一起提交。这条命令生成了命题时，CI 会编译它。本机装有 Lean 时可以先运行 `lake build --wfail`。
 
 ```toml
 id = "<stable ID of the document>"

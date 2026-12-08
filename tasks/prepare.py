@@ -135,7 +135,10 @@ def main():
         failed = True
         say(f"生成命题：{listed(changed)} {stale}。", error=True)
     elif changed:
-        say(f"生成命题：已更新 {listed(changed)}。提交前运行 lake build --wfail。")
+        say(
+            f"生成命题：已更新 {listed(changed)}。CI 会编译它们，"
+            "本机装有 Lean 时可先运行 lake build --wfail。"
+        )
     else:
         say("生成命题：无变化。")
 
