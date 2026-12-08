@@ -27,3 +27,13 @@ expectation = "not_applicable"
 summary = 'On the allowed ring $N=2$, the one-site translation $P$ swaps the sites and leaves every bond-density sum $Q_2[b]=b+PbP$ invariant. The exchange terms are invariant, but the nonzero field term $h_\mathrm{s}(Z_0-Z_1)$ changes sign. Thus no bond density represents the family.'
 summary_zh = '在允许的 $N=2$ 周期链上，单格平移 $P$ 交换两个格点，任意键密度的平移和 $Q_2[b]=b+PbP$ 在此变换下均不变。交换项也保持不变，但非零场项 $h_\mathrm{s}(Z_0-Z_1)$ 变号，因此不存在表示该链族的键密度。'
 scientific_status = "explicit_witness"
+
+[[task]]
+model = "XXZ"
+criterion = "ReshetikhinCondition"
+condition = "zeroField"
+boundary = "periodic"
+expectation = "holds"
+summary = 'The self-adjoint density $h=X\otimes X+Y\otimes Y+\Delta Z\otimes Z$ generates $H_N$ on every periodic chain with $N\ge2$, counting both directed bonds at $N=2$, so $H_2=2h$. Let $K=4[(1+\Delta^2)(X\otimes X+Y\otimes Y)+2\Delta Z\otimes Z]$. Pauli multiplication gives $[h_{12}+h_{23},[h_{12},h_{23}]]=K_{23}-K_{12}$ for every real $\Delta$. The operator $K$ is fixed only up to a multiple of the identity. At $\Delta=1$ it is $K=16P-8I$, where $P$ swaps the two spins, and differs from the $K=16P$ registered for `xxx` by such a multiple. At $\Delta=0$ it is $K=4h$, the witness registered for `xx`.'
+summary_zh = '自伴密度 $h=X\otimes X+Y\otimes Y+\Delta Z\otimes Z$ 在每个 $N\ge2$ 的周期链上生成 $H_N$，其中 $N=2$ 时两条有向键都计入，故 $H_2=2h$。令 $K=4[(1+\Delta^2)(X\otimes X+Y\otimes Y)+2\Delta Z\otimes Z]$，由 Pauli 矩阵乘法得，对每个实数 $\Delta$ 都有 $[h_{12}+h_{23},[h_{12},h_{23}]]=K_{23}-K_{12}$。算符 $K$ 只确定到相差恒等算符的倍数。$\Delta=1$ 时 $K=16P-8I$，其中 $P$ 为交换两个自旋的算符，与 `xxx` 条目登记的 $K=16P$ 只差恒等算符的倍数。$\Delta=0$ 时 $K=4h$，即 `xx` 条目登记的见证。'
+scientific_status = "explicit_witness"
