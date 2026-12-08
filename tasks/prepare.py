@@ -1,5 +1,6 @@
-"""Prepare a change to tasks/registry/ for submission with one command (Python 3.11+).
+"""Prepare a registration for submission with one command (Python 3.11+).
 
+It serves a change to tasks/registry/ and a criterion relation in catalog/knowledge/.
 First every registered expected result and specialization is checked: the shape of
 the entry, then what it refers to in the catalogue.  The run stops there if anything is wrong,
 because everything below is derived from the registry.  Otherwise it brings the
@@ -8,8 +9,10 @@ fingerprints of the registry text.  It builds the status pages without writing
 them, since CI rewrites them on the default branch after the merge.  Last it
 runs the model and criterion checks, which compare the entries with the
 settings of the catalogue, and the check of the literature library, which
-resolves every `reference`.  With --check nothing is written and stale files are
-reported.
+resolves every `reference`.  At the end it lists the definitions and hypothesis
+predicates of relation propositions that still wait for a maintainer's signature.
+A contributor cannot sign, so these are reported and do not fail the run.  With
+--check nothing is written and stale files are reported.
 """
 
 import argparse
@@ -23,6 +26,7 @@ import check_criteria
 import check_i18n
 import check_models
 import check_references
+import check_relations
 import generate
 import status
 from expected_results import RegistryError, registry_files
@@ -75,6 +79,21 @@ def unrecorded():
         )
         if changed:
             yield path, changed
+
+
+def unsigned():
+    """What the relation propositions use that no maintainer has signed for, name -> digest.
+
+    None when the existing approvals cannot be read here, which is the case on a
+    machine without the public key that CI trusts.
+    """
+    found = check_relations.units(generate.relations()[2], check_relations.interface())
+    if not found:
+        return {}
+    try:
+        return check_relations.unapproved(found, check_relations.approved())
+    except (ValueError, KeyError, TypeError, OSError):
+        return None
 
 
 def main():
@@ -162,6 +181,25 @@ def main():
     if failed:
         say("\n还有问题未解决，见上文。", error=True)
         return 1
+
+    # 7. Signatures behind relation propositions.  Only a maintainer can give one,
+    # so a missing one is reported apart from the checks above and fails nothing here.
+    waiting = unsigned()
+    if waiting is None:
+        say(
+            "关系签批：本机没有配置 CI 信任的公钥，无法核对已有的签批，"
+            "由 CI 的 relations 任务检查。"
+        )
+    elif waiting:
+        say(
+            f"关系签批：关系命题用到的 {len(waiting)} 项还没有维护者签批，"
+            "CI 的 relations 任务在签批前失败。"
+        )
+        for name, digest in waiting.items():
+            say(f"  {name.removeprefix(check_relations.PREFIX)}  {digest}")
+        say("  这不是登记的错误。贡献者不运行签批命令，在 PR 中写明等待签批即可。")
+        say("\n登记无误，可以提交。合并前还需维护者签批，见上文。")
+        return 0
     say("\n全部通过，可以提交。")
     return 0
 

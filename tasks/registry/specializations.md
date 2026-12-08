@@ -10,7 +10,7 @@ You can also fill in the “提交模型特化” (submit a model specialization
 
 1. Make sure both subdomains are in the subdomain tables of their model specifications. The IDs of models and subdomains are listed in the [model overview](../../catalog/models/INDEX.md).
 2. Add a `[[specialization]]` at the end of the registry file of the model on the special side, following the example below.
-3. Run `python3 tasks/prepare.py`, and commit the registry file together with the files the command changes.
+3. Run `python3 tasks/prepare.py`, and commit the registry file together with the files the command changes. When the command has generated a proposition, run `lake build --wfail` before you submit.
 
 ```toml
 [[specialization]]
@@ -82,6 +82,8 @@ After the merge, every run of `python3 tasks/prepare.py` checks again the models
 ### The generated proposition
 
 Once both models have Lean declarations for the boundary and both subdomains have Lean predicates, the generator states the specialization as the proposition `Tasks.Specializations.<Model>.<boundary>.<condition>_to_<GeneralModel>_<generalCondition>`, which is one `Model.Specializes`. A specialization across models also needs the Lean declaration of its parameter map, given as `map_lean` in the entry. Until then the [status page](../../STATUS.md#relations) shows it as waiting and names what is missing. Its verification target is `<Model>_<boundary>_<condition>_specializes_<GeneralModel>_<generalCondition>`.
+
+The definition `Model.Specializes` that the proposition uses needs a maintainer’s approval, and the `relations` job in CI fails until it has one. The definition is approved when the first specialization states a proposition, and again only after it changes. `python3 tasks/prepare.py` ends by listing what still waits for approval. That is not an error in the registration, and it is enough to say in the PR that an approval is pending. Contributors do not run the approval command. [Approval](relations/README.md#approval-of-definitions-and-hypothesis-predicates)
 
 The three obligations of the proposition are the three items under “What a specialization asserts”. When both sides are the same model the parameter map is the identity, and `Model.Specializes.of_subset` proves the proposition from a nonempty special subdomain and its inclusion in the general one. When the subdomain of one side has a registered size set, that side is the model that `Model.restrictSizes` restricts to the set. A specialization requires equal chain families on both sides, so both sides have to admit the same sizes. `of_subset` still applies when both sides register the same size set. Otherwise the equality of the two chain families is proved directly. The proof goes in `Lean4QIntegrability/Results/<Model>/Specializations.lean`, and it is registered and verified in the same steps as the proof of an expected result. A specialization counts as verified only once its proof has passed verification. [Submit a proof](../../Lean4QIntegrability/Results/README.md)
 

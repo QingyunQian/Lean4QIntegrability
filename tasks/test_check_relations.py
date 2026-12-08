@@ -94,3 +94,29 @@ class RelationApprovalTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PreparationTests(unittest.TestCase):
+    """tasks/prepare.py tells a contributor which signatures a maintainer still owes."""
+
+    def waiting(self, found, pairs):
+        import check_relations
+        import prepare
+
+        with (
+            patch.object(check_relations, "units", return_value=found),
+            patch.object(check_relations, "interface", return_value={}),
+            patch.object(prepare.generate, "relations", return_value=({}, {}, [])),
+            patch.object(check_relations, "approved", side_effect=pairs),
+        ):
+            return prepare.unsigned()
+
+    def test_a_stated_relation_waits_until_its_definition_is_signed(self):
+        found = {SPECIALIZES: "structure aaaa"}
+        self.assertEqual(self.waiting({}, [set()]), {})
+        self.assertEqual(self.waiting(found, [set()]), found)
+        self.assertEqual(self.waiting(found, [{(SPECIALIZES, "structure aaaa")}]), {})
+
+    def test_approvals_that_cannot_be_read_here_are_left_to_ci(self):
+        found = {SPECIALIZES: "structure aaaa"}
+        self.assertIsNone(self.waiting(found, ValueError("需配置可信公钥")))

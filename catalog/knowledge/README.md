@@ -8,7 +8,7 @@ An exact specialization between models on the same boundary needs no document. I
 
 ## How to write
 
-Each theorem has a Markdown file of its own, named in lowercase English with underscores, and keeps a line “Stable ID: `...`”. A general theorem is written in the sections “Scope”, “Hypotheses”, “Conclusion” and “Proof”. An explicit witness lists the property and the reusable witness. State the model and the parameter domain it concerns, and link the existing sources, Lean proofs or verification records. When you submit, add a row to the table under “Recorded theorems”.
+Each theorem has a Markdown file of its own, named in lowercase English with underscores, and keeps a line “Stable ID: `...`”. Each document has an English version `<name>.md` and a Chinese version `<name>.zh.md`, and the pair is recorded as the [bilingual documentation policy](../../docs/i18n/README.md) describes. A general theorem is written in the sections “Scope”, “Hypotheses”, “Conclusion” and “Proof”. An explicit witness lists the property and the reusable witness. State the model and the parameter domain it concerns, and link the existing sources, Lean proofs or verification records. When you submit, add a row to the table under “Recorded theorems” in both languages of this page, then record the pair of this page with `python3 tasks/check_i18n.py --write catalog/knowledge/README.md`.
 
 ## The TOML beside a document
 
@@ -34,9 +34,9 @@ The TOML file has the same name as the document. For example, `my_theorem.toml` 
 
 A theorem whose statement is exactly “criterion A implies criterion B” or “criterion A excludes criterion B” is a criterion relation. Its shape is fixed, so the requirements are stricter than for other theorems, and in return scripts can use it directly. Its statement, extra hypotheses, rationale and sources are still written in the document. The TOML file only marks the shape. You can also fill in the “提交判据关系” (submit a criterion relation) form under **Issues → New issue** on GitHub, and a maintainer or a volunteer will write it up.
 
-1. Write a document as described under “How to write”. Number each extra hypothesis in the “Hypotheses” section, and write a “Sources and rationale” section.
+1. Write a document as described under “How to write”. Number each extra hypothesis in the “Hypotheses” section, and write a “Sources and rationale” section. When there is no extra hypothesis, say so in the “Hypotheses” section.
 2. Add a `[relation]` table to the TOML file beside the document. Fill in both endpoints with IDs from the [criterion catalog](../criteria/INDEX.md).
-3. Run `python3 tasks/check_criteria.py`.
+3. Run `python3 tasks/prepare.py`, and commit the document and the TOML together with the files the command changes. When the command has generated a proposition, run `lake build --wfail` before you submit.
 
 ```toml
 id = "<stable ID of the document>"
@@ -81,7 +81,7 @@ The conclusion of `implies` includes “in the scope of $B$”. Whatever the sco
 
 **The generated proposition.** Once both criteria have Lean declarations on a boundary, the generator writes the proposition `Tasks.Relations.<id>.<boundary>` for this relation on that boundary. It is a `Criterion.Implies` or a `Criterion.Excludes`, and its verification target is `<id>_<boundary>`. A relation with `extra_hypotheses = true` also waits until the predicate of that boundary is registered in `[relation.hypotheses]`. Until then the [status page](../../STATUS.md#relations) shows it as waiting and names what is missing. The proof goes in `Lean4QIntegrability/Results/Relations/<id>/`, and it is registered and verified by the same steps as the proof of an expected result. A relation whose rationale is a conjecture can stay without a proof. Only a relation that has passed verification counts as verified. [Submit a proof](../../Lean4QIntegrability/Results/README.md)
 
-The definitions and hypothesis predicates that the proposition uses need a maintainer’s approval, and the `relations` job in CI fails until they have one. Contributors do not run the approval command. [Approval](../../tasks/registry/relations/README.md#approval-of-definitions-and-hypothesis-predicates)
+The definitions and hypothesis predicates that the proposition uses need a maintainer’s approval, and the `relations` job in CI fails until they have one. `python3 tasks/prepare.py` ends by listing what still waits for approval. That is not an error in the registration, and it is enough to say in the PR that an approval is pending. Contributors do not run the approval command. [Approval](../../tasks/registry/relations/README.md#approval-of-definitions-and-hypothesis-predicates)
 
 [How relations carry conclusions](../../tasks/registry/relations/README.md) explains how a relation carries an expected result to another criterion, and how to judge a derived conclusion that differs from an existing entry.
 

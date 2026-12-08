@@ -175,10 +175,11 @@ The command first checks every entry. If something is wrong, it lists the proble
 
 | Output | Meaning |
 | --- | --- |
-| `生成命题：已更新` | A new proposition was written under `Lean4QIntegrability/Tasks/`, and the generated `Lean4QIntegrability/Tasks.lean` imports it. Run `lake build --wfail` before you submit |
+| `生成命题：已更新` | A new proposition was written under `Lean4QIntegrability/Tasks/`, and `lake build` compiles every file in that directory. Run `lake build --wfail` before you submit |
 | `双语指纹：已记录` | The English and Chinese versions of the listed fields are now recorded as compared. Make sure that you did compare them one by one |
 | `状态页：生成无误` | Both status pages can be generated. The listed pages are updated by CI after the merge, so do not commit them |
 | `全部通过，可以提交` | Commit the registry, the fingerprints under `tasks/registry/i18n/` and the Lean files that the generator updated together |
+| `关系签批：` | A definition or a hypothesis predicate used by the proposition of a registered relation still waits for a maintainer’s approval, and the `relations` job in CI fails until it has one. That is not an error in the registration, and contributors do not run the approval command. The run then ends with `登记无误，可以提交`, and you commit the same files as in the row above |
 
 `python3 tasks/prepare.py --check` only checks and writes no file. `python3 tasks/generate.py --list` lists the generated propositions.
 

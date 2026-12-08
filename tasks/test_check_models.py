@@ -268,8 +268,7 @@ class ModelFormatTests(unittest.TestCase):
         mapping = f'module = "{module}"\n[boundaries]\nperiodic = "Example.model"\n'
         model = "Lean4QIntegrability/Models/Example/"
         sources = {
-            "Lean4QIntegrability.lean": "module\n\npublic import Lean4QIntegrability.Tasks\n",
-            "Lean4QIntegrability/Tasks.lean": "module\n\n-- Generated.\npublic import Mathlib\n",
+            "Lean4QIntegrability.lean": "module\n\npublic import Mathlib\n",
             model + "Basic.lean": "module\n\ndef model := 0\n",
             model + "Conditions.lean": f"module\n\npublic import {module.replace('Conditions', 'Basic')}\n",
         }
@@ -285,10 +284,9 @@ class ModelFormatTests(unittest.TestCase):
         root = sources["Lean4QIntegrability.lean"]
         for line in (f"public import {module}", f"import {module}", f"public meta import {module}"):
             self.assertEqual(errors(**{"Lean4QIntegrability.lean": root + line + "\n"}), [])
-        # A proposition generated for the model imports it through the task modules.
-        task = "Lean4QIntegrability.Tasks.Example.Any"
+        # A proposition generated for the model imports it, and lakefile.toml builds
+        # every module under Tasks/ whether or not anything imports it.
         through = {
-            "Lean4QIntegrability/Tasks.lean": f"module\n\npublic import {task}\n",
             "Lean4QIntegrability/Tasks/Example/Any.lean": f"module\n\npublic import {module}\n",
         }
         self.assertEqual(errors(**through), [])

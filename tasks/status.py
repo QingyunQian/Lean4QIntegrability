@@ -1238,6 +1238,11 @@ def render(state, language="zh"):
     def subdomain(model, condition):
         return f"{named(model)} `{condition}`"
 
+    def localized(page):
+        """The Chinese version of a knowledge page on the Chinese status page, when there is one."""
+        chinese = Path(page).with_suffix(".zh.md")
+        return chinese.as_posix() if language == "zh" and (ROOT / chinese).is_file() else page
+
     blocks["specializations"] = table(
         t(
             ["Special side", "General side", "Boundary", "Parameter map", "Progress"],
@@ -1267,7 +1272,7 @@ def render(state, language="zh"):
         ),
         (
             [
-                link(f"`{r['relation']}`", r["document"]),
+                link(f"`{r['relation']}`", localized(r["document"])),
                 f"{named(r['from'])} `{r['kind']}` {named(r['to'])}",
                 f"`{r['boundary']}`" if r["boundary"] else "",
                 t("yes", "有") if r["extra_hypotheses"] else t("none", "无"),

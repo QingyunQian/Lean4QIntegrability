@@ -8,7 +8,7 @@
 
 ## 怎么写
 
-每个定理独占一份 Markdown，文件名用小写英文和下划线，并保留一行「稳定 ID 为 `...`」。一般的定理按「适用范围」「前提」「结论」「证明」书写；显式见证列出性质和可复用的见证。写明对应的模型与参数域，链接已有的来源、Lean 证明或验收记录。提交时在「已收录的定理」表中加一行。
+每个定理独占一份 Markdown，文件名用小写英文和下划线，并保留一行「稳定 ID 为 `...`」。每份文档有中英文两版，英文版为 `<name>.md`，中文版为 `<name>.zh.md`，并按[双语文档规则](../../docs/i18n/README.zh.md)记录配对。一般的定理按「适用范围」「前提」「结论」「证明」书写；显式见证列出性质和可复用的见证。写明对应的模型与参数域，链接已有的来源、Lean 证明或验收记录。提交时在本页两种语言的「已收录的定理」表中各加一行，再用 `python3 tasks/check_i18n.py --write catalog/knowledge/README.md` 记录本页的配对。
 
 ## 文档旁的 TOML
 
@@ -34,9 +34,9 @@ TOML 与文档同名，例如 `my_theorem.md` 旁是 `my_theorem.toml`。
 
 陈述恰好是「判据 A 蕴含判据 B」或「判据 A 与判据 B 互斥」的定理是一条判据关系。它的形状固定，所以要求比其他定理严，换来的是脚本可以直接使用它。它的陈述、额外前提、理由和出处仍写在文档里，TOML 只标明形状。也可以在 GitHub 的 **Issues → New issue** 填「提交判据关系」表单，由维护者或认领者整理。
 
-1. 按「怎么写」写一份文档，在「前提」一节逐项编号列出额外前提，并写「来源与依据」一节。
+1. 按「怎么写」写一份文档，在「前提」一节逐项编号列出额外前提，并写「来源与依据」一节。没有额外前提时，在「前提」一节写明没有。
 2. 在文档旁的 TOML 里加 `[relation]` 表，两个端点填[判据目录](../criteria/INDEX.zh.md)中的 ID。
-3. 运行 `python3 tasks/check_criteria.py`。
+3. 运行 `python3 tasks/prepare.py`，把文档、TOML 和这条命令改动的文件一起提交。这条命令生成了命题时，提交前运行 `lake build --wfail`。
 
 ```toml
 id = "<stable ID of the document>"
@@ -81,7 +81,7 @@ extra_hypotheses = false
 
 **生成的命题。** 两条判据在某种边界上都有 Lean 声明之后，生成器为这条关系在该边界上写出命题 `Tasks.Relations.<id>.<boundary>`，内容是一条 `Criterion.Implies` 或 `Criterion.Excludes`，验收目标名为 `<id>_<boundary>`。`extra_hypotheses = true` 的关系还要等该边界的谓词登记到 `[relation.hypotheses]`。此前它在[当前状态](../../STATUS.zh.md#关系)中显示为等待，并注明缺哪一项。证明放在 `Lean4QIntegrability/Results/Relations/<id>/`，登记和验收的步骤与预期结果的证明相同。依据为猜想的关系可以一直没有证明，只有通过验收的关系才算已验收。[提交证明](../../Lean4QIntegrability/Results/README.zh.md)
 
-命题用到的定义和前提谓词须有维护者的签批，CI 的 `relations` 任务在签批前失败。贡献者不运行签批命令。[签批](../../tasks/registry/relations/README.zh.md#定义和前提谓词的签批)
+命题用到的定义和前提谓词须有维护者的签批，CI 的 `relations` 任务在签批前失败。`python3 tasks/prepare.py` 在结尾列出等待签批的项目。这不是登记的错误，在 PR 中写明等待签批即可。贡献者不运行签批命令。[签批](../../tasks/registry/relations/README.zh.md#定义和前提谓词的签批)
 
 关系怎样把一条预期结果传到另一条判据，以及推得的结论与已有登记不同时怎么判断，见[关系怎样传递结论](../../tasks/registry/relations/README.zh.md)。
 

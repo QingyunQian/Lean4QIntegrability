@@ -11,6 +11,8 @@ weak.linter.style.longLine = false
 
 [[lean_lib]]
 name = "Lean4QIntegrability"
+# The generated propositions under Tasks/ are built without a module that imports them all.
+globs = ["Lean4QIntegrability", "Lean4QIntegrability.Tasks.+"]
 
 [[require]]
 name = "mathlib"

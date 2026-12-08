@@ -175,10 +175,11 @@ python3 tasks/prepare.py
 
 | 输出 | 含义 |
 | --- | --- |
-| `生成命题：已更新` | 新命题已写入 `Lean4QIntegrability/Tasks/`，并由生成的 `Lean4QIntegrability/Tasks.lean` 导入。提交前运行 `lake build --wfail` |
+| `生成命题：已更新` | 新命题已写入 `Lean4QIntegrability/Tasks/`，`lake build` 编译这个目录下的每个文件。提交前运行 `lake build --wfail` |
 | `双语指纹：已记录` | 所列字段的中英文两版被记为已核对。请确认确实逐条核对过 |
 | `状态页：生成无误` | 两份状态页能够生成。列出的页面合并后由 CI 更新，不要提交 |
 | `全部通过，可以提交` | 把注册表、`tasks/registry/i18n/` 下的指纹和生成器更新的 Lean 文件一起提交 |
+| `关系签批：` | 已登记的关系所生成的命题用到的定义或前提谓词还在等维护者签批，CI 的 `relations` 任务在签批前失败。这不是登记的错误，贡献者不运行签批命令。此时结尾写 `登记无误，可以提交`，提交的文件与上一行相同 |
 
 `python3 tasks/prepare.py --check` 只检查，不写入任何文件。`python3 tasks/generate.py --list` 列出已生成的命题。
 
