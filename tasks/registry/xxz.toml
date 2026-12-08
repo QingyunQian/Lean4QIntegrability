@@ -53,3 +53,17 @@ model = "XXZ"
 condition = "zeroFieldEasyPlane"
 boundary = "periodic"
 general = "XXZ.zeroField"
+
+[[specialization]]
+model = "XXZ"
+condition = "xxx"
+boundary = "openFree"
+general = "SpinHalfNearestNeighbor.xxx"
+map = '$J=\operatorname{diag}(1,1,\Delta),\ \mathbf b=0$'
+
+[[specialization]]
+model = "XXZ"
+condition = "zeroField"
+boundary = "openFree"
+general = "SpinHalfNearestNeighbor.symmetricExchange"
+map = '$J=\operatorname{diag}(1,1,\Delta),\ \mathbf b=0$'
