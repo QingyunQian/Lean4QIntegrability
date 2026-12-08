@@ -24,6 +24,9 @@ nonrec abbrev xxx : Prop :=
 nonrec abbrev zeroField : Prop :=
   Claim XXZ.periodic ReshetikhinCondition.criterion XXZ.zeroField
 
+nonrec abbrev zeroFieldEasyPlane : Prop :=
+  Claim XXZ.periodic ReshetikhinCondition.criterion XXZ.zeroFieldEasyPlane
+
 end periodic
 
 end Lean4QIntegrability.Tasks.XXZ.ReshetikhinCondition

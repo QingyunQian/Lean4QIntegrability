@@ -13,6 +13,9 @@ namespace periodic
 nonrec abbrev zeroField : Prop :=
   FailsClaim XXZ.periodic NoHigherLocalCharges.periodic XXZ.zeroField
 
+nonrec abbrev zeroFieldEasyPlane : Prop :=
+  FailsClaim XXZ.periodic NoHigherLocalCharges.periodic XXZ.zeroFieldEasyPlane
+
 end periodic
 
 end Lean4QIntegrability.Tasks.XXZ.NoHigherLocalCharges
