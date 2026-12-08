@@ -11,7 +11,7 @@
 | 模型 | 2 | 2 | 2 |  |  |
 | 判据 | 3 | 3 | 3 |  |  |
 | 预期结果 | 5 | 5 | 5 | 1 | 1 |
-| 模型之间的特化 | 0 | 0 | 0 | 0 | 0 |
+| 模型之间的特化 | 1 | 1 | 1 | 0 | 0 |
 | 判据之间的关系 | 0 | 0 | 0 | 0 | 0 |
 
 预期结果的「表述完整」指已定稿：引用的模型和判据都有完整的自然语言表述，边界和子域已在模型文档中定义，依据齐全。「已形式化」指模型和判据在所登记的边界上都已有 Lean 声明，参数域已有 Lean 谓词，命题已自动生成。
@@ -70,6 +70,9 @@
 - `XXZ_ReshetikhinCondition_periodic_staggeredField`：[Tasks.XXZ.ReshetikhinCondition.periodic.staggeredField](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean)
 - `XXZ_ReshetikhinCondition_periodic_zeroField`：[Tasks.XXZ.ReshetikhinCondition.periodic.zeroField](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean)
 - `XXZ_NoHigherLocalCharges_periodic_zeroField`：[Tasks.XXZ.NoHigherLocalCharges.periodic.zeroField](Lean4QIntegrability/Tasks/XXZ/NoHigherLocalCharges.lean)
+- `XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField`：[Tasks.Specializations.XXZ.periodic.zeroFieldEasyPlane_to_XXZ_zeroField](Lean4QIntegrability/Tasks/Specializations/XXZ.lean)
+- `XXZ_NoHigherLocalCharges_periodic_zeroFieldEasyPlane`：[Tasks.XXZ.NoHigherLocalCharges.periodic.zeroFieldEasyPlane](Lean4QIntegrability/Tasks/XXZ/NoHigherLocalCharges.lean)
+- `XXZ_ReshetikhinCondition_periodic_zeroFieldEasyPlane`：[Tasks.XXZ.ReshetikhinCondition.periodic.zeroFieldEasyPlane](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean)
 
 ### 待验收的证明
 
@@ -121,7 +124,9 @@
 
 ### 模型之间的特化
 
-暂无。
+| 特例一端 | 一般一端 | 边界 | 参数映射 | 进度 |
+| --- | --- | --- | --- | --- |
+| [XXZ 链](catalog/models/xxz.zh.md) `zeroFieldEasyPlane` | [XXZ 链](catalog/models/xxz.zh.md) `zeroField` | `periodic` | 恒等 | [待证明](Lean4QIntegrability/Tasks/Specializations/XXZ.lean) `XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField` |
 
 ### 判据之间的关系
 
@@ -131,7 +136,10 @@
 
 每一行是一条定稿的预期结果沿登记的关系得到的结论。不需要其他条件的结论是推论：没有登记同一命题时，命题自动生成，两端的证明都已登记后，它的证明也由生成器写出，和登记的证明一样须有验收回执。还需要其他条件的结论不生成命题。规则见[关系怎样传递结论](tasks/registry/relations/README.zh.md)。
 
-暂无。
+| 模型 | 边界 | 参数域 | 判据（标签） | 推出的结论 | 来自 | 进度 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [XXZ 链](catalog/models/xxz.zh.md) | `periodic` | 零场，$\Delta=\cos\gamma$，$0<\gamma<\pi$（`zeroFieldEasyPlane`） | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `fails` | `XXZ_NoHigherLocalCharges_periodic_zeroField` 经 `XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField` | [待证明](Lean4QIntegrability/Tasks/XXZ/NoHigherLocalCharges.lean) `XXZ_NoHigherLocalCharges_periodic_zeroFieldEasyPlane` |
+| [XXZ 链](catalog/models/xxz.zh.md) | `periodic` | 零场，$\Delta=\cos\gamma$，$0<\gamma<\pi$（`zeroFieldEasyPlane`） | [Reshetikhin 条件](catalog/criteria/reshetikhin_condition.zh.md)（可积） | `holds` | `XXZ_ReshetikhinCondition_periodic_zeroField` 经 `XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField` | [待证明](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean) `XXZ_ReshetikhinCondition_periodic_zeroFieldEasyPlane` |
 
 ## 辅助定理
 

@@ -11,7 +11,7 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 | Models | 2 | 2 | 2 |  |  |
 | Criteria | 3 | 3 | 3 |  |  |
 | Expected results | 5 | 5 | 5 | 1 | 1 |
-| Model specializations | 0 | 0 | 0 | 0 | 0 |
+| Model specializations | 1 | 1 | 1 | 0 | 0 |
 | Criterion relations | 0 | 0 | 0 | 0 | 0 |
 
 An expected result has a complete statement once its registration is final, its model and criterion have full specifications, its boundary and subdomain are defined, and its evidence is recorded. It is formalized once the model and the criterion have Lean declarations for its boundary, the subdomain has a Lean predicate, and the proposition has been generated.
@@ -70,6 +70,9 @@ These Lean propositions have been generated and await proofs. They include the p
 - `XXZ_ReshetikhinCondition_periodic_staggeredField`: [Tasks.XXZ.ReshetikhinCondition.periodic.staggeredField](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean)
 - `XXZ_ReshetikhinCondition_periodic_zeroField`: [Tasks.XXZ.ReshetikhinCondition.periodic.zeroField](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean)
 - `XXZ_NoHigherLocalCharges_periodic_zeroField`: [Tasks.XXZ.NoHigherLocalCharges.periodic.zeroField](Lean4QIntegrability/Tasks/XXZ/NoHigherLocalCharges.lean)
+- `XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField`: [Tasks.Specializations.XXZ.periodic.zeroFieldEasyPlane_to_XXZ_zeroField](Lean4QIntegrability/Tasks/Specializations/XXZ.lean)
+- `XXZ_NoHigherLocalCharges_periodic_zeroFieldEasyPlane`: [Tasks.XXZ.NoHigherLocalCharges.periodic.zeroFieldEasyPlane](Lean4QIntegrability/Tasks/XXZ/NoHigherLocalCharges.lean)
+- `XXZ_ReshetikhinCondition_periodic_zeroFieldEasyPlane`: [Tasks.XXZ.ReshetikhinCondition.periodic.zeroFieldEasyPlane](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean)
 
 ### Proofs awaiting verification
 
@@ -123,7 +126,9 @@ Each registered relation has a Lean proposition of its own, proved and verified 
 
 ### Model specializations
 
-None.
+| Special side | General side | Boundary | Parameter map | Progress |
+| --- | --- | --- | --- | --- |
+| [XXZ chain](catalog/models/xxz.md) `zeroFieldEasyPlane` | [XXZ chain](catalog/models/xxz.md) `zeroField` | `periodic` | identity | [Awaiting proof](Lean4QIntegrability/Tasks/Specializations/XXZ.lean) `XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField` |
 
 ### Criterion relations
 
@@ -133,7 +138,10 @@ None.
 
 Each row is a conclusion that a registered relation carries from a final expected result. A conclusion that needs nothing else is a corollary: when no expected result is registered for the same proposition, the proposition is generated, and once both premises have registered proofs the generator writes its proof, which needs a verification receipt like a registered proof. A conclusion that needs something else states no proposition. [How relations carry conclusions](tasks/registry/relations/README.md)
 
-None.
+| Model | Boundary | Subdomain | Criterion (label) | Conclusion | Carried from | Progress |
+| --- | --- | --- | --- | --- | --- | --- |
+| [XXZ chain](catalog/models/xxz.md) | `periodic` | Zero field, $\Delta=\cos\gamma$, $0<\gamma<\pi$ (`zeroFieldEasyPlane`) | [Absence of local conserved quantities beyond the interaction range](catalog/criteria/no_higher_local_charges.md) (nonintegrable) | `fails` | `XXZ_NoHigherLocalCharges_periodic_zeroField` by `XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField` | [Awaiting proof](Lean4QIntegrability/Tasks/XXZ/NoHigherLocalCharges.lean) `XXZ_NoHigherLocalCharges_periodic_zeroFieldEasyPlane` |
+| [XXZ chain](catalog/models/xxz.md) | `periodic` | Zero field, $\Delta=\cos\gamma$, $0<\gamma<\pi$ (`zeroFieldEasyPlane`) | [Reshetikhin condition](catalog/criteria/reshetikhin_condition.md) (integrable) | `holds` | `XXZ_ReshetikhinCondition_periodic_zeroField` by `XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField` | [Awaiting proof](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean) `XXZ_ReshetikhinCondition_periodic_zeroFieldEasyPlane` |
 
 ## Auxiliary theorems
 
