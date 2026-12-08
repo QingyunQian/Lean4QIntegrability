@@ -1,0 +1,29 @@
+{
+  "target": "XXZ_ReshetikhinCondition_periodic_xxx",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "a9385749a16f039c5f3165cadd146fcc70a3668ea392e16199043c068794ee6a",
+  "proof_sha256": "6ad27d514c1b497afb14e05d489ac830e378c81fbc4330ae84288b487e89dbea",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 44.23,
+  "boundary": "periodic",
+  "condition": "xxx",
+  "criterion": "ReshetikhinCondition",
+  "expectation": "holds",
+  "model": "XXZ",
+  "module": "Lean4QIntegrability.Tasks.XXZ.ReshetikhinCondition",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.XXZ.ReshetikhinCondition.periodic.xxx",
+  "proof_module": "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.XXX",
+  "proof": "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.periodicXXX",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

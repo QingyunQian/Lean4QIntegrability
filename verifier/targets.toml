@@ -1,2 +1,6 @@
 # Registered solutions for generated propositions (expected results and relations) and explicit auxiliary theorem checks.
 
+[XXZ_ReshetikhinCondition_periodic_xxx]
+proof_module = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.XXX"
+proof = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.periodicXXX"
+

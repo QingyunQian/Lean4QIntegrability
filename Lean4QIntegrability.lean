@@ -19,4 +19,5 @@ public import Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Spectrum
 public import Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Uniaxial
 public import Lean4QIntegrability.Models.XXZ.Conditions
 public import Lean4QIntegrability.Models.XXZ.Lemmas
+public import Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.XXX
 public import Lean4QIntegrability.Tasks
