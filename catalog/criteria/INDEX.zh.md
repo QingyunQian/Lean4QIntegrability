@@ -28,7 +28,7 @@ $$
 
 `ReshetikhinCondition` · Lean 声明：`periodic` [`ReshetikhinCondition.criterion`](../../Lean4QIntegrability/Criteria/ReshetikhinCondition/Basic.lean)
 
-若均匀周期最近邻链存在一种键密度，使它在三个格点上的双重交换子等于同一两格点算符的两个平移之差，则该链满足此判据。
+若均匀周期最近邻链存在一种键密度，使它在三个格点上的双重对易子等于同一两格点算符的两个平移之差，则该链满足此判据。
 
 $$
 \mathcal D(H)=
