@@ -19,8 +19,8 @@ en = "637bb6083fc8c161c101867c5183f5c9dd98982465094303b7d5c2691db05453"
 zh = "344dbf90b965e41c7bf7279ba7c9b01eff7e0452a8ca46b07ab96800a3f2b205"
 
 ["/submit-an-expected-result/fields/required-fields"]
-en = "811c61984996b6a9178c499708a043b0b9637a7ffa2434f56dc423251299fd85"
-zh = "ead0538aea00a24292b4b606dfc3f858379dfe4994577ad20161a399f4096110"
+en = "f2cc22a006ab4e0e1c4b26c8c24e14e503de05f55539efc4439e32aecf6c01c4"
+zh = "e341642e24efca34c3b390d52701ed5eb8f884a1d7d0e3b5f605d27e363086f2"
 
 ["/submit-an-expected-result/fields/optional-fields"]
 en = "5966d5dab22150a4130b986ec7026d47ed8f5d37e6c4a9fac1c30d5268ca58b3"
@@ -51,8 +51,8 @@ en = "4e78e18c385b3ae8fb71aec3c05a9ca37977b9c24c11c8edcdaedb1c7f295a5f"
 zh = "5f684c0841146f12c70723f14f27d644096a688f3ab8ff2b9ac10e1fa4578d73"
 
 ["/submit-an-expected-result/before-you-submit"]
-en = "957a1477cf9d27f1f7882249f37252e99506cbe9e74eb31821505d3bc7348a9f"
-zh = "332f94faae05ba0d880eaaaa1ef0b5eb287cc136de0eccf408c85c488f44fcce"
+en = "4f73c8bfbf4a7bcec813470af2516fc90d2a87355563b7ec546c2e6e10e7334b"
+zh = "1700d100cb04ed2efe5d7aa21df018f7f9289ba98af908f5259c6ccf32a05f3a"
 
 ["/submit-an-expected-result/error-messages"]
 en = "df14c5dc4616bdef32005ecbe4482b1dfec6fb7c63d93b4dc5192b5d91fd4d58"

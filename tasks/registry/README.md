@@ -68,7 +68,7 @@ A field that is not in the two tables below is reported as an error.
 | `condition` | The ID of a subdomain in the subdomain table of the model. It is also used as a Lean identifier. The exact condition is written only in the model specification | No. While the subdomain is undefined, also write `domain` |
 | `boundary` | A boundary ID from the boundary row of the settings table of the model. It may be a shared boundary or a special boundary that the model defines | No. Write it even before the model lists the boundary |
 | `expectation` | One of the three expectations, with the values of “Choose the expectation” | No |
-| `summary`, `summary_zh` | The specific result expected, such as a witness, a threshold, or what must be reworded in a result from the literature. State it in a few sentences, because the status page prints the text in one table cell. The derivation, and a script that checks a witness, go in the PR description. Single quotes in TOML let you write backslashes directly. Such a string cannot contain an apostrophe, so reword the sentence or use `'''…'''` | Yes. A draft may also write one language only |
+| `summary`, `summary_zh` | The specific result expected, such as a witness, a threshold, or what must be reworded in a result from the literature. Keep `summary` within 500 characters and `summary_zh` within 300, counted as the TOML string with its formulas, because the status page prints the text in one table cell. The derivation, and a script that checks a witness, go in the PR description. Single quotes in TOML let you write backslashes directly. Such a string cannot contain an apostrophe, so reword the sentence or use `'''…'''` | Yes. A draft may also write one language only |
 | `scientific_status` | The kind of evidence, with the values of the previous section | Yes |
 
 ### Optional fields
@@ -178,6 +178,7 @@ The command first checks every entry. If something is wrong, it lists the proble
 | `生成命题：已更新` | A new proposition was written under `Lean4QIntegrability/Tasks/`, and `lake build` compiles every file in that directory. CI compiles it for you. If Lean is installed, you can run `lake build --wfail` first, see [local setup](../../docs/local_setup.md) |
 | `双语指纹：已记录` | The English and Chinese versions of the listed fields are now recorded as compared. Make sure that you did compare them one by one |
 | `状态页：生成无误` | Both status pages can be generated. The listed pages are updated by CI after the merge, so do not commit them |
+| `建议：` | A suggestion that fails nothing. A summary above the length limit gets one, with its length and the limit |
 | `全部通过，可以提交` | Commit the registry, the fingerprints under `tasks/registry/i18n/` and the Lean files that the generator updated together |
 | `关系签批：` | A definition or a hypothesis predicate used by the proposition of a registered relation still waits for a maintainer’s approval, and the `relations` job in CI fails until it has one. That is not an error in the registration, and contributors do not run the approval command. The run then ends with `登记无误，可以提交`, and you commit the same files as in the row above |
 
