@@ -446,7 +446,9 @@ def receipt(target, proof, *, statement=None, expectation=None, boundary=None):
     data = json.loads(path.read_text())
     if data.get("target") != target or data.get("status") != "verified":
         return None
-    if data.get("proof") is not None and data["proof"] != proof:
+    # A receipt counts for the proof it names.  One that names no proof, or that
+    # belongs to a proposition without a proof, shows nothing as verified.
+    if proof is None or data.get("proof") != proof:
         return None
     # Receipts from before failure targets existed describe a holds claim.
     # The proposition of a relation carries no expectation.

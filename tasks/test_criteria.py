@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -25,6 +26,42 @@ def write_model(root, basic, conditions, imports=True):
         if text is not None:
             lead = head if name == "Conditions" else ""
             path.write_text(lead + "namespace Lean4QIntegrability.M\n" + text)
+
+
+class ReceiptTests(unittest.TestCase):
+    """A receipt shows a proposition as verified only for the proof registered for it."""
+
+    TARGET = "M_C_periodic_full"
+    CLAIM = {"statement": "Tasks.M.C.periodic.full", "expectation": "holds", "boundary": "periodic"}
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.object(status, "ROOT", self.root))
+        (self.root / "catalog/results").mkdir(parents=True)
+
+    def shown(self, registered, **fields):
+        """The receipt as the page shows it; a field given as None is left out of it."""
+        data = {"target": self.TARGET, "status": "verified", "proof": "@R.full"}
+        data |= self.CLAIM | fields
+        path = self.root / "catalog/results" / f"{self.TARGET}.json"
+        path.write_text(json.dumps({k: v for k, v in data.items() if v is not None}))
+        return status.receipt(self.TARGET, registered, **self.CLAIM)
+
+    def test_the_receipt_of_the_registered_proof_counts(self):
+        self.assertEqual(self.shown("@R.full"), f"catalog/results/{self.TARGET}.json")
+
+    def test_a_receipt_without_a_registered_proof_shows_nothing(self):
+        # Such a receipt once marked a proposition that nobody had proved as verified.
+        self.assertIsNone(self.shown(None, proof=None))
+        self.assertIsNone(self.shown(None))
+        self.assertIsNone(self.shown("@R.full", proof=None))
+
+    def test_a_receipt_of_another_proof_or_claim_shows_nothing(self):
+        self.assertIsNone(self.shown("@R.other"))
+        self.assertIsNone(self.shown("@R.full", statement="Tasks.M.C.periodic.other"))
+        self.assertIsNone(self.shown("@R.full", expectation="fails"))
+        self.assertIsNone(self.shown("@R.full", boundary="openFree"))
+        self.assertIsNone(self.shown("@R.full", status="failed"))
 
 
 class CriterionCatalogTests(unittest.TestCase):

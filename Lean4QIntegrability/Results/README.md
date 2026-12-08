@@ -44,7 +44,7 @@ For a conclusion that a relation derives from a final expected result and that n
 - Submit Lean source that can be reviewed. A lemma that can be stated on its own can also have its own PR, and it also goes in this directory.
 - Search scripts or certificate generators go in `solving/`, with instructions to reproduce them.
 - The PR states the task, the entry theorem, the idea of the proof and how the work was divided among the participants. If you used an agent, you can note the part it was responsible for.
-- For a complete registered task or relation, fill in `proof_module` and `proof` under the corresponding target in `verifier/targets.toml`. The target proposition comes from the generator and is not restated here. The same PR attaches the `catalog/results/<target>.json` written by the verifier. If a `proof` is registered without a verification record, the `core` job in CI fails.
+- For a complete registered task or relation, fill in `proof_module` and `proof` under the corresponding target in `verifier/targets.toml`. The target proposition comes from the generator and is not restated here. The same PR attaches the `catalog/results/<target>.json` written by the verifier. If a `proof` is registered without a verification record, the `core` job in CI fails. It also fails for a record with no registered proof behind it, and it replays every record that the PR adds or edits.
 
 ## Checks before submitting
 
