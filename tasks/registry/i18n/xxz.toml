@@ -13,3 +13,7 @@ zh = "3c8ca730a9c54badbc0317a5d5a6dcf3000678cff3b271d9f8027fff235c6bb7"
 ["XXZ/periodic/zeroField/ReshetikhinCondition/summary"]
 en = "86afbc2e119263d46f76f7686f0df524cf825af3a4e46c13cd7ad69096d0a021"
 zh = "537079002d3d242c95e3f4d371609aeb0454cbc11b95c627ca090bb012bec7c9"
+
+["XXZ/periodic/zeroField/NoHigherLocalCharges/summary"]
+en = "eafef71b40c69bccdd32a8c02d8018c473e10ed766a973bcecd5a61f0118c357"
+zh = "77bc364f3734120ae5e9d00f206d87166fe7df993880826018768bb02f3813e9"
