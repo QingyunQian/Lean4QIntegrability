@@ -2,7 +2,7 @@
 
 [English](specializations.md) | 中文
 
-一条特化断言：在同一边界下，把一个子域的参数代入另一个子域所在的模型，两端在每个允许尺寸上是同一个 Hamiltonian。交付物是 `tasks/registry/<model>.toml` 中的一条 `[[specialization]]`，写在特例一端模型的文件里，与 `[[task]]` 并列。特化不带依据，核对它只需对照两端的模型文档。
+一条特化断言：在同一边界下，把一个子域的参数代入另一个子域所在的模型，两端在每个允许尺寸上是同一个 Hamiltonian。交付物是 `tasks/registry/<model>.toml` 中的一条 `[[specialization]]`，写在特例一端模型的文件里，与 `[[task]]` 并列。两个子域可以属于同一个模型：包含在另一个子域中的子域是它的特化。特化不带依据，核对它只需对照两端的模型文档。
 
 也可以在 GitHub 的 **Issues → New issue** 填「提交模型特化」表单，由维护者或认领者整理成一条 `[[specialization]]`。相差一个整体常数、一个整体因子或一次基变换的对应，以及不同边界之间的比较，都不是特化，写成[知识库](../../catalog/knowledge/README.zh.md)的定理。
 
@@ -10,7 +10,7 @@
 
 1. 确认两端的子域都已写进各自模型文档的子域表。模型和子域的 ID 见[模型一览](../../catalog/models/INDEX.zh.md)。
 2. 在特例一端模型的注册表文件末尾加一条 `[[specialization]]`，照下面的例子填写。
-3. 运行 `python3 tasks/prepare.py`，把注册表文件和这条命令改动的文件一起提交。这条命令生成了命题时，提交前运行 `lake build --wfail`。
+3. 运行 `python3 tasks/prepare.py`，把注册表文件和这条命令改动的文件一起提交。这条命令生成了命题时，CI 会编译它。本机装有 Lean 时可以先运行 `lake build --wfail`。
 
 ```toml
 [[specialization]]

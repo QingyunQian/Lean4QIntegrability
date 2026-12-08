@@ -29,7 +29,7 @@ import check_references
 import check_relations
 import generate
 import status
-from expected_results import RegistryError, registry_files
+from expected_results import RegistryError, long_summaries, registry_files
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "tasks" / "registry"
@@ -123,6 +123,13 @@ def main():
         f"{len(state['specializations'])} 条特化，字段和引用无误。"
     )
 
+    # A long summary is accepted; the status page prints it in one table cell.
+    for entry, field, length, limit in long_summaries(REGISTRY):
+        say(
+            f"建议：{rel(entry.path)}:{entry.line}  {entry.label} 的 `{field}` 有 {length} 个字符，"
+            f"建议不超过 {limit} 个。推导和核对脚本可写在 PR 描述中。"
+        )
+
     failed = False
 
     # 2. Lean propositions.
@@ -135,7 +142,10 @@ def main():
         failed = True
         say(f"生成命题：{listed(changed)} {stale}。", error=True)
     elif changed:
-        say(f"生成命题：已更新 {listed(changed)}。提交前运行 lake build --wfail。")
+        say(
+            f"生成命题：已更新 {listed(changed)}。CI 会编译它们，"
+            "本机装有 Lean 时可先运行 lake build --wfail。"
+        )
     else:
         say("生成命题：无变化。")
 

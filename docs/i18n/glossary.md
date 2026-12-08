@@ -98,6 +98,8 @@ The format checks read these lines, so they must have exactly this form.
 | span | 张成 | |
 | supported in | 支撑落在 | |
 | commuting | 对易 | |
+| commutator; double commutator | 对易子；双重对易子 | Do not write 交换子. 不写「交换子」。 |
+| Pauli string | Pauli 串 | |
 | self-adjoint | 自伴 | |
 | translation invariance | 平移不变 | |
 | symmetry | 对称性 | |

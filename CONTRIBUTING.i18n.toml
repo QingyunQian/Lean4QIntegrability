@@ -1,6 +1,6 @@
 ["/contributing-to-lean4qintegrability"]
-en = "1c38ebea04a8f5ac55b5b498389e96403b5fc47b48ee3986be9f73394e6d174d"
-zh = "cf907cfeaca0f8e48a6aa3f2cbe8c9491bb76befefad0597d295844a51287356"
+en = "d2144122c505a280037058dddd6db0577a0381ac074246ef40ee56b3bcab2a40"
+zh = "8d5ec29e655819762e9540f35259e2bc0c5e604f389439e21e563d4d97cee15b"
 
 ["/contributing-to-lean4qintegrability/current-status-and-next-steps"]
 en = "771739e9c22c474a5764704bc5724e83208f0fb1135d0b828afa4de86572cf0f"
@@ -9,6 +9,10 @@ zh = "ac8396cb90aa912c444abd9e34334bfc638b306cb12cb55b92c48e70a2f95582"
 ["/contributing-to-lean4qintegrability/general-conventions"]
 en = "9251673671c8e817ba64787ef43b5a253e43a28f41b36af7fac122df6fc3aaa7"
 zh = "218c24db5235c33d6f629ae7b5f6d6156eaec18678048c2b7881d72fa97982f5"
+
+["/contributing-to-lean4qintegrability/pull-requests-and-merging"]
+en = "5833059f96569d7c32142b347b3efaeb257cfa824eaf7b4917a8562f28c95fff"
+zh = "01811647308546d718efa7588575ef23709817b45943458896fe3267800c468a"
 
 ["/contributing-to-lean4qintegrability/lean-code-checks"]
 en = "9f736886501be486beed5771067249374a50e2b16dda0f620a27c62bc86cd86d"

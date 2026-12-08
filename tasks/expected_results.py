@@ -56,6 +56,10 @@ EVIDENCE = {
     "explicit_witness": ("显式见证，可直接验算", False),
     "conjecture": ("猜想", False),
 }
+# How many characters the text of a result may take before the registration is told so.
+# The status page prints it in one table cell. The count is that of the TOML string,
+# formulas included. Chinese prose is shorter than English prose around the same formulas.
+SUMMARY_LIMITS = {"summary": 500, "summary_zh": 300}
 GUIDE = "tasks/registry/README.zh.md"
 LIBRARY = "catalog/references/references.bib"
 SPECIALIZATION_GUIDE = "tasks/registry/specializations.zh.md"
@@ -370,6 +374,19 @@ def load_all(folder):
                 )
             )
     return entries, specializations, problems
+
+
+def long_summaries(folder):
+    """The summaries above their limit, as (entry, field, length, limit).
+
+    A longer summary is still accepted: the caller suggests and refuses nothing.
+    """
+    return [
+        (entry, field, len(text), limit)
+        for entry in load_all(folder)[0]
+        for field, limit in SUMMARY_LIMITS.items()
+        if isinstance(text := entry.get(field), str) and len(text) > limit
+    ]
 
 
 def load(folder):

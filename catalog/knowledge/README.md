@@ -36,7 +36,7 @@ A theorem whose statement is exactly “criterion A implies criterion B” or �
 
 1. Write a document as described under “How to write”. Number each extra hypothesis in the “Hypotheses” section, and write a “Sources and rationale” section. When there is no extra hypothesis, say so in the “Hypotheses” section.
 2. Add a `[relation]` table to the TOML file beside the document. Fill in both endpoints with IDs from the [criterion catalog](../criteria/INDEX.md).
-3. Run `python3 tasks/prepare.py`, and commit the document and the TOML together with the files the command changes. When the command has generated a proposition, run `lake build --wfail` before you submit.
+3. Run `python3 tasks/prepare.py`, and commit the document and the TOML together with the files the command changes. When the command has generated a proposition, CI compiles it. If Lean is installed, you can run `lake build --wfail` first.
 
 ```toml
 id = "<stable ID of the document>"

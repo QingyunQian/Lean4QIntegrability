@@ -115,7 +115,8 @@ class PairTests(unittest.TestCase):
             "model.toml M/periodic/all/C/summary: confirmation is stale (zh changed)",
             message,
         )
-        self.assertTrue(message.endswith("--write tasks/registry/model.toml"))
+        self.assertTrue(message.endswith("python3 tasks/prepare.py"))
+        self.assertNotIn("--write", message)
         path.write_text(path.read_text().replace("At $J=1$", "At $J=2$"))
         with self.assertRaisesRegex(ValueError, "mathematical expressions differ"):
             run(self.root, [path], write=True)

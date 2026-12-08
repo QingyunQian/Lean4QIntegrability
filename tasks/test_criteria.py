@@ -302,6 +302,16 @@ class RegistryShapeTests(unittest.TestCase):
         [problem] = self.problems("[[task]\n")
         self.assertIn("无法读取", problem.message)
 
+    def test_a_long_summary_is_reported_and_not_refused(self):
+        limits = expected_results.SUMMARY_LIMITS
+        self.assertEqual(limits, {"summary": 500, "summary_zh": 300})
+        fits = ENTRY.replace("Explicit witness Q", "a" * 500).replace("显式见证 Q", "字" * 300)
+        self.assertEqual(self.problems(fits), [])
+        self.assertEqual(expected_results.long_summaries(self.folder), [])
+        self.assertEqual(self.problems(fits.replace('字"', '字字"')), [])
+        [(entry, field, length, limit)] = expected_results.long_summaries(self.folder)
+        self.assertEqual((entry.line, field, length, limit), (1, "summary_zh", 301, 300))
+
     def test_two_entries_cannot_share_a_proposition_or_a_target(self):
         other = ENTRY.replace('"all"', '"gapped"')
         [problem] = self.problems(ENTRY + ENTRY.replace('"holds"', '"fails"'))
