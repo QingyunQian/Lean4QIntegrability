@@ -27,3 +27,7 @@ proof = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuant
 [SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_isingMixed]
 proof_module = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.IsingMixed"
 proof = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodicIsingMixed"
+
+[SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_isingTransverse]
+proof_module = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.IsingTransverse"
+proof = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodicIsingTransverse"
