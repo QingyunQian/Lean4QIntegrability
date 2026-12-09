@@ -1,0 +1,139 @@
+["SpinHalfNearestNeighbor/periodic/freeSpins/LocalConservedQuantityHierarchy/summary"]
+en = "b4e9fc26eea12b786c7d12bb79f97bb8abc0d2361efa3e3b47f9c753c205bc88"
+zh = "77992b9cdbdfcc544a27564dd2991cf747ea1fbdd0ae4055e1a78f81538b582b"
+
+["SpinHalfNearestNeighbor/periodic/freeSpins/NoHigherLocalCharges/summary"]
+en = "26bfaf32f06aa05cc8b3be559726395f8c2aec14ae5d1d04559b2757b41e2df7"
+zh = "1858bd921531ee6a644cdc5365e8ee7ac77b9810913c4ee23b3f6c56e90d5af6"
+
+["SpinHalfNearestNeighbor/periodic/isingLongitudinal/LocalConservedQuantityHierarchy/summary"]
+en = "d6b322e8beb66da243cde77714ca886d3643611f026100e68738b6b4242779a5"
+zh = "625cab90e5dee0198b293fe38f5320127cbfdace8fce56b0228e06f0377438a0"
+
+["SpinHalfNearestNeighbor/periodic/isingLongitudinal/NoHigherLocalCharges/summary"]
+en = "aa3856b5eb51ab5e4f9389d00aff22232b635d2fd625f0387eca785bd6d4ac68"
+zh = "263d74015504282c548304ac41da9e45ea0c490baf3570f629fe572bb0d91afc"
+
+["SpinHalfNearestNeighbor/periodic/isingTransverse/LocalConservedQuantityHierarchy/summary"]
+en = "6c66fc715dafab075a75657d1c6cca4f1db5e89785bdcd149d98865c9eaf8839"
+zh = "44b915eecc0916019cdf1479224774ad646c221c7fc10a46a0ab361f69ec2924"
+
+["SpinHalfNearestNeighbor/periodic/isingTransverse/LocalConservedQuantityHierarchy/locator"]
+en = "efd4df0fcd6a0bb49602a3bbc2a4681e58e53cd315c439c9d2ee997e8b7dda56"
+zh = "a6b25efb97adfd9e9366f369e4c1d15e369ae1b027d01270e8ea9dcdb9132307"
+
+["SpinHalfNearestNeighbor/periodic/isingTransverse/NoHigherLocalCharges/summary"]
+en = "6f7540d5544b876c3fdf44d735027daf436795d9e70a74b659ea8e66ba6322bb"
+zh = "8380ebc495cce609cff3c7c6ccc9e2957fd842dd574f16f63cb73b783c656995"
+
+["SpinHalfNearestNeighbor/periodic/isingMixed/NoHigherLocalCharges/summary"]
+en = "65af466a778b84abb7c81b156a4b63e047a677253fca1161fdf0d70e8363c0de"
+zh = "95d64175eb5f220e7b70a8df97a31714eef6eaecb23eb7239f42f915236b795a"
+
+["SpinHalfNearestNeighbor/periodic/isingMixed/NoHigherLocalCharges/locator"]
+en = "5ee0727d16e00bf79d254d360eb333a432a0f342646e51395c372fe7defd9276"
+zh = "48553c5c8a0b53bf2c9f8340b19230165e84b80350d2c24743b3e872c691811a"
+
+["SpinHalfNearestNeighbor/periodic/isingMixed/LocalConservedQuantityHierarchy/summary"]
+en = "caa4d72d31178d5271c84b28e968d77b0badd6dab6b2cea6a839b6e2dd54d9e5"
+zh = "63a3e2693ca54cec5ca3961d0cc04f0e2c3bd4c541556b8710d64c4be882db67"
+
+["SpinHalfNearestNeighbor/periodic/isingMixed/LocalConservedQuantityHierarchy/locator"]
+en = "5ee0727d16e00bf79d254d360eb333a432a0f342646e51395c372fe7defd9276"
+zh = "48553c5c8a0b53bf2c9f8340b19230165e84b80350d2c24743b3e872c691811a"
+
+["SpinHalfNearestNeighbor/periodic/xyNormalField/LocalConservedQuantityHierarchy/summary"]
+en = "0822b07f6c02a5e07a8d2f917d51a089e77a8665ed4eb31aee1883b4d1ae0604"
+zh = "63f504159ca3de5ebe1516c5db5f172779b273e6354cb12a6bcf1c40c390b21d"
+
+["SpinHalfNearestNeighbor/periodic/xyNormalField/LocalConservedQuantityHierarchy/locator"]
+en = "efd4df0fcd6a0bb49602a3bbc2a4681e58e53cd315c439c9d2ee997e8b7dda56"
+zh = "a6b25efb97adfd9e9366f369e4c1d15e369ae1b027d01270e8ea9dcdb9132307"
+
+["SpinHalfNearestNeighbor/periodic/xyNormalField/NoHigherLocalCharges/summary"]
+en = "d8a06ac3aeb4f773e11e2d90a346b5d0482fe6c4c588d3f552db96ac1d5737bc"
+zh = "3042628d3e252ea0af9961b91a5da5e59f932032e899ae6445c8a90211bd88e8"
+
+["SpinHalfNearestNeighbor/periodic/xyInPlaneComponent/NoHigherLocalCharges/summary"]
+en = "65af466a778b84abb7c81b156a4b63e047a677253fca1161fdf0d70e8363c0de"
+zh = "95d64175eb5f220e7b70a8df97a31714eef6eaecb23eb7239f42f915236b795a"
+
+["SpinHalfNearestNeighbor/periodic/xyInPlaneComponent/NoHigherLocalCharges/locator"]
+en = "76c11309125059679435c575e71d33aefd1b10f384b18d50717655078935ac2d"
+zh = "2a499809dc9acee09f379ee59303529c3bea5a040672efd43c12b109fc29bc6e"
+
+["SpinHalfNearestNeighbor/periodic/xyInPlaneComponent/LocalConservedQuantityHierarchy/summary"]
+en = "caa4d72d31178d5271c84b28e968d77b0badd6dab6b2cea6a839b6e2dd54d9e5"
+zh = "63a3e2693ca54cec5ca3961d0cc04f0e2c3bd4c541556b8710d64c4be882db67"
+
+["SpinHalfNearestNeighbor/periodic/xyInPlaneComponent/LocalConservedQuantityHierarchy/locator"]
+en = "76c11309125059679435c575e71d33aefd1b10f384b18d50717655078935ac2d"
+zh = "2a499809dc9acee09f379ee59303529c3bea5a040672efd43c12b109fc29bc6e"
+
+["SpinHalfNearestNeighbor/periodic/xxx/LocalConservedQuantityHierarchy/summary"]
+en = "57fff3055840cf1416639457163eeb8171d0b0c2b3f61fce318f94efc691d6b7"
+zh = "430e8e1e789f2e0e6b7b33b3cbb77bc0130f315fdcd22b888581995758488c1c"
+
+["SpinHalfNearestNeighbor/periodic/xxx/LocalConservedQuantityHierarchy/locator"]
+en = "497a05d1267a3810105c1c3a3e09e25965b0ed128dc717c7bda0b84823cf26bd"
+zh = "3046d3f6a35cb2f49abb8d4b71c63f1f782ebf51d45ac4bf824cd07afb59e1f1"
+
+["SpinHalfNearestNeighbor/periodic/xxx/NoHigherLocalCharges/summary"]
+en = "8ee4a470ac6473307a96915ae1d7215e7de2223d1ae8b4a58b79242750459219"
+zh = "602b8aae69d9ae412caec0a36afc92ce807283ea7efdfbb649943a9c2f0bd8e9"
+
+["SpinHalfNearestNeighbor/periodic/xxzAxialField/LocalConservedQuantityHierarchy/summary"]
+en = "23a3019199a0be7dc2b75364a70ad61c64c3d337c12c0560fa9cc70618a2a17a"
+zh = "066a73bdb72a2258dcae1a5b8b601ec2881926c803829712d1d8019cb2fbe84e"
+
+["SpinHalfNearestNeighbor/periodic/xxzAxialField/LocalConservedQuantityHierarchy/locator"]
+en = "497a05d1267a3810105c1c3a3e09e25965b0ed128dc717c7bda0b84823cf26bd"
+zh = "3046d3f6a35cb2f49abb8d4b71c63f1f782ebf51d45ac4bf824cd07afb59e1f1"
+
+["SpinHalfNearestNeighbor/periodic/xxzAxialField/NoHigherLocalCharges/summary"]
+en = "ef580378416099cd783bc9b2740251668761dda613e239043bd9bba1fdd29a39"
+zh = "7aa38d209ad36f288529a24e2a7145be191642ac50d10ea73a2ee30f74813d08"
+
+["SpinHalfNearestNeighbor/periodic/xxzOffAxisField/NoHigherLocalCharges/summary"]
+en = "65af466a778b84abb7c81b156a4b63e047a677253fca1161fdf0d70e8363c0de"
+zh = "95d64175eb5f220e7b70a8df97a31714eef6eaecb23eb7239f42f915236b795a"
+
+["SpinHalfNearestNeighbor/periodic/xxzOffAxisField/NoHigherLocalCharges/locator"]
+en = "6d27bdb0e0d354c01e3acf227205519b6df2313064c0c4fbf207f39dbfba2d0a"
+zh = "80d4195fef54745736d635962f02e5e6b5b887194c6913cfb02bad1fb61023eb"
+
+["SpinHalfNearestNeighbor/periodic/xxzOffAxisField/LocalConservedQuantityHierarchy/summary"]
+en = "caa4d72d31178d5271c84b28e968d77b0badd6dab6b2cea6a839b6e2dd54d9e5"
+zh = "63a3e2693ca54cec5ca3961d0cc04f0e2c3bd4c541556b8710d64c4be882db67"
+
+["SpinHalfNearestNeighbor/periodic/xxzOffAxisField/LocalConservedQuantityHierarchy/locator"]
+en = "6d27bdb0e0d354c01e3acf227205519b6df2313064c0c4fbf207f39dbfba2d0a"
+zh = "80d4195fef54745736d635962f02e5e6b5b887194c6913cfb02bad1fb61023eb"
+
+["SpinHalfNearestNeighbor/periodic/xyzZeroField/LocalConservedQuantityHierarchy/summary"]
+en = "86637f903497a6faefe3150730d2fe2270011c0d65aec18b59a6b459a1560674"
+zh = "30ae78447c2e30eecb1ad4bce96029eea521d145dbbcc23f8f738415f4443cc4"
+
+["SpinHalfNearestNeighbor/periodic/xyzZeroField/LocalConservedQuantityHierarchy/locator"]
+en = "33eb0ced37757ea80fdf9b80aa7fac15a7b141b4073650ec14ebc7b2be24db68"
+zh = "e7584de50d1e12d39b1a8ad05dfe94b5049ad309312740e4b9a66721d9bfe67b"
+
+["SpinHalfNearestNeighbor/periodic/xyzZeroField/NoHigherLocalCharges/summary"]
+en = "2e57b084fc7a0fe57c3256152568e8bff70d75387a7901506cc679422e85b5db"
+zh = "4a4aa1e39201bbcfebf6f345ecf8e816d240740f828e049bed1d0bcc3965a911"
+
+["SpinHalfNearestNeighbor/periodic/xyzNonzeroField/NoHigherLocalCharges/summary"]
+en = "65af466a778b84abb7c81b156a4b63e047a677253fca1161fdf0d70e8363c0de"
+zh = "95d64175eb5f220e7b70a8df97a31714eef6eaecb23eb7239f42f915236b795a"
+
+["SpinHalfNearestNeighbor/periodic/xyzNonzeroField/NoHigherLocalCharges/locator"]
+en = "6d27bdb0e0d354c01e3acf227205519b6df2313064c0c4fbf207f39dbfba2d0a"
+zh = "80d4195fef54745736d635962f02e5e6b5b887194c6913cfb02bad1fb61023eb"
+
+["SpinHalfNearestNeighbor/periodic/xyzNonzeroField/LocalConservedQuantityHierarchy/summary"]
+en = "caa4d72d31178d5271c84b28e968d77b0badd6dab6b2cea6a839b6e2dd54d9e5"
+zh = "63a3e2693ca54cec5ca3961d0cc04f0e2c3bd4c541556b8710d64c4be882db67"
+
+["SpinHalfNearestNeighbor/periodic/xyzNonzeroField/LocalConservedQuantityHierarchy/locator"]
+en = "6d27bdb0e0d354c01e3acf227205519b6df2313064c0c4fbf207f39dbfba2d0a"
+zh = "80d4195fef54745736d635962f02e5e6b5b887194c6913cfb02bad1fb61023eb"
