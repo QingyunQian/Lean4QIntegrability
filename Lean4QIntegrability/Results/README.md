@@ -6,7 +6,7 @@ The deliverable is a Lean proof of a generated proposition or of one of its lemm
 
 ## Claiming
 
-A proposition can be merged before its proof. To claim it, state in the task issue the target name, the corresponding Git commit and the whole theorem or lemma you will take on. If there is no issue yet, use the **认领形式化或证明** (claim a formalization or proof) form. Registered proofs are listed in the [verification targets](../../verifier/targets.toml), and each verification record is a JSON file in `catalog/results/` named after its target.
+A proposition can be merged before its proof. To claim it, state in the task issue the target name, the corresponding Git commit and the whole theorem or lemma you will take on. If there is no issue yet, use the **认领形式化或证明** (claim a formalization or proof) form. Registered proofs are listed in the [verification targets](../../verifier/targets/), and each verification record is a JSON file in `catalog/results/` named after its target.
 
 ## What to prove
 
@@ -37,14 +37,20 @@ A registered relation also has a generated proposition, listed in the “Relatio
 
 A specialization whose two ends are the same model is proved with `Model.Specializes.of_subset` from the nonemptiness of the subdomain and the inclusion of subdomains.
 
-For a conclusion that a relation derives from a final expected result and that needs nothing else, the generator writes both the proposition and the proof, so no proof is written by hand. Once both premises have registered proofs, it needs a verification record like a registered proof: “Proofs awaiting verification” on the status page gives the command, the PR that supplies the last premise includes the record, and without it the `core` job in CI fails. To use your own proof instead, register a `proof` for this target in the table of verification targets. It takes precedence over the generated one. [How relations carry conclusions](../../tasks/registry/relations/README.md)
+For a conclusion that a relation derives from a final expected result and that needs nothing else, the generator writes both the proposition and the proof, so no proof is written by hand. Once both premises have registered proofs, it needs a verification record like a registered proof: “Proofs awaiting verification” on the status page gives the command, the PR that supplies the last premise includes the record, and without it the `core` job in CI fails. To use your own proof instead, register a `proof` for this target in `verifier/targets/`. It takes precedence over the generated one. [How relations carry conclusions](../../tasks/registry/relations/README.md)
 
 ## How to submit
 
 - Submit Lean source that can be reviewed. A lemma that can be stated on its own can also have its own PR, and it also goes in this directory.
 - Search scripts or certificate generators go in `solving/`, with instructions to reproduce them.
 - The PR states the task, the entry theorem, the idea of the proof and how the work was divided among the participants. If you used an agent, you can note the part it was responsible for.
-- For a complete registered task or relation, fill in `proof_module` and `proof` under the corresponding target in `verifier/targets.toml`. The target proposition comes from the generator and is not restated here. The same PR attaches the `catalog/results/<target>.json` written by the verifier. If a `proof` is registered without a verification record, the `core` job in CI fails. It also fails for a record with no registered proof behind it, and it replays every record that the PR adds or edits.
+- `lake build` compiles every Lean file in this directory, so a new file needs no import in the root module `Lean4QIntegrability.lean`.
+- For a complete registered task or relation, create `verifier/targets/<target>.toml`, named after the target, with the two lines `proof_module` and `proof` as below. Each target has its own file, so two submissions never edit the same file. The target proposition comes from the generator and is not restated here. The same PR attaches the `catalog/results/<target>.json` written by the verifier. If a `proof` is registered without a verification record, the `core` job in CI fails. It also fails for a record with no registered proof behind it, and it replays every record that the PR adds or edits.
+
+```toml
+proof_module = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.XXX"
+proof = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.periodicXXX"
+```
 
 ## Checks before submitting
 
@@ -53,11 +59,11 @@ Replace `TARGET` with the actual name of the verification target. To set up the 
 ```sh
 python3 tasks/generate.py --check
 lake build --wfail
-python3 verifier/check.py TARGET --receipt catalog/results/TARGET.json
+python3 verifier/check.py TARGET --self-test --receipt catalog/results/TARGET.json
 python3 tasks/status.py
 ```
 
-The verifier compares against an independently generated target proposition, checks the axioms and replays the proof in a separate process. [Verifier](../../verifier/check.py)
+The verifier compares against an independently generated target proposition, checks the axioms and replays the proof in a separate process. With `--self-test` it also confirms that it rejects a placeholder proof, an unapproved axiom and a replaced proposition, and writes these three controls into the verification record. CI replays with the same option, and a record without the three controls must be generated again. [Verifier](../../verifier/check.py)
 
 A contributor can also submit only an export of the Lean environment, without going through the repository source. Suppose `Submission.lean` contains a theorem named `submission` whose type is the generated declaration. The commands below compile it, export the theorem and the definitions it uses as NDJSON with `leanexport`, and hand the export to the same target.
 

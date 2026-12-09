@@ -27,7 +27,7 @@ registered relation, a specialization of models or an implication or exclusion
 of criteria, states a proposition of its own and goes through the same stages.
 The page also lists what each relation carries from the final expected results
 to another subdomain or criterion.  This
-script reads catalog/, tasks/registry/, verifier/targets.toml and
+script reads catalog/, tasks/registry/, verifier/targets/ and
 catalog/results/, reports where each item stands, and lists the next steps
 that are open.
 """
@@ -43,7 +43,15 @@ from pathlib import Path
 
 import tomllib
 import references
-from catalog_paths import INDEX, OVERVIEWS, declarations, mappings, size_sets, specs
+from catalog_paths import (
+    INDEX,
+    OVERVIEWS,
+    declarations,
+    mappings,
+    proof_targets,
+    size_sets,
+    specs,
+)
 from check_i18n import registry_fields
 import generate
 from expected_results import (
@@ -650,7 +658,7 @@ def collect(language="zh"):
     problems = []
     models = catalog("models", problems, language)
     criteria = catalog("criteria", problems, language)
-    targets = read(ROOT / "verifier" / "targets.toml")
+    targets = proof_targets(ROOT)
 
     def proof_of(key, composed=None, **claim_metadata):
         target = targets.get(key, {})
@@ -1156,7 +1164,7 @@ def render(state, language="zh"):
     blocks["proofs"] = bullets(
         f"`{x['target']}`"
         + t(": run ", "：运行 ")
-        + f"`python3 verifier/check.py {x['target']} --receipt catalog/results/{x['target']}.json`"
+        + f"`python3 verifier/check.py {x['target']} --self-test --receipt catalog/results/{x['target']}.json`"
         for x in (*claims, *relations, *corollaries, *state["lemmas"])
         if x["proof"] and not x["receipt"] and x.get("stage") != "waiting"
     )

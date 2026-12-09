@@ -30,6 +30,7 @@ from catalog_paths import (
     declarations,
     mappings,
     model_term,
+    proof_targets,
     size_sets,
 )
 from expected_results import (
@@ -154,8 +155,7 @@ def registered(root):
 
 
 def proofs(root):
-    path = root / "verifier" / "targets.toml"
-    return read(path) if path.exists() else {}
+    return proof_targets(root)
 
 
 def derivations(root=None):
@@ -403,7 +403,7 @@ def sync(check=False):
     # with already published proof statements. Their source is maintained by hand.
     explicit = {
         ROOT / (target["module"].replace(".", "/") + ".lean"): target["module"]
-        for target in read(ROOT / "verifier" / "targets.toml").values()
+        for target in proof_targets(ROOT).values()
         if "statement" in target and "module" in target
     }
     for path in (ROOT / OUT).rglob("*.lean"):

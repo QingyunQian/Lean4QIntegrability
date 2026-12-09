@@ -30,8 +30,22 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def registered_targets():
+    """{target: its registration}, one file of verifier/targets/ for each target."""
+    retired = VERIFIER / "targets.toml"
+    if retired.exists() and tomllib.loads(retired.read_text()):
+        raise ValueError(
+            "verifier/targets.toml is no longer read: "
+            "move each target to verifier/targets/<target>.toml"
+        )
+    return {
+        path.stem: tomllib.loads(path.read_text())
+        for path in sorted((VERIFIER / "targets").glob("*.toml"))
+    }
+
+
 def main():
-    targets = tomllib.loads((VERIFIER / "targets.toml").read_text())
+    targets = registered_targets()
     generator = [sys.executable, str(ROOT / "tasks/generate.py")]
     generated = json.loads(capture([*generator, "--list"]))
     for key, metadata in generated.items():
