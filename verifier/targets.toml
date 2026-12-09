@@ -4,6 +4,10 @@
 proof_module = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.XXX"
 proof = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.periodicXXX"
 
+[XXZ_ReshetikhinCondition_periodic_staggeredField]
+proof_module = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.StaggeredField"
+proof = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.periodicStaggeredField"
+
 [XXZ_ReshetikhinCondition_periodic_zeroField]
 proof_module = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.ZeroField"
 proof = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.periodicZeroField"
