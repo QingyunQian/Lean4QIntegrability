@@ -10,7 +10,7 @@
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 109.29,
+  "seconds": 112.16,
   "boundary": "periodic",
   "condition": "xyzZeroField",
   "criterion": "NoHigherLocalCharges",
