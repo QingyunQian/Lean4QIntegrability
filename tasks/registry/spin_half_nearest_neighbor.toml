@@ -44,9 +44,9 @@ criterion = "LocalConservedQuantityHierarchy"
 condition = "isingTransverse"
 boundary = "periodic"
 expectation = "holds"
-summary = 'Choose X along the exchange axis and Z along the transverse field. The periodic free-fermion charges give a commuting self-adjoint hierarchy of increasing exact ranges above two. To adapt the construction, match the two fermion-parity sectors on the spin ring at every sufficiently large size for each range.'
-summary_zh = '取交换轴为 X 轴，横场方向为 Z 轴。周期自由费米子守恒量给出彼此对易的自伴层级，确切范围从二以上严格递增。适配时，对每个范围，在每个充分长的自旋环上拼合两个费米子宇称扇区。'
-scientific_status = "literature_to_adapt"
+summary = 'Choose X along the exchange axis and Z along the transverse field. For $n\ge2$ and $N\ge2(n+1)$, the periodic sums $Q_n=\sum_j(X_j Z_{j+1}\cdots Z_{j+n-1} Y_{j+n}-Y_j Z_{j+1}\cdots Z_{j+n-1} X_{j+n})$ are self-adjoint, have exact range $n+1$, and commute with the Hamiltonian and with each other. Every range exceeds the interaction range two.'
+summary_zh = '取交换轴为 X 轴，横场方向为 Z 轴。对 $n\ge2$ 和 $N\ge2(n+1)$，周期和 $Q_n=\sum_j(X_j Z_{j+1}\cdots Z_{j+n-1} Y_{j+n}-Y_j Z_{j+1}\cdots Z_{j+n-1} X_{j+n})$ 自伴，确切范围为 $n+1$，与哈密顿量对易且彼此对易。各阶范围均超过相互作用范围二。'
+scientific_status = "explicit_witness"
 reference = "Sanatani2026b"
 locator = "§ II after Theorem 1 and § III, Table 1"
 locator_zh = "第 II 节定理 1 后的讨论及第 III 节表 1"
@@ -68,8 +68,8 @@ criterion = "NoHigherLocalCharges"
 condition = "isingMixed"
 boundary = "periodic"
 expectation = "holds"
-summary = 'For each $k>2$, take $B(k)=2k$. On every ring of length $N\ge B(k)$, the theorem excludes every exact range $3\le\ell\le k$, including charges with site-dependent coefficients. Every conserved operator of range at most $k$ thus has range at most two.'
-summary_zh = '对每个 $k>2$，取 $B(k)=2k$。在每个链长 $N\ge B(k)$ 的环上，定理排除所有确切范围 $3\le\ell\le k$ 的守恒量，包括系数依赖格点的情形。因此范围至多为 $k$ 的守恒算符均可写在范围二以内。'
+summary = 'For each $k>2$, the cited theorem gives $B(k)=2k$; the proof accepted here takes the larger $B(k)=2k+3$. On every ring of length $N\ge B(k)$, every exact range $3\le\ell\le k$ is excluded, including charges with site-dependent coefficients. Every conserved operator of range at most $k$ thus has range at most two.'
+summary_zh = '对每个 $k>2$，所引定理给出 $B(k)=2k$，本库已验收的证明取较大的 $B(k)=2k+3$。在每个链长 $N\ge B(k)$ 的环上，所有确切范围 $3\le\ell\le k$ 的守恒量都被排除，包括系数依赖格点的情形。因此范围至多为 $k$ 的守恒算符均可写在范围二以内。'
 scientific_status = "known_theorem"
 reference = "Sanatani2026b"
 locator = "§ II, Theorem 1 and § V.4"
@@ -82,8 +82,8 @@ criterion = "LocalConservedQuantityHierarchy"
 condition = "isingMixed"
 boundary = "periodic"
 expectation = "fails"
-summary = 'The first charge of a hierarchy would have a fixed exact range $k>2$ on all sufficiently large rings. At any such size with $N\ge2k$, the absence theorem rules out that very range.'
-summary_zh = '层级的第一阶须在所有充分长的环上都有固定的确切范围 $k>2$。其中每个满足 $N\ge2k$ 的链长都由不存在性定理排除了这一范围的守恒量。'
+summary = 'The first charge of a hierarchy would have a fixed exact range $k>2$ on all sufficiently large rings. At any such size with $N\ge2k+3$, the absence result proved for this subdomain rules out that very range.'
+summary_zh = '层级的第一阶须在所有充分长的环上都有固定的确切范围 $k>2$。其中每个满足 $N\ge2k+3$ 的链长上，本子域已证明的不存在性结果都排除了这一范围的守恒量。'
 scientific_status = "known_theorem"
 reference = "Sanatani2026b"
 locator = "§ II, Theorem 1 and § V.4"
