@@ -8,7 +8,7 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 
 | Object | Registered | Fully stated | Formalized | Proved | Verified |
 | --- | --- | --- | --- | --- | --- |
-| Models | 2 | 2 | 2 |  |  |
+| Models | 3 | 3 | 2 |  |  |
 | Criteria | 3 | 3 | 3 |  |  |
 | Expected results | 27 | 27 | 27 | 3 | 3 |
 | Model specializations | 3 | 3 | 1 | 0 | 0 |
@@ -36,7 +36,7 @@ None.
 
 These models have complete specifications and await Lean declarations. [Submit a Lean model](Lean4QIntegrability/Models/README.md)
 
-None.
+- [Uniform nearest-neighbor spin-1 chain](catalog/models/spin_one_nearest_neighbor.md) (`SpinOneNearestNeighbor`)
 
 ### Criteria ready for formalization
 
@@ -105,6 +105,7 @@ None.
 | Model | ID | Lean declaration by boundary |
 | --- | --- | --- |
 | [Uniform nearest-neighbor spin-1/2 chain](catalog/models/spin_half_nearest_neighbor.md) | `SpinHalfNearestNeighbor` | `periodic` [`SpinHalfNearestNeighbor.periodic`](Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean); `openFree` [`SpinHalfNearestNeighbor.openFree`](Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean) |
+| [Uniform nearest-neighbor spin-1 chain](catalog/models/spin_one_nearest_neighbor.md) | `SpinOneNearestNeighbor` | Awaiting formalization |
 | [XXZ chain](catalog/models/xxz.md) | `XXZ` | `periodic` [`XXZ.periodic`](Lean4QIntegrability/Models/XXZ/Basic.lean); `openFree` [`XXZ.openFree`](Lean4QIntegrability/Models/XXZ/Basic.lean) |
 
 ## Criteria

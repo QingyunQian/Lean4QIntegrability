@@ -23,6 +23,22 @@ $$
 
 Subdomains: `symmetricExchange`, `nonsymmetricExchange`, `freeSpins`, `isingLongitudinal`, `isingTransverse`, `isingMixed`, `xyNormalField`, `xyInPlaneComponent`, `xxx`, `xxzAxialField`, `xxzOffAxisField`, `xyzZeroField`, `xyzNonzeroField`
 
+## [Uniform nearest-neighbor spin-1 chain](spin_one_nearest_neighbor.md)
+
+`SpinOneNearestNeighbor` · Awaiting formalization
+
+A spin-1 chain with a general real coupling between eight traceless Hermitian operators on adjacent sites and a uniform single-site potential.
+
+$$
+H_N=\sum_j\left(\sum_{a,b=1}^{8}K_{ab}\,T_{a,j}T_{b,j+1}+\sum_{a=1}^{8}v_aT_{a,j}\right).
+$$
+
+| On-site degrees of freedom | Boundary | Physical constraint | Interaction range | Allowed sizes |
+| --- | --- | --- | --- | --- |
+| `spinOne` | `periodic`, `openFree` | None | 2 consecutive sites | `periodic` $N\ge2$, `openFree` $N\ge1$ |
+
+Subdomains: `nonsymmetricExchange`, `symmetricMultipolar`, `symmetricBilinear`, `freeSpins`, `rankOneCommonProjector`, `rankOneNoCommonProjector`, `rankTwoEqualMagnitude`, `rankTwoUnequalMagnitude`, `rankThree`
+
 ## [XXZ chain](xxz.md)
 
 `XXZ` · Lean declaration: `periodic` [`XXZ.periodic`](../../Lean4QIntegrability/Models/XXZ/Basic.lean); `openFree` [`XXZ.openFree`](../../Lean4QIntegrability/Models/XXZ/Basic.lean)
