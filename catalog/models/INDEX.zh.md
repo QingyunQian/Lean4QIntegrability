@@ -23,6 +23,22 @@ $$
 
 子域：`symmetricExchange`、`nonsymmetricExchange`、`freeSpins`、`isingLongitudinal`、`isingTransverse`、`isingMixed`、`xyNormalField`、`xyInPlaneComponent`、`xxx`、`xxzAxialField`、`xxzOffAxisField`、`xyzZeroField`、`xyzNonzeroField`
 
+## [均匀最近邻自旋 1 链](spin_one_nearest_neighbor.zh.md)
+
+`SpinOneNearestNeighbor` · 待形式化
+
+自旋 1 链，相邻格点的八个无迹厄米算符之间具有一般实耦合，各格点具有相同的单点势。
+
+$$
+H_N=\sum_j\left(\sum_{a,b=1}^{8}K_{ab}\,T_{a,j}T_{b,j+1}+\sum_{a=1}^{8}v_aT_{a,j}\right).
+$$
+
+| 单点自由度 | 边界 | 物理约束 | 相互作用范围 | 允许尺寸 |
+| --- | --- | --- | --- | --- |
+| `spinOne` | `periodic`, `openFree` | 无 | 2 个连续格点 | `periodic` $N\ge2$，`openFree` $N\ge1$ |
+
+子域：`nonsymmetricExchange`、`symmetricMultipolar`、`symmetricBilinear`、`freeSpins`、`rankOneCommonProjector`、`rankOneNoCommonProjector`、`rankTwoEqualMagnitude`、`rankTwoUnequalMagnitude`、`rankThree`
+
 ## [XXZ 链](xxz.zh.md)
 
 `XXZ` · Lean 声明：`periodic` [`XXZ.periodic`](../../Lean4QIntegrability/Models/XXZ/Basic.lean)；`openFree` [`XXZ.openFree`](../../Lean4QIntegrability/Models/XXZ/Basic.lean)

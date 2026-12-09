@@ -1,0 +1,39 @@
+["/uniform-nearest-neighbor-spin-1-chain"]
+en = "8100d21e70607f78c85aa30c946cc6c043dbff8b9f12fa6af7d3bc95dd403d7f"
+zh = "8ca02fadcb5622ee95e4c063f65fcfb58ba0b4c677db7d93adcd86e00330f748"
+
+["/uniform-nearest-neighbor-spin-1-chain/hamiltonian"]
+en = "23e69a4201ab3a825c4a6ec15431ab97e455126191e23c7d9224be4843977af6"
+zh = "a242e7606aa724422b5a684d98c223398df37bfdbf11ebd791a644a78420a186"
+
+["/uniform-nearest-neighbor-spin-1-chain/hamiltonian/boundary-periodic"]
+en = "3abab014310e60ac683885d612b58c00c7721d32964eb7e4abfc4176b1ee206e"
+zh = "c66f53e962f2019dc17dc35dde925309d6944aa91afe4f20750a87dd270a8ad9"
+
+["/uniform-nearest-neighbor-spin-1-chain/hamiltonian/boundary-openfree"]
+en = "7a5150df583837dc372d853555e10daac58d0f6dc71c6f268f94fb7b3e3bd82e"
+zh = "aebd1c38b8c3f0aa861b5f061ebb9e4b28e0cdc0eb86982143884278f265e756"
+
+["/uniform-nearest-neighbor-spin-1-chain/parameters-and-subdomains"]
+en = "ad8fd8169246f7390133fdafc6ba2d4082df8b9dab51455a814df81b8122e4a4"
+zh = "f635356e26468fcaaff76d22324d9bebf867da28ff7284aa2291471e28451f56"
+
+["/uniform-nearest-neighbor-spin-1-chain/test-cases"]
+en = "dd359c72a4f43aa92e1e301c0d5e77e2a28874b3561650e14e1dd6e5bfcd82ff"
+zh = "62ad1d62e9550b2f1d3830df10cad66add0d62d17b1686ec1c172bdf5e9972df"
+
+["/uniform-nearest-neighbor-spin-1-chain/equivalences-and-related-models"]
+en = "2e7bcbbd7b71708e7de3d1db0dff2690c17f1ab52ed0213069733d850b3386a5"
+zh = "8c05192efda46dbadf938dee81bcecbbc46aae01e10b6a229e7efc9bc3972fa5"
+
+["/uniform-nearest-neighbor-spin-1-chain/sources-and-rationale"]
+en = "fd8993c098762031ab3f20a5d25a82e9457fe88a1aad849c9c169802b73e3576"
+zh = "a286ea533ff80fef86e7bfbe45ce0e1c7fc3c8d1f76acb3ad111012490e8ebc5"
+
+["/uniform-nearest-neighbor-spin-1-chain/sources-and-rationale/boundary-periodic"]
+en = "50069f63ae162144ba8aa232b103f14ed5922c2b796f7c5cec2b68888e037113"
+zh = "e4d6beef249e17e6b66e3d9e6b99feb5142625e6bc184de755ac19b39fd054b5"
+
+["/uniform-nearest-neighbor-spin-1-chain/sources-and-rationale/boundary-openfree"]
+en = "af6a5244b257664ce7d343bbbdfed7dfd2638325b892d66bd7284f7a3dccff37"
+zh = "30d30d7bd98dab58ed75de2ac232074a63ea055bba577a1c2f716c888ad9f84b"

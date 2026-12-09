@@ -26,7 +26,7 @@ Cited by: [Hierarchy of commuting local conserved quantities](../criteria/local_
 
 Formulas and theorems are numbered as in: arXiv v3.
 
-Cited by: [XXZ chain](../models/xxz.md)
+Cited by: [Uniform nearest-neighbor spin-1 chain](../models/spin_one_nearest_neighbor.md) · [XXZ chain](../models/xxz.md)
 
 ## Kitanine et al. 2007
 
