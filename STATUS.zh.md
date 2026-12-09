@@ -2,7 +2,7 @@
 
 [English](STATUS.md) | 中文
 
-每次合并后，CI 运行 `python3 tasks/status.py --write`，根据 `catalog/`、`tasks/registry/`、`verifier/targets.toml` 和 `catalog/results/` 生成本页，请勿手工修改。各环节的含义见[贡献指南](CONTRIBUTING.zh.md)。
+每次合并后，CI 运行 `python3 tasks/status.py --write`，根据 `catalog/`、`tasks/registry/`、`verifier/targets/` 和 `catalog/results/` 生成本页，请勿手工修改。各环节的含义见[贡献指南](CONTRIBUTING.zh.md)。
 
 ## 概览
 
