@@ -52,6 +52,11 @@
 
 引用它的表述：[XXZ 链](../models/xxz.zh.md)
 
+引用它的预期结果：
+- [`SpinHalfNearestNeighbor` × `xxx` × `LocalConservedQuantityHierarchy`（`periodic`），式 (15)–(20) 及关于 XXZ 链磁场的讨论](https://arxiv.org/html/2003.02856v3)
+- [`SpinHalfNearestNeighbor` × `xxzAxialField` × `LocalConservedQuantityHierarchy`（`periodic`），式 (15)–(20) 及关于 XXZ 链磁场的讨论](https://arxiv.org/html/2003.02856v3)
+- [`SpinHalfNearestNeighbor` × `xyzZeroField` × `LocalConservedQuantityHierarchy`（`periodic`），式 (15)–(20)](https://arxiv.org/html/2003.02856v3)
+
 ## Sanatani 等 2026
 
 `Sanatani2026` · Mizuki Sanatani、Naoto Shiraishi、Fuga Ishii. *A Simple Necessary and Sufficient Condition for Yang--Baxter Integrability*. arXiv:2607.29660 (2026). · [arXiv:2607.29660](https://arxiv.org/abs/2607.29660)
@@ -75,6 +80,18 @@
 公式和定理的编号依据：arXiv v1。
 
 引用它的表述：[均匀最近邻自旋 1/2 链](../models/spin_half_nearest_neighbor.zh.md) · [对易局域守恒量层级](../criteria/local_conserved_quantity_hierarchy.zh.md) · [无超出相互作用范围的局域守恒量](../criteria/no_higher_local_charges.zh.md)
+
+引用它的预期结果：
+- [`SpinHalfNearestNeighbor` × `isingTransverse` × `LocalConservedQuantityHierarchy`（`periodic`），第 II 节定理 1 后的讨论及第 III 节表 1](https://arxiv.org/html/2411.02163v1#S3)
+- [`SpinHalfNearestNeighbor` × `isingMixed` × `NoHigherLocalCharges`（`periodic`），第 II 节定理 1 和第 V.4 节](https://arxiv.org/html/2411.02163v1#S2)
+- [`SpinHalfNearestNeighbor` × `isingMixed` × `LocalConservedQuantityHierarchy`（`periodic`），第 II 节定理 1 和第 V.4 节](https://arxiv.org/html/2411.02163v1#S2)
+- [`SpinHalfNearestNeighbor` × `xyNormalField` × `LocalConservedQuantityHierarchy`（`periodic`），第 II 节定理 1 后的讨论及第 III 节表 1](https://arxiv.org/html/2411.02163v1#S3)
+- [`SpinHalfNearestNeighbor` × `xyInPlaneComponent` × `NoHigherLocalCharges`（`periodic`），第 II 节定理 1 和第 V.5 节](https://arxiv.org/html/2411.02163v1#S2)
+- [`SpinHalfNearestNeighbor` × `xyInPlaneComponent` × `LocalConservedQuantityHierarchy`（`periodic`），第 II 节定理 1 和第 V.5 节](https://arxiv.org/html/2411.02163v1#S2)
+- [`SpinHalfNearestNeighbor` × `xxzOffAxisField` × `NoHigherLocalCharges`（`periodic`），第 II 节定理 1 和第 V.6 节](https://arxiv.org/html/2411.02163v1#S2)
+- [`SpinHalfNearestNeighbor` × `xxzOffAxisField` × `LocalConservedQuantityHierarchy`（`periodic`），第 II 节定理 1 和第 V.6 节](https://arxiv.org/html/2411.02163v1#S2)
+- [`SpinHalfNearestNeighbor` × `xyzNonzeroField` × `NoHigherLocalCharges`（`periodic`），第 II 节定理 1 和第 V.6 节](https://arxiv.org/html/2411.02163v1#S2)
+- [`SpinHalfNearestNeighbor` × `xyzNonzeroField` × `LocalConservedQuantityHierarchy`（`periodic`），第 II 节定理 1 和第 V.6 节](https://arxiv.org/html/2411.02163v1#S2)
 
 ## Shiraishi & Sanatani 2026
 

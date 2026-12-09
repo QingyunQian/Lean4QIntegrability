@@ -52,6 +52,11 @@ Formulas and theorems are numbered as in: arXiv v3.
 
 Cited by: [XXZ chain](../models/xxz.md)
 
+Expected results:
+- [`SpinHalfNearestNeighbor` × `xxx` × `LocalConservedQuantityHierarchy` (`periodic`), Eqs. (15)–(20) and the discussion of the XXZ magnetic field](https://arxiv.org/html/2003.02856v3)
+- [`SpinHalfNearestNeighbor` × `xxzAxialField` × `LocalConservedQuantityHierarchy` (`periodic`), Eqs. (15)–(20) and the discussion of the XXZ magnetic field](https://arxiv.org/html/2003.02856v3)
+- [`SpinHalfNearestNeighbor` × `xyzZeroField` × `LocalConservedQuantityHierarchy` (`periodic`), Eqs. (15)–(20)](https://arxiv.org/html/2003.02856v3)
+
 ## Sanatani et al. 2026
 
 `Sanatani2026` · Mizuki Sanatani, Naoto Shiraishi and Fuga Ishii. *A Simple Necessary and Sufficient Condition for Yang--Baxter Integrability*. arXiv:2607.29660 (2026). · [arXiv:2607.29660](https://arxiv.org/abs/2607.29660)
@@ -75,6 +80,18 @@ Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_
 Formulas and theorems are numbered as in: arXiv v1.
 
 Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_neighbor.md) · [Hierarchy of commuting local conserved quantities](../criteria/local_conserved_quantity_hierarchy.md) · [Absence of local conserved quantities beyond the interaction range](../criteria/no_higher_local_charges.md)
+
+Expected results:
+- [`SpinHalfNearestNeighbor` × `isingTransverse` × `LocalConservedQuantityHierarchy` (`periodic`), § II after Theorem 1 and § III, Table 1](https://arxiv.org/html/2411.02163v1#S3)
+- [`SpinHalfNearestNeighbor` × `isingMixed` × `NoHigherLocalCharges` (`periodic`), § II, Theorem 1 and § V.4](https://arxiv.org/html/2411.02163v1#S2)
+- [`SpinHalfNearestNeighbor` × `isingMixed` × `LocalConservedQuantityHierarchy` (`periodic`), § II, Theorem 1 and § V.4](https://arxiv.org/html/2411.02163v1#S2)
+- [`SpinHalfNearestNeighbor` × `xyNormalField` × `LocalConservedQuantityHierarchy` (`periodic`), § II after Theorem 1 and § III, Table 1](https://arxiv.org/html/2411.02163v1#S3)
+- [`SpinHalfNearestNeighbor` × `xyInPlaneComponent` × `NoHigherLocalCharges` (`periodic`), § II, Theorem 1 and § V.5](https://arxiv.org/html/2411.02163v1#S2)
+- [`SpinHalfNearestNeighbor` × `xyInPlaneComponent` × `LocalConservedQuantityHierarchy` (`periodic`), § II, Theorem 1 and § V.5](https://arxiv.org/html/2411.02163v1#S2)
+- [`SpinHalfNearestNeighbor` × `xxzOffAxisField` × `NoHigherLocalCharges` (`periodic`), § II, Theorem 1 and § V.6](https://arxiv.org/html/2411.02163v1#S2)
+- [`SpinHalfNearestNeighbor` × `xxzOffAxisField` × `LocalConservedQuantityHierarchy` (`periodic`), § II, Theorem 1 and § V.6](https://arxiv.org/html/2411.02163v1#S2)
+- [`SpinHalfNearestNeighbor` × `xyzNonzeroField` × `NoHigherLocalCharges` (`periodic`), § II, Theorem 1 and § V.6](https://arxiv.org/html/2411.02163v1#S2)
+- [`SpinHalfNearestNeighbor` × `xyzNonzeroField` × `LocalConservedQuantityHierarchy` (`periodic`), § II, Theorem 1 and § V.6](https://arxiv.org/html/2411.02163v1#S2)
 
 ## Shiraishi & Sanatani 2026
 
