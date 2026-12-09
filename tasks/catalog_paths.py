@@ -1,11 +1,19 @@
 """Paths shared by the Markdown catalog, its Lean mappings and review tools."""
 
 import re
+import tomllib
 
-# `lake build` compiles this module, every module under GENERATED, which
-# lakefile.toml lists through a glob, and whatever those import. Nothing else.
+# `lake build` compiles this module, every module under GENERATED and under PROOFS,
+# which lakefile.toml lists through globs, and whatever those import. Nothing else.
 ROOT_MODULE = "Lean4QIntegrability"
 GENERATED = "Lean4QIntegrability/Tasks"
+PROOFS = "Lean4QIntegrability/Results"
+# One file per verification target, named after it, so that two submissions never
+# edit the same file.
+TARGETS = "verifier/targets"
+# The single table that held every target. tasks/lean_review/impact.py still opens
+# it, and a signed Lean review binds that file, so the table stays and stays empty.
+RETIRED_TARGETS = "verifier/targets.toml"
 IMPORT = re.compile(r"(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?([^\s]+)\s*$")
 
 
@@ -139,13 +147,34 @@ def generated_modules(root):
     ]
 
 
+def proof_modules(root):
+    """The modules under Results/.  The root module imports none of them."""
+    return [
+        ".".join(path.relative_to(root).with_suffix("").parts)
+        for path in sorted((root / PROOFS).rglob("*.lean"))
+    ]
+
+
+def proof_targets(root):
+    """{target: its registration} for every file of verifier/targets/."""
+    retired = root / RETIRED_TARGETS
+    if retired.exists() and tomllib.loads(retired.read_text(encoding="utf-8")):
+        raise ValueError(
+            f"{RETIRED_TARGETS} is no longer read: move each target to {TARGETS}/<target>.toml"
+        )
+    return {
+        path.stem: tomllib.loads(path.read_text(encoding="utf-8"))
+        for path in sorted((root / TARGETS).glob("*.toml"))
+    }
+
+
 def built_modules(root):
     """Every module of this library that `lake build` compiles.
 
-    They are the root module, the generated propositions, and what those import,
-    directly or through others.
+    They are the root module, the generated propositions, the proofs, and what
+    those import, directly or through others.
     """
-    found, pending = set(), [ROOT_MODULE, *generated_modules(root)]
+    found, pending = set(), [ROOT_MODULE, *generated_modules(root), *proof_modules(root)]
     while pending:
         module = pending.pop()
         path = lean_file(root, module)

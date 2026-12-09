@@ -913,12 +913,12 @@ class RelationTests(unittest.TestCase):
         )
 
     def prove(self, **proofs):
-        (self.root / "verifier/targets.toml").write_text(
-            "".join(
-                f'[{target}]\nproof_module = "Lib.Proofs.{name}"\nproof = "@P.{name}"\n'
-                for target, name in proofs.items()
+        folder = self.root / "verifier/targets"
+        folder.mkdir(exist_ok=True)
+        for target, name in proofs.items():
+            (folder / f"{target}.toml").write_text(
+                f'proof_module = "Lib.Proofs.{name}"\nproof = "@P.{name}"\n'
             )
-        )
 
     def test_a_specialization_states_its_own_proposition(self):
         self.register(SPECIALIZATION)

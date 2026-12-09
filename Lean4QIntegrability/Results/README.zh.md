@@ -6,7 +6,7 @@
 
 ## 认领
 
-命题可以先于证明合并。要认领它，在任务 Issue 中写明目标名、对应的 Git 提交和准备负责的整条定理或引理。尚无 Issue 时可用 **认领形式化或证明** 表单。已登记的证明见[验证目标表](../../verifier/targets.toml)，验收记录是 `catalog/results/` 下以目标名命名的 JSON 文件。
+命题可以先于证明合并。要认领它，在任务 Issue 中写明目标名、对应的 Git 提交和准备负责的整条定理或引理。尚无 Issue 时可用 **认领形式化或证明** 表单。已登记的证明见[验证目标目录](../../verifier/targets/)，验收记录是 `catalog/results/` 下以目标名命名的 JSON 文件。
 
 ## 要证明什么
 
@@ -37,14 +37,20 @@
 
 两端是同一模型的特化用 `Model.Specializes.of_subset` 从子域非空和子域包含证明。
 
-关系从定稿的预期结果推出、又不需要其他条件的结论，命题和证明都由生成器写出，不用手写证明。两个前提都登记了证明之后，它和登记的证明一样须有验收记录：状态页的「待验收的证明」给出命令，补齐最后一个前提的 PR 附上这份记录，缺少时 CI 的 `core` 任务失败。要改用自己的证明时，在验证目标表中为这个目标登记 `proof`，它优先于生成的证明。[关系怎样传递结论](../../tasks/registry/relations/README.zh.md)
+关系从定稿的预期结果推出、又不需要其他条件的结论，命题和证明都由生成器写出，不用手写证明。两个前提都登记了证明之后，它和登记的证明一样须有验收记录：状态页的「待验收的证明」给出命令，补齐最后一个前提的 PR 附上这份记录，缺少时 CI 的 `core` 任务失败。要改用自己的证明时，在 `verifier/targets/` 中为这个目标登记 `proof`，它优先于生成的证明。[关系怎样传递结论](../../tasks/registry/relations/README.zh.md)
 
 ## 怎么提交
 
 - 提交可审阅的 Lean 源码。一个可独立表述的引理也可以单独提 PR，它同样放在本目录。
 - 搜索脚本或证书生成程序放在 `solving/`，并说明如何复现。
 - PR 写明任务、入口定理、证明思路及参与者分工。使用 Agent 时可注明其负责的部分。
-- 对完整的注册任务和关系，在 `verifier/targets.toml` 的对应目标下填写 `proof_module` 和 `proof`。目标命题由生成器提供，不在这里重写。同一个 PR 须附上验证器写出的 `catalog/results/<target>.json`。登记了 `proof` 却没有验收记录时，CI 的 `core` 任务失败。验收记录背后没有登记的证明时，它同样失败。PR 新增或修改的每份验收记录都由它重放。
+- `lake build` 编译本目录下的每个 Lean 文件，新文件不必在根模块 `Lean4QIntegrability.lean` 中导入。
+- 对完整的注册任务和关系，新建 `verifier/targets/<target>.toml`，文件名是目标名，内容是下面这样的 `proof_module` 和 `proof` 两行。每个目标一个文件，两份提交不会改到同一个文件。目标命题由生成器提供，不在这里重写。同一个 PR 须附上验证器写出的 `catalog/results/<target>.json`。登记了 `proof` 却没有验收记录时，CI 的 `core` 任务失败。验收记录背后没有登记的证明时，它同样失败。PR 新增或修改的每份验收记录都由它重放。
+
+```toml
+proof_module = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.XXX"
+proof = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.periodicXXX"
+```
 
 ## 提交前检查
 
@@ -53,11 +59,11 @@
 ```sh
 python3 tasks/generate.py --check
 lake build --wfail
-python3 verifier/check.py TARGET --receipt catalog/results/TARGET.json
+python3 verifier/check.py TARGET --self-test --receipt catalog/results/TARGET.json
 python3 tasks/status.py
 ```
 
-验证器对照独立生成的目标命题、检查公理并在独立进程中重放证明。[验证器](../../verifier/check.py)
+验证器对照独立生成的目标命题、检查公理并在独立进程中重放证明。`--self-test` 另外确认它会拒绝占位证明、未授权的公理和被替换的命题，并把这三项记入验收记录。CI 重放时带同一个选项，缺少这三项的验收记录须重新生成。[验证器](../../verifier/check.py)
 
 贡献者也可以不经过仓库源码，只提交 Lean 环境的导出。设 `Submission.lean` 中有一个名为 `submission`、类型为生成声明的定理。下面的命令编译它，用 `leanexport` 把定理和它引用的定义导出为 NDJSON，再把这份导出交给同一个目标。
 

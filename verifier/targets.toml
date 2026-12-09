@@ -1,33 +1,5 @@
-# Registered solutions for generated propositions (expected results and relations) and explicit auxiliary theorem checks.
-
-[XXZ_ReshetikhinCondition_periodic_xxx]
-proof_module = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.XXX"
-proof = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.periodicXXX"
-
-[XXZ_ReshetikhinCondition_periodic_staggeredField]
-proof_module = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.StaggeredField"
-proof = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.periodicStaggeredField"
-
-[XXZ_ReshetikhinCondition_periodic_zeroField]
-proof_module = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.ZeroField"
-proof = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.periodicZeroField"
-
-[LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic]
-proof_module = "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.Basic"
-proof = "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.periodic"
-
-[LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree]
-proof_module = "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.Basic"
-proof = "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.openFree"
-
-[SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_isingLongitudinal]
-proof_module = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.IsingLongitudinal"
-proof = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodicIsingLongitudinal"
-
-[SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_isingMixed]
-proof_module = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.IsingMixed"
-proof = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodicIsingMixed"
-
-[SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_isingTransverse]
-proof_module = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.IsingTransverse"
-proof = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodicIsingTransverse"
+# Retired and kept empty. Each verification target is registered in its own file,
+# verifier/targets/<target>.toml, so that two submissions never edit the same file.
+# The file stays because tasks/lean_review/impact.py opens it and every signed Lean
+# review binds that tool. Remove it when the tool is next changed and the reviews
+# are issued again.

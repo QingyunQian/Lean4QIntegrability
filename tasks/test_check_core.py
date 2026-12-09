@@ -167,6 +167,7 @@ class ReceiptTests(unittest.TestCase):
             "tasks/registry/mixed_field_ising.toml",
             "tasks/status.py",
             "verifier/check.py",
+            "verifier/targets/Demo_periodic_full.toml",
             "lean-toolchain",
             "STATUS.md",
             "catalog/results/Demo_periodic_full.json",
@@ -179,6 +180,7 @@ class ReceiptTests(unittest.TestCase):
                 "catalog/models/mixed_field_ising.toml",
                 "tasks/registry/mixed_field_ising.toml",
                 "verifier/check.py",
+                "verifier/targets/Demo_periodic_full.toml",
                 "lean-toolchain",
                 "catalog/results/Demo_periodic_full.json",
             ],
@@ -201,6 +203,13 @@ class ReceiptTests(unittest.TestCase):
             ),
             ["challenge_sha256", "proof_sha256"],
         )
+
+    def test_a_receipt_issued_without_the_self_test_is_refused(self):
+        controls = ["sorryAx", "unreviewedAssumption", "changed_statement"]
+        stored = {"toolchain": "t", "proof_sha256": "q"}
+        fresh = dict(stored, rejected_controls=controls)
+        self.assertEqual(receipt_differences(stored, fresh), ["rejected_controls"])
+        self.assertEqual(receipt_differences(fresh, fresh), [])
 
     def test_a_registered_proof_needs_a_receipt(self):
         targets = {
@@ -303,8 +312,6 @@ PROVED = {
     "A": [P + "Tasks.A", P + "Results.A"],
     "B": [P + "Tasks.B", P + "Results.B"],
 }
-ROW_A = {"proof": "@a", "proof_module": P + "Results.A"}
-ROW_B = {"proof": "@b", "proof_module": P + "Results.B"}
 
 
 class ReachedReceiptTests(unittest.TestCase):
@@ -317,15 +324,8 @@ class ReachedReceiptTests(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
 
-    def reached(self, paths, old=None, new=None):
-        both = {"A": ROW_A, "B": ROW_B}
-        return reached_receipts(
-            paths,
-            PROVED,
-            both if old is None else old,
-            both if new is None else new,
-            self.root,
-        )
+    def reached(self, paths):
+        return reached_receipts(paths, PROVED, self.root)
 
     def test_imports_are_followed_in_either_syntax(self):
         self.assertEqual(
@@ -342,15 +342,18 @@ class ReachedReceiptTests(unittest.TestCase):
     def test_a_proof_submission_replays_its_own_receipt(self):
         paths = [
             "Lean4QIntegrability/Results/B.lean",
-            "verifier/targets.toml",
+            "verifier/targets/B.toml",
             "catalog/results/B.json",
         ]
-        self.assertEqual(self.reached(paths, old={"A": ROW_A}), {"B"})
+        self.assertEqual(self.reached(paths), {"B"})
 
-    def test_a_changed_row_of_the_target_table_reaches_its_target(self):
-        changed = {"A": dict(ROW_A, proof="@other"), "B": ROW_B}
-        self.assertEqual(self.reached(["verifier/targets.toml"], new=changed), {"A"})
-        self.assertEqual(self.reached(["verifier/targets.toml"]), set())
+    def test_the_file_of_a_target_reaches_that_target_alone(self):
+        self.assertEqual(self.reached(["verifier/targets/A.toml"]), {"A"})
+        # A file that registers no proof yet, or whose proof was withdrawn.
+        self.assertEqual(self.reached(["verifier/targets/Stated.toml"]), set())
+
+    def test_the_retired_target_table_reaches_every_receipt(self):
+        self.assertIsNone(self.reached(["verifier/targets.toml"]))
 
     def test_a_module_reaches_the_proofs_that_import_it(self):
         lean = "Lean4QIntegrability/{}.lean".format

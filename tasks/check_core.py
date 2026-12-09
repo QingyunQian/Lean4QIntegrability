@@ -33,7 +33,15 @@ import tempfile
 from pathlib import Path
 
 import tomllib
-from catalog_paths import GUIDE, INDEX, ROOT_MODULE, english_path, generated_modules, mappings
+from catalog_paths import (
+    GUIDE,
+    INDEX,
+    ROOT_MODULE,
+    english_path,
+    generated_modules,
+    mappings,
+    proof_targets,
+)
 from generate import catalog
 from generate import targets as generated_targets
 
@@ -60,7 +68,8 @@ REGISTRIES = (
     "catalog/knowledge/",
 )
 RESULTS = "catalog/results/"
-TARGETS = "verifier/targets.toml"
+# One file per verification target, named after it.
+TARGETS = "verifier/targets/"
 # An import of a module of this library, in either syntax of the module system.
 IMPORT = re.compile(
     r"^(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?(Lean4QIntegrability(?:\.[\w']+)+)\s*$",
@@ -74,6 +83,8 @@ RECEIPT_KEYS = (
     "proof",
     "challenge_sha256",
     "proof_sha256",
+    # Written by `--self-test` alone: a receipt issued without it is refused.
+    "rejected_controls",
 )
 SPAN = re.compile(r"`([^`\n]+)`")
 LEADING = re.compile(r"[A-Za-z_][\w']*(?:\.[A-Za-z_][\w']*)*")
@@ -265,12 +276,19 @@ def changed_paths(base):
     )
 
 
+def registered_target(path):
+    """The target that a file of verifier/targets/ registers, or None for another path."""
+    if path.startswith(TARGETS) and path.endswith(".toml"):
+        return path[len(TARGETS) : -len(".toml")]
+    return None
+
+
 def reaches_every_proof(path):
     """Whether a change to this path can alter any statement or any proof."""
     if path in PROOF_FILES:
         return True
     if path.startswith("verifier/"):
-        return path != TARGETS
+        return registered_target(path) is None
     return (
         path.startswith(REGISTRIES)
         and path.endswith(".toml")
@@ -280,7 +298,7 @@ def reaches_every_proof(path):
 
 def affects_proofs(paths):
     def relevant(path):
-        if reaches_every_proof(path) or path == TARGETS:
+        if reaches_every_proof(path) or registered_target(path):
             return True
         if path.startswith("Lean4QIntegrability/"):
             return path.endswith(".lean")
@@ -294,7 +312,7 @@ def affects_proofs(paths):
 def proofs(targets, generated=None):
     """{target: the Lean modules behind its statement and its proof}, for each proved target.
 
-    A proof is one registered in targets.toml or one the generator composed for a
+    A proof is one registered under verifier/targets/ or one the generator composed for a
     corollary of a relation.  The second kind appears when the last of its two
     premises is proved.  A proof registered by hand takes precedence, as in
     verifier/check.py.
@@ -362,12 +380,12 @@ def imported(modules, root=None):
     return found
 
 
-def reached_receipts(paths, proved, old_targets, new_targets, root=None):
+def reached_receipts(paths, proved, root=None):
     """The proved targets whose receipts a change reaches, or None for all of them.
 
     - The toolchain, the dependencies, the generator, a registry or the verifier
       reaches every receipt.
-    - A row of targets.toml reaches the target it registers.
+    - A file of verifier/targets/ reaches the target it registers.
     - A Lean module reaches the targets whose statement or proof imports it.
     - A receipt reaches its own target.
 
@@ -379,12 +397,8 @@ def reached_receipts(paths, proved, old_targets, new_targets, root=None):
     reached = set()
     modules = set()
     for path in paths:
-        if path == TARGETS:
-            reached |= {
-                name
-                for name in {*old_targets, *new_targets}
-                if old_targets.get(name) != new_targets.get(name)
-            }
+        if registered_target(path):
+            reached.add(registered_target(path))
         elif path.startswith(RESULTS) and path.endswith(".json"):
             reached.add(path[len(RESULTS) : -len(".json")])
         elif path.startswith("Lean4QIntegrability/") and path.endswith(".lean"):
@@ -406,22 +420,10 @@ def receipt_differences(stored, fresh):
     return [key for key in RECEIPT_KEYS if stored.get(key) != fresh.get(key)]
 
 
-def targets_at(revision):
-    """The table of verification targets at a Git revision; empty where it is absent."""
-    shown = subprocess.run(
-        ["git", "show", f"{revision}:{TARGETS}"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    return tomllib.loads(shown.stdout) if shown.returncode == 0 else {}
-
-
 def check_receipts(base):
     """(receipts to renew, receipts without a proof), each with what was found."""
     results = ROOT / RESULTS
-    targets = tomllib.loads((ROOT / TARGETS).read_text())
+    targets = proof_targets(ROOT)
     generated = generated_targets()
     proved = proofs(targets, generated)
     # Both are checked before the base filter: neither touches a replay input.
@@ -432,9 +434,7 @@ def check_receipts(base):
     orphans = orphan_receipts(targets, results, generated)
     chosen = None
     if base is not None:
-        chosen = reached_receipts(
-            affects_proofs(changed_paths(base)), proved, targets_at(base), targets
-        )
+        chosen = reached_receipts(affects_proofs(changed_paths(base)), proved)
         if chosen is not None and not chosen:
             print("No change reaches a statement, a proof or a receipt; none replayed.")
             return stale, orphans
@@ -448,7 +448,14 @@ def check_receipts(base):
         with tempfile.TemporaryDirectory(prefix="core-check-") as folder:
             fresh = Path(folder) / "receipt.json"
             run = subprocess.run(
-                [sys.executable, "verifier/check.py", target, "--receipt", str(fresh)],
+                [
+                    sys.executable,
+                    "verifier/check.py",
+                    target,
+                    "--self-test",
+                    "--receipt",
+                    str(fresh),
+                ],
                 cwd=ROOT,
                 capture_output=True,
                 text=True,
@@ -605,7 +612,7 @@ def main():
         for target in orphans:
             print(
                 f"{RESULTS}{target}.json has no registered proof behind it. Register "
-                f"the proof of {target} in {TARGETS}, or remove the receipt.",
+                f"the proof of {target} in {TARGETS}{target}.toml, or remove the receipt.",
                 file=sys.stderr,
             )
         return 1 if stale or orphans else 0
