@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 模型 | 3 | 3 | 2 |  |  |
 | 判据 | 3 | 3 | 3 |  |  |
-| 预期结果 | 27 | 27 | 27 | 6 | 6 |
+| 预期结果 | 27 | 27 | 27 | 7 | 7 |
 | 模型之间的特化 | 3 | 3 | 1 | 0 | 0 |
 | 判据之间的关系 | 2 | 2 | 2 | 2 | 2 |
 
@@ -66,7 +66,6 @@
 
 模型和判据在所登记的边界上都已有 Lean 表述，参数域已有 Lean 谓词，命题已自动生成，还没有证明。关系的命题和推论的命题也列在这里。写法见[提交证明](Lean4QIntegrability/Results/README.zh.md)。
 
-- `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_freeSpins`：[Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodic.freeSpins](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/LocalConservedQuantityHierarchy.lean)
 - `SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_freeSpins`：[Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodic.freeSpins](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/NoHigherLocalCharges.lean)
 - `SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_isingLongitudinal`：[Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodic.isingLongitudinal](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/NoHigherLocalCharges.lean)
 - `SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_isingTransverse`：[Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodic.isingTransverse](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/NoHigherLocalCharges.lean)
@@ -130,7 +129,7 @@
 
 | 模型 | 边界 | 参数域 | 判据（标签） | 预期 | 具体结论 | 登记 | 依据 | 进度 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $J=0$（`freeSpins`） | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `holds` | 取磁场方向为 Z 轴，零场时任选一轴。对 $k\ge3$ 和 $N\ge2k$，自伴串 $Z_0\cdots Z_{k-1}$ 的确切范围为 $k$，与哈密顿量对易且彼此对易。各阶范围均超过相互作用范围（$r\le1$）。 | 定稿 | 显式见证，可直接验算 | [待证明](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/LocalConservedQuantityHierarchy.lean) `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_freeSpins` |
+| [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $J=0$（`freeSpins`） | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `holds` | 取磁场方向为 Z 轴，零场时任选一轴。对 $k\ge3$ 和 $N\ge2k$，自伴串 $Z_0\cdots Z_{k-1}$ 的确切范围为 $k$，与哈密顿量对易且彼此对易。各阶范围均超过相互作用范围（$r\le1$）。 | 定稿 | 显式见证，可直接验算 | [已验收](catalog/results/SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_freeSpins.json) `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_freeSpins` |
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $J=0$（`freeSpins`） | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `fails` | 取磁场方向为 Z 轴，零场时任选一轴。在每个 $N\ge6$ 的环上，守恒串 $Z_0Z_1Z_2$ 的确切范围为三，在任意大链长上均超过相互作用范围（$r\le1$）。 | 定稿 | 显式见证，可直接验算 | [待证明](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/NoHigherLocalCharges.lean) `SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_freeSpins` |
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=1,\ \mathbf b\in L$（`isingLongitudinal`） | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `holds` | 取 Ising 交换轴为 Z 轴，零场时沿用该轴。对 $k\ge3$ 和 $N\ge2k$，自伴串 $Z_0\cdots Z_{k-1}$ 的确切范围为 $k$，与哈密顿量对易且彼此对易。各阶范围均超过相互作用范围（$r=2$）。 | 定稿 | 显式见证，可直接验算 | [已验收](catalog/results/SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_isingLongitudinal.json) `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_isingLongitudinal` |
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=1,\ \mathbf b\in L$（`isingLongitudinal`） | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `fails` | 取 Ising 交换轴为 Z 轴，零场时沿用该轴。在每个 $N\ge6$ 的环上，守恒串 $Z_0Z_1Z_2$ 的确切范围为三，在任意大链长上均超过相互作用范围（$r=2$）。 | 定稿 | 显式见证，可直接验算 | [待证明](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/NoHigherLocalCharges.lean) `SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_isingLongitudinal` |
