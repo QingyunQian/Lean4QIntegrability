@@ -1,0 +1,37 @@
+{
+  "target": "XXZ_NoHigherLocalCharges_periodic_zeroFieldEasyPlane",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "e10d0c7ac730dbe1770786e752fc3f187af4cbe296c37ea3ffa09e3b8701bb1c",
+  "proof_sha256": "c96ef8561b3cb7d218ed6506af80c6ead775f8da4855b99a01766970b0f9c322",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 94.48,
+  "boundary": "periodic",
+  "condition": "zeroFieldEasyPlane",
+  "criterion": "NoHigherLocalCharges",
+  "derived": {
+    "from": "XXZ_NoHigherLocalCharges_periodic_zeroField",
+    "relation": "XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField"
+  },
+  "expectation": "fails",
+  "model": "XXZ",
+  "module": "Lean4QIntegrability.Tasks.XXZ.NoHigherLocalCharges",
+  "scientific_status": null,
+  "statement": "Tasks.XXZ.NoHigherLocalCharges.periodic.zeroFieldEasyPlane",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.XXZ.NoHigherLocalCharges.ZeroField",
+    "Lean4QIntegrability.Results.XXZ.Specializations"
+  ],
+  "proof": "Claim.specialize (Lean4QIntegrability.Results.XXZ.NoHigherLocalCharges.periodicZeroField) (Lean4QIntegrability.Results.XXZ.Specializations.periodicZeroFieldEasyPlaneToZeroField)",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
