@@ -1,0 +1,30 @@
+{
+  "target": "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "ef21ba41f38021d8b559b85a19940e57e695a6fa2f751b401517ed7c087c17e9",
+  "proof_sha256": "0c8ff034c99713387597bd7dd8061e7965123a48e77b9cd87428752d167f8ad2",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 38.24,
+  "boundary": "periodic",
+  "extra_hypotheses": false,
+  "from": "LocalConservedQuantityHierarchy",
+  "hypothesis": null,
+  "kind": "excludes",
+  "module": "Lean4QIntegrability.Tasks.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges",
+  "relation": "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges",
+  "statement": "Tasks.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.periodic",
+  "to": "NoHigherLocalCharges",
+  "proof_module": "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.Basic",
+  "proof": "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.periodic",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
