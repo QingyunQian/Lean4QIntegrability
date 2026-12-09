@@ -1,0 +1,29 @@
+{
+  "target": "XXZ_ReshetikhinCondition_periodic_zeroField",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "c0e8b528c2f013865d6476ec005e0985f5858c2acb9443dff867298b1cb2ab3d",
+  "proof_sha256": "863c1ebc9ffad43e5db5935a716441f5658e2182b902f7862deb99e32c9809c8",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 52.18,
+  "boundary": "periodic",
+  "condition": "zeroField",
+  "criterion": "ReshetikhinCondition",
+  "expectation": "holds",
+  "model": "XXZ",
+  "module": "Lean4QIntegrability.Tasks.XXZ.ReshetikhinCondition",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.XXZ.ReshetikhinCondition.periodic.zeroField",
+  "proof_module": "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.ZeroField",
+  "proof": "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.periodicZeroField",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
