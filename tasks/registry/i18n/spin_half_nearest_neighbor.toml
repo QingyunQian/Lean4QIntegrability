@@ -15,8 +15,8 @@ en = "aa3856b5eb51ab5e4f9389d00aff22232b635d2fd625f0387eca785bd6d4ac68"
 zh = "263d74015504282c548304ac41da9e45ea0c490baf3570f629fe572bb0d91afc"
 
 ["SpinHalfNearestNeighbor/periodic/isingTransverse/LocalConservedQuantityHierarchy/summary"]
-en = "6c66fc715dafab075a75657d1c6cca4f1db5e89785bdcd149d98865c9eaf8839"
-zh = "44b915eecc0916019cdf1479224774ad646c221c7fc10a46a0ab361f69ec2924"
+en = "e93a0a205eedfa087d33769f56f3d89b50919cd1cf2b4f5a4dacbc311f0d0413"
+zh = "b900d6c093cc41e4f006ee6c7b6534014450256e2b44ae601d60cb76a3ab3f03"
 
 ["SpinHalfNearestNeighbor/periodic/isingTransverse/LocalConservedQuantityHierarchy/locator"]
 en = "efd4df0fcd6a0bb49602a3bbc2a4681e58e53cd315c439c9d2ee997e8b7dda56"
@@ -27,16 +27,16 @@ en = "6f7540d5544b876c3fdf44d735027daf436795d9e70a74b659ea8e66ba6322bb"
 zh = "8380ebc495cce609cff3c7c6ccc9e2957fd842dd574f16f63cb73b783c656995"
 
 ["SpinHalfNearestNeighbor/periodic/isingMixed/NoHigherLocalCharges/summary"]
-en = "65af466a778b84abb7c81b156a4b63e047a677253fca1161fdf0d70e8363c0de"
-zh = "95d64175eb5f220e7b70a8df97a31714eef6eaecb23eb7239f42f915236b795a"
+en = "5b9b6f5d8a70786300833c16a20a7b4911aa3e7ba81ebeaf3d8aca50fbebdcb0"
+zh = "2064d892a65308b3fddf57912bfb62d4c99c56bb250adde3f677c5ad7b61965f"
 
 ["SpinHalfNearestNeighbor/periodic/isingMixed/NoHigherLocalCharges/locator"]
 en = "5ee0727d16e00bf79d254d360eb333a432a0f342646e51395c372fe7defd9276"
 zh = "48553c5c8a0b53bf2c9f8340b19230165e84b80350d2c24743b3e872c691811a"
 
 ["SpinHalfNearestNeighbor/periodic/isingMixed/LocalConservedQuantityHierarchy/summary"]
-en = "caa4d72d31178d5271c84b28e968d77b0badd6dab6b2cea6a839b6e2dd54d9e5"
-zh = "63a3e2693ca54cec5ca3961d0cc04f0e2c3bd4c541556b8710d64c4be882db67"
+en = "40b7838ca0ba63f3bca30be197eca25a414364e4a558116671af2eb81a20dcc5"
+zh = "4b70570f15486b295730d8c454badf0a0d52882f5776c78b7b361b946199d4f7"
 
 ["SpinHalfNearestNeighbor/periodic/isingMixed/LocalConservedQuantityHierarchy/locator"]
 en = "5ee0727d16e00bf79d254d360eb333a432a0f342646e51395c372fe7defd9276"
