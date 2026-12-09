@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 模型 | 2 | 2 | 2 |  |  |
 | 判据 | 3 | 3 | 3 |  |  |
-| 预期结果 | 27 | 27 | 27 | 1 | 1 |
+| 预期结果 | 27 | 27 | 27 | 2 | 2 |
 | 模型之间的特化 | 3 | 3 | 1 | 0 | 0 |
 | 判据之间的关系 | 2 | 2 | 2 | 2 | 2 |
 
@@ -90,7 +90,6 @@
 - `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xyzNonzeroField`：[Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodic.xyzNonzeroField](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/LocalConservedQuantityHierarchy.lean)
 - `XXZ_ReshetikhinCondition_periodic_xx`：[Tasks.XXZ.ReshetikhinCondition.periodic.xx](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean)
 - `XXZ_ReshetikhinCondition_periodic_staggeredField`：[Tasks.XXZ.ReshetikhinCondition.periodic.staggeredField](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean)
-- `XXZ_ReshetikhinCondition_periodic_zeroField`：[Tasks.XXZ.ReshetikhinCondition.periodic.zeroField](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean)
 - `XXZ_NoHigherLocalCharges_periodic_zeroField`：[Tasks.XXZ.NoHigherLocalCharges.periodic.zeroField](Lean4QIntegrability/Tasks/XXZ/NoHigherLocalCharges.lean)
 - `XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField`：[Tasks.Specializations.XXZ.periodic.zeroFieldEasyPlane_to_XXZ_zeroField](Lean4QIntegrability/Tasks/Specializations/XXZ.lean)
 - `XXZ_NoHigherLocalCharges_periodic_zeroFieldEasyPlane`：[Tasks.XXZ.NoHigherLocalCharges.periodic.zeroFieldEasyPlane](Lean4QIntegrability/Tasks/XXZ/NoHigherLocalCharges.lean)
@@ -159,7 +158,7 @@
 | [XXZ 链](catalog/models/xxz.zh.md) | `periodic` | 零场，$\Delta=0$（`xx`） | [Reshetikhin 条件](catalog/criteria/reshetikhin_condition.zh.md)（可积） | `holds` | 自伴密度 $h=X\otimes X+Y\otimes Y$ 在每个 $N\ge2$ 的周期链上生成 $H_N$，其中 $N=2$ 时两条有向键都计入。由 Pauli 矩阵乘法得 $[h_{12}+h_{23},[h_{12},h_{23}]]=4(h_{23}-h_{12})$，故可取 $K=4h$。 | 定稿 | 显式见证，可直接验算 | [待证明](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean) `XXZ_ReshetikhinCondition_periodic_xx` |
 | [XXZ 链](catalog/models/xxz.zh.md) | `periodic` | 零场，$\Delta=1$（`xxx`） | [Reshetikhin 条件](catalog/criteria/reshetikhin_condition.zh.md)（可积） | `holds` | 令 $P$ 为交换两个自旋的算符。自伴密度 $h=X\otimes X+Y\otimes Y+Z\otimes Z=2P-I$ 在每个 $N\ge2$ 的周期链上生成 $H_N$，其中 $H_2=2h$。相邻格点的交换算符平方为恒等算符，且满足辫子关系，故 $[h_{12}+h_{23},[h_{12},h_{23}]]=16(P_{23}-P_{12})$，可取 $K=16P$。 | 定稿 | 显式见证，可直接验算 | [已验收](catalog/results/XXZ_ReshetikhinCondition_periodic_xxx.json) `XXZ_ReshetikhinCondition_periodic_xxx` |
 | [XXZ 链](catalog/models/xxz.zh.md) | `periodic` | 只取偶数链长。存在一个实数 $h_\mathrm{s}$，满足 $h_\mathrm{s}\Delta\ne0$，且对每个正偶数 $N$ 和每个格点 $0\le j<N$ 都有 $h_{N,j}=(-1)^j h_\mathrm{s}$。参数 $h=(h_N)_{N\ge1}$ 沿用全模型定义。奇数链长的场分量可任取，不参与子域判定。相应的奇数链不属于该子域。（`staggeredField`） | [Reshetikhin 条件](catalog/criteria/reshetikhin_condition.zh.md)（可积） | `not_applicable` | 在允许的 $N=2$ 周期链上，单格平移 $P$ 交换两个格点，任意键密度的平移和 $Q_2[b]=b+PbP$ 在此变换下均不变。交换项也保持不变，但非零场项 $h_\mathrm{s}(Z_0-Z_1)$ 变号，因此不存在表示该链族的键密度。 | 定稿 | 显式见证，可直接验算 | [待证明](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean) `XXZ_ReshetikhinCondition_periodic_staggeredField` |
-| [XXZ 链](catalog/models/xxz.zh.md) | `periodic` | 所有 $h_{N,j}=0$，$\Delta\in\mathbb R$（`zeroField`） | [Reshetikhin 条件](catalog/criteria/reshetikhin_condition.zh.md)（可积） | `holds` | 自伴密度 $h=X\otimes X+Y\otimes Y+\Delta Z\otimes Z$ 在每个 $N\ge2$ 的周期链上生成 $H_N$，其中 $N=2$ 时两条有向键都计入，故 $H_2=2h$。令 $K=4[(1+\Delta^2)(X\otimes X+Y\otimes Y)+2\Delta Z\otimes Z]$，由 Pauli 矩阵乘法得，对每个实数 $\Delta$ 都有 $[h_{12}+h_{23},[h_{12},h_{23}]]=K_{23}-K_{12}$。算符 $K$ 只确定到相差恒等算符的倍数。 | 定稿 | 显式见证，可直接验算 | [待证明](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean) `XXZ_ReshetikhinCondition_periodic_zeroField` |
+| [XXZ 链](catalog/models/xxz.zh.md) | `periodic` | 所有 $h_{N,j}=0$，$\Delta\in\mathbb R$（`zeroField`） | [Reshetikhin 条件](catalog/criteria/reshetikhin_condition.zh.md)（可积） | `holds` | 自伴密度 $h=X\otimes X+Y\otimes Y+\Delta Z\otimes Z$ 在每个 $N\ge2$ 的周期链上生成 $H_N$，其中 $N=2$ 时两条有向键都计入，故 $H_2=2h$。令 $K=4[(1+\Delta^2)(X\otimes X+Y\otimes Y)+2\Delta Z\otimes Z]$，由 Pauli 矩阵乘法得，对每个实数 $\Delta$ 都有 $[h_{12}+h_{23},[h_{12},h_{23}]]=K_{23}-K_{12}$。算符 $K$ 只确定到相差恒等算符的倍数。 | 定稿 | 显式见证，可直接验算 | [已验收](catalog/results/XXZ_ReshetikhinCondition_periodic_zeroField.json) `XXZ_ReshetikhinCondition_periodic_zeroField` |
 | [XXZ 链](catalog/models/xxz.zh.md) | `periodic` | 所有 $h_{N,j}=0$，$\Delta\in\mathbb R$（`zeroField`） | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `fails` | 令 $b_j=X_jX_{j+1}+Y_jY_{j+1}+\Delta Z_jZ_{j+1}$，格点下标按 $N$ 取模。对每个 $N\ge4$ 和每个实数 $\Delta$，$Q_{3,N}=i\sum_{j=0}^{N-1}[b_j,b_{j+1}]$ 与 $H_N$ 对易。它含有 $-2X_jZ_{j+1}Y_{j+2}+2Y_jZ_{j+1}X_{j+2}$，其系数与 $\Delta$ 无关，所以确切范围为 $3$，而相互作用范围为 $r=2$。判别条件在 $k=3$ 处失败：任取阈值 $B$，链长 $N=\max(B,4)$ 都给出反例。 | 定稿 | 显式见证，可直接验算 | [待证明](Lean4QIntegrability/Tasks/XXZ/NoHigherLocalCharges.lean) `XXZ_NoHigherLocalCharges_periodic_zeroField` |
 
 ## 关系
