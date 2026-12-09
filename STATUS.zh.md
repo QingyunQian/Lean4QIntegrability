@@ -86,7 +86,7 @@
 
 这些证明已登记，还没有验收回执。运行所列命令生成回执，说明见[提交证明](Lean4QIntegrability/Results/README.zh.md)。
 
-- `XXZ_NoHigherLocalCharges_periodic_zeroFieldEasyPlane`：运行 `python3 verifier/check.py XXZ_NoHigherLocalCharges_periodic_zeroFieldEasyPlane --self-test --receipt catalog/results/XXZ_NoHigherLocalCharges_periodic_zeroFieldEasyPlane.json`
+暂无。
 
 ## 模型
 
@@ -185,7 +185,7 @@
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=3,\ d=2,\ \mathbf b\notin L$（`xxzOffAxisField`） | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `fails` | `SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_xxzOffAxisField` 经 `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic`（还需要：判据在子域上处处适用） | 与登记一致：`SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xxzOffAxisField` |
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=2,\ J\mathbf b\ne0$（`xyInPlaneComponent`） | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `fails` | `SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_xyInPlaneComponent` 经 `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic`（还需要：判据在子域上处处适用） | 与登记一致：`SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xyInPlaneComponent` |
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=3,\ d=3,\ \mathbf b\ne0$（`xyzNonzeroField`） | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `fails` | `SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_xyzNonzeroField` 经 `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic`（还需要：判据在子域上处处适用） | 与登记一致：`SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xyzNonzeroField` |
-| [XXZ 链](catalog/models/xxz.zh.md) | `periodic` | 零场，$\Delta=\cos\gamma$，$0<\gamma<\pi$（`zeroFieldEasyPlane`） | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `fails` | `XXZ_NoHigherLocalCharges_periodic_zeroField` 经 `XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField` | 待验收 `XXZ_NoHigherLocalCharges_periodic_zeroFieldEasyPlane` |
+| [XXZ 链](catalog/models/xxz.zh.md) | `periodic` | 零场，$\Delta=\cos\gamma$，$0<\gamma<\pi$（`zeroFieldEasyPlane`） | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `fails` | `XXZ_NoHigherLocalCharges_periodic_zeroField` 经 `XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField` | [已验收](catalog/results/XXZ_NoHigherLocalCharges_periodic_zeroFieldEasyPlane.json) `XXZ_NoHigherLocalCharges_periodic_zeroFieldEasyPlane` |
 | [XXZ 链](catalog/models/xxz.zh.md) | `periodic` | 零场，$\Delta=\cos\gamma$，$0<\gamma<\pi$（`zeroFieldEasyPlane`） | [Reshetikhin 条件](catalog/criteria/reshetikhin_condition.zh.md)（可积） | `holds` | `XXZ_ReshetikhinCondition_periodic_zeroField` 经 `XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField` | [已验收](catalog/results/XXZ_ReshetikhinCondition_periodic_zeroFieldEasyPlane.json) `XXZ_ReshetikhinCondition_periodic_zeroFieldEasyPlane` |
 
 ## 辅助定理
