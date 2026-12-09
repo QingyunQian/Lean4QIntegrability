@@ -12,7 +12,7 @@
 | 判据 | 3 | 3 | 3 |  |  |
 | 预期结果 | 5 | 5 | 5 | 1 | 1 |
 | 模型之间的特化 | 3 | 3 | 1 | 0 | 0 |
-| 判据之间的关系 | 2 | 2 | 2 | 0 | 0 |
+| 判据之间的关系 | 2 | 2 | 2 | 2 | 2 |
 
 预期结果的「表述完整」指已定稿：引用的模型和判据都有完整的自然语言表述，边界和子域已在模型文档中定义，依据齐全。「已形式化」指模型和判据在所登记的边界上都已有 Lean 声明，参数域已有 Lean 谓词，命题已自动生成。
 
@@ -71,8 +71,6 @@
 - `XXZ_ReshetikhinCondition_periodic_zeroField`：[Tasks.XXZ.ReshetikhinCondition.periodic.zeroField](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean)
 - `XXZ_NoHigherLocalCharges_periodic_zeroField`：[Tasks.XXZ.NoHigherLocalCharges.periodic.zeroField](Lean4QIntegrability/Tasks/XXZ/NoHigherLocalCharges.lean)
 - `XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField`：[Tasks.Specializations.XXZ.periodic.zeroFieldEasyPlane_to_XXZ_zeroField](Lean4QIntegrability/Tasks/Specializations/XXZ.lean)
-- `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic`：[Tasks.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.periodic](Lean4QIntegrability/Tasks/Relations/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.lean)
-- `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree`：[Tasks.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.openFree](Lean4QIntegrability/Tasks/Relations/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.lean)
 - `XXZ_NoHigherLocalCharges_periodic_zeroFieldEasyPlane`：[Tasks.XXZ.NoHigherLocalCharges.periodic.zeroFieldEasyPlane](Lean4QIntegrability/Tasks/XXZ/NoHigherLocalCharges.lean)
 - `XXZ_ReshetikhinCondition_periodic_zeroFieldEasyPlane`：[Tasks.XXZ.ReshetikhinCondition.periodic.zeroFieldEasyPlane](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean)
 
@@ -136,8 +134,8 @@
 
 | 定理 | 关系 | 边界 | 额外前提 | 进度 |
 | --- | --- | --- | --- | --- |
-| [`LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges`](catalog/knowledge/local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.zh.md) | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） `excludes` [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `periodic` | 无 | [待证明](Lean4QIntegrability/Tasks/Relations/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.lean) `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic` |
-| [`LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges`](catalog/knowledge/local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.zh.md) | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） `excludes` [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `openFree` | 无 | [待证明](Lean4QIntegrability/Tasks/Relations/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.lean) `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree` |
+| [`LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges`](catalog/knowledge/local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.zh.md) | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） `excludes` [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `periodic` | 无 | [已验收](catalog/results/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic.json) `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic` |
+| [`LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges`](catalog/knowledge/local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.zh.md) | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） `excludes` [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `openFree` | 无 | [已验收](catalog/results/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree.json) `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree` |
 
 ### 由关系推出的结论
 

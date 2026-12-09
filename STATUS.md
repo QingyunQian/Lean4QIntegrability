@@ -12,7 +12,7 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 | Criteria | 3 | 3 | 3 |  |  |
 | Expected results | 5 | 5 | 5 | 1 | 1 |
 | Model specializations | 3 | 3 | 1 | 0 | 0 |
-| Criterion relations | 2 | 2 | 2 | 0 | 0 |
+| Criterion relations | 2 | 2 | 2 | 2 | 2 |
 
 An expected result has a complete statement once its registration is final, its model and criterion have full specifications, its boundary and subdomain are defined, and its evidence is recorded. It is formalized once the model and the criterion have Lean declarations for its boundary, the subdomain has a Lean predicate, and the proposition has been generated.
 
@@ -71,8 +71,6 @@ These Lean propositions have been generated and await proofs. They include the p
 - `XXZ_ReshetikhinCondition_periodic_zeroField`: [Tasks.XXZ.ReshetikhinCondition.periodic.zeroField](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean)
 - `XXZ_NoHigherLocalCharges_periodic_zeroField`: [Tasks.XXZ.NoHigherLocalCharges.periodic.zeroField](Lean4QIntegrability/Tasks/XXZ/NoHigherLocalCharges.lean)
 - `XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField`: [Tasks.Specializations.XXZ.periodic.zeroFieldEasyPlane_to_XXZ_zeroField](Lean4QIntegrability/Tasks/Specializations/XXZ.lean)
-- `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic`: [Tasks.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.periodic](Lean4QIntegrability/Tasks/Relations/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.lean)
-- `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree`: [Tasks.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.openFree](Lean4QIntegrability/Tasks/Relations/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.lean)
 - `XXZ_NoHigherLocalCharges_periodic_zeroFieldEasyPlane`: [Tasks.XXZ.NoHigherLocalCharges.periodic.zeroFieldEasyPlane](Lean4QIntegrability/Tasks/XXZ/NoHigherLocalCharges.lean)
 - `XXZ_ReshetikhinCondition_periodic_zeroFieldEasyPlane`: [Tasks.XXZ.ReshetikhinCondition.periodic.zeroFieldEasyPlane](Lean4QIntegrability/Tasks/XXZ/ReshetikhinCondition.lean)
 
@@ -138,8 +136,8 @@ Each registered relation has a Lean proposition of its own, proved and verified 
 
 | Theorem | Relation | Boundary | Extra hypotheses | Progress |
 | --- | --- | --- | --- | --- |
-| [`LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges`](catalog/knowledge/local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.md) | [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) (integrable) `excludes` [Absence of local conserved quantities beyond the interaction range](catalog/criteria/no_higher_local_charges.md) (nonintegrable) | `periodic` | none | [Awaiting proof](Lean4QIntegrability/Tasks/Relations/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.lean) `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic` |
-| [`LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges`](catalog/knowledge/local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.md) | [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) (integrable) `excludes` [Absence of local conserved quantities beyond the interaction range](catalog/criteria/no_higher_local_charges.md) (nonintegrable) | `openFree` | none | [Awaiting proof](Lean4QIntegrability/Tasks/Relations/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.lean) `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree` |
+| [`LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges`](catalog/knowledge/local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.md) | [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) (integrable) `excludes` [Absence of local conserved quantities beyond the interaction range](catalog/criteria/no_higher_local_charges.md) (nonintegrable) | `periodic` | none | [Verified](catalog/results/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic.json) `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic` |
+| [`LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges`](catalog/knowledge/local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.md) | [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) (integrable) `excludes` [Absence of local conserved quantities beyond the interaction range](catalog/criteria/no_higher_local_charges.md) (nonintegrable) | `openFree` | none | [Verified](catalog/results/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree.json) `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree` |
 
 ### Conclusions carried by relations
 
