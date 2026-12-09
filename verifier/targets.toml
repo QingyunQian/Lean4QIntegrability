@@ -11,3 +11,7 @@ proof = "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyEx
 [LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree]
 proof_module = "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.Basic"
 proof = "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.openFree"
+
+[SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_isingMixed]
+proof_module = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.IsingMixed"
+proof = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodicIsingMixed"
