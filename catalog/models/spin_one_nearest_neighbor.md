@@ -81,6 +81,22 @@ All coefficients omitted in a row are zero. The same choice in the first two row
 | `periodic` | 3 | Any $t\in\mathbb R$, $K_{64}=t$ | $\langle202\rvert H_3\lvert000\rangle$ | $it$ |
 | `openFree` | 1 | $v_3=2,\ v_5=1$ | $H_1\lvert2\rangle$ | $-\lvert2\rangle$ |
 
+## Standard forms
+
+This section is a reading aid. Nothing in Lean corresponds to it and neither review reads it. The exact conditions in “Parameters and subdomains” define the subdomains.
+
+A common rotation of the spin axes at all sites acts on $H_N$ as a unitary transformation. Inside `symmetricBilinear` it replaces $J$ by $RJR^{\mathsf T}$ for a rotation matrix $R$ and $V$ by another traceless Hermitian single-site operator, and the conditions of the rows below are invariant under it. A parameter choice lies in a subdomain exactly when some rotation carries it to the form in the row of that subdomain, at values the last column allows. The rotation makes $J$ diagonal. In every row $X,Y,Z$ are the spin-1 operators and $V_j$ is one traceless Hermitian operator $V$ acting at site $j$, arbitrary unless the last column restricts it. The basis vectors $\lvert0\rangle,\lvert1\rangle,\lvert2\rangle$ are those of the on-site catalog. The subdomains `nonsymmetricExchange` and `symmetricMultipolar` have no single familiar form and no row.
+
+| Subdomain ID | Name | Standard form | Parameter values |
+| --- | --- | --- | --- |
+| `symmetricBilinear` | Dipole exchange with a single-site potential | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+V_j\bigr)$ | Any real $J_x,J_y,J_z$ |
+| `freeSpins` | Independent sites | $H_N=\sum_jV_j$ | Any $V$ |
+| `rankOneCommonProjector` | Ising-type exchange with a conserved local sector | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+V_j\bigr)$ | $J\ne0$, and one of $\lvert0\rangle,\lvert1\rangle,\lvert2\rangle$ is an eigenvector of $V$ |
+| `rankOneNoCommonProjector` | Ising-type exchange without a conserved local sector | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+V_j\bigr)$ | $J\ne0$, and none of $\lvert0\rangle,\lvert1\rangle,\lvert2\rangle$ is an eigenvector of $V$ |
+| `rankTwoEqualMagnitude` | XY-type exchange of equal magnitudes | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+V_j\bigr)$ | $J_x\ne0$, $J_y=\pm J_x$ |
+| `rankTwoUnequalMagnitude` | XY-type exchange of unequal magnitudes | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+V_j\bigr)$ | $J_x\ne0$, $J_y\ne0$, $J_x^2\ne J_y^2$ |
+| `rankThree` | Full-rank dipole exchange | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+V_j\bigr)$ | $J_x,J_y,J_z$ all nonzero |
+
 ## Equivalences and related models
 
 The spin-1 XXZ chain with single-ion anisotropy has $J=\operatorname{diag}(p,p,q)$ in $B$ and $v_5=D/3$ with all other $v_a=0$. Adding $(2ND/3)I$ to this Hamiltonian restores the convention with the unshifted single-site term $DZ^2$.

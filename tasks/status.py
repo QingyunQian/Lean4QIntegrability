@@ -84,12 +84,17 @@ SECTION_ZH = {
     "Scope": "适用范围",
     "Parameters and subdomains": "参数与子域",
     "Test cases": "测试用例",
+    "Standard forms": "标准形",
 }
 NEEDS = {"named": "待写成严谨表述", "proposed": "待形式化"}
 CODE = re.compile(r"`([^`]*)`")
 RULE = re.compile(r":?-+:?")
 # The table of a model spec that defines its subdomains, identified by its header.
 SUBDOMAIN = ("Subdomain ID", "Exact condition", "Motivation")
+# An optional section of a model spec that shows subdomains in familiar notation.
+# It is read by people only: no review binds it and nothing in Lean corresponds to it.
+STANDARD_FORMS = "Standard forms"
+STANDARD_FORM = ("Subdomain ID", "Name", "Standard form", "Parameter values")
 # What an overview quotes from a specification.  The key says whether the page is Chinese.
 SUMMARY = {
     False: re.compile(
@@ -294,6 +299,32 @@ def definitions(lines, *, chinese=False):
     return boundaries, subdomains
 
 
+def standard_forms(lines, *, chinese=False):
+    """How a model spec shows its subdomains to a reader.
+
+    Return {subdomain ID: (name, standard form, parameter values)}.  A subdomain
+    may have no row.  The exact condition of the subdomain table defines it.
+    """
+    title = SECTION_ZH[STANDARD_FORMS] if chinese else STANDARD_FORMS
+    found = {}
+    for _, name, body in sections(lines):
+        if name != title:
+            continue
+        for i, line in enumerate(body):
+            if table_cells(line)[:1] != ["子域 ID" if chinese else STANDARD_FORM[0]]:
+                continue
+            for _, cells in table_rows(body, i + 1):
+                if RULE.fullmatch(cells[0]) or len(cells) != len(STANDARD_FORM):
+                    continue
+                for key in CODE.findall(cells[0]):
+                    found.setdefault(
+                        key, tuple(cell.replace("\\|", "|") for cell in cells[1:])
+                    )
+            break
+        break
+    return found
+
+
 def scope_boundaries(lines):
     """The boundary IDs that a criterion lists in its 设定 table.  Empty when it accepts any."""
     for _, name, body in sections(lines):
@@ -383,6 +414,7 @@ def catalog(kind, problems, language="zh"):
             entries[key]["boundaries"] = scope_boundaries(lines)
         else:
             boundaries, domains = definitions(lines)
+            forms = standard_forms(lines)
             if display_path != path:
                 translated = definitions(display_lines, chinese=True)[1]
                 if translated.keys() != domains.keys():
@@ -390,7 +422,14 @@ def catalog(kind, problems, language="zh"):
                         f"{display_path}: subdomain IDs differ from {path}"
                     )
                 domains = translated
+                translated = standard_forms(display_lines, chinese=True)
+                if translated.keys() != forms.keys():
+                    raise ValueError(
+                        f"{display_path}: standard-form IDs differ from {path}"
+                    )
+                forms = translated
             entries[key]["boundaries"], entries[key]["subdomains"] = boundaries, domains
+            entries[key]["standard_forms"] = forms
     for path in mappings(folder):
         data = read(path)
         key = data["id"]

@@ -208,6 +208,47 @@ class ModelFormatTests(unittest.TestCase):
         )
         self.assertIn("在本模型内重复", self.errors(example=doubled)[0][2])
 
+    def test_standard_forms_show_listed_subdomains(self):
+        table = (
+            "No free parameters.\n\n| Subdomain ID | Exact condition | Motivation |\n| --- | --- | --- |\n"
+            "| `everything` | 无条件 | 示例 |\n| `nothing` | 永不成立 | 示例 |"
+        )
+        listed = SPEC.replace("No free parameters.", table)
+        header = "| Subdomain ID | Name | Standard form | Parameter values |\n| --- | --- | --- | --- |\n"
+        row = "| `everything` | Zero chain | $H_N=0$ | None |\n"
+
+        def errors(rows, header=header):
+            section = f"## Standard forms\n\nA reading aid.\n\n{header}{rows}\n"
+            source = listed.replace("## Sources and rationale", section + "## Sources and rationale")
+            return [message for _, _, message in self.errors(example=source)]
+
+        # A subdomain may go without a row.
+        self.assertEqual(errors(row), [])
+        for rows, expected in [
+            ("", "至少需要一行数据"),
+            ("| `everything` | Zero chain | $H_N=0$ |\n", "每行应填满 4 列"),
+            ("| `everything` | Zero chain | $H_N=0$ |  |\n", "每行应填满 4 列"),
+            ("| Everything | Zero chain | $H_N=0$ | None |\n", "填写一个子域 ID"),
+            ("| `elsewhere` | Zero chain | $H_N=0$ | None |\n", "`elsewhere` 未出现在子域表中"),
+            (row + row, "`everything` 在标准形表中重复"),
+        ]:
+            with self.subTest(rows=rows):
+                [message] = errors(rows)
+                self.assertIn(expected, message)
+        renamed = header.replace("Parameter values", "Range")
+        self.assertIn("表的列应为", errors(row, renamed)[0])
+        self.assertIn("缺少以「Subdomain ID」开头的表格", errors("", "")[0])
+        twice = listed + f"\n## Standard forms\n\n{header}{row}" * 2
+        [(_, _, message)] = self.errors(example=twice)
+        self.assertIn("选填章节「Standard forms」重复", message)
+        # The definitions stay in the subdomain table, so its checks read that table alone.
+        only_shown = SPEC + f"\n## Standard forms\n\n{header}{row}"
+        self.assertIn("未出现在子域表中", self.errors(example=only_shown)[0][2])
+        # The receipt of the model review binds the line of the test table.
+        early = listed.replace("## Test cases", f"## Standard forms\n\n{header}{row}\n## Test cases")
+        [(_, _, message)] = self.errors(example=early)
+        self.assertIn("放在「Test cases」之后", message)
+
     def test_model_may_define_its_own_boundary_and_is_warned(self):
         row = "| `periodic` | 1 | None | $H_1$ | $0$ |"
         local = (

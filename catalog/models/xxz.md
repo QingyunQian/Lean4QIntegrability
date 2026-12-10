@@ -80,6 +80,20 @@ At $N=3$ the bonds are $b_0$ on sites $0,1$ and $b_1$ on sites $1,2$. On $\lvert
 
 In the last row the bond sum is empty, so $\Delta$ does not enter. In the basis $\lvert0\rangle,\lvert1\rangle$ the matrix of $H_1=h_{1,0}Z_0$ is diagonal with entries $h_{1,0},-h_{1,0}$.
 
+## Standard forms
+
+This section is a reading aid. Nothing in Lean corresponds to it and neither review reads it. The exact conditions in “Parameters and subdomains” define the subdomains.
+
+Each standard form is the Hamiltonian of this model with the exact condition of the subdomain substituted.
+
+| Subdomain ID | Name | Standard form | Parameter values |
+| --- | --- | --- | --- |
+| `zeroField` | Zero-field XXZ chain | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+\Delta Z_jZ_{j+1}\bigr)$ | Any real $\Delta$ |
+| `xx` | XX chain | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}\bigr)$ | None |
+| `xxx` | XXX chain | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+Z_jZ_{j+1}\bigr)$ | None |
+| `zeroFieldEasyPlane` | Zero-field XXZ chain in the easy-plane regime | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+\cos\gamma\,Z_jZ_{j+1}\bigr)$ | $0<\gamma<\pi$, that is $-1<\Delta<1$ |
+| `staggeredField` | XXZ chain in a staggered longitudinal field | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+\Delta Z_jZ_{j+1}+(-1)^jh_\mathrm{s}Z_j\bigr)$ | $\Delta\ne0$, $h_\mathrm{s}\ne0$, even $N$ |
+
 ## Known symmetries and conserved quantities
 
 - The total magnetization $M_z=\sum_j Z_j$ is conserved for all parameters. The $XX+YY$ term exchanges opposite spins on distinct sites, while $ZZ$ and the longitudinal field are diagonal in this basis. Thus the staggered field also preserves this sum of one-site densities.
