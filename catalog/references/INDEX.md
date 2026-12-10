@@ -61,7 +61,7 @@ Cited by: [Hierarchy of commuting local conserved quantities](../criteria/local_
 
 Formulas and theorems are numbered as in: arXiv v3.
 
-Cited by: [Uniform nearest-neighbor spin-1 chain](../models/spin_one_nearest_neighbor.md) · [XXZ chain](../models/xxz.md) · [Generalized Reshetikhin condition](../criteria/generalized_reshetikhin_condition.md) · [Hokkyo nonintegrability criterion](../criteria/hokkyo_nonintegrability.md)
+Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_neighbor.md) · [Uniform nearest-neighbor spin-1 chain](../models/spin_one_nearest_neighbor.md) · [XXZ chain](../models/xxz.md) · [Generalized Reshetikhin condition](../criteria/generalized_reshetikhin_condition.md) · [Hokkyo nonintegrability criterion](../criteria/hokkyo_nonintegrability.md)
 
 Expected results:
 - [`SpinHalfNearestNeighbor` × `chiralFullRankNonaxial` × `NoHigherLocalCharges` (`periodic`), § II.2, Theorems 1 and 2](https://arxiv.org/html/2501.18400v3#S2.SS2)

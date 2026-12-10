@@ -61,7 +61,7 @@
 
 公式和定理的编号依据：arXiv v3。
 
-引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md) · [XXZ 链](../models/xxz.zh.md) · [广义 Reshetikhin 条件](../criteria/generalized_reshetikhin_condition.zh.md) · [Hokkyo 不可积性判据](../criteria/hokkyo_nonintegrability.zh.md)
+引用它的表述：[均匀最近邻自旋 1/2 链](../models/spin_half_nearest_neighbor.zh.md) · [均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md) · [XXZ 链](../models/xxz.zh.md) · [广义 Reshetikhin 条件](../criteria/generalized_reshetikhin_condition.zh.md) · [Hokkyo 不可积性判据](../criteria/hokkyo_nonintegrability.zh.md)
 
 引用它的预期结果：
 - [`SpinHalfNearestNeighbor` × `chiralFullRankNonaxial` × `NoHigherLocalCharges`（`periodic`），第 II.2 节定理 1 和 2](https://arxiv.org/html/2501.18400v3#S2.SS2)
