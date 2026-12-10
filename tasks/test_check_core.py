@@ -1,16 +1,22 @@
 """Regression tests for the Core interface snapshot, cited Lean names and receipt replay."""
 
+import contextlib
 import importlib.util
+import io
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
+import check_core
 from check_core import (
     affects_proofs,
     cited_names,
     cited_text,
     compare,
     imported,
+    index_at,
     missing_receipts,
     orphan_receipts,
     proofs,
@@ -18,6 +24,7 @@ from check_core import (
     receipt_differences,
     render_report,
     render_snapshot,
+    restated,
     snapshot,
 )
 
@@ -178,8 +185,6 @@ class ReceiptTests(unittest.TestCase):
             affects_proofs(paths),
             [
                 "Lean4QIntegrability/Core/Lattice/Chain.lean",
-                "catalog/models/mixed_field_ising.toml",
-                "tasks/registry/mixed_field_ising.toml",
                 "verifier/check.py",
                 "verifier/targets/Demo_periodic_full.toml",
                 "lean-toolchain",
@@ -325,8 +330,8 @@ class ReachedReceiptTests(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
 
-    def reached(self, paths):
-        return reached_receipts(paths, PROVED, self.root)
+    def reached(self, paths, restated=frozenset()):
+        return reached_receipts(paths, PROVED, restated, self.root)
 
     def test_imports_are_followed_in_either_syntax(self):
         self.assertEqual(
@@ -372,11 +377,25 @@ class ReachedReceiptTests(unittest.TestCase):
             "tasks/generate.py",
             "verifier/check.py",
             "verifier/Compare.lean",
-            "tasks/registry/demo_chain.toml",
-            "catalog/knowledge/demo.toml",
         ):
             with self.subTest(path=path):
                 self.assertIsNone(self.reached([path, "catalog/results/A.json"]))
+
+    def test_a_registry_reaches_what_is_generated_from_it(self):
+        registries = ["tasks/registry/demo_chain.toml", "catalog/knowledge/demo.toml"]
+        # A proposition added to a file of its own: no proved target reads it.
+        added = registries + ["Lean4QIntegrability/Tasks/New.lean"]
+        self.assertEqual(self.reached(added, {"New"}), set())
+        # A proposition added to the file that states A, and a statement of B that
+        # the index names differently.
+        self.assertEqual(
+            self.reached(registries + ["Lean4QIntegrability/Tasks/A.lean"]), {"A"}
+        )
+        self.assertEqual(self.reached(registries, {"B", "New"}), {"B"})
+
+    def test_an_index_that_cannot_be_compared_reaches_every_receipt(self):
+        self.assertIsNone(self.reached(["tasks/registry/demo_chain.toml"], None))
+        self.assertIsNone(self.reached([], None))
 
     def test_an_import_graph_that_cannot_be_read_reaches_every_receipt(self):
         lean = self.root / "Lean4QIntegrability"
@@ -389,13 +408,152 @@ class ReachedReceiptTests(unittest.TestCase):
 
 
 
+class GeneratedIndexTests(unittest.TestCase):
+    """The entry of a target in the generated index, before and after a change."""
+
+    def test_a_changed_an_added_and_a_removed_entry(self):
+        entry = {"module": P + "Tasks.A", "statement": "Tasks.A.periodic.full"}
+        old = {"A": entry, "B": {"statement": "S"}, "Gone": {"statement": "G"}}
+        new = {
+            "A": dict(entry),
+            "B": {"statement": "S", "proof": "composed", "proof_modules": ["M"]},
+            "New": {"statement": "N"},
+        }
+        self.assertEqual(restated(old, new), {"B", "Gone", "New"})
+        self.assertEqual(restated(old, old), set())
+
+    def test_an_entry_is_compared_as_json(self):
+        # The old index was printed by another process; the new one never was.
+        old = {"A": {"proof_modules": ["M"], "size": [2, 3]}}
+        new = {"A": {"proof_modules": ("M",), "size": (2, 3)}}
+        self.assertEqual(restated(old, new), set())
+
+    def test_an_unknown_index_compares_with_nothing(self):
+        self.assertIsNone(restated(None, {"A": {"statement": "S"}}))
+
+    def repository(self, generator):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (root / "tasks").mkdir()
+        (root / "tasks/generate.py").write_text(generator)
+        git = ["git", "-c", "user.name=test", "-c", "user.email=test@example.org"]
+        for command in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "base"]):
+            subprocess.run([*git, *command], cwd=root, check=True)
+        self.enterContext(mock.patch.object(check_core, "ROOT", root))
+        return root
+
+    def test_the_index_is_listed_by_the_generator_of_the_revision(self):
+        root = self.repository('print(\'{"A": {"statement": "old"}}\')\n')
+        (root / "tasks/generate.py").write_text('print(\'{"A": {"statement": "new"}}\')\n')
+        self.assertEqual(index_at("HEAD"), {"A": {"statement": "old"}})
+
+    def test_an_index_that_cannot_be_listed(self):
+        self.repository("raise SystemExit('a registry cannot be read')\n")
+        self.assertIsNone(index_at("HEAD"))
+        self.assertIsNone(index_at("no-such-revision"))
+
+    def test_an_index_that_is_no_table(self):
+        self.repository("print('[]')\n")
+        self.assertIsNone(index_at("HEAD"))
+
+
+class ReplayTests(unittest.TestCase):
+    """How the chosen receipts are replayed."""
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (self.root / "catalog/results").mkdir(parents=True)
+        targets = {
+            name: {"proof": "@p", "proof_module": P + f"Results.{name}"}
+            for name in ("A", "B", "C", "Unreceipted")
+        }
+        index = {name: {"module": P + f"Tasks.{name}"} for name in targets}
+        for name in ("A", "B", "C"):
+            (self.root / f"catalog/results/{name}.json").write_text("{}")
+        self.build = mock.Mock()
+        self.printed = self.enterContext(contextlib.redirect_stdout(io.StringIO()))
+        for name, value in (
+            ("ROOT", self.root),
+            ("proof_targets", lambda root: targets),
+            ("generated_targets", lambda: index),
+            ("subprocess", mock.Mock(run=self.build)),
+        ):
+            self.enterContext(mock.patch.object(check_core, name, value))
+
+    def replays(self, verdicts):
+        replay = mock.Mock(side_effect=lambda target, stored: verdicts[target])
+        self.enterContext(mock.patch.object(check_core, "replay", replay))
+        return replay
+
+    def test_one_build_then_every_receipt(self):
+        replay = self.replays({"A": [], "B": ["proof_sha256"], "C": []})
+        stale, orphans = check_core.check_receipts(None, jobs=2)
+        self.assertEqual(
+            stale,
+            [
+                ("Unreceipted", ["no receipt in catalog/results/Unreceipted.json"]),
+                ("B", ["proof_sha256"]),
+            ],
+        )
+        self.assertEqual(orphans, [])
+        self.assertEqual(
+            sorted(call.args[0] for call in replay.call_args_list), ["A", "B", "C"]
+        )
+        self.build.assert_called_once()
+        self.assertEqual(
+            self.build.call_args.args[0][1:],
+            ["build"]
+            + [P + f"Results.{name}" for name in "ABC"]
+            + [P + f"Tasks.{name}" for name in "ABC"],
+        )
+
+    def test_a_failed_verification_is_stale(self):
+        self.replays({"A": ["verification failed: no goals"], "B": [], "C": []})
+        stale, _ = check_core.check_receipts(None, jobs=1)
+        self.assertEqual(stale[1], ("A", ["verification failed: no goals"]))
+        self.assertIn("A: verification failed\n", self.printed.getvalue())
+
+    def test_only_the_reached_receipts_are_built_and_replayed(self):
+        replay = self.replays({"B": []})
+        index = {name: {"module": P + f"Tasks.{name}"} for name in "ABC"}
+        index["B"]["statement"] = "restated"
+        with (
+            mock.patch.object(check_core, "changed_paths", lambda base: ["README.md"]),
+            mock.patch.object(check_core, "index_at", lambda base: index),
+        ):
+            check_core.check_receipts("main", jobs=2)
+        self.assertEqual([call.args[0] for call in replay.call_args_list], ["B"])
+        self.assertIn("A: unchanged since main, not replayed\n", self.printed.getvalue())
+        self.assertEqual(
+            self.build.call_args.args[0][1:],
+            ["build", P + "Results.B", P + "Tasks.B"],
+        )
+
+    def test_nothing_reached_builds_nothing(self):
+        replay = self.replays({})
+        index = {name: {"module": P + f"Tasks.{name}"} for name in "ABC"}
+        index["Unreceipted"] = {"module": P + "Tasks.Unreceipted"}
+        with (
+            mock.patch.object(check_core, "changed_paths", lambda base: ["README.md"]),
+            mock.patch.object(check_core, "index_at", lambda base: index),
+        ):
+            check_core.check_receipts("main")
+        replay.assert_not_called()
+        self.build.assert_not_called()
+
+    def test_an_unlisted_base_index_replays_every_receipt(self):
+        replay = self.replays({"A": [], "B": [], "C": []})
+        with (
+            mock.patch.object(check_core, "changed_paths", lambda base: ["README.md"]),
+            mock.patch.object(check_core, "index_at", lambda base: None),
+        ):
+            check_core.check_receipts("main", jobs=3)
+        self.assertEqual(replay.call_count, 3)
+
+
 class LeanScriptTests(unittest.TestCase):
     def test_the_script_imports_every_generated_proposition(self):
         # The root module imports none of them, and a proposition without a proof
         # is imported by nothing else.
-        import check_core
-        from unittest import mock
-
         done = mock.Mock(returncode=0, stdout="")
         with mock.patch.object(check_core.subprocess, "run", return_value=done) as run:
             check_core.lean("#core_reach X")
