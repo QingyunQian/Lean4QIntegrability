@@ -81,19 +81,26 @@ private theorem cast_cofactor_commutator (p : Parameters) :
   rw [adj, map_sub, map_mul, map_mul]
   rfl
 
+/-- Noncommutation with the cofactor forces a nonzero three-site gap coefficient. -/
+public theorem exists_gap_of_cofactor {p : Parameters} (obstruction : ¬ Commute p.J p.J.adjugate.transpose) :
+    ∃ i j, (gap i j).coeff
+      ⁅leftBond (exchange (couplings p)) + rightBond (exchange (couplings p)),
+        ⁅leftBond (exchange (couplings p)), rightBond (exchange (couplings p))⁆⁆ ≠ 0 := by
+  by_contra! h
+  apply obstruction
+  ext i j
+  have zero := h i j
+  rw [gap_coefficient, cast_cofactor_commutator] at zero
+  have entry := (mul_eq_zero.mp zero).resolve_left (by norm_num)
+  exact sub_eq_zero.mp (Complex.ofReal_eq_zero.mp entry)
+
 /-- Different null lines force a nonzero outer-spin coefficient of the exchange
 double commutator, independently of the field vector. -/
 public theorem exists_gap {p : Parameters} (hp : rankTwoDifferentKernels p) :
     ∃ i j, (gap i j).coeff
       ⁅leftBond (exchange (couplings p)) + rightBond (exchange (couplings p)),
         ⁅leftBond (exchange (couplings p)), rightBond (exchange (couplings p))⁆⁆ ≠ 0 := by
-  by_contra! h
-  apply not_commute_cofactor hp
-  ext i j
-  have zero := h i j
-  rw [gap_coefficient, cast_cofactor_commutator] at zero
-  have entry := (mul_eq_zero.mp zero).resolve_left (by norm_num)
-  exact sub_eq_zero.mp (Complex.ofReal_eq_zero.mp entry)
+  exact exists_gap_of_cofactor (not_commute_cofactor hp)
 
 /-- No two-site telescoping witness can cancel the gap coefficient. This tests
 the exchange density itself, with no restriction on the proposed witness K. -/

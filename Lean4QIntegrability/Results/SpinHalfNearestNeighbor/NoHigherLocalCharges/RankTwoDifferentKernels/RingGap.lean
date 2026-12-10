@@ -35,14 +35,13 @@ public theorem corrected_boost_gap {N : ℕ} (size : 6 ≤ N) (p : Parameters) (
     lie_translationSum_lie_bonds (by omega)]
   exact congrArg (c * ·) (coeff_translationSum_window (m := 2) size s _ (axis_ne_I i) (axis_ne_I j) _)
 
-/-- At rank two with distinct null lines only a zero boost multiple can have
-commutator of range at most two after any two-local correction. -/
-public theorem scalar_zero_of_boost_commutator {N : ℕ} (size : 6 ≤ N) {p : Parameters}
-    (hp : rankTwoDifferentKernels p) {c : ℂ} {Y : Op (Fin 2) (Fin N)}
+/-- The cofactor obstruction detects the boost even after an arbitrary two-local correction. -/
+public theorem scalar_zero_of_cofactor {N : ℕ} (size : 6 ≤ N) {p : Parameters}
+    (obstruction : ¬ Commute p.J p.J.adjugate.transpose) {c : ℂ} {Y : Op (Fin 2) (Fin N)}
     (low : Y ∈ Chain.rangeLE (Fin 2) .periodic N 2)
     (comm : ⁅hamiltonian .periodic p N, c • exchangeBoost p (by omega) + Y⁆ ∈
       Chain.rangeLE (Fin 2) .periodic N 2) : c = 0 := by
-  obtain ⟨i, j, nonzero⟩ := exists_gap hp
+  obtain ⟨i, j, nonzero⟩ := exists_gap_of_cofactor obstruction
   let s : Fin N := ⟨0, by omega⟩
   have far : ¬ OpenWithin (gap i j) 2 := by
     intro near
@@ -51,5 +50,14 @@ public theorem scalar_zero_of_boost_commutator {N : ℕ} (size : 6 ≤ N) {p : P
   have zero := coeff_placed_zero comm s (gap i j) (by omega) far
   rw [corrected_boost_gap size p c low, bondDensity_eq] at zero
   exact (mul_eq_zero.mp zero).resolve_right nonzero
+
+/-- At rank two with distinct null lines only a zero boost multiple can have
+commutator of range at most two after any two-local correction. -/
+public theorem scalar_zero_of_boost_commutator {N : ℕ} (size : 6 ≤ N) {p : Parameters}
+    (hp : rankTwoDifferentKernels p) {c : ℂ} {Y : Op (Fin 2) (Fin N)}
+    (low : Y ∈ Chain.rangeLE (Fin 2) .periodic N 2)
+    (comm : ⁅hamiltonian .periodic p N, c • exchangeBoost p (by omega) + Y⁆ ∈
+      Chain.rangeLE (Fin 2) .periodic N 2) : c = 0 := by
+  exact scalar_zero_of_cofactor size (not_commute_cofactor hp) low comm
 
 end Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.RankTwoDifferentKernels
