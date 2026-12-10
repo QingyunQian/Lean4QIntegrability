@@ -16,7 +16,7 @@ Models and criteria are formalized one boundary at a time. A model counts as for
 
 ## Open work
 
-### Models needing a rigorous specification
+{nothing_open}### Models needing a rigorous specification
 
 These models have a name, an outline or a draft specification. Complete the mathematical statement so that a reader can check it before formalization. [Model guide](catalog/models/README.md)
 

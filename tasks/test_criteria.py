@@ -90,6 +90,37 @@ class CriterionCatalogTests(unittest.TestCase):
         for label in status.LABEL_ZH.values():
             self.assertIn(f"### 标为{label}\n", report)
 
+    def test_a_list_of_open_work_with_nothing_in_it_is_left_out(self):
+        for language, nothing, heading in (
+            ("zh", "目前没有待做的工作。", "### 待写成严谨表述的判据\n"),
+            ("en", "Nothing is open at the moment.", "### Criteria needing a rigorous specification\n"),
+        ):
+            with self.subTest(language=language):
+                title = "## 下一步可以做什么" if language == "zh" else "## Open work"
+
+                def section():
+                    page = status.render(status.collect(language), language)
+                    start = page.index(title)
+                    return page, page[start : page.index("\n## ", start)].strip()
+
+                (self.criteria / "A.md").unlink(missing_ok=True)
+                self.assertEqual(section()[1], f"{title}\n\n{nothing}")
+                # One draft opens its own list and no other.
+                self.write_spec("A", ". Label: integrable. An example.")
+                page, section = section()
+                self.assertEqual(section.count("\n### "), 1)
+                self.assertIn(heading, section)
+                self.assertIn("- [A](catalog/criteria/A.md)", section)
+                self.assertNotIn(nothing, page)
+                self.assertNotIn(status.VOID, page)
+
+    def test_a_section_is_dropped_up_to_the_next_heading_of_its_level_or_above(self):
+        page = "# P\n\n## A\n\n### a\n\nx\n\n### b\n\n\0\n\n#### c\n\ny\n\n### d\n\nz\n\n## B\n\n### e\n\n\0\n"
+        self.assertEqual(
+            status.without_sections(page, status.VOID),
+            "# P\n\n## A\n\n### a\n\nx\n\n### d\n\nz\n\n## B\n\n",
+        )
+
     def test_missing_unknown_and_multiple_labels_are_rejected(self):
         for label, rest in [
             (".", ""),

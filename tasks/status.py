@@ -87,6 +87,21 @@ SECTION_ZH = {
     "Standard forms": "标准形",
 }
 NEEDS = {"named": "待写成严谨表述", "proposed": "待形式化"}
+# The lists of open work on the status page, each in a third-level section of the
+# template.  A list with nothing in it is left out together with its section.
+OPEN_WORK = (
+    "named_models",
+    "named_criteria",
+    "proposed_models",
+    "proposed_criteria",
+    "drafts",
+    "domains",
+    "boundaries",
+    "statements",
+    "proofs",
+)
+# Stands in for an empty list until its section is dropped from the page.
+VOID = "\0"
 # The English name of each kind of evidence; expected_results.EVIDENCE holds the Chinese one.
 EVIDENCE_EN = {
     "known_theorem": "Theorem in the literature",
@@ -1003,6 +1018,29 @@ def link(text, path):
     return f"[{text}]({path})" if path else text
 
 
+def without_sections(page, marker):
+    """Drop each third-level section of a page that holds `marker`.
+
+    Such a section runs from its heading to the next heading of its level or above.
+    """
+    kept, section = [], None
+
+    def close():
+        if section is not None and not any(marker in line for line in section):
+            kept.extend(section)
+
+    for line in page.splitlines(keepends=True):
+        if line.startswith(("# ", "## ", "### ")):
+            close()
+            section = [line] if line.startswith("### ") else None
+        if section is None:
+            kept.append(line)
+        elif not line.startswith("### "):
+            section.append(line)
+    close()
+    return "".join(kept)
+
+
 def coverage(entry, t, prefix=""):
     """Each formalized boundary with its Lean declaration, then the listed ones still open."""
     done = [
@@ -1403,8 +1441,15 @@ def render(state, language="zh"):
             for x in state["lemmas"]
         ),
     )
+    nothing = [key for key in OPEN_WORK if blocks[key] == empty]
+    blocks |= dict.fromkeys(nothing, VOID)
+    blocks["nothing_open"] = (
+        t("Nothing is open at the moment.", "目前没有待做的工作。") + "\n\n"
+        if len(nothing) == len(OPEN_WORK) and not state["problems"]
+        else ""
+    )
     template = TEMPLATES / t("status.md", "status.zh.md")
-    return template.read_text().format_map(blocks)
+    return without_sections(template.read_text().format_map(blocks), VOID)
 
 
 def overview(state, kind, language="zh"):
