@@ -5,12 +5,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from lean_review import registry
+from lean_review import conditions, registry
 from lean_review.packet import REVIEW_BOUNDARIES, ROOT, TARGETS
 from lean_review.pipeline import fingerprint
-from lean_review_versions import ARCHIVES, frozen_impact, replay_pilot
+from lean_review_versions import ARCHIVES, check_target_files, frozen_impact, replay_pilot
 from model_review.storage import read
-from review_lean import issue_command, policy
+from review_lean import issue_command, policy, registrations
 from test_lean_review_boundaries import load
 
 
@@ -112,6 +112,32 @@ class ArchivedReplayTests(unittest.TestCase):
                     if signed != current:
                         self.assertIn(signed, ARCHIVES, f"{name}/{boundary}: unknown rules")
                         self.assertIn((name, boundary), ARCHIVES[signed][1])
+
+    def test_subdomain_receipts_remain_in_full_replay_after_a_boundary_is_archived(self):
+        work = ROOT / "catalog/lean_reviews"
+        for name in REVIEW_BOUNDARIES:
+            for key in conditions.registered(name):
+                selection = "conditions/" + key
+                report = read(work / name / selection / "report.json")["payload"]
+                with self.subTest(name=name, key=key):
+                    signed = fingerprint(report["policy"])
+                    if signed != fingerprint(conditions.policy(name, key)):
+                        self.assertIn((name, selection), ARCHIVES[signed][1])
+                        path = work / name / next(iter(REVIEW_BOUNDARIES[name])) / "report.json"
+                        with patch("review_lean.published_pilot", return_value=read(path)["payload"]["policy"]):
+                            self.assertIn((name, None, key), registrations(work))
+                    check_target_files(ROOT, name, selection, report["policy"])
+
+    def test_archived_replay_detects_an_edited_condition_check(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            check = root / "tasks/lean_review/targets/example/conditions/active.lean"
+            check.parent.mkdir(parents=True)
+            check.write_text("changed")
+            with patch.object(conditions, "check_file", return_value=check):
+                with self.assertRaisesRegex(ValueError, "target files changed"):
+                    check_target_files(root, "example", "conditions/active",
+                                       {check.relative_to(root).as_posix(): "earlier digest"})
 
     def test_archived_impact_survives_new_registrations(self):
         signed = {

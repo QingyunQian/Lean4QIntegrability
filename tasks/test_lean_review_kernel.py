@@ -213,6 +213,7 @@ class KernelFixture(Fixture):
         )
         self.pair = self.root / "targets" / PAIR
         self.checks = self.write(self.pair, {"periodic": PAIR_TABLES}, PAIR_HEAD + ENTRY_CHECKS)
+        self.document.with_name(PAIR + ".md").write_text(self.document.read_text())
         self.mapping.with_name(PAIR + ".toml").write_text(
             MAPPING.format(id="DemoPair", module=MODULE, entries='periodic = "DemoPair.periodic"\n')
         )
@@ -318,6 +319,27 @@ class PredicateKernelTests(KernelFixture):
 
 class EntryTests(KernelFixture):
     """The pair: its smallest ring has two sites and its entries are not real."""
+
+    def test_three_state_entry_preserves_label_two_and_leading_zero(self):
+        document = self.document.with_name(PAIR + ".md")
+        document.write_text(document.read_text().replace("`spinHalf`", "`spinOne`"))
+        # The two-site example now has a third local state. On the diagonal, its
+        # Hamiltonian counts the sum of the labels with the supplied coupling.
+        family = SOURCE.replace("dim := 2\n  sizes := {N | 2 ≤ N}", "dim := 3\n  sizes := {N | 2 ≤ N}").replace(
+            "DemoChain.hamiltonian .periodic ⟨p.J, p.g⟩ N",
+            "Matrix.of fun s t => if s = t then ((∑ i, (s i).val : ℕ) : ℂ) * p.J else 0",
+        )
+        with patch.object(packet, "variant_sources", return_value={MODULE: family}):
+            at = request("periodic", 2)
+            source = spin_half.entry_source(PAIR, at, "02", "02", 2, 0)
+            self.assertIn("(![0, 2] : Fin 2 → Fin 3)", source)
+            self.assertEqual(set(checks.prove(PAIR, source)), {"value", "rejects"})
+            with self.assertRaisesRegex(ValueError, "Invalid basis string"):
+                spin_half.entry_source(PAIR, at, "03", "03", 0)
+        # With the original two-state implementation restored, the independent Fin 3
+        # type forces the kernel to reject the very same claim.
+        with self.assertRaisesRegex(ValueError, "(?i)type mismatch"):
+            checks.prove(PAIR, source)
 
     def test_the_kernel_checks_a_restricted_size_and_a_nonreal_value(self):
         # <01|H|00> = i g = 2i. It is not -2i, and not 2.
