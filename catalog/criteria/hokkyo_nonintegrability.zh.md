@@ -6,7 +6,11 @@
 
 ## 判别条件
 
-固定链族 $H=(H_N)_{N\in S}$（`chainFamily`）。记 $\mathcal L_{N,k}$ 为恒等算符与支撑包含在环上至多 $k$ 个连续格点内的算符的复线性张成空间（`localSpace`）。记 $[A,B]=AB-BA$。判别条件为
+固定链族 $H=(H_N)_{N\in S}$（`chainFamily`）。记 $\mathcal L_{N,k}$ 为恒等算符与支撑包含在环上至多 $k$ 个连续格点内的算符的复线性张成空间（`localSpace`）。
+
+对于 $r\ge1$，算符具有确切范围 $r$ 是指它属于 $\mathcal L_{N,r}\setminus\mathcal L_{N,r-1}$。也就是说，将算符分解为局域项之和，各项所需连续区间长度的最大值在全部分解中取得的最小值就是其范围。例如取 $V=\mathbb C^2$，格点从零开始编号，记 $Z_j$ 为格点 $j$ 上的 Pauli $Z$ 算符。当 $N\ge6$ 时，包含 $Z_0+Z_2$ 整体支撑的最短连续周期区间有三个格点。这个和式已经将它分解为两个单格点项，且它不是标量算符，故其确切范围为一。
+
+记 $[A,B]=AB-BA$。判别条件为
 
 $$
 \exists B\in\mathbb N,\quad B\ge6\quad\land\quad

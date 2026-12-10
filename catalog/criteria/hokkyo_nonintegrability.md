@@ -6,7 +6,11 @@ Stable ID: `HokkyoNonintegrability`. Label: nonintegrable. On a periodic nearest
 
 ## Criterion condition
 
-Fix a chain family $H=(H_N)_{N\in S}$ (`chainFamily`). Write $\mathcal L_{N,k}$ for the complex span of the identity and operators supported on intervals of at most $k$ consecutive sites of the ring (`localSpace`). Write $[A,B]=AB-BA$. The condition is
+Fix a chain family $H=(H_N)_{N\in S}$ (`chainFamily`). Write $\mathcal L_{N,k}$ for the complex span of the identity and operators supported on intervals of at most $k$ consecutive sites of the ring (`localSpace`).
+
+For $r\ge1$, an operator has exact range $r$ if it belongs to $\mathcal L_{N,r}\setminus\mathcal L_{N,r-1}$. Equivalently, for each decomposition into local terms, take the maximum interval length needed by any term, then minimize that maximum over all decompositions. For example, take $V=\mathbb C^2$, number the sites from zero, and let $Z_j$ be the Pauli $Z$ operator on site $j$. For $N\ge6$, the shortest cyclic interval containing the support of $Z_0+Z_2$ has three sites. The displayed sum already decomposes it into two single-site terms, and it is nonscalar, so its exact range is one.
+
+Write $[A,B]=AB-BA$. The condition is
 
 $$
 \exists B\in\mathbb N,\quad B\ge6\quad\land\quad
