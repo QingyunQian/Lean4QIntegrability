@@ -147,6 +147,13 @@ def main():
             return output
 
         challenge = export("Challenge", imports, target["statement"], "by sorry")
+        # The challenge of a generated target must state the generated constant itself,
+        # whatever the modules it imports make of the name.
+        states = None
+        if options.target in generated:
+            constant = f"Lean4QIntegrability.{target['statement']}"
+            states = lambda stated: [*compare, "states", stated, constant]
+            run(states(challenge), env=env, cwd=work)
         if options.submission_export:
             # Work on an immutable private copy for comparison, replay, and the reported digest.
             solution = work / "submitted.ndjson"
@@ -169,6 +176,12 @@ def main():
                 "unreviewedAssumption",
                 f"axiom unreviewedAssumption : {target['statement']}\n",
             )
+            if states:
+                control = subprocess.run(
+                    states(wrong), check=False, env=env, cwd=work, capture_output=True
+                )
+                if not control.returncode:
+                    raise RuntimeError("a challenge that states `True` passed for the target")
             for bad in (challenge, axiom, wrong):
                 result = subprocess.run(
                     [*compare, challenge, bad],

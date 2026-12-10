@@ -25,4 +25,15 @@ def main (args : List String) : IO Unit := do
     let solution ← readExport solutionFile
     IO.ofExcept (compareAt challenge solution (#[`submission] ++ allowed) #[] primitives)
     IO.ofExcept (checkAxioms solution #[`submission] #[] allowed)
-  | _ => throw (IO.userError "expected 'targets' or two Lean environment exports")
+  | ["states", challengeFile, statement] =>
+    -- A generated proposition is one constant. The challenge names it in source text,
+    -- which a notation or a declaration of the same name in an imported module can
+    -- redirect. The exported term cannot be redirected, so it is read here.
+    let challenge ← readExport challengeFile
+    let some (.thmInfo stated) := challenge.constMap[`submission]?
+      | throw (IO.userError "the challenge states no theorem `submission`")
+    unless stated.type == .const statement.toName [] do
+      throw (IO.userError s!"the challenge does not state the constant {statement}")
+  | _ =>
+    throw (IO.userError
+      "expected 'targets', 'states' with an export and a constant, or two Lean environment exports")
