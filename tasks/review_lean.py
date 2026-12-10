@@ -47,7 +47,7 @@ from lean_review.pipeline import (
     proof_plan,
     reference_prompt,
 )
-from lean_review_versions import published_pilot, replay_pilot
+from lean_review_versions import predates_subdomain_reviews, published_pilot, replay_pilot
 from model_review.evaluate import require
 from model_review.packet import digest
 from model_review.signatures import authenticated
@@ -297,13 +297,13 @@ def unregistered_notes(root, registered):
 
 
 def archived(name, boundaries, work):
-    """Whether every boundary report of a model is replayed from the archive table.
+    """Whether every boundary report predates the shared-text restrictions.
 
     Such a report is verified with the tools of its commit, and `run`, `replay` and
-    `check` do not apply the rule on shared text to it. A boundary outside the table
-    is reviewed with the current tools, and then the rule applies to the model.
+    `check` do not apply the rule on shared text to it. A newer boundary
+    keeps the shared-text rule even when its signed tools are archived.
     """
-    return all(published_pilot(name, b, work) is not None for b in boundaries)
+    return all(predates_subdomain_reviews(published_pilot(name, b, work)) for b in boundaries)
 
 
 def show_sections(base, root=ROOT):
@@ -311,7 +311,7 @@ def show_sections(base, root=ROOT):
 
     The shared text of a registered model that names a boundary is refused here as it
     is when a report is issued, so that it is seen before any reviewer session. A
-    model whose reports are all replayed from the archive table is exempt here as it
+    model whose reports all predate this restriction is exempt here as it
     is there, and the places are printed as advice for the day its reports are issued
     with the current tools.
     """
@@ -484,20 +484,32 @@ def stated_reference(name, boundary, reference, folder, work):
         )
 
 
+def replay_archived(name, selection, work, key, base, seen, published):
+    """Issuance must not overwrite review evidence recorded under archived rules."""
+    require(
+        key is None,
+        f"{name}/{selection}: the report on file is listed in the archive table "
+        "tasks/lean_review_versions.py and is replayed with the tools of its "
+        "commit, so a run does not write it again. `replay` verifies it. To issue "
+        "a report with the current tools, remove its row from the archive table, "
+        "and its human.json if a person approved it, and run again",
+    )
+    return replay_pilot(ROOT, name, selection, work, base, seen, published)
+
+
+def review_condition(name, subdomain, work, key, seen):
+    selection = f"conditions/{subdomain}"
+    published = published_pilot(name, selection, work)
+    if published is not None:
+        return replay_archived(name, selection, work, key, None, seen, published)
+    return conditions.review(name, subdomain, work, key, seen)
+
+
 def review_target(name, boundary, work, key, base, seen):
     """Issue or independently replay exactly one registered declaration."""
     published = published_pilot(name, boundary, work)
     if published is not None:
-        # An archived report is the evidence of the tools it was issued with.
-        require(
-            key is None,
-            f"{name}/{boundary}: the report on file is listed in the archive table "
-            "tasks/lean_review_versions.py and is replayed with the tools of its "
-            "commit, so a run does not write it again. `replay` verifies it. To issue "
-            "a report with the current tools, remove its row from the archive table, "
-            "and its human.json if a person approved it, and run again",
-        )
-        return replay_pilot(ROOT, name, boundary, work, base, seen, published)
+        return replay_archived(name, boundary, work, key, base, seen, published)
     rules = policy(name, boundary)
     entry = declaration(mapping(name), boundary)
     identity = {"target": name, "boundary": boundary, "declaration": entry}
@@ -574,6 +586,13 @@ def review_target(name, boundary, work, key, base, seen):
 def awaiting(args):
     """The folder, identity and binding of the report that a domain reviewer is to sign."""
     condition = getattr(args, "condition", None)
+    selection = f"conditions/{condition}" if condition else args.boundary
+    published = published_pilot(args.target, selection, args.work)
+    if published is not None and not predates_subdomain_reviews(published):
+        identity, bound = replay_pilot(
+            ROOT, args.target, selection, args.work, None, set(), published, args.report_sha256
+        )
+        return args.work / args.target / selection, identity, bound
     if condition:
         identity, bound = conditions.awaiting(
             args.target, condition, args.work, args.report_sha256
@@ -653,7 +672,7 @@ def legacy(name, work):
     replays only while the registered predicates are those it reviewed.
     """
     return any(
-        published_pilot(name, boundary, work) is not None
+        predates_subdomain_reviews(published_pilot(name, boundary, work))
         for boundary in REVIEW_BOUNDARIES[name]
     )
 
@@ -777,7 +796,7 @@ def main():
         decisions = [
             review_target(name, b, args.work, key, base, seen)
             if b
-            else conditions.review(name, subdomain, args.work, key, seen)
+            else review_condition(name, subdomain, args.work, key, seen)
             for name, b, subdomain in registrations(
                 args.work, target, boundary, condition
             )
