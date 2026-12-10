@@ -1,0 +1,120 @@
+{
+  "payload": {
+    "format": "lean-condition-v2",
+    "reviewer_model": "gpt-6.2-astra",
+    "target": "spin_half_nearest_neighbor",
+    "condition": "chiralRankOneInPlaneField",
+    "declaration": "SpinHalfNearestNeighbor.chiralRankOneInPlaneField",
+    "policy": {
+      "tasks/lean_review/Inspect.lean": "a46114438e56518ff39da06d4477b73242d7bb21290d40383334a83e09f745a3",
+      "tasks/lean_review/checks.py": "3e4c04ad34f60c51d00f1cde928875a840fccf9331665fefc063e7c282587a78",
+      "tasks/lean_review/condition-reference.md": "2a65a8820f3f33afc0d0fca99d38940ec9011c1ec391c20a315305c8c3915f1d",
+      "tasks/lean_review/condition-reveal.md": "ce5007bae93641b164ab787be7fa8974dd2ad1443bf87943aa3431a3ddec94ce",
+      "tasks/lean_review/conditions.py": "0c879b6fc7798a75fe2b1ab232b0c9c35d828ddf85548861f87b5d05c5115653",
+      "tasks/lean_review/evidence.py": "236f1c71c4bc6150dbe4ada7460c187b2a7a79c57f93b3d146bc28de443ae48e",
+      "tasks/lean_review/packet.py": "f04c8f597ebf9a7fb973e256ec58cd5ed4e8130479021d4ce0560dc08fff3c69",
+      "tasks/lean_review/pipeline.py": "bda506229d614c4c48fcf0b109b14815a1b59d464e3a1b2b4104a3bdc2c88b52",
+      "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
+      "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
+      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/conditions/chiralRankOneInPlaneField.lean": "080bbe55a8a0daa8d371f141ca8b15808bec21680578da970b6970f696e66f48",
+      "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
+      "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
+      "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
+      "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
+    },
+    "stages": {
+      "reference": "740af736b3cf4228dd7ed29de71de7f199b5743b031e9957cc146dbfdb86935b",
+      "definition": "19ffd0ff31d507b72f4cbd485e35f81dc41b5f9e6d86fe791ed924d6b1d3cc26",
+      "reveal": "970e96898280f25cf420291eaa744695f52eb5b54164618ee37cc3511e07f7c4"
+    },
+    "result": {
+      "binding": {
+        "sections": {
+          "Parameters and subdomains": "d1b1dfe0dd79676907301e357e644aa37e595f077c8e5faf39835efed823b35b",
+          "Subdomain": "30de41fae0e39ba464cf936f82c6c4c7690866b73dbce664a17421b51998f7c4",
+          "Lean notes": "02cdda58aed98499fff2d75e2c35b02c3dc3a003a5e85ba4ebe0fadfa60aba34"
+        },
+        "catalogs": {
+          "catalog/sites.md": {
+            "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+          },
+          "catalog/boundaries.md": {
+            "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+          }
+        },
+        "registration": {
+          "id": "SpinHalfNearestNeighbor",
+          "module": "Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Conditions",
+          "condition": "chiralRankOneInPlaneField",
+          "sizes": null,
+          "roots": [
+            "Lean4QIntegrability.SpinHalfNearestNeighbor.chiralRankOneInPlaneField"
+          ]
+        },
+        "fields": {
+          "J": "J",
+          "b": "b"
+        },
+        "constants": {
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters": "63fe6a1a0403be8f1754151a1f7927c02d8308529cb90de78f48a17c126d174f",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.J": "02cd4c1f723b73c46c9f3a34ef164fe09daff4e618c28a1784b97e240c2b0274",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.b": "7559f00e0046e58121238739c7e9c4fa4cff1a50b18642d769bc7913b596911a",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.mk": "66b32289c972389e3c7c10b674dc7cd87023d32499c93eeed506a4bb8d4adcd2",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.chiralRankOneInPlaneField": "e08ea03f77575ede5838149f6949ce3ce9971a3c8704f63efbdda005b7b37c9a",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.nonsymmetricExchange": "15b77e2bbd30baf6b26b022531b3e39fa8aebd5552e312182a827df96f3f8613",
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.symmetricExchange": "c7c46abd7e9510e63caae22320254585bac099cc1a96f0634f9b214d15986f10"
+        },
+        "files": {
+          "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+          "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+        }
+      },
+      "kernel": {
+        "reference": "fun (p : Parameters) => (∃ i j : Fin 3, p.J i j ≠ p.J j i) ∧ (∀ i j k l : Fin 3, p.J i k * p.J j l = p.J i l * p.J j k) ∧ ((∃ i : Fin 3, p.J i 0 * p.b 0 + p.J i 1 * p.b 1 + p.J i 2 * p.b 2 ≠ 0) ∨ (∃ i : Fin 3, p.J 0 i * p.b 0 + p.J 1 i * p.b 1 + p.J 2 i * p.b 2 ≠ 0))",
+        "sizes": {
+          "reference": null,
+          "registered": null,
+          "proved": false
+        },
+        "axioms": {
+          "equivalent": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      },
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "chiralRankOneInPlaneField row and Parameters.mk",
+          "evidence": "The constructor accepts all twelve real coefficients. The predicate requires exactly a nonsymmetric rank-one J and a field b with Jb ≠ 0 or Jᵀb ≠ 0. This disjunction means b has nonzero projection onto the plane spanned by the row and column directions of J."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification says “every allowed size of either boundary,” and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes, chiralRankOneInPlaneField row",
+          "evidence": "The named definition uses nonsymmetricExchange p, rank equality to 1, and the stated disjunction of nonzero mulVec results for J and its transpose, exactly as written."
+        }
+      }
+    },
+    "verdict": {
+      "decision": "human",
+      "findings": [
+        {
+          "check": "unreviewed_core",
+          "decision": "human",
+          "evidence": [
+            "catalog/boundaries.md#General conventions",
+            "catalog/sites.md#General conventions"
+          ]
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEC3wio8KNzEieRTKkJmictYht/8bAOVNtPUvN\nXigzIDvMokVTap4LW72QcBuM6JoIpM9+aX88U/a4w/sp8jBCYN\n-----END SSH SIGNATURE-----\n"
+}

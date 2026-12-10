@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "d114123a6eaf6e4a665602669d86007e3045c74eea41bac6734418cf72bb315a",
+    "model": "gpt-6.2-astra",
+    "session": "01a2613f-2556-74c2-8e2e-1722e8a85141",
+    "answer": {
+      "reference": "fun (p : Parameters) => (∃ i j : Fin 3, p.J i j ≠ p.J j i) ∧ (∀ i j k l : Fin 3, p.J i k * p.J j l = p.J i l * p.J j k) ∧ ((∃ i : Fin 3, p.J i 0 * p.b 0 + p.J i 1 * p.b 1 + p.J i 2 * p.b 2 ≠ 0) ∨ (∃ i : Fin 3, p.J 0 i * p.b 0 + p.J 1 i * p.b 1 + p.J 2 i * p.b 2 ≠ 0))",
+      "sizes": null,
+      "rationale": "An unequal pair of transposed entries makes J nonsymmetric and nonzero. Vanishing of every 2×2 minor then gives rank exactly one. The disjunction says that some row or column has nonzero inner product with the field, exactly when the field has nonzero projection onto the plane spanned by the two exchange directions. The row has no size qualifier, so sizes is null under “apply at every allowed size of either boundary.”"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDvVVYNOayUO19zcv2JK6L68zGitJTj9l+8+o\nqrham0BlTuzLzlKACHSEbWWBZpY8NIbQ/niNAvsrGBUgQPapYC\n-----END SSH SIGNATURE-----\n"
+}

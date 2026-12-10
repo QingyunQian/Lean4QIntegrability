@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "b4d1cae2e3f2118dfef3fe08aab3ec972c298d51f90b3e960885575ee70c3149",
+    "model": "gpt-6.2-astra",
+    "session": "01a2613f-2556-77f1-bcaf-0d663d4d13d6",
+    "answer": {
+      "reference": "fun (p : Parameters) => (∃ i j : Fin 3, p.J i j ≠ p.J j i) ∧ (∃ v : Fin 3 → ℝ, (∃ k : Fin 3, v k ≠ 0) ∧ (∀ w : Fin 3 → ℝ, ((∀ i : Fin 3, p.J i 0 * w 0 + p.J i 1 * w 1 + p.J i 2 * w 2 = 0) ↔ (∃ c : ℝ, ∀ k : Fin 3, w k = c * v k)) ∧ ((∀ i : Fin 3, p.J 0 i * w 0 + p.J 1 i * w 1 + p.J 2 i * w 2 = 0) ↔ (∃ c : ℝ, ∀ k : Fin 3, w k = c * v k)))) ∧ (∃ i : Fin 3, p.J i 0 * p.b 0 + p.J i 1 * p.b 1 + p.J i 2 * p.b 2 ≠ 0)",
+      "sizes": null,
+      "rationale": "An unequal pair of transposed entries expresses nonsymmetry. The two equivalences say that the kernels of J and its transpose both equal the line spanned by the same nonzero vector v. Rank-nullity then gives rank two. A nonzero coordinate of Jb places the field outside that line, exactly when it has a nonzero component perpendicular to it. The row has no size qualifier, so sizes is null under “apply at every allowed size of either boundary.”"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAutStVkXpO44RblBC/ZiqOPKSGqiuEyZ23VI\nErEMY2Ewc3QjkU1yZudH00M22mvf+UbLTAr68gGZq2cSOYq3MF\n-----END SSH SIGNATURE-----\n"
+}
