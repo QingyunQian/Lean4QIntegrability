@@ -11,7 +11,8 @@ open Chain (offset)
 open Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.IsingMixed
   (termResponse termResponse_zero termResponse_placed)
 
-private theorem short_zero {m l} (short : l ≤ 2) (c : PauliWord m → ℂ) (w : PauliWord m)
+/-- A translated one- or two-letter word has zero response when both tested sites are identities. -/
+theorem short_response_zero {m l} (short : l ≤ 2) (c : PauliWord m → ℂ) (w : PauliWord m)
     (j : Fin m) (v : PauliWord l) (first : w j = .I) (second : w (offset j 1) = .I) :
     termResponse c w (placed j v) = 0 := by
   apply termResponse_zero
@@ -59,9 +60,9 @@ theorem sum_in_window {N m l} (narrow : m < N) (short : l ≤ 2) (start : Fin N)
     · rw [← placed_nested start d v fits narrow.le, termResponse_placed narrow.le]
     · have last : d.val + 1 = m := by have := d.isLt; omega
       have zero : (offset d 1).val = 0 := by simp [offset, last]
-      rw [short_zero short _ _ _ _ (ends _ (Or.inr last)) (ends _ (Or.inl zero))]
+      rw [short_response_zero short _ _ _ _ (ends _ (Or.inr last)) (ends _ (Or.inl zero))]
       symm
-      apply short_zero short
+      apply short_response_zero short
       · rw [placed_at start w narrow.le]; exact ends d (Or.inr last)
       · apply next_off
         simp [relative_offset, Nat.mod_eq_of_lt (d.isLt.trans narrow), last]
@@ -69,7 +70,7 @@ theorem sum_in_window {N m l} (narrow : m < N) (short : l ≤ 2) (start : Fin N)
     have far : m ≤ (i-start).val := by
       by_contra! h
       exact outside (Finset.mem_image.mpr ⟨⟨_,h⟩, Finset.mem_univ _, offset_relative start i⟩)
-    exact short_zero short _ _ _ _ (placed_outside start w i far) (next_off i (by omega))
+    exact short_response_zero short _ _ _ _ (placed_outside start w i far) (next_off i (by omega))
 
 /-- The full directed-exchange coefficient equation in a finite padded window
 of a periodic chain, in the coordinates of the original project Hamiltonian. -/
