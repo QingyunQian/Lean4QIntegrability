@@ -1,0 +1,20 @@
+theorem emptyProperty : criterion.property emptyFamily :=
+  ⟨6, le_rfl, fun _ h => False.elim h⟩
+
+theorem sevenOnlyCandidate : ¬ criterion.applicable sevenOnly ∧ criterion.property sevenOnly := by
+  constructor
+  · intro app
+    obtain ⟨N, hn, large⟩ := app.2.1 8
+    obtain rfl : N = 7 := hn
+    omega
+  · refine ⟨8, by decide, fun N hN h₈ => ?_⟩
+    obtain rfl : N = 7 := hN
+    omega
+
+theorem allZeroFails : ¬ criterion.property allRings := by
+  rintro ⟨B, h₆, test⟩
+  obtain ⟨Q, h₃, above⟩ := tripleZ (show 3 ≤ B by omega)
+  apply above (test B (show 0 < B by omega) le_rfl Q h₃ ?_)
+  change (0 * Q - Q * 0) ∈ _
+  simp only [zero_mul, mul_zero, sub_zero]
+  exact Submodule.zero_mem _

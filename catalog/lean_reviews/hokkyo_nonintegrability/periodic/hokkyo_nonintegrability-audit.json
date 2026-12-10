@@ -1,0 +1,205 @@
+{
+  "payload": {
+    "stage": "hokkyo_nonintegrability-audit",
+    "parent": "04bb4ed3558b7ff8e372d3ba174400e790dfeef7b0e325e6c25981b6b3bb44df",
+    "prompt_sha256": "c2178622214b87e57c4bb04b477338867b2e5e1fa1ab192ba1aa818e67600fba",
+    "model": "gpt-6.2-astra",
+    "session": "01a26084-f564-77d3-b306-739ec458a196",
+    "answer": {
+      "checks": {
+        "applicable": {
+          "status": "match",
+          "location": "Scope 1–4; Applicable, IsBondDensity, IsStrictPart, InjectiveInteraction, TwoLocalUnique",
+          "evidence": "One Hermitian density generates every allowed ring of size at least two. The same strict component is used for both endpoint tests and the eventual two-local uniqueness equality.",
+          "left_to_right": "Choose the published density h and its Hilbert–Schmidt projection t. The residual is one-local on two sites. Each endpoint commutator test gives the corresponding Commute implication, and the set equality gives the biconditional for every complex X.",
+          "right_to_left": "The two-site one-local space has orthogonal complement End₀⊗End₀, by End(V)=ℂI⊕End₀. Thus IsStrictPart selects exactly the published projection. The biconditional identifies the entire solution space with the complex multiples of its directed bond sum. Density generation gives range at most two, and every one-site Hamiltonian is already one-local."
+        },
+        "property": {
+          "status": "match",
+          "location": "Criterion condition; Satisfies",
+          "evidence": "Both use one B≥6 followed by every allowed N≥B and every complex Q in the three-local space.",
+          "left_to_right": "Use the published B. For each Lean Q and proof that its commutator lies in rangeLE 2, the condition gives Q∈rangeLE 2.",
+          "right_to_left": "Use the Lean witness B and instantiate its implication at the published N and Q. No symmetry, Hermiticity or uniformity of Q is required."
+        },
+        "negation": {
+          "status": "match",
+          "location": "Satisfies; blind negation and both natural-tree negations",
+          "evidence": "For fixed H, failure means every B≥6 admits an allowed N≥B and Q∈L₃∖L₂ with [H_N,Q]∈L₂. An in-scope counterexample additionally requires Applicable H.",
+          "left_to_right": "A witness above each proposed cutoff falsifies its universal implication, including when the commutator is zero.",
+          "right_to_left": "Negating the existential cutoff and then the universal implication yields N and Q for each cutoff. The size and operator may change with the cutoff."
+        },
+        "uniformity": {
+          "status": "match",
+          "location": "Applicable, IsBondDensity, TwoLocalUnique, Satisfies",
+          "evidence": "H.dim, h and its strict part are fixed across sizes. B₂ governs applicability and B governs the property. Neither cutoff depends on the tested size or operator.",
+          "left_to_right": "Reuse the published h, strict part and respective cutoffs before instantiating the universal size binders.",
+          "right_to_left": "Extract the witnesses outside those binders. The scalar in TwoLocalUnique is inside the N,X binders and may depend on both."
+        },
+        "core": {
+          "status": "match",
+          "location": "ChainFamily, Op, Op.embed, Boundary.starts, Chain.offset, Chain.shift, Chain.translationSum, Chain.rangeLE",
+          "evidence": "Op indexes complex matrices by all configurations. embed enforces equality outside the embedded interval. Periodic starts contains every site and offset reduces modulo N. rangeLE takes the complex span of the identity and arbitrary embedded interval matrices.",
+          "left_to_right": "Each supported term supplies a start and a local matrix. Intervals covering the ring use length N. Summing the embedded matrices gives the published local space or, for a fixed density, the directed bond sum.",
+          "right_to_left": "Every generator is supported on its cyclic interval, and complex linear combinations allow site-dependent coefficients. At N=2 both directed starts count. At N=1 IsBondDensity imposes no two-site sum."
+        },
+        "clause_placement": {
+          "status": "match",
+          "location": "criterion = Criterion.mk Applicable Satisfies",
+          "evidence": "The first field holds the structural assumptions, including eventual two-local uniqueness. The second holds the eventual three-local implication.",
+          "left_to_right": "Check scope clauses 1–4 in applicable and evaluate the displayed criterion condition in property.",
+          "right_to_left": "Projecting the two fields recovers those separate predicates. Satisfies can be evaluated even when Applicable is false."
+        },
+        "typed_scope": {
+          "status": "match",
+          "location": "registered_boundaries.periodic; criterion type; ChainFamily.hamiltonian",
+          "evidence": "The periodic entry accepts ChainFamily .periodic. Its single dimension and full configuration matrices encode the shared on-site space and unconstrained tensor product.",
+          "left_to_right": "Represent a published periodic family using its dimension, positive allowed sizes and full-basis Hamiltonians.",
+          "right_to_left": "Read the boundary from the type and the dimension and sizes from the family. Applicable supplies d≥2 and unboundedness."
+        },
+        "degeneracy": {
+          "status": "match",
+          "location": "Exact-range example; Chain.rangeLE; InjectiveInteraction; Satisfies",
+          "evidence": "On N≥6, Z₀+Z₂ is a sum of one-site generators and is nonscalar, hence has exact range one. A zero commutator belongs to L₂. A zero strict interaction fails endpoint injectivity for d≥2.",
+          "left_to_right": "A decomposition into terms of length at most k gives membership in the span. In particular the separated summands of Z₀+Z₂ are each admitted.",
+          "right_to_left": "Span membership gives a finite decomposition into generators. Subtracting Lᵣ₋₁ from Lᵣ therefore enforces the minimum achievable range. No nonzero-commutator guard removes commuting witnesses."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean correspondence table; reference reconstruction; IsStrictPart, TranslationInvariant, IsBondDensity",
+          "evidence": "The projection is characterized using the complementary one-local space. The reference explicitly checks range while the entry explicitly checks translation. Their shared directed density sum implies both at N≥2.",
+          "left_to_right": "In the reference, shifting both configurations permutes all bond starts, proving TranslationInvariant. At N=1 the shift is the identity. Orthogonal projection onto the strict space gives the residual and orthogonality tests in IsStrictPart.",
+          "right_to_left": "Each directed embedding lies in rangeLE 2, hence so does their sum. At N=1 the full operator is one-local. The complementary-space characterization gives the specified projection. These reconstruction differences yield no counterexample to the entry."
+        },
+        "0:structure:applicable.domain": {
+          "status": "match",
+          "location": "Tree 0 applicability binder; Applicable input",
+          "evidence": "The natural tree specifies the periodic boundary in its body.",
+          "left_to_right": "Specialize chainFamily to its periodic instance.",
+          "right_to_left": "A ChainFamily .periodic supplies that instance with its boundary fixed."
+        },
+        "0:structure:applicable.body": {
+          "status": "match",
+          "location": "Tree 0 scope conjunction and quotient kernel; Applicable and TwoLocalUnique",
+          "evidence": "Family fields encode the fixed dimension, positive sizes and full space. Unboundedness implies nonemptiness. The quotient-kernel equality is tested elementwise.",
+          "left_to_right": "Use the common dimension and density witnesses. Commutation with the cyclic shift gives equality of simultaneously shifted matrix entries. Kernel membership means X∈L₂, X⊥L₁ and [H,X]∈L₂. The span consists exactly of scalar multiples, yielding both implications.",
+          "right_to_left": "Read d from H.dim and take the unboundedness witness at zero for nonemptiness. Shifted-entry equality gives translation symmetry. Density generation gives locality, automatic at N=1. The residual and orthogonality recover the strict projection, the two Fin 2 sites exhaust the endpoints, and the biconditional gives kernel equality at the same B₂."
+        },
+        "0:structure:property.domain": {
+          "status": "match",
+          "location": "Tree 0 property input; Satisfies input",
+          "evidence": "The property is evaluated on the periodic entry.",
+          "left_to_right": "Instantiate H at the registered periodic boundary.",
+          "right_to_left": "Use the typed H as the periodic family of the tree."
+        },
+        "0:structure:property.body.domain": {
+          "status": "match",
+          "location": "Tree 0 existential Nat binder; blind bounded cutoff binder",
+          "evidence": "Both require B≥6.",
+          "left_to_right": "Pair B with its bound to inhabit the restricted domain.",
+          "right_to_left": "Extract the natural value and its proof of the bound."
+        },
+        "0:structure:property.body.body": {
+          "status": "match",
+          "location": "Tree 0 size guard and localSpace implication; Satisfies",
+          "evidence": "The blind size binder incorporates allowed membership and N≥B. Its rangeLE 3 is the published complex span.",
+          "left_to_right": "For a restricted size use its bound to discharge the tree's guard, then apply the implication to the same Q.",
+          "right_to_left": "Given N∈S and B≤N, instantiate the restricted binder and use the commutator membership hypothesis to conclude Q∈L₂."
+        },
+        "1:structure:applicable.domain": {
+          "status": "match",
+          "location": "Tree 1 applicability binder; Applicable input",
+          "evidence": "Tree 1 explicitly selects periodic chains with no physical constraint.",
+          "left_to_right": "Encode the periodic family on its full tensor-product basis.",
+          "right_to_left": "The periodic type and full configuration matrices supply the stated system."
+        },
+        "1:structure:applicable.body": {
+          "status": "match",
+          "location": "Tree 1 strict cofinality and preimage equality; Applicable",
+          "evidence": "Strict and weak cofinality agree on ℕ. The restricted preimage uses the same three membership tests as TwoLocalUnique.",
+          "left_to_right": "N>M implies M≤N. Use the fixed dimension, common density and projected strict component. Expand the preimage equality at each X into the two implications, and test the two endpoint maps at sites 0 and 1.",
+          "right_to_left": "Request a size ≥M+1 to obtain N>M. Read positivity and the common dimension from H. Density generation gives two-locality for N≥2 and N=1 is automatic. Simultaneous cyclic shifts give translation invariance. The orthogonal decomposition recovers the projection and the biconditional gives the preimage equality. The same B₂ works after h and its component are fixed."
+        },
+        "1:structure:property.domain": {
+          "status": "match",
+          "location": "Tree 1 property input; Satisfies input",
+          "evidence": "The tree's chainFamily input is instantiated at periodic.",
+          "left_to_right": "Use the registered periodic instance of the binder.",
+          "right_to_left": "Interpret the typed family as that instance."
+        },
+        "1:structure:property.body.domain": {
+          "status": "match",
+          "location": "Tree 1 natural cutoff; blind restricted cutoff",
+          "evidence": "The explicit lower-bound conjunct is the predicate of the restricted binder.",
+          "left_to_right": "Package the natural witness with 6≤B.",
+          "right_to_left": "Unpack the witness and use its bound as the first conjunct."
+        },
+        "1:structure:property.body.body": {
+          "status": "match",
+          "location": "Tree 1 guarded allowed-size binder; Satisfies",
+          "evidence": "The complex operator space, commutator and conclusion agree at each qualifying size.",
+          "left_to_right": "A restricted N supplies allowed membership and the guard. Apply the tree at that N to each Q∈rangeLE 3.",
+          "right_to_left": "Combine allowed membership with the assumed guard and instantiate the restricted universal. Expand the matrix commutator as H_N Q−Q H_N."
+        },
+        "probe:case-60": {
+          "status": "match",
+          "location": "First test row; case-60",
+          "evidence": "The probe predicts failure, as published. Exact range one implies membership in L₂.",
+          "left_to_right": "Above each B the given Q violates the implication because Q∉L₂.",
+          "right_to_left": "The probe uses precisely the row's cofinal witnesses. General failure only guarantees commutator membership in L₂, which is sufficient."
+        },
+        "probe:case-61": {
+          "status": "match",
+          "location": "Second test row; case-61",
+          "evidence": "The probe predicts success, as published, including when the exceptional set is empty.",
+          "left_to_right": "Choose B≥6 strictly above all exceptions, or B=6 for the empty set.",
+          "right_to_left": "A successful B puts all exceptional allowed sizes below B, a finite subset of ℕ."
+        },
+        "probe:contrast": {
+          "status": "match",
+          "location": "Both test rows; contrast probe",
+          "evidence": "An existential cutoff tolerates finitely many exceptions. Fixing B=6 is an intentional control.",
+          "left_to_right": "Cofinal exceptions defeat every cutoff. Finitely many can all be passed.",
+          "right_to_left": "Failure at one size ≥6 defeats the fixed-six control. Failure of the original requires exceptions above every proposed cutoff."
+        }
+      },
+      "candidate": {
+        "family": "Periodic qubits, S={7}, H₇=0 on the full tensor product.",
+        "applicable": false,
+        "property": true,
+        "derivation": "There is no allowed size ≥8, so unboundedness fails. The same fact makes B=8 a valid witness for Satisfies, even though Q=Z₀Z₁Z₂ violates the local implication at size 7. This Pauli string lies in L₃ and is orthogonal to L₂ because each two-site generator misses at least one of its traceless factors."
+      },
+      "mutations": [
+        {
+          "change": "Fix the property cutoff at six.",
+          "discriminating_test": "Evaluate property on the candidate S={7}, H₇=0.",
+          "reason": "The original passes with B=8. The control includes size 7, where Z₀Z₁Z₂ has exact range three and commutes with H₇."
+        },
+        {
+          "change": "Choose the property cutoff B≥6 separately after each allowed N, retaining the guard B≤N.",
+          "discriminating_test": "Take periodic qubits with all positive sizes and H_N=0.",
+          "reason": "The control passes by choosing B=max(6,N+1). The original fails because every common B admits N≥B with the commuting exact-range-three string Z₀Z₁Z₂."
+        },
+        {
+          "change": "Move the unbounded-size requirement from applicability into the property as a conjunct.",
+          "discriminating_test": "Evaluate the property field on the candidate with S={7}.",
+          "reason": "The original property is true with B=8. The moved conjunct makes the property false independently of the cutoff."
+        }
+      ],
+      "coverage": [
+        {
+          "row": "Cofinal exact-range-three witnesses with exact-range-one commutator",
+          "lean_theorem": "The correspondence table identifies not_of_cofinal_range_one. Its proof body is outside the supplied graph.",
+          "probe": "case-60 and contrast give the published failure result by logical reasoning. No numerical evaluation is supplied.",
+          "mathematical_obligation": "For a concrete in-scope family, establish applicability and produce the stated witness above every cutoff. L₁⊆L₂ then gives the violating antecedent."
+        },
+        {
+          "row": "Only finitely many exceptional allowed sizes in scope",
+          "lean_theorem": "The correspondence table identifies of_finite_exceptions. Its proof body is outside the supplied graph.",
+          "probe": "case-61 and contrast give the published success result by choosing a cutoff above the exceptions. No numerical evaluation is supplied.",
+          "mathematical_obligation": "For a concrete in-scope family, establish applicability and finiteness of the entire exceptional set. Beyond its bound, a violation would itself be an exception."
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEANLK7Mp0dVayNHvF5hGxUzGYVQY0D1e8R1KU\nPgHPq3N3EnKuQg2HJm5CQY9aITgmDRUqZ873km/XGPUJOtiL8B\n-----END SSH SIGNATURE-----\n"
+}

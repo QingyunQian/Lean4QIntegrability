@@ -69,3 +69,15 @@ On every allowed ring beyond the threshold, any operator of range at most three 
 ## Sources and rationale
 
 Akihiro Hokkyo, `Hokkyo2025`, Section II.2. Equation (4) gives injectivity on each side of a bond, and Eqs. (5)–(6) give two-local uniqueness. Under those hypotheses Theorem 1 excludes conserved operators of every exact range $3\le k\le N/2$ on a ring where the three-site test holds. This conclusion supplies the nonintegrable label. The paper treats individual periodic rings and permits site-dependent interactions and non-Hermitian Hamiltonians. Here a single self-adjoint nearest-neighbor density generates the Hamiltonians by summation around each ring of size at least two, and the test and uniqueness assumption each hold from their own threshold of at least six. A scalar part of the density drops out of all commutators and of its strict two-site projection. [Section II.2 and Theorem 1](https://arxiv.org/html/2501.18400v3#S2.SS2)
+
+## Lean correspondence
+
+| Specification | Lean declaration |
+| --- | --- |
+| Unconstrained periodic chains | `Applicable` takes a `ChainFamily .periodic`, checks its dimension and unbounded size set, and requires a self-adjoint, translation-invariant Hamiltonian at every allowed size. `TranslationInvariant` shifts both matrix configurations by one site. |
+| Density and its strict component | `ReshetikhinCondition.IsBondDensity` identifies one self-adjoint density that generates all rings of size at least two. `IsStrictPart` places its component in the span of traceless tensor products and requires the residual to be Hilbert–Schmidt orthogonal to that span. |
+| Structural assumptions | `InjectiveInteraction` tests traceless matrices at each endpoint. `TwoLocalUnique` identifies the entire solution space at each sufficiently large size with all complex multiples of the strict interaction sum. |
+| Criterion condition | `Satisfies` chooses the common size threshold before quantifying over sizes and the full complex `Chain.rangeLE` space. It checks the range of the commutator. |
+| Test cases | `not_of_cofinal_range_one` excludes every threshold using cofinal witnesses. `of_finite_exceptions` takes a threshold above the finite exceptional set. |
+
+The periodic entry is `HokkyoNonintegrability.criterion`. [Criterion definition](../../Lean4QIntegrability/Criteria/HokkyoNonintegrability/Basic.lean) · [Test cases](../../Lean4QIntegrability/Criteria/HokkyoNonintegrability/Examples.lean) · [Registration](hokkyo_nonintegrability.toml)

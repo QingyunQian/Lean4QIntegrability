@@ -1,0 +1,3 @@
+theorem allZeroSizewise : criterion.property allRings := by
+  intro N _hN
+  exact ⟨max 6 (N + 1), le_max_left _ _, fun guard => by omega⟩

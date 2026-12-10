@@ -1,0 +1,354 @@
+{
+  "payload": {
+    "stage": "hokkyo_nonintegrability-move_dimension-blind",
+    "parent": "02a3ab0939b2b9780b54765c3e1b00af1f960b4489af96ba21c598b9c1b68970",
+    "prompt_sha256": "ecda47218e124171056478bc6e96784b2d0ea85c9da492fc4aac43fccc47fc83",
+    "model": "gpt-6.2-astra",
+    "session": "01a26086-84ca-76e3-b911-d4be36bd66b5",
+    "answer": {
+      "applicable": {
+        "op": "given",
+        "name": "H",
+        "domain": "ChainFamily(periodic)",
+        "depends": [],
+        "body": {
+          "op": "and",
+          "args": [
+            {
+              "op": "forall",
+              "name": "m",
+              "domain": "ℕ",
+              "depends": [],
+              "body": {
+                "op": "exists",
+                "name": "n",
+                "domain": "sizes(@H)",
+                "depends": [
+                  "H",
+                  "m"
+                ],
+                "body": {
+                  "op": "atom",
+                  "text": "@m ≤ @n"
+                }
+              }
+            },
+            {
+              "op": "forall",
+              "name": "n",
+              "domain": "sizes(@H)",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "atom",
+                    "text": "hamiltonian(@H,@n) is Hermitian"
+                  },
+                  {
+                    "op": "forall",
+                    "name": "x",
+                    "domain": "Fin(@n) → Fin(dim(@H))",
+                    "depends": [
+                      "H",
+                      "n"
+                    ],
+                    "body": {
+                      "op": "forall",
+                      "name": "y",
+                      "domain": "Fin(@n) → Fin(dim(@H))",
+                      "depends": [
+                        "H",
+                        "n"
+                      ],
+                      "body": {
+                        "op": "atom",
+                        "text": "hamiltonian(@H,@n)[@x ∘ offset(·,1), @y ∘ offset(·,1)] = hamiltonian(@H,@n)[@x,@y]"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "op": "exists",
+              "name": "h",
+              "domain": "Op(Fin(dim(@H)),Fin(2))",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "exists",
+                "name": "g",
+                "domain": "Op(Fin(dim(@H)),Fin(2))",
+                "depends": [
+                  "H",
+                  "h"
+                ],
+                "body": {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "atom",
+                      "text": "@h is Hermitian"
+                    },
+                    {
+                      "op": "forall",
+                      "name": "n",
+                      "domain": "sizes(@H) ∩ [2,∞)",
+                      "depends": [
+                        "H"
+                      ],
+                      "body": {
+                        "op": "atom",
+                        "text": "translationSum(periodic,@n,@h) = hamiltonian(@H,@n)"
+                      }
+                    },
+                    {
+                      "op": "atom",
+                      "text": "@h − @g ∈ rangeLE(Fin(dim(@H)),periodic,2,1)"
+                    },
+                    {
+                      "op": "forall",
+                      "name": "B",
+                      "domain": "rangeLE(Fin(dim(@H)),periodic,2,1)",
+                      "depends": [
+                        "H"
+                      ],
+                      "body": {
+                        "op": "atom",
+                        "text": "trace(@B† * @g) = 0"
+                      }
+                    },
+                    {
+                      "op": "forall",
+                      "name": "A",
+                      "domain": "traceless complex square matrices indexed by Fin(dim(@H))",
+                      "depends": [
+                        "H"
+                      ],
+                      "body": {
+                        "op": "and",
+                        "args": [
+                          {
+                            "op": "implies",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "Commute(@g,site(@A,0))"
+                              },
+                              {
+                                "op": "atom",
+                                "text": "@A = 0"
+                              }
+                            ]
+                          },
+                          {
+                            "op": "implies",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "Commute(@g,site(@A,1))"
+                              },
+                              {
+                                "op": "atom",
+                                "text": "@A = 0"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "op": "exists",
+                      "name": "K",
+                      "domain": "natural numbers ≥ 6",
+                      "depends": [
+                        "H",
+                        "g"
+                      ],
+                      "body": {
+                        "op": "forall",
+                        "name": "n",
+                        "domain": "sizes(@H) ∩ [@K,∞)",
+                        "depends": [
+                          "H",
+                          "K"
+                        ],
+                        "body": {
+                          "op": "forall",
+                          "name": "Q",
+                          "domain": "Op(Fin(dim(@H)),Fin(@n))",
+                          "depends": [
+                            "H",
+                            "n"
+                          ],
+                          "body": {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "implies",
+                                "args": [
+                                  {
+                                    "op": "and",
+                                    "args": [
+                                      {
+                                        "op": "atom",
+                                        "text": "@Q ∈ rangeLE(Fin(dim(@H)),periodic,@n,2)"
+                                      },
+                                      {
+                                        "op": "forall",
+                                        "name": "B",
+                                        "domain": "rangeLE(Fin(dim(@H)),periodic,@n,1)",
+                                        "depends": [
+                                          "H",
+                                          "n"
+                                        ],
+                                        "body": {
+                                          "op": "atom",
+                                          "text": "trace(@B† * @Q) = 0"
+                                        }
+                                      },
+                                      {
+                                        "op": "atom",
+                                        "text": "[hamiltonian(@H,@n),@Q] ∈ rangeLE(Fin(dim(@H)),periodic,@n,2)"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "op": "exists",
+                                    "name": "c",
+                                    "domain": "ℂ",
+                                    "depends": [
+                                      "H",
+                                      "g",
+                                      "n",
+                                      "Q"
+                                    ],
+                                    "body": {
+                                      "op": "atom",
+                                      "text": "@Q = @c • translationSum(periodic,@n,@g)"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "op": "implies",
+                                "args": [
+                                  {
+                                    "op": "exists",
+                                    "name": "c",
+                                    "domain": "ℂ",
+                                    "depends": [
+                                      "H",
+                                      "g",
+                                      "n",
+                                      "Q"
+                                    ],
+                                    "body": {
+                                      "op": "atom",
+                                      "text": "@Q = @c • translationSum(periodic,@n,@g)"
+                                    }
+                                  },
+                                  {
+                                    "op": "and",
+                                    "args": [
+                                      {
+                                        "op": "atom",
+                                        "text": "@Q ∈ rangeLE(Fin(dim(@H)),periodic,@n,2)"
+                                      },
+                                      {
+                                        "op": "forall",
+                                        "name": "B",
+                                        "domain": "rangeLE(Fin(dim(@H)),periodic,@n,1)",
+                                        "depends": [
+                                          "H",
+                                          "n"
+                                        ],
+                                        "body": {
+                                          "op": "atom",
+                                          "text": "trace(@B† * @Q) = 0"
+                                        }
+                                      },
+                                      {
+                                        "op": "atom",
+                                        "text": "[hamiltonian(@H,@n),@Q] ∈ rangeLE(Fin(dim(@H)),periodic,@n,2)"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "property": {
+        "op": "given",
+        "name": "H",
+        "domain": "ChainFamily(periodic)",
+        "depends": [],
+        "body": {
+          "op": "and",
+          "args": [
+            {
+              "op": "atom",
+              "text": "2 ≤ dim(@H)"
+            },
+            {
+              "op": "exists",
+              "name": "N",
+              "domain": "natural numbers ≥ 6",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "forall",
+                "name": "n",
+                "domain": "sizes(@H) ∩ [@N,∞)",
+                "depends": [
+                  "H",
+                  "N"
+                ],
+                "body": {
+                  "op": "forall",
+                  "name": "Q",
+                  "domain": "rangeLE(Fin(dim(@H)),periodic,@n,3)",
+                  "depends": [
+                    "H",
+                    "n"
+                  ],
+                  "body": {
+                    "op": "implies",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "[hamiltonian(@H,@n),@Q] ∈ rangeLE(Fin(dim(@H)),periodic,@n,2)"
+                      },
+                      {
+                        "op": "atom",
+                        "text": "@Q ∈ rangeLE(Fin(dim(@H)),periodic,@n,2)"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "negation": "Exhibit an applicable periodic family H for which either dim(H) < 2 or, for every natural cutoff N ≥ 6, there is an n ∈ sizes(H) with n ≥ N and an operator Q in the periodic range-at-most-3 subspace at n but outside its range-at-most-2 subspace, such that the commutator [hamiltonian(H,n),Q] belongs to the range-at-most-2 subspace. The size and operator may vary with the cutoff.",
+      "ambiguities": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECF2g+AYqJm25GLcGm2475I8KRYoiXxQbkVJu\nHYYkMe71BZNXTeViVB+kszi2meTY38zRyt4UjovhD7OZfgpAoP\n-----END SSH SIGNATURE-----\n"
+}

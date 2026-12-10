@@ -1,0 +1,7 @@
+theorem sevenOnlyFixedFails : ¬ criterion.property sevenOnly := by
+  intro test
+  obtain ⟨Q, h₃, above⟩ := tripleZ (by decide : 3 ≤ 7)
+  apply above (test 7 rfl (by decide) Q h₃ ?_)
+  change (0 * Q - Q * 0) ∈ _
+  simp only [zero_mul, mul_zero, sub_zero]
+  exact Submodule.zero_mem _

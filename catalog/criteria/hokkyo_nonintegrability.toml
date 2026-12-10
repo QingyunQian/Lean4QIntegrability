@@ -1,0 +1,6 @@
+id = "HokkyoNonintegrability"
+module = "Lean4QIntegrability.Criteria.HokkyoNonintegrability.Basic"
+description = "Tests whether an operator of exact range three can have commutator of range at most two on arbitrarily large rings, under injectivity and two-local uniqueness."
+
+[boundaries]
+periodic = "HokkyoNonintegrability.criterion"

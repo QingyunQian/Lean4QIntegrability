@@ -18,5 +18,15 @@
       "reason": "核对了 Core/Catalog/Relation.lean 的 Criterion.Excludes 与 catalog/knowledge/README.md「Meaning」中 excludes 一条：对每个链族 H，若额外假设 hyp(H) 成立，H 同时在 A 和 B 的适用范围内，且满足 A 的条件，则 H 不满足 B 的条件。Lean 定义的五个前提和结论与之逐项一致，量词范围是全部链族，没有额外假设时 hyp 取恒真。Criterion.Excludes.symm 说明定义对两个判据对称，与文档中 excludes 对称、按字母序填写一致。首次有关系命题使用该定义，按规定签批。"
     },
     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAAOcmVsYXRpb24taHVtYW4AAAAAAAAABnNoYTUxMgAAAFMAAAAL\nc3NoLWVkMjU1MTkAAABADdyH6Hq2IiOvwUnrwxDNe0zSUoNUVM0DYlx1eqbE3T4BFLETur\nQB63DUlRcvSQ7LGc5MvqH6CMvV80psnfnNDA==\n-----END SSH SIGNATURE-----\n"
+  },
+  {
+    "payload": {
+      "approved": {
+        "Lean4QIntegrability.Criterion.Implies": "def 13e1da1ab8f21da4"
+      },
+      "reviewer": "Yupeng Wang",
+      "reason": "已核对 Criterion.Implies：对同一链族 H，在额外前提成立、源判据适用且成立时，要求目标判据同时适用且成立。量词、蕴含方向及适用范围均与知识库约定一致。"
+    },
+    "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAAOcmVsYXRpb24taHVtYW4AAAAAAAAABnNoYTUxMgAAAFMAAAAL\nc3NoLWVkMjU1MTkAAABA4u6KB4Z5JWu9f8PwKj8xu/JJZYqmZ2xmreMjyNGYczgW/Vv9bs\nc+s4JYC4jrJekPDV+0EznwNbpywB19gtrKDQ==\n-----END SSH SIGNATURE-----\n"
   }
 ]
