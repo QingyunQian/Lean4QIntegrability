@@ -10,7 +10,7 @@
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 114.3,
+  "seconds": 105.64,
   "boundary": "periodic",
   "condition": "chiralFullRankAxial",
   "criterion": "NoHigherLocalCharges",
