@@ -6,10 +6,12 @@ with the tools of that commit.
 """
 
 import inspect
+import io
 import json
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 from pathlib import Path
 
@@ -18,8 +20,7 @@ from model_review.signatures import authenticated
 from model_review.storage import read
 
 # Signed policy fingerprint -> (commit that holds those tools, the (target, boundary)
-# pairs whose reports were issued with them). Empty while every report binds the
-# current tools.
+# pairs whose reports were issued with them).
 ARCHIVES = {
     # Issued before a model kept each boundary in a directory of its own.
     "7625c5cf900005aebab44e6a18d1939c19ea3328b363537735263208cef465ab": (
@@ -27,6 +28,59 @@ ARCHIVES = {
         {("reshetikhin_condition", "periodic")},
     ),
 }
+
+
+# Reports from per-boundary and per-subdomain reviews before higher-dimensional
+# basis labels were supported. Each entry binds its own target files as well as
+# the common tools; new reports use the current code.
+BASIS_REVIEW_COMMIT = "db1ea5b5e134f3b6c1caa159eed01f888bbf6bdb"
+BASIS_REVIEW_POLICIES = {
+    ("generalized_reshetikhin_condition", "periodic"): "1bdbddbf99f40eb3355fd07c0c63b3f9e07e85c52b8db9452652b34f85efc603",
+    ("hokkyo_nonintegrability", "periodic"): "56c8415a0981d363047a876de7faf7bbd617c235622d44923da9cc2fe0b44544",
+    ("local_conserved_quantity_hierarchy", "openFree"): "b5a0633edc5d9405de8ec5947450b447ba3014b9b1da32aab801e4a2ba068537",
+    ("local_conserved_quantity_hierarchy", "periodic"): "342cc97b8bc1be93d7a99cc7dda2325cd36a70e45368f06760f0e164e5391796",
+    ("no_higher_local_charges", "openFree"): "db5e041614f096fd8d3013fb0e621d7d0f0c7e677e71408547c139d905d7013e",
+    ("no_higher_local_charges", "periodic"): "38e56fedbf65910749a6723e71250ba25f9419d769be41570656737865693981",
+    ("parametrized_reshetikhin_condition", "periodic"): "9a96479e10f687528e90bf9c0c34852cb66eda0e3a436e45ce33e87ad56c72a1",
+    ("spin_half_nearest_neighbor", "conditions/chiralFullRankAxial"): "16cad6e007eefc449fa53ebe779c9e50a54d1cdbe80129caa76465f0aa60384c",
+    ("spin_half_nearest_neighbor", "conditions/chiralFullRankNonaxial"): "e9c0e7fd91b093646705c5ea1bef538de9a547a0bbaa1f94c50450ed74bd8c03",
+    ("spin_half_nearest_neighbor", "conditions/chiralPlanarNormalField"): "62f653356f67f9e99d3506c693c6c8f033c7b811d9265e476770a32d7a4648c9",
+    ("spin_half_nearest_neighbor", "conditions/chiralRankOneInPlaneField"): "3cc135969ef47e2b4b48e9363d94986fb714ca91e023d72e0f6a784fe24c2f3c",
+    ("spin_half_nearest_neighbor", "conditions/chiralRankTwoInPlaneField"): "3997d66abbd846a354645a570e8329016d740cd028fc1ad765b2faf29fa8ca29",
+    ("spin_half_nearest_neighbor", "conditions/freeSpins"): "dce2e9d3f63e5cedfb5083fe6bac699344e9f10eb75b6b7da5b6ef689cadff0d",
+    ("spin_half_nearest_neighbor", "conditions/isingLongitudinal"): "fc69ccd68adb7fc2e6b1aa7591bde50ec1b19505d000d2cc700cb8794cae1f00",
+    ("spin_half_nearest_neighbor", "conditions/isingMixed"): "f70b7b57e8bfc7a54199d91b5681ab728bdca6e147cefdb3cdd61fe1ae2266c0",
+    ("spin_half_nearest_neighbor", "conditions/isingTransverse"): "fe3c6e6f694e8a4cec006b7b234ec310d9e7c359ab1d326ab9405715a324ba8a",
+    ("spin_half_nearest_neighbor", "conditions/nonsymmetricExchange"): "ce2431cc97a5731ef4f7fe031c7a97a6885bfed4d46f6aca7d29a524b8f430d9",
+    ("spin_half_nearest_neighbor", "conditions/rankTwoDifferentKernels"): "aa129fed80ada1866fbf790d5cda74df4b187924f32c0799e67600db69c1a82a",
+    ("spin_half_nearest_neighbor", "conditions/symmetricExchange"): "0b79ee945a2020002d4acf151278aea9b44afb1ff84c04082dea2dab483bc5af",
+    ("spin_half_nearest_neighbor", "conditions/xxx"): "c6157adcd4dcc921f4887c317fc219258b14a48821b0793a92f9370d68dfa07e",
+    ("spin_half_nearest_neighbor", "conditions/xxzAxialField"): "4746309ac8f74defd67a23bfcab3a9b5094a31001374cd3269fbc40984fcc371",
+    ("spin_half_nearest_neighbor", "conditions/xxzOffAxisField"): "a4b59053e9999092e43ff9319bdf34c9ef26f0d2fc44a60f61c9b8d0e53a98b1",
+    ("spin_half_nearest_neighbor", "conditions/xyInPlaneComponent"): "5c386c87821f7c0921130c8798626ebc1d3aad72ab2f4e6855a4dbe7b523e88f",
+    ("spin_half_nearest_neighbor", "conditions/xyNormalField"): "fa083fa117f84a725838de5bd60d13fea0aae18da6b1b7972604b0ccc1a99ee4",
+    ("spin_half_nearest_neighbor", "conditions/xyzNonzeroField"): "d20faa37b5e98385054a4288ba603afbabb45bdc96b69d7510b407643d6ad8bd",
+    ("spin_half_nearest_neighbor", "conditions/xyzZeroField"): "cdb736763d57a654026bc1b937b9b40efc469805dcefcf1e1bbd7183315777b3",
+    ("spin_half_nearest_neighbor", "openFree"): "7b7f8df5d305e7550212cb6b1848df3461ddb1dbb798b13351c2eb2706d382c3",
+    ("spin_half_nearest_neighbor", "periodic"): "f031d53724073b72c26b1f74407c81e6738e67ca7dd3976a969c375b0006c5b6",
+    ("three_local_conserved_quantity", "periodic"): "4f4f21c184bdcc3e034093d96b9015e007bd7b4bae51619983bb4c53de115bb9",
+    ("xxz", "conditions/staggeredField"): "fa66ae918481da2705e8f2828b0b5909ebc9c6f182f8b281ba0f4e1810b5c8ea",
+    ("xxz", "conditions/xx"): "6aa984935a75ae1a13a7ba5fe01f47a2027ddda100fa76c402eb516dc1d20541",
+    ("xxz", "conditions/xxx"): "f6a986caba73433142bf009b6cfd5a823373b42bf48988b0d85cef8e33508681",
+    ("xxz", "conditions/zeroField"): "2e3e9624d73f91ff704dde71455ef0fd9132c8f42a58f886eca1c72f61d7244d",
+    ("xxz", "conditions/zeroFieldEasyPlane"): "043814581a78c36287a72686839355a98187f349cc7a1107211fb9af5f4753f4",
+    ("xxz", "openFree"): "cd62ff60ec77a9822a1df3c3ed996544a804562a665e5c11b5f385d171e740fa",
+    ("xxz", "periodic"): "344ed3bf5d3118dd4f663ac349986302e93d84195807ba33927b86855f59421d",
+}
+ARCHIVES.update({
+    digest: (BASIS_REVIEW_COMMIT, {entry}) for entry, digest in BASIS_REVIEW_POLICIES.items()
+})
+
+
+def predates_subdomain_reviews(rules):
+    from lean_review.pipeline import fingerprint
+
+    return rules is not None and fingerprint(rules) not in BASIS_REVIEW_POLICIES.values()
 
 
 def published_pilot(name, boundary, work):
@@ -44,7 +98,33 @@ def published_pilot(name, boundary, work):
     return None
 
 
-def replay_pilot(root, name, boundary, work, base, seen, policy):
+def check_target_files(root, name, selection, signed):
+    """Object files are live inputs. The archived tools must still check this object."""
+    from lean_review import conditions, registry
+    from model_review.packet import digest
+
+    if selection.startswith("conditions/"):
+        files = [conditions.check_file(name, selection.split("/")[1])]
+    else:
+        files = registry.files(name, selection)
+    # These two family files implemented the old qubit-only reviewer; they are tools
+    # restored from the archive, just like checks.py. Each object's own files stay live.
+    family_tools = {
+        "tasks/lean_review/targets/spin_half/hooks.py",
+        "tasks/lean_review/targets/spin_half/probes.py",
+    }
+    current = {
+        p.relative_to(root).as_posix(): digest(p.read_bytes()) for p in files
+        if p.relative_to(root).as_posix() not in family_tools
+    }
+    bound = {
+        p: d for p, d in signed.items()
+        if p.startswith("tasks/lean_review/targets/") and p not in family_tools
+    }
+    require(current == bound, f"Review target files changed since the archived review: {name}/{selection}")
+
+
+def replay_pilot(root, name, boundary, work, base, seen, policy, approval_sha=None):
     from lean_review.evidence import upstream
     from lean_review.pipeline import fingerprint
 
@@ -72,23 +152,33 @@ def replay_pilot(root, name, boundary, work, base, seen, policy):
         # the archived command line still imports them. They come from the same commit.
         # So does this table: the one of today lists the report, and the archived
         # command line would hand it on to an archive once more.
-        listed = subprocess.check_output(
-            ["git", "ls-tree", "--name-only", commit, "tasks/lean_review/"],
-            cwd=root,
-            text=True,
-        )
-        unbound = [
-            path
-            for path in [*listed.splitlines(), "tasks/lean_review_versions.py"]
-            if path not in policy and Path(path).suffix in (".py", ".md", ".lean")
-        ]
-        for relative in [*policy, *unbound]:
-            data = subprocess.check_output(
-                ["git", "show", f"{commit}:{relative}"], cwd=root
+        if (name, boundary) in BASIS_REVIEW_POLICIES and expected == BASIS_REVIEW_POLICIES[name, boundary]:
+            check_target_files(root, name, boundary, policy)
+            # Restore the complete historical reviewer, including target discovery.
+            # A subdomain manifest lists the check file but not its enclosing model tables.
+            paths = ["tasks/lean_review", "tasks/review_lean.py", "tasks/lean_review_versions.py",
+                     *(p for p in policy if not p.startswith("tasks/lean_review/"))]
+            archive = subprocess.check_output(["git", "archive", commit, *dict.fromkeys(paths)], cwd=root)
+            with tarfile.open(fileobj=io.BytesIO(archive)) as files:
+                files.extractall(tree, filter="data")
+        else:
+            listed = subprocess.check_output(
+                ["git", "ls-tree", "--name-only", commit, "tasks/lean_review/"],
+                cwd=root,
+                text=True,
             )
-            dest = tree / relative
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(data)
+            unbound = [
+                path
+                for path in [*listed.splitlines(), "tasks/lean_review_versions.py"]
+                if path not in policy and Path(path).suffix in (".py", ".md", ".lean")
+            ]
+            for relative in [*policy, *unbound]:
+                data = subprocess.check_output(
+                    ["git", "show", f"{commit}:{relative}"], cwd=root
+                )
+                dest = tree / relative
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(data)
         output = driver.with_suffix(".json")
         request = [
             name,
@@ -98,6 +188,7 @@ def replay_pilot(root, name, boundary, work, base, seen, policy):
             sorted(seen),
             expected,
             str(output),
+            approval_sha,
         ]
         subprocess.run(
             [sys.executable, driver],
@@ -130,7 +221,20 @@ if __name__ == "__main__":
     from lean_review.pipeline import fingerprint
     from review_lean import policy, review_target
 
-    name, boundary, work, base, previous, expected, output = json.load(sys.stdin)
+    name, boundary, work, base, previous, expected, output, approval_sha = json.load(sys.stdin)
+    seen = set(previous)
+    if boundary.startswith("conditions/"):
+        from lean_review import conditions
+
+        key = boundary.split("/")[1]
+        rules = conditions.policy(name, key)
+        require(fingerprint(rules) == expected, "Archived verifier differs from the signed policy")
+        if approval_sha is not None:
+            decision = conditions.awaiting(name, key, Path(work), approval_sha)
+        else:
+            decision = conditions.review(name, key, Path(work), None, seen)
+        Path(output).write_text(json.dumps([decision, sorted(seen)]))
+        sys.exit(0)
     # Reports issued before the per-target policy bind one policy for all targets,
     # and those issued before the per-boundary policy bind one for all boundaries.
     shared = "rules" in inspect.signature(review_target).parameters
@@ -140,6 +244,15 @@ if __name__ == "__main__":
         fingerprint(rules) == expected and expected in ARCHIVES,
         "Archived verifier differs from the signed policy",
     )
+    if approval_sha is not None:
+        from types import SimpleNamespace
+        from review_lean import awaiting
+
+        _, identity, binding = awaiting(SimpleNamespace(
+            target=name, boundary=boundary, condition=None, work=Path(work), report_sha256=approval_sha
+        ))
+        Path(output).write_text(json.dumps([[identity, binding], sorted(seen)]))
+        sys.exit(0)
     report = Path(work) / name / boundary / "report.json"
     signed = authenticated(read(report), "lean-review")["result"].get("impact")
     if signed is not None:
@@ -147,7 +260,6 @@ if __name__ == "__main__":
         impact.render = lambda: ((), {})
         inventory = pipeline.inventory
         pipeline.inventory = lambda *args: frozen_impact(signed, inventory(*args))
-    seen = set(previous)
     args = [name, boundary, Path(work), None, base, *([rules] if shared else []), seen]
     decision = review_target(*args)
     Path(output).write_text(json.dumps([decision, sorted(seen)]))
