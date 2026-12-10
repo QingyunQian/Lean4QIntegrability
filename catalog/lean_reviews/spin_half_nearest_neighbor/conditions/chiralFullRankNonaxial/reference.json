@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "e672bd45ad23ac2fd3188f3db091210a07760ea242b9cdca00d6c59545a44edb",
+    "model": "gpt-6.2-astra",
+    "session": "01a2619c-06e2-7603-b208-936971b7507b",
+    "answer": {
+      "reference": "fun (p : Parameters) => (∃ i j : Fin 3, p.J i j ≠ p.J j i) ∧ (p.J 0 0 * (p.J 1 1 * p.J 2 2 - p.J 1 2 * p.J 2 1) - p.J 0 1 * (p.J 1 0 * p.J 2 2 - p.J 1 2 * p.J 2 0) + p.J 0 2 * (p.J 1 0 * p.J 2 1 - p.J 1 1 * p.J 2 0) ≠ 0) ∧ ((∃ i j : Fin 3, p.J i 0 * p.J j 0 + p.J i 1 * p.J j 1 + p.J i 2 * p.J j 2 ≠ p.J 0 i * p.J 0 j + p.J 1 i * p.J 1 j + p.J 2 i * p.J 2 j) ∨ (∃ i : Fin 3, (p.J i 0 - p.J 0 i) * p.b 0 + (p.J i 1 - p.J 1 i) * p.b 1 + (p.J i 2 - p.J 2 i) * p.b 2 ≠ 0))",
+      "sizes": null,
+      "rationale": "An unequal pair of transposed entries witnesses nonsymmetry, and the nonzero determinant gives full rank. The disjunction requires either unequal corresponding entries of JJᵀ and JᵀJ or a nonzero component of (J−Jᵀ)b. The latter expresses the field component perpendicular to the antisymmetric axis. The row has no size qualifier, so “apply at every allowed size of either boundary” gives null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEA4rvg2Ct3LuBTR64zUnkNvJ7FwG/ih4nUrSt\nWUnBu7gz1C6JLRc8WbYYvhA4/J6TbgAr49dg/s9IQIpgq2xH8K\n-----END SSH SIGNATURE-----\n"
+}

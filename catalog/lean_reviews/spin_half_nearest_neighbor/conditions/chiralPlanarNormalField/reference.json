@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "1eb452f88a14cce3612228dd1542d09d472712aefc0bc17d8d8298e877cb6a6b",
+    "model": "gpt-6.2-astra",
+    "session": "01a2619c-533c-78d3-90d3-c19374d7d19f",
+    "answer": {
+      "reference": "fun (p : Parameters) => (∃ i j : Fin 3, p.J i j ≠ p.J j i) ∧ ∃ n : Fin 3 → ℝ, (∃ k : Fin 3, n k ≠ 0) ∧ (∀ i : Fin 3, p.J i 0 * n 0 + p.J i 1 * n 1 + p.J i 2 * n 2 = 0) ∧ (∀ i : Fin 3, p.J 0 i * n 0 + p.J 1 i * n 1 + p.J 2 i * n 2 = 0) ∧ (∃ c : ℝ, ∀ i : Fin 3, p.b i = c * n i)",
+      "sizes": null,
+      "rationale": "An unequal pair of transposed entries witnesses nonsymmetry. The row and column equations give a common nonzero normal n, and the field is a scalar multiple of n, including zero when c = 0. The words “at every allowed size of either boundary” apply to this row, so sizes is null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEB+c5iGt8bdw9FLDE4laUixG2y1I1Ai3NBiHC\nN/yGAvh6IPPU9DZqzC14I+xarplFWKI/2dtMUE7WiJGpqwZwwN\n-----END SSH SIGNATURE-----\n"
+}

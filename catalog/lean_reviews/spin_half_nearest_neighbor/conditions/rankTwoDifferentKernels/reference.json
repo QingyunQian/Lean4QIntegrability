@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "934e36460ca66c730f88e296b1ad8b256d84eaf49cb4c781533f6c75dfc09d97",
+    "model": "gpt-6.2-astra",
+    "session": "01a2619c-8ee0-74c0-84c6-e3af6b8bdafe",
+    "answer": {
+      "reference": "fun (p : Parameters) => (∃ i j k l : Fin 3, p.J i k * p.J j l ≠ p.J i l * p.J j k) ∧ (∃ x : Fin 3 → ℝ, (∀ i : Fin 3, p.J i 0 * x 0 + p.J i 1 * x 1 + p.J i 2 * x 2 = 0) ∧ (∃ j : Fin 3, p.J 0 j * x 0 + p.J 1 j * x 1 + p.J 2 j * x 2 ≠ 0))",
+      "sizes": null,
+      "rationale": "A nonzero two-by-two minor gives rank at least two. The witness x satisfies Jx = 0 and Jᵀx ≠ 0, so x is nonzero and the rank is exactly two. At that rank both kernels are lines, so such a witness exists exactly when the lines differ. “In any field” leaves b unrestricted. The row gives no chain-length restriction, so the general phrase “at every allowed size of either boundary” applies."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDSbhEs5yJd/7qPoQG82cuGYPLkx3x8EzHJDL\nu+VTeE8Xwfi3aJNVXAhKTJgm1zlxZz3tZ/KPI4nTxtnSJAWhMI\n-----END SSH SIGNATURE-----\n"
+}

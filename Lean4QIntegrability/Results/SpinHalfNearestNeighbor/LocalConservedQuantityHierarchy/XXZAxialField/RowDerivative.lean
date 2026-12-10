@@ -16,7 +16,8 @@ namespace Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuan
 open XXX (Spin Aux)
 open scoped Matrix.Norms.Elementwise
 
-private noncomputable def insertion {N : ℕ} (f v : Fin N → Aux) (i : Fin N) : Aux :=
+/-- Ordered product of auxiliary matrices with the factor at `i` replaced by `v i`. -/
+noncomputable def insertion {N : ℕ} (f v : Fin N → Aux) (i : Fin N) : Aux :=
   (List.ofFn fun j => if i = j then v j else f j).prod
 
 private theorem insertion_zero {N : ℕ} (f v : Fin (N + 1) → Aux) :
@@ -40,7 +41,8 @@ private theorem matrix_product_derivative {f g : ℂ → Aux} {F G : Aux} {x : �
       (hasDerivAt_pi.mp (hasDerivAt_pi.mp hf a) i).fun_mul
         (hasDerivAt_pi.mp (hasDerivAt_pi.mp hg i) b)
 
-private theorem ordered_derivative {N : ℕ} (f : Fin N → ℂ → Aux) (v : Fin N → Aux)
+/-- The derivative of an ordered row is the sum over its single differentiated factors. -/
+theorem ordered_derivative {N : ℕ} (f : Fin N → ℂ → Aux) (v : Fin N → Aux)
     (x : ℂ) (d : ∀ i, HasDerivAt (f i) (v i) x) :
     HasDerivAt (fun z => (List.ofFn fun i => f i z).prod)
       (∑ i, insertion (fun j => f j x) v i) x := by
