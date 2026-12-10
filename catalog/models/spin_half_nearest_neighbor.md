@@ -94,6 +94,28 @@ Unlisted exchange entries are zero in each row. Field components are ordered as 
 | `openFree` | 2 | $J_{xx}=1,\ \mathbf b=(1,0,0)$ | $H_2\lvert00\rangle$ | $\lvert10\rangle+\lvert01\rangle+\lvert11\rangle$ |
 | `openFree` | 1 | $J_{xy}=1,\ \mathbf b=(1,2,3)$ | $H_1\lvert0\rangle$ | $3\lvert0\rangle+(1+2i)\lvert1\rangle$ |
 
+## Standard forms
+
+This section is a reading aid. Nothing in Lean corresponds to it and neither review reads it. The exact conditions in “Parameters and subdomains” define the subdomains.
+
+A common rotation of the spin axes at all sites acts on $H_N$ as a unitary transformation. It replaces $J$ by $RJR^{\mathsf T}$ and $\mathbf b$ by $R\mathbf b$ for a rotation matrix $R$, and every subdomain condition is invariant under it. A parameter choice lies in a subdomain exactly when some rotation carries it to the form in the row of that subdomain, at values the last column allows. A coefficient that the last column does not restrict is any real number. For symmetric $J$ the rotation makes the exchange matrix diagonal. In the row of `nonsymmetricExchange` it makes the symmetric part of $J$ diagonal, $\boldsymbol\sigma_j=(X_j,Y_j,Z_j)$, and the vector $\mathbf D\in\mathbb R^3$ holds the antisymmetric part of the rotated matrix, with $D_z=(J_{xy}-J_{yx})/2$ and cyclic permutations.
+
+| Subdomain ID | Name | Standard form | Parameter values |
+| --- | --- | --- | --- |
+| `symmetricExchange` | Symmetric exchange in any field | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+h_xX_j+h_yY_j+h_zZ_j\bigr)$ | All six coefficients are arbitrary reals |
+| `nonsymmetricExchange` | Exchange with a Dzyaloshinskii–Moriya term | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+\mathbf D\cdot(\boldsymbol\sigma_j\times\boldsymbol\sigma_{j+1})+h_xX_j+h_yY_j+h_zZ_j\bigr)$ | $\mathbf D\ne0$ |
+| `freeSpins` | Free spins | $H_N=\sum_jh\,Z_j$ | Any real $h$ |
+| `isingLongitudinal` | Ising chain in a longitudinal field | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+h\,Z_j\bigr)$ | $J\ne0$, any real $h$ |
+| `isingTransverse` | Transverse-field Ising chain | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+h\,X_j\bigr)$ | $J\ne0$, $h\ne0$ |
+| `isingMixed` | Mixed-field Ising chain | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+h_xX_j+h_zZ_j\bigr)$ | $J\ne0$, $h_x\ne0$, $h_z\ne0$ |
+| `xyNormalField` | XY chain, field normal to the exchange plane | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+h\,Z_j\bigr)$ | $J_x\ne0$, $J_y\ne0$, any real $h$ |
+| `xyInPlaneComponent` | XY chain, field with an in-plane component | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+h_xX_j+h_yY_j+h_zZ_j\bigr)$ | $J_x\ne0$, $J_y\ne0$, $(h_x,h_y)\ne(0,0)$, any real $h_z$ |
+| `xxx` | XXX chain in any field | $H_N=\sum_j\bigl(J(X_jX_{j+1}+Y_jY_{j+1}+Z_jZ_{j+1})+h\,Z_j\bigr)$ | $J\ne0$, any real $h$ |
+| `xxzAxialField` | XXZ chain, field along the symmetry axis | $H_N=\sum_j\bigl(J(X_jX_{j+1}+Y_jY_{j+1})+J_zZ_jZ_{j+1}+h\,Z_j\bigr)$ | $J\ne0$, $J_z\ne0$, $J_z\ne J$, any real $h$ |
+| `xxzOffAxisField` | XXZ chain, field off the symmetry axis | $H_N=\sum_j\bigl(J(X_jX_{j+1}+Y_jY_{j+1})+J_zZ_jZ_{j+1}+h_xX_j+h_zZ_j\bigr)$ | $J\ne0$, $J_z\ne0$, $J_z\ne J$, $h_x\ne0$, any real $h_z$ |
+| `xyzZeroField` | XYZ chain at zero field | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}\bigr)$ | $J_x,J_y,J_z$ nonzero and pairwise distinct |
+| `xyzNonzeroField` | XYZ chain in a nonzero field | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+h_xX_j+h_yY_j+h_zZ_j\bigr)$ | $J_x,J_y,J_z$ nonzero and pairwise distinct, $(h_x,h_y,h_z)\ne(0,0,0)$ |
+
 ## Sources and rationale
 
 ### Boundary `periodic`

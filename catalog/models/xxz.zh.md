@@ -80,6 +80,20 @@ $N=3$ 时的键是格点 $0,1$ 上的 $b_0$ 和格点 $1,2$ 上的 $b_1$。作�
 
 最后一行中键的求和为空，所以 $\Delta$ 不出现。在基 $\lvert0\rangle,\lvert1\rangle$ 下，$H_1=h_{1,0}Z_0$ 的矩阵是对角的，对角元为 $h_{1,0},-h_{1,0}$。
 
+## 标准形
+
+本节只帮助阅读。它在 Lean 中没有对应物，两种复核都不读它。子域由「参数与子域」中的精确条件定义。
+
+各标准形由本模型的 Hamiltonian 代入子域的精确条件得到。
+
+| 子域 ID | 名称 | 标准形 | 参数取值 |
+| --- | --- | --- | --- |
+| `zeroField` | 零场 XXZ 链 | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+\Delta Z_jZ_{j+1}\bigr)$ | $\Delta$ 任取实数 |
+| `xx` | XX 链 | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}\bigr)$ | 无 |
+| `xxx` | XXX 链 | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+Z_jZ_{j+1}\bigr)$ | 无 |
+| `zeroFieldEasyPlane` | 零场 XXZ 链，易平面区 | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+\cos\gamma\,Z_jZ_{j+1}\bigr)$ | $0<\gamma<\pi$，即 $-1<\Delta<1$ |
+| `staggeredField` | 交错纵场 XXZ 链 | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+\Delta Z_jZ_{j+1}+(-1)^jh_\mathrm{s}Z_j\bigr)$ | $\Delta\ne0$，$h_\mathrm{s}\ne0$，$N$ 为偶数 |
+
 ## 已知对称性与守恒量
 
 - 总磁化 $M_z=\sum_j Z_j$ 在所有参数下守恒。$XX+YY$ 在不同格点间交换一对相反自旋，$ZZ$ 和纵场在此基中对角。因此交错场也保留这个一格点密度之和。
