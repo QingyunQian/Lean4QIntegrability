@@ -8,6 +8,22 @@ Criteria are grouped by label. A label records whether the literature calls mode
 
 ## Labeled integrable
 
+### [Generalized Reshetikhin condition](generalized_reshetikhin_condition.md)
+
+`GeneralizedReshetikhinCondition` · Awaiting formalization
+
+A uniform periodic nearest-neighbor chain family satisfies the criterion when one two-site correction turns the sum of adjacent interaction commutators into a conserved quantity of exact range three on every sufficiently long allowed ring.
+
+$$
+h^{(2)}=h-\frac{\operatorname{Tr}_2 h}{d}\otimes I
+          -I\otimes\frac{\operatorname{Tr}_1 h}{d}
+          +\frac{\operatorname{Tr}h}{d^2}I\otimes I .
+$$
+
+| Input | On-site degrees of freedom | Boundary | Physical constraint | Interaction range |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | Any | `periodic` | None | At most 2 consecutive sites |
+
 ### [Hierarchy of commuting local conserved quantities](local_conserved_quantity_hierarchy.md)
 
 `LocalConservedQuantityHierarchy` · Lean declaration: `periodic` [`LocalConservedQuantityHierarchy.periodic`](../../Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean); `openFree` [`LocalConservedQuantityHierarchy.openFree`](../../Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean)
@@ -23,6 +39,21 @@ $$
 | Input | On-site degrees of freedom | Boundary | Physical constraint | Interaction range |
 | --- | --- | --- | --- | --- |
 | `chainFamily` | Any | Any | None | Any |
+
+### [Parametrized Reshetikhin condition](parametrized_reshetikhin_condition.md)
+
+`ParametrizedReshetikhinCondition` · Awaiting formalization
+
+A periodic chain family satisfies the criterion when one of its bond densities extends to a smooth curve satisfying a local commutator identity throughout a real interval.
+
+$$
+\mathcal D(H)=\{a\in\operatorname{Herm}(V^{\otimes2}) :
+\forall N\in S,\ N\ge2\ \Longrightarrow\ Q_N[a]=H_N\}.
+$$
+
+| Input | On-site degrees of freedom | Boundary | Physical constraint | Interaction range |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | Any | `periodic` | None | At most 2 consecutive sites |
 
 ### [Reshetikhin condition](reshetikhin_condition.md)
 

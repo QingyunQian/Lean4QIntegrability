@@ -12,6 +12,14 @@
 
 引用它的表述：[均匀最近邻自旋 1/2 链](../models/spin_half_nearest_neighbor.zh.md) · [无超出相互作用范围的局域守恒量](../criteria/no_higher_local_charges.zh.md)
 
+## Fan 等 2026
+
+`Fan2026` · Wen-Ming Fan、Kun Hao、Yang-Yang Chen、Xiao-Hui Wang、Kun Zhang、Vladimir Korepin. *Minimal nonintegrable models with three-site interactions*. arXiv:2602.07867 (2026). · [arXiv:2602.07867](https://arxiv.org/abs/2602.07867)
+
+公式和定理的编号依据：arXiv v2。
+
+引用它的表述：[广义 Reshetikhin 条件](../criteria/generalized_reshetikhin_condition.zh.md)
+
 ## Grabowski & Mathieu 1995
 
 `Grabowski1995` · M. P. Grabowski、P. Mathieu. *Integrability test for spin chains*. Journal of Physics A: Mathematical and General 28, 4777–4798 (1995). · [doi:10.1088/0305-4470/28/17/013](https://doi.org/10.1088/0305-4470/28/17/013) · [arXiv:hep-th/9412039](https://arxiv.org/abs/hep-th/9412039)
@@ -34,7 +42,7 @@
 
 公式和定理的编号依据：arXiv v3。
 
-引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md) · [XXZ 链](../models/xxz.zh.md) · [Hokkyo 不可积性判据](../criteria/hokkyo_nonintegrability.zh.md)
+引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md) · [XXZ 链](../models/xxz.zh.md) · [广义 Reshetikhin 条件](../criteria/generalized_reshetikhin_condition.zh.md) · [Hokkyo 不可积性判据](../criteria/hokkyo_nonintegrability.zh.md)
 
 ## Hokkyo 2026
 
@@ -42,7 +50,7 @@
 
 公式和定理的编号依据：arXiv v5。
 
-引用它的表述：[确切范围为三的局域守恒量](../criteria/three_local_conserved_quantity.zh.md)
+引用它的表述：[广义 Reshetikhin 条件](../criteria/generalized_reshetikhin_condition.zh.md) · [参数化 Reshetikhin 条件](../criteria/parametrized_reshetikhin_condition.zh.md) · [确切范围为三的局域守恒量](../criteria/three_local_conserved_quantity.zh.md)
 
 ## Kitanine 等 2007
 
@@ -59,6 +67,14 @@
 公式和定理的编号依据：正式发表版。
 
 引用它的表述：[Reshetikhin 条件](../criteria/reshetikhin_condition.zh.md)
+
+## Links 等 2001
+
+`Links2001` · Jon Links、Huan-Qiang Zhou、Ross H. McKenzie、Mark D. Gould. *Ladder operator for the one-dimensional Hubbard model*. Physical Review Letters 86, 5096–5099 (2001). · [doi:10.1103/PhysRevLett.86.5096](https://doi.org/10.1103/PhysRevLett.86.5096) · [arXiv:cond-mat/0011368](https://arxiv.org/abs/cond-mat/0011368)
+
+公式和定理的编号依据：arXiv v2。
+
+引用它的表述：[参数化 Reshetikhin 条件](../criteria/parametrized_reshetikhin_condition.zh.md)
 
 ## Nozawa & Fukai 2020
 

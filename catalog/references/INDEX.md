@@ -12,6 +12,14 @@ Formulas and theorems are numbered as in: arXiv v3.
 
 Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_neighbor.md) · [Absence of local conserved quantities beyond the interaction range](../criteria/no_higher_local_charges.md)
 
+## Fan et al. 2026
+
+`Fan2026` · Wen-Ming Fan, Kun Hao, Yang-Yang Chen, Xiao-Hui Wang, Kun Zhang and Vladimir Korepin. *Minimal nonintegrable models with three-site interactions*. arXiv:2602.07867 (2026). · [arXiv:2602.07867](https://arxiv.org/abs/2602.07867)
+
+Formulas and theorems are numbered as in: arXiv v2.
+
+Cited by: [Generalized Reshetikhin condition](../criteria/generalized_reshetikhin_condition.md)
+
 ## Grabowski & Mathieu 1995
 
 `Grabowski1995` · M. P. Grabowski and P. Mathieu. *Integrability test for spin chains*. Journal of Physics A: Mathematical and General 28, 4777–4798 (1995). · [doi:10.1088/0305-4470/28/17/013](https://doi.org/10.1088/0305-4470/28/17/013) · [arXiv:hep-th/9412039](https://arxiv.org/abs/hep-th/9412039)
@@ -34,7 +42,7 @@ Cited by: [Hierarchy of commuting local conserved quantities](../criteria/local_
 
 Formulas and theorems are numbered as in: arXiv v3.
 
-Cited by: [Uniform nearest-neighbor spin-1 chain](../models/spin_one_nearest_neighbor.md) · [XXZ chain](../models/xxz.md) · [Hokkyo nonintegrability criterion](../criteria/hokkyo_nonintegrability.md)
+Cited by: [Uniform nearest-neighbor spin-1 chain](../models/spin_one_nearest_neighbor.md) · [XXZ chain](../models/xxz.md) · [Generalized Reshetikhin condition](../criteria/generalized_reshetikhin_condition.md) · [Hokkyo nonintegrability criterion](../criteria/hokkyo_nonintegrability.md)
 
 ## Hokkyo 2026
 
@@ -42,7 +50,7 @@ Cited by: [Uniform nearest-neighbor spin-1 chain](../models/spin_one_nearest_nei
 
 Formulas and theorems are numbered as in: arXiv v5.
 
-Cited by: [Conserved quantity of exact range three](../criteria/three_local_conserved_quantity.md)
+Cited by: [Generalized Reshetikhin condition](../criteria/generalized_reshetikhin_condition.md) · [Parametrized Reshetikhin condition](../criteria/parametrized_reshetikhin_condition.md) · [Conserved quantity of exact range three](../criteria/three_local_conserved_quantity.md)
 
 ## Kitanine et al. 2007
 
@@ -59,6 +67,14 @@ Cited by: [XXZ chain](../models/xxz.md)
 Formulas and theorems are numbered as in: published.
 
 Cited by: [Reshetikhin condition](../criteria/reshetikhin_condition.md)
+
+## Links et al. 2001
+
+`Links2001` · Jon Links, Huan-Qiang Zhou, Ross H. McKenzie and Mark D. Gould. *Ladder operator for the one-dimensional Hubbard model*. Physical Review Letters 86, 5096–5099 (2001). · [doi:10.1103/PhysRevLett.86.5096](https://doi.org/10.1103/PhysRevLett.86.5096) · [arXiv:cond-mat/0011368](https://arxiv.org/abs/cond-mat/0011368)
+
+Formulas and theorems are numbered as in: arXiv v2.
+
+Cited by: [Parametrized Reshetikhin condition](../criteria/parametrized_reshetikhin_condition.md)
 
 ## Nozawa & Fukai 2020
 

@@ -11,7 +11,7 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 | Object | Registered | Fully stated | Formalized | Proved | Verified |
 | --- | --- | --- | --- | --- | --- |
 | Models | 3 | 3 | 2 |  |  |
-| Criteria | 5 | 5 | 3 |  |  |
+| Criteria | 7 | 7 | 3 |  |  |
 | Expected results | 27 | 27 | 27 | 17 | 17 |
 | Model specializations | 3 | 3 | 1 | 1 | 1 |
 | Criterion relations | 2 | 2 | 2 | 2 | 2 |
@@ -32,7 +32,9 @@ These models have complete specifications and await Lean declarations. [Submit a
 
 These criteria have complete specifications and await Lean declarations. [Submit a Lean criterion](Lean4QIntegrability/Criteria/README.md)
 
+- [Generalized Reshetikhin condition](catalog/criteria/generalized_reshetikhin_condition.md) (`GeneralizedReshetikhinCondition`)
 - [Hokkyo nonintegrability criterion](catalog/criteria/hokkyo_nonintegrability.md) (`HokkyoNonintegrability`)
+- [Parametrized Reshetikhin condition](catalog/criteria/parametrized_reshetikhin_condition.md) (`ParametrizedReshetikhinCondition`)
 - [Conserved quantity of exact range three](catalog/criteria/three_local_conserved_quantity.md) (`ThreeLocalConservedQuantity`)
 
 ### Propositions awaiting proof
@@ -66,7 +68,9 @@ A criterion specifies its scope and condition. Its label records whether the lit
 
 | Criterion | ID | Lean declaration by boundary |
 | --- | --- | --- |
+| [Generalized Reshetikhin condition](catalog/criteria/generalized_reshetikhin_condition.md) | `GeneralizedReshetikhinCondition` | Awaiting formalization |
 | [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) | `LocalConservedQuantityHierarchy` | `periodic` [`LocalConservedQuantityHierarchy.periodic`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean); `openFree` [`LocalConservedQuantityHierarchy.openFree`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean) |
+| [Parametrized Reshetikhin condition](catalog/criteria/parametrized_reshetikhin_condition.md) | `ParametrizedReshetikhinCondition` | Awaiting formalization |
 | [Reshetikhin condition](catalog/criteria/reshetikhin_condition.md) | `ReshetikhinCondition` | `periodic` [`ReshetikhinCondition.criterion`](Lean4QIntegrability/Criteria/ReshetikhinCondition/Basic.lean) |
 | [Conserved quantity of exact range three](catalog/criteria/three_local_conserved_quantity.md) | `ThreeLocalConservedQuantity` | Awaiting formalization |
 
