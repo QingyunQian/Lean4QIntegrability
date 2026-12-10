@@ -1,29 +1,29 @@
 {
   "payload": {
     "stage": "reveal",
-    "parent": "b851258320b191c885af3eb15057b40b1d799d3b55da33e271b9b4590431860c",
-    "prompt_sha256": "f94a9b727c0fd464547eb47c40eac562a6be31427d841a671cafff994f9a13b1",
+    "parent": "f22f92f40d6c002207ad2896677601401ffa290c12d4bc800b51d3a2fe951599",
+    "prompt_sha256": "9a440ff552d08c39b80dff4977f0605e3255b14cfe1c61736a24b1c7b119f252",
     "model": "gpt-6.2-astra",
-    "session": "01a2516d-5c6d-7400-acd9-0366395dfb6e",
+    "session": "01a2607b-2857-7832-bf82-251c26d1e156",
     "answer": {
       "checks": {
         "condition": {
           "status": "match",
           "location": "xyInPlaneComponent row and Parameters.mk",
-          "evidence": "The predicate requires exactly a symmetric J of rank two with Jb ≠ 0. For symmetric J, ker J is perpendicular to im J, so Jb ≠ 0 is equivalent to a nonzero field component in the exchange plane. Parameters.mk accepts all twelve real coefficients."
+          "evidence": "The constructor accepts all twelve real coefficients. The predicate requires exactly symmetric J, rank two, and Jb ≠ 0. For symmetric J, ker J is perpendicular to im J, so Jb ≠ 0 means the field has a nonzero component in the exchange plane."
         },
         "sizes": {
           "status": "match",
-          "location": "Subdomain size statement and registered_sizes",
+          "location": "Parameters and subdomains; registered_sizes",
           "evidence": "The row applies at every allowed size of either boundary. registered_sizes is null, so every model chain length is admitted."
         },
         "lean_crosswalk": {
           "status": "match",
-          "location": "Lean notes row for SpinHalfNearestNeighbor.xyInPlaneComponent",
-          "evidence": "The named definition has exactly the documented body: symmetricExchange p ∧ p.J.rank = 2 ∧ p.J.mulVec p.b ≠ 0. Its symmetricExchange dependency tests Matrix.IsSymm p.J."
+          "location": "Lean notes, xyInPlaneComponent row",
+          "evidence": "The named predicate has exactly the three stated conjuncts: symmetricExchange p, p.J.rank = 2, and p.J.mulVec p.b ≠ 0. symmetricExchange p unfolds to Matrix.IsSymm p.J."
         }
       }
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAHwvfA9yNgmQhufHFe4Pf2VpgKChBNaYx9Nt\n1z80qyePfyt3mppYS+WqIc3W40BhKS6iWs5vaVweXZfvdsYtAF\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDrYXUMyAEgEB271wEAQ9H00810L5Be3AGpjA\nuJIQzbxSEXIeYF8b2lruy+hpJMa8AFGpDryw9TXy71+8U4E5EO\n-----END SSH SIGNATURE-----\n"
 }

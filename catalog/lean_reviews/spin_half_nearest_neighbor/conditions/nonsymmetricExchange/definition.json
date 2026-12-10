@@ -5,7 +5,7 @@
     "declaration": "SpinHalfNearestNeighbor.nonsymmetricExchange",
     "binding": {
       "sections": {
-        "Parameters and subdomains": "48555a86e183cbe158b168e6b5c50b6eedbf4e41f12c7f2bb6ccaebe89ce410a",
+        "Parameters and subdomains": "d1b1dfe0dd79676907301e357e644aa37e595f077c8e5faf39835efed823b35b",
         "Subdomain": "f383e056e3da72b717dae41688111101675d94e4d6eac8d9aff8efdb3dfc8233",
         "Lean notes": "7fae1062a6fe5c36c3f2bd9976318fd137f6824a11406ed42dc0e414b3892ac4"
       },
@@ -43,7 +43,7 @@
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
       }
     },
-    "reference_sha256": "df02312c253cdf8c6be4520724ad2d17a0968e3188c644d3d61797fba534a3c2",
+    "reference_sha256": "8076525bb7c95dc4ed79a2be6aac7a1fdc545b093c31b5feae1acf6f50df1fb1",
     "kernel": {
       "reference": "fun (p : Parameters) => ∃ i j : Fin 3, p.J i j ≠ p.J j i",
       "sizes": {
@@ -60,5 +60,5 @@
       }
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECdUSj0dtQf7mOCIw1cAqGNTop85wmuztIDzi\niji7p1aKbPianQyJnQ+6KIXuhIo+Y+x4B17FSUvvJl1S3s9/YG\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBX4YBp/R87pjSLdMiJwX2psMxBgLysvGBNX+\nfz4B6tsXNOv+PEjIUM3xFuJMP3sdhUIvFN0RvsR5kO8eGE978K\n-----END SSH SIGNATURE-----\n"
 }

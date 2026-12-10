@@ -3,12 +3,12 @@
     "stage": "reference",
     "prompt_sha256": "04700e01bb7e269711598603d007edb956dd3bce91d34716ca56cbd25372bf89",
     "model": "gpt-6.2-astra",
-    "session": "01a2516b-09a4-7143-ba4b-ce3dde01229a",
+    "session": "01a2607a-d088-7503-9d74-6c542931b6cd",
     "answer": {
       "model_entry": "fun (p : Parameters) => (p.J 0 0 : ℂ) - (p.J 1 1 : ℂ) + Complex.I * ((p.J 0 1 : ℂ) + (p.J 1 0 : ℂ))",
       "allowed_sizes": "fun (N : ℕ) => 1 ≤ N",
-      "rationale": "The single bond points from site 0 to site 1. Both spins must flip, so only XX, XY, YX and YY contribute. Their amplitudes are 1, i, i and −1 because X takes spin up to spin down with amplitude 1 and Y does so with amplitude i. Each field term acts on just one spin and contributes zero. The openFree setting allows every N ≥ 1."
+      "rationale": "The single bond from site 0 to site 1 must flip both spins to connect |00⟩ to |11⟩. Each X flip contributes 1 and each Y flip contributes i, so XX, XY, YX, and YY contribute factors of 1, i, i, and −1, respectively. On-site fields and bond terms containing Z flip at most one spin and contribute zero. The openFree setting allows every N ≥ 1."
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAbLTB8/ZyYAeuE24MWUrHI51rZWXCJmLpxYi\nc5Ye5q1YnAqlqRelpxAKKA87qwa9zYYZtxVcdQn1+9ATN2FGQD\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEC12ZBry5uuXAQPCBiY1p4HU1a7MFXdQ5wx8v\n/J/YSqHyyU0JMa+iWpWVBWv9g+XlWKbA+xlAPbTtvFTXdvrHYK\n-----END SSH SIGNATURE-----\n"
 }

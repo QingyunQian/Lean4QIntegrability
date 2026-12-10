@@ -1,29 +1,29 @@
 {
   "payload": {
     "stage": "reveal",
-    "parent": "5b917cb39999eb898e6de121d8141f1082e54212d1d682a38ef6676991e71239",
-    "prompt_sha256": "f8604aa7c2cb05a563847be5cad9594cd0e61d485d203b64fce7588b3e2f7d47",
+    "parent": "822f94bfbcdb8f2bb3c504ca6ad0cff495e3bb14feb5b4d433f28e28af761e74",
+    "prompt_sha256": "6e724f91d0be5bbd745f5dc4842282254e148debd175ad578f1ac67c46210314",
     "model": "gpt-6.2-astra",
-    "session": "01a2516c-f98b-77b2-b4bd-efef871b0efa",
+    "session": "01a2607a-d3b8-7b61-b9d1-754f3e27e3f0",
     "answer": {
       "checks": {
         "condition": {
           "status": "match",
           "location": "isingMixed row and Parameters.mk",
-          "evidence": "The kernel-proved reference requires exactly symmetric rank-one J with b outside both im J and its orthogonal complement. Parameters.mk accepts every real 3×3 matrix and three-component real vector."
+          "evidence": "The predicate requires exactly a symmetric rank-one J and a field b outside both im J and its orthogonal complement. Parameters.mk accepts every real 3×3 matrix and real three-vector."
         },
         "sizes": {
           "status": "match",
           "location": "Parameters and subdomains; registered_sizes",
-          "evidence": "The specification says the row applies at every allowed size of either boundary. registered_sizes is null, so every model chain length is admitted."
+          "evidence": "The row applies at every allowed size of either boundary, and registered_sizes is null."
         },
         "lean_crosswalk": {
           "status": "match",
-          "location": "Lean notes for isingMixed and its definition",
-          "evidence": "The definition has the four stated conjuncts. symmetricExchange tests matrix symmetry, fieldInImage means Jv = b for some v, and fieldPerpImage means (Jv) · b = 0 for every v. Negating both field predicates gives exactly the stated exclusions."
+          "location": "Lean notes for SpinHalfNearestNeighbor.isingMixed",
+          "evidence": "The definition has the four stated conjuncts. fieldInImage means Jv = b for some v, and fieldPerpImage means (Jv) · b = 0 for every v. Negating both gives the stated exclusions."
         }
       }
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEC3/ppnYWchkr67nbAbks192Am1aAL+5lbP+d\nfYeL0qrNe9vAL2MNJEDjx2OIiahQCJVpJc/QgILeqbk62oeMoH\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBWf5SmUDPJx8nEJnxLeglfj1zp0HXsdQQNMK\nuPKNyVw5PuJsDSNL9qxDMKyhd7UDpLeThVdQX1VXb5SQSACYQN\n-----END SSH SIGNATURE-----\n"
 }

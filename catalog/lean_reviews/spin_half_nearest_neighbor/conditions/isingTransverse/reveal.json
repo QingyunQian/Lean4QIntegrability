@@ -1,29 +1,29 @@
 {
   "payload": {
     "stage": "reveal",
-    "parent": "dd38567451111c2d923f002000602029afa768a5a4e58330696ce2394af7090e",
-    "prompt_sha256": "0ad18dc9727ecb5f2b02fdc26b238dbf1fc41360715294dee520277122256c03",
+    "parent": "367461f4c30d27c1a37d84e654e9eb6db3a379ed79ac6f4d282e9fc29f649d0d",
+    "prompt_sha256": "4a131e310835967c32467e39a4fd6943785142e3168b8bbc305d99cde4830e62",
     "model": "gpt-6.2-astra",
-    "session": "01a2516c-f98c-77c2-97eb-6d26cc15f9a6",
+    "session": "01a2607a-d3de-74e2-8d27-da704f583b68",
     "answer": {
       "checks": {
         "condition": {
           "status": "match",
-          "location": "Subdomain row `isingTransverse` and `Parameters.mk`",
-          "evidence": "The kernel-proved equivalence gives exactly symmetric rank-one J and nonzero b orthogonal to im J. The constructor accepts every real 3×3 matrix and real three-component field."
+          "location": "isingTransverse row and Parameters.mk",
+          "evidence": "The constructor accepts every real 3×3 matrix and three-component field. The kernel equivalence gives exactly the row’s conditions: J is symmetric of rank one, and b is nonzero and orthogonal to im J."
         },
         "sizes": {
           "status": "match",
-          "location": "Parameters and subdomains; `registered_sizes`",
-          "evidence": "The specification says the row applies “at every allowed size of either boundary”, and `registered_sizes` is null."
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification says the row applies “at every allowed size of either boundary,” and registered_sizes is null."
         },
         "lean_crosswalk": {
           "status": "match",
-          "location": "Lean notes for `isingTransverse`; definitions of `isingTransverse`, `symmetricExchange` and `fieldPerpImage`",
-          "evidence": "The registered body has the four stated conjuncts. `symmetricExchange` tests matrix symmetry, and `fieldPerpImage` requires (Jv) · b = 0 for every v, exactly orthogonality to im J."
+          "location": "Lean notes for isingTransverse; definitions of isingTransverse and fieldPerpImage",
+          "evidence": "The registered predicate has the four stated conjuncts. fieldPerpImage requires (Jv) · b = 0 for every real three-vector v, exactly orthogonality to the image of J."
         }
       }
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBrpDjqoAAGsBTqWz514bcuBP2qN/sOZItrtq\nORpc/I92FmlTB8V1n9NI0nSn45ORw2RFH3PzWEUFL3VmRsI8oB\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDn6TejV0eYl9o5r+VHCT1Xt1iSeS4bpyimSV\nRZGQ88qHuGwX4ex9D7xQof1650VFCcvqf5yKMloo8oMoAO13UN\n-----END SSH SIGNATURE-----\n"
 }

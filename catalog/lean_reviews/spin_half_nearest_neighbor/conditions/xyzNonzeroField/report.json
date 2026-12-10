@@ -16,21 +16,21 @@
       "tasks/lean_review/pipeline.py": "bda506229d614c4c48fcf0b109b14815a1b59d464e3a1b2b4104a3bdc2c88b52",
       "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
       "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
-      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/conditions/xyzNonzeroField.lean": "a7e06f5f0a08e7fe65f63e0bd0db3466339c73ccc8116c08d20240a75e6d07cd",
+      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/conditions/xyzNonzeroField.lean": "c6e600e8c1fb43ac772c261d888982db8a25e3148ab323fe6bab2e4b0e121131",
       "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
       "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
       "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
       "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
     },
     "stages": {
-      "reference": "3b4aa8b5e3ddd74a4f40a0dd18e132354395401c3c0bccacc6e4fa8a4ffc62a6",
-      "definition": "4d07769d8dab59634fe9f4150b394a42505f4d401cc03df54968b14b8f2ed596",
-      "reveal": "14fb125d29ce60cc6cf77be0338c0822e77350ad874ed69459a9c6696f610607"
+      "reference": "3c97d0d5843b9d36c3d36e1fb8052442688efa4ce89b865f00b2ce9b122735bc",
+      "definition": "402dd9478913c029ee9d8cfb7e473301d1076a0701d7d0fee0c288edcd3b9bef",
+      "reveal": "34b60cbb5881025469addc7fc65f10f04d5d35159ad61205db43c0aac5196e45"
     },
     "result": {
       "binding": {
         "sections": {
-          "Parameters and subdomains": "48555a86e183cbe158b168e6b5c50b6eedbf4e41f12c7f2bb6ccaebe89ce410a",
+          "Parameters and subdomains": "d1b1dfe0dd79676907301e357e644aa37e595f077c8e5faf39835efed823b35b",
           "Subdomain": "302b4c8ed874a89d3b9a38e1641301beb887c380e8dace6110c237fb29bf5fd9",
           "Lean notes": "696baca6bc3fc5c14cfb2ae1f5637c1e5a60cf577dd86e7054c69bd7d2cc4cd6"
         },
@@ -70,7 +70,7 @@
         }
       },
       "kernel": {
-        "reference": "fun (p : Parameters) => (∀ i j : Fin 3, p.J i j = p.J j i) ∧ (∃ (a : Fin 3 → ℝ) (v : Fin 3 → Fin 3 → ℝ), (∀ k, a k ≠ 0) ∧ (∀ k l, k ≠ l → a k ≠ a l) ∧ (∀ k, ∃ i, v k i ≠ 0) ∧ (∀ k i, p.J i 0 * v k 0 + p.J i 1 * v k 1 + p.J i 2 * v k 2 = a k * v k i)) ∧ (∃ i : Fin 3, p.b i ≠ 0)",
+        "reference": "fun (p : Parameters) => (∀ i j : Fin 3, p.J i j = p.J j i) ∧ (∃ i : Fin 3, p.b i ≠ 0) ∧ (∃ a b c : ℝ, a ≠ 0 ∧ b ≠ 0 ∧ c ≠ 0 ∧ a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ (∀ t : ℝ, (t = a ∨ t = b ∨ t = c) → ∃ v : Fin 3 → ℝ, (∃ k : Fin 3, v k ≠ 0) ∧ (∀ i : Fin 3, p.J i 0 * v 0 + p.J i 1 * v 1 + p.J i 2 * v 2 = t * v i)))",
         "sizes": {
           "reference": null,
           "registered": null,
@@ -87,18 +87,18 @@
       "checks": {
         "condition": {
           "status": "match",
-          "location": "SpinHalfNearestNeighbor.xyzNonzeroField and Parameters.mk",
-          "evidence": "The predicate requires exactly a symmetric J of rank three with three distinct eigenvalues and a nonzero b. The constructor accepts any real 3×3 matrix and real three-component field."
+          "location": "xyzNonzeroField row and Parameters.mk",
+          "evidence": "The predicate requires exactly a symmetric J of rank three with three distinct eigenvalues and a nonzero b. The constructor accepts every real 3×3 matrix and real three-component field."
         },
         "sizes": {
           "status": "match",
           "location": "Parameters and subdomains; registered_sizes",
-          "evidence": "The row applies at every allowed size of either boundary, and registered_sizes is null."
+          "evidence": "The row applies at every allowed size of either boundary. registered_sizes is null, so every model chain length is admitted."
         },
         "lean_crosswalk": {
           "status": "match",
           "location": "Lean notes for xyzNonzeroField; definitions of xyzNonzeroField and distinctEigenvalues",
-          "evidence": "The predicate contains all four stated conjuncts. distinctEigenvalues takes the real roots of J’s characteristic polynomial, removes duplicates with Multiset.toFinset, and counts them with Finset.card."
+          "evidence": "The registered body has all four stated conjuncts. distinctEigenvalues takes the real roots of J’s characteristic polynomial, removes multiplicities with Multiset.toFinset, and counts the resulting elements."
         }
       }
     },
@@ -107,5 +107,5 @@
       "findings": []
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECcTXPLH0wt1oBlNsYAynoo969sBCPj5Pl+qw\nZqzS6YEURGh7TwcU+xaEU9tgxc6MBbw8Oi+/0REG1V7yqgtToG\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECmW/d30hx2k7gji4PFoUqI9B6PxVL4C0T518\nWLd6UhpHnjRsEEBQyd4IoebT9dL01lDayQ9uMmi2Rl80xhi2QN\n-----END SSH SIGNATURE-----\n"
 }

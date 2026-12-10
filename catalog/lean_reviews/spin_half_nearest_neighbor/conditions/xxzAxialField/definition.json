@@ -5,7 +5,7 @@
     "declaration": "SpinHalfNearestNeighbor.xxzAxialField",
     "binding": {
       "sections": {
-        "Parameters and subdomains": "48555a86e183cbe158b168e6b5c50b6eedbf4e41f12c7f2bb6ccaebe89ce410a",
+        "Parameters and subdomains": "d1b1dfe0dd79676907301e357e644aa37e595f077c8e5faf39835efed823b35b",
         "Subdomain": "5c63bb21613a657075efb21d65322b0f70bb07fbd79f26b9ba4d9ec99d67967a",
         "Lean notes": "84a04aa62c966bec9cb3365fa65c019fc8178aa21a34fe505d0e1d16d0e2fcdd"
       },
@@ -45,9 +45,9 @@
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
       }
     },
-    "reference_sha256": "0abe0353f665b8394b0c188bc095ab00a7740c115aae10ed0690a2e9fb8a0d74",
+    "reference_sha256": "9ce40898f0d908961127296f93a2c8ccfdb60a6d9c5090798c9265a4c28164a0",
     "kernel": {
-      "reference": "fun (p : Parameters) => ∃ (a c t : ℝ) (u : Fin 3 → ℝ), a ≠ 0 ∧ c ≠ 0 ∧ a ≠ c ∧ u 0 * u 0 + u 1 * u 1 + u 2 * u 2 = 1 ∧ (∀ i, p.J i i = a + (c - a) * u i * u i) ∧ (∀ i j, i ≠ j → p.J i j = (c - a) * u i * u j) ∧ (∀ i, p.b i = t * u i)",
+      "reference": "fun (p : Parameters) => ∃ a c : ℝ, a ≠ 0 ∧ c ≠ 0 ∧ a ≠ c ∧ ∃ u : Fin 3 → ℝ, u 0 * u 0 + u 1 * u 1 + u 2 * u 2 = 1 ∧ (∀ i j : Fin 3, (i = j → p.J i j = a + (c - a) * u i * u j) ∧ (i ≠ j → p.J i j = (c - a) * u i * u j)) ∧ ∃ t : ℝ, ∀ i : Fin 3, p.b i = t * u i",
       "sizes": {
         "reference": null,
         "registered": null,
@@ -62,5 +62,5 @@
       }
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDCuDmAYo8qK1a8UtE+B+vSULHpU4F9TIBNqt\nWYP6nUevACyd/ypVQ+1R9/bMHQCgU09sLW0GFPODryQ22XM1sK\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBQXFCoxKTgdj43QY0sYoo95cQwR4XaUjzn57\nKc80tMui4o+pvoiSHtYX3FDclCkJpd7uoO5uRIYR1ZFaVSnyoK\n-----END SSH SIGNATURE-----\n"
 }

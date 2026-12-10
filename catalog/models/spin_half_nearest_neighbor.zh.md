@@ -63,12 +63,16 @@ $$
 
 记 $S$ 为条件 $J=J^{\mathsf T}$，$r=\operatorname{rank}J$。对称矩阵 $J$ 的不同特征值个数记为 $d$，区分特征值的正负号。秩为一时，$L=\operatorname{im}J$ 是交换轴。当 $r=3$ 且 $d=2$ 时，$L$ 表示单重特征值的一维特征空间。正交性按欧氏内积定义。这些定义在所有格点共同旋转自旋坐标轴时保持不变。
 
-所有子域都按输入参数判定，适用于两种边界各自允许的所有尺寸。前两行划分完整参数空间，后十一行进一步划分 `symmetricExchange`，与 `Sanatani2026a` 表 1 逐行对应。
+所有子域都按输入参数判定，适用于两种边界各自允许的所有尺寸。前两行划分完整参数空间，从 `freeSpins` 开始的十一行进一步划分 `symmetricExchange`，与 `Sanatani2026a` 表 1 逐行对应。
 
 | 子域 ID | 精确条件 | 研究动机 |
 | --- | --- | --- |
 | `symmetricExchange` | $S$ | 交换矩阵在键反向时保持不变 |
 | `nonsymmetricExchange` | $J\ne J^{\mathsf T}$ | 交换矩阵含非零反对称部分 |
+| ↳ `chiralFullRankAxial` | $J\ne J^{\mathsf T},\quad\det J\ne0,\quad JJ^{\mathsf T}=J^{\mathsf T}J,\quad(J-J^{\mathsf T})\mathbf b=0$ | 四个 ↳ 子行均属于 `nonsymmetricExchange`。本行与下一行划分其中的满秩分支。本行的交换矩阵正规，磁场沿反对称部分的轴，含零场。 |
+| ↳ `chiralFullRankNonaxial` | $J\ne J^{\mathsf T},\quad\det J\ne0,\quad(JJ^{\mathsf T}\ne J^{\mathsf T}J\ \lor\ (J-J^{\mathsf T})\mathbf b\ne0)$ | 满秩交换矩阵非正规，或磁场具有垂直于反对称轴的非零分量 |
+| ↳ `chiralPlanarNormalField` | $J\ne J^{\mathsf T},\quad\exists n\in\mathbb R^3\setminus\{0\},\quad Jn=J^{\mathsf T}n=0,\quad\mathbf b\in\mathbb R n$ | 交换局限于平面内，磁场沿平面法向，含零场 |
+| ↳ `rankTwoDifferentKernels` | $\operatorname{rank}J=2,\quad\ker J\ne\ker J^{\mathsf T},\quad\mathbf b\in\mathbb R^3$ | 左右零空间是不同的直线，磁场任取。两个奇异交换子行仅覆盖其中的部分情形。 |
 | `freeSpins` | $J=0$ | 任意磁场中的独立自旋 |
 | `isingLongitudinal` | $S,\ r=1,\ \mathbf b\in L$ | 纵场 Ising 链，含零场 |
 | `isingTransverse` | $S,\ r=1,\ \mathbf b\in L^\perp,\ \mathbf b\ne0$ | 横场 Ising 链 |
@@ -98,7 +102,7 @@ $$
 
 本节只帮助阅读。它在 Lean 中没有对应物，两种复核都不读它。子域由「参数与子域」中的精确条件定义。
 
-所有格点共同旋转自旋坐标轴是 $H_N$ 的一个幺正变换。它把 $J$ 换成 $RJR^{\mathsf T}$，把 $\mathbf b$ 换成 $R\mathbf b$，其中 $R$ 是旋转矩阵，各子域的条件在这个变换下不变。一组参数属于某个子域，当且仅当存在一个旋转把它化为该子域一行的标准形，且取值在最后一列允许的范围内。最后一列没有限制的系数任取实数。$J$ 对称时，旋转把交换矩阵化为对角形。在 `nonsymmetricExchange` 一行，旋转把 $J$ 的对称部分化为对角形，$\boldsymbol\sigma_j=(X_j,Y_j,Z_j)$，向量 $\mathbf D\in\mathbb R^3$ 记录旋转后矩阵的反对称部分，$D_z=(J_{xy}-J_{yx})/2$，其余分量由下标轮换得到。
+所有格点共同旋转自旋坐标轴是 $H_N$ 的一个幺正变换。它把 $J$ 换成 $RJR^{\mathsf T}$，把 $\mathbf b$ 换成 $R\mathbf b$，其中 $R$ 是旋转矩阵，各子域的条件在这个变换下不变。在下表的每一行，一组参数属于该行的子域，当且仅当存在一个旋转把它化为所列的标准形，且取值在最后一列允许的范围内。最后一列没有限制的系数任取实数。$J$ 对称时，旋转把交换矩阵化为对角形。在 `nonsymmetricExchange` 一行，旋转把 $J$ 的对称部分化为对角形，$\boldsymbol\sigma_j=(X_j,Y_j,Z_j)$，向量 $\mathbf D\in\mathbb R^3$ 记录旋转后矩阵的反对称部分，$D_z=(J_{xy}-J_{yx})/2$，其余分量由下标轮换得到。
 
 | 子域 ID | 名称 | 标准形 | 参数取值 |
 | --- | --- | --- | --- |
@@ -122,13 +126,15 @@ $$
 
 Mizuki Sanatani（预印本署名 Mizuki Yamaguchi）、Yuuya Chiba 和 Naoto Shiraishi 在 `Sanatani2026a` 式 (1) 中采用 Pauli 矩阵、均匀系数、对称交换和周期格点编号 $1,\ldots,N$。本文格点编号从零开始，符号与归一化相同。允许任意实矩阵 $J$ 将该 Hamiltonian 扩展到了文献分类的假设之外。[式 (1) 与表 1](https://arxiv.org/html/2411.02162v1#T1)
 
+`nonsymmetricExchange` 下方缩进的四行是本项目定义的子域。一般周期 Hamiltonian 是 `Hokkyo2025` 的 “Models” 小节式 (3) 在 $d=2$、厄米且各格点取相同系数时的特例。在 Pauli 矩阵张积基底中展开两格各因子无迹的键密度，得到 $J$ 的九个实矩阵元。展开无迹单格点密度，则得到 $\mathbf b$。四个子域条件只限定这些系数的取值。前两行划分非对称满秩分支，后两行覆盖部分奇异交换。例如，若秩二交换有共同零方向，而磁场偏离该方向，则不属于这四个子域。[式 (3)](https://arxiv.org/html/2501.18400v3#S2.E3)
+
 `Sanatani2026a` 表 1 将 `freeSpins`、`isingLongitudinal`、`isingTransverse`、`xyNormalField`、`xxx`、`xxzAxialField` 和 `xyzZeroField` 列为可积。全局自旋旋转把对称交换矩阵化为对角形，并将磁场变换到同一组坐标轴。上表的子域条件把文献分类写在原始坐标系中。
 
 不可积的子域为 `isingMixed`、`xyInPlaneComponent`、`xxzOffAxisField` 和 `xyzNonzeroField`。在这些子域上，`Sanatani2026b` 第 II 节定理 1 对所有 $3\le k\le\lfloor N/2\rfloor$ 排除了范围恰为 $k$ 的守恒量。范围恰为 $k$ 指算符可写成每项至多占据 $k$ 个连续格点的和，且无法改写成每项至多占据 $k-1$ 个连续格点的和。候选守恒量的系数可随格点变化。[定义 1–3 与定理 1](https://arxiv.org/html/2411.02163v1#S2)
 
 ### 边界 `openFree`
 
-对任意 $J$，切去首尾键并保留两个端点处的磁场即得到这里的自由端开链。十一个分类子域在开链上都有定义。`Sanatani2026a` 表 1 的整族分类采用周期边界条件。
+对任意 $J$，切去首尾键并保留两个端点处的磁场即得到这里的自由端开链。当 $N\ge2$ 时，在 `Hokkyo2025` 允许系数随格点变化的式 (3) 中，将从格点 $N-1$ 指向格点 $0$ 的键置零，并保留每个格点的场项，就得到同一个开链算符。当 $N=1$ 时只留下单格点场项。同一组参数子域也适用于自由端开链。`Sanatani2026a` 表 1 的整族分类采用周期边界条件。
 
 对 `isingMixed`，取交换轴为 $z$ 轴，取垂直场分量沿 $x$ 轴。Yuuya Chiba 在 `Chiba2024` 第 V.A 节式 (130) 中给出开链 Hamiltonian，相同耦合下比本文多一个整体负号。由式 (132)，当 $2k\le N$ 时，这条开链上范围至多为 $k$ 的每一个守恒量都是 $I$ 和 $H_N$ 的线性组合。整体负号保持此结论。[式 (130)–(132)](https://arxiv.org/pdf/2307.16703v3#page=10)
 
@@ -145,6 +151,8 @@ Mizuki Sanatani（预印本署名 Mizuki Yamaguchi）、Yuuya Chiba 和 Naoto Sh
 `SpinHalfNearestNeighbor.openFree` 允许 $N\ge1$。格点 $j$ 是键的起点当且仅当 $j+2\le N$。$N=1$ 时，哈密顿量只含完整的单格点磁场项。
 
 ### 参数子域
+
+下表列出已实现的谓词。四个新增的自然语言条件 `chiralFullRankAxial`、`chiralFullRankNonaxial`、`chiralPlanarNormalField` 和 `rankTwoDifferentKernels` 目前均无已登记的 Lean 谓词。
 
 | 子域 ID | Lean 谓词 | 条件 |
 | --- | --- | --- |

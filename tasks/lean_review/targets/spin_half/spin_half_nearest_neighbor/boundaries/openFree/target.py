@@ -11,6 +11,11 @@ SHORT_RING = (
 VARIANTS = {
     "closingBond": (BONDS, PERIODIC_BONDS),
     "coincidentClosingBond": (BONDS + " else 0", PERIODIC_BONDS + " else " + SHORT_RING),
+    "firstBondDropped": (
+        BONDS,
+        "∑ j ∈ (bc.starts N 2).filter (fun j => j.val ≠ 0), "
+        "Op.embed (Chain.shift j h) (bondDensity p)",
+    ),
     "lastBondDropped": (
         BONDS,
         "∑ j ∈ (bc.starts N 2).filter (fun j => j.val + 2 < N), "

@@ -23,14 +23,14 @@
       "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
     },
     "stages": {
-      "reference": "fa49050fd9e98285b754d0160c01fe3b3a4153bf70aaa8f65d2ca709cf2ddafe",
-      "definition": "4bbba03e7209d68e5a46c87bb7f441bfb4e8e7810319b7ac43cec7766a6a55a9",
-      "reveal": "ae88dd9ac66c21def0ed4808471369aedbcc85d8a487b41cc2b5a15d63dcaebf"
+      "reference": "9e47013d086a8c6cf3c1b0c268d2630b14a440222c3aaeae2abb480821da70ec",
+      "definition": "ad088e7f09271f52e889280783ea67612cf91cad064f43bf31eaf37958656d47",
+      "reveal": "191c25922a42f0b237db03df34bbb63b260632fad707410ad129a2a0b7e440ce"
     },
     "result": {
       "binding": {
         "sections": {
-          "Parameters and subdomains": "48555a86e183cbe158b168e6b5c50b6eedbf4e41f12c7f2bb6ccaebe89ce410a",
+          "Parameters and subdomains": "d1b1dfe0dd79676907301e357e644aa37e595f077c8e5faf39835efed823b35b",
           "Subdomain": "e25f1b995a25bb7f6f0a8d9825f024107c3660eaef66ad4d2b8886c6ccdeb652",
           "Lean notes": "080d61ee009a2dd12f0d7fcad0a776869517834b344feffbb0a45a7e00c95572"
         },
@@ -88,17 +88,17 @@
         "condition": {
           "status": "match",
           "location": "xxx row and SpinHalfNearestNeighbor.xxx",
-          "evidence": "A real symmetric 3×3 matrix has rank three and one distinct eigenvalue exactly when it is a nonzero scalar multiple of the identity. The kernel proved this equivalence for every parameter, and b is unrestricted."
+          "evidence": "A real symmetric 3×3 matrix of rank three with one distinct eigenvalue is exactly a nonzero scalar multiple of the identity. The kernel proved this equivalence for the registered predicate, and b is unrestricted as required by “in any field”."
         },
         "sizes": {
           "status": "match",
           "location": "Parameters and subdomains; registered_sizes",
-          "evidence": "The specification applies xxx at every allowed size of either boundary. registered_sizes is null, so every model chain length is admitted."
+          "evidence": "The specification says the row applies “at every allowed size of either boundary”, and registered_sizes is null."
         },
         "lean_crosswalk": {
           "status": "match",
           "location": "Lean notes for xxx; definitions of xxx, symmetricExchange and distinctEigenvalues",
-          "evidence": "xxx requires matrix symmetry, rank three and distinctEigenvalues equal to one. distinctEigenvalues counts the real roots of J’s characteristic polynomial after toFinset removes duplicates."
+          "evidence": "xxx conjoins symmetry of J, rank three and a distinct eigenvalue count of one. distinctEigenvalues converts the real roots of J's characteristic polynomial to a finset before counting, so each distinct root is counted once."
         }
       }
     },
@@ -107,5 +107,5 @@
       "findings": []
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEA9bDSTLPcfmL1Lc9CvzPtNqNS1mS9iMBhEIr\nXnjl59fgt71kWAUCkV+WXmX7M38GlbvRygVHpIUcx35uXzZywJ\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDNkTtpXJGE9nLvhiIQfn1HVtNTUaIV/ekxoA\npyN0T2t4TsJpOLB9YKm88pbkWdqCt3UfPZxCtfryqYU77OP4kB\n-----END SSH SIGNATURE-----\n"
 }

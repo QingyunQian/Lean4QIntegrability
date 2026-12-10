@@ -23,14 +23,14 @@
       "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
     },
     "stages": {
-      "reference": "f8fcaf7a7d11a79cf5158c8dae1680d366710facaf2045e4c30f71f14af577af",
-      "definition": "dd38567451111c2d923f002000602029afa768a5a4e58330696ce2394af7090e",
-      "reveal": "72206e28471af6db17f09e4861ccc5c2a0dd3dd3572cdc497c44e69b3bc4165b"
+      "reference": "8aa337315f0e4fc9236cb52323c7c004006df33d2f314c019367856665f95f25",
+      "definition": "367461f4c30d27c1a37d84e654e9eb6db3a379ed79ac6f4d282e9fc29f649d0d",
+      "reveal": "2adcc679c33a568e17eb8ff34493bb657f23dcf8e02f707e17965fc3c351fb5e"
     },
     "result": {
       "binding": {
         "sections": {
-          "Parameters and subdomains": "48555a86e183cbe158b168e6b5c50b6eedbf4e41f12c7f2bb6ccaebe89ce410a",
+          "Parameters and subdomains": "d1b1dfe0dd79676907301e357e644aa37e595f077c8e5faf39835efed823b35b",
           "Subdomain": "9418735727d0415b0fd179629ac2c7157570599f55735f2aa55297e070d085cb",
           "Lean notes": "bcdd13254d6b773ca07c4dfe33d64b10099b7245376b3f6f8c84427ad48928a2"
         },
@@ -87,18 +87,18 @@
       "checks": {
         "condition": {
           "status": "match",
-          "location": "Subdomain row `isingTransverse` and `Parameters.mk`",
-          "evidence": "The kernel-proved equivalence gives exactly symmetric rank-one J and nonzero b orthogonal to im J. The constructor accepts every real 3×3 matrix and real three-component field."
+          "location": "isingTransverse row and Parameters.mk",
+          "evidence": "The constructor accepts every real 3×3 matrix and three-component field. The kernel equivalence gives exactly the row’s conditions: J is symmetric of rank one, and b is nonzero and orthogonal to im J."
         },
         "sizes": {
           "status": "match",
-          "location": "Parameters and subdomains; `registered_sizes`",
-          "evidence": "The specification says the row applies “at every allowed size of either boundary”, and `registered_sizes` is null."
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification says the row applies “at every allowed size of either boundary,” and registered_sizes is null."
         },
         "lean_crosswalk": {
           "status": "match",
-          "location": "Lean notes for `isingTransverse`; definitions of `isingTransverse`, `symmetricExchange` and `fieldPerpImage`",
-          "evidence": "The registered body has the four stated conjuncts. `symmetricExchange` tests matrix symmetry, and `fieldPerpImage` requires (Jv) · b = 0 for every v, exactly orthogonality to im J."
+          "location": "Lean notes for isingTransverse; definitions of isingTransverse and fieldPerpImage",
+          "evidence": "The registered predicate has the four stated conjuncts. fieldPerpImage requires (Jv) · b = 0 for every real three-vector v, exactly orthogonality to the image of J."
         }
       }
     },
@@ -107,5 +107,5 @@
       "findings": []
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECH0j1CD0GbWOO8tQL7g/OoC5lKF4eHqSJIME\nz5lNEHvO6N1mWKPYLIL2dIch8AHQo2KTnyROWKYLRWfFdC/ScO\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDGhyVUvtDBJrO4SxvoAY9qqlQ/WtmWESDdNI\nQJuJ9x2rYjXAsDOJ/Uu73dGlGCSJH1wOkhy8fdp02d2qUY1JoN\n-----END SSH SIGNATURE-----\n"
 }

@@ -1,14 +1,14 @@
 {
   "payload": {
     "stage": "reference",
-    "prompt_sha256": "4a2bae7c1e6753cbc53c644e946f64d5239cd4fd871f01ee7b19a45c4dc72d97",
+    "prompt_sha256": "286a00ec1f2f2f05fad45678ab7c6910afca9dd4a9c4d6f3abde7346eafbc0f0",
     "model": "gpt-6.2-astra",
-    "session": "01a2516c-f98c-77c2-97eb-6d26cc15f9a6",
+    "session": "01a2607a-d3de-74e2-8d27-da704f583b68",
     "answer": {
       "reference": "fun (p : Parameters) => (∀ i j : Fin 3, p.J i j = p.J j i) ∧ (∃ i j : Fin 3, p.J i j ≠ 0) ∧ (∀ i j k l : Fin 3, p.J i k * p.J j l = p.J i l * p.J j k) ∧ (∀ j : Fin 3, p.b 0 * p.J 0 j + p.b 1 * p.J 1 j + p.b 2 * p.J 2 j = 0) ∧ (∃ i : Fin 3, p.b i ≠ 0)",
       "sizes": null,
-      "rationale": "Entrywise symmetry expresses S. A nonzero entry and vanishing of every 2×2 minor give rank exactly one. The columns span L, so the field lies in Lᵖᵉʳᵖ exactly when its dot product with each column vanishes. A nonzero component gives b ≠ 0. The words “at every allowed size of either boundary” give sizes = null."
+      "rationale": "S requires symmetry. A nonzero entry and vanishing of every 2×2 minor give rank exactly one. The columns span L, so the field lies in Lᵖᵉʳᵖ exactly when its dot product with each column vanishes. A nonzero component gives b ≠ 0. The words “at every allowed size of either boundary” give sizes = null."
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECfx3sO5L9Ln6/tM+pPKWOaR+RyMxVRUKKX5f\nDKQnJW8h9v1QqoRq+BkxXucdkm+10oJAHpDIB3Dg5d7Njd7/AB\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDelr4tZf6RXLHExRM6Mjck63m1He5/tcZH59\nU7Pab6tYwVJ/7WTqDiGhMUkLl0+7v3bWN6oWNG++RvPTS03mkC\n-----END SSH SIGNATURE-----\n"
 }

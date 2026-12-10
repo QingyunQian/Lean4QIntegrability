@@ -16,21 +16,21 @@
       "tasks/lean_review/pipeline.py": "bda506229d614c4c48fcf0b109b14815a1b59d464e3a1b2b4104a3bdc2c88b52",
       "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
       "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
-      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/conditions/xyInPlaneComponent.lean": "ad5f9e9c38e6d31d76af22a32fdc22ad7dcc6d5ff2d4e118ceb3f6aae8f3db1e",
+      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/conditions/xyInPlaneComponent.lean": "135d1c5380f848808f77818ec74966083468815ae1a6ed0dea68b8ca69870170",
       "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
       "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
       "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
       "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
     },
     "stages": {
-      "reference": "710da7008af65b27845b046d67923a4a23bea9fbc6360ae689d67c11b3dae1f8",
-      "definition": "b851258320b191c885af3eb15057b40b1d799d3b55da33e271b9b4590431860c",
-      "reveal": "91820cbec680b230a2b761ae4c2ab399948568cd33c7f4986b7e63c45abd08d9"
+      "reference": "42fecffa64164a37be6dba055d243b04911bdd9eee83d21e435a2bf1ed7f76f0",
+      "definition": "f22f92f40d6c002207ad2896677601401ffa290c12d4bc800b51d3a2fe951599",
+      "reveal": "f1a87a6ca1f1866b77a19feeec29de1003d58d6837f404063e9bce76ef3f9e63"
     },
     "result": {
       "binding": {
         "sections": {
-          "Parameters and subdomains": "48555a86e183cbe158b168e6b5c50b6eedbf4e41f12c7f2bb6ccaebe89ce410a",
+          "Parameters and subdomains": "d1b1dfe0dd79676907301e357e644aa37e595f077c8e5faf39835efed823b35b",
           "Subdomain": "27bd2b3c9ea13f49da45433e7e3328c184df8ea9e2d7cbebb53331c33bf12f7b",
           "Lean notes": "aa354730ccb83feb47d6814bdd9bccc9b275e896b053b4ab7e6b8da72dce9602"
         },
@@ -69,7 +69,7 @@
         }
       },
       "kernel": {
-        "reference": "fun (p : Parameters) => (∀ i j, p.J i j = p.J j i) ∧ (∃ i j k l, p.J i k * p.J j l ≠ p.J i l * p.J j k) ∧ (p.J 0 0 * (p.J 1 1 * p.J 2 2 - p.J 1 2 * p.J 2 1) - p.J 0 1 * (p.J 1 0 * p.J 2 2 - p.J 1 2 * p.J 2 0) + p.J 0 2 * (p.J 1 0 * p.J 2 1 - p.J 1 1 * p.J 2 0) = 0) ∧ (∃ i, p.J i 0 * p.b 0 + p.J i 1 * p.b 1 + p.J i 2 * p.b 2 ≠ 0)",
+        "reference": "fun (p : Parameters) => (∀ i j : Fin 3, p.J i j = p.J j i) ∧ (p.J 0 0 * (p.J 1 1 * p.J 2 2 - p.J 1 2 * p.J 2 1) - p.J 0 1 * (p.J 1 0 * p.J 2 2 - p.J 1 2 * p.J 2 0) + p.J 0 2 * (p.J 1 0 * p.J 2 1 - p.J 1 1 * p.J 2 0) = 0) ∧ (∃ i j k l : Fin 3, p.J i k * p.J j l ≠ p.J i l * p.J j k) ∧ (∃ i : Fin 3, p.J i 0 * p.b 0 + p.J i 1 * p.b 1 + p.J i 2 * p.b 2 ≠ 0)",
         "sizes": {
           "reference": null,
           "registered": null,
@@ -87,17 +87,17 @@
         "condition": {
           "status": "match",
           "location": "xyInPlaneComponent row and Parameters.mk",
-          "evidence": "The predicate requires exactly a symmetric J of rank two with Jb ≠ 0. For symmetric J, ker J is perpendicular to im J, so Jb ≠ 0 is equivalent to a nonzero field component in the exchange plane. Parameters.mk accepts all twelve real coefficients."
+          "evidence": "The constructor accepts all twelve real coefficients. The predicate requires exactly symmetric J, rank two, and Jb ≠ 0. For symmetric J, ker J is perpendicular to im J, so Jb ≠ 0 means the field has a nonzero component in the exchange plane."
         },
         "sizes": {
           "status": "match",
-          "location": "Subdomain size statement and registered_sizes",
+          "location": "Parameters and subdomains; registered_sizes",
           "evidence": "The row applies at every allowed size of either boundary. registered_sizes is null, so every model chain length is admitted."
         },
         "lean_crosswalk": {
           "status": "match",
-          "location": "Lean notes row for SpinHalfNearestNeighbor.xyInPlaneComponent",
-          "evidence": "The named definition has exactly the documented body: symmetricExchange p ∧ p.J.rank = 2 ∧ p.J.mulVec p.b ≠ 0. Its symmetricExchange dependency tests Matrix.IsSymm p.J."
+          "location": "Lean notes, xyInPlaneComponent row",
+          "evidence": "The named predicate has exactly the three stated conjuncts: symmetricExchange p, p.J.rank = 2, and p.J.mulVec p.b ≠ 0. symmetricExchange p unfolds to Matrix.IsSymm p.J."
         }
       }
     },
@@ -106,5 +106,5 @@
       "findings": []
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDhL07orWOvyUfZa2+Mi/xg9O+v5SUa/uu2iN\nvTTk50mkCKC7NlbaSqyKFVKMo1oxYIjKkK9EHXkXYcbdwgTakH\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDC02MMnw57RccNix+robhRE1U7SvgncUDhVN\nW2hDI1Zro/oY7X+lwnPZLyR5C6GN+Qa4c+1qm3aqF/xZ45EBUG\n-----END SSH SIGNATURE-----\n"
 }

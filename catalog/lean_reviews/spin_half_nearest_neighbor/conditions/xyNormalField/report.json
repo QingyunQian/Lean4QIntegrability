@@ -16,21 +16,21 @@
       "tasks/lean_review/pipeline.py": "bda506229d614c4c48fcf0b109b14815a1b59d464e3a1b2b4104a3bdc2c88b52",
       "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
       "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
-      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/conditions/xyNormalField.lean": "6198db0b8039d6c442f131afadb111d685e9a50a8ab1f79c412da9762f817c04",
+      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/conditions/xyNormalField.lean": "17059dde648975e90281c341d03a2d9368d5c44a5272697e41d988b986e7a222",
       "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
       "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
       "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
       "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
     },
     "stages": {
-      "reference": "92163bf4c6ffed3901fe8aad71e3efff2eba7cc9afd850ba403c19e82d7712fe",
-      "definition": "03221776860e0c7d80774d0c60570fddbf7929a3323e3f224f7835eb56b51320",
-      "reveal": "71d2519c45ea290b48ed798869f1f63289776bdcd20529cdc572e8e299ea603d"
+      "reference": "735637ad79be2c16bb95f9a2219ced173b0a018230995ef5248f1b15e6459c29",
+      "definition": "e4dc442efb38c5207504199f1ce51cf51abeea0bcccffd6175457e0e1000ab7b",
+      "reveal": "4ea2e9103cb7d61eb18d418170bbfb9133581e0e394726976d53362229daca71"
     },
     "result": {
       "binding": {
         "sections": {
-          "Parameters and subdomains": "48555a86e183cbe158b168e6b5c50b6eedbf4e41f12c7f2bb6ccaebe89ce410a",
+          "Parameters and subdomains": "d1b1dfe0dd79676907301e357e644aa37e595f077c8e5faf39835efed823b35b",
           "Subdomain": "fe0a7c5f2ae32944c68519d45b72bee472951b3ade68a5c32d797191caee6d0f",
           "Lean notes": "c3a070dfb563305f74b8c644702ab7cfd5867f71382effb0239f19cdb3cbfe13"
         },
@@ -69,7 +69,7 @@
         }
       },
       "kernel": {
-        "reference": "fun (p : Parameters) => (∀ i j : Fin 3, p.J i j = p.J j i) ∧ (∃ i j k l : Fin 3, p.J i k * p.J j l ≠ p.J i l * p.J j k) ∧ p.J 0 0 * (p.J 1 1 * p.J 2 2 - p.J 1 2 * p.J 2 1) - p.J 0 1 * (p.J 1 0 * p.J 2 2 - p.J 1 2 * p.J 2 0) + p.J 0 2 * (p.J 1 0 * p.J 2 1 - p.J 1 1 * p.J 2 0) = 0 ∧ (∀ i : Fin 3, p.J i 0 * p.b 0 + p.J i 1 * p.b 1 + p.J i 2 * p.b 2 = 0)",
+        "reference": "fun (p : Parameters) => (∀ i j : Fin 3, p.J i j = p.J j i) ∧ (p.J 0 0 * (p.J 1 1 * p.J 2 2 - p.J 1 2 * p.J 2 1) - p.J 0 1 * (p.J 1 0 * p.J 2 2 - p.J 1 2 * p.J 2 0) + p.J 0 2 * (p.J 1 0 * p.J 2 1 - p.J 1 1 * p.J 2 0) = 0) ∧ (∃ i j k l : Fin 3, p.J i k * p.J j l ≠ p.J i l * p.J j k) ∧ (∀ i : Fin 3, p.J i 0 * p.b 0 + p.J i 1 * p.b 1 + p.J i 2 * p.b 2 = 0)",
         "sizes": {
           "reference": null,
           "registered": null,
@@ -87,17 +87,17 @@
         "condition": {
           "status": "match",
           "location": "xyNormalField row and Parameters.mk",
-          "evidence": "The predicate requires exactly symmetric J, rank J = 2, and Jb = 0, which permits zero field. The constructor accepts every real 3×3 matrix and real three-vector."
+          "evidence": "The predicate requires exactly symmetric J, rank two and Jb = 0, which includes zero field. The constructor accepts every real 3×3 matrix and real three-vector."
         },
         "sizes": {
           "status": "match",
           "location": "Parameters and subdomains; registered_sizes",
-          "evidence": "The specification says the row applies “at every allowed size of either boundary,” and registered_sizes is null."
+          "evidence": "The row applies at every allowed chain length, and registered_sizes is null."
         },
         "lean_crosswalk": {
           "status": "match",
-          "location": "Lean notes for xyNormalField; SpinHalfNearestNeighbor.xyNormalField",
-          "evidence": "The registered body is exactly symmetricExchange p ∧ p.J.rank = 2 ∧ p.J.mulVec p.b = 0. Its symmetricExchange dependency tests Matrix.IsSymm p.J."
+          "location": "Lean notes for SpinHalfNearestNeighbor.xyNormalField",
+          "evidence": "The definition is exactly symmetricExchange p ∧ p.J.rank = 2 ∧ p.J.mulVec p.b = 0, and symmetricExchange p unfolds to Matrix.IsSymm p.J."
         }
       }
     },
@@ -106,5 +106,5 @@
       "findings": []
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEC8gM56gUbCFg68y5apICG7v7FVDZgR2Jz/8O\ndUG1GnwbFCzJKPhnlMJ3hAHa74IGfqOijCvUu/gm/sYeqUn0AD\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEANbEaA70oxyaAZj4B+4WEkU3eHcDz/sc+1OI\nh+VszDzht10kdiELzcM5OxZqkmMVbzFt7YgXbP++KyGDfybQ8O\n-----END SSH SIGNATURE-----\n"
 }

@@ -16,21 +16,21 @@
       "tasks/lean_review/pipeline.py": "bda506229d614c4c48fcf0b109b14815a1b59d464e3a1b2b4104a3bdc2c88b52",
       "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
       "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
-      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/conditions/freeSpins.lean": "b1132449d4525e071183be180d2e9fbbcd7fe0e4cd252160facc6e86aa2357d4",
+      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/conditions/freeSpins.lean": "a4920a1e417535560bdeec3e63a8c762e664f5394600506c84457ce05dd2863a",
       "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
       "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
       "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
       "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
     },
     "stages": {
-      "reference": "5c985608ba5215bd953e2d40b1659345425c40b91a160ce62b2124d2ebf88ce9",
-      "definition": "b29f0aadffe880be98736182b7b02d8197b3efd2609e6130028fa4aa4310cdff",
-      "reveal": "5babd4036409f060103e12c7785a09ab0276084d5330b3f33beec7c06d1eb487"
+      "reference": "e23bfb9e66b0f8c713eb0cbd08dc1cd2fa7c30226bf0854d54a3876f41f34619",
+      "definition": "c8f97633db2b0ff19374963df2ae9a4759d618c2203d3cba6a1a793ec4c84d08",
+      "reveal": "65509ad1fb945e439671469bb01e710d3ece751347a9d87fe4f1903488131e4e"
     },
     "result": {
       "binding": {
         "sections": {
-          "Parameters and subdomains": "48555a86e183cbe158b168e6b5c50b6eedbf4e41f12c7f2bb6ccaebe89ce410a",
+          "Parameters and subdomains": "d1b1dfe0dd79676907301e357e644aa37e595f077c8e5faf39835efed823b35b",
           "Subdomain": "73f02ed307d1e9fc2e65701a76e770d3766e524dac7c103bad4073119fd1f708",
           "Lean notes": "752091150eb8699b725660007d08e445ffff2148f09c1e88de2e2c6ea89fd1ab"
         },
@@ -68,7 +68,7 @@
         }
       },
       "kernel": {
-        "reference": "fun (p : Parameters) => ∀ i j : Fin 3, p.J i j = 0",
+        "reference": "fun (p : Parameters) => p.J = 0",
         "sizes": {
           "reference": null,
           "registered": null,
@@ -86,17 +86,17 @@
         "condition": {
           "status": "match",
           "location": "freeSpins row and Parameters.mk",
-          "evidence": "The kernel proved that the predicate holds exactly when every entry of J is zero. Parameters.mk accepts any field b, as the row specifies."
+          "evidence": "The predicate requires exactly p.J = 0. The constructor accepts every field b of type Fin 3 → ℝ, as required by “any field”."
         },
         "sizes": {
           "status": "match",
           "location": "Parameters and subdomains; registered_sizes",
-          "evidence": "The row applies at every allowed size of either boundary. registered_sizes is null, so every model chain length is admitted."
+          "evidence": "The specification says “every allowed size of either boundary”, and registered_sizes is null."
         },
         "lean_crosswalk": {
           "status": "match",
           "location": "Lean notes, freeSpins row",
-          "evidence": "SpinHalfNearestNeighbor.freeSpins unfolds to fun p => p.J = 0, exactly as stated."
+          "evidence": "The named predicate SpinHalfNearestNeighbor.freeSpins unfolds to the stated condition p.J = 0."
         }
       }
     },
@@ -105,5 +105,5 @@
       "findings": []
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECKlLFZe1oos94dpMIoY833kZCePR3oi+7ETB\n8YdsjIw81oJlVKZVXV8wdbRodccr2n0x3kCkFS5p364k1CBA4D\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBPop0tjLk8vIvbnxOaHJp/Iy2WBByGWNfZVs\n039K+BvE17+IbUP2gMSO+KogNZ3pS8PmY/hb19p3BuToj0moUE\n-----END SSH SIGNATURE-----\n"
 }
