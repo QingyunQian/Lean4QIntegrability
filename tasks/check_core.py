@@ -19,7 +19,8 @@ statement.  This tool answers three questions about such a change.
    receipt through what is generated from it: the Lean file of the statement,
    which is committed and must be current, and the entry of the target in the
    generated index, which is compared with the one at that revision.  Receipts
-   are replayed side by side, `--jobs` at a time.  `--check` also resolves the
+   are replayed side by side, `--jobs` at a time.  CI names the revision: see
+   the `core` job of .github/workflows/status.yml.  `--check` also resolves the
    Lean names that the catalog pages and guides cite.
 3. Does Core still hold only what models and criteria share?  `--report` lists
    the changed declarations, the registered entries they reach and how many
@@ -454,8 +455,10 @@ def reached_receipts(paths, proved, restated, root=None):
       If `restated` is None the entries could not be compared and every receipt is.
     - A receipt reaches its own target.
 
-    The measure is sound only from a base where every receipt matched.  The default
-    branch is that base: each push to it replays every receipt.
+    The measure is sound only from a base where every receipt matched.  A pull request
+    is measured from the default branch.  A push to that branch is measured from the
+    newest commit of it where the receipts matched, see tasks/last_verified.py, and a
+    run of a night or by hand replays every receipt.
     """
     if restated is None or any(reaches_every_proof(path) for path in paths):
         return None

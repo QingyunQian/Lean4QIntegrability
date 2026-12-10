@@ -4,13 +4,13 @@
   "toolchain": "leanprover/lean4:v4.36.0",
   "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
   "challenge_sha256": "0476d07f8b7347cd32669c533cf121a8dabd3483dbf3b7fdec7fce089d88e55b",
-  "proof_sha256": "d8195980493c7ef7c188a216012ac1a3483e5a83934c6497c6923d92ce19da74",
+  "proof_sha256": "eeb5bd006e1594f6a887eab84eb40eb40e9e37e514e6c6421c498ebb49326f74",
   "checks": [
     "compareAt",
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 64.32,
+  "seconds": 77.91,
   "boundary": "periodic",
   "condition": "zeroField",
   "criterion": "NoHigherLocalCharges",
