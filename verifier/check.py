@@ -44,20 +44,34 @@ def registered_targets():
     }
 
 
-def main():
-    targets = registered_targets()
-    generator = [sys.executable, str(ROOT / "tasks/generate.py")]
-    generated = json.loads(capture([*generator, "--list"]))
+GENERATED_OVERRIDES = ("statement", "module", "additional_import", "open")
+
+
+def merge_targets(targets, generated):
+    """Merge generated target metadata with registrations from verifier/targets/."""
+    merged = {key: dict(value) for key, value in targets.items()}
     for key, metadata in generated.items():
-        target = targets.setdefault(key, {})
-        if "statement" in target or "module" in target:
-            raise ValueError(f"the generated statement for {key} cannot be overridden")
+        target = merged.setdefault(key, {})
+        forbidden = [field for field in GENERATED_OVERRIDES if field in target]
+        if forbidden:
+            fields = ", ".join(forbidden)
+            raise ValueError(
+                f"the generated statement for {key} cannot be overridden ({fields})"
+            )
         target.update({k: metadata[k] for k in ("module", "statement")})
         # A corollary of a registered relation: the generator composes its proof
         # from the proofs of its premises. A proof registered by hand takes precedence.
         if "proof" in metadata and "proof" not in target:
             target["proof"] = metadata["proof"]
             target["proof_module"] = metadata["proof_modules"]
+    return merged
+
+
+def main():
+    targets = registered_targets()
+    generator = [sys.executable, str(ROOT / "tasks/generate.py")]
+    generated = json.loads(capture([*generator, "--list"]))
+    targets = merge_targets(targets, generated)
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("target", choices=targets)
     cli.add_argument("--submission-export", type=Path, help="untrusted NDJSON only")
@@ -82,7 +96,7 @@ def main():
     lake = shutil.which("lake") or str(Path.home() / ".elan/bin/lake")
     run([*generator, "--check"])
     imports = [target["module"]]
-    if "additional_import" in target:
+    if options.target not in generated and "additional_import" in target:
         imports.append(target["additional_import"])
     build = list(imports)
     proof_modules = []
