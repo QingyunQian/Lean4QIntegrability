@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "127cb231662d8f6633b59f2273b5da7251c5ef75c1b71a2ff9fe1bd1286eccac",
+    "model": "gpt-6.2-astra",
+    "session": "01a2619b-b42a-72c2-964d-54a7e54f1b36",
+    "answer": {
+      "reference": "fun (p : Parameters) => (∃ i j : Fin 3, p.J i j ≠ p.J j i) ∧ (p.J 0 0 * (p.J 1 1 * p.J 2 2 - p.J 1 2 * p.J 2 1) - p.J 0 1 * (p.J 1 0 * p.J 2 2 - p.J 1 2 * p.J 2 0) + p.J 0 2 * (p.J 1 0 * p.J 2 1 - p.J 1 1 * p.J 2 0) ≠ 0) ∧ (∀ i j : Fin 3, p.J i 0 * p.J j 0 + p.J i 1 * p.J j 1 + p.J i 2 * p.J j 2 = p.J 0 i * p.J 0 j + p.J 1 i * p.J 1 j + p.J 2 i * p.J 2 j) ∧ (∀ i : Fin 3, (p.J i 0 - p.J 0 i) * p.b 0 + (p.J i 1 - p.J 1 i) * p.b 1 + (p.J i 2 - p.J 2 i) * p.b 2 = 0)",
+      "sizes": null,
+      "rationale": "An unequal pair of transposed entries expresses nonsymmetry. The determinant expansion enforces full rank, and the entrywise equality of the row and column inner products expresses normality. The final equations place the field along the antisymmetric axis and include zero field. The specification says the subdomains “apply at every allowed size of either boundary,” so sizes is null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEA6NRSTZTIM7jHkK+lSqxnzGszVp3XnPCDO4C\neVwA+GzlcVBx67r2qdxoMQpRe65R4ym8QvzmdwppRGi7BTKhwC\n-----END SSH SIGNATURE-----\n"
+}
