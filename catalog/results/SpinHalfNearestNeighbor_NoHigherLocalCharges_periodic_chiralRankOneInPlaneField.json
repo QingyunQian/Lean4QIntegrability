@@ -1,0 +1,29 @@
+{
+  "target": "SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_chiralRankOneInPlaneField",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "85fd301f21dd969fac85ba219efa88ca719b53833a9d1219085b62f5db01f112",
+  "proof_sha256": "9b9278ebf004e23cc669f51881036e92f84101d704f6c361e7712749c171d65a",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 131.86,
+  "boundary": "periodic",
+  "condition": "chiralRankOneInPlaneField",
+  "criterion": "NoHigherLocalCharges",
+  "expectation": "holds",
+  "model": "SpinHalfNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges",
+  "scientific_status": "conjecture",
+  "statement": "Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodic.chiralRankOneInPlaneField",
+  "proof_module": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.ChiralRankOneInPlaneField",
+  "proof": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodicChiralRankOneInPlaneField",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
