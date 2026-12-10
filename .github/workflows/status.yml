@@ -330,6 +330,17 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           python3 tasks/status.py --check --base "$base"
       - run: python3 -m unittest discover -s tasks -p test_criteria.py
+      - run: python3 -m unittest discover -s tasks -p test_results_site.py
+      # The results site is built here, which checks that it can be generated, and kept
+      # with the run so that a reviewer can open it. publish-site publishes it after the merge.
+      - name: Build the results site
+        env:
+          SOURCE: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}
+        run: python3 tasks/results_site.py --output "$RUNNER_TEMP/site" --source "$SOURCE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-site
+          path: ${{ runner.temp }}/site
   # The one check for the default branch to require, so it runs whatever became of
   # the others. GitHub counts a skipped job as passed, and a job is skipped both when scope
   # found nothing for it to read and when a job it needs failed. tasks/merge_gate.py
@@ -393,3 +404,38 @@ jobs:
             exit 1
           fi
           echo "The default branch moved on; the run for the newer commit updates the pages"
+  # After each push to the default branch, build the results site and publish it to
+  # GitHub Pages. The page is an artifact of the run and is never committed, so it
+  # stays out of every contribution. The repository setting Pages > Source must be
+  # "GitHub Actions".
+  publish-site:
+    if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # One deployment at a time; a waiting run publishes its own, newer commit.
+    concurrency:
+      group: publish-site
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the results site
+        env:
+          SOURCE: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.event.repository.default_branch }}
+        run: python3 tasks/results_site.py --output _site --source "$SOURCE"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

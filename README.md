@@ -42,6 +42,7 @@ The verifier can confirm that a proof is valid. It cannot confirm that the propo
 
 Models, criteria, expected results and proofs all enter the repository one at a time through public submission and review. CI regenerates the pages below after each merge, so they always match the contents of the repository.
 
+- [Results site](https://rainshed.github.io/Lean4QIntegrability/): one table per model, showing the Hamiltonian, the parameter values and the criterion behind each expected result.
 - [Current status](STATUS.md): how far each model, criterion and expected result has come.
 - [Model overview](catalog/models/INDEX.md) and [criterion overview](catalog/criteria/INDEX.md): everything in the catalog.
 - [Literature overview](catalog/references/INDEX.md): the works that the catalog cites, and who cites each of them.

@@ -87,6 +87,13 @@ SECTION_ZH = {
     "Standard forms": "标准形",
 }
 NEEDS = {"named": "待写成严谨表述", "proposed": "待形式化"}
+# The English name of each kind of evidence; expected_results.EVIDENCE holds the Chinese one.
+EVIDENCE_EN = {
+    "known_theorem": "Theorem in the literature",
+    "literature_to_adapt": "Literature result to adapt",
+    "explicit_witness": "Explicit witness",
+    "conjecture": "Conjecture",
+}
 CODE = re.compile(r"`([^`]*)`")
 RULE = re.compile(r":?-+:?")
 # The table of a model spec that defines its subdomains, identified by its header.
@@ -1061,17 +1068,10 @@ def render(state, language="zh"):
         }[c["stage"]]
         return f"{link(label, path)} `{c['target']}`"
 
-    evidence_en = {
-        "known_theorem": "Theorem in the literature",
-        "literature_to_adapt": "Literature result to adapt",
-        "explicit_witness": "Explicit witness",
-        "conjecture": "Conjecture",
-    }
-
     def evidence(c):
         kind = c["scientific_status"]
         label = t(
-            evidence_en.get(kind, "Unknown evidence"),
+            EVIDENCE_EN.get(kind, "Unknown evidence"),
             EVIDENCE.get(kind, ("依据类型未知",))[0],
         )
         if c["reference_label"]:
