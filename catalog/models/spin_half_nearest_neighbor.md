@@ -69,6 +69,10 @@ All subdomains are conditions on the input parameters and apply at every allowed
 | --- | --- | --- |
 | `symmetricExchange` | $S$ | Exchange invariant under bond reversal |
 | `nonsymmetricExchange` | $J\ne J^{\mathsf T}$ | Exchange with a nonzero antisymmetric part |
+| ↳ `chiralFullRankAxial` | $J\ne J^{\mathsf T},\quad\det J\ne0,\quad JJ^{\mathsf T}=J^{\mathsf T}J,\quad(J-J^{\mathsf T})\mathbf b=0$ | The four ↳ entries are children of `nonsymmetricExchange`. This full-rank row and the next partition its full-rank branch. Here the exchange is normal and the field lies along the antisymmetric axis, including zero field. |
+| ↳ `chiralFullRankNonaxial` | $J\ne J^{\mathsf T},\quad\det J\ne0,\quad(JJ^{\mathsf T}\ne J^{\mathsf T}J\ \lor\ (J-J^{\mathsf T})\mathbf b\ne0)$ | Full-rank exchange that is nonnormal or has a field component perpendicular to the antisymmetric axis |
+| ↳ `chiralPlanarNormalField` | $J\ne J^{\mathsf T},\quad\exists n\in\mathbb R^3\setminus\{0\},\quad Jn=J^{\mathsf T}n=0,\quad\mathbf b\in\mathbb R n$ | Exchange confined to a plane with a field normal to it, including zero field |
+| ↳ `rankTwoDifferentKernels` | $\operatorname{rank}J=2,\quad\ker J\ne\ker J^{\mathsf T},\quad\mathbf b\in\mathbb R^3$ | Different right and left null lines, in any field. The two singular child rows cover selected cases only. |
 | `freeSpins` | $J=0$ | Independent spins in any field |
 | `isingLongitudinal` | $S,\ r=1,\ \mathbf b\in L$ | Ising exchange with longitudinal field, including zero field |
 | `isingTransverse` | $S,\ r=1,\ \mathbf b\in L^\perp,\ \mathbf b\ne0$ | Transverse-field Ising chain |
@@ -98,7 +102,7 @@ Unlisted exchange entries are zero in each row. Field components are ordered as 
 
 This section is a reading aid. Nothing in Lean corresponds to it and neither review reads it. The exact conditions in “Parameters and subdomains” define the subdomains.
 
-A common rotation of the spin axes at all sites acts on $H_N$ as a unitary transformation. It replaces $J$ by $RJR^{\mathsf T}$ and $\mathbf b$ by $R\mathbf b$ for a rotation matrix $R$, and every subdomain condition is invariant under it. A parameter choice lies in a subdomain exactly when some rotation carries it to the form in the row of that subdomain, at values the last column allows. A coefficient that the last column does not restrict is any real number. For symmetric $J$ the rotation makes the exchange matrix diagonal. In the row of `nonsymmetricExchange` it makes the symmetric part of $J$ diagonal, $\boldsymbol\sigma_j=(X_j,Y_j,Z_j)$, and the vector $\mathbf D\in\mathbb R^3$ holds the antisymmetric part of the rotated matrix, with $D_z=(J_{xy}-J_{yx})/2$ and cyclic permutations.
+A common rotation of the spin axes at all sites acts on $H_N$ as a unitary transformation. It replaces $J$ by $RJR^{\mathsf T}$ and $\mathbf b$ by $R\mathbf b$ for a rotation matrix $R$, and every subdomain condition is invariant under it. In each row below, a parameter choice lies in the indicated subdomain exactly when some rotation carries it to the displayed form at values the last column allows. A coefficient that the last column does not restrict is any real number. For symmetric $J$ the rotation makes the exchange matrix diagonal. In the row of `nonsymmetricExchange` it makes the symmetric part of $J$ diagonal, $\boldsymbol\sigma_j=(X_j,Y_j,Z_j)$, and the vector $\mathbf D\in\mathbb R^3$ holds the antisymmetric part of the rotated matrix, with $D_z=(J_{xy}-J_{yx})/2$ and cyclic permutations.
 
 | Subdomain ID | Name | Standard form | Parameter values |
 | --- | --- | --- | --- |
@@ -122,13 +126,15 @@ A common rotation of the spin axes at all sites acts on $H_N$ as a unitary trans
 
 Mizuki Sanatani (published on arXiv as Mizuki Yamaguchi), Yuuya Chiba and Naoto Shiraishi use Pauli matrices, uniform coefficients, symmetric exchange and periodic site labels $1,\ldots,N$ in `Sanatani2026a`, Eq. (1). Here site numbering starts at zero and the sign and normalization are the same. Allowing all real $J$ extends that Hamiltonian beyond the hypothesis of their classification. [Eq. (1) and Table 1](https://arxiv.org/html/2411.02162v1#T1)
 
+The four indented rows under `nonsymmetricExchange` are project subdomains. The first two partition the nonsymmetric full-rank branch. The other two cover selected singular exchanges. For example, rank-two exchange with a common null line and a field outside that line falls outside all four.
+
 Table 1 of `Sanatani2026a` lists `freeSpins`, `isingLongitudinal`, `isingTransverse`, `xyNormalField`, `xxx`, `xxzAxialField` and `xyzZeroField` as integrable. A global spin rotation diagonalizes the symmetric exchange and rotates the field in the same basis. The subdomain conditions above express the table in the original axes.
 
 The nonintegrable subdomains are `isingMixed`, `xyInPlaneComponent`, `xxzOffAxisField` and `xyzNonzeroField`. On these subdomains, Theorem 1 in Section II of `Sanatani2026b` excludes conserved quantities of exact range $k$ for every $3\le k\le\lfloor N/2\rfloor$. Exact range $k$ means that a sum of terms on at most $k$ consecutive sites cannot be written with at most $k-1$ sites per term. The coefficients of the candidate quantity may depend on the site. [Definitions 1–3 and Theorem 1](https://arxiv.org/html/2411.02163v1#S2)
 
 ### Boundary `openFree`
 
-Cutting the closing bond and retaining both end fields defines the free-end extension for every $J$. The eleven parameter regions remain defined on this chain. The full classification in `Sanatani2026a`, Table 1, has periodic boundary conditions.
+Cutting the closing bond and retaining both end fields defines the free-end extension for every $J$. The same parameter subdomains apply to the free-end chain. The full classification in `Sanatani2026a`, Table 1, has periodic boundary conditions.
 
 For `isingMixed`, choose the exchange axis as $z$ and the perpendicular field component along $x$. Yuuya Chiba gives the open Hamiltonian in `Chiba2024`, Section V.A, Eq. (130), with an overall minus sign relative to the same couplings here. By Eq. (132), every conserved quantity on this chain of range at most $k$ with $2k\le N$ is a linear combination of $I$ and $H_N$. The overall sign preserves this conclusion. [Eqs. (130)–(132)](https://arxiv.org/pdf/2307.16703v3#page=10)
 
