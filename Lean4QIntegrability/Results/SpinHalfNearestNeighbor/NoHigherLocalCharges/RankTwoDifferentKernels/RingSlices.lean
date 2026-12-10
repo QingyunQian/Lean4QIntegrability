@@ -2,6 +2,7 @@ module
 
 public import Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.RankTwoDifferentKernels.UniquePair
 public import Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.PlanarInPlane.TopShape
+import Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.RankTwoDifferentKernels.BondRows
 import Lean4QIntegrability.Knowledge.Pauli.Window
 
 /-! The two descriptions of an overlapping slice identify its factors along
@@ -13,10 +14,6 @@ open Lean4QIntegrability.SpinHalfNearestNeighbor
 open PlanarInPlane (crossTable)
 open XYZZeroField (couplings triple cross)
 open Chain (offset)
-
-private theorem cross_table_entry (A B : Matrix (Fin 3) (Fin 3) ℂ) (i e j : Fin 3) :
-    (A * crossTable (axis e) * B) i j = triple A B i e j := by
-  fin_cases e <;> simp [crossTable, axis, triple, cross, Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
 /-- If each pair of successive coefficient slices has a common middle factor,
 the factor is a single multiple of the exchange throughout the ring. -/
@@ -32,7 +29,7 @@ public theorem ring_slices {N : ℕ} (size : 8 ≤ N) {p : Parameters} (hp : ran
   have shared (s : Fin N) : ∃ c : ℂ, D s = c • couplings p ∧ D (offset s 1) = c • couplings p := by
     apply eq_smul_pair hp
     intro i e j
-    rw [← cross_table_entry, ← cross_table_entry]
+    rw [← cross_entry, ← cross_entry]
     exact congrArg (fun M : Matrix (Fin 3) (Fin 3) ℂ => M i j)
       ((factor s (axis e)).2.symm.trans (factor (offset s 1) (axis e)).1)
   have step (s : Fin N) : D (offset s 1) = D s := by
