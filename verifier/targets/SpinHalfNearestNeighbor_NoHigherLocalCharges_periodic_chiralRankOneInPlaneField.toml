@@ -1,0 +1,2 @@
+proof_module = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.ChiralRankOneInPlaneField"
+proof = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodicChiralRankOneInPlaneField"
