@@ -1,0 +1,65 @@
+{
+  "payload": {
+    "target": "spin_half_nearest_neighbor",
+    "condition": "chiralPlanarNormalField",
+    "declaration": "SpinHalfNearestNeighbor.chiralPlanarNormalField",
+    "binding": {
+      "sections": {
+        "Parameters and subdomains": "d1b1dfe0dd79676907301e357e644aa37e595f077c8e5faf39835efed823b35b",
+        "Subdomain": "de3736cec2b53a18a726cce0a2f65091aa05052de798bdc925f31b086d8dcb2c",
+        "Lean notes": "c3cc9402c0efd899e147ffec4d6ace8918cd50bc7a781b52bfa26c3d0596faeb"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+        }
+      },
+      "registration": {
+        "id": "SpinHalfNearestNeighbor",
+        "module": "Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Conditions",
+        "condition": "chiralPlanarNormalField",
+        "sizes": null,
+        "roots": [
+          "Lean4QIntegrability.SpinHalfNearestNeighbor.chiralPlanarNormalField"
+        ]
+      },
+      "fields": {
+        "J": "J",
+        "b": "b"
+      },
+      "constants": {
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters": "63fe6a1a0403be8f1754151a1f7927c02d8308529cb90de78f48a17c126d174f",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.J": "02cd4c1f723b73c46c9f3a34ef164fe09daff4e618c28a1784b97e240c2b0274",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.b": "7559f00e0046e58121238739c7e9c4fa4cff1a50b18642d769bc7913b596911a",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.Parameters.mk": "66b32289c972389e3c7c10b674dc7cd87023d32499c93eeed506a4bb8d4adcd2",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.chiralPlanarNormalField": "944450d8a32c4025de03572f9536e6e14d6b75a458d986acb35646229cd97225",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.nonsymmetricExchange": "15b77e2bbd30baf6b26b022531b3e39fa8aebd5552e312182a827df96f3f8613",
+        "Lean4QIntegrability.SpinHalfNearestNeighbor.symmetricExchange": "c7c46abd7e9510e63caae22320254585bac099cc1a96f0634f9b214d15986f10"
+      },
+      "files": {
+        "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      }
+    },
+    "reference_sha256": "24f273899eefdca590121a6348e02b8a9cc56724e6ebec037669d2006932fc7b",
+    "kernel": {
+      "reference": "fun (p : Parameters) => (∃ i j : Fin 3, p.J i j ≠ p.J j i) ∧ ∃ n : Fin 3 → ℝ, (∃ k : Fin 3, n k ≠ 0) ∧ (∀ i : Fin 3, p.J i 0 * n 0 + p.J i 1 * n 1 + p.J i 2 * n 2 = 0) ∧ (∀ i : Fin 3, p.J 0 i * n 0 + p.J 1 i * n 1 + p.J 2 i * n 2 = 0) ∧ (∃ c : ℝ, ∀ i : Fin 3, p.b i = c * n i)",
+      "sizes": {
+        "reference": null,
+        "registered": null,
+        "proved": false
+      },
+      "axioms": {
+        "equivalent": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEA8vBiuFCurJtQF3Lz5luXtyPDK/2qQKJa00B\ngy7jSzVq2KmKF+ve8VAt9yWtM+tPuITboYo5pCdUFJ8q/T9k4M\n-----END SSH SIGNATURE-----\n"
+}
