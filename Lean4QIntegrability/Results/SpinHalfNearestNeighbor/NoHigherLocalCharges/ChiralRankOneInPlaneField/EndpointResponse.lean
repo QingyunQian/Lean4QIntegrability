@@ -44,7 +44,7 @@ private theorem bond_right {n} (a b : Pauli) :
     rw [placed_on_interval _ _ (by simp)]
     simp [Nat.not_le.mpr t.isLt]
 
-private theorem response_left_raw {n} (c : PauliWord (n + 2) → ℂ) (a b x y : Pauli) (rest : PauliWord n) :
+theorem response_left_raw {n} (c : PauliWord (n + 2) → ℂ) (a b x y : Pauli) (rest : PauliWord n) :
     termResponse c (Fin.cons x (Fin.cons y rest)) (placed 0 (![a, b] : PauliWord 2)) =
       (x.phase a * y.phase b - a.phase x * b.phase y) *
       c (Fin.cons (x.combine a) (Fin.cons (y.combine b) rest)) := by
@@ -59,7 +59,7 @@ private theorem response_left_raw {n} (c : PauliWord (n + 2) → ℂ) (a b x y :
   rw [comb]
   simp [PauliWord.phase, Fin.prod_univ_succ, phase_I_r, phase_I_l]
 
-private theorem response_right_raw {n} (c : PauliWord (n + 2) → ℂ) (a b x y : Pauli) (rest : PauliWord n) :
+theorem response_right_raw {n} (c : PauliWord (n + 2) → ℂ) (a b x y : Pauli) (rest : PauliWord n) :
     termResponse c (Fin.snoc (Fin.snoc rest x) y) (placed (Fin.last n).castSucc (![a, b] : PauliWord 2)) =
       (x.phase a * y.phase b - a.phase x * b.phase y) *
       c (Fin.snoc (Fin.snoc rest (x.combine a)) (y.combine b)) := by
