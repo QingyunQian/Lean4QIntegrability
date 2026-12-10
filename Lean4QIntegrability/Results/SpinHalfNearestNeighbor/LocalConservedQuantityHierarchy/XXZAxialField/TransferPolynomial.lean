@@ -71,7 +71,7 @@ private theorem regular_inverse_product (q : ℂ) (hq : q ^ 2 - 1 ≠ 0) (N : �
   rw [inv_mul_cancel]
   exact Matrix.permMatrix_one (n := Fin N → Spin) (R := ℂ)
 
-theorem transfer_one_inv (q : ℂ) (hq : q ^ 2 - 1 ≠ 0) (N : ℕ) (pos : 0 < N) :
+private theorem transfer_one_inv (q : ℂ) (hq : q ^ 2 - 1 ≠ 0) (N : ℕ) (pos : 0 < N) :
     (transfer q N 1)⁻¹ = ((q ^ 2 - 1) ^ N)⁻¹ • sitePermutation (finRotate N) :=
   Matrix.inv_eq_right_inv (regular_inverse_product q hq N pos)
 
@@ -82,19 +82,24 @@ theorem transferCoeff_zero (q : ℂ) (hq : q ^ 2 - 1 ≠ 0) (N : ℕ) (pos : 0 <
   ext s t
   simpa [transferCoeff, Polynomial.coeff_zero_eq_eval_zero] using congrFun (congrFun eq s) t
 
+/-- At every configuration the inverse regular shift rotates the incoming state
+and divides by the product of the regular weights. -/
+theorem normalized_entry_eval {N : ℕ} (q u : ℂ) (hq : q ^ 2 - 1 ≠ 0) (pos : 0 < N)
+    (s t : Fin N → Spin) : (normalizedPolynomial q N s t).eval u =
+      ((q ^ 2 - 1) ^ N)⁻¹ * transfer q N (1 + u) s (t ∘ (finRotate N).symm) := by
+  have eq := congrFun (congrFun (normalizedPolynomial_eval q u N) s) t
+  rw [transfer_one_inv q hq N pos, Matrix.mul_smul] at eq
+  unfold sitePermutation Equiv.Perm.permMatrix at eq
+  rw [PEquiv.mul_toMatrix_toPEquiv] at eq
+  exact eq
+
 /-- In the single-flip sector the inverse regular shift moves the incoming
 flip forward by one and divides the row by the regular weight of all N sites. -/
 theorem normalized_oneFlip_eval {N : ℕ} (q u : ℂ) (hq : q ^ 2 - 1 ≠ 0) (i j : Fin N) :
     (normalizedPolynomial q N (oneFlip i) (oneFlip j)).eval u =
       ((q ^ 2 - 1) ^ N)⁻¹ * transfer q N (1 + u) (oneFlip i) (oneFlip (finRotate N j)) := by
-  have eq := congrFun (congrFun (normalizedPolynomial_eval q u N) (oneFlip i)) (oneFlip j)
-  rw [transfer_one_inv q hq N j.pos, Matrix.mul_smul] at eq
-  unfold sitePermutation Equiv.Perm.permMatrix at eq
-  rw [PEquiv.mul_toMatrix_toPEquiv] at eq
-  change _ = _ * transfer q N (1 + u) (oneFlip i) (oneFlip j ∘ (finRotate N).symm) at eq
-  rw [show oneFlip j ∘ (finRotate N).symm = oneFlip (finRotate N j) by
-    funext k; simp only [oneFlip, Function.comp_apply, Equiv.symm_apply_eq]] at eq
-  exact eq
+  rw [normalized_entry_eval q u hq j.pos, show oneFlip j ∘ (finRotate N).symm = oneFlip (finRotate N j) by
+    funext k; simp only [oneFlip, Function.comp_apply, Equiv.symm_apply_eq]]
 
 end
 
