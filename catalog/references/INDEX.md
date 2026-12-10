@@ -12,6 +12,14 @@ Formulas and theorems are numbered as in: arXiv v3.
 
 Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_neighbor.md) · [Absence of local conserved quantities beyond the interaction range](../criteria/no_higher_local_charges.md)
 
+## Grabowski & Mathieu 1995
+
+`Grabowski1995` · M. P. Grabowski and P. Mathieu. *Integrability test for spin chains*. Journal of Physics A: Mathematical and General 28, 4777–4798 (1995). · [doi:10.1088/0305-4470/28/17/013](https://doi.org/10.1088/0305-4470/28/17/013) · [arXiv:hep-th/9412039](https://arxiv.org/abs/hep-th/9412039)
+
+Formulas and theorems are numbered as in: arXiv v1.
+
+Cited by: [Conserved quantity of exact range three](../criteria/three_local_conserved_quantity.md)
+
 ## Grabowski & Mathieu 1996
 
 `Grabowski1996` · M. P. Grabowski and P. Mathieu. *The structure of conserved charges in open spin chains*. Journal of Physics A: Mathematical and General 29, 7635–7650 (1996). · [doi:10.1088/0305-4470/29/23/024](https://doi.org/10.1088/0305-4470/29/23/024) · [arXiv:hep-th/9604079](https://arxiv.org/abs/hep-th/9604079)
@@ -27,6 +35,14 @@ Cited by: [Hierarchy of commuting local conserved quantities](../criteria/local_
 Formulas and theorems are numbered as in: arXiv v3.
 
 Cited by: [Uniform nearest-neighbor spin-1 chain](../models/spin_one_nearest_neighbor.md) · [XXZ chain](../models/xxz.md)
+
+## Hokkyo 2026
+
+`Hokkyo2026` · Akihiro Hokkyo. *Integrability from a single conservation law in quantum spin chains*. Physical Review B 114, 055108 (2026). · [doi:10.1103/y66t-t8zw](https://doi.org/10.1103/y66t-t8zw) · [arXiv:2508.20713](https://arxiv.org/abs/2508.20713)
+
+Formulas and theorems are numbered as in: arXiv v5.
+
+Cited by: [Conserved quantity of exact range three](../criteria/three_local_conserved_quantity.md)
 
 ## Kitanine et al. 2007
 
@@ -99,7 +115,7 @@ Expected results:
 
 Formulas and theorems are numbered as in: arXiv v4.
 
-Cited by: [Absence of local conserved quantities beyond the interaction range](../criteria/no_higher_local_charges.md)
+Cited by: [Absence of local conserved quantities beyond the interaction range](../criteria/no_higher_local_charges.md) · [Conserved quantity of exact range three](../criteria/three_local_conserved_quantity.md)
 
 ## Žnidarič et al. 2008
 

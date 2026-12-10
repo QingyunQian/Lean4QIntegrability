@@ -42,6 +42,23 @@ $$
 | --- | --- | --- | --- | --- |
 | `chainFamily` | 任意 | `periodic` | 无 | 至多 2 个连续格点 |
 
+### [确切范围为三的局域守恒量](three_local_conserved_quantity.zh.md)
+
+`ThreeLocalConservedQuantity` · 待形式化
+
+若均匀周期最近邻链族在每个充分大的允许链长上都有一个确切范围为三的自伴守恒量，则满足本判据。
+
+$$
+\exists B\in\mathbb N,\ B\ge 6,\quad
+\forall N\in S,\ N\ge B\ \Longrightarrow\
+\exists Q\in\mathcal L_{N,3}\setminus\mathcal L_{N,2},\quad
+Q^\dagger=Q\ \land\ [H_N,Q]=0 .
+$$
+
+| 输入 | 单点自由度 | 边界 | 物理约束 | 相互作用范围 |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | 任意 | `periodic` | 无 | 至多 2 个连续格点 |
+
 ## 标为不可积
 
 ### [无超出相互作用范围的局域守恒量](no_higher_local_charges.zh.md)

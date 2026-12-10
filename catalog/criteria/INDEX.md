@@ -42,6 +42,23 @@ $$
 | --- | --- | --- | --- | --- |
 | `chainFamily` | Any | `periodic` | None | At most 2 consecutive sites |
 
+### [Conserved quantity of exact range three](three_local_conserved_quantity.md)
+
+`ThreeLocalConservedQuantity` · Awaiting formalization
+
+A uniform periodic nearest-neighbor chain family passes this test if every sufficiently long allowed chain admits a self-adjoint conserved quantity of exact range three.
+
+$$
+\exists B\in\mathbb N,\ B\ge 6,\quad
+\forall N\in S,\ N\ge B\ \Longrightarrow\
+\exists Q\in\mathcal L_{N,3}\setminus\mathcal L_{N,2},\quad
+Q^\dagger=Q\ \land\ [H_N,Q]=0 .
+$$
+
+| Input | On-site degrees of freedom | Boundary | Physical constraint | Interaction range |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | Any | `periodic` | None | At most 2 consecutive sites |
+
 ## Labeled nonintegrable
 
 ### [Absence of local conserved quantities beyond the interaction range](no_higher_local_charges.md)

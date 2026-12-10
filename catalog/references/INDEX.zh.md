@@ -12,6 +12,14 @@
 
 引用它的表述：[均匀最近邻自旋 1/2 链](../models/spin_half_nearest_neighbor.zh.md) · [无超出相互作用范围的局域守恒量](../criteria/no_higher_local_charges.zh.md)
 
+## Grabowski & Mathieu 1995
+
+`Grabowski1995` · M. P. Grabowski、P. Mathieu. *Integrability test for spin chains*. Journal of Physics A: Mathematical and General 28, 4777–4798 (1995). · [doi:10.1088/0305-4470/28/17/013](https://doi.org/10.1088/0305-4470/28/17/013) · [arXiv:hep-th/9412039](https://arxiv.org/abs/hep-th/9412039)
+
+公式和定理的编号依据：arXiv v1。
+
+引用它的表述：[确切范围为三的局域守恒量](../criteria/three_local_conserved_quantity.zh.md)
+
 ## Grabowski & Mathieu 1996
 
 `Grabowski1996` · M. P. Grabowski、P. Mathieu. *The structure of conserved charges in open spin chains*. Journal of Physics A: Mathematical and General 29, 7635–7650 (1996). · [doi:10.1088/0305-4470/29/23/024](https://doi.org/10.1088/0305-4470/29/23/024) · [arXiv:hep-th/9604079](https://arxiv.org/abs/hep-th/9604079)
@@ -27,6 +35,14 @@
 公式和定理的编号依据：arXiv v3。
 
 引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md) · [XXZ 链](../models/xxz.zh.md)
+
+## Hokkyo 2026
+
+`Hokkyo2026` · Akihiro Hokkyo. *Integrability from a single conservation law in quantum spin chains*. Physical Review B 114, 055108 (2026). · [doi:10.1103/y66t-t8zw](https://doi.org/10.1103/y66t-t8zw) · [arXiv:2508.20713](https://arxiv.org/abs/2508.20713)
+
+公式和定理的编号依据：arXiv v5。
+
+引用它的表述：[确切范围为三的局域守恒量](../criteria/three_local_conserved_quantity.zh.md)
 
 ## Kitanine 等 2007
 
@@ -99,7 +115,7 @@
 
 公式和定理的编号依据：arXiv v4。
 
-引用它的表述：[无超出相互作用范围的局域守恒量](../criteria/no_higher_local_charges.zh.md)
+引用它的表述：[无超出相互作用范围的局域守恒量](../criteria/no_higher_local_charges.zh.md) · [确切范围为三的局域守恒量](../criteria/three_local_conserved_quantity.zh.md)
 
 ## Žnidarič 等 2008
 

@@ -11,7 +11,7 @@
 | 对象 | 已登记 | 表述完整 | 已形式化 | 已有证明 | 已验收 |
 | --- | --- | --- | --- | --- | --- |
 | 模型 | 3 | 3 | 2 |  |  |
-| 判据 | 3 | 3 | 3 |  |  |
+| 判据 | 4 | 4 | 3 |  |  |
 | 预期结果 | 27 | 27 | 27 | 17 | 17 |
 | 模型之间的特化 | 3 | 3 | 1 | 1 | 1 |
 | 判据之间的关系 | 2 | 2 | 2 | 2 | 2 |
@@ -27,6 +27,12 @@
 这些模型的自然语言表述已完整，还没有 Lean 表述。写法见[提交模型的 Lean 表述](Lean4QIntegrability/Models/README.zh.md)。
 
 - [均匀最近邻自旋 1 链](catalog/models/spin_one_nearest_neighbor.zh.md)（`SpinOneNearestNeighbor`）
+
+### 待形式化的判据
+
+这些判据的自然语言表述已完整，还没有 Lean 表述。写法见[提交判据的 Lean 表述](Lean4QIntegrability/Criteria/README.zh.md)。
+
+- [确切范围为三的局域守恒量](catalog/criteria/three_local_conserved_quantity.zh.md)（`ThreeLocalConservedQuantity`）
 
 ### 待证明的命题
 
@@ -61,6 +67,7 @@
 | --- | --- | --- |
 | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md) | `LocalConservedQuantityHierarchy` | `periodic` [`LocalConservedQuantityHierarchy.periodic`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean)；`openFree` [`LocalConservedQuantityHierarchy.openFree`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean) |
 | [Reshetikhin 条件](catalog/criteria/reshetikhin_condition.zh.md) | `ReshetikhinCondition` | `periodic` [`ReshetikhinCondition.criterion`](Lean4QIntegrability/Criteria/ReshetikhinCondition/Basic.lean) |
+| [确切范围为三的局域守恒量](catalog/criteria/three_local_conserved_quantity.zh.md) | `ThreeLocalConservedQuantity` | 待形式化 |
 
 ### 标为不可积
 
