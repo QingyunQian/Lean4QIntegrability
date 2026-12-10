@@ -2,7 +2,9 @@
 
 English | [中文](STATUS.zh.md)
 
-After each merge, CI runs `python3 tasks/status.py --write` to generate this page from `catalog/`, `tasks/registry/`, `verifier/targets/` and `catalog/results/`. The [contributing guide](CONTRIBUTING.md) explains the stages. The [results site](https://rainshed.github.io/Lean4QIntegrability/) shows the expected results as one table per model.
+**To read the results that the repository holds, open the [results site](https://rainshed.github.io/Lean4QIntegrability/).** It has one table per model and shows the Hamiltonian and the parameter values of each subdomain and the condition of each criterion. This page tracks progress and lists the work that is open.
+
+After each merge, CI runs `python3 tasks/status.py --write` to generate this page from `catalog/`, `tasks/registry/`, `verifier/targets/` and `catalog/results/`. The [contributing guide](CONTRIBUTING.md) explains the stages.
 
 ## Overview
 
@@ -14,7 +16,7 @@ Models and criteria are formalized one boundary at a time. A model counts as for
 
 ## Open work
 
-### Models needing a rigorous specification
+{nothing_open}### Models needing a rigorous specification
 
 These models have a name, an outline or a draft specification. Complete the mathematical statement so that a reader can check it before formalization. [Model guide](catalog/models/README.md)
 
@@ -91,6 +93,8 @@ A criterion specifies its scope and condition. Its label records whether the lit
 Every expectation requires a nonempty parameter domain. `holds` and `fails` also require the criterion to be applicable throughout: for every parameter choice, `holds` asserts that the condition holds and `fails` asserts that it fails. `not_applicable` asserts that the criterion is applicable at no parameter choice, so its condition is neither claimed nor refuted. Only verified rows can be reused as proved conclusions.
 
 Registration records whether the statement is final, independently of proof progress. A final entry has complete model and criterion specifications and draws its boundary and subdomain from the model. A draft lists outstanding items under Progress. A proposed subdomain still needs to be added to the model. Conjectures can also have final registrations.
+
+The [results site](https://rainshed.github.io/Lean4QIntegrability/) shows these rows as one table per model, with the Hamiltonian of each subdomain and the condition of each criterion.
 
 {claims}
 

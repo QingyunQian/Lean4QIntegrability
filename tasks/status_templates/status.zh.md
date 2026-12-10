@@ -2,7 +2,9 @@
 
 [English](STATUS.md) | 中文
 
-每次合并后，CI 运行 `python3 tasks/status.py --write`，根据 `catalog/`、`tasks/registry/`、`verifier/targets/` 和 `catalog/results/` 生成本页，请勿手工修改。各环节的含义见[贡献指南](CONTRIBUTING.zh.md)。[结果总览](https://rainshed.github.io/Lean4QIntegrability/)把预期结果按模型排成表格。
+**想看仓库里已有的结果，请打开[结果总览](https://rainshed.github.io/Lean4QIntegrability/)。** 每个模型一张表，可以查看每个子域的哈密顿量和参数取值，以及每条判据的判别条件。本页记录进度，并列出可以认领的工作。
+
+每次合并后，CI 运行 `python3 tasks/status.py --write`，根据 `catalog/`、`tasks/registry/`、`verifier/targets/` 和 `catalog/results/` 生成本页，请勿手工修改。各环节的含义见[贡献指南](CONTRIBUTING.zh.md)。
 
 ## 概览
 
@@ -14,7 +16,7 @@
 
 ## 下一步可以做什么
 
-### 待写成严谨表述的模型
+{nothing_open}### 待写成严谨表述的模型
 
 这些模型目前只有名称或概要，或带「表述状态：待补全」，要先把自然语言表述补全到人可以直接核对，才能写成 Lean 表述。写法见[提交模型的自然语言表述](catalog/models/README.zh.md)。
 
@@ -89,6 +91,8 @@
 三种预期都要求参数域非空。`holds` 和 `fails` 还要求判据在全域适用：`holds` 断言每组参数都满足判别条件，`fails` 断言每组参数都不满足。`not_applicable` 断言判据对每组参数都不适用，此时判别条件既不成立也不被否定。只有已验收的行可作为已证结论复用。
 
 「登记」一栏与证明进度无关。定稿的行已经说清要证明什么：引用的模型和判据都有完整的自然语言表述，边界和参数域取自模型文档。草稿的行在「进度」一栏列出还缺什么，其中标注「提议」的参数域尚未写进模型文档。猜想也可以定稿。
+
+[结果总览](https://rainshed.github.io/Lean4QIntegrability/)把这些行按模型排成表格，并给出每个子域的哈密顿量和每条判据的判别条件。
 
 {claims}
 
