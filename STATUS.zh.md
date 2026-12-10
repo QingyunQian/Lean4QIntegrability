@@ -11,10 +11,10 @@
 | 对象 | 已登记 | 表述完整 | 已形式化 | 已有证明 | 已验收 |
 | --- | --- | --- | --- | --- | --- |
 | 模型 | 3 | 3 | 2 |  |  |
-| 判据 | 7 | 7 | 4 |  |  |
+| 判据 | 7 | 7 | 5 |  |  |
 | 预期结果 | 35 | 35 | 27 | 17 | 17 |
 | 模型之间的特化 | 3 | 3 | 1 | 1 | 1 |
-| 判据之间的关系 | 8 | 8 | 2 | 2 | 2 |
+| 判据之间的关系 | 9 | 9 | 3 | 2 | 2 |
 
 预期结果的「表述完整」指已定稿：引用的模型和判据都有完整的自然语言表述，边界和子域已在模型文档中定义，依据齐全。「已形式化」指模型和判据在所登记的边界上都已有 Lean 声明，参数域已有 Lean 谓词，命题已自动生成。
 
@@ -33,7 +33,6 @@
 这些判据的自然语言表述已完整，还没有 Lean 表述。写法见[提交判据的 Lean 表述](Lean4QIntegrability/Criteria/README.zh.md)。
 
 - [广义 Reshetikhin 条件](catalog/criteria/generalized_reshetikhin_condition.zh.md)（`GeneralizedReshetikhinCondition`）
-- [Hokkyo 不可积性判据](catalog/criteria/hokkyo_nonintegrability.zh.md)（`HokkyoNonintegrability`）
 - [确切范围为三的局域守恒量](catalog/criteria/three_local_conserved_quantity.zh.md)（`ThreeLocalConservedQuantity`）
 
 ### 待形式化的参数域
@@ -59,6 +58,7 @@
 - `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xyzZeroField`：[Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodic.xyzZeroField](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/LocalConservedQuantityHierarchy.lean)
 - `SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_xyzNonzeroField`：[Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodic.xyzNonzeroField](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/NoHigherLocalCharges.lean)
 - `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xyzNonzeroField`：[Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodic.xyzNonzeroField](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/LocalConservedQuantityHierarchy.lean)
+- `HokkyoNonintegrabilityImpliesNoHigherLocalCharges_periodic`：[Tasks.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges.periodic](Lean4QIntegrability/Tasks/Relations/HokkyoNonintegrabilityImpliesNoHigherLocalCharges.lean)
 
 ## 模型
 
@@ -86,7 +86,7 @@
 
 | 判据 | ID | 各边界的 Lean 声明 |
 | --- | --- | --- |
-| [Hokkyo 不可积性判据](catalog/criteria/hokkyo_nonintegrability.zh.md) | `HokkyoNonintegrability` | 待形式化 |
+| [Hokkyo 不可积性判据](catalog/criteria/hokkyo_nonintegrability.zh.md) | `HokkyoNonintegrability` | `periodic` [`HokkyoNonintegrability.criterion`](Lean4QIntegrability/Criteria/HokkyoNonintegrability/Basic.lean) |
 | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md) | `NoHigherLocalCharges` | `periodic` [`NoHigherLocalCharges.periodic`](Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean)；`openFree` [`NoHigherLocalCharges.openFree`](Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean) |
 
 ## 预期结果
@@ -152,7 +152,8 @@
 | 定理 | 关系 | 边界 | 额外前提 | 进度 |
 | --- | --- | --- | --- | --- |
 | [`GeneralizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/generalized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.zh.md) | [广义 Reshetikhin 条件](catalog/criteria/generalized_reshetikhin_condition.zh.md)（可积） `implies` [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） |  | 有 | 等待：判据 `GeneralizedReshetikhinCondition` 待形式化 |
-| [`HokkyoNonintegrabilityImpliesNoHigherLocalCharges`](catalog/knowledge/hokkyo_nonintegrability_implies_no_higher_local_charges.zh.md) | [Hokkyo 不可积性判据](catalog/criteria/hokkyo_nonintegrability.zh.md)（不可积） `implies` [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） |  | 无 | 等待：判据 `HokkyoNonintegrability` 待形式化 |
+| [`HokkyoNonintegrabilityImpliesNoHigherLocalCharges`](catalog/knowledge/hokkyo_nonintegrability_implies_no_higher_local_charges.zh.md) | [Hokkyo 不可积性判据](catalog/criteria/hokkyo_nonintegrability.zh.md)（不可积） `implies` [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `periodic` | 无 | [待证明](Lean4QIntegrability/Tasks/Relations/HokkyoNonintegrabilityImpliesNoHigherLocalCharges.lean) `HokkyoNonintegrabilityImpliesNoHigherLocalCharges_periodic` |
+| [`HokkyoNonintegrabilityImpliesNoHigherLocalCharges`](catalog/knowledge/hokkyo_nonintegrability_implies_no_higher_local_charges.zh.md) | [Hokkyo 不可积性判据](catalog/criteria/hokkyo_nonintegrability.zh.md)（不可积） `implies` [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `openFree` | 无 | 等待：判据 `HokkyoNonintegrability` 的边界 `openFree` 待形式化 |
 | [`LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges`](catalog/knowledge/local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.zh.md) | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） `excludes` [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `periodic` | 无 | [已验收](catalog/results/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic.json) `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic` |
 | [`LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges`](catalog/knowledge/local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.zh.md) | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） `excludes` [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `openFree` | 无 | [已验收](catalog/results/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree.json) `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree` |
 | [`ParametrizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/parametrized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.zh.md) | [参数化 Reshetikhin 条件](catalog/criteria/parametrized_reshetikhin_condition.zh.md)（可积） `implies` [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `periodic` | 有 | 等待：边界 `periodic` 的前提谓词待形式化，登记到 `[relation.hypotheses]` |

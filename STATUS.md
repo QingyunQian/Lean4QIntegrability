@@ -11,10 +11,10 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 | Object | Registered | Fully stated | Formalized | Proved | Verified |
 | --- | --- | --- | --- | --- | --- |
 | Models | 3 | 3 | 2 |  |  |
-| Criteria | 7 | 7 | 4 |  |  |
+| Criteria | 7 | 7 | 5 |  |  |
 | Expected results | 35 | 35 | 27 | 17 | 17 |
 | Model specializations | 3 | 3 | 1 | 1 | 1 |
-| Criterion relations | 8 | 8 | 2 | 2 | 2 |
+| Criterion relations | 9 | 9 | 3 | 2 | 2 |
 
 An expected result has a complete statement once its registration is final, its model and criterion have full specifications, its boundary and subdomain are defined, and its evidence is recorded. It is formalized once the model and the criterion have Lean declarations for its boundary, the subdomain has a Lean predicate, and the proposition has been generated.
 
@@ -33,7 +33,6 @@ These models have complete specifications and await Lean declarations. [Submit a
 These criteria have complete specifications and await Lean declarations. [Submit a Lean criterion](Lean4QIntegrability/Criteria/README.md)
 
 - [Generalized Reshetikhin condition](catalog/criteria/generalized_reshetikhin_condition.md) (`GeneralizedReshetikhinCondition`)
-- [Hokkyo nonintegrability criterion](catalog/criteria/hokkyo_nonintegrability.md) (`HokkyoNonintegrability`)
 - [Conserved quantity of exact range three](catalog/criteria/three_local_conserved_quantity.md) (`ThreeLocalConservedQuantity`)
 
 ### Parameter subdomains awaiting formalization
@@ -59,6 +58,7 @@ These Lean propositions have been generated and await proofs. They include the p
 - `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xyzZeroField`: [Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodic.xyzZeroField](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/LocalConservedQuantityHierarchy.lean)
 - `SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_xyzNonzeroField`: [Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodic.xyzNonzeroField](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/NoHigherLocalCharges.lean)
 - `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xyzNonzeroField`: [Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodic.xyzNonzeroField](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/LocalConservedQuantityHierarchy.lean)
+- `HokkyoNonintegrabilityImpliesNoHigherLocalCharges_periodic`: [Tasks.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges.periodic](Lean4QIntegrability/Tasks/Relations/HokkyoNonintegrabilityImpliesNoHigherLocalCharges.lean)
 
 ## Models
 
@@ -86,7 +86,7 @@ A criterion specifies its scope and condition. Its label records whether the lit
 
 | Criterion | ID | Lean declaration by boundary |
 | --- | --- | --- |
-| [Hokkyo nonintegrability criterion](catalog/criteria/hokkyo_nonintegrability.md) | `HokkyoNonintegrability` | Awaiting formalization |
+| [Hokkyo nonintegrability criterion](catalog/criteria/hokkyo_nonintegrability.md) | `HokkyoNonintegrability` | `periodic` [`HokkyoNonintegrability.criterion`](Lean4QIntegrability/Criteria/HokkyoNonintegrability/Basic.lean) |
 | [Absence of local conserved quantities beyond the interaction range](catalog/criteria/no_higher_local_charges.md) | `NoHigherLocalCharges` | `periodic` [`NoHigherLocalCharges.periodic`](Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean); `openFree` [`NoHigherLocalCharges.openFree`](Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean) |
 
 ## Expected results
@@ -154,7 +154,8 @@ Each registered relation has a Lean proposition of its own, proved and verified 
 | Theorem | Relation | Boundary | Extra hypotheses | Progress |
 | --- | --- | --- | --- | --- |
 | [`GeneralizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/generalized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.md) | [Generalized Reshetikhin condition](catalog/criteria/generalized_reshetikhin_condition.md) (integrable) `implies` [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) (integrable) |  | yes | Waiting: formalize criterion `GeneralizedReshetikhinCondition` |
-| [`HokkyoNonintegrabilityImpliesNoHigherLocalCharges`](catalog/knowledge/hokkyo_nonintegrability_implies_no_higher_local_charges.md) | [Hokkyo nonintegrability criterion](catalog/criteria/hokkyo_nonintegrability.md) (nonintegrable) `implies` [Absence of local conserved quantities beyond the interaction range](catalog/criteria/no_higher_local_charges.md) (nonintegrable) |  | none | Waiting: formalize criterion `HokkyoNonintegrability` |
+| [`HokkyoNonintegrabilityImpliesNoHigherLocalCharges`](catalog/knowledge/hokkyo_nonintegrability_implies_no_higher_local_charges.md) | [Hokkyo nonintegrability criterion](catalog/criteria/hokkyo_nonintegrability.md) (nonintegrable) `implies` [Absence of local conserved quantities beyond the interaction range](catalog/criteria/no_higher_local_charges.md) (nonintegrable) | `periodic` | none | [Awaiting proof](Lean4QIntegrability/Tasks/Relations/HokkyoNonintegrabilityImpliesNoHigherLocalCharges.lean) `HokkyoNonintegrabilityImpliesNoHigherLocalCharges_periodic` |
+| [`HokkyoNonintegrabilityImpliesNoHigherLocalCharges`](catalog/knowledge/hokkyo_nonintegrability_implies_no_higher_local_charges.md) | [Hokkyo nonintegrability criterion](catalog/criteria/hokkyo_nonintegrability.md) (nonintegrable) `implies` [Absence of local conserved quantities beyond the interaction range](catalog/criteria/no_higher_local_charges.md) (nonintegrable) | `openFree` | none | Waiting: formalize boundary `openFree` of criterion `HokkyoNonintegrability` |
 | [`LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges`](catalog/knowledge/local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.md) | [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) (integrable) `excludes` [Absence of local conserved quantities beyond the interaction range](catalog/criteria/no_higher_local_charges.md) (nonintegrable) | `periodic` | none | [Verified](catalog/results/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic.json) `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic` |
 | [`LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges`](catalog/knowledge/local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.md) | [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) (integrable) `excludes` [Absence of local conserved quantities beyond the interaction range](catalog/criteria/no_higher_local_charges.md) (nonintegrable) | `openFree` | none | [Verified](catalog/results/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree.json) `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree` |
 | [`ParametrizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/parametrized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.md) | [Parametrized Reshetikhin condition](catalog/criteria/parametrized_reshetikhin_condition.md) (integrable) `implies` [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) (integrable) | `periodic` | yes | Waiting: register the hypothesis predicate for `periodic` in `[relation.hypotheses]` |

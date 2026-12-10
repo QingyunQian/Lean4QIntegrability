@@ -94,7 +94,7 @@ $$
 
 ### [Hokkyo nonintegrability criterion](hokkyo_nonintegrability.md)
 
-`HokkyoNonintegrability` · Awaiting formalization
+`HokkyoNonintegrability` · Lean declaration: `periodic` [`HokkyoNonintegrability.criterion`](../../Lean4QIntegrability/Criteria/HokkyoNonintegrability/Basic.lean)
 
 On a periodic nearest-neighbor chain with injective bond interaction and two-local uniqueness, this criterion tests whether the commutator of every operator of exact range three with the Hamiltonian has range greater than two on all sufficiently long rings.
 

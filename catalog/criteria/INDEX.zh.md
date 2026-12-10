@@ -94,7 +94,7 @@ $$
 
 ### [Hokkyo 不可积性判据](hokkyo_nonintegrability.zh.md)
 
-`HokkyoNonintegrability` · 待形式化
+`HokkyoNonintegrability` · Lean 声明：`periodic` [`HokkyoNonintegrability.criterion`](../../Lean4QIntegrability/Criteria/HokkyoNonintegrability/Basic.lean)
 
 对于键相互作用满足单射性及二阶局域唯一性的周期最近邻链，本判据检验在每个充分长的环上，确切范围为三的每个算符与 Hamiltonian 的对易子是否都具有大于二的范围。
 
