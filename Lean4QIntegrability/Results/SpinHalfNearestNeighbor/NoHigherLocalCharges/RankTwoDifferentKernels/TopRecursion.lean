@@ -1,6 +1,7 @@
 module
 
 public import Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.RankTwoDifferentKernels.FactorSlices
+import Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.RankTwoDifferentKernels.BondRows
 import Lean4QIntegrability.Knowledge.Pauli.Window
 
 /-! Recursion for the top Pauli coefficients at arbitrary finite range. A shared
@@ -32,13 +33,9 @@ def TopSliceEquation {N : ℕ} (A : Matrix (Fin 3) (Fin 3) ℂ)
   | n+1 => ∀ s m, m.length = n → ∀ x y,
       T s (x :: m) * crossTable y * A = A * crossTable x * T (offset s 1) (m ++ [y])
 
-private theorem cross_table_triple (A B : Matrix (Fin 3) (Fin 3) ℂ) (i e j : Fin 3) :
-    (A * crossTable (axis e) * B) i j = triple A B i e j := by
-  fin_cases e <;> simp [crossTable, axis, triple, cross, Matrix.mul_apply, Fin.sum_univ_three] <;> ring
-
 /-- At each length a single scalar works at every starting site and for every
 sequence of interior letters, including those containing identity letters. -/
-theorem eq_smul_orderedTopProduct {N : ℕ} (size : 8 ≤ N) {p : Parameters}
+theorem eq_smul_orderedTopProduct {N : ℕ} (size : 0 < N) {p : Parameters}
     (hp : rankTwoDifferentKernels p ∨ p.J.det ≠ 0) (n : ℕ)
     (T : Fin N → List Pauli → Matrix (Fin 3) (Fin 3) ℂ) (eq : TopSliceEquation (couplings p) T n) :
     ∃ c : ℂ, ∀ s m, m.length = n → T s m = c • orderedTopProduct (couplings p) m := by
@@ -55,7 +52,7 @@ theorem eq_smul_orderedTopProduct {N : ℕ} (size : 8 ≤ N) {p : Parameters}
     have shared (s : Fin N) : ∃ c : ℂ, T s [] = c • A ∧ T (offset s 1) [] = c • A := by
       apply eq_smul_pair_of_rankTwo_or_det hp
       intro i e j
-      rw [← cross_table_triple, ← cross_table_triple]
+      rw [← cross_entry, ← cross_entry]
       exact congrArg (fun M : Matrix (Fin 3) (Fin 3) ℂ => M i j) (eq s (axis e))
     have step (s : Fin N) : T (offset s 1) [] = T s [] := by
       obtain ⟨_, left, right⟩ := shared s
