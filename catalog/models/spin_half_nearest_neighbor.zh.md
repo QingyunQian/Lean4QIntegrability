@@ -69,10 +69,12 @@ $$
 | --- | --- | --- |
 | `symmetricExchange` | $S$ | 交换矩阵在键反向时保持不变 |
 | `nonsymmetricExchange` | $J\ne J^{\mathsf T}$ | 交换矩阵含非零反对称部分 |
-| ↳ `chiralFullRankAxial` | $J\ne J^{\mathsf T},\quad\det J\ne0,\quad JJ^{\mathsf T}=J^{\mathsf T}J,\quad(J-J^{\mathsf T})\mathbf b=0$ | 四个 ↳ 子行均属于 `nonsymmetricExchange`。本行与下一行划分其中的满秩分支。本行的交换矩阵正规，磁场沿反对称部分的轴，含零场。 |
+| ↳ `chiralFullRankAxial` | $J\ne J^{\mathsf T},\quad\det J\ne0,\quad JJ^{\mathsf T}=J^{\mathsf T}J,\quad(J-J^{\mathsf T})\mathbf b=0$ | 六个 ↳ 子行均属于 `nonsymmetricExchange`。本行与下一行划分其中的满秩分支。本行的交换矩阵正规，磁场沿反对称部分的轴，含零场。 |
 | ↳ `chiralFullRankNonaxial` | $J\ne J^{\mathsf T},\quad\det J\ne0,\quad(JJ^{\mathsf T}\ne J^{\mathsf T}J\ \lor\ (J-J^{\mathsf T})\mathbf b\ne0)$ | 满秩交换矩阵非正规，或磁场具有垂直于反对称轴的非零分量 |
 | ↳ `chiralPlanarNormalField` | $J\ne J^{\mathsf T},\quad\exists n\in\mathbb R^3\setminus\{0\},\quad Jn=J^{\mathsf T}n=0,\quad\mathbf b\in\mathbb R n$ | 交换局限于平面内，磁场沿平面法向，含零场 |
-| ↳ `rankTwoDifferentKernels` | $\operatorname{rank}J=2,\quad\ker J\ne\ker J^{\mathsf T},\quad\mathbf b\in\mathbb R^3$ | 左右零空间是不同的直线，磁场任取。两个奇异交换子行仅覆盖其中的部分情形。 |
+| ↳ `rankTwoDifferentKernels` | $\operatorname{rank}J=2,\quad\ker J\ne\ker J^{\mathsf T},\quad\mathbf b\in\mathbb R^3$ | 左右零空间是不同的直线，磁场任取。 |
+| ↳ `chiralRankOneInPlaneField` | $J\ne J^{\mathsf T},\quad\operatorname{rank}J=1,\quad(J\mathbf b\ne0\ \lor\ J^{\mathsf T}\mathbf b\ne0)$ | 磁场在两条交换方向张成的平面内有非零投影。 |
+| ↳ `chiralRankTwoInPlaneField` | $J\ne J^{\mathsf T},\quad\operatorname{rank}J=2,\quad\ker J=\ker J^{\mathsf T},\quad J\mathbf b\ne0$ | 磁场有垂直于共同零轴的非零分量。 |
 | `freeSpins` | $J=0$ | 任意磁场中的独立自旋 |
 | `isingLongitudinal` | $S,\ r=1,\ \mathbf b\in L$ | 纵场 Ising 链，含零场 |
 | `isingTransverse` | $S,\ r=1,\ \mathbf b\in L^\perp,\ \mathbf b\ne0$ | 横场 Ising 链 |
@@ -126,7 +128,7 @@ $$
 
 Mizuki Sanatani（预印本署名 Mizuki Yamaguchi）、Yuuya Chiba 和 Naoto Shiraishi 在 `Sanatani2026a` 式 (1) 中采用 Pauli 矩阵、均匀系数、对称交换和周期格点编号 $1,\ldots,N$。本文格点编号从零开始，符号与归一化相同。允许任意实矩阵 $J$ 将该 Hamiltonian 扩展到了文献分类的假设之外。[式 (1) 与表 1](https://arxiv.org/html/2411.02162v1#T1)
 
-`nonsymmetricExchange` 下方缩进的四行是本项目定义的子域。一般周期 Hamiltonian 是 `Hokkyo2025` 的 “Models” 小节式 (3) 在 $d=2$、厄米且各格点取相同系数时的特例。在 Pauli 矩阵张积基底中展开两格各因子无迹的键密度，得到 $J$ 的九个实矩阵元。展开无迹单格点密度，则得到 $\mathbf b$。四个子域条件只限定这些系数的取值。前两行划分非对称满秩分支，后两行覆盖部分奇异交换。例如，若秩二交换有共同零方向，而磁场偏离该方向，则不属于这四个子域。[式 (3)](https://arxiv.org/html/2501.18400v3#S2.E3)
+`nonsymmetricExchange` 下方缩进的六行是本项目定义的子域。一般周期 Hamiltonian 是 `Hokkyo2025` 的 “Models” 小节式 (3) 在 $d=2$、厄米且各格点取相同系数时的特例。在 Pauli 矩阵张积基底中展开两格各因子无迹的键密度，得到 $J$ 的九个实矩阵元。展开无迹单格点密度，则得到 $\mathbf b$。非对称秩一交换可写成 $J=uv^{\mathsf T}$，其中 $u,v$ 线性无关。共同零空间是两者张成平面的法线。对秩二交换，先看左右零轴是否相同。零轴相同时，再按磁场是否在轴上划分。这给出了四个奇异交换子域，加上前两个满秩子域便穷尽均匀非对称交换的参数。[式 (3)](https://arxiv.org/html/2501.18400v3#S2.E3)
 
 `Sanatani2026a` 表 1 将 `freeSpins`、`isingLongitudinal`、`isingTransverse`、`xyNormalField`、`xxx`、`xxzAxialField` 和 `xyzZeroField` 列为可积。全局自旋旋转把对称交换矩阵化为对角形，并将磁场变换到同一组坐标轴。上表的子域条件把文献分类写在原始坐标系中。
 
@@ -158,6 +160,8 @@ Mizuki Sanatani（预印本署名 Mizuki Yamaguchi）、Yuuya Chiba 和 Naoto Sh
 | --- | --- | --- |
 | `symmetricExchange` | `SpinHalfNearestNeighbor.symmetricExchange` | `p.J.IsSymm` |
 | `nonsymmetricExchange` | `SpinHalfNearestNeighbor.nonsymmetricExchange` | `¬ symmetricExchange p` |
+| `chiralRankOneInPlaneField` | `SpinHalfNearestNeighbor.chiralRankOneInPlaneField` | `nonsymmetricExchange p ∧ p.J.rank = 1 ∧ (p.J.mulVec p.b ≠ 0 ∨ p.J.transpose.mulVec p.b ≠ 0)` |
+| `chiralRankTwoInPlaneField` | `SpinHalfNearestNeighbor.chiralRankTwoInPlaneField` | `nonsymmetricExchange p ∧ p.J.rank = 2 ∧ (∀ v, p.J.mulVec v = 0 ↔ p.J.transpose.mulVec v = 0) ∧ p.J.mulVec p.b ≠ 0` |
 | `freeSpins` | `SpinHalfNearestNeighbor.freeSpins` | `p.J = 0` |
 | `isingLongitudinal` | `SpinHalfNearestNeighbor.isingLongitudinal` | `symmetricExchange p ∧ p.J.rank = 1 ∧ fieldInImage p` 磁场属于 J 的像。 |
 | `isingTransverse` | `SpinHalfNearestNeighbor.isingTransverse` | `symmetricExchange p ∧ p.J.rank = 1 ∧ fieldPerpImage p ∧ p.b ≠ 0` 磁场与 J 的像正交。 |
