@@ -3,7 +3,7 @@
 from model_review.evaluate import require
 
 from ...checks import basis_string, prove, site_basis
-from ...discrepancy import exact
+from ...discrepancy import exact, upstream_integer
 from ...evidence import matrices
 from ...registry import settings
 from .hooks import entry_source
@@ -69,8 +69,9 @@ def model_probes(
     source = entry_source(name, req, row, col, expected)
     axioms = prove(name, source, boundary=boundary)
     observed = observe(original, req)
+    agreed, _ = upstream_integer(observed["outputs"][:2], row, col, allow_roundoff=True)
     require(
-        all(exact(out, row, col) == number(expected) for out in observed["outputs"][:2]),
+        agreed == number(expected),
         "Upstream programs disagree with the candidate's checked matrix entry",
     )
     return {

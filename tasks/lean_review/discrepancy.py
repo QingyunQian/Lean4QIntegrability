@@ -5,7 +5,9 @@ upstream reconstructions give the value of the specification there, and the kern
 evaluates the registered declaration. Only a proved difference rejects a formalization.
 """
 
-from model_review.evaluate import require
+import math
+
+from model_review.evaluate import require, scalar
 
 from . import registry
 from .checks import basis_string, prove, site_basis
@@ -31,10 +33,42 @@ def exact(output, row, column):
     parts = value if isinstance(value, list) else [value, 0]
     if len(parts) != 2:
         return None
+    return _integer_value(parts)
+
+
+def _integer_value(parts):
     real, imaginary = map(whole, parts)
     if real is None or imaginary is None:
         return None
     return real if imaginary == 0 else [real, imaginary]
+
+
+def _within_integer_roundoff(component, expected):
+    if component == expected:
+        return True
+    # Compare integer-valued floats to Python integers exactly, even beyond 2**53.
+    if type(component) is not float or component.is_integer() or round(component) != expected:
+        return False
+    # The model comparator's absolute tolerance also caps four representable steps
+    # at this value. Never let a relative tolerance grow with large matrix entries.
+    return abs(component - expected) <= min(1e-12, 4 * math.ulp(component))
+
+
+def upstream_integer(outputs, row, column, *, allow_roundoff=False):
+    """The integer supplied by at least one upstream program, and whether both supplied it exactly."""
+    parts = []
+    for output in outputs:
+        labels = output["basis"]
+        parts.append(scalar(output["matrix"][labels.index(row)][labels.index(column)]))
+    a, b = map(_integer_value, parts)
+    if a is not None and a == b:
+        return a, True
+    if not allow_roundoff or (a is None) == (b is None):
+        return None, False
+    anchor, other = (b, parts[0]) if a is None else (a, parts[1])
+    if all(_within_integer_roundoff(x, n) for x, n in zip(other, scalar(anchor), strict=True)):
+        return anchor, False
+    return None, False
 
 
 def integral(value):
@@ -64,7 +98,7 @@ def claim(name, check, boundary):
     return (request, row, column, found.get("registered")), None
 
 
-def settle(name, boundary, natural, blind, aliases, check):
+def settle(name, boundary, natural, blind, aliases, check, *, mutation_baseline=False):
     """Compare the registered declaration with the specification at the claimed input."""
     found, reason = claim(name, check, boundary)
     if found is None:
@@ -77,15 +111,16 @@ def settle(name, boundary, natural, blind, aliases, check):
     except (ValueError, KeyError, TypeError) as error:
         return {"outcome": UNVERIFIED, "reason": f"The input is not exact: {error}"}
     observed = matrices(natural, blind, aliases, boundary=boundary, extra=request)[0]
-    values = [exact(output, row, column) for output in observed["outputs"][:2]]
+    specified, both_exact = upstream_integer(
+        observed["outputs"][:2], row, column, allow_roundoff=mutation_baseline
+    )
     entry = {"input": request, "row": row, "column": column}
-    if values[0] is None or values[0] != values[1]:
+    if specified is None:
         return {
             "outcome": UNVERIFIED,
             **entry,
             "reason": "The upstream reconstructions give no common exact value here.",
         }
-    specified = values[0]
     entry["specified"] = specified
     try:
         axioms = prove(
@@ -99,7 +134,8 @@ def settle(name, boundary, natural, blind, aliases, check):
         registered = pair[0] if pair[1] == 0 else pair
     else:
         registered = None
-    if registered is not None and registered != specified:
+    # A rounded reconstruction can corroborate a proved baseline, never a counterexample.
+    if both_exact and registered is not None and registered != specified:
         try:
             axioms = prove(
                 name,

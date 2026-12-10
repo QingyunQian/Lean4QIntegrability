@@ -7,13 +7,14 @@ the review of a catalog unit from the open chain. The cases use the demo chain o
 boundary cases, so they run before any entry is registered.
 """
 
+import math
 import shutil
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 import review_lean
-from lean_review import conditions, discrepancy, packet, registry, sessions, units
+from lean_review import conditions, discrepancy, packet, proposals, registry, sessions, units
 from lean_review.packet import (
     CROSSWALK,
     HERE,
@@ -164,7 +165,7 @@ class ClaimedMismatchTests(ChainFixture):
                 raise ValueError("unsolved goals")
             return {"value": []}
 
-        def settle(spec, registered=-1, **changes):
+        def settle(spec, registered=-1, *, baseline=False, **changes):
             check = {**OTHER_BOUNDARY, "discrepancy": {
                 "input": RING_SITE, "row": "0", "column": "0",
                 "specified": 0, "registered": registered, **changes,
@@ -174,10 +175,21 @@ class ClaimedMismatchTests(ChainFixture):
                 patch.object(discrepancy, "matrices", return_value=rows),
                 patch.object(discrepancy, "prove", prove),
             ):
+                if baseline:
+                    return proposals.specified(NAME, "periodic", {}, {}, {}, check["discrepancy"], registered)
                 return discrepancy.settle(NAME, "periodic", {}, {}, {}, check)
 
         # Both reconstructions give the value that the registered ring takes.
         self.assertEqual(settle((-1, -1.0))["outcome"], "refuted")
+        slightly_low = math.nextafter(-1.0, -2.0)
+        self.assertEqual(settle((-1, slightly_low))["outcome"], "unverified")
+        self.assertEqual(settle((-1, slightly_low), baseline=True)["outcome"], "refuted")
+        # A rounded baseline can never confirm a discrepancy, even if the kernel would
+        # prove the reviewer's alternative (-1). Both approximate values are insufficient.
+        before = len(proved)
+        self.assertEqual(settle((1, 0.9999999999999996), baseline=True)["outcome"], "unverified")
+        self.assertEqual(len(proved), before + 1)
+        self.assertEqual(settle((slightly_low, slightly_low), baseline=True)["outcome"], "unverified")
         # They give another value, and the kernel proves the reviewer's reading of Lean.
         confirmed = settle((0, 0))
         self.assertEqual(
