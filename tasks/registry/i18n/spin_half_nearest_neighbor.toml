@@ -203,12 +203,12 @@ en = "64ef28646293116ae3b91257cd0bcf4108154ad6b451e8f531db22addaedec7f"
 zh = "ce063ce204ef4e169b7a2f406e44a1e1f527245a6b52d7a68f5a2890a764012c"
 
 ["SpinHalfNearestNeighbor/periodic/chiralRankOneInPlaneField/NoHigherLocalCharges/summary"]
-en = "de8c626db3c129e4d943f45993d5179636cddb71bf361064e1221df7ca1b2b1e"
-zh = "138972fccd67ee4b6fa6118c0333e061ca0ef05cea1207a5239bd9a76a73e065"
+en = "434e7d4b31bcee8c01673c72d737b5c96a15f26b63d71d5e7b4b110da167eddf"
+zh = "f9f9cb7b65dcf88a55b75d4b8e93d0263b573be9fbfc03e044ad4ec6dda0dac8"
 
 ["SpinHalfNearestNeighbor/periodic/chiralRankOneInPlaneField/LocalConservedQuantityHierarchy/summary"]
-en = "6117afddb15a55c79f1792c08b0ab274e496388cc3e7380750a3fbc2820b7d8b"
-zh = "c07e08b08cc60afd70b3d986774d09439fdc5a6724fe568afc5afd2531847d3c"
+en = "24cf7db55f65f66af6821183f03860fa6d62de6622af845bf3af5c21c38c7f15"
+zh = "ada793f0504831c461538050066ad6f4d86a6b80cad8fa7e2a17067dabfdb734"
 
 ["SpinHalfNearestNeighbor/periodic/chiralRankTwoInPlaneField/NoHigherLocalCharges/summary"]
 en = "a46129ddc7b1da9b425cb9a3f89f131b751d66b8fe2d053c1099c7bebf3cd7eb"
