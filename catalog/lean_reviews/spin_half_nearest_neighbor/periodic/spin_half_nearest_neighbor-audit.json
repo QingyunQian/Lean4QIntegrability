@@ -1,74 +1,74 @@
 {
   "payload": {
     "stage": "spin_half_nearest_neighbor-audit",
-    "parent": "e722c6c28f1f148309338e9b36312737c05975d1b1a8a715698d79951c6b5eb0",
-    "prompt_sha256": "3e291bfffde0cb50d636d14e02c90d504fed296b919b010c2e7a56d9a4b8df42",
+    "parent": "2d24a6bbce2c5fa4e129361f2e3c151b5aef988ed31f9a01bb5d1ee8b2b8f74e",
+    "prompt_sha256": "b7028d100bd7ca65f9c89100ce316baa7b28f0ef0bf464b61d5536ec88c5e97c",
     "model": "gpt-6.2-astra",
-    "session": "01a2516d-df72-7560-b2ef-88e40317c2d7",
+    "session": "01a2607b-4304-7eb0-b49b-c2cdb3b83e6b",
     "answer": {
       "checks": {
         "basis": {
           "status": "match",
-          "location": "On-site catalog, family, Op, Op.tensor",
-          "evidence": "The family has dimension 2. Op indexes rows and columns by functions Fin N → Fin 2, and Op.tensor uses the first argument as the local row at every site.",
-          "left_to_right": "Map the string s₀…sₙ₋₁ to the function j ↦ sⱼ. Reading strings lexicographically puts site 0 first.",
-          "right_to_left": "Reading a Lean configuration at sites 0 through N−1 recovers exactly one string. A matrix entry at functions r,c is ⟨r|H|c⟩."
+          "location": "On-site catalog, Sites and basis and spinHalf; family, Op, Op.tensor",
+          "evidence": "The family has dimension 2 per site. Op indexes rows and columns by configurations Fin N → Fin 2. Op.tensor evaluates each factor at its row bit and column bit, in that order.",
+          "left_to_right": "Map the published string s₀…sₙ₋₁ to the function j ↦ sⱼ. For example, 100 has bit 1 at site 0.",
+          "right_to_left": "Read a configuration at sites 0 through N−1 to recover its unique string. Listing those strings lexicographically gives the catalog ordering."
         },
         "operator_terms": {
           "status": "match",
-          "location": "Hamiltonian, axis, bondDensity, hamiltonian",
-          "evidence": "axis is [X,Y,Z]. bondDensity weights the ordered Pauli string [axis a,axis b] by J[a,b]. The field sum weights each single-site axis a by b[a]. Both sums have positive unit prefactors and the additive scalar is zero.",
-          "left_to_right": "Each published exchange term occurs at its ordered axis pair and bond start. Each field term occurs at its axis and site.",
-          "right_to_left": "Expanding the density and field sums gives precisely the nine exchange and three field summands per start, including their published signs and normalization."
+          "location": "Hamiltonian; axis, bondDensity, hamiltonian, Pauli.matrix",
+          "evidence": "The ordered axes are X,Y,Z with Y₁₀=i and Y₀₁=−i. The bond density has nine summands and the field has three components. The additive scalar is zero.",
+          "left_to_right": "For each J[a,b], the local Pauli string puts axis a at offset 0 and axis b at offset 1. For each b[a], Op.site puts axis a at the field site.",
+          "right_to_left": "Expanding the translated density and interchanging the finite field sums recovers exactly the published bond and field terms. Real coefficients and distinct bond sites make each term self-adjoint."
         },
         "boundaries": {
           "status": "match",
-          "location": "Periodic clause, Boundary.starts, Chain.translationSum, Chain.shift, Chain.offset, hamiltonian",
-          "evidence": "Periodic starts are all of Fin N. The embedding sends local sites 0,1 to j,(j+1) mod N. Fields independently sum over all of Fin N.",
-          "left_to_right": "Every specified start contributes once, including N−1 with successor 0. At N=2 the two starts give opposite orientations on distinct sites.",
-          "right_to_left": "Every translated summand comes from one such start. At N=2 reordering the second start onto sites 0,1 transposes J, giving J+Jᵀ exactly."
+          "location": "Boundary periodic; Boundary.starts, Chain.translationSum, Chain.shift, Chain.offset, hamiltonian",
+          "evidence": "Periodic starts are all of Fin N. Offsets are added modulo N, and the field separately sums over all of Fin N.",
+          "left_to_right": "Every specified bond j→(j+1) mod N is the embedding at start j, including N−1→0. Every specified field has one site summand.",
+          "right_to_left": "Each bond start contributes once. At N=2 the embeddings are (0,1) and (1,0), giving J+Jᵀ in site order and cancelling antisymmetric exchange. This is the shortest registered chain."
         },
         "sizes": {
           "status": "match",
-          "location": "Allowed sizes, periodic, family, minimumSize, ChainFamily.positive",
-          "evidence": "The registered set is {N : ℕ | 2 ≤ N}. The helper hamiltonian is total on ℕ and suppresses bonds below 2. Family evaluation requires size membership, and ChainFamily.positive ensures every registered size is positive.",
-          "left_to_right": "Every published periodic size satisfies the membership predicate directly.",
-          "right_to_left": "Membership unfolds to 2 ≤ N, excluding both 0 and 1."
+          "location": "Allowed sizes; periodic, family, minimumSize, ChainFamily.hamiltonian",
+          "evidence": "The registered set is {N | 2 ≤ N}, and ChainFamily.positive witnesses positivity. The standalone hamiltonian helper takes every natural N and suppresses bonds below 2. Its values at 0 and 1 are outside the registered family.",
+          "left_to_right": "A published periodic size N≥2 supplies precisely the membership proof required by the family Hamiltonian.",
+          "right_to_left": "Unfolding membership for any registered size yields 2≤N."
         },
         "parameters": {
           "status": "match",
-          "location": "Parameters and subdomains, Parameters.mk, Model.family",
-          "evidence": "Parameters.mk takes an arbitrary real 3×3 matrix and real three-component vector. The same record supplies every site and size. The blind aliases D3,D4 correspond to J,b.",
-          "left_to_right": "Index the supplied J rows, columns and b components by 0,1,2 for x,y,z and apply Parameters.mk. No symmetry or rank hypothesis is required.",
-          "right_to_left": "Reading both fields in axis order recovers all twelve independent real coefficients, with no site or size index."
+          "location": "Parameters and subdomains; Parameters.mk, Parameters.J, Parameters.b",
+          "evidence": "The constructor takes an arbitrary real 3×3 matrix and an independent real three-vector. Both use spin-axis indices at all sizes.",
+          "left_to_right": "Store the nine published J entries by row and column and the three b entries by axis. No symmetry or rank hypothesis is required.",
+          "right_to_left": "Project J and b to recover all twelve coefficients. The same parameter record supplies every site, bond and size."
         },
         "constraints": {
           "status": "match",
-          "location": "Physical constraint and physical space, family, ChainFamily.hamiltonian, Op",
-          "evidence": "The operator acts on the entire configuration basis with no state predicate or projection.",
-          "left_to_right": "Every binary string defines an admissible configuration, so its ket and all linear combinations are present.",
-          "right_to_left": "Every configuration is a binary string of the registered length, giving exactly the specified 2ᴺ-dimensional space."
+          "location": "Physical constraint and physical space; family, ChainFamily.mk, Op",
+          "evidence": "The Hamiltonian acts on the full configuration-indexed matrix space. There is no physical-state predicate or projection.",
+          "left_to_right": "Every published spin string supplies a row or column directly, including the all-up and all-down strings.",
+          "right_to_left": "Every matrix index assigns exactly one of the two allowed basis states to each site and therefore specifies a physical basis state."
         },
         "core": {
           "status": "match",
-          "location": "Pauli.matrix, PauliString.toOp, Op.tensor, Op.site, Op.embed",
-          "evidence": "X flips, Y flips with phases +i on 0 and −i on 1, and Z has diagonal +1,−1. Op.embed reads both configurations in embedding order and requires equality off the image.",
-          "left_to_right": "A catalog Pauli product gives the product of its local matrix entries times identity deltas on spectators. Op.tensor and the embed guard produce these factors.",
-          "right_to_left": "The guard supplies exactly the spectator deltas, and composition with shift preserves the order of the two active factors. Op.site similarly sets every other factor to identity."
+          "location": "PauliString.toOp, Op.tensor, Op.embed, Op.site, Chain.shift",
+          "evidence": "Op.embed pulls both configurations back along the ordered injection and requires equality outside its image. Op.site uses identity factors away from its selected site.",
+          "left_to_right": "A published two-site product has the product of its two Pauli entries times spectator Kronecker deltas. Op.tensor followed by Op.embed gives those factors even across the closing bond.",
+          "right_to_left": "A nonzero embedded entry has matching spectators and evaluates the local matrix on the ordered source and target bits. The one-site construction gives the same rule with one active bit."
         },
         "blind_findings": {
           "status": "match",
-          "location": "Blind reading and solve, aliases, four machine probes",
-          "evidence": "The blind reconstruction uses site 0 as the high bit, accumulates into matrix[row][ket], wraps the successor and retains both starts at N=2. All three published probes agree with their expected columns. The hidden N=4 comparison also reports no difference and has no published expected column.",
-          "left_to_right": "For each published summand, the reconstruction applies the matching field action or the ordered bond actions with its coefficient. Distinct bond sites make the sequential application valid.",
-          "right_to_left": "Each matrix update corresponds to one such summand. The probe agreements concern the reconstruction; the supplied kernel theorem independently covers the specific registered entry stated below."
+          "location": "Blind reading and solve; aliases; machine probes",
+          "evidence": "The reconstruction uses the published Y phases, site 0 as the leftmost bit, all directed starts and a field at each site. All three published probes and the additional N=4 comparison report null difference.",
+          "left_to_right": "Map J,b to the blind aliases D3,D4. Applying the source Pauli before the neighbor Pauli in solve gives the same amplitude because registered bonds have distinct sites.",
+          "right_to_left": "Each reconstruction update comes from one published field or oriented bond. The fixed boundary and the blind wire-key aliases introduce no additional registered input. Probe agreement is numerical evidence about the reconstruction."
         },
         "lean_crosswalk": {
           "status": "match",
-          "location": "Lean correspondence, registered periodic declaration, reference_theorem and ReviewChecks.refEntry",
-          "evidence": "periodic constructs Model.mk Parameters (family periodic). The kernel theorem covers ⟨11|H₂|00⟩ for every Parameters record, with size 2 admitted and no parameter hypothesis.",
-          "left_to_right": "Only XX, XY, YX and YY flip both zeros. Their amplitudes per orientation are 1,i,i,−1. Both starts contribute, yielding 2(Jxx−Jyy+i(Jxy+Jyx)).",
-          "right_to_left": "Expanding refEntry gives those four contributions twice. For this entry all fields and all products containing Z have zero amplitude."
+          "location": "Lean correspondence; periodic → family → hamiltonian; reference_theorem",
+          "evidence": "The registered root selects family periodic. The kernel-checked theorem gives H₂[11,00]=2(Jxx−Jyy+i(Jxy+Jyx)) for every Parameters record, with no parameter hypothesis.",
+          "left_to_right": "To flip both zeros, each bond must use X or Y twice. XX, YY, XY and YX contribute respectively 1, −1, i and i per start, yielding the theorem.",
+          "right_to_left": "The theorem evaluates the registered matrix at precisely row 11 and column 00. Its twofold coefficient counts both starts, and fields cannot flip both bits. Other entries are assessed from the definitions and probes."
         }
       },
       "candidate": {
@@ -94,8 +94,8 @@
               ]
             ],
             "b": [
-              11,
-              13,
+              0,
+              0,
               0
             ]
           }
@@ -104,17 +104,17 @@
           "row": "101",
           "column": "001",
           "value": [
-            8,
-            9
+            -3,
+            -4
           ]
         },
-        "derivation": "Only site 0 flips from 0 to 1. Its field contributes 11+13i. The outgoing bond sees Z=+1 at site 1 and contributes 2+3i. The closing bond sees Z=−1 at site 2 and contributes −5−7i. Their sum is 8+9i."
+        "derivation": "Only site 0 flips from 0 to 1. Bond 0→1 samples Z on bit 0 at site 1 and contributes 2+3i. Bond 2→0 samples Z on bit 1 at site 2 and contributes −5−7i. Their sum tests four oriented mixed-Z coefficients absent from the published rows."
       },
       "mutations": [
         {
-          "change": "Reverse the sign of the exchange sum.",
+          "change": "Reverse the sign of the bond density.",
           "input": {
-            "n": 3,
+            "n": 2,
             "boundary": "periodic",
             "parameters": {
               "J": [
@@ -125,43 +125,7 @@
                 ],
                 [
                   0,
-                  0,
-                  0
-                ],
-                [
-                  0,
-                  0,
-                  2
-                ]
-              ],
-              "b": [
-                0,
-                0,
-                0
-              ]
-            }
-          },
-          "row": "000",
-          "column": "000",
-          "original": 6,
-          "mutated": -6,
-          "reason": "Each of three ZZ bonds contributes +2 before the reversal."
-        },
-        {
-          "change": "Double the coefficient of the exchange sum.",
-          "input": {
-            "n": 3,
-            "boundary": "periodic",
-            "parameters": {
-              "J": [
-                [
-                  0,
-                  0,
-                  0
-                ],
-                [
-                  0,
-                  2,
+                  3,
                   0
                 ],
                 [
@@ -177,14 +141,14 @@
               ]
             }
           },
-          "row": "110",
-          "column": "000",
-          "original": -2,
-          "mutated": -4,
-          "reason": "Only the 0→1 bond flips the required pair, and its two Y phases multiply to −1."
+          "row": "11",
+          "column": "00",
+          "original": -6,
+          "mutated": 6,
+          "reason": "Each YY bond flips both zeros with phase i²=−1."
         },
         {
-          "change": "Reverse the sign of the field sum.",
+          "change": "Multiply the bond density by two.",
           "input": {
             "n": 2,
             "boundary": "periodic",
@@ -203,30 +167,66 @@
                 [
                   0,
                   0,
-                  0
+                  3
                 ]
               ],
               "b": [
                 0,
-                3,
+                0,
                 0
               ]
             }
           },
           "row": "01",
-          "column": "00",
+          "column": "01",
+          "original": -6,
+          "mutated": -12,
+          "reason": "Each of the two ZZ bonds has eigenvalue −1 on 01."
+        },
+        {
+          "change": "Reverse the sign of the field term.",
+          "input": {
+            "n": 3,
+            "boundary": "periodic",
+            "parameters": {
+              "J": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                0,
+                2,
+                0
+              ]
+            }
+          },
+          "row": "000",
+          "column": "010",
           "original": [
             0,
-            3
+            -2
           ],
           "mutated": [
             0,
-            -3
+            2
           ],
-          "reason": "Only the site-1 Y field contributes, with phase +i."
+          "reason": "Only the middle-site Y acts, taking 1 to 0 with phase −i."
         },
         {
-          "change": "Double the coefficient of the field sum.",
+          "change": "Multiply the field term by two.",
           "input": {
             "n": 2,
             "boundary": "periodic",
@@ -259,10 +259,10 @@
           "column": "11",
           "original": -6,
           "mutated": -12,
-          "reason": "Both down spins contribute −3 before rescaling."
+          "reason": "Both down spins contribute −3 to the diagonal."
         },
         {
-          "change": "Transpose J in every directed bond.",
+          "change": "Exchange the two Pauli factors on every directed bond.",
           "input": {
             "n": 3,
             "boundary": "periodic",
@@ -271,12 +271,12 @@
                 [
                   0,
                   0,
-                  2
+                  0
                 ],
                 [
                   0,
                   0,
-                  0
+                  2
                 ],
                 [
                   0,
@@ -293,12 +293,18 @@
           },
           "row": "101",
           "column": "001",
-          "original": 2,
-          "mutated": -2,
-          "reason": "Flipping site 0 reads Z on site 1 before transposition and on site 2 afterwards, where the bits have opposite signs."
+          "original": [
+            0,
+            2
+          ],
+          "mutated": [
+            0,
+            -2
+          ],
+          "reason": "The Y flip at site 0 samples Z on site 1 before the exchange and on site 2 afterwards. Those bits have opposite Z eigenvalues."
         },
         {
-          "change": "Exchange the x and y field coefficients.",
+          "change": "Omit the field term.",
           "input": {
             "n": 2,
             "boundary": "periodic",
@@ -321,7 +327,7 @@
                 ]
               ],
               "b": [
-                2,
+                3,
                 0,
                 0
               ]
@@ -329,87 +335,51 @@
           },
           "row": "10",
           "column": "00",
-          "original": 2,
-          "mutated": [
+          "original": 3,
+          "mutated": 0,
+          "reason": "The X field at site 0 supplies the entire entry."
+        },
+        {
+          "change": "Omit the bond density.",
+          "input": {
+            "n": 3,
+            "boundary": "periodic",
+            "parameters": {
+              "J": [
+                [
+                  0,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "b": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "110",
+          "column": "000",
+          "original": [
             0,
             2
           ],
-          "reason": "X flips the first zero with amplitude 1 and Y flips it with amplitude i."
-        },
-        {
-          "change": "Omit the field sum.",
-          "input": {
-            "n": 3,
-            "boundary": "periodic",
-            "parameters": {
-              "J": [
-                [
-                  0,
-                  0,
-                  0
-                ],
-                [
-                  0,
-                  0,
-                  0
-                ],
-                [
-                  0,
-                  0,
-                  0
-                ]
-              ],
-              "b": [
-                2,
-                0,
-                0
-              ]
-            }
-          },
-          "row": "010",
-          "column": "000",
-          "original": 2,
           "mutated": 0,
-          "reason": "The middle-site X field is the sole contribution."
+          "reason": "Only the XY bond from 0 to 1 produces these two flips."
         },
         {
-          "change": "Omit the exchange sum.",
-          "input": {
-            "n": 3,
-            "boundary": "periodic",
-            "parameters": {
-              "J": [
-                [
-                  2,
-                  0,
-                  0
-                ],
-                [
-                  0,
-                  0,
-                  0
-                ],
-                [
-                  0,
-                  0,
-                  0
-                ]
-              ],
-              "b": [
-                0,
-                0,
-                0
-              ]
-            }
-          },
-          "row": "101",
-          "column": "000",
-          "original": 2,
-          "mutated": 0,
-          "reason": "The closing XX bond alone flips the first and last spins."
-        },
-        {
-          "change": "Add one copy of the full-chain identity to the Hamiltonian.",
+          "change": "Add one full-chain identity to the Hamiltonian.",
           "input": {
             "n": 2,
             "boundary": "periodic",
@@ -438,8 +408,8 @@
               ]
             }
           },
-          "row": "01",
-          "column": "01",
+          "row": "10",
+          "column": "10",
           "original": 0,
           "mutated": 1,
           "reason": "At zero parameters this diagonal entry measures the added scalar directly."
@@ -478,10 +448,10 @@
           "column": "00",
           "original": 4,
           "mutated": 2,
-          "reason": "Both directed XX bonds flip both spins, contributing 2 apiece."
+          "reason": "Two XX starts each contribute 2, and dropping one leaves 2."
         },
         {
-          "change": "Count the closing bond twice at N=2.",
+          "change": "Count the closing bond one extra time at N=2.",
           "input": {
             "n": 2,
             "boundary": "periodic",
@@ -514,7 +484,7 @@
           "column": "00",
           "original": 4,
           "mutated": 6,
-          "reason": "The extra start adds a third contribution of 2."
+          "reason": "The additional directed start adds 2 to the double flip."
         },
         {
           "change": "Drop the closing bond at N=3.",
@@ -524,8 +494,8 @@
             "parameters": {
               "J": [
                 [
-                  0,
                   2,
+                  0,
                   0
                 ],
                 [
@@ -548,23 +518,20 @@
           },
           "row": "101",
           "column": "000",
-          "original": [
-            0,
-            2
-          ],
+          "original": 2,
           "mutated": 0,
-          "reason": "Only X at site 2 and Y at site 0 flip this pair, with amplitude 2i."
+          "reason": "Only the closing XX bond flips sites 2 and 0 together."
         },
         {
-          "change": "Count the closing bond twice at N=3.",
+          "change": "Count the closing bond one extra time at N=3.",
           "input": {
             "n": 3,
             "boundary": "periodic",
             "parameters": {
               "J": [
                 [
-                  0,
                   2,
+                  0,
                   0
                 ],
                 [
@@ -587,38 +554,38 @@
           },
           "row": "101",
           "column": "000",
-          "original": [
-            0,
-            2
-          ],
-          "mutated": [
-            0,
-            4
-          ],
-          "reason": "The duplicate closing bond adds another 2i to the same entry."
+          "original": 2,
+          "mutated": 4,
+          "reason": "The second copy adds another 2 to the isolated closing-bond entry."
         }
       ],
       "coverage": [
         {
-          "row": "Periodic N=2, antisymmetric exchange, input |01⟩",
-          "numerical_probe": "The reconstruction agrees with the published zero column.",
-          "lean_theorem": "The supplied theorem concerns input |00⟩.",
-          "mathematical_obligation": "The two orientations cancel because J+Jᵀ=0. The Z eigenvalues of |01⟩ sum to zero."
+          "row": "Periodic N=2, antisymmetric exchange and z field, input 01",
+          "numerical_probe": "The exact-case reconstruction agrees with the published zero column.",
+          "lean_theorem": "The supplied theorem concerns column 00.",
+          "mathematical_obligation": "The reversed bond cancels the first bond for antisymmetric J. The two field eigenvalues on 01 sum to zero."
         },
         {
-          "row": "Periodic N=3, antisymmetric exchange, input |100⟩",
-          "numerical_probe": "The reconstruction agrees with |100⟩+2i|010⟩−2i|001⟩.",
-          "lean_theorem": "No supplied theorem states an N=3 entry.",
-          "mathematical_obligation": "The Z field contributes +1 on |100⟩. On bond 0→1 the two exchange terms add to +2i, on 1→2 they cancel, and on 2→0 they add to −2i."
+          "row": "Periodic N=3, antisymmetric exchange and z field, input 100",
+          "numerical_probe": "The exact-case reconstruction agrees with |100⟩+2i|010⟩−2i|001⟩.",
+          "lean_theorem": "No supplied theorem states this column.",
+          "mathematical_obligation": "Bond 0→1 contributes 2i to 010, bond 2→0 contributes −2i to 001, and bond 1→2 cancels on equal bits. The field eigenvalues sum to 1."
         },
         {
-          "row": "Periodic N=2, XX exchange and X field, input |00⟩",
-          "numerical_probe": "The reconstruction agrees with |10⟩+|01⟩+2|11⟩.",
-          "lean_theorem": "Specializing the kernel theorem to Jxx=1 and the other exchange coefficients zero proves the |11⟩ amplitude is 2.",
-          "mathematical_obligation": "The two single-site fields give amplitude 1 each on |10⟩ and |01⟩. No term leaves |00⟩ unchanged."
+          "row": "Periodic N=2, XX exchange and x field, input 00",
+          "numerical_probe": "The exact-case reconstruction agrees with |10⟩+|01⟩+2|11⟩.",
+          "lean_theorem": "Specializing the kernel-checked reference theorem proves the amplitude 2 at row 11.",
+          "mathematical_obligation": "Each field flips its own bit with amplitude 1. The two bonds flip both bits, and no term preserves 00."
+        },
+        {
+          "row": "Additional hidden N=4 probe",
+          "numerical_probe": "The supplied mixed-coefficient comparison reports null difference. No published expected column is supplied for this input.",
+          "lean_theorem": "The reference theorem is restricted to N=2.",
+          "mathematical_obligation": "General agreement across sizes follows by expanding the ordered embedding at every periodic start."
         }
       ]
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBJ8FF4cOd1jeO4d87g1NO5IKF0r/3ukgqRdP\n19S5Si27Z1F4WuIdOe7e2yIPoXSGX3BdnLKlddFySCextHX30G\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBe/BDCITTfLwOZodxoeZwI5EPM5goeabgOCo\nZmzCd389RMBQWTK/pqTNYRFaQYtPBxIRgDmo2JuDhv8/pQB6sL\n-----END SSH SIGNATURE-----\n"
 }

@@ -3,12 +3,12 @@
     "stage": "reference",
     "prompt_sha256": "b903956afc4dc9fde64675b4f525c1351b94dca240d860b24adb56153833b996",
     "model": "gpt-6.2-astra",
-    "session": "01a2516c-60c2-7d13-8733-19c222368236",
+    "session": "01a2607a-8aad-7393-a469-ead4996c498f",
     "answer": {
       "model_entry": "fun (p : Parameters) => (2 : ℂ) * ((p.J 0 0 : ℂ) - (p.J 1 1 : ℂ) + Complex.I * ((p.J 0 1 : ℂ) + (p.J 1 0 : ℂ)))",
       "allowed_sizes": "fun (N : ℕ) => 2 ≤ N",
-      "rationale": "Both spins must flip, so the fields and all bond terms containing Z contribute zero. On each directed bond, XX, XY, YX and YY have amplitudes 1, i, i and −1 respectively because ⟨1|X|0⟩ = 1 and ⟨1|Y|0⟩ = i. The two directed bonds give identical contributions. The periodic size condition is N ≥ 2."
+      "rationale": "Both sites must flip, so the fields and all bond terms containing Z contribute zero. Since ⟨1|X|0⟩ = 1 and ⟨1|Y|0⟩ = i, the XX, XY, YX and YY amplitudes are 1, i, i and −1. Each of the two directed bonds gives the same entry. The periodic size rule is N ≥ 2."
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBhBVrpHclL0hLN1ht0N/DYiIdIejip9tmINe\noR3b4U5ovp7SIFpYj8c8r5ocNT5AC/4w4hwectPps3aXeK7EUM\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBe7LGj6hbG1t9nnoM+lpIQsy0/AQ3v/TVm2r\nq1Xo/nAFnMlE9AYbFCAJmyC1v3IcrXWcZDfTYgQSusKVPyz3kE\n-----END SSH SIGNATURE-----\n"
 }
