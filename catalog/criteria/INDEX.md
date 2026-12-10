@@ -10,7 +10,7 @@ Criteria are grouped by label. A label records whether the literature calls mode
 
 ### [Generalized Reshetikhin condition](generalized_reshetikhin_condition.md)
 
-`GeneralizedReshetikhinCondition` · Awaiting formalization
+`GeneralizedReshetikhinCondition` · Lean declaration: `periodic` [`GeneralizedReshetikhinCondition.criterion`](../../Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Basic.lean)
 
 A uniform periodic nearest-neighbor chain family satisfies the criterion when one two-site correction turns the sum of adjacent interaction commutators into a conserved quantity of exact range three on every sufficiently long allowed ring.
 
@@ -75,7 +75,7 @@ $$
 
 ### [Conserved quantity of exact range three](three_local_conserved_quantity.md)
 
-`ThreeLocalConservedQuantity` · Awaiting formalization
+`ThreeLocalConservedQuantity` · Lean declaration: `periodic` [`ThreeLocalConservedQuantity.criterion`](../../Lean4QIntegrability/Criteria/ThreeLocalConservedQuantity/Basic.lean)
 
 A uniform periodic nearest-neighbor chain family passes this test if every sufficiently long allowed chain admits a self-adjoint conserved quantity of exact range three.
 

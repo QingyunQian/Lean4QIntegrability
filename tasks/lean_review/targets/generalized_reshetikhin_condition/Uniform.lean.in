@@ -1,0 +1,17 @@
+/-- Instantiating the abstract test with the physical charge recovers the submitted property. -/
+theorem submittedBinders (H : ChainFamily .periodic) :
+    criterion.property H ↔ ∀ h, ReshetikhinCondition.IsBondDensity H h → uniform H (success H h) :=
+  Iff.rfl
+
+theorem sevenWorks : uniform positiveQubits afterSix :=
+  ⟨0, Matrix.isHermitian_zero, 7, by decide, fun _ _ hN => hN⟩
+
+theorem parityFails : ¬ uniform positiveQubits byParity := by
+  rintro ⟨A, _, B, _, holds⟩
+  have even := holds (2 * (B + 1)) (show 0 < 2 * (B + 1) by omega) (by omega)
+  have odd := holds (2 * (B + 1) + 1) (show 0 < 2 * (B + 1) + 1 by omega) (by omega)
+  have zero : A = 0 := by simpa [byParity] using even
+  have one : A = 1 := by simpa [byParity] using odd
+  exact (zero_ne_one : (0 : Op (Fin 2) (Fin 2)) ≠ 1) (zero.symm.trans one)
+
+end ReviewChecks
