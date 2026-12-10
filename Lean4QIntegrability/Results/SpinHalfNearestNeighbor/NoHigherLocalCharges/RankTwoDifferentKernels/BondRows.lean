@@ -23,23 +23,19 @@ private theorem far {N} (hN : 6 ≤ N) (s : Fin N) (w : PauliWord N)
   have := (offset_injective j (by omega : a + 2 < N) (by omega : b < N)).mp eb
   omega
 
-private theorem leading_row {N} (hN : 6 ≤ N) (p : Parameters) {Q : Op (Fin 2) (Fin N)}
+/-- Extract a three-site row of the commutator without assuming it vanishes. -/
+public theorem leading_coefficient {N} (hN : 6 ≤ N) (p : Parameters) {Q : Op (Fin 2) (Fin N)}
     (rangeQ : Q ∈ Chain.rangeLE (Fin 2) .periodic N 2)
-    (rangeC : ⁅hamiltonian .periodic p N, Q⁆ ∈ Chain.rangeLE (Fin 2) .periodic N 2)
     (s : Fin N) (v : PauliWord 3) (hl : v 0 ≠ .I) (hr : v 2 ≠ .I) :
+    (placed s v).coeff ⁅hamiltonian .periodic p N, Q⁆ =
     ∑ a, ∑ b, (p.J a b : ℂ) * ((placed s v).response (placed s ![axis a, axis b]) Q +
-      (placed s v).response (placed (offset s 1) ![axis a, axis b]) Q) = 0 := by
+      (placed s v).response (placed (offset s 1) ![axis a, axis b]) Q) := by
   classical
   let w := placed s v
   have left : w s ≠ .I := by
     have val : w s = v 0 := by simpa [w] using placed_at s v (by omega : 3 ≤ N) 0
     rwa [val]
   have right : w (offset s 2) ≠ .I := fun e => hr ((placed_at s v (by omega) (2 : Fin 3)).symm.trans e)
-  have eq := PauliWord.coeff_eq_zero_of_not_within rangeC w (far hN s w left right)
-  simp only [Ring.lie_def, hamiltonian, dite_eq_left (by omega : 2 ≤ N), bondDensity_eq,
-    translationSum_exchange, couplings, Matrix.map_apply, XXZAxialField.site_eq_placed,
-    add_mul, mul_add, Matrix.sum_mul, Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul,
-    PauliWord.coeff_sub, PauliWord.coeff_sum, PauliWord.coeff_add, PauliWord.coeff_smul] at eq
   have field (a : Fin 3) (d : Fin N) : w.response (placed d ![axis a]) Q = 0 := by
     rw [field_response]
     by_cases hz : (w d).phase (axis a) - (axis a).phase (w d) = 0
@@ -67,11 +63,16 @@ private theorem leading_row {N} (hN : 6 ≤ N) (p : Parameters) {Q : Op (Fin 2) 
       rw [← atj]
       exact exterior_bond_zero (n := 1) hN s v hl hr d big _ _ (axis_ne_I _) (axis_ne_I _)
         (Chain.rangeLE_mono (by decide : 2 ≤ 3) rangeQ)
-  have total : (∑ a, ∑ b, (p.J a b : ℂ) * ∑ j : Fin N, w.response (placed j ![axis a, axis b]) Q) +
-      (∑ a, (p.b a : ℂ) * ∑ j : Fin N, w.response (placed j ![axis a]) Q) = 0 := by
-    simpa only [← PauliWord.response_eq, PauliWord.coeff_sub, Finset.sum_sub_distrib,
-      mul_sub, sub_add_sub_comm] using eq
-  simpa only [bonds, field, Finset.sum_const_zero, mul_zero, add_zero] using total
+  have allRows : w.coeff ⁅hamiltonian .periodic p N, Q⁆ =
+      (∑ a, ∑ b, (p.J a b : ℂ) * ∑ j : Fin N, w.response (placed j ![axis a, axis b]) Q) +
+      (∑ a, (p.b a : ℂ) * ∑ j : Fin N, w.response (placed j ![axis a]) Q) := by
+    simp only [Ring.lie_def, hamiltonian, dite_eq_left (by omega : 2 ≤ N), bondDensity_eq,
+    translationSum_exchange, couplings, Matrix.map_apply, XXZAxialField.site_eq_placed,
+    add_mul, mul_add, Matrix.sum_mul, Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul,
+    PauliWord.coeff_sub, PauliWord.coeff_sum, PauliWord.coeff_add, PauliWord.coeff_smul]
+    simp only [← PauliWord.response_eq, PauliWord.coeff_sub, Finset.sum_sub_distrib,
+      mul_sub, sub_add_sub_comm]
+  simpa only [bonds, field, Finset.sum_const_zero, mul_zero, add_zero] using allRows
 
 private theorem cross_entry (A B : Matrix (Fin 3) (Fin 3) ℂ) (i e j : Fin 3) :
     (A * crossTable (axis e) * B) i j = triple A B i e j := by
@@ -86,7 +87,12 @@ public theorem pair_equation {N} (hN : 6 ≤ N) (p : Parameters) {Q : Op (Fin 2)
     triple (endpointTable Q s []) (couplings p) i e j =
       triple (couplings p) (endpointTable Q (offset s 1) []) i e j := by
   let v : PauliWord 3 := ![axis i, axis e, axis j]
-  have eq := leading_row hN p rangeQ rangeC s v (axis_ne_I i) (axis_ne_I j)
+  have farWord : ¬ OpenWithin v 2 := by
+    intro near
+    have := near 0 2 (axis_ne_I i) (axis_ne_I j)
+    omega
+  have eq := (leading_coefficient hN p rangeQ s v (axis_ne_I i) (axis_ne_I j)).symm.trans
+    (coeff_placed_zero rangeC s v (by omega) farWord)
   have wordEq : placed s v = placedList s [axis i, axis e, axis j] := by
     rw [placedList_eq]
     apply congrArg (placed s)

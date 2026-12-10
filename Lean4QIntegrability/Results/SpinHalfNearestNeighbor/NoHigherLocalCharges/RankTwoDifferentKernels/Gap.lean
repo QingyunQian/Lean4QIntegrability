@@ -18,7 +18,7 @@ open ReshetikhinCondition (leftBond rightBond LocalIdentity)
 open Results.XXZ.NoHigherLocalCharges.ZeroField (word leftBond_smul rightBond_smul)
 
 /-- A Pauli word supported on the two outer spins. -/
-public def gap (i j : Fin 3) : PauliWord 3 := ![axis i, .I, axis j]
+@[expose] public def gap (i j : Fin 3) : PauliWord 3 := ![axis i, .I, axis j]
 
 private theorem gap_eq_iff (i j k l : Fin 3) : gap i j = gap k l ↔ i = k ∧ j = l := by
   constructor
