@@ -7,6 +7,7 @@
 #     eval "$(python3 tasks/trusted_keys.py)"
 #
 # A change to this file changes whom the checks trust, so only a maintainer makes one.
+# CI checks a pull request with the file of the branch it targets, not with its own.
 
 MODEL_REVIEW_PUBLIC_KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINuWWDJkILTrXX0nq/3X7EtQePMOhFk6Pgk/zlLFB7Xh"
 MODEL_HUMAN_PUBLIC_KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHFboniO68zlLjVhgWyKyvHjoKCw29CyeZ/Mrb3g/zcA"
