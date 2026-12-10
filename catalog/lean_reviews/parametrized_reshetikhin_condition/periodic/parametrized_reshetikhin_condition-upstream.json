@@ -1,0 +1,444 @@
+{
+  "payload": {
+    "target": "parametrized_reshetikhin_condition",
+    "specification": {
+      "sections": {
+        "Criterion condition": "70343b008bbc80ef722b1eabb59ba5365b217bcd2d95fa953dbfe49724cf3da9",
+        "Scope": "cb66a94ad0eb9d24f9aa10043ff63f5140db3540deaaf7ab54f2e8b823b08007",
+        "Test cases": "a1d67e87b43070bef7a763c276a68021cc88fe4ad76fe5292370e144ce05db60",
+        "Lean correspondence": "ceea66ec12209870cab8b31256702f529ac323b150406d00a81e410f0e32ba30"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+          "periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc"
+        },
+        "catalog/terms.md": {
+          "General conventions": "e2cf260420e001622b7ab8988c7b435a01928eff7c32251eb64dd5a15cf4e955",
+          "chainFamily": "9bd5919c1ebc95b6675f4fae708ab0d08d8f7045fa11d0b2410e4bf41eafdeac",
+          "localSpace": "4cf0238ab8db8b94ea43d6863846c980f0645dfa6ad8ab694f1da963b32b23f1",
+          "densitySum": "81925e882d283f725c725000673ececa50a5fa423eebb3bd93816f45a1ffce54"
+        }
+      }
+    },
+    "upstream_payload_sha256": "c8593058d10d3d7f2963c25b546414ba64c0c8d920e650d2d2ae1f2497396f7a",
+    "evidence": {
+      "trees": [
+        {
+          "applicable": {
+            "op": "given",
+            "name": "H",
+            "domain": "chainFamily",
+            "depends": [],
+            "body": {
+              "op": "exists",
+              "name": "d",
+              "domain": "Nat",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "exists",
+                "name": "S",
+                "domain": "PowerSet(Nat)",
+                "depends": [
+                  "H"
+                ],
+                "body": {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "atom",
+                      "text": "@S = AllowedSizes(@H)，且 @H 的指标集恰为 @S。"
+                    },
+                    {
+                      "op": "atom",
+                      "text": "@H 的在位自由度可为任何符合在位目录一般张量积约定的种类。"
+                    },
+                    {
+                      "op": "atom",
+                      "text": "Boundary(@H) = periodic。"
+                    },
+                    {
+                      "op": "atom",
+                      "text": "PhysicalConstraint(@H) = None，无物理扇区或投影限制。"
+                    },
+                    {
+                      "op": "forall",
+                      "name": "N",
+                      "domain": "@S",
+                      "depends": [
+                        "S"
+                      ],
+                      "body": {
+                        "op": "atom",
+                        "text": "@H[@N] ∈ ℒ_{@N,2}（localSpace），即属于全链恒等算符与支撑于至多两个连续周期站点的算符所张成的复线性空间。"
+                      }
+                    },
+                    {
+                      "op": "atom",
+                      "text": "2 ≤ @d < ∞，且 @H 在每个允许尺寸的每个站点均使用同一在位空间 V(@H) = ℂ^@d。"
+                    },
+                    {
+                      "op": "forall",
+                      "name": "N",
+                      "domain": "@S",
+                      "depends": [
+                        "S"
+                      ],
+                      "body": {
+                        "op": "and",
+                        "args": [
+                          {
+                            "op": "atom",
+                            "text": "PhysicalSpace(@H,@N) = V(@H)^{⊗@N}，即完整张量积。"
+                          },
+                          {
+                            "op": "atom",
+                            "text": "@H[@N] ∈ End_ℂ(V(@H)^{⊗@N})。当 @N = 1 时，整个 End_ℂ(V(@H)) 都是允许的取值空间。"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "op": "atom",
+                      "text": "@S ⊆ Nat_{>0}。"
+                    },
+                    {
+                      "op": "forall",
+                      "name": "M",
+                      "domain": "Nat",
+                      "depends": [],
+                      "body": {
+                        "op": "exists",
+                        "name": "N",
+                        "domain": "@S",
+                        "depends": [
+                          "S",
+                          "M"
+                        ],
+                        "body": {
+                          "op": "atom",
+                          "text": "@N ≥ @M。"
+                        }
+                      }
+                    },
+                    {
+                      "op": "exists",
+                      "name": "a",
+                      "domain": "Herm(V(@H)^{⊗2})",
+                      "depends": [
+                        "H",
+                        "d",
+                        "S"
+                      ],
+                      "body": {
+                        "op": "forall",
+                        "name": "N",
+                        "domain": "@S",
+                        "depends": [
+                          "S"
+                        ],
+                        "body": {
+                          "op": "implies",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "@N ≥ 2。"
+                            },
+                            {
+                              "op": "and",
+                              "args": [
+                                {
+                                  "op": "atom",
+                                  "text": "Q_@N[@a]（densitySum）= @H[@N]，等式在 End_ℂ(V(@H)^{⊗@N}) 中成立。Q_@N[@a] 对起点 0,…,@N−1 各取一次同一个 @a，将第一因子放在起点、第二因子放在模 @N 的后继、其余因子取恒等，随后求和。@a 可以包含均匀单站点项和常数项。"
+                                },
+                                {
+                                  "op": "atom",
+                                  "text": "T_@N @H[@N] T_@N^{-1} = @H[@N]，其中 T_@N 在 V(@H)^{⊗@N} 上循环平移一个站点。"
+                                },
+                                {
+                                  "op": "implies",
+                                  "args": [
+                                    {
+                                      "op": "atom",
+                                      "text": "@N = 2。"
+                                    },
+                                    {
+                                      "op": "atom",
+                                      "text": "Q_@N[@a] = @a + Swap_V @a Swap_V，其中 Swap_V 在 V(@H)^{⊗2} 上交换两个因子，分别计入 0→1 和 1→0 两条有向键。"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "property": {
+            "op": "given",
+            "name": "H",
+            "domain": "chainFamily",
+            "depends": [],
+            "body": {
+              "op": "exists",
+              "name": "epsilon",
+              "domain": "Real_{>0}",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "exists",
+                "name": "h",
+                "domain": "C^∞((-@epsilon,@epsilon), Herm(V(@H)^{⊗2}))",
+                "depends": [
+                  "H",
+                  "epsilon"
+                ],
+                "body": {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "atom",
+                      "text": "@h(0) ∈ D(@H) ⊆ Herm(V(@H)^{⊗2})，其中 D(@H) 是在所有允许尺寸 ≥ 2 上通过 densitySum 生成 @H 的二站点自伴密度集合。"
+                    },
+                    {
+                      "op": "forall",
+                      "name": "t",
+                      "domain": "(-@epsilon,@epsilon) ⊂ Real",
+                      "depends": [
+                        "epsilon"
+                      ],
+                      "body": {
+                        "op": "exists",
+                        "name": "K",
+                        "domain": "End_ℂ(V(@H)^{⊗2})",
+                        "depends": [
+                          "H",
+                          "epsilon",
+                          "h",
+                          "t"
+                        ],
+                        "body": {
+                          "op": "atom",
+                          "text": "F(@h(@t),@h'(@t)) = I_V ⊗ @K − @K ⊗ I_V，等式在三个有序站点的 End_ℂ(V(@H)^{⊗3}) 中成立。其左边为 [@h(@t)_{12}+@h(@t)_{23},[@h(@t)_{12},@h(@t)_{23}]] + i([@h(@t)_{12},@h'(@t)_{12}]+[@h(@t)_{12},@h'(@t)_{23}]+[@h(@t)_{23},@h'(@t)_{12}])。下标 12 和 23 分别表示右张量和左张量 I_V，I_V 是 V(@H) 上的恒等算符，撇号表示对实参数求导，交换子按所写顺序取积之差。"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "negation": "在 applicable 成立的前提下，property 为假当且仅当对每个实数 ε>0，以及每条 h∈C^∞((−ε,ε),Herm(V^{⊗2})) 且 h(0)∈D(H) 的曲线，都存在 t∈(−ε,ε)，使得对每个 K∈End_ℂ(V^{⊗2})，在 End_ℂ(V^{⊗3}) 中都有 F(h(t),h′(t))≠K_{23}−K_{12}。一项足够的证据是证明对每个 a∈D(H) 和每个 b∈Herm(V^{⊗2})，F(a,b) 都在映射 K↦K_{23}−K_{12} 的像之外。此时所有候选曲线都在 t=0 失败，因为其初值与导数必为这样的一对 (a,b)。仅排除某条曲线、某个初值的零导数或某个 K，信息不足。适用前提失败属于超出判据范围。"
+        },
+        {
+          "applicable": {
+            "op": "given",
+            "name": "H",
+            "domain": "chainFamily",
+            "depends": [],
+            "body": {
+              "op": "and",
+              "args": [
+                {
+                  "op": "atom",
+                  "text": "链族 @H 的边界设定为 periodic。"
+                },
+                {
+                  "op": "atom",
+                  "text": "链族 @H 的物理约束设定为 None。"
+                },
+                {
+                  "op": "forall",
+                  "name": "N",
+                  "domain": "S(@H)",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "atom",
+                    "text": "(@H)_@N ∈ localSpace(@N,2)，其中 localSpace(@N,2) 是 periodic 边界下全空间恒等算符与支撑于至多两个连续站点的算符的复线性张成。@N=1 时此空间为全算符空间。"
+                  }
+                },
+                {
+                  "op": "exists",
+                  "name": "d",
+                  "domain": "Nat",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "@d ≥ 2，且 @H 在每个站点和每个允许尺寸使用同一个有序单站点空间 V(@H)=Complex^@d，基按 0 至 @d−1 排列。"
+                      },
+                      {
+                        "op": "forall",
+                        "name": "N",
+                        "domain": "S(@H)",
+                        "depends": [
+                          "H"
+                        ],
+                        "body": {
+                          "op": "atom",
+                          "text": "@H 在尺寸 @N 的物理空间为整个 V(@H)^{⊗@N}，张量因子按站点 0 至 @N−1 排列，且 (@H)_@N ∈ End(V(@H)^{⊗@N})。"
+                        }
+                      },
+                      {
+                        "op": "atom",
+                        "text": "S(@H) ⊆ Nat_{>0}，其中 S(@H) 是 @H 的全部允许尺寸。"
+                      },
+                      {
+                        "op": "forall",
+                        "name": "M",
+                        "domain": "Nat",
+                        "depends": [],
+                        "body": {
+                          "op": "exists",
+                          "name": "N",
+                          "domain": "S(@H)",
+                          "depends": [
+                            "H",
+                            "M"
+                          ],
+                          "body": {
+                            "op": "atom",
+                            "text": "@N ≥ @M。"
+                          }
+                        }
+                      },
+                      {
+                        "op": "exists",
+                        "name": "a",
+                        "domain": "Herm(V(@H)^{⊗2})",
+                        "depends": [
+                          "H"
+                        ],
+                        "body": {
+                          "op": "forall",
+                          "name": "N",
+                          "domain": "S(@H)",
+                          "depends": [
+                            "H"
+                          ],
+                          "body": {
+                            "op": "implies",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@N ≥ 2。"
+                              },
+                              {
+                                "op": "and",
+                                "args": [
+                                  {
+                                    "op": "atom",
+                                    "text": "在 Herm(V(@H)^{⊗@N}) 中，densitySum(@N,@a)=(@H)_@N。该和对每个起点 0 至 @N−1 各取一次，将 @a 的第一因子放在起点，第二因子放在模 @N 的后继站点。@N=2 时 0→1 与 1→0 均计入。@a 可以包含均匀单站点项及恒等项。"
+                                  },
+                                  {
+                                    "op": "atom",
+                                    "text": "在 V(@H)^{⊗@N} 上，(@H)_@N 在周期平移一个站点的共轭作用下不变。"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "property": {
+            "op": "given",
+            "name": "H",
+            "domain": "chainFamily",
+            "depends": [],
+            "body": {
+              "op": "exists",
+              "name": "epsilon",
+              "domain": "Real_{>0}",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "exists",
+                "name": "h",
+                "domain": "C^∞((-@epsilon,@epsilon),Herm(V(@H)^{⊗2}))",
+                "depends": [
+                  "H",
+                  "epsilon"
+                ],
+                "body": {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "forall",
+                      "name": "N",
+                      "domain": "S(@H)",
+                      "depends": [
+                        "H"
+                      ],
+                      "body": {
+                        "op": "implies",
+                        "args": [
+                          {
+                            "op": "atom",
+                            "text": "@N ≥ 2。"
+                          },
+                          {
+                            "op": "atom",
+                            "text": "densitySum(@N,@h(0))=(@H)_@N，等式在 End(V(@H)^{⊗@N}) 中成立。densitySum 使用全部有向周期键，@N=2 时计入两个方向。此子句即 @h(0)∈𝒟(@H)。"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "op": "forall",
+                      "name": "t",
+                      "domain": "(-@epsilon,@epsilon) ⊂ Real",
+                      "depends": [
+                        "epsilon"
+                      ],
+                      "body": {
+                        "op": "exists",
+                        "name": "K",
+                        "domain": "End(V(@H)^{⊗2})",
+                        "depends": [
+                          "H",
+                          "epsilon",
+                          "h",
+                          "t"
+                        ],
+                        "body": {
+                          "op": "atom",
+                          "text": "在三个有序站点的 End(V(@H)^{⊗3}) 中，[(@h(@t))₁₂+(@h(@t))₂₃,[(@h(@t))₁₂,(@h(@t))₂₃]] + i([(@h(@t))₁₂,(@h′(@t))₁₂]+[(@h(@t))₁₂,(@h′(@t))₂₃]+[(@h(@t))₂₃,(@h′(@t))₁₂]) = (@K)₂₃−(@K)₁₂。下标 12 表示右张量乘 I_{V(@H)}，下标 23 表示左张量乘 I_{V(@H)}，交换子按写定顺序取乘积之差，@h′(@t) 是对实参数的导数。右侧两项使用同一个复线性算符 @K。"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "negation": "在 applicable 成立的前提下，property 的否定是：对每个实数 ε>0 及每条满足 h(0)∈𝒟(H) 的 C^∞ 曲线 h:(−ε,ε)→Herm(V^{⊗2})，存在 t∈(−ε,ε)，使得对每个 K∈End(V^{⊗2})，在 End(V^{⊗3}) 中都有 F(h(t),h′(t))≠K₂₃−K₁₂。一个充分的否定证据是证明，对每个 a∈𝒟(H) 和每个 b∈Herm(V^{⊗2})，F(a,b) 都不属于复线性映射 Δ:End(V^{⊗2})→End(V^{⊗3}), Δ(K)=K₂₃−K₁₂ 的像。这样每条候选曲线在 t=0 就失败，因为它的初值及导数必分别落在上述两个取值空间。每对 (a,b) 也都可通过光滑曲线 h(t)=a+tb 实现为零点数据，因此仅排除个别初值、个别导数或某条曲线，信息不足。若 applicable 失败，则该输入超出判据范围。"
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECO1jlNfHsJsPrzf1TQLPIuhI20fwR3F1FWKu\nDL8dJ4AJ9bzMTxyCW61foTK7tx2U2XNgN+EpyB1772ReQwq3UB\n-----END SSH SIGNATURE-----\n"
+}
