@@ -178,7 +178,7 @@ def proof_plan(name, boundary):
             f"{name}: {registry.BOUNDARIES}/{boundary}/{path.name} has the one form "
             '{"mutations": {...}}, without a key for the target or the boundary',
         )
-        proposals.assignments(plan, boundary)
+        proposals.assignments(name, plan, boundary)
         return plan
     own = registry.boundary_folder(name, boundary) / "proof_plan.json"
     if own.exists():

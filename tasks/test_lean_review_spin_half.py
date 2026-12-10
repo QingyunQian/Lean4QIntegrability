@@ -9,6 +9,23 @@ from registered import needs
 
 
 class SpinHalfReviewTests(unittest.TestCase):
+    @needs("spin_half_nearest_neighbor")
+    def test_exact_case_accepts_integer_matrix_parameters(self):
+        params = {"J": [[1, 0, 0], [0, 0, 0], [0, 0, 0]], "b": [0, 0, 0]}
+        case = {
+            "kind": "exact",
+            "line": 2,
+            "input": {"n": 2, "boundary": "periodic", "parameters": params},
+            "basis": ["00", "01", "10", "11"],
+            "select": ["11", "00"],
+            "expected": 2,
+        }
+        source, evidence = exact_cases("spin_half_nearest_neighbor", [case])
+        self.assertIn("J := !![1, 0, 0; 0, 0, 0; 0, 0, 0]", source[0])
+        self.assertEqual(evidence[0]["expected"], 2)
+        params["J"][0][0] = 1.5
+        self.assertEqual(exact_cases("spin_half_nearest_neighbor", [case]), ([], []))
+
     @needs("xxz")
     def test_exact_xxz_case_requires_a_complete_integral_profile(self):
         case = {
