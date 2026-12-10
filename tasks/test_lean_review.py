@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from lean_review import packet, registry, units
+from lean_review import checks, discrepancy, packet, proposals, registry, units
 from lean_review.checks import exact_cases
 from lean_review.pipeline import Pilot, fingerprint
 from lean_review.targets.spin_half import hooks as spin_half
@@ -52,6 +52,39 @@ class ExactCaseTests(ChainFixture):
         self.assertEqual(exact_cases(MODEL, [{**case, "expected": [-4, [-2, 1.0]]}]), ([], []))
         floating = {**case["input"], "parameters": {"J": 1.0}}
         self.assertEqual(exact_cases(MODEL, [{**case, "input": floating}]), ([], []))
+
+    def test_catalog_basis_controls_symbolic_references_and_audit_entries(self):
+        case = {
+            "input": {"n": 3, "boundary": "periodic", "parameters": {"J": 1}},
+            "row": "202", "column": "000",
+        }
+        check = {"discrepancy": {**case, "registered": 2}}
+        self.assertIsNotNone(proposals.entry_fault(MODEL, case, "periodic"))
+        self.assertIsNone(discrepancy.claim(MODEL, check, "periodic")[0])
+        self.document.write_text(self.document.read_text().replace("`spinHalf`", "`spinOne`"))
+        self.assertIsNone(proposals.entry_fault(MODEL, case, "periodic"))
+        restated = {**case, "variant": "sign", "mutated": 1}
+        self.assertEqual(proposals.assignment(MODEL, restated, "periodic", "key"), restated)
+        self.assertEqual(discrepancy.claim(MODEL, check, "periodic")[0][1:3], ("202", "000"))
+        for bad in ("003", "00２", 2, "2", "0-2"):
+            with self.subTest(bad=bad):
+                self.assertIsNotNone(proposals.entry_fault(MODEL, {**case, "row": bad}, "periodic"))
+                with self.assertRaisesRegex(ValueError, "Invalid basis string"):
+                    checks.vector(bad, 3, 3)
+        reference = {"model_one_site": "fun p s t => 0", "model_one_site_hypothesis": "fun p => True",
+                     "allowed_sizes": "fun n => 0 < n"}
+        terms = checks.reference_definitions(MODEL, reference, "periodic")
+        self.assertIn("Parameters → (Fin 1 → Fin 3) → (Fin 1 → Fin 3) → ℂ", terms["refOneSite"])
+        stated, _ = checks.reference_statement(MODEL, "DemoChain.periodic", "periodic")
+        self.assertIn("(s t : Fin 1 → Fin 3)", stated)
+        with patch.object(registry.settings(MODEL, "periodic"), "FIELD_TYPES", "J : ℝ", create=True):
+            prompt = spin_half.reference_prompt(MODEL, {}, "periodic")
+            self.assertIn("Fin 1 → Fin 3", prompt)
+            self.assertIn("spinOne", prompt)
+            self.assertNotIn("Fin 2", prompt)
+        self.document.write_text(self.document.read_text().replace("`spinOne`", "`missingSite`"))
+        with self.assertRaisesRegex(ValueError, "unknown on-site catalog entry"):
+            checks.site_basis(MODEL)
 
     def test_open_reference_and_cases_cannot_cover_the_ring(self):
         target = "DemoChain.openFree"

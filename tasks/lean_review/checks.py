@@ -4,8 +4,9 @@ import os
 import re
 
 from model_review.evaluate import require
+from review_catalogs import definitions, units
 
-from . import registry
+from . import packet, registry
 from .packet import ALLOWED, ROOT, TARGETS, WORK, declaration, lean, mapping
 
 # The definitions of a model's check file that state the frozen reference: the field of
@@ -13,7 +14,7 @@ from .packet import ALLOWED, ROOT, TARGETS, WORK, declaration, lean, mapping
 # noncomputable. Each term is written from the specification before the author of the
 # term has seen the registered declaration.
 REFERENCES = {
-    "model_one_site": ("refOneSite", "Parameters → (Fin 1 → Fin 2) → (Fin 1 → Fin 2) → ℂ", True),
+    "model_one_site": ("refOneSite", "Parameters → (Fin 1 → Fin {dim}) → (Fin 1 → Fin {dim}) → ℂ", True),
     "model_one_site_hypothesis": ("refOneSiteHypothesis", "Parameters → Prop", False),
     "model_entry": ("refEntry", "Parameters → ℂ", True),
     "allowed_sizes": ("refSizes", "ℕ → Prop", False),
@@ -81,6 +82,11 @@ def integer(value):
     return type(value) is int
 
 
+def integer_parameter(value):
+    """Parameter arrays, including matrices, may nest integer values."""
+    return all(map(integer_parameter, value)) if isinstance(value, list) else integer(value)
+
+
 def scalar(value):
     if integer(value):
         return f"({value} : ℂ)"
@@ -89,11 +95,38 @@ def scalar(value):
     raise ValueError("Exact Lean equations require integer real and imaginary parts")
 
 
-def vector(bits, n):
-    require(len(bits) == n and set(bits) <= {"0", "1"}, "Invalid basis string")
-    # A basis state is a function to `Fin 2`; character i is the value at site i.
-    # The ascription fixes the on-site basis, which is a field of the family otherwise.
-    return "(![" + ", ".join(bits) + f"] : Fin {n} → Fin 2)"
+def site_basis(name):
+    """The selected site catalog entry and its dimension, both bound by upstream review."""
+    source = (packet.ROOT / packet.document_path(name)).read_text()
+    hamiltonian = packet.review_sections(name, source, "models")[packet.HAMILTONIAN]
+    rows = [packet.table_cells(line) for line in packet.visible_lines(hamiltonian)]
+    sites = [
+        cells[1] for cells in rows if len(cells) == 2 and cells[0] == "On-site degrees of freedom"
+    ]
+    require(len(sites) == 1, f"{name}: expected one on-site setting in the Hamiltonian")
+    site = re.fullmatch(r"`([A-Za-z0-9_]+)`", sites[0])
+    catalog = units((packet.ROOT / "catalog/sites.md").read_text())
+    require(site and site[1] in catalog, f"{name}: unknown on-site catalog entry {sites[0]}")
+    body = definitions(catalog[site[1]])
+    visible = "\n".join(packet.visible_lines(body))
+    dimensions = re.findall(r"^\$d\s*=\s*([0-9]+)\$", visible, re.MULTILINE)
+    require(len(dimensions) == 1, f"{name}: expected one fixed dimension in the on-site entry")
+    dim = int(dimensions[0])
+    require(1 <= dim <= 10, f"{name}: basis strings use one decimal digit per site")
+    return dim, body
+
+
+def basis_string(value, n, dim):
+    """Each character represents one in-range Fin numeral, including leading zeroes."""
+    return (
+        isinstance(value, str) and type(n) is int and n > 0 and len(value) == n
+        and all("0" <= char <= "9" and int(char) < dim for char in value)
+    )
+
+
+def vector(labels, n, dim):
+    require(basis_string(labels, n, dim), f"Invalid basis string for {n} sites of dimension {dim}")
+    return "(![" + ", ".join(labels) + f"] : Fin {n} → Fin {dim})"
 
 
 def size_proof(name, boundary, n):
@@ -111,9 +144,10 @@ def size_proof(name, boundary, n):
 
 def entry_term(name, entry, boundary, pars, n, row, column):
     """One matrix entry of a registered family in the computational basis."""
+    dim, _ = site_basis(name)
     return (
         f"({entry}.family ({pars} : Parameters)).hamiltonian {n} "
-        f"{size_proof(name, boundary, n)}\n    {vector(row, n)} {vector(column, n)}"
+        f"{size_proof(name, boundary, n)}\n    {vector(row, n, dim)} {vector(column, n, dim)}"
     )
 
 
@@ -152,13 +186,14 @@ def reference_statement(name, entry, boundary, size=None):
     stand in for either side. `size` replaces the proof that the size is allowed, for
     a statement that is printed and not compiled.
     """
+    dim, _ = site_basis(name)
     located = registry.optional(name, "reference_entry", boundary)
     if located is None:
         # For all parameters with the hypothesis of the row and all basis states.
         allowed = size or size_proof(name, boundary, 1)
         return (
             "(p : Parameters) (h : ReviewChecks.refOneSiteHypothesis p) "
-            "(s t : Fin 1 → Fin 2) :\n"
+            f"(s t : Fin 1 → Fin {dim}) :\n"
             f"    ({entry}.family p).hamiltonian 1 {allowed} s t = "
             "ReviewChecks.refOneSite p s t",
             "ReviewChecks.oneSite p h s t",
@@ -167,7 +202,7 @@ def reference_statement(name, entry, boundary, size=None):
     allowed = size or size_proof(name, boundary, n)
     return (
         f"(p : Parameters) :\n    ({entry}.family p).hamiltonian {n} {allowed}\n"
-        f"      {vector(row, n)} {vector(column, n)} = ReviewChecks.refEntry p",
+        f"      {vector(row, n, dim)} {vector(column, n, dim)} = ReviewChecks.refEntry p",
         "ReviewChecks.referenceEntry p",
     )
 
@@ -245,6 +280,9 @@ def reference_definitions(name, reference, boundary):
             f"The frozen reference gives no single-line term {key}",
         )
         declared, kind, noncomputable = REFERENCES[key]
+        if key == "model_one_site":
+            dim, _ = site_basis(name)
+            kind = kind.format(dim=dim)
         found[declared] = definition(declared, kind, term, noncomputable)
     return found
 
@@ -303,9 +341,7 @@ def exact_cases(name, cases, boundary="periodic", entry="periodic"):
         n, basis, select = req["n"], case["basis"], case["select"]
         values = [p[k] for k in fields]
         require(integer(n) and n > 0, "Invalid chain size")
-        if not all(
-            all(map(integer, v)) if isinstance(v, list) else integer(v) for v in values
-        ):
+        if not all(map(integer_parameter, values)):
             continue
         pars = settings.parameters(req)
         column = select[0] if len(select) == 1 else None
