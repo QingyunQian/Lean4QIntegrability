@@ -2,7 +2,9 @@
 
 English | [中文](STATUS.zh.md)
 
-After each merge, CI runs `python3 tasks/status.py --write` to generate this page from `catalog/`, `tasks/registry/`, `verifier/targets/` and `catalog/results/`. The [contributing guide](CONTRIBUTING.md) explains the stages. The [results site](https://rainshed.github.io/Lean4QIntegrability/) shows the expected results as one table per model.
+**To read the results that the repository holds, open the [results site](https://rainshed.github.io/Lean4QIntegrability/).** It has one table per model and shows the Hamiltonian and the parameter values of each subdomain and the condition of each criterion. This page tracks progress and lists the work that is open.
+
+After each merge, CI runs `python3 tasks/status.py --write` to generate this page from `catalog/`, `tasks/registry/`, `verifier/targets/` and `catalog/results/`. The [contributing guide](CONTRIBUTING.md) explains the stages.
 
 ## Overview
 
@@ -20,47 +22,11 @@ Models and criteria are formalized one boundary at a time. A model counts as for
 
 ## Open work
 
-### Models needing a rigorous specification
-
-These models have a name, an outline or a draft specification. Complete the mathematical statement so that a reader can check it before formalization. [Model guide](catalog/models/README.md)
-
-None.
-
-### Criteria needing a rigorous specification
-
-These criteria have a name, an outline or a draft specification. Complete the mathematical statement so that a reader can check it before formalization. [Criterion guide](catalog/criteria/README.md)
-
-None.
-
 ### Models ready for formalization
 
 These models have complete specifications and await Lean declarations. [Submit a Lean model](Lean4QIntegrability/Models/README.md)
 
 - [Uniform nearest-neighbor spin-1 chain](catalog/models/spin_one_nearest_neighbor.md) (`SpinOneNearestNeighbor`)
-
-### Criteria ready for formalization
-
-These criteria have complete specifications and await Lean declarations. [Submit a Lean criterion](Lean4QIntegrability/Criteria/README.md)
-
-None.
-
-### Draft expected results
-
-Complete the listed items, then remove `draft = true` from the registration. [Expected-result guide](tasks/registry/README.md)
-
-None.
-
-### Parameter subdomains awaiting formalization
-
-The model has a Lean declaration, but the parameter subdomain still needs a Lean predicate. Register the predicate under `[conditions]` in the model TOML so the proposition can be generated once its other requirements are met. [Submit a Lean model](Lean4QIntegrability/Models/README.md)
-
-None.
-
-### Boundaries awaiting formalization
-
-The model or criterion has a Lean formalization that covers only some of its boundaries. Write a Lean declaration for a listed boundary and register it under `[boundaries]` in the TOML so the propositions on that boundary can be generated. Adding a boundary leaves the declarations, propositions and receipts of the other boundaries unchanged. [Submit a Lean model](Lean4QIntegrability/Models/README.md) · [Submit a Lean criterion](Lean4QIntegrability/Criteria/README.md)
-
-None.
 
 ### Propositions awaiting proof
 
@@ -77,12 +43,6 @@ These Lean propositions have been generated and await proofs. They include the p
 - `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xyzZeroField`: [Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodic.xyzZeroField](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/LocalConservedQuantityHierarchy.lean)
 - `SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_xyzNonzeroField`: [Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodic.xyzNonzeroField](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/NoHigherLocalCharges.lean)
 - `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xyzNonzeroField`: [Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodic.xyzNonzeroField](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/LocalConservedQuantityHierarchy.lean)
-
-### Proofs awaiting verification
-
-These proofs are registered. Run the listed command to generate a verification receipt. [Submit a proof](Lean4QIntegrability/Results/README.md)
-
-None.
 
 ## Models
 
@@ -116,6 +76,8 @@ A criterion specifies its scope and condition. Its label records whether the lit
 Every expectation requires a nonempty parameter domain. `holds` and `fails` also require the criterion to be applicable throughout: for every parameter choice, `holds` asserts that the condition holds and `fails` asserts that it fails. `not_applicable` asserts that the criterion is applicable at no parameter choice, so its condition is neither claimed nor refuted. Only verified rows can be reused as proved conclusions.
 
 Registration records whether the statement is final, independently of proof progress. A final entry has complete model and criterion specifications and draws its boundary and subdomain from the model. A draft lists outstanding items under Progress. A proposed subdomain still needs to be added to the model. Conjectures can also have final registrations.
+
+The [results site](https://rainshed.github.io/Lean4QIntegrability/) shows these rows as one table per model, with the Hamiltonian of each subdomain and the condition of each criterion.
 
 | Model | Boundary | Subdomain | Criterion (label) | Expectation | Conclusion | Registration | Evidence | Progress |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
