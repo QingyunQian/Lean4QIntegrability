@@ -1,26 +1,25 @@
 {
   "payload": {
     "stage": "parametrized_reshetikhin_condition-crosswalk",
-    "parent": "6650810a6b11a524f4c54c02d86165bcef8f2aadc0cd438f1e9ae45ab85a7a53",
-    "prompt_sha256": "4c2986bea1321a15942254825d4692402fa897f650e24809ed400c5f91428156",
+    "parent": "5b93ec83287a086c2ac2ea4fa757441fadb798d4a40428f498c357587a016b3c",
+    "prompt_sha256": "d3ff9fd5e00981c7e097f8a35e78ce3770d93cfcea02a6b9106ec31e345a9491",
     "model": "gpt-6.2-astra",
-    "session": "01a2608a-5a2e-7f23-9c76-3262ca7f6559",
+    "session": "01a26099-89fd-73a0-b7f0-bf9590ec4fb1",
     "answer": {
       "lean:ParametrizedReshetikhinCondition.criterion": {
         "status": "match",
         "location": "Lean4QIntegrability/Criteria/ParametrizedReshetikhinCondition/Basic.lean, declarations `criterion`, `Satisfies`, and `LocalIdentity`",
         "evidence": [
-          "The registered declaration has type `Criterion (ChainFamily .periodic)`. Its elaborated constructor assigns `ReshetikhinCondition.Applicable` to `applicable` and `Satisfies` to `property`.",
-          "`ChainFamily.mk` fixes one natural dimension d across all sites and sizes, requires every allowed size to be positive, and assigns each allowed N a complex matrix indexed by all configurations `Fin N → Fin d`. This is the full tensor-product basis of the sites catalog. `Applicable` requires d ≥ 2 and, for every natural M, an allowed N ≥ M.",
-          "`Applicable` quantifies one two-site density before `IsBondDensity` quantifies over sizes. The density must be Hermitian, and its periodic translation sum must equal H_N at every allowed N ≥ 2. This is exactly nonemptiness of D(H). An allowed H₁ is unrestricted. The two-site matrix can include one-site terms and scalar identities.",
-          "`Boundary.starts .periodic` includes every start j. `Chain.shift` and `Chain.offset` send local index k to (j+k) mod N. `Op.embed` reads the local matrix indices in that order and enforces equality of configurations off the bond. Thus `translationSum` implements the catalog’s directed `densitySum`, including both (0,1) and (1,0) at N=2. A one-site translation permutes the summands.",
-          "For the fixed H, `Satisfies` chooses a positive real ε and one curve h. It requires real C∞ smoothness and pointwise Hermiticity throughout (−ε,ε), and applies `IsBondDensity H` only to h(0). This anchor may be any member of D(H). Defining h on all of ℝ imposes no extra condition because smoothness and derivatives at interior points depend only on a neighborhood within the interval.",
-          "For every t in that interval, `Satisfies` passes h(t) and the real derivative `deriv h t` of the same curve to `LocalIdentity`. The existential quantifier for K is inside the quantifier over t. Its type is an arbitrary complex two-site matrix at dimension H.dim, with no Hermiticity or regularity requirement.",
-          "`leftBond` and `rightBond` embed on ordered sites (0,1) and (1,2) of a three-site space. Writing L and R for these placements, `LocalIdentity` has nested commutator [Lh+Rh,[Lh,Rh]] and adds i times exactly [Lh,Lḣ]+[Lh,Rḣ]+[Rh,Lḣ]. Its right side is RK−LK with the same K in both placements. A constant representing curve therefore gives the stated standard-identity test, and commuting placements give the second test with K=0.",
-          "No previous declaration was supplied for comparison."
+          "The registered declaration has type `Criterion (ChainFamily .periodic)`. Its elaborated constructor assigns `ReshetikhinCondition.Applicable` to the scope and `Satisfies` to the property.",
+          "`ChainFamily.mk` fixes one natural dimension d for the family and requires every allowed size to be positive. At each allowed N, `Op (Fin d) (Fin N)` is a complex matrix indexed by all configurations `Fin N → Fin d`, giving the full tensor-product space. `Applicable` requires d ≥ 2 and, for every natural M, some allowed N ≥ M.",
+          "`Applicable` quantifies one two-site density before the size quantifier in `IsBondDensity`. That density must be Hermitian, and its periodic translation sum must equal H_N at every allowed N ≥ 2. This leaves H_1 unrestricted. A two-site density can include a one-site term tensored with identity or a scalar identity, as required for range at most two.",
+          "`Boundary.starts .periodic` includes every start j. `Chain.shift` and `Chain.offset` send local factor k to (j+k) mod N, and `Op.embed` acts as identity on the remaining sites. Thus `translationSum` implements the catalog’s directed `densitySum`. Translation by one site permutes its summands, and at N = 2 the starts 0 and 1 count separately in orders (0,1) and (1,0).",
+          "For the fixed H, `Satisfies` chooses ε > 0 and one curve h before quantifying over t. It requires real `ContDiffOn` of all orders and pointwise Hermiticity on (−ε, ε). A curve on that open interval extends arbitrarily outside it without changing its interior derivatives. Only `h 0` must satisfy `IsBondDensity H`, and it may be any representing density.",
+          "For every t in the interval, `LocalIdentity` receives `h t`, the real derivative `deriv h t` of that same curve, and one existentially quantified complex two-site matrix K. K may depend on t and has no Hermiticity or regularity requirement. `leftBond` and `rightBond` embed on ordered sites (0,1) and (1,2). Writing L and R for those placements, the nested commutator is [Lh+Rh,[Lh,Rh]], the derivative term is i([Lh,Lḣ]+[Lh,Rḣ]+[Rh,Lḣ]), and the right side is RK−LK with the same K in both placements.",
+          "Both test cases follow by taking the constant curve at the representing density. Its derivative vanishes, so the given K₀ works throughout the interval. When the two placements commute, K = 0 works. No previous declaration was supplied for revision comparison."
         ]
       }
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAukXiOEiIWrFdc0mkaqIcoI8plLZ8G6m/XdQ\nTgFIxujjmUIgrl8OgyxAdME3iJSLytmMMlEE1QwMqC4r7NuXQH\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECLSyGgRHf/e/IQ5OGm9rRaqhj4vrBsHDX2qh\neArMSG3D8J4Oh0iYSU1aVLuas/ad/sZBN69nPvProxSXTeqmoD\n-----END SSH SIGNATURE-----\n"
 }

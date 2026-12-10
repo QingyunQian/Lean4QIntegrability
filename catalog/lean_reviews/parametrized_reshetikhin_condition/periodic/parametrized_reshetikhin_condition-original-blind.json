@@ -1,15 +1,15 @@
 {
   "payload": {
     "stage": "parametrized_reshetikhin_condition-original-blind",
-    "parent": "ad200b546dc66a9725f8729a02aaaae0417e3881f3beb88459f95db94b577aa4",
+    "parent": "e85fa52b36c74844740b20028250e7a124572aa1d3526e9013cdffdd8ee79dc8",
     "prompt_sha256": "fe351f0f62e37394d2a6101225de63820f4bd9c4964ee533b5c3ebcdcb7fe7ab",
     "model": "gpt-6.2-astra",
-    "session": "01a26087-8d8d-7a60-8811-14d61a2b8687",
+    "session": "01a26096-aa26-7890-a910-29872cf32a60",
     "answer": {
       "applicable": {
         "op": "given",
         "name": "H",
-        "domain": "ChainFamily(periodic)",
+        "domain": "ChainFamily periodic",
         "depends": [],
         "body": {
           "op": "and",
@@ -40,7 +40,7 @@
             {
               "op": "exists",
               "name": "h",
-              "domain": "Op(Fin(dim(@H)), Fin(2))",
+              "domain": "Op (Fin (dim(@H))) (Fin 2)",
               "depends": [
                 "H"
               ],
@@ -53,14 +53,14 @@
                   },
                   {
                     "op": "forall",
-                    "name": "N",
-                    "domain": "sizes(@H) ∩ [2,∞)",
+                    "name": "n",
+                    "domain": "{n ∈ sizes(@H) | 2 ≤ n}",
                     "depends": [
                       "H"
                     ],
                     "body": {
                       "op": "atom",
-                      "text": "translationSum(periodic, length=@N, density=@h) = hamiltonian(@H, @N)"
+                      "text": "translationSum(periodic, length = @n, density = @h) = hamiltonian(@H, @n)"
                     }
                   }
                 ]
@@ -72,98 +72,89 @@
       "property": {
         "op": "given",
         "name": "H",
-        "domain": "ChainFamily(periodic)",
+        "domain": "ChainFamily periodic",
         "depends": [],
         "body": {
           "op": "exists",
           "name": "r",
-          "domain": "ℝ",
+          "domain": "{r ∈ ℝ | 0 < r}",
           "depends": [
             "H"
           ],
           "body": {
-            "op": "and",
-            "args": [
-              {
-                "op": "atom",
-                "text": "0 < @r"
-              },
-              {
-                "op": "exists",
-                "name": "A",
-                "domain": "ℝ → Op(Fin(dim(@H)), Fin(2))",
-                "depends": [
-                  "H",
-                  "r"
-                ],
-                "body": {
-                  "op": "and",
-                  "args": [
-                    {
+            "op": "exists",
+            "name": "h",
+            "domain": "ℝ → Op (Fin (dim(@H))) (Fin 2)",
+            "depends": [
+              "H",
+              "r"
+            ],
+            "body": {
+              "op": "and",
+              "args": [
+                {
+                  "op": "atom",
+                  "text": "@h is C∞ over ℝ on (-@r, @r)"
+                },
+                {
+                  "op": "forall",
+                  "name": "t",
+                  "domain": "(-@r, @r)",
+                  "depends": [
+                    "r"
+                  ],
+                  "body": {
+                    "op": "atom",
+                    "text": "IsHermitian(@h(@t))"
+                  }
+                },
+                {
+                  "op": "atom",
+                  "text": "IsHermitian(@h(0))"
+                },
+                {
+                  "op": "forall",
+                  "name": "n",
+                  "domain": "{n ∈ sizes(@H) | 2 ≤ n}",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "atom",
+                    "text": "translationSum(periodic, length = @n, density = @h(0)) = hamiltonian(@H, @n)"
+                  }
+                },
+                {
+                  "op": "forall",
+                  "name": "t",
+                  "domain": "(-@r, @r)",
+                  "depends": [
+                    "r"
+                  ],
+                  "body": {
+                    "op": "exists",
+                    "name": "k",
+                    "domain": "Op (Fin (dim(@H))) (Fin 2)",
+                    "depends": [
+                      "H",
+                      "r",
+                      "h",
+                      "t"
+                    ],
+                    "body": {
                       "op": "atom",
-                      "text": "@A is C∞ over ℝ on (-@r,@r)"
-                    },
-                    {
-                      "op": "forall",
-                      "name": "s",
-                      "domain": "(-@r,@r)",
-                      "depends": [
-                        "r"
-                      ],
-                      "body": {
-                        "op": "atom",
-                        "text": "IsHermitian(@A(@s))"
-                      }
-                    },
-                    {
-                      "op": "atom",
-                      "text": "IsHermitian(@A(0))"
-                    },
-                    {
-                      "op": "forall",
-                      "name": "N",
-                      "domain": "sizes(@H) ∩ [2,∞)",
-                      "depends": [
-                        "H"
-                      ],
-                      "body": {
-                        "op": "atom",
-                        "text": "translationSum(periodic, length=@N, density=@A(0)) = hamiltonian(@H, @N)"
-                      }
-                    },
-                    {
-                      "op": "forall",
-                      "name": "t",
-                      "domain": "(-@r,@r)",
-                      "depends": [
-                        "r"
-                      ],
-                      "body": {
-                        "op": "exists",
-                        "name": "K",
-                        "domain": "Op(Fin(dim(@H)), Fin(2))",
-                        "depends": [
-                          "H",
-                          "r",
-                          "A",
-                          "t"
-                        ],
-                        "body": {
-                          "op": "atom",
-                          "text": "[B₀+B₁,[B₀,B₁]] + i·([B₀,V₀]+[B₀,V₁]+[B₁,V₀]) = K₁−K₀, where B=@A(@t), V=deriv(@A,@t), K₀ and K₁ are the embeddings of @K, and each subscript j denotes the three-site embedding on the ordered sites (j,j+1), indexed from zero. Brackets denote matrix commutators."
-                        }
-                      }
+                      "text": "With A = @h(@t), B = deriv(@h, @t), and L and R the two-site embeddings on ordered sites (0,1) and (1,2) of three sites, respectively, [L(A)+R(A),[L(A),R(A)]] + i([L(A),L(B)] + [L(A),R(B)] + [R(A),L(B)]) = R(@k) - L(@k), where [X,Y] is the commutator."
                     }
-                  ]
+                  }
                 }
-              }
-            ]
+              ]
+            }
           }
         }
       },
-      "negation": "Exhibit an applicable periodic family H and prove that for every r > 0 and every two-site operator curve A on ℝ that is smooth and Hermitian on (−r,r) and whose A(0) reproduces H by periodic translation sums at every allowed length N ≥ 2, there exists t in (−r,r) at which the commutator expression in the property lies outside the image of the map K ↦ K₁−K₀ on all complex two-site operators. The obstructing t may depend on r and A.",
+      "negation": "Exhibit an applicable periodic chain family H and prove that for every r > 0 and every two-site operator curve h that is smooth and Hermitian on (-r,r) and whose h(0) reproduces H by periodic translation sums at every size n ∈ sizes(H) with n ≥ 2, there is a t ∈ (-r,r) at which the displayed commutator expression lies outside the range of k ↦ R(k) − L(k) over all complex two-site operators k.",
       "ambiguities": []
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDLIIJUuyx4T9fc42xArgNo6W2vgQB3pC0dZL\nz2DAZx1uND0IyUWTZko+DMBkzXvkt1xjt18IFG1snq/F161nEF\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDZCVkNgMhK4RfDSPD6BxmYobDFr2E/bzQcXp\nAtvL2M3VhsCrb8vJ8rvTMEFvC9vi5ed/KA9CMh53IpIKsiFYwO\n-----END SSH SIGNATURE-----\n"
 }

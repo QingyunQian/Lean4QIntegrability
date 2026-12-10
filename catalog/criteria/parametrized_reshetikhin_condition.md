@@ -65,7 +65,7 @@ The integrable label follows the parametrized charge construction of `Hokkyo2026
 
 | Specification | Lean declaration |
 | --- | --- |
-| Scope on periodic rings | `criterion.applicable` uses `ReshetikhinCondition.Applicable`. The family type fixes the full tensor product at one dimension and restricts allowed lengths to positive integers. The predicate requires dimension at least two, unbounded sizes and one common Hermitian directed-bond density at every allowed size from two. |
+| Scope on periodic rings | `Criterion.applicable` uses `ReshetikhinCondition.Applicable`. The family type fixes the full tensor product at one dimension and restricts allowed lengths to positive integers. The predicate requires dimension at least two, unbounded sizes and one common Hermitian directed-bond density at every allowed size from two. |
 | Smooth density curve | `Satisfies` selects a positive real radius and a curve on the real line. `ContDiffOn` requires all orders of real derivatives on the open interval and `Matrix.IsHermitian` holds there pointwise. Only values on the interval enter the predicate, so any curve defined there may be extended arbitrarily outside. |
 | Anchor and local identity | `ReshetikhinCondition.IsBondDensity` requires the value at zero to represent the input family. At each parameter in the interval, `LocalIdentity` takes the curve value, its real derivative (`deriv`) and a two-site witness at that parameter. It places each matrix on the ordered bonds using `leftBond` and `rightBond`. |
 | Test cases | `of_standardIdentity` uses the constant curve and the given difference witness. `of_commuting` takes zero for the witness. |

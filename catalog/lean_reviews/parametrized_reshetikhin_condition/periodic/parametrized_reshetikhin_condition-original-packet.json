@@ -8,7 +8,7 @@
         "Criterion condition": "70343b008bbc80ef722b1eabb59ba5365b217bcd2d95fa953dbfe49724cf3da9",
         "Scope": "cb66a94ad0eb9d24f9aa10043ff63f5140db3540deaaf7ab54f2e8b823b08007",
         "Test cases": "a1d67e87b43070bef7a763c276a68021cc88fe4ad76fe5292370e144ce05db60",
-        "Lean correspondence": "ceea66ec12209870cab8b31256702f529ac323b150406d00a81e410f0e32ba30"
+        "Lean correspondence": "060f1e7d3055dea45fe1d8ac517a8ae2633d5bad37d68c73f47a23498af4a704"
       },
       "catalogs": {
         "catalog/sites.md": {
@@ -267,5 +267,5 @@
       "parameters": {}
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAJm03bOB97149Vslob1bYlXMs853WTtYyvh/\na3F5IPspkXLj621lxWHsgUNO3PBYcXAEjmgilAqT2oe+UplewJ\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEB0XAJ2CrFXF5GyV20ECJNy3t/CHMh3cx/8jp\nAaUwnMaEpe1oopVXbsD6JlW57IAgg9jECJoc7FHsRdLfq3DTIE\n-----END SSH SIGNATURE-----\n"
 }

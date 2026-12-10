@@ -1,12 +1,12 @@
 {
   "parametrized_reshetikhin_condition/periodic": {
     "mutations": {
-      "ac94098527bb7289a681b211aa9d0d6b832354ffe375690b7c711d954a7ab4bb": "dimension_three",
-      "2870ea7934f92b5f19a7c487e4a9f8feeb9419a987a6d6b8683c2eeeb8965c35": "sizewise_density",
-      "bf212b6d474ec3401d5c53ccc807213c62aaba16f8dc6c9712e4214db22880d0": "move_unbounded"
+      "567cc763f150013733ced931f481af3df1fd772ff92bc8c6c4fd53034ce92856": "dimension_three",
+      "7c8d91a8b35b83b21cdafd60702836cec2252824e6fb3ea8bb3d781a7dff264f": "sizewise_density",
+      "acde983a46a9f43dd2f629e3c44bbb7ae0ad2d20fb370a6797bd8452509b055d": "move_unbounded"
     },
     "candidate": {
-      "sha256": "a10103e5b15672eb6f823f9622ec2d91ab4010f8b1c3e4c076a8a8cf2b63b5ee",
+      "sha256": "8294a6bbf4d6c1ac4eef323b8f5d3d66353bef8ca695b408ceaae9b80dc33560",
       "theorems": [
         "fieldCandidate"
       ]

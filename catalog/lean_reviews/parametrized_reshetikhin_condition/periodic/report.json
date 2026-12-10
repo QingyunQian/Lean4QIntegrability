@@ -33,7 +33,7 @@
       "tasks/lean_review/targets/parametrized_reshetikhin_condition/ReviewedCases.lean.in": "abbbb178f82a72d501eed789aec11a19f64a7133fe37d04c978c7537dd2b6067",
       "tasks/lean_review/targets/parametrized_reshetikhin_condition/SizewiseDensity.lean.in": "e2ee6e5358ac0edb150bc9b2bb5254fd9ad3bebf61f6f2c07d9c64bdcf51a55d",
       "tasks/lean_review/targets/parametrized_reshetikhin_condition/hooks.py": "57f2a62dea40793fcfc284ed86e7d320c123f182a9011e9ffba2de5206c71a24",
-      "tasks/lean_review/targets/parametrized_reshetikhin_condition/proof_plan.json": "1376d1d70adea7a88e37a63daf081d072b57edab6e773347954ca97f50e23209",
+      "tasks/lean_review/targets/parametrized_reshetikhin_condition/proof_plan.json": "96e7ea354ac14cf277d1e1e23b1ce979b35fac1eeddc38ff2b5c2e03e8f96060",
       "tasks/lean_review/targets/parametrized_reshetikhin_condition/target.py": "1294e21acf8aa009db475978f64a8847deaca0d0fd59704e1e8172420880f4af",
       "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
       "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
@@ -44,15 +44,15 @@
     },
     "stages": {
       "reference": "133bdaed3d922068d3173f3d08f053fc603bcac674f237f7fa15a82d512ef7e9",
-      "parametrized_reshetikhin_condition-upstream": "9a20857cbd6c1c59bfbb284a8385d4aea7ae35ed0fc28068cdf7714552223f27",
-      "parametrized_reshetikhin_condition-audit": "e45117cf31e4da799d6298503a22382aeb89fdc59d8cb6675e24e512dbcbf989",
-      "criterion-probes": "8a64f99a93010cc6024fb00a1902b16a984bd3f2b3ff4e454179a7d7be2679ca",
-      "parametrized_reshetikhin_condition-crosswalk-packet": "6650810a6b11a524f4c54c02d86165bcef8f2aadc0cd438f1e9ae45ab85a7a53",
-      "parametrized_reshetikhin_condition-crosswalk": "4b0be25747ee4414159f3961144b7e9e9e2e557b0f92a3efeb5d8a1312011e68",
-      "parametrized_reshetikhin_condition-original-packet": "ad200b546dc66a9725f8729a02aaaae0417e3881f3beb88459f95db94b577aa4",
-      "parametrized_reshetikhin_condition-original-blind": "081950d86bdb4e28dcfb6575e421aba9179ba444dfd2a8ddeddd5d2d45b1a4e6",
-      "parametrized_reshetikhin_condition-drop_anchor-packet": "d71d2bb10e42b0db9b4c537c42b14fe62852b00b33cc20cc265090c023f3bc8f",
-      "parametrized_reshetikhin_condition-drop_anchor-blind": "0bc784180254e5b1f13dea2b2660386c04337d7835676e1be0902a4a516e64f5"
+      "parametrized_reshetikhin_condition-upstream": "301fa9326fd5a85ad27a8fb5832de96683886361dff372cd16381af1bbb66c9c",
+      "parametrized_reshetikhin_condition-audit": "a3ecde5cc41f67a2348d4827b853f22fc17e907735018a178309b59f4809b7db",
+      "criterion-probes": "eb0eb69ae9dfdf67e16bff2c790f7e9e6585d9f4197bc073350623acaa94863f",
+      "parametrized_reshetikhin_condition-crosswalk-packet": "5b93ec83287a086c2ac2ea4fa757441fadb798d4a40428f498c357587a016b3c",
+      "parametrized_reshetikhin_condition-crosswalk": "f3bd5ee765dd1bd2cf7e06e86aa7d4fe8f435b2b9d59385f1aa081ea5b29feb0",
+      "parametrized_reshetikhin_condition-original-packet": "e85fa52b36c74844740b20028250e7a124572aa1d3526e9013cdffdd8ee79dc8",
+      "parametrized_reshetikhin_condition-original-blind": "308c153caf626ed51a8a4cdc7e5e43865b9f785fc4f014943896d9beeb9000e2",
+      "parametrized_reshetikhin_condition-drop_anchor-packet": "8386987e8d02cebb3f619f42ff50d7797a458c2dde29090eec31e3d0fa529bcc",
+      "parametrized_reshetikhin_condition-drop_anchor-blind": "07f7b896463eacef703ff02b56dd8fc8044b5adcf0384f55a9f57ef1202324ca"
     },
     "result": {
       "observations": [
@@ -183,7 +183,7 @@
             ],
             "right": [
               "given",
-              "ChainFamily(periodic)",
+              "ChainFamily periodic",
               [],
               [
                 "and",
@@ -208,7 +208,7 @@
                 ],
                 [
                   "exists",
-                  "Op(Fin(dim(@0)), Fin(2))",
+                  "Op (Fin (dim(@0))) (Fin 2)",
                   [
                     0
                   ],
@@ -219,7 +219,7 @@
                     ],
                     [
                       "forall",
-                      "sizes(@0) ∩ [2,∞)",
+                      "{n ∈ sizes(@0) | 2 ≤ n}",
                       [
                         0
                       ],
@@ -234,7 +234,7 @@
             "differences": {
               "structure:applicable.domain": {
                 "left": "chainFamily",
-                "right": "ChainFamily(periodic)"
+                "right": "ChainFamily periodic"
               },
               "structure:applicable.body": {
                 "left": [
@@ -377,7 +377,7 @@
                   ],
                   [
                     "exists",
-                    "Op(Fin(dim(@0)), Fin(2))",
+                    "Op (Fin (dim(@0))) (Fin 2)",
                     [
                       0
                     ],
@@ -388,7 +388,7 @@
                       ],
                       [
                         "forall",
-                        "sizes(@0) ∩ [2,∞)",
+                        "{n ∈ sizes(@0) | 2 ≤ n}",
                         [
                           0
                         ],
@@ -452,92 +452,17 @@
             ],
             "right": [
               "given",
-              "ChainFamily(periodic)",
+              "ChainFamily periodic",
               [],
               [
                 "exists",
-                "ℝ",
+                "{r ∈ ℝ | 0 < r}",
                 [
                   0
                 ],
                 [
-                  "and",
-                  [
-                    "atom"
-                  ],
-                  [
-                    "exists",
-                    "ℝ → Op(Fin(dim(@0)), Fin(2))",
-                    [
-                      0,
-                      1
-                    ],
-                    [
-                      "and",
-                      [
-                        "atom"
-                      ],
-                      [
-                        "forall",
-                        "(-@1,@1)",
-                        [
-                          1
-                        ],
-                        [
-                          "atom"
-                        ]
-                      ],
-                      [
-                        "atom"
-                      ],
-                      [
-                        "forall",
-                        "sizes(@0) ∩ [2,∞)",
-                        [
-                          0
-                        ],
-                        [
-                          "atom"
-                        ]
-                      ],
-                      [
-                        "forall",
-                        "(-@1,@1)",
-                        [
-                          1
-                        ],
-                        [
-                          "exists",
-                          "Op(Fin(dim(@0)), Fin(2))",
-                          [
-                            0,
-                            1,
-                            2,
-                            3
-                          ],
-                          [
-                            "atom"
-                          ]
-                        ]
-                      ]
-                    ]
-                  ]
-                ]
-              ]
-            ],
-            "differences": {
-              "structure:property.domain": {
-                "left": "chainFamily",
-                "right": "ChainFamily(periodic)"
-              },
-              "structure:property.body.domain": {
-                "left": "Real_{>0}",
-                "right": "ℝ"
-              },
-              "structure:property.body.body": {
-                "left": [
                   "exists",
-                  "C^∞((-@1,@1), Herm(V(@0)^{⊗2}))",
+                  "ℝ → Op (Fin (dim(@0))) (Fin 2)",
                   [
                     0,
                     1
@@ -549,13 +474,36 @@
                     ],
                     [
                       "forall",
-                      "(-@1,@1) ⊂ Real",
+                      "(-@1, @1)",
+                      [
+                        1
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ],
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "{n ∈ sizes(@0) | 2 ≤ n}",
+                      [
+                        0
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ],
+                    [
+                      "forall",
+                      "(-@1, @1)",
                       [
                         1
                       ],
                       [
                         "exists",
-                        "End_ℂ(V(@0)^{⊗2})",
+                        "Op (Fin (dim(@0))) (Fin 2)",
                         [
                           0,
                           1,
@@ -568,6 +516,48 @@
                       ]
                     ]
                   ]
+                ]
+              ]
+            ],
+            "differences": {
+              "structure:property.domain": {
+                "left": "chainFamily",
+                "right": "ChainFamily periodic"
+              },
+              "structure:property.body.domain": {
+                "left": "Real_{>0}",
+                "right": "{r ∈ ℝ | 0 < r}"
+              },
+              "structure:property.body.body.domain": {
+                "left": "C^∞((-@1,@1), Herm(V(@0)^{⊗2}))",
+                "right": "ℝ → Op (Fin (dim(@0))) (Fin 2)"
+              },
+              "structure:property.body.body.body": {
+                "left": [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "(-@1,@1) ⊂ Real",
+                    [
+                      1
+                    ],
+                    [
+                      "exists",
+                      "End_ℂ(V(@0)^{⊗2})",
+                      [
+                        0,
+                        1,
+                        2,
+                        3
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ]
                 ],
                 "right": [
                   "and",
@@ -575,59 +565,45 @@
                     "atom"
                   ],
                   [
-                    "exists",
-                    "ℝ → Op(Fin(dim(@0)), Fin(2))",
+                    "forall",
+                    "(-@1, @1)",
                     [
-                      0,
                       1
                     ],
                     [
-                      "and",
+                      "atom"
+                    ]
+                  ],
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "{n ∈ sizes(@0) | 2 ≤ n}",
+                    [
+                      0
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ],
+                  [
+                    "forall",
+                    "(-@1, @1)",
+                    [
+                      1
+                    ],
+                    [
+                      "exists",
+                      "Op (Fin (dim(@0))) (Fin 2)",
+                      [
+                        0,
+                        1,
+                        2,
+                        3
+                      ],
                       [
                         "atom"
-                      ],
-                      [
-                        "forall",
-                        "(-@1,@1)",
-                        [
-                          1
-                        ],
-                        [
-                          "atom"
-                        ]
-                      ],
-                      [
-                        "atom"
-                      ],
-                      [
-                        "forall",
-                        "sizes(@0) ∩ [2,∞)",
-                        [
-                          0
-                        ],
-                        [
-                          "atom"
-                        ]
-                      ],
-                      [
-                        "forall",
-                        "(-@1,@1)",
-                        [
-                          1
-                        ],
-                        [
-                          "exists",
-                          "Op(Fin(dim(@0)), Fin(2))",
-                          [
-                            0,
-                            1,
-                            2,
-                            3
-                          ],
-                          [
-                            "atom"
-                          ]
-                        ]
                       ]
                     ]
                   ]
@@ -736,7 +712,7 @@
             ],
             "right": [
               "given",
-              "ChainFamily(periodic)",
+              "ChainFamily periodic",
               [],
               [
                 "and",
@@ -761,7 +737,7 @@
                 ],
                 [
                   "exists",
-                  "Op(Fin(dim(@0)), Fin(2))",
+                  "Op (Fin (dim(@0))) (Fin 2)",
                   [
                     0
                   ],
@@ -772,7 +748,7 @@
                     ],
                     [
                       "forall",
-                      "sizes(@0) ∩ [2,∞)",
+                      "{n ∈ sizes(@0) | 2 ≤ n}",
                       [
                         0
                       ],
@@ -787,7 +763,7 @@
             "differences": {
               "structure:applicable.domain": {
                 "left": "chainFamily",
-                "right": "ChainFamily(periodic)"
+                "right": "ChainFamily periodic"
               },
               "structure:applicable.body": {
                 "left": [
@@ -903,7 +879,7 @@
                   ],
                   [
                     "exists",
-                    "Op(Fin(dim(@0)), Fin(2))",
+                    "Op (Fin (dim(@0))) (Fin 2)",
                     [
                       0
                     ],
@@ -914,7 +890,7 @@
                       ],
                       [
                         "forall",
-                        "sizes(@0) ∩ [2,∞)",
+                        "{n ∈ sizes(@0) | 2 ≤ n}",
                         [
                           0
                         ],
@@ -991,92 +967,17 @@
             ],
             "right": [
               "given",
-              "ChainFamily(periodic)",
+              "ChainFamily periodic",
               [],
               [
                 "exists",
-                "ℝ",
+                "{r ∈ ℝ | 0 < r}",
                 [
                   0
                 ],
                 [
-                  "and",
-                  [
-                    "atom"
-                  ],
-                  [
-                    "exists",
-                    "ℝ → Op(Fin(dim(@0)), Fin(2))",
-                    [
-                      0,
-                      1
-                    ],
-                    [
-                      "and",
-                      [
-                        "atom"
-                      ],
-                      [
-                        "forall",
-                        "(-@1,@1)",
-                        [
-                          1
-                        ],
-                        [
-                          "atom"
-                        ]
-                      ],
-                      [
-                        "atom"
-                      ],
-                      [
-                        "forall",
-                        "sizes(@0) ∩ [2,∞)",
-                        [
-                          0
-                        ],
-                        [
-                          "atom"
-                        ]
-                      ],
-                      [
-                        "forall",
-                        "(-@1,@1)",
-                        [
-                          1
-                        ],
-                        [
-                          "exists",
-                          "Op(Fin(dim(@0)), Fin(2))",
-                          [
-                            0,
-                            1,
-                            2,
-                            3
-                          ],
-                          [
-                            "atom"
-                          ]
-                        ]
-                      ]
-                    ]
-                  ]
-                ]
-              ]
-            ],
-            "differences": {
-              "structure:property.domain": {
-                "left": "chainFamily",
-                "right": "ChainFamily(periodic)"
-              },
-              "structure:property.body.domain": {
-                "left": "Real_{>0}",
-                "right": "ℝ"
-              },
-              "structure:property.body.body": {
-                "left": [
                   "exists",
-                  "C^∞((-@1,@1),Herm(V(@0)^{⊗2}))",
+                  "ℝ → Op (Fin (dim(@0))) (Fin 2)",
                   [
                     0,
                     1
@@ -1084,30 +985,40 @@
                   [
                     "and",
                     [
+                      "atom"
+                    ],
+                    [
                       "forall",
-                      "S(@0)",
+                      "(-@1, @1)",
+                      [
+                        1
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ],
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "{n ∈ sizes(@0) | 2 ≤ n}",
                       [
                         0
                       ],
                       [
-                        "implies",
-                        [
-                          "atom"
-                        ],
-                        [
-                          "atom"
-                        ]
+                        "atom"
                       ]
                     ],
                     [
                       "forall",
-                      "(-@1,@1) ⊂ Real",
+                      "(-@1, @1)",
                       [
                         1
                       ],
                       [
                         "exists",
-                        "End(V(@0)^{⊗2})",
+                        "Op (Fin (dim(@0))) (Fin 2)",
                         [
                           0,
                           1,
@@ -1120,6 +1031,61 @@
                       ]
                     ]
                   ]
+                ]
+              ]
+            ],
+            "differences": {
+              "structure:property.domain": {
+                "left": "chainFamily",
+                "right": "ChainFamily periodic"
+              },
+              "structure:property.body.domain": {
+                "left": "Real_{>0}",
+                "right": "{r ∈ ℝ | 0 < r}"
+              },
+              "structure:property.body.body.domain": {
+                "left": "C^∞((-@1,@1),Herm(V(@0)^{⊗2}))",
+                "right": "ℝ → Op (Fin (dim(@0))) (Fin 2)"
+              },
+              "structure:property.body.body.body": {
+                "left": [
+                  "and",
+                  [
+                    "forall",
+                    "S(@0)",
+                    [
+                      0
+                    ],
+                    [
+                      "implies",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ],
+                  [
+                    "forall",
+                    "(-@1,@1) ⊂ Real",
+                    [
+                      1
+                    ],
+                    [
+                      "exists",
+                      "End(V(@0)^{⊗2})",
+                      [
+                        0,
+                        1,
+                        2,
+                        3
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ]
                 ],
                 "right": [
                   "and",
@@ -1127,59 +1093,45 @@
                     "atom"
                   ],
                   [
-                    "exists",
-                    "ℝ → Op(Fin(dim(@0)), Fin(2))",
+                    "forall",
+                    "(-@1, @1)",
                     [
-                      0,
                       1
                     ],
                     [
-                      "and",
+                      "atom"
+                    ]
+                  ],
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "{n ∈ sizes(@0) | 2 ≤ n}",
+                    [
+                      0
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ],
+                  [
+                    "forall",
+                    "(-@1, @1)",
+                    [
+                      1
+                    ],
+                    [
+                      "exists",
+                      "Op (Fin (dim(@0))) (Fin 2)",
+                      [
+                        0,
+                        1,
+                        2,
+                        3
+                      ],
                       [
                         "atom"
-                      ],
-                      [
-                        "forall",
-                        "(-@1,@1)",
-                        [
-                          1
-                        ],
-                        [
-                          "atom"
-                        ]
-                      ],
-                      [
-                        "atom"
-                      ],
-                      [
-                        "forall",
-                        "sizes(@0) ∩ [2,∞)",
-                        [
-                          0
-                        ],
-                        [
-                          "atom"
-                        ]
-                      ],
-                      [
-                        "forall",
-                        "(-@1,@1)",
-                        [
-                          1
-                        ],
-                        [
-                          "exists",
-                          "Op(Fin(dim(@0)), Fin(2))",
-                          [
-                            0,
-                            1,
-                            2,
-                            3
-                          ],
-                          [
-                            "atom"
-                          ]
-                        ]
                       ]
                     ]
                   ]
@@ -1297,7 +1249,7 @@
           "Criterion condition": "70343b008bbc80ef722b1eabb59ba5365b217bcd2d95fa953dbfe49724cf3da9",
           "Scope": "cb66a94ad0eb9d24f9aa10043ff63f5140db3540deaaf7ab54f2e8b823b08007",
           "Test cases": "a1d67e87b43070bef7a763c276a68021cc88fe4ad76fe5292370e144ce05db60",
-          "Lean correspondence": "ceea66ec12209870cab8b31256702f529ac323b150406d00a81e410f0e32ba30"
+          "Lean correspondence": "060f1e7d3055dea45fe1d8ac517a8ae2633d5bad37d68c73f47a23498af4a704"
         },
         "catalogs": {
           "catalog/sites.md": {
@@ -1332,7 +1284,7 @@
           "same_structure": false,
           "left": [
             "given",
-            "ChainFamily(periodic)",
+            "ChainFamily periodic",
             [],
             [
               "and",
@@ -1357,7 +1309,7 @@
               ],
               [
                 "exists",
-                "Op(Fin(dim(@0)), Fin(2))",
+                "Op (Fin (dim(@0))) (Fin 2)",
                 [
                   0
                 ],
@@ -1368,7 +1320,7 @@
                   ],
                   [
                     "forall",
-                    "sizes(@0) ∩ [2,∞)",
+                    "{n ∈ sizes(@0) | 2 ≤ n}",
                     [
                       0
                     ],
@@ -1407,7 +1359,7 @@
               ],
               [
                 "exists",
-                "Op(Fin(dim(@0)), Fin(2))",
+                "Op (Fin (dim(@0))) (Fin 2)",
                 [
                   0
                 ],
@@ -1418,18 +1370,12 @@
                   ],
                   [
                     "forall",
-                    "sizes(@0)",
+                    "{n ∈ sizes(@0) | 2 ≤ n}",
                     [
                       0
                     ],
                     [
-                      "implies",
-                      [
-                        "atom"
-                      ],
-                      [
-                        "atom"
-                      ]
+                      "atom"
                     ]
                   ]
                 ]
@@ -1437,23 +1383,9 @@
             ]
           ],
           "differences": {
-            "structure:applicable.body.args[2].body.args[1].domain": {
-              "left": "sizes(@0) ∩ [2,∞)",
-              "right": "sizes(@0)"
-            },
-            "structure:applicable.body.args[2].body.args[1].body": {
-              "left": [
-                "atom"
-              ],
-              "right": [
-                "implies",
-                [
-                  "atom"
-                ],
-                [
-                  "atom"
-                ]
-              ]
+            "structure:applicable.domain": {
+              "left": "ChainFamily periodic",
+              "right": "ChainFamily(periodic)"
             }
           }
         },
@@ -1461,72 +1393,66 @@
           "same_structure": false,
           "left": [
             "given",
-            "ChainFamily(periodic)",
+            "ChainFamily periodic",
             [],
             [
               "exists",
-              "ℝ",
+              "{r ∈ ℝ | 0 < r}",
               [
                 0
               ],
               [
-                "and",
+                "exists",
+                "ℝ → Op (Fin (dim(@0))) (Fin 2)",
                 [
-                  "atom"
+                  0,
+                  1
                 ],
                 [
-                  "exists",
-                  "ℝ → Op(Fin(dim(@0)), Fin(2))",
+                  "and",
                   [
-                    0,
-                    1
+                    "atom"
                   ],
                   [
-                    "and",
+                    "forall",
+                    "(-@1, @1)",
                     [
-                      "atom"
-                    ],
-                    [
-                      "forall",
-                      "(-@1,@1)",
-                      [
-                        1
-                      ],
-                      [
-                        "atom"
-                      ]
+                      1
                     ],
                     [
                       "atom"
+                    ]
+                  ],
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "{n ∈ sizes(@0) | 2 ≤ n}",
+                    [
+                      0
                     ],
                     [
-                      "forall",
-                      "sizes(@0) ∩ [2,∞)",
+                      "atom"
+                    ]
+                  ],
+                  [
+                    "forall",
+                    "(-@1, @1)",
+                    [
+                      1
+                    ],
+                    [
+                      "exists",
+                      "Op (Fin (dim(@0))) (Fin 2)",
                       [
-                        0
+                        0,
+                        1,
+                        2,
+                        3
                       ],
                       [
                         "atom"
-                      ]
-                    ],
-                    [
-                      "forall",
-                      "(-@1,@1)",
-                      [
-                        1
-                      ],
-                      [
-                        "exists",
-                        "Op(Fin(dim(@0)), Fin(2))",
-                        [
-                          0,
-                          1,
-                          2,
-                          3
-                        ],
-                        [
-                          "atom"
-                        ]
                       ]
                     ]
                   ]
@@ -1540,46 +1466,36 @@
             [],
             [
               "exists",
-              "ℝ",
+              "{s ∈ ℝ | 0 < s}",
               [
                 0
               ],
               [
-                "and",
+                "exists",
+                "ℝ → Op (Fin (dim(@0))) (Fin 2)",
                 [
-                  "atom"
+                  0,
+                  1
                 ],
                 [
-                  "exists",
-                  "ℝ → Op(Fin(dim(@0)), Fin(2))",
+                  "and",
                   [
-                    0,
-                    1
+                    "atom"
                   ],
                   [
-                    "and",
+                    "forall",
+                    "(-@1, @1)",
                     [
-                      "atom"
+                      1
                     ],
                     [
-                      "forall",
-                      "(-@1, @1)",
-                      [
-                        1
-                      ],
+                      "and",
                       [
                         "atom"
-                      ]
-                    ],
-                    [
-                      "forall",
-                      "(-@1, @1)",
-                      [
-                        1
                       ],
                       [
                         "exists",
-                        "Op(Fin(dim(@0)), Fin(2))",
+                        "Op (Fin (dim(@0))) (Fin 2)",
                         [
                           0,
                           1,
@@ -1597,7 +1513,15 @@
             ]
           ],
           "differences": {
-            "structure:property.body.body.args[1].body": {
+            "structure:property.domain": {
+              "left": "ChainFamily periodic",
+              "right": "ChainFamily(periodic)"
+            },
+            "structure:property.body.domain": {
+              "left": "{r ∈ ℝ | 0 < r}",
+              "right": "{s ∈ ℝ | 0 < s}"
+            },
+            "structure:property.body.body.body": {
               "left": [
                 "and",
                 [
@@ -1605,7 +1529,7 @@
                 ],
                 [
                   "forall",
-                  "(-@1,@1)",
+                  "(-@1, @1)",
                   [
                     1
                   ],
@@ -1618,7 +1542,7 @@
                 ],
                 [
                   "forall",
-                  "sizes(@0) ∩ [2,∞)",
+                  "{n ∈ sizes(@0) | 2 ≤ n}",
                   [
                     0
                   ],
@@ -1628,13 +1552,13 @@
                 ],
                 [
                   "forall",
-                  "(-@1,@1)",
+                  "(-@1, @1)",
                   [
                     1
                   ],
                   [
                     "exists",
-                    "Op(Fin(dim(@0)), Fin(2))",
+                    "Op (Fin (dim(@0))) (Fin 2)",
                     [
                       0,
                       1,
@@ -1659,26 +1583,22 @@
                     1
                   ],
                   [
-                    "atom"
-                  ]
-                ],
-                [
-                  "forall",
-                  "(-@1, @1)",
-                  [
-                    1
-                  ],
-                  [
-                    "exists",
-                    "Op(Fin(dim(@0)), Fin(2))",
-                    [
-                      0,
-                      1,
-                      2,
-                      3
-                    ],
+                    "and",
                     [
                       "atom"
+                    ],
+                    [
+                      "exists",
+                      "Op (Fin (dim(@0))) (Fin 2)",
+                      [
+                        0,
+                        1,
+                        2,
+                        3
+                      ],
+                      [
+                        "atom"
+                      ]
                     ]
                   ]
                 ]
@@ -1689,10 +1609,10 @@
       },
       "candidate": {
         "input": {
-          "family": "Periodic qubits at every positive size. Set H_1 = |0⟩⟨1| and H_N = ∑_{j=0}^{N−1} Z_j for N ≥ 2, where Z = diag(1,−1).",
+          "family": "Periodic qubits with every positive size allowed. Set H₁=|0⟩⟨1| and H_N=Σ_j Z_j for N≥2, where Z=diag(1,−1).",
           "applicable": true,
           "property": true,
-          "derivation": "Take a = Z⊗I. Its directed translate at j is Z_j, including at both starts for N = 2. Positive sizes are unbounded, and the anchor imposes no restriction on the non-Hermitian H_1. On three sites the two translates are Z_0 and Z_1, which commute. Radius one, h(t) = a and K = 0 suffice."
+          "derivation": "The Hermitian density a=Z⊗I places one Z at each start, including both starts at N=2. Its left and right placements put Z on distinct sites and commute. The constant curve a and K=0 work throughout (−1,1). The guard leaves the non-Hermitian H₁ unrestricted."
         },
         "witness": [
           "fieldCandidate"
@@ -1703,14 +1623,13 @@
           "status": "match",
           "location": "Lean4QIntegrability/Criteria/ParametrizedReshetikhinCondition/Basic.lean, declarations `criterion`, `Satisfies`, and `LocalIdentity`",
           "evidence": [
-            "The registered declaration has type `Criterion (ChainFamily .periodic)`. Its elaborated constructor assigns `ReshetikhinCondition.Applicable` to `applicable` and `Satisfies` to `property`.",
-            "`ChainFamily.mk` fixes one natural dimension d across all sites and sizes, requires every allowed size to be positive, and assigns each allowed N a complex matrix indexed by all configurations `Fin N → Fin d`. This is the full tensor-product basis of the sites catalog. `Applicable` requires d ≥ 2 and, for every natural M, an allowed N ≥ M.",
-            "`Applicable` quantifies one two-site density before `IsBondDensity` quantifies over sizes. The density must be Hermitian, and its periodic translation sum must equal H_N at every allowed N ≥ 2. This is exactly nonemptiness of D(H). An allowed H₁ is unrestricted. The two-site matrix can include one-site terms and scalar identities.",
-            "`Boundary.starts .periodic` includes every start j. `Chain.shift` and `Chain.offset` send local index k to (j+k) mod N. `Op.embed` reads the local matrix indices in that order and enforces equality of configurations off the bond. Thus `translationSum` implements the catalog’s directed `densitySum`, including both (0,1) and (1,0) at N=2. A one-site translation permutes the summands.",
-            "For the fixed H, `Satisfies` chooses a positive real ε and one curve h. It requires real C∞ smoothness and pointwise Hermiticity throughout (−ε,ε), and applies `IsBondDensity H` only to h(0). This anchor may be any member of D(H). Defining h on all of ℝ imposes no extra condition because smoothness and derivatives at interior points depend only on a neighborhood within the interval.",
-            "For every t in that interval, `Satisfies` passes h(t) and the real derivative `deriv h t` of the same curve to `LocalIdentity`. The existential quantifier for K is inside the quantifier over t. Its type is an arbitrary complex two-site matrix at dimension H.dim, with no Hermiticity or regularity requirement.",
-            "`leftBond` and `rightBond` embed on ordered sites (0,1) and (1,2) of a three-site space. Writing L and R for these placements, `LocalIdentity` has nested commutator [Lh+Rh,[Lh,Rh]] and adds i times exactly [Lh,Lḣ]+[Lh,Rḣ]+[Rh,Lḣ]. Its right side is RK−LK with the same K in both placements. A constant representing curve therefore gives the stated standard-identity test, and commuting placements give the second test with K=0.",
-            "No previous declaration was supplied for comparison."
+            "The registered declaration has type `Criterion (ChainFamily .periodic)`. Its elaborated constructor assigns `ReshetikhinCondition.Applicable` to the scope and `Satisfies` to the property.",
+            "`ChainFamily.mk` fixes one natural dimension d for the family and requires every allowed size to be positive. At each allowed N, `Op (Fin d) (Fin N)` is a complex matrix indexed by all configurations `Fin N → Fin d`, giving the full tensor-product space. `Applicable` requires d ≥ 2 and, for every natural M, some allowed N ≥ M.",
+            "`Applicable` quantifies one two-site density before the size quantifier in `IsBondDensity`. That density must be Hermitian, and its periodic translation sum must equal H_N at every allowed N ≥ 2. This leaves H_1 unrestricted. A two-site density can include a one-site term tensored with identity or a scalar identity, as required for range at most two.",
+            "`Boundary.starts .periodic` includes every start j. `Chain.shift` and `Chain.offset` send local factor k to (j+k) mod N, and `Op.embed` acts as identity on the remaining sites. Thus `translationSum` implements the catalog’s directed `densitySum`. Translation by one site permutes its summands, and at N = 2 the starts 0 and 1 count separately in orders (0,1) and (1,0).",
+            "For the fixed H, `Satisfies` chooses ε > 0 and one curve h before quantifying over t. It requires real `ContDiffOn` of all orders and pointwise Hermiticity on (−ε, ε). A curve on that open interval extends arbitrarily outside it without changing its interior derivatives. Only `h 0` must satisfy `IsBondDensity H`, and it may be any representing density.",
+            "For every t in the interval, `LocalIdentity` receives `h t`, the real derivative `deriv h t` of that same curve, and one existentially quantified complex two-site matrix K. K may depend on t and has no Hermiticity or regularity requirement. `leftBond` and `rightBond` embed on ordered sites (0,1) and (1,2). Writing L and R for those placements, the nested commutator is [Lh+Rh,[Lh,Rh]], the derivative term is i([Lh,Lḣ]+[Lh,Rḣ]+[Rh,Lḣ]), and the right side is RK−LK with the same K in both placements.",
+            "Both test cases follow by taking the constant curve at the representing density. Its derivative vanishes, so the given K₀ works throughout the interval. When the two placements commute, K = 0 works. No previous declaration was supplied for revision comparison."
           ]
         }
       }
@@ -1720,5 +1639,5 @@
       "findings": []
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAOLAiIIG7IA5g8Z+RCFaNuyNUf+XF/RKLlC1\nxR7LnouO+Dzodqqc4nlwdc1JvbrCQPhcILNA2bsppzhUdKa5IN\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEC+PLSMSkKyPzFCOOL2Xd3Nj+CgmGPZO/UDZ5\nb4eHzSi26OxMF0H/2crFIV2JeGiuQRXuuihP1bK79iGc8TzGUC\n-----END SSH SIGNATURE-----\n"
 }
