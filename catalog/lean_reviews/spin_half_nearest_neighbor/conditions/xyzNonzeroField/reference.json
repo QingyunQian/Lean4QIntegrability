@@ -1,14 +1,14 @@
 {
   "payload": {
     "stage": "reference",
-    "prompt_sha256": "d52c7e0a5e56fe37dd730ad79b60fbc8aba69db3a3f9ccb6b94dd968c5a2f65d",
+    "prompt_sha256": "df1ad81e51b2aebd3c630cdbf423796b09af71acdd12c1d3f046ea29e0012f63",
     "model": "gpt-6.2-astra",
-    "session": "01a2516e-031c-7881-b835-ed81a1411d8e",
+    "session": "01a2607e-0223-78d0-b1ba-a1483f39bf5a",
     "answer": {
-      "reference": "fun (p : Parameters) => (∀ i j : Fin 3, p.J i j = p.J j i) ∧ (∃ (a : Fin 3 → ℝ) (v : Fin 3 → Fin 3 → ℝ), (∀ k, a k ≠ 0) ∧ (∀ k l, k ≠ l → a k ≠ a l) ∧ (∀ k, ∃ i, v k i ≠ 0) ∧ (∀ k i, p.J i 0 * v k 0 + p.J i 1 * v k 1 + p.J i 2 * v k 2 = a k * v k i)) ∧ (∃ i : Fin 3, p.b i ≠ 0)",
+      "reference": "fun (p : Parameters) => (∀ i j : Fin 3, p.J i j = p.J j i) ∧ (∃ i : Fin 3, p.b i ≠ 0) ∧ (∃ a b c : ℝ, a ≠ 0 ∧ b ≠ 0 ∧ c ≠ 0 ∧ a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ (∀ t : ℝ, (t = a ∨ t = b ∨ t = c) → ∃ v : Fin 3 → ℝ, (∃ k : Fin 3, v k ≠ 0) ∧ (∀ i : Fin 3, p.J i 0 * v 0 + p.J i 1 * v 1 + p.J i 2 * v 2 = t * v i)))",
       "sizes": null,
-      "rationale": "The entrywise equality states S. Three pairwise distinct nonzero real eigenvalues, each witnessed by a nonzero eigenvector, express r = 3 and d = 3 for this symmetric 3 × 3 matrix. A nonzero component expresses b ≠ 0. The row has no size qualifier, so null reflects the specification’s words “apply at every allowed size of either boundary.”"
+      "rationale": "Entrywise symmetry expresses S, and a nonzero component expresses the nonzero field. Three pairwise distinct nonzero real eigenvalues express r = 3 and d = 3 together, since their eigenvectors span the three-dimensional space. The null sizes value renders “apply at every allowed size of either boundary.”"
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEC4OViP7q7478kblfcnniAdlcChlVw0X39Kjx\n812gq2AAdMs8xt+CY3FTokXoWB0ES1bKuU4kemY189vvP9nYsF\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECb0CWfuXAIEXxenNxuPYdohkGkq7syz45gqi\n+pusMsCQokn3cKQgm7PcWDscML8z5ZNOtD4Tqnek04ag8vbBAA\n-----END SSH SIGNATURE-----\n"
 }
