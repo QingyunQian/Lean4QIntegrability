@@ -1,0 +1,15 @@
+# The public keys that sign a review, by the name the checks read each one under.
+# A receipt or an approval counts only when one of these keys signed it. The private
+# keys stay with the review runner and the domain reviewers.
+#
+# Load them into a shell with
+#
+#     eval "$(python3 tasks/trusted_keys.py)"
+#
+# A change to this file changes whom the checks trust, so only a maintainer makes one.
+
+MODEL_REVIEW_PUBLIC_KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINuWWDJkILTrXX0nq/3X7EtQePMOhFk6Pgk/zlLFB7Xh"
+MODEL_HUMAN_PUBLIC_KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHFboniO68zlLjVhgWyKyvHjoKCw29CyeZ/Mrb3g/zcA"
+CRITERION_REVIEW_PUBLIC_KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGvEPZPbqB03jej/hqBUqwP83DKeih+UetGXNey38MMU"
+CRITERION_HUMAN_PUBLIC_KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHFboniO68zlLjVhgWyKyvHjoKCw29CyeZ/Mrb3g/zcA"
+LEAN_REVIEW_PUBLIC_KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDycJScHjzjjEy76lKZ6HspirBIJrK6dNZh5FlN6IMVg"
