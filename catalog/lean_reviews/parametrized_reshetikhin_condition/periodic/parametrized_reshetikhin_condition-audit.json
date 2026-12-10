@@ -1,0 +1,205 @@
+{
+  "payload": {
+    "stage": "parametrized_reshetikhin_condition-audit",
+    "parent": "8d2241b3d2d496f2ac2e999abb027f93f1d4d090a6a6121fe606d620bbc6b8b3",
+    "prompt_sha256": "2f734f52b178153a3af8f2c908bb558c811dfd4baf8133d0b452cfe8ebcb0a05",
+    "model": "gpt-6.2-astra",
+    "session": "01a26088-21c7-7ad3-ad60-047e888d6cbd",
+    "answer": {
+      "checks": {
+        "applicable": {
+          "status": "match",
+          "location": "Scope 1–3; Applicable; IsBondDensity",
+          "evidence": "The three conjuncts are d ≥ 2, unbounded allowed sizes, and existence of one Hermitian density generating every allowed H_N for N ≥ 2.",
+          "left_to_right": "Use the published dimension, an allowed N ≥ M for each M, and any one member of D(H).",
+          "right_to_left": "ChainFamily supplies positive sizes and the full tensor spaces. The IsBondDensity witness belongs to D(H), with no equation imposed on H_1."
+        },
+        "property": {
+          "status": "match",
+          "location": "Criterion condition; Satisfies; LocalIdentity",
+          "evidence": "One positive radius and one smooth Hermitian curve precede the anchor at zero and the pointwise witness. LocalIdentity has the nested commutator, the three ordered derivative commutators with coefficient +i, and rightBond K − leftBond K.",
+          "left_to_right": "Extend the interval curve by zero outside. Every interior derivative is preserved, so the same K at each t proves LocalIdentity.",
+          "right_to_left": "Restrict the Lean curve to the open interval. Pointwise Hermiticity makes it a smooth curve into the real Hermitian subspace. IsBondDensity gives the anchor, and the Lean witness gives both translates of K."
+        },
+        "negation": {
+          "status": "match",
+          "location": "Blind negation; both natural-tree negations; Satisfies",
+          "evidence": "For an applicable family, failure requires every anchored admissible curve on every positive-radius interval to fail at some t for all K.",
+          "left_to_right": "If the property fails, each proposed radius and anchored curve must have a t with F outside the image of K ↦ K₂₃ − K₁₂.",
+          "right_to_left": "Such a t defeats every proposed witness curve. Excluding F(a,b) from that image for every anchor and Hermitian derivative suffices by taking t = 0, but failure need not occur at zero."
+        },
+        "uniformity": {
+          "status": "match",
+          "location": "Applicable; IsBondDensity; Satisfies",
+          "evidence": "The density precedes the size quantifier. The curve precedes the time quantifier. K follows time and supplies both translates.",
+          "left_to_right": "Reuse a at every allowed N ≥ 2 and the same h throughout the interval. Choose the published K for the current t.",
+          "right_to_left": "Read the single Lean density and curve before instantiating N and t. Neither a common K across times nor representation of H away from zero is required."
+        },
+        "core": {
+          "status": "match",
+          "location": "Op; Op.embed; Boundary.starts; Chain.offset, shift, translationSum; leftBond; rightBond",
+          "evidence": "Op indexes complex matrices by all site configurations. Periodic starts is Finset.univ, offset is addition modulo N, and embed restricts row and column in embedding order while requiring equality off the image.",
+          "left_to_right": "Each published directed bond at j is the shift of offsets 0,1. Identity on the other sites gives exactly the off-image equality test.",
+          "right_to_left": "Reading the embedded entries recovers the ordered tensor factors. Starts 0 and 1 on three sites give A⊗I and I⊗A. At N = 2 the sum gives a + Swap a Swap."
+        },
+        "clause_placement": {
+          "status": "match",
+          "location": "criterion constructor; Criterion.applicable and Criterion.property projections",
+          "evidence": "The first field is Applicable. The second is Satisfies. Nonemptiness of D(H) is a scope requirement, while membership of the particular h(0) is a property requirement.",
+          "left_to_right": "Supply the scope density to the first field and the anchored curve to the second. The dimension and unboundedness checks occur in the first field.",
+          "right_to_left": "Projecting the two fields recovers the published scope and condition separately. A bounded zero family can satisfy the property while failing applicability."
+        },
+        "typed_scope": {
+          "status": "match",
+          "location": "Scope table; registered_boundaries.periodic; criterion type; ChainFamily.mk",
+          "evidence": "The registered input is ChainFamily .periodic. Its single natural dimension and unconstrained configuration matrices implement the specified periodic full tensor products.",
+          "left_to_right": "Encode a periodic family by its dimension, positive allowed sizes and matrices in the ordered product basis.",
+          "right_to_left": "Interpret Fin N → Fin H.dim as the configurations of that periodic family. Applicable supplies the dimension bound, unboundedness and common density."
+        },
+        "degeneracy": {
+          "status": "match",
+          "location": "Scope 1–3; ChainFamily.positive; IsBondDensity; Boundary.starts",
+          "evidence": "Dimension two is included. Zero length is excluded. Size one is optional and H_1 unrestricted. Size two has two directed starts even when their operators coincide.",
+          "left_to_right": "For any published H_1 the guard 2 ≤ 1 supplies no obligation. At size two supply the equality to a + Swap a Swap.",
+          "right_to_left": "Positivity excludes zero, and unboundedness permits gaps while ensuring arbitrarily large tested sizes. At N = 2 the two distinct starts survive the sum."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean correspondence; reference.applicable and reference.property; D2–D8",
+          "evidence": "The independent reference encodes positivity by a nonzero real square and smoothness by entrywise derivative jets. Its bracket expands to AB − BA. The jet equivalence is a mathematical argument, with no supplied Lean equivalence theorem.",
+          "left_to_right": "For the registered smooth curve take successive derivatives as jets on the interval. For each n choose a common positive δ over finitely many entries bounding the first-order remainder by |s|/(n+1). For s ≠ 0 take z to be the scaled remainder divided by s and w = √(1−|z|²). At s = 0 take z = 0, w = 1. Positive radii and δ have nonzero square roots.",
+          "right_to_left": "The square test is strict positivity, so inside e t means −e < t < e. The auxiliary equation gives |z| ≤ 1. All reciprocal tolerances therefore give jet k derivative jet (k+1) entrywise. Finite dimensionality gives matrix differentiability, and differentiability of every next jet gives continuity at each order. Thus h is smooth and jet 1 equals deriv h inside. Hermiticity at zero follows since e > 0."
+        },
+        "0:structure:applicable.domain": {
+          "status": "match",
+          "location": "Natural tree 0 applicability input; Applicable type",
+          "evidence": "Tree 0 explicitly fixes Boundary(H) = periodic.",
+          "left_to_right": "Use that boundary to instantiate ChainFamily .periodic with H.",
+          "right_to_left": "Forget the type index to read H as a chain family. Its periodic index establishes the tree's boundary clause."
+        },
+        "0:structure:applicable.body": {
+          "status": "match",
+          "location": "Natural tree 0 applicability body; ChainFamily; Applicable; IsBondDensity",
+          "evidence": "The tree names d and S explicitly and lists consequences of the common directed-bond sum.",
+          "left_to_right": "The tree identifies d and S with H.dim and H.sizes. Its bounds, unboundedness witnesses and common Hermitian a give the three Lean conjuncts.",
+          "right_to_left": "Choose d = H.dim and S = H.sizes. The type gives positive sizes and full spaces. Each embedded summand has range at most two, and translation permutes its starts. At N = 2 the two starts give the stated swap formula. At N = 1 every operator is supported on the sole site."
+        },
+        "0:structure:property.domain": {
+          "status": "match",
+          "location": "Natural tree 0 property input; Satisfies type",
+          "evidence": "The tree's property is read on the periodic entry.",
+          "left_to_right": "Represent H at the specified periodic boundary and use its density sums in the anchor.",
+          "right_to_left": "The periodic type index fixes the same H and anchor sums when reading the natural condition."
+        },
+        "0:structure:property.body.domain": {
+          "status": "match",
+          "location": "Natural tree 0 positive-radius binder; Satisfies radius conjunct",
+          "evidence": "A strictly positive real is represented by a real witness and a proof of 0 < r.",
+          "left_to_right": "Take the underlying real ε and its strict positivity proof.",
+          "right_to_left": "Pair r with the first conjunct to obtain a positive radius with identical interval."
+        },
+        "0:structure:property.body.body": {
+          "status": "match",
+          "location": "Natural tree 0 curve and D(H) atom; Satisfies and LocalIdentity",
+          "evidence": "The tree packages regularity and Hermiticity in the curve type and the entire anchor in one membership atom.",
+          "left_to_right": "Extend h by zero outside the interval. Unpack h(0) ∈ D(H) into Hermiticity and every guarded sum equality. Interior derivatives and pointwise K witnesses are preserved.",
+          "right_to_left": "Restrict the smooth, pointwise Hermitian curve to the interval. Package IsBondDensity as membership in D(H). The two embeddings in LocalIdentity give the ordered tensor placements in the tree."
+        },
+        "1:structure:applicable.domain": {
+          "status": "match",
+          "location": "Natural tree 1 applicability input and boundary clause; Applicable type",
+          "evidence": "Tree 1 lists periodic as the required boundary of H.",
+          "left_to_right": "The explicit periodic clause permits encoding H at the periodic type index.",
+          "right_to_left": "A family at that index supplies a chain-family input satisfying the explicit boundary clause."
+        },
+        "1:structure:applicable.body": {
+          "status": "match",
+          "location": "Natural tree 1 range and dimension clauses; Applicable; IsBondDensity",
+          "evidence": "Tree 1 names the common dimension, range membership and translation invariance. Its density equality in Hermitian space uses the same underlying matrices.",
+          "left_to_right": "Use the dimension fixed by H, the tree's unboundedness witnesses, and the underlying matrix of its common Hermitian a. Forgetting the Hermitian subtype preserves the sum equality.",
+          "right_to_left": "Choose H.dim. The type fixes the full ordered product basis and positive sizes. The sum of adjacent Hermitian embeddings is Hermitian, has range at most two and is invariant under cyclic reindexing. Both starts count at two. At one the whole operator space has range at most one."
+        },
+        "1:structure:property.domain": {
+          "status": "match",
+          "location": "Natural tree 1 property input; Satisfies type",
+          "evidence": "The natural input at the registered boundary and the Lean periodic input describe the same family.",
+          "left_to_right": "Use H's periodic instance as the argument of Satisfies.",
+          "right_to_left": "Read the typed family as H in the periodic instance of the natural property."
+        },
+        "1:structure:property.body.domain": {
+          "status": "match",
+          "location": "Natural tree 1 radius binder; Satisfies",
+          "evidence": "Both formulations use the open interval of a strictly positive real radius.",
+          "left_to_right": "Unpack ε into its real value and proof of positivity.",
+          "right_to_left": "Use the real witness and 0 < r to construct the tree's positive-real witness."
+        },
+        "1:structure:property.body.body": {
+          "status": "match",
+          "location": "Natural tree 1 guarded anchor and pointwise identity; Satisfies",
+          "evidence": "Tree 1 spells out the anchor as a guarded size equation. Hermiticity of h(0) follows from its curve type and ε > 0.",
+          "left_to_right": "Extend the curve outside the interval and pair its Hermitian value at zero with the guarded equations to get IsBondDensity. Use the same t-dependent K and interior derivative.",
+          "right_to_left": "Restrict the curve to the interval into the Hermitian subspace. For each allowed N ≥ 2 apply the anchor equality. LocalIdentity supplies exactly the ordered equation with one K at t."
+        },
+        "probe:case-49": {
+          "status": "match",
+          "location": "Test row 1; probe case-49; of_standardIdentity",
+          "evidence": "The probe predicts the published positive property result.",
+          "left_to_right": "With radius one, h(t) = a and K(t) = K₀, all derivative commutators vanish and the remaining equality is the row hypothesis.",
+          "right_to_left": "Substituting those particular witnesses in LocalIdentity recovers the row equation. The row asserts sufficiency only."
+        },
+        "probe:case-50": {
+          "status": "match",
+          "location": "Test row 2; probe case-50; of_commuting",
+          "evidence": "The probe predicts the published positive result with zero witness.",
+          "left_to_right": "Use h(t) = a. The inner commutator and all derivative terms vanish, and K = 0 gives zero on the right.",
+          "right_to_left": "The probe uses exactly the published commuting hypothesis and witnesses. General satisfaction does not imply that the anchor's translates commute."
+        },
+        "probe:contrast": {
+          "status": "match",
+          "location": "Probe contrast; both test rows; Satisfies",
+          "evidence": "The commuting row specializes the standard-identity row at K₀ = 0. Both use a constant curve, while Satisfies permits varying h and K.",
+          "left_to_right": "Commutation makes the nested commutator zero, which equals rightBond 0 − leftBond 0.",
+          "right_to_left": "The standard-identity hypothesis only specifies the nested commutator as a difference. It imposes no zero-inner-commutator test."
+        }
+      },
+      "candidate": {
+        "family": "Periodic qubits at every positive size. Set H_1 = |0⟩⟨1| and H_N = ∑_{j=0}^{N−1} Z_j for N ≥ 2, where Z = diag(1,−1).",
+        "applicable": true,
+        "property": true,
+        "derivation": "Take a = Z⊗I. Its directed translate at j is Z_j, including at both starts for N = 2. Positive sizes are unbounded, and the anchor imposes no restriction on the non-Hermitian H_1. On three sites the two translates are Z_0 and Z_1, which commute. Radius one, h(t) = a and K = 0 suffice."
+      },
+      "mutations": [
+        {
+          "change": "Raise the applicability dimension threshold from two to three.",
+          "discriminating_test": "Use the candidate qubit family. Original applicability is true and mutated applicability is false.",
+          "reason": "Its dimension is exactly two and it meets both remaining scope clauses."
+        },
+        {
+          "change": "In applicability, allow the representing Hermitian density to be chosen separately for each allowed N ≥ 2.",
+          "discriminating_test": "Take periodic qubits at all positive sizes with H_N = N² I. Original applicability is false and mutated applicability is true.",
+          "reason": "The size-specific density N I generates N² I. For a common density a, normalized trace of Q_N[a] divided by N is always tr(a)/4, whereas normalized trace of H_N divided by N equals N."
+        },
+        {
+          "change": "Move the unbounded-size requirement from applicability into the property as an additional conjunct.",
+          "discriminating_test": "For periodic qubits with S = {2} and H_2 = 0, the original (applicable, property) is (false, true) and the mutant gives (true, false).",
+          "reason": "The zero density and zero curve witness every density and local-identity obligation. Only the field testing unboundedness changes the results."
+        }
+      ],
+      "coverage": [
+        {
+          "row": "Standard nested-commutator identity",
+          "lean_theorem": "The supplied correspondence identifies of_standardIdentity as the proof. Its declaration is outside the supplied root graph.",
+          "numerical_probe": "None supplied. Case-49 is a symbolic witness argument.",
+          "mathematical_obligation": "Given the common density and K₀ from the hypothesis, the constant curve preserves the anchor and reduces the identity at every t to the assumed equality."
+        },
+        {
+          "row": "Commuting bond translates",
+          "lean_theorem": "The supplied correspondence identifies of_commuting as the proof. Its declaration is outside the supplied root graph.",
+          "numerical_probe": "None supplied. Case-50 and the contrast are symbolic.",
+          "mathematical_obligation": "The given commutation kills the nested commutator. Constancy kills all derivative terms, and the two embeddings of zero have zero difference."
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEChMg/zg9878C1oupZ6qfsmeuMjEToaNfzrKZ\nYC2rAvcxN36ZRjWE5ifeZgvMkOPWuPudBWguFc9JDA4JZl1BwG\n-----END SSH SIGNATURE-----\n"
+}

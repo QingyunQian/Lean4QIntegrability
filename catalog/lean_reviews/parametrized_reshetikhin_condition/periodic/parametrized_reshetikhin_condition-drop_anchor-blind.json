@@ -1,0 +1,162 @@
+{
+  "payload": {
+    "stage": "parametrized_reshetikhin_condition-drop_anchor-blind",
+    "parent": "d71d2bb10e42b0db9b4c537c42b14fe62852b00b33cc20cc265090c023f3bc8f",
+    "prompt_sha256": "c9f20c1bbec1934ab6e39b803b2d662985376381e10f20884cc12114e8ac49d9",
+    "model": "gpt-6.2-astra",
+    "session": "01a26089-b2cf-74e0-acbf-7977f4c1511c",
+    "answer": {
+      "applicable": {
+        "op": "given",
+        "name": "H",
+        "domain": "ChainFamily(periodic)",
+        "depends": [],
+        "body": {
+          "op": "and",
+          "args": [
+            {
+              "op": "atom",
+              "text": "2 ≤ dim(@H)"
+            },
+            {
+              "op": "forall",
+              "name": "m",
+              "domain": "ℕ",
+              "depends": [],
+              "body": {
+                "op": "exists",
+                "name": "n",
+                "domain": "sizes(@H)",
+                "depends": [
+                  "H",
+                  "m"
+                ],
+                "body": {
+                  "op": "atom",
+                  "text": "@m ≤ @n"
+                }
+              }
+            },
+            {
+              "op": "exists",
+              "name": "h",
+              "domain": "Op(Fin(dim(@H)), Fin(2))",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "atom",
+                    "text": "IsHermitian(@h)"
+                  },
+                  {
+                    "op": "forall",
+                    "name": "N",
+                    "domain": "sizes(@H)",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "implies",
+                      "args": [
+                        {
+                          "op": "atom",
+                          "text": "2 ≤ @N"
+                        },
+                        {
+                          "op": "atom",
+                          "text": "The sum over all j ∈ Fin(@N) of @h embedded on the ordered sites (j, (j+1) mod @N), with identity on the remaining sites, equals hamiltonian(@H, @N)."
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "property": {
+        "op": "given",
+        "name": "H",
+        "domain": "ChainFamily(periodic)",
+        "depends": [],
+        "body": {
+          "op": "exists",
+          "name": "r",
+          "domain": "ℝ",
+          "depends": [
+            "H"
+          ],
+          "body": {
+            "op": "and",
+            "args": [
+              {
+                "op": "atom",
+                "text": "0 < @r"
+              },
+              {
+                "op": "exists",
+                "name": "f",
+                "domain": "ℝ → Op(Fin(dim(@H)), Fin(2))",
+                "depends": [
+                  "H",
+                  "r"
+                ],
+                "body": {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "atom",
+                      "text": "@f is C∞ over ℝ on (-@r, @r)."
+                    },
+                    {
+                      "op": "forall",
+                      "name": "t",
+                      "domain": "(-@r, @r)",
+                      "depends": [
+                        "r"
+                      ],
+                      "body": {
+                        "op": "atom",
+                        "text": "IsHermitian(@f(@t))"
+                      }
+                    },
+                    {
+                      "op": "forall",
+                      "name": "s",
+                      "domain": "(-@r, @r)",
+                      "depends": [
+                        "r"
+                      ],
+                      "body": {
+                        "op": "exists",
+                        "name": "k",
+                        "domain": "Op(Fin(dim(@H)), Fin(2))",
+                        "depends": [
+                          "H",
+                          "r",
+                          "f",
+                          "s"
+                        ],
+                        "body": {
+                          "op": "atom",
+                          "text": "[L(A)+R(A), [L(A), R(A)]] + i·([L(A), L(B)] + [L(A), R(B)] + [R(A), L(B)]) = R(@k) - L(@k), where A = @f(@s), B = deriv(@f, @s), [X,Y] = XY - YX, and L and R embed a two-site operator on sites (0,1) and (1,2) of three sites, respectively, with identity on the remaining site."
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "negation": "A violation would require an applicable periodic family H for which every positive radius r and every two-site operator curve f that is smooth and Hermitian on (-r,r) admit a point in that interval where every two-site operator k fails the displayed equality. Such evidence is impossible: for any H, take r = 1, f identically zero, and k = 0 at every point. The derivative and both sides of the equality vanish. The property imposes no condition tying f(0) to the density witnessing applicability.",
+      "ambiguities": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECrdKdRRPXFVYXaNoU6L751V0UQAwfbACWjKJ\nLZJOzUaNtLW/tOiVuZrtJF8PkASpPTv1LHLLt1n5we4SbqV7QE\n-----END SSH SIGNATURE-----\n"
+}

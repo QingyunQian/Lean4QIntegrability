@@ -1,0 +1,13 @@
+namespace ReviewChecks
+
+theorem quadraticSizewise : ParametrizedReshetikhinCondition.criterion.applicable quadratic := by
+  refine ⟨by decide, allPositiveUnbounded, ?_⟩
+  intro N _ hn
+  refine ⟨(N : ℂ) • 1, ?_, ?_⟩
+  · simp [Matrix.IsHermitian, Matrix.conjTranspose_smul]
+  · change Chain.translationSum .periodic hn ((N : ℂ) • (1 : Op (Fin 2) (Fin 2))) =
+      (N : ℂ)^2 • 1
+    simp [Chain.translationSum, Boundary.starts, Op.embed_smul, ← Nat.cast_smul_eq_nsmul ℂ,
+      smul_smul, pow_two]
+
+end ReviewChecks
