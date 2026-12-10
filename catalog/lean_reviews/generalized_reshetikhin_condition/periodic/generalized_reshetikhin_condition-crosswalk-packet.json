@@ -1,0 +1,36 @@
+{
+  "payload": {
+    "specification": {
+      "sections": {
+        "Criterion condition": "e9a2c97f15780f6ddef7dea768395b1ea3c69fc8fde87ab56db4cba60211666f",
+        "Scope": "49de0a21160b300284f95b0283332ae4a77a48bdcc5c0f2a0b578d0119b6589c",
+        "Test cases": "194592de52a5a909badaa33539fa1e7aa5cfec6aa6283678df25177b44921ccd",
+        "Lean correspondence": "20c9f366cb5a73f0a7bac053270a18f38f3672d65e117c0ceb071696f93b3d31"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+          "periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc"
+        },
+        "catalog/terms.md": {
+          "General conventions": "e2cf260420e001622b7ab8988c7b435a01928eff7c32251eb64dd5a15cf4e955",
+          "chainFamily": "9bd5919c1ebc95b6675f4fae708ab0d08d8f7045fa11d0b2410e4bf41eafdeac",
+          "localSpace": "4cf0238ab8db8b94ea43d6863846c980f0645dfa6ad8ab694f1da963b32b23f1",
+          "localCharge": "7d9e0d0fb5a0dcc3243dc98f43b34d177a32ba1ea8ac886d86209eeec5b73524",
+          "densitySum": "81925e882d283f725c725000673ececa50a5fa423eebb3bd93816f45a1ffce54"
+        }
+      }
+    },
+    "current": {
+      "declaration": "GeneralizedReshetikhinCondition.criterion",
+      "module": "Lean4QIntegrability.Criteria.GeneralizedReshetikhinCondition.Basic",
+      "path": "Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Basic.lean",
+      "source": "module\n\npublic import Lean4QIntegrability.Criteria.HokkyoNonintegrability.Basic\n\n@[expose] public section\n\nnamespace Lean4QIntegrability.GeneralizedReshetikhinCondition\n\nopen ReshetikhinCondition (IsBondDensity leftBond rightBond)\n\nvariable {d N : ℕ}\n\n/-- The Hilbert–Schmidt projection onto the tensor product of the traceless algebras.\nEach partial trace sums over the omitted factor in the product basis. -/\nnoncomputable def strictPart (h : Op (Fin d) (Fin 2)) : Op (Fin d) (Fin 2) :=\n  let tr₂ : Matrix (Fin d) (Fin d) ℂ := Matrix.of fun x y => ∑ z, h ![x, z] ![y, z]\n  let tr₁ : Matrix (Fin d) (Fin d) ℂ := Matrix.of fun x y => ∑ z, h ![z, x] ![z, y]\n  h - (d : ℂ)⁻¹ • Op.site tr₂ 0 - (d : ℂ)⁻¹ • Op.site tr₁ 1 +\n    (h.trace / (d : ℂ) ^ 2) • 1\n\n/-- Translate the ordered three-site commutator around the ring and add the\ntranslates of the two-site correction, including the bond across the seam. -/\ndef charge (h₃ : 3 ≤ N) (u A : Op (Fin d) (Fin 2)) : Op (Fin d) (Fin N) :=\n  Complex.I • Chain.translationSum .periodic h₃ ⁅leftBond u, rightBond u⁆ +\n    Chain.translationSum .periodic ((by decide : 2 ≤ 3).trans h₃) A\n\ndef Applicable (H : ChainFamily .periodic) : Prop :=\n  2 ≤ H.dim ∧ (∀ m : ℕ, ∃ N ∈ H.sizes, m ≤ N) ∧\n  (∀ N (hN : N ∈ H.sizes), (H.hamiltonian N hN).IsHermitian ∧\n    HokkyoNonintegrability.TranslationInvariant (H.hamiltonian N hN)) ∧\n  ∃ h, IsBondDensity H h ∧ strictPart h ≠ 0\n\ndef Satisfies (H : ChainFamily .periodic) : Prop :=\n  ∀ h, IsBondDensity H h → ∃ A : Op (Fin H.dim) (Fin 2), A.IsHermitian ∧\n    ∃ B : ℕ, ∃ h₆ : 6 ≤ B, ∀ N (hN : N ∈ H.sizes) (hB : B ≤ N),\n      let Q := charge ((by decide : 3 ≤ 6).trans (h₆.trans hB)) (strictPart h) A\n      Q ∈ Chain.rangeLE (Fin H.dim) .periodic N 3 ∧\n      Q ∉ Chain.rangeLE (Fin H.dim) .periodic N 2 ∧ Commute (H.hamiltonian N hN) Q\n\ndef criterion : Criterion (ChainFamily .periodic) where\n  applicable := Applicable\n  property := Satisfies\n\nend Lean4QIntegrability.GeneralizedReshetikhinCondition\n"
+    },
+    "previous": null
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEC10PPuAvdykN8Xc2p/c6a/0VBWFlewy2VYxa\nnWcAjJ31H9FaWJXIYw9TG9udLuftVKKRCManraujsBCPbmEF8F\n-----END SSH SIGNATURE-----\n"
+}

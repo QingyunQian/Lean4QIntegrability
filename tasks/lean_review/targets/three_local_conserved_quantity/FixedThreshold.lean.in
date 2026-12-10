@@ -1,0 +1,12 @@
+/-- The bad singleton from the audit's case-35 premise defeats a threshold fixed at six. -/
+theorem badSingletonFails (H : ChainFamily .periodic) (n : ℕ) (hn : n ∈ H.sizes) (large : 6 ≤ n)
+    (bad : ∀ Q : Op (Fin H.dim) (Fin n), Q.IsHermitian →
+      Chain.IsLocalCharge .periodic 3 (H.hamiltonian n hn) Q →
+      Q ∈ Chain.rangeLE (Fin H.dim) .periodic n 2) :
+    ¬ criterion.property (singleSize H n hn) := by
+  intro charges
+  obtain ⟨Q, herm, conserved, above⟩ := charges n (show n ∈ ({n} : Set ℕ) from rfl) large
+  exact above (bad Q herm conserved)
+
+theorem scalarSixFails : ¬ criterion.property (singleSize allScalar 6 (by decide : 0 < 6)) :=
+  badSingletonFails allScalar 6 _ le_rfl fun Q _ _ => scalarMember Q

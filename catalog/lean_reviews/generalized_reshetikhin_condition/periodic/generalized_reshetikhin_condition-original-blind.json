@@ -1,0 +1,229 @@
+{
+  "payload": {
+    "stage": "generalized_reshetikhin_condition-original-blind",
+    "parent": "c6d5afcad637ea03807b9dc6f57360a226a8270fb3b828e4deb21d23726d3eb8",
+    "prompt_sha256": "0bfe66c00ffbdc74ec10be4134ae6d5920ba3abf5db22539a3b290c742c36412",
+    "model": "gpt-6.2-astra",
+    "session": "01a26185-6086-79e2-ac3b-28402dd4b0eb",
+    "answer": {
+      "applicable": {
+        "op": "given",
+        "name": "H",
+        "domain": "ChainFamily(periodic)",
+        "depends": [],
+        "body": {
+          "op": "and",
+          "args": [
+            {
+              "op": "atom",
+              "text": "2 ≤ dim(@H)"
+            },
+            {
+              "op": "forall",
+              "name": "m",
+              "domain": "ℕ",
+              "depends": [],
+              "body": {
+                "op": "exists",
+                "name": "n",
+                "domain": "sizes(@H)",
+                "depends": [
+                  "H",
+                  "m"
+                ],
+                "body": {
+                  "op": "atom",
+                  "text": "@m ≤ @n"
+                }
+              }
+            },
+            {
+              "op": "forall",
+              "name": "n",
+              "domain": "sizes(@H)",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "atom",
+                    "text": "IsHermitian(hamiltonian(@H,@n))"
+                  },
+                  {
+                    "op": "forall",
+                    "name": "x",
+                    "domain": "Fin(@n) → Fin(dim(@H))",
+                    "depends": [
+                      "H",
+                      "n"
+                    ],
+                    "body": {
+                      "op": "forall",
+                      "name": "y",
+                      "domain": "Fin(@n) → Fin(dim(@H))",
+                      "depends": [
+                        "H",
+                        "n"
+                      ],
+                      "body": {
+                        "op": "atom",
+                        "text": "hamiltonian(@H,@n)[@x ∘ cyclicSuccessor(@n), @y ∘ cyclicSuccessor(@n)] = hamiltonian(@H,@n)[@x,@y]"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "op": "exists",
+              "name": "h",
+              "domain": "Op(Fin(dim(@H)), Fin(2))",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "atom",
+                    "text": "IsHermitian(@h)"
+                  },
+                  {
+                    "op": "forall",
+                    "name": "n",
+                    "domain": "{n ∈ sizes(@H) | 2 ≤ n}",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "atom",
+                      "text": "translationSum(periodic,@n,@h) = hamiltonian(@H,@n)"
+                    }
+                  },
+                  {
+                    "op": "atom",
+                    "text": "D10(@h) ≠ 0"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "property": {
+        "op": "given",
+        "name": "H",
+        "domain": "ChainFamily(periodic)",
+        "depends": [],
+        "body": {
+          "op": "forall",
+          "name": "h",
+          "domain": "Op(Fin(dim(@H)), Fin(2))",
+          "depends": [
+            "H"
+          ],
+          "body": {
+            "op": "implies",
+            "args": [
+              {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "atom",
+                    "text": "IsHermitian(@h)"
+                  },
+                  {
+                    "op": "forall",
+                    "name": "m",
+                    "domain": "{m ∈ sizes(@H) | 2 ≤ m}",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "atom",
+                      "text": "translationSum(periodic,@m,@h) = hamiltonian(@H,@m)"
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "exists",
+                "name": "b",
+                "domain": "Op(Fin(dim(@H)), Fin(2))",
+                "depends": [
+                  "H",
+                  "h"
+                ],
+                "body": {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "atom",
+                      "text": "IsHermitian(@b)"
+                    },
+                    {
+                      "op": "exists",
+                      "name": "N",
+                      "domain": "{N ∈ ℕ | 6 ≤ N}",
+                      "depends": [
+                        "H",
+                        "h",
+                        "b"
+                      ],
+                      "body": {
+                        "op": "forall",
+                        "name": "n",
+                        "domain": "{n ∈ sizes(@H) | @N ≤ n}",
+                        "depends": [
+                          "H",
+                          "N"
+                        ],
+                        "body": {
+                          "op": "given",
+                          "name": "Q",
+                          "domain": "{i · translationSum(periodic,@n,[D13(D10(@h)),D14(D10(@h))]) + translationSum(periodic,@n,@b)} (singleton, with [A,B] = AB − BA)",
+                          "depends": [
+                            "h",
+                            "b",
+                            "n"
+                          ],
+                          "body": {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@Q ∈ rangeLE(Fin(dim(@H)),periodic,@n,3)"
+                              },
+                              {
+                                "op": "not",
+                                "args": [
+                                  {
+                                    "op": "atom",
+                                    "text": "@Q ∈ rangeLE(Fin(dim(@H)),periodic,@n,2)"
+                                  }
+                                ]
+                              },
+                              {
+                                "op": "atom",
+                                "text": "hamiltonian(@H,@n) · @Q = @Q · hamiltonian(@H,@n)"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "negation": "Exhibit an applicable periodic family H and one Hermitian two-site density h whose periodic translation sum equals the family Hamiltonian at every allowed size of at least two. For this same h, show that for every Hermitian two-site correction b and every natural cutoff N ≥ 6 there is an allowed size n ≥ N at which Q = D8(n,D10(h),b) lies outside rangeLE(3), lies in rangeLE(2), or fails to commute with the size-n Hamiltonian. The size may depend on b and N. The nonzero D10 witness required for applicability may be a different density from h.",
+      "ambiguities": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECXLizHHzTm/oZWy6DYIbXbgLO9qzELkmOe3W\nO1nDNJFnRHqXEgtbu7iWpAQdNlEIRlSUYp91rc1QPIQ8Buz+AE\n-----END SSH SIGNATURE-----\n"
+}

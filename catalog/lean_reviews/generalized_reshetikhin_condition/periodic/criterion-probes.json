@@ -1,0 +1,33 @@
+{
+  "payload": {
+    "stage": "criterion-probes",
+    "parent": "cf2683687be7b904377f149235a65839edf286e810163181d4811d03d389202a",
+    "prompt_sha256": "658d4f784ed78d1f1121034dcb44278a0dd20da0bffa94b1203be3a7364ce640",
+    "model": "gpt-6.2-astra",
+    "session": "01a26185-6086-79e2-ac3b-28402dd4b0eb",
+    "answer": {
+      "case-54": {
+        "situation": "The uncorrected commutator sum has exact range three and commutes with the Hamiltonian on every sufficiently long allowed ring.",
+        "answer": "The zero correction works for the density in question.",
+        "reason": "Choose the same Hermitian two-site correction b = 0 for every size and a cutoff at least 6 beyond which the stated conditions hold. This supplies the witnesses for that density. The family property requires this conclusion for every common Hermitian generating density."
+      },
+      "case-55": {
+        "situation": "An applicable family has a common generating density whose projected adjacent terms commute on three sites.",
+        "answer": "The property fails.",
+        "reason": "The three-site commutator vanishes, so for every Hermitian correction b the candidate reduces to the periodic translation sum of b. That sum belongs to rangeLE(2). Applicability gives an allowed size beyond every cutoff, so this density defeats every proposed correction and cutoff."
+      },
+      "case-56": {
+        "situation": "Size 1 is allowed and its Hamiltonian is non-Hermitian, while a common Hermitian density generates every allowed Hamiltonian of size at least 2.",
+        "answer": "The family is outside applicability.",
+        "reason": "Applicability requires a Hermitian Hamiltonian at every allowed size, including 1. The lower bound of 2 applies only to the density-generation equation."
+      },
+      "contrast": {
+        "situation": "A failure of the uncorrected sum and a failure of every corrected sum have different consequences.",
+        "answer": "Case-54 supplies a working correction for the stated density. Case-55 rules out every correction for one generating density, which suffices to violate the universal property. Case-56 fails an applicability condition.",
+        "reason": "For each generating density, the property permits one Hermitian correction and one cutoff that must work together at all sufficiently large allowed sizes.",
+        "alternative": "If the uncorrected sum merely failed to commute at arbitrarily large allowed sizes, that would rule out b = 0 for that density. A fixed nonzero correction could still restore commutation while preserving exact range three."
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAyDqKjJ0sLa2aJoe8jTecP6kqMp1ora/3KNs\nhyh9CkMWKFriaUFcuXnQ9TGaVp+2o7NYOy24OAVdhbj5UDakQF\n-----END SSH SIGNATURE-----\n"
+}

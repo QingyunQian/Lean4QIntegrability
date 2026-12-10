@@ -64,6 +64,24 @@ private theorem range_two_in_frame (p : Parameters) (B : Blockˣ)
     obtain ⟨n, rfl⟩ : ∃ n, k = n + 2 := ⟨k - 2, by omega⟩
     exact ih N (by omega) Q ⟨canonical_drop room p B ex hy hx hQ, hQ.2⟩
 
+/-- The Pauli elimination uses only rank two, a common kernel on the two ends of the
+coupling, and a field with nonzero in-plane component. -/
+public theorem satisfies_rank_two_common_kernel (p : Parameters) (rank : p.J.rank = 2)
+    (common : ∀ v, p.J.mulVec v = 0 ↔ p.J.transpose.mulVec v = 0) (field : p.J.mulVec p.b ≠ 0) :
+    Lean4QIntegrability.NoHigherLocalCharges.Satisfies (periodic.family p) := by
+  obtain ⟨O, B, orth, hand, ex, hy, hx⟩ := rank_two_canonical_frame p rank common field
+  obtain ⟨S, T, inv, form⟩ := SpinFrame.hamiltonian_in_frame p O orth hand
+  refine ⟨2, two_site_range rank, fun k hk => ⟨2 * k + 2, fun N _ room Q hQ => ?_⟩⟩
+  have charge : Chain.IsLocalCharge .periodic k (hamiltonian .periodic p N) Q := hQ
+  have moved := IsingMixed.isLocalCharge_conj inv charge
+  rw [form .periodic N] at moved
+  have low := range_two_in_frame (SpinFrame.coordinates p O) B ex hy hx k hk.le N room _ moved
+  have back := IsingMixed.conj_mem_rangeLE (mul_eq_one_comm.mp inv) low
+  have undo : IsingMixed.conj T S (IsingMixed.conj S T Q) = Q :=
+    IsingMixed.conj_conj inv (Q : Op (Fin 2) (Fin N))
+  rw [undo] at back
+  exact back
+
 /-- At every range k above two, every ring of at least 2k+2 sites already
 has all its charges of range at most k in the range-two subspace. -/
 public theorem periodicChiralRankTwoInPlaneField :
@@ -73,19 +91,6 @@ public theorem periodicChiralRankTwoInPlaneField :
     ⟨le_rfl, fun M => ⟨max 2 M, le_max_left 2 M, le_max_right 2 M⟩,
       fun N _ => hamiltonian_isHermitian .periodic p N,
       2, 0, fun N _ _ => hamiltonian_mem_rangeLE .periodic p N⟩
-  satisfies p hp := by
-    obtain ⟨_, rank, common, field⟩ := hp
-    obtain ⟨O, B, orth, hand, ex, hy, hx⟩ := rank_two_canonical_frame p rank common field
-    obtain ⟨S, T, inv, form⟩ := SpinFrame.hamiltonian_in_frame p O orth hand
-    refine ⟨2, two_site_range rank, fun k hk => ⟨2 * k + 2, fun N _ room Q hQ => ?_⟩⟩
-    have charge : Chain.IsLocalCharge .periodic k (hamiltonian .periodic p N) Q := hQ
-    have moved := IsingMixed.isLocalCharge_conj inv charge
-    rw [form .periodic N] at moved
-    have low := range_two_in_frame (SpinFrame.coordinates p O) B ex hy hx k hk.le N room _ moved
-    have back := IsingMixed.conj_mem_rangeLE (mul_eq_one_comm.mp inv) low
-    have undo : IsingMixed.conj T S (IsingMixed.conj S T Q) = Q :=
-      IsingMixed.conj_conj inv (Q : Op (Fin 2) (Fin N))
-    rw [undo] at back
-    exact back
+  satisfies p hp := satisfies_rank_two_common_kernel p hp.2.1 hp.2.2.1 hp.2.2.2
 
 end Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges

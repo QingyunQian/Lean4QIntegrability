@@ -1,0 +1,6 @@
+id = "GeneralizedReshetikhinCondition"
+module = "Lean4QIntegrability.Criteria.GeneralizedReshetikhinCondition.Basic"
+description = "Tests whether one self-adjoint two-site correction makes the periodic sum of adjacent strict-interaction commutators a conserved charge of exact range three at every sufficiently large allowed size."
+
+[boundaries]
+periodic = "GeneralizedReshetikhinCondition.criterion"

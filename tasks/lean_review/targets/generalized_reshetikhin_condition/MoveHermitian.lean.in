@@ -1,0 +1,10 @@
+theorem brokenMoved : criterion.applicable brokenAtOne ∧ ¬ criterion.property brokenAtOne := by
+  constructor
+  · refine ⟨le_rfl, fun M => ⟨M + 1, Nat.zero_lt_succ _, Nat.le_succ _⟩,
+      brokenSymmetry, zzDensity false, brokenDensity, ?_⟩
+    change strictPart (zzDensity false) ≠ 0
+    rw [zzStrict]
+    exact zzNonzero
+  · exact fun sat => brokenBad (sat.1 1 (show 0 < 1 by decide))
+
+end ReviewChecks

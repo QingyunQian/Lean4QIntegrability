@@ -1,0 +1,25 @@
+{
+  "payload": {
+    "stage": "three_local_conserved_quantity-crosswalk",
+    "parent": "06282ee14cff1b06b6427b0afce04bdd5758aa3e16c100d8e8ddd98d573abcfd",
+    "prompt_sha256": "2aba96c7c9feee2b9416873b861cd7d78a0488aac44ee8cb04ec5d0551fa6b9d",
+    "model": "gpt-6.2-astra",
+    "session": "01a26180-b9b7-7c63-9a64-a4363d1289c1",
+    "answer": {
+      "lean:ThreeLocalConservedQuantity.criterion": {
+        "status": "match",
+        "location": "Lean4QIntegrability/Criteria/ThreeLocalConservedQuantity/Basic.lean — criterion, Applicable, and Satisfies",
+        "evidence": [
+          "The registered declaration elaborates to Criterion.mk Applicable Satisfies on ChainFamily .periodic. The first predicate supplies the scope and the second supplies the property. No previous declaration was supplied for comparison.",
+          "Each family fixes one natural dimension d, and Applicable requires d ≥ 2. At every allowed N, Op (Fin d) (Fin N) is a complex matrix indexed by all configurations Fin N → Fin d, giving the full unconstrained tensor-product space. ChainFamily.positive ensures every allowed length is positive. Applicable requires ∀ M, ∃ N ∈ H.sizes, M ≤ N, exactly the stated unboundedness.",
+          "At every allowed N, including N = 1 when present, Applicable requires H_N to be Hermitian and translation invariant. TranslationInvariant shifts both matrix indices by one site using offset modulo N.",
+          "Applicable chooses one two-site h for the family. IsBondDensity requires h to be Hermitian and its periodic translationSum to equal H_N at every allowed N ≥ 2. Boundary.starts includes every starting site once, shift places the two factors in order modulo N, and Op.embed acts as the identity elsewhere. This implements the catalog’s densitySum, including both starts at N = 2.",
+          "For that same h, IsStrictPart h u requires h − u to lie in the two-site range-at-most-one space and u to be orthogonal to that space under tr(A†u). The space is spanned by A ⊗ I and I ⊗ A. Since the single-site matrix space splits orthogonally into scalar and traceless parts, its two-site range-at-most-one space has orthogonal complement End₀(V) ⊗ End₀(V). Thus u is precisely the specified projection, and Applicable requires u ≠ 0.",
+          "For each fixed family, Satisfies chooses one natural B ≥ 6. For every N ∈ H.sizes with B ≤ N, it then chooses a Hermitian Q. IsLocalCharge requires Q ∈ rangeLE 3 and Commute H_N Q, equivalent to [H_N,Q] = 0. The separate exclusion Q ∉ rangeLE 2 gives exact range three.",
+          "At both ranges, rangeLE takes the complex span of the identity and arbitrary operators embedded on consecutive periodic intervals, including intervals that wrap around. This permits position-dependent terms. The existential quantifier for Q is inside the length quantifier, so its terms may also vary with N. Consequently finitely many exceptional lengths can be passed by choosing B above them, while arbitrarily large exceptional lengths defeat every B."
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAZmSxP5Gna1S/ArfeO++jGwv+0GZSnV/j6qq\n6VXNS7E8C55jXNFJmUnArHF393UAYKPUHY9jBjKy1qmw/IWYwA\n-----END SSH SIGNATURE-----\n"
+}
