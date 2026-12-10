@@ -417,7 +417,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.second-deployment.outputs.page_url }}
     # One deployment at a time; a waiting run publishes its own, newer commit.
     concurrency:
       group: publish-site
@@ -437,5 +437,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      # GitHub at times cannot find the artifact in the second after its upload. The
+      # site would then keep its old content until the next merge, so the deployment
+      # is tried once more after a pause. The job fails only if both attempts do.
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait before the second attempt
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - id: second-deployment
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
