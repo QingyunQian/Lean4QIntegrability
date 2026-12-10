@@ -42,7 +42,7 @@ $$
 
 ### [Parametrized Reshetikhin condition](parametrized_reshetikhin_condition.md)
 
-`ParametrizedReshetikhinCondition` · Awaiting formalization
+`ParametrizedReshetikhinCondition` · Lean declaration: `periodic` [`ParametrizedReshetikhinCondition.criterion`](../../Lean4QIntegrability/Criteria/ParametrizedReshetikhinCondition/Basic.lean)
 
 A periodic chain family satisfies the criterion when one of its bond densities extends to a smooth curve satisfying a local commutator identity throughout a real interval.
 

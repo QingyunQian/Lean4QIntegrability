@@ -11,10 +11,10 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 | Object | Registered | Fully stated | Formalized | Proved | Verified |
 | --- | --- | --- | --- | --- | --- |
 | Models | 3 | 3 | 2 |  |  |
-| Criteria | 7 | 7 | 3 |  |  |
+| Criteria | 7 | 7 | 4 |  |  |
 | Expected results | 35 | 35 | 27 | 17 | 17 |
 | Model specializations | 3 | 3 | 1 | 1 | 1 |
-| Criterion relations | 7 | 7 | 2 | 2 | 2 |
+| Criterion relations | 8 | 8 | 2 | 2 | 2 |
 
 An expected result has a complete statement once its registration is final, its model and criterion have full specifications, its boundary and subdomain are defined, and its evidence is recorded. It is formalized once the model and the criterion have Lean declarations for its boundary, the subdomain has a Lean predicate, and the proposition has been generated.
 
@@ -34,7 +34,6 @@ These criteria have complete specifications and await Lean declarations. [Submit
 
 - [Generalized Reshetikhin condition](catalog/criteria/generalized_reshetikhin_condition.md) (`GeneralizedReshetikhinCondition`)
 - [Hokkyo nonintegrability criterion](catalog/criteria/hokkyo_nonintegrability.md) (`HokkyoNonintegrability`)
-- [Parametrized Reshetikhin condition](catalog/criteria/parametrized_reshetikhin_condition.md) (`ParametrizedReshetikhinCondition`)
 - [Conserved quantity of exact range three](catalog/criteria/three_local_conserved_quantity.md) (`ThreeLocalConservedQuantity`)
 
 ### Parameter subdomains awaiting formalization
@@ -79,7 +78,7 @@ A criterion specifies its scope and condition. Its label records whether the lit
 | --- | --- | --- |
 | [Generalized Reshetikhin condition](catalog/criteria/generalized_reshetikhin_condition.md) | `GeneralizedReshetikhinCondition` | Awaiting formalization |
 | [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) | `LocalConservedQuantityHierarchy` | `periodic` [`LocalConservedQuantityHierarchy.periodic`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean); `openFree` [`LocalConservedQuantityHierarchy.openFree`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean) |
-| [Parametrized Reshetikhin condition](catalog/criteria/parametrized_reshetikhin_condition.md) | `ParametrizedReshetikhinCondition` | Awaiting formalization |
+| [Parametrized Reshetikhin condition](catalog/criteria/parametrized_reshetikhin_condition.md) | `ParametrizedReshetikhinCondition` | `periodic` [`ParametrizedReshetikhinCondition.criterion`](Lean4QIntegrability/Criteria/ParametrizedReshetikhinCondition/Basic.lean) |
 | [Reshetikhin condition](catalog/criteria/reshetikhin_condition.md) | `ReshetikhinCondition` | `periodic` [`ReshetikhinCondition.criterion`](Lean4QIntegrability/Criteria/ReshetikhinCondition/Basic.lean) |
 | [Conserved quantity of exact range three](catalog/criteria/three_local_conserved_quantity.md) | `ThreeLocalConservedQuantity` | Awaiting formalization |
 
@@ -158,7 +157,8 @@ Each registered relation has a Lean proposition of its own, proved and verified 
 | [`HokkyoNonintegrabilityImpliesNoHigherLocalCharges`](catalog/knowledge/hokkyo_nonintegrability_implies_no_higher_local_charges.md) | [Hokkyo nonintegrability criterion](catalog/criteria/hokkyo_nonintegrability.md) (nonintegrable) `implies` [Absence of local conserved quantities beyond the interaction range](catalog/criteria/no_higher_local_charges.md) (nonintegrable) |  | none | Waiting: formalize criterion `HokkyoNonintegrability` |
 | [`LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges`](catalog/knowledge/local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.md) | [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) (integrable) `excludes` [Absence of local conserved quantities beyond the interaction range](catalog/criteria/no_higher_local_charges.md) (nonintegrable) | `periodic` | none | [Verified](catalog/results/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic.json) `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic` |
 | [`LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges`](catalog/knowledge/local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.md) | [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) (integrable) `excludes` [Absence of local conserved quantities beyond the interaction range](catalog/criteria/no_higher_local_charges.md) (nonintegrable) | `openFree` | none | [Verified](catalog/results/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree.json) `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree` |
-| [`ParametrizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/parametrized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.md) | [Parametrized Reshetikhin condition](catalog/criteria/parametrized_reshetikhin_condition.md) (integrable) `implies` [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) (integrable) |  | yes | Waiting: formalize criterion `ParametrizedReshetikhinCondition` |
+| [`ParametrizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/parametrized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.md) | [Parametrized Reshetikhin condition](catalog/criteria/parametrized_reshetikhin_condition.md) (integrable) `implies` [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) (integrable) | `periodic` | yes | Waiting: register the hypothesis predicate for `periodic` in `[relation.hypotheses]` |
+| [`ParametrizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/parametrized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.md) | [Parametrized Reshetikhin condition](catalog/criteria/parametrized_reshetikhin_condition.md) (integrable) `implies` [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) (integrable) | `openFree` | yes | Waiting: formalize boundary `openFree` of criterion `ParametrizedReshetikhinCondition`; register the hypothesis predicate for `openFree` in `[relation.hypotheses]` |
 | [`ReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/reshetikhin_condition_implies_local_conserved_quantity_hierarchy.md) | [Reshetikhin condition](catalog/criteria/reshetikhin_condition.md) (integrable) `implies` [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) (integrable) | `periodic` | yes | Waiting: register the hypothesis predicate for `periodic` in `[relation.hypotheses]` |
 | [`ReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/reshetikhin_condition_implies_local_conserved_quantity_hierarchy.md) | [Reshetikhin condition](catalog/criteria/reshetikhin_condition.md) (integrable) `implies` [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) (integrable) | `openFree` | yes | Waiting: formalize boundary `openFree` of criterion `ReshetikhinCondition`; register the hypothesis predicate for `openFree` in `[relation.hypotheses]` |
 

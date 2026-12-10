@@ -42,7 +42,7 @@ $$
 
 ### [参数化 Reshetikhin 条件](parametrized_reshetikhin_condition.zh.md)
 
-`ParametrizedReshetikhinCondition` · 待形式化
+`ParametrizedReshetikhinCondition` · Lean 声明：`periodic` [`ParametrizedReshetikhinCondition.criterion`](../../Lean4QIntegrability/Criteria/ParametrizedReshetikhinCondition/Basic.lean)
 
 若周期链族的某个键密度能延拓为一条光滑曲线，在整个实参数区间上满足局域对易子恒等式，则该链族满足此判据。
 
