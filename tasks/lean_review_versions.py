@@ -33,8 +33,9 @@ ARCHIVES = {
 # Reports from per-boundary and per-subdomain reviews before higher-dimensional
 # basis labels were supported. Each entry binds its own target files as well as
 # the common tools; new reports use the current code.
-BASIS_REVIEW_COMMIT = "cb988265f805aac6aaaad06cb4407ee4b73c75fc"
+BASIS_REVIEW_COMMIT = "37ceeb55c12b864540a37f12144f52e141a31280"
 BASIS_REVIEW_POLICIES = {
+    ("generalized_reshetikhin_condition", "periodic"): "1bdbddbf99f40eb3355fd07c0c63b3f9e07e85c52b8db9452652b34f85efc603",
     ("hokkyo_nonintegrability", "periodic"): "56c8415a0981d363047a876de7faf7bbd617c235622d44923da9cc2fe0b44544",
     ("local_conserved_quantity_hierarchy", "openFree"): "b5a0633edc5d9405de8ec5947450b447ba3014b9b1da32aab801e4a2ba068537",
     ("local_conserved_quantity_hierarchy", "periodic"): "342cc97b8bc1be93d7a99cc7dda2325cd36a70e45368f06760f0e164e5391796",
@@ -58,6 +59,7 @@ BASIS_REVIEW_POLICIES = {
     ("spin_half_nearest_neighbor", "conditions/xyzZeroField"): "cdb736763d57a654026bc1b937b9b40efc469805dcefcf1e1bbd7183315777b3",
     ("spin_half_nearest_neighbor", "openFree"): "7b7f8df5d305e7550212cb6b1848df3461ddb1dbb798b13351c2eb2706d382c3",
     ("spin_half_nearest_neighbor", "periodic"): "f031d53724073b72c26b1f74407c81e6738e67ca7dd3976a969c375b0006c5b6",
+    ("three_local_conserved_quantity", "periodic"): "4f4f21c184bdcc3e034093d96b9015e007bd7b4bae51619983bb4c53de115bb9",
     ("xxz", "conditions/staggeredField"): "fa66ae918481da2705e8f2828b0b5909ebc9c6f182f8b281ba0f4e1810b5c8ea",
     ("xxz", "conditions/xx"): "6aa984935a75ae1a13a7ba5fe01f47a2027ddda100fa76c402eb516dc1d20541",
     ("xxz", "conditions/xxx"): "f6a986caba73433142bf009b6cfd5a823373b42bf48988b0d85cef8e33508681",
