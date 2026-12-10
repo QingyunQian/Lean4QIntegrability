@@ -64,6 +64,16 @@ $$
 
 [Derive the rows of this boundary here if you give derivations. Delete a subsection that would stay empty.]
 
+## Standard forms (optional)
+
+This section is a reading aid. Nothing in Lean corresponds to it and neither review reads it. The exact conditions in “Parameters and subdomains” define the subdomains.
+
+[State how the standard forms are reached from the general formula, for example by a global rotation of the spin axes or by substituting the condition.]
+
+| Subdomain ID | Name | Standard form | Parameter values |
+| --- | --- | --- | --- |
+| `conditionId` | [For example, the transverse-field Ising chain] | [For example, $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+h\,X_j\bigr)$] | [For example, $J\ne0$, $h\ne0$. Enter “None” if the form has no free parameter] |
+
 ## Known symmetries and conserved quantities (optional)
 
 | Operator or transformation | Conditions | Relation to $H_N$ | Justification |

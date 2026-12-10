@@ -45,6 +45,8 @@ The format checks read these lines, so they must have exactly this form.
 | registry entry; to register | 登记条目；登记 | |
 | draft; final | 草稿；定稿 | |
 | subdomain | 子域 | |
+| standard form | 标准形 | A subdomain written in familiar notation. The section title is “Standard forms”. 子域在常用记号下的写法，章节标题为「标准形」。 |
+| parameter values | 参数取值 | Column of the standard-form table. 标准形表的一列。 |
 | status page | 状态页 | |
 | overview | 一览 | The generated `INDEX` pages. 生成的 `INDEX` 页面。 |
 | knowledge base | 知识库 | |

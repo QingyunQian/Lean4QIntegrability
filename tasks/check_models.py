@@ -15,6 +15,8 @@ from status import (
     ROOT,
     RULE,
     SPEC_ID,
+    STANDARD_FORM,
+    STANDARD_FORMS,
     SUBDOMAIN,
     TITLE,
     sections,
@@ -317,6 +319,9 @@ def check_catalog(
             ):
                 yield path, i, "请替换模板占位内容，或删除未使用的选填项。"
         present = set()
+        named = []
+        forms = []
+        cases = None
         for heading_line, name, body in document_sections:
             if name.endswith(" (optional)"):
                 yield (
@@ -324,6 +329,8 @@ def check_catalog(
                     heading_line,
                     "请删去标题中的「(optional)」；不用的小节整节删除。",
                 )
+            if name == STANDARD_FORMS:
+                forms.append((heading_line, body))
             if name not in REQUIRED["models"]:
                 continue
             if name in present:
@@ -361,6 +368,7 @@ def check_catalog(
                         f"预期结果引用的子域 `{key}` 未出现在子域表中，请补写它的精确条件。",
                     )
             if name == "Test cases":
+                cases = cases or heading_line
                 for number, message in check_table(body, heading_line, name, CHECKS):
                     yield path, number, message
                 covered = set()
@@ -383,6 +391,36 @@ def check_catalog(
         for name in REQUIRED["models"]:
             if name not in present:
                 yield path, 1, f"缺少必填二级标题「## {name}」。"
+        for heading_line, _ in forms[1:]:
+            yield path, heading_line, f"选填章节「{STANDARD_FORMS}」重复。"
+        for heading_line, body in forms[:1]:
+            if cases and heading_line < cases:
+                # A receipt of the model review binds the line at which the test table begins.
+                yield (
+                    path,
+                    heading_line,
+                    f"请把「{STANDARD_FORMS}」放在「Test cases」之后。模型复核的回执记录测试用例表"
+                    "所在的行号，在这张表之前添加文字会使回执过期。",
+                )
+            for number, message in check_table(
+                body, heading_line, STANDARD_FORMS, STANDARD_FORM
+            ):
+                yield path, number, message
+            shown = set()
+            for index, cell in first_column(body, STANDARD_FORM[0]):
+                row = heading_line + index + 1
+                keys = CODE.findall(cell)
+                if len(keys) != 1:
+                    yield path, row, "标准形表的「Subdomain ID」一栏填写一个子域 ID。"
+                elif keys[0] not in named:
+                    yield (
+                        path,
+                        row,
+                        f"标准形表的 `{keys[0]}` 未出现在子域表中。子域由子域表的精确条件定义。",
+                    )
+                elif keys[0] in shown:
+                    yield path, row, f"子域 `{keys[0]}` 在标准形表中重复。"
+                shown.update(keys)
 
 
 def main():
