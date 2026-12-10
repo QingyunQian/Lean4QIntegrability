@@ -8,7 +8,7 @@ evaluates the registered declaration. Only a proved difference rejects a formali
 from model_review.evaluate import require
 
 from . import registry
-from .checks import prove
+from .checks import basis_string, prove, site_basis
 from .evidence import matrices
 
 CONFIRMED, REFUTED, UNVERIFIED = "confirmed", "refuted", "unverified"
@@ -43,7 +43,7 @@ def integral(value):
     return len(parts) in (1, 2) and all(type(part) is int for part in parts)
 
 
-def claim(check, boundary):
+def claim(name, check, boundary):
     """The input, entry and claimed registered value of a mismatch, or the reason it has none."""
     found = check.get("discrepancy")
     if not isinstance(found, dict):
@@ -57,15 +57,16 @@ def claim(check, boundary):
         return None, "The discrepancy has no input with n, boundary and parameters."
     if request.get("boundary") != boundary:
         return None, f"The discrepancy is not on the registered boundary {boundary}."
-    row, column = str(found.get("row")), str(found.get("column"))
-    if not all(len(x) == request["n"] and set(x) <= {"0", "1"} for x in (row, column)):
+    row, column = found.get("row"), found.get("column")
+    dim, _ = site_basis(name)
+    if not all(basis_string(x, request["n"], dim) for x in (row, column)):
         return None, "The discrepancy needs a row and a column as basis strings."
     return (request, row, column, found.get("registered")), None
 
 
 def settle(name, boundary, natural, blind, aliases, check):
     """Compare the registered declaration with the specification at the claimed input."""
-    found, reason = claim(check, boundary)
+    found, reason = claim(name, check, boundary)
     if found is None:
         return {"outcome": UNVERIFIED, "reason": reason}
     request, row, column, registered = found
