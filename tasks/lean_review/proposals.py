@@ -172,8 +172,9 @@ def specified(name, boundary, natural, blind, aliases, where, registered=None):
     has the value read by the reviewer instead.
     """
     return settle(
-        name, boundary, natural, blind, aliases, {"discrepancy": {**where, "registered": registered}}
-    )  # fmt: skip
+        name, boundary, natural, blind, aliases, {"discrepancy": {**where, "registered": registered}},
+        mutation_baseline=True,
+    )
 
 
 def patched(name, boundary, variant, where, claimed, value):

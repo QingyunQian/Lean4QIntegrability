@@ -1173,5 +1173,35 @@ class SpinHalfBoundaryTests(ChainFixture):
                 run(dict(new, boundary="periodic"))
 
 
+    def test_candidate_corroborates_the_proved_complex_entry_on_both_upstreams(self):
+        new = {"n": 2, "boundary": "openFree", "parameters": {"J": 2}}
+        entry = {"row": "11", "column": "00", "value": [0, 3]}
+        candidate = {"input": new, "predicted": entry}
+
+        def run(*values):
+            def matrices(report, blind, aliases, *, boundary, replay=True, extra=None):
+                if extra == new:
+                    outputs = [{"basis": ["00", "11"], "matrix": [[0, 0], [v, 0]]} for v in values]
+                else:
+                    value = -2 if blind == "mutant" else -1
+                    outputs = [{"basis": ["00"], "matrix": [[value]]}] * 3
+                return [{"difference": None, "outputs": outputs}]
+
+            with patch.object(probes, "matrices", matrices):
+                return probes.model_probes(NAME, {}, candidate, "original", "mutant", {}, "closing", [], "openFree")
+
+        # Frozen spin-one <11|H|00> measurements (the third is the blind reconstruction).
+        near, anchor, blind = [0.0, 2.9999999999999996], [0, 3], [0.0, 3.0000000000000004]
+        with patch.object(probes, "prove", return_value={"value": []}):
+            for pair in ((near, anchor), (anchor, near)):
+                self.assertEqual(run(*pair, blind)["candidate"]["entry"], entry)
+            for pair in ((near, near), ([0, 3.25], anchor), ([1, 2.9999999999999996], anchor)):
+                with self.assertRaisesRegex(ValueError, "Upstream programs disagree"):
+                    run(*pair, blind)
+        with patch.object(probes, "prove", side_effect=ValueError("unsolved goals")):
+            with self.assertRaisesRegex(ValueError, "unsolved goals"):
+                run(near, anchor, blind)
+
+
 if __name__ == "__main__":
     unittest.main()
