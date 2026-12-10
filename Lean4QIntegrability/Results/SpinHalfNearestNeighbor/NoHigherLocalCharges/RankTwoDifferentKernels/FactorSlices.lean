@@ -3,6 +3,7 @@ module
 public import Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Rank
 public import Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.PlanarInPlane.TopShape
 public import Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.XYZZeroField.Density
+import Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.RankTwoDifferentKernels.UniquePair
 import Mathlib.LinearAlgebra.CrossProduct
 
 /-! Factor a compatible pair of families of three-site slices through one matrix.
@@ -13,7 +14,7 @@ injective, and the corresponding horizontal maps surjective. -/
 
 namespace Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.RankTwoDifferentKernels
 
-open Lean4QIntegrability.SpinHalfNearestNeighbor (Parameters rankTwoDifferentKernels rank_two_iff_minor_and_det)
+open Lean4QIntegrability.SpinHalfNearestNeighbor (Parameters rankTwoDifferentKernels rank_le_one_iff_minors)
 open PlanarInPlane (crossTable)
 open XYZZeroField (couplings)
 
@@ -79,14 +80,17 @@ private theorem right_inverse (A : Slice) (minor : ∃ r s k l, A r k * A s l �
 
 /-- Every solution of the four-site boundary equation factors both adjacent triples
 through a common complex matrix. -/
-theorem factor_slices {p : Parameters} (hp : rankTwoDifferentKernels p)
+theorem factor_slices_of_rank {p : Parameters} (hr : 2 ≤ p.J.rank)
     (X Y : Pauli → Matrix (Fin 3) (Fin 3) ℂ)
     (h : ∀ u v, X u * crossTable v * couplings p = couplings p * crossTable u * Y v) :
     ∃ D : Matrix (Fin 3) (Fin 3) ℂ, (∀ u, X u = couplings p * crossTable u * D) ∧
       ∀ v, Y v = D * crossTable v * couplings p := by
   let A := couplings p
   have minor : ∃ r s k l, A r k * A s l ≠ A r l * A s k := by
-    obtain ⟨⟨r,s,k,l,m⟩, _⟩ := rank_two_iff_minor_and_det.mp hp.1
+    have nonzero : ¬ p.J.rank ≤ 1 := by omega
+    rw [rank_le_one_iff_minors] at nonzero
+    push Not at nonzero
+    obtain ⟨r,s,k,l,m⟩ := nonzero
     exact ⟨r,s,k,l,by simpa [A, couplings, ← Complex.ofReal_mul] using m⟩
   let U := vertical (fun u => A * crossTable u)
   let V := horizontal (fun v => crossTable v * A)
@@ -111,5 +115,27 @@ theorem factor_slices {p : Parameters} (hp : rankTwoDifferentKernels p)
   intro v
   rw [Matrix.mul_assoc]
   exact Matrix.ext fun i j => congrArg (fun M => M i (v,j)) second
+
+/-- Factor the slices on the registered rank-two distinct-kernel subdomain. -/
+theorem factor_slices {p : Parameters} (hp : rankTwoDifferentKernels p)
+    (X Y : Pauli → Matrix (Fin 3) (Fin 3) ℂ)
+    (h : ∀ u v, X u * crossTable v * couplings p = couplings p * crossTable u * Y v) :
+    ∃ D : Matrix (Fin 3) (Fin 3) ℂ, (∀ u, X u = couplings p * crossTable u * D) ∧
+      ∀ v, Y v = D * crossTable v * couplings p :=
+  factor_slices_of_rank (by rw [hp.1]) X Y h
+
+/-- The same scalar classifies a neighboring pair for an invertible exchange or
+a rank-two exchange with different null spaces. -/
+theorem eq_smul_pair_of_rankTwo_or_det {p : Parameters}
+    (hp : rankTwoDifferentKernels p ∨ p.J.det ≠ 0)
+    (X Y : Matrix (Fin 3) (Fin 3) ℂ)
+    (h : ∀ i e j, XYZZeroField.triple X (couplings p) i e j = XYZZeroField.triple (couplings p) Y i e j) :
+    ∃ c : ℂ, X = c • couplings p ∧ Y = c • couplings p := by
+  rcases hp with rankTwo | det
+  · exact eq_smul_pair rankTwo X Y h
+  · apply eq_smul_pair_of_det _ X Y h
+    change (Complex.ofRealHom.mapMatrix p.J).det ≠ 0
+    rw [← RingHom.map_det]
+    exact Complex.ofReal_ne_zero.mpr det
 
 end Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.RankTwoDifferentKernels
