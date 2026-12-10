@@ -1,0 +1,19 @@
+["/conserved-quantity-of-exact-range-three"]
+en = "7c01a3f286b9b072585918d3013b7396860bf20f5d7c45782bf7ddf1dffe98a6"
+zh = "e5fdf0864e5b41534eaaf101e153b5a88f81d6b5746fe25e8a39d8b78b2e3e70"
+
+["/conserved-quantity-of-exact-range-three/criterion-condition"]
+en = "4540212bb6bfa210cf23f02e262b3d44aff985233c7b389cb7c427462d010dd0"
+zh = "5904cf407ede5e2c139c9ecc7ec615d24bb92fe7119f90f70a3fe0150b86b304"
+
+["/conserved-quantity-of-exact-range-three/scope"]
+en = "c5c4a1e0d32a97b1e8bdddcb65bde1863849d070cb194e48c18684d401f5e8e7"
+zh = "ea845d7e0688b5a323f237ff0d3f32de4c93c2ab4ecfbed5067edf867fdb836e"
+
+["/conserved-quantity-of-exact-range-three/test-cases"]
+en = "b542cf12245a42b74fbaf70c59ee332faacf92a613168aca3ec167b6c8511292"
+zh = "5f5c59b4b73c29f99b6e74f047c516508db0fa8b59e5b491700ee4dfb639ea55"
+
+["/conserved-quantity-of-exact-range-three/sources-and-rationale"]
+en = "f281ade9de314293adce1e54f2f1fba6b961ac991b72a00561b16adc4f584fce"
+zh = "aa837fce6afa40f342277d6d8e0931da5967d4dfac2346bf9d71cb854045b586"

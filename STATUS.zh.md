@@ -11,7 +11,7 @@
 | 对象 | 已登记 | 表述完整 | 已形式化 | 已有证明 | 已验收 |
 | --- | --- | --- | --- | --- | --- |
 | 模型 | 3 | 3 | 2 |  |  |
-| 判据 | 3 | 3 | 3 |  |  |
+| 判据 | 7 | 7 | 3 |  |  |
 | 预期结果 | 27 | 27 | 27 | 17 | 17 |
 | 模型之间的特化 | 3 | 3 | 1 | 1 | 1 |
 | 判据之间的关系 | 2 | 2 | 2 | 2 | 2 |
@@ -27,6 +27,15 @@
 这些模型的自然语言表述已完整，还没有 Lean 表述。写法见[提交模型的 Lean 表述](Lean4QIntegrability/Models/README.zh.md)。
 
 - [均匀最近邻自旋 1 链](catalog/models/spin_one_nearest_neighbor.zh.md)（`SpinOneNearestNeighbor`）
+
+### 待形式化的判据
+
+这些判据的自然语言表述已完整，还没有 Lean 表述。写法见[提交判据的 Lean 表述](Lean4QIntegrability/Criteria/README.zh.md)。
+
+- [广义 Reshetikhin 条件](catalog/criteria/generalized_reshetikhin_condition.zh.md)（`GeneralizedReshetikhinCondition`）
+- [Hokkyo 不可积性判据](catalog/criteria/hokkyo_nonintegrability.zh.md)（`HokkyoNonintegrability`）
+- [参数化 Reshetikhin 条件](catalog/criteria/parametrized_reshetikhin_condition.zh.md)（`ParametrizedReshetikhinCondition`）
+- [确切范围为三的局域守恒量](catalog/criteria/three_local_conserved_quantity.zh.md)（`ThreeLocalConservedQuantity`）
 
 ### 待证明的命题
 
@@ -59,13 +68,17 @@
 
 | 判据 | ID | 各边界的 Lean 声明 |
 | --- | --- | --- |
+| [广义 Reshetikhin 条件](catalog/criteria/generalized_reshetikhin_condition.zh.md) | `GeneralizedReshetikhinCondition` | 待形式化 |
 | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md) | `LocalConservedQuantityHierarchy` | `periodic` [`LocalConservedQuantityHierarchy.periodic`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean)；`openFree` [`LocalConservedQuantityHierarchy.openFree`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean) |
+| [参数化 Reshetikhin 条件](catalog/criteria/parametrized_reshetikhin_condition.zh.md) | `ParametrizedReshetikhinCondition` | 待形式化 |
 | [Reshetikhin 条件](catalog/criteria/reshetikhin_condition.zh.md) | `ReshetikhinCondition` | `periodic` [`ReshetikhinCondition.criterion`](Lean4QIntegrability/Criteria/ReshetikhinCondition/Basic.lean) |
+| [确切范围为三的局域守恒量](catalog/criteria/three_local_conserved_quantity.zh.md) | `ThreeLocalConservedQuantity` | 待形式化 |
 
 ### 标为不可积
 
 | 判据 | ID | 各边界的 Lean 声明 |
 | --- | --- | --- |
+| [Hokkyo 不可积性判据](catalog/criteria/hokkyo_nonintegrability.zh.md) | `HokkyoNonintegrability` | 待形式化 |
 | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md) | `NoHigherLocalCharges` | `periodic` [`NoHigherLocalCharges.periodic`](Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean)；`openFree` [`NoHigherLocalCharges.openFree`](Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean) |
 
 ## 预期结果
