@@ -1,4 +1,4 @@
-"""Review steps shared by the spin-1/2 chains.
+"""Review steps for finite-dimensional spin chains in the computational basis.
 
 Each chain supplies its tables in two places. `target.py` at the top of its directory
 holds what every boundary shares: CATEGORY, FIELDS (upstream parameter name to Lean
@@ -43,20 +43,12 @@ import json
 
 from model_review.evaluate import require
 
-from ...checks import entry_term, prove, scalar
+from ...checks import basis_string, entry_term, prove, scalar, site_basis
 from ...controls import each, patch_definition, patches
 from ...packet import declaration, mapping, module_source
 from ...pipeline import one_site_row, one_site_rows, proof_plan
 from ...proposals import assignments
 from ...registry import boundary_file, settings
-
-BASIS = (
-    "Character i of a basis string is the state of site i, counted from 0. 0 denotes "
-    "spin up and 1 spin down. The Pauli matrices are the standard ones in this basis: "
-    "X exchanges the two states, Z is +1 on spin up and -1 on spin down, and Y has -i in "
-    "the row of spin up and i in the row of spin down. In <r|H|c> the string r is the row "
-    "and c the column. "
-)
 
 # The wrong writings at the ends of the chain that the unblinded reviewer is asked to
 # propose, by the boundary under review. Each text continues the list of `reveal`. On
@@ -102,6 +94,12 @@ def reference_entry(name, boundary):
 
 def reference_prompt(name, blocks, boundary):
     located = reference_entry(name, boundary)
+    dim, catalog = site_basis(name)
+    basis = (
+        "Character i of a basis string is the state of site i, counted from 0. "
+        "In <r|H|c> the string r is the row and c the column. "
+        f"Use the ordered on-site basis in this specification:\n{catalog}\n"
+    )
     if located is not None:
         n, row, column = located
         return (
@@ -111,7 +109,7 @@ def reference_prompt(name, blocks, boundary):
             "term of type Parameters → ℂ beginning 'fun (p : Parameters) =>'. It is the "
             f"matrix entry <{row}|H|{column}> of the Hamiltonian on the {boundary} chain "
             f"of {n} sites, derived for all parameters. "
-            + BASIS
+            + basis
             + "Use Complex.I and explicit complex casts. The fields are "
             + settings(name, boundary).FIELD_TYPES
             + ".\n\n## Hamiltonian\n\n"
@@ -133,12 +131,12 @@ def reference_prompt(name, blocks, boundary):
         "parameter, such as a field that it sets to zero, and add none. Write "
         "'fun (p : Parameters) => True' when the cell admits every value. Use only the "
         "fields of p, equality, order, arithmetic and logical connectives. "
-        "model_one_site is a single-line Lean term of type Parameters → (Fin 1 → Fin 2) → "
-        "(Fin 1 → Fin 2) → ℂ beginning 'fun (p : Parameters) (s t : Fin 1 → Fin 2) =>'. "
+        f"model_one_site is a single-line Lean term of type Parameters → (Fin 1 → Fin {dim}) → "
+        f"(Fin 1 → Fin {dim}) → ℂ beginning 'fun (p : Parameters) (s t : Fin 1 → Fin {dim}) =>'. "
         "It is the matrix entry <s|H_1|t> that the result cell gives, with s the row and t "
         "the column, at the parameters that satisfy model_one_site_hypothesis. "
-        "Compare s 0 and t 0; 0 denotes spin up. Use explicit complex casts where "
-        "appropriate. The fields are "
+        + basis
+        + "Use explicit complex casts where appropriate. The fields are "
         + settings(name, boundary).FIELD_TYPES
         + ". Row: "
         + json.dumps(one_site_row(name, boundary), ensure_ascii=False)
@@ -195,14 +193,19 @@ def preflight(name, boundary):
         table.BLIND_CONTROL in cases,
         f"{name}/{boundary}: CASES has no row for the blind control {table.BLIND_CONTROL}",
     )
-    for variant, row in cases.items():
+    dim, _ = site_basis(name)
+    for variant, (request, row, column, _, _) in cases.items():
         require(
-            row[0]["boundary"] == boundary,
+            request["boundary"] == boundary,
             f"{name}/{boundary}: the case of {variant} is on another boundary",
+        )
+        require(
+            all(basis_string(label, request["n"], dim) for label in (row, column)),
+            f"{name}/{boundary}: invalid basis string in the case of {variant}",
         )
     assigned = {
         found["variant"]
-        for found in assignments(proof_plan(name, boundary), boundary).values()
+        for found in assignments(name, proof_plan(name, boundary), boundary).values()
         if found and found["variant"] in mutations(name, boundary)
     }
     for variant in [*cases, *sorted(assigned)]:
@@ -281,7 +284,8 @@ def reveal(name, material, boundary):
         "original protocol keys "
         + ", ".join(table.FIELDS)
         + ". For a site profile supply an array of length n. State row and column as "
-        "bitstrings of length n. Give the matrix entry as an integer, or as [real part, "
+        f"strings of n site labels, each a digit from 0 to {site_basis(name)[0] - 1}. "
+        "Give the matrix entry as an integer, or as [real part, "
         "imaginary part] with integer parts when it is not real. Choose the size and the "
         "entry so that the terms that the published test rows constrain least contribute "
         "to it."
