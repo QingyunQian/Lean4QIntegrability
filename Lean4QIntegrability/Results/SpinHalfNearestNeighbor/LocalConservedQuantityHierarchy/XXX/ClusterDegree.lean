@@ -20,10 +20,10 @@ noncomputable def subsetTerm (U : Finset ι) (a : R) : Finset ι → R :=
 noncomputable def markDegree (k : ℕ) : Submodule ℂ (Finset ι → R) :=
   Submodule.span ℂ {f | ∃ (U : Finset ι) (a : R), U.card ≤ k ∧ f = subsetTerm U a}
 
-private theorem degree_term {k : ℕ} (U : Finset ι) (a : R) (size : U.card ≤ k) :
+theorem degree_term {k : ℕ} (U : Finset ι) (a : R) (size : U.card ≤ k) :
     subsetTerm U a ∈ markDegree k := Submodule.subset_span ⟨U, a, size, rfl⟩
 
-private theorem degree_mul {j k : ℕ} {f g : Finset ι → R}
+theorem degree_mul {j k : ℕ} {f g : Finset ι → R}
     (hf : f ∈ markDegree j) (hg : g ∈ markDegree k) : f * g ∈ markDegree (j+k) := by
   induction hf using Submodule.span_induction with
   | mem f h =>
@@ -69,39 +69,51 @@ private theorem restricted_coeff_degree {N : ℕ} (k : ℕ) :
     exact degree_term _ _ (by rw [insertionSites_card, h])
   · exact Submodule.zero_mem _
 
-private theorem power_coeff_degree {N : ℕ} (r k : ℕ) :
-    (fun S : Finset (Fin N) => coeff k ((restrictedTransfer S - 1)^r)) ∈ markDegree k := by
+/-- Cauchy products add the orders and the numbers of distinct required marks. -/
+theorem markPower_degree (F : Finset ι → PowerSeries R)
+    (degree : ∀ t, (fun S => coeff t (F S)) ∈ markDegree t) (r k : ℕ) :
+    (fun S : Finset ι => coeff k ((F S - 1)^r)) ∈ markDegree k := by
   induction r generalizing k with
   | zero => simpa only [pow_zero] using one_coeff_degree k
   | succ r ih =>
-    let part (ij : ℕ × ℕ) (S : Finset (Fin N)) :=
-      coeff ij.1 ((restrictedTransfer S - 1)^r) * coeff ij.2 (restrictedTransfer S - 1)
-    have expand : (fun S : Finset (Fin N) => coeff k ((restrictedTransfer S - 1)^(r+1))) =
+    let part (ij : ℕ × ℕ) (S : Finset ι) :=
+      coeff ij.1 ((F S - 1)^r) * coeff ij.2 (F S - 1)
+    have expand : (fun S : Finset ι => coeff k ((F S - 1)^(r+1))) =
         ∑ ij ∈ Finset.antidiagonal k, part ij := by
       funext S
       simp only [part, pow_succ, coeff_mul, Finset.sum_apply]
     rw [expand]
     apply Submodule.sum_mem
     intro ij h
-    have right : (fun S : Finset (Fin N) => coeff ij.2 (restrictedTransfer S - 1)) ∈ markDegree ij.2 := by
+    have right : (fun S : Finset ι => coeff ij.2 (F S - 1)) ∈ markDegree ij.2 := by
       simp only [map_sub]
-      change ((fun S : Finset (Fin N) => coeff ij.2 (restrictedTransfer S)) -
-        (fun _ => coeff ij.2 (1 : PowerSeries (Op Spin (Fin N))))) ∈ markDegree ij.2
-      exact Submodule.sub_mem _ (restricted_coeff_degree ij.2) (one_coeff_degree ij.2)
+      change ((fun S : Finset ι => coeff ij.2 (F S)) -
+        (fun _ => coeff ij.2 (1 : PowerSeries R))) ∈ markDegree ij.2
+      exact Submodule.sub_mem _ (degree ij.2) (one_coeff_degree ij.2)
     rw [← Finset.mem_antidiagonal.mp h]
     exact degree_mul (ih ij.1) right
+
+private theorem power_coeff_degree {N : ℕ} (r k : ℕ) :
+    (fun S : Finset (Fin N) => coeff k ((restrictedTransfer S - 1)^r)) ∈ markDegree k :=
+  markPower_degree restrictedTransfer restricted_coeff_degree r k
+
+/-- The order-k logarithm combines only finitely many powers at that same order. -/
+theorem markLogSum_degree (F : Finset ι → PowerSeries R) (k : ℕ)
+    (powers : ∀ r, (fun S => coeff k ((F S - 1) ^ r)) ∈ markDegree k) :
+    (fun S => ∑ r ∈ Finset.range k, ((-1 : ℂ)^r / (r+1)) • coeff k ((F S - 1)^(r+1))) ∈
+      markDegree k := by
+  let term (r : ℕ) (S : Finset ι) := ((-1 : ℂ)^r / (r+1)) • coeff k ((F S - 1)^(r+1))
+  have eq : (fun S => ∑ r ∈ Finset.range k, term r S) = ∑ r ∈ Finset.range k, term r := by
+    funext S; simp only [Finset.sum_apply]
+  change (fun S => ∑ r ∈ Finset.range k, term r S) ∈ markDegree k
+  rw [eq]
+  exact Submodule.sum_mem _ (fun r _ => Submodule.smul_mem _ _ (powers (r+1)))
 
 /-- The order-k logarithmic coefficient only needs contributions indexed by sets of
 at most k vertices, even though its noncommutative powers can repeat a vertex. -/
 theorem restricted_log_degree {N : ℕ} (k : ℕ) :
     (fun S : Finset (Fin N) => ∑ r ∈ Finset.range k, ((-1 : ℂ)^r / (r+1)) •
-      coeff k ((restrictedTransfer S - 1)^(r+1))) ∈ markDegree k := by
-  let term (r : ℕ) (S : Finset (Fin N)) :=
-    ((-1 : ℂ)^r / (r+1)) • coeff k ((restrictedTransfer S - 1)^(r+1))
-  have eq : (fun S : Finset (Fin N) => ∑ r ∈ Finset.range k, term r S) =
-      ∑ r ∈ Finset.range k, term r := by funext S; simp only [Finset.sum_apply]
-  rw [show (fun S : Finset (Fin N) => ∑ r ∈ Finset.range k, ((-1 : ℂ)^r / (r+1)) •
-    coeff k ((restrictedTransfer S - 1)^(r+1))) = _ from eq]
-  exact Submodule.sum_mem _ fun r _ => Submodule.smul_mem _ _ (power_coeff_degree (r+1) k)
+      coeff k ((restrictedTransfer S - 1)^(r+1))) ∈ markDegree k :=
+  markLogSum_degree restrictedTransfer k (fun r => power_coeff_degree r k)
 
 end Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.XXX
