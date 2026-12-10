@@ -5,6 +5,7 @@ public import Lean4QIntegrability.Core.Catalog.Relation
 public import Lean4QIntegrability.Core.Catalog.SizeRestriction
 public import Lean4QIntegrability.Core.Lattice.Family
 public import Lean4QIntegrability.Core.Spin.Pauli
+public import Lean4QIntegrability.Criteria.GeneralizedReshetikhinCondition.Examples
 public import Lean4QIntegrability.Criteria.HokkyoNonintegrability.Examples
 public import Lean4QIntegrability.Criteria.LocalConservedQuantityHierarchy.Basic
 public import Lean4QIntegrability.Criteria.NoHigherLocalCharges.Examples

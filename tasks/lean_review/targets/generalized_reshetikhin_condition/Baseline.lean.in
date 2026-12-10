@@ -1,0 +1,4 @@
+theorem emptyProperty : criterion.property emptyFamily :=
+  fun _ _ => ⟨0, Matrix.isHermitian_zero, 6, le_rfl, fun _ h => False.elim h⟩
+
+end ReviewChecks

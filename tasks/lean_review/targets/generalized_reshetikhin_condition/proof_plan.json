@@ -1,0 +1,15 @@
+{
+  "generalized_reshetikhin_condition/periodic": {
+    "mutations": {
+      "12ca40064a2a138318af63293d6b3e6aa6c774b1e246fc52c54d91a00c5592b5": "fixed_threshold",
+      "3a5f20cc666064ea0393a11e1aaaafd3a0c74fc7615e8c9dd3886df686c37c4e": "sizewise_correction",
+      "3575de919e335ff4e9586c6048b01c8d1688ff2b72ab57b109c606a0200574c5": "move_hermitian"
+    },
+    "candidate": {
+      "sha256": "00ccbdfc43233668969eebbdbd4b5de441d57b5b251518afcd9c79abe3a861c5",
+      "theorems": [
+        "evenZZCandidate"
+      ]
+    }
+  }
+}

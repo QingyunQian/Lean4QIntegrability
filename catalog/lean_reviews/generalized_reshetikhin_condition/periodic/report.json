@@ -1,0 +1,2383 @@
+{
+  "payload": {
+    "format": "lean-review-v9",
+    "reviewer_model": "gpt-6.2-astra",
+    "target": "generalized_reshetikhin_condition",
+    "boundary": "periodic",
+    "declaration": "GeneralizedReshetikhinCondition.criterion",
+    "policy": {
+      "tasks/criterion_review/evaluate.py": "6b3d3b8e7d8245a4306e3a0c551dadbe9b840976c09c17cbe930d2346a4e5a35",
+      "tasks/lean_review/Inspect.lean": "a46114438e56518ff39da06d4477b73242d7bb21290d40383334a83e09f745a3",
+      "tasks/lean_review/audit.md": "21e04bfa0cfd80fa901831e7fea28a968a6693debee18572a48a9508d638514a",
+      "tasks/lean_review/blind-criterion.md": "43106b9625e277f9dfe09c7eeb2f31d53ae58d6b622f71575dd8bf6cb0a4190e",
+      "tasks/lean_review/blind-model.md": "22d69d74a09fccef8c068a8aa369673f658e9822aa85f22c74c127a6f98335cd",
+      "tasks/lean_review/checks.py": "3e4c04ad34f60c51d00f1cde928875a840fccf9331665fefc063e7c282587a78",
+      "tasks/lean_review/controls.py": "be90da5550eee10134dc28cfb535795cf2db01faec6439b06c105eb88697cb1a",
+      "tasks/lean_review/crosswalk.py": "24b3925e036c2e8509329650267ec115e57406654520e504fa33e8a773a65074",
+      "tasks/lean_review/discrepancy.py": "35656f9cebe096fd6df6977de005422ecad04cfca74975c2c4e92312054f4cb8",
+      "tasks/lean_review/evidence.py": "236f1c71c4bc6150dbe4ada7460c187b2a7a79c57f93b3d146bc28de443ae48e",
+      "tasks/lean_review/impact.py": "2d135437aebfc768a53d2698aeffaa1b4004580177d110ca8f676035a3190ea0",
+      "tasks/lean_review/packet.py": "f04c8f597ebf9a7fb973e256ec58cd5ed4e8130479021d4ce0560dc08fff3c69",
+      "tasks/lean_review/pipeline.py": "bda506229d614c4c48fcf0b109b14815a1b59d464e3a1b2b4104a3bdc2c88b52",
+      "tasks/lean_review/proposals.py": "90824065f871c03e5e1c0ad7b6a3c2260655d0fc85c0bc37e9aedacb8eb844af",
+      "tasks/lean_review/reference-criterion.md": "123d9593ee7cb0a378a1fc1b52a0633ab104615cc9d6454bab2abc2249502d74",
+      "tasks/lean_review/reference.py": "2906340ba00b693dad414ec113f2b6c4ba5c6438dc1ac06d5b8d5ff23e8553ab",
+      "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
+      "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
+      "tasks/lean_review/targets/generalized_reshetikhin_condition/Baseline.lean.in": "6e3593c7c6c94a1c6d9e449da83d98023e54a0389ed9e6843e05ccba6933127c",
+      "tasks/lean_review/targets/generalized_reshetikhin_condition/Binders.lean.in": "7c52b5d0e77c0afd96e203f421e05f9e12587ffee0c8f7a0b138b65a2ee5d8f8",
+      "tasks/lean_review/targets/generalized_reshetikhin_condition/Checks.lean": "a4939f382fdcb625874699f32545ba91a61df4d07d2f5d8b79d21b00dff592a5",
+      "tasks/lean_review/targets/generalized_reshetikhin_condition/EvenZZ.lean.in": "7a24ebf5a7c82914257772a772957b14626c8549a3c46273b02b50206b6d860e",
+      "tasks/lean_review/targets/generalized_reshetikhin_condition/Families.lean.in": "6291ac1fb42ca32d5a36502c7acb646aed7149840ff21a464e3dde23837ffa9f",
+      "tasks/lean_review/targets/generalized_reshetikhin_condition/Fixed.lean.in": "068110f2946d0681e04ae35061d034f95e016171b9612f3e2a5fcc9726bcf9b2",
+      "tasks/lean_review/targets/generalized_reshetikhin_condition/Fixtures.lean.in": "2581ad13fc03123113a1e1df9f31553b2103d97854c9a4fbb6fb8337a6cae301",
+      "tasks/lean_review/targets/generalized_reshetikhin_condition/MoveDimension.lean.in": "683d0645435cf8310c1c4ab5c0bdc87b2d8849fe836599e2ab7f7a4773c7b4b2",
+      "tasks/lean_review/targets/generalized_reshetikhin_condition/MoveHermitian.lean.in": "77d779a7e32c6e97fffba5fcd07f6be17dbb50b2403fac9a9bb583067e2db82d",
+      "tasks/lean_review/targets/generalized_reshetikhin_condition/Sizewise.lean.in": "e479713e182cf951fd9548a973a8f34b64fb8cff825054ad702e6ecc4b25ca18",
+      "tasks/lean_review/targets/generalized_reshetikhin_condition/Uniform.lean.in": "cec19ad2d60748568ac819577fe129dc3b3e326fa86a83f36302a1c10289494c",
+      "tasks/lean_review/targets/generalized_reshetikhin_condition/hooks.py": "f8937df1e37087e6f8fad014aac7e18db64e0a1540d81c678b6ef8ad2824144e",
+      "tasks/lean_review/targets/generalized_reshetikhin_condition/proof_plan.json": "244025be94cdbf402a3585d09aaccbd365fe207e9fd499a4053ef509214021e9",
+      "tasks/lean_review/targets/generalized_reshetikhin_condition/target.py": "91fecd75ee8b22f9949eadfe6a14b0388ae4d9664b094c03e6909d2d786cac92",
+      "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
+      "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
+      "tasks/model_review/runner.py": "bd4fbabd6dbea5f0eff62a64d0219be4de19a83f91bec51dc1c24977f25b87e7",
+      "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
+      "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617",
+      "tasks/review_lean.py": "baac5b8759f570b98158e36770f866913290bc43b039f823e9781454ccae6dbf"
+    },
+    "stages": {
+      "reference": "23e2102b7ce5e2bdb798ee0fe6f487c713c22d814bf6573920651f54387b8a78",
+      "generalized_reshetikhin_condition-upstream": "355eeaaccd902d23253faed8a5c42fc785857018da899aedf1d15d1e0d15b5de",
+      "generalized_reshetikhin_condition-audit": "fe0f283a4c9f230000ba2896921df5f1f4405b87365960746072ec0050fcbe82",
+      "criterion-probes": "366e4e1c596123917655ec819fbe372e53dec7bb80024357eb0353074e3d8d41",
+      "generalized_reshetikhin_condition-crosswalk-packet": "3ea445ed461f8f758a576320e69957ed733fd3f9718e4afd5cea254c8578dd12",
+      "generalized_reshetikhin_condition-crosswalk": "65d71f78dfd6a7968a614de9d3471c54534e136a1c653843774ef40306be20d4",
+      "generalized_reshetikhin_condition-original-packet": "c6d5afcad637ea03807b9dc6f57360a226a8270fb3b828e4deb21d23726d3eb8",
+      "generalized_reshetikhin_condition-original-blind": "cf2683687be7b904377f149235a65839edf286e810163181d4811d03d389202a",
+      "generalized_reshetikhin_condition-move_dimension-packet": "5ec16ed9b0b160298126c8a4e5fe80f7b5226163da97e3b8bb8e8f69be3820ca",
+      "generalized_reshetikhin_condition-move_dimension-blind": "accf008ddc9f74e4bb6f3450c51c4685bba89a654f4758ddd3b372d5b62593cf"
+    },
+    "result": {
+      "observations": [
+        {
+          "applicable": {
+            "same_structure": false,
+            "left": [
+              "given",
+              "chainFamily",
+              [],
+              [
+                "and",
+                [
+                  "atom"
+                ],
+                [
+                  "atom"
+                ],
+                [
+                  "forall",
+                  "S(@0)",
+                  [
+                    0
+                  ],
+                  [
+                    "atom"
+                  ]
+                ],
+                [
+                  "exists",
+                  "Nat",
+                  [
+                    0
+                  ],
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "S(@0)",
+                      [
+                        0
+                      ],
+                      [
+                        "and",
+                        [
+                          "atom"
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ],
+                    [
+                      "forall",
+                      "Nat",
+                      [],
+                      [
+                        "exists",
+                        "S(@0)",
+                        [
+                          0,
+                          2
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ],
+                    [
+                      "forall",
+                      "S(@0)",
+                      [
+                        0
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ],
+                    [
+                      "forall",
+                      "S(@0)",
+                      [
+                        0
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ],
+                    [
+                      "exists",
+                      "Herm((Complex^(@1))^⊗2)",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "and",
+                        [
+                          "forall",
+                          "S(@0)",
+                          [
+                            0
+                          ],
+                          [
+                            "implies",
+                            [
+                              "atom"
+                            ],
+                            [
+                              "atom"
+                            ]
+                          ]
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "right": [
+              "given",
+              "ChainFamily(periodic)",
+              [],
+              [
+                "and",
+                [
+                  "atom"
+                ],
+                [
+                  "forall",
+                  "ℕ",
+                  [],
+                  [
+                    "exists",
+                    "sizes(@0)",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ]
+                ],
+                [
+                  "forall",
+                  "sizes(@0)",
+                  [
+                    0
+                  ],
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "Fin(@1) → Fin(dim(@0))",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "forall",
+                        "Fin(@1) → Fin(dim(@0))",
+                        [
+                          0,
+                          1
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "exists",
+                  "Op(Fin(dim(@0)), Fin(2))",
+                  [
+                    0
+                  ],
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "{n ∈ sizes(@0) | 2 ≤ n}",
+                      [
+                        0
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "differences": {
+              "structure:applicable.domain": {
+                "left": "chainFamily",
+                "right": "ChainFamily(periodic)"
+              },
+              "structure:applicable.body.args[1]": {
+                "left": [
+                  "atom"
+                ],
+                "right": [
+                  "forall",
+                  "ℕ",
+                  [],
+                  [
+                    "exists",
+                    "sizes(@0)",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ]
+                ]
+              },
+              "structure:applicable.body.args[2].domain": {
+                "left": "S(@0)",
+                "right": "sizes(@0)"
+              },
+              "structure:applicable.body.args[2].body": {
+                "left": [
+                  "atom"
+                ],
+                "right": [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "Fin(@1) → Fin(dim(@0))",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "forall",
+                      "Fin(@1) → Fin(dim(@0))",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ]
+                ]
+              },
+              "structure:applicable.body.args[3].domain": {
+                "left": "Nat",
+                "right": "Op(Fin(dim(@0)), Fin(2))"
+              },
+              "structure:applicable.body.args[3].body": {
+                "left": [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "S(@0)",
+                    [
+                      0
+                    ],
+                    [
+                      "and",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ],
+                  [
+                    "forall",
+                    "Nat",
+                    [],
+                    [
+                      "exists",
+                      "S(@0)",
+                      [
+                        0,
+                        2
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ],
+                  [
+                    "forall",
+                    "S(@0)",
+                    [
+                      0
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ],
+                  [
+                    "forall",
+                    "S(@0)",
+                    [
+                      0
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ],
+                  [
+                    "exists",
+                    "Herm((Complex^(@1))^⊗2)",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "and",
+                      [
+                        "forall",
+                        "S(@0)",
+                        [
+                          0
+                        ],
+                        [
+                          "implies",
+                          [
+                            "atom"
+                          ],
+                          [
+                            "atom"
+                          ]
+                        ]
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ]
+                ],
+                "right": [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "{n ∈ sizes(@0) | 2 ≤ n}",
+                    [
+                      0
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ],
+                  [
+                    "atom"
+                  ]
+                ]
+              }
+            }
+          },
+          "property": {
+            "same_structure": false,
+            "left": [
+              "given",
+              "chainFamily",
+              [],
+              [
+                "exists",
+                "Herm((Complex^(d(@0)))^⊗2)",
+                [
+                  0
+                ],
+                [
+                  "exists",
+                  "Nat",
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "S(@0)",
+                      [
+                        0
+                      ],
+                      [
+                        "implies",
+                        [
+                          "atom"
+                        ],
+                        [
+                          "and",
+                          [
+                            "atom"
+                          ],
+                          [
+                            "not",
+                            [
+                              "atom"
+                            ]
+                          ],
+                          [
+                            "atom"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "right": [
+              "given",
+              "ChainFamily(periodic)",
+              [],
+              [
+                "forall",
+                "Op(Fin(dim(@0)), Fin(2))",
+                [
+                  0
+                ],
+                [
+                  "implies",
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "{m ∈ sizes(@0) | 2 ≤ m}",
+                      [
+                        0
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ],
+                  [
+                    "exists",
+                    "Op(Fin(dim(@0)), Fin(2))",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "and",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "exists",
+                        "{N ∈ ℕ | 6 ≤ N}",
+                        [
+                          0,
+                          1,
+                          2
+                        ],
+                        [
+                          "forall",
+                          "{n ∈ sizes(@0) | @3 ≤ n}",
+                          [
+                            0,
+                            3
+                          ],
+                          [
+                            "given",
+                            "{i · translationSum(periodic,@4,[D13(D10(@1)),D14(D10(@1))]) + translationSum(periodic,@4,@2)} (singleton, with [A,B] = AB − BA)",
+                            [
+                              1,
+                              2,
+                              4
+                            ],
+                            [
+                              "and",
+                              [
+                                "atom"
+                              ],
+                              [
+                                "not",
+                                [
+                                  "atom"
+                                ]
+                              ],
+                              [
+                                "atom"
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "differences": {
+              "structure:property.domain": {
+                "left": "chainFamily",
+                "right": "ChainFamily(periodic)"
+              },
+              "structure:property.body": {
+                "left": [
+                  "exists",
+                  "Herm((Complex^(d(@0)))^⊗2)",
+                  [
+                    0
+                  ],
+                  [
+                    "exists",
+                    "Nat",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "and",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "forall",
+                        "S(@0)",
+                        [
+                          0
+                        ],
+                        [
+                          "implies",
+                          [
+                            "atom"
+                          ],
+                          [
+                            "and",
+                            [
+                              "atom"
+                            ],
+                            [
+                              "not",
+                              [
+                                "atom"
+                              ]
+                            ],
+                            [
+                              "atom"
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                "right": [
+                  "forall",
+                  "Op(Fin(dim(@0)), Fin(2))",
+                  [
+                    0
+                  ],
+                  [
+                    "implies",
+                    [
+                      "and",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "forall",
+                        "{m ∈ sizes(@0) | 2 ≤ m}",
+                        [
+                          0
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ],
+                    [
+                      "exists",
+                      "Op(Fin(dim(@0)), Fin(2))",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "and",
+                        [
+                          "atom"
+                        ],
+                        [
+                          "exists",
+                          "{N ∈ ℕ | 6 ≤ N}",
+                          [
+                            0,
+                            1,
+                            2
+                          ],
+                          [
+                            "forall",
+                            "{n ∈ sizes(@0) | @3 ≤ n}",
+                            [
+                              0,
+                              3
+                            ],
+                            [
+                              "given",
+                              "{i · translationSum(periodic,@4,[D13(D10(@1)),D14(D10(@1))]) + translationSum(periodic,@4,@2)} (singleton, with [A,B] = AB − BA)",
+                              [
+                                1,
+                                2,
+                                4
+                              ],
+                              [
+                                "and",
+                                [
+                                  "atom"
+                                ],
+                                [
+                                  "not",
+                                  [
+                                    "atom"
+                                  ]
+                                ],
+                                [
+                                  "atom"
+                                ]
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              }
+            }
+          }
+        },
+        {
+          "applicable": {
+            "same_structure": false,
+            "left": [
+              "given",
+              "chainFamily",
+              [],
+              [
+                "exists",
+                "Nat",
+                [
+                  0
+                ],
+                [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "atom"
+                  ],
+                  [
+                    "atom"
+                  ],
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "S(@0)",
+                    [
+                      0
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ],
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "S(@0)",
+                      [
+                        0
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ],
+                  [
+                    "forall",
+                    "Nat",
+                    [],
+                    [
+                      "exists",
+                      "S(@0)",
+                      [
+                        0,
+                        2
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ],
+                  [
+                    "forall",
+                    "S(@0)",
+                    [
+                      0
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ],
+                  [
+                    "forall",
+                    "S(@0)",
+                    [
+                      0
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ],
+                  [
+                    "exists",
+                    "Herm((ℂ^@1)^⊗2)",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "and",
+                      [
+                        "forall",
+                        "S(@0)",
+                        [
+                          0
+                        ],
+                        [
+                          "implies",
+                          [
+                            "atom"
+                          ],
+                          [
+                            "atom"
+                          ]
+                        ]
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "right": [
+              "given",
+              "ChainFamily(periodic)",
+              [],
+              [
+                "and",
+                [
+                  "atom"
+                ],
+                [
+                  "forall",
+                  "ℕ",
+                  [],
+                  [
+                    "exists",
+                    "sizes(@0)",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ]
+                ],
+                [
+                  "forall",
+                  "sizes(@0)",
+                  [
+                    0
+                  ],
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "Fin(@1) → Fin(dim(@0))",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "forall",
+                        "Fin(@1) → Fin(dim(@0))",
+                        [
+                          0,
+                          1
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "exists",
+                  "Op(Fin(dim(@0)), Fin(2))",
+                  [
+                    0
+                  ],
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "{n ∈ sizes(@0) | 2 ≤ n}",
+                      [
+                        0
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "differences": {
+              "structure:applicable.domain": {
+                "left": "chainFamily",
+                "right": "ChainFamily(periodic)"
+              },
+              "structure:applicable.body": {
+                "left": [
+                  "exists",
+                  "Nat",
+                  [
+                    0
+                  ],
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "atom"
+                    ],
+                    [
+                      "atom"
+                    ],
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "S(@0)",
+                      [
+                        0
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ],
+                    [
+                      "and",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "forall",
+                        "S(@0)",
+                        [
+                          0
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ],
+                    [
+                      "forall",
+                      "Nat",
+                      [],
+                      [
+                        "exists",
+                        "S(@0)",
+                        [
+                          0,
+                          2
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ],
+                    [
+                      "forall",
+                      "S(@0)",
+                      [
+                        0
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ],
+                    [
+                      "forall",
+                      "S(@0)",
+                      [
+                        0
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ],
+                    [
+                      "exists",
+                      "Herm((ℂ^@1)^⊗2)",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "and",
+                        [
+                          "forall",
+                          "S(@0)",
+                          [
+                            0
+                          ],
+                          [
+                            "implies",
+                            [
+                              "atom"
+                            ],
+                            [
+                              "atom"
+                            ]
+                          ]
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                "right": [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "ℕ",
+                    [],
+                    [
+                      "exists",
+                      "sizes(@0)",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ],
+                  [
+                    "forall",
+                    "sizes(@0)",
+                    [
+                      0
+                    ],
+                    [
+                      "and",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "forall",
+                        "Fin(@1) → Fin(dim(@0))",
+                        [
+                          0,
+                          1
+                        ],
+                        [
+                          "forall",
+                          "Fin(@1) → Fin(dim(@0))",
+                          [
+                            0,
+                            1
+                          ],
+                          [
+                            "atom"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "exists",
+                    "Op(Fin(dim(@0)), Fin(2))",
+                    [
+                      0
+                    ],
+                    [
+                      "and",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "forall",
+                        "{n ∈ sizes(@0) | 2 ≤ n}",
+                        [
+                          0
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ]
+                ]
+              }
+            }
+          },
+          "property": {
+            "same_structure": false,
+            "left": [
+              "given",
+              "chainFamily",
+              [],
+              [
+                "exists",
+                "Herm(V(@0)^⊗2)",
+                [
+                  0
+                ],
+                [
+                  "and",
+                  [
+                    "forall",
+                    "S(@0)",
+                    [
+                      0
+                    ],
+                    [
+                      "implies",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "exists",
+                        "Herm(V(@0)^⊗2)",
+                        [
+                          0,
+                          2
+                        ],
+                        [
+                          "and",
+                          [
+                            "atom"
+                          ],
+                          [
+                            "atom"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "exists",
+                    "Herm(V(@0)^⊗2)",
+                    [
+                      0
+                    ],
+                    [
+                      "exists",
+                      "Nat",
+                      [
+                        0,
+                        2
+                      ],
+                      [
+                        "and",
+                        [
+                          "atom"
+                        ],
+                        [
+                          "forall",
+                          "S(@0)",
+                          [
+                            0
+                          ],
+                          [
+                            "implies",
+                            [
+                              "atom"
+                            ],
+                            [
+                              "exists",
+                              "End(V(@0)^⊗@4)",
+                              [
+                                0,
+                                1,
+                                2,
+                                4
+                              ],
+                              [
+                                "and",
+                                [
+                                  "atom"
+                                ],
+                                [
+                                  "atom"
+                                ],
+                                [
+                                  "not",
+                                  [
+                                    "atom"
+                                  ]
+                                ],
+                                [
+                                  "atom"
+                                ],
+                                [
+                                  "atom"
+                                ]
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "right": [
+              "given",
+              "ChainFamily(periodic)",
+              [],
+              [
+                "forall",
+                "Op(Fin(dim(@0)), Fin(2))",
+                [
+                  0
+                ],
+                [
+                  "implies",
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "{m ∈ sizes(@0) | 2 ≤ m}",
+                      [
+                        0
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ],
+                  [
+                    "exists",
+                    "Op(Fin(dim(@0)), Fin(2))",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "and",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "exists",
+                        "{N ∈ ℕ | 6 ≤ N}",
+                        [
+                          0,
+                          1,
+                          2
+                        ],
+                        [
+                          "forall",
+                          "{n ∈ sizes(@0) | @3 ≤ n}",
+                          [
+                            0,
+                            3
+                          ],
+                          [
+                            "given",
+                            "{i · translationSum(periodic,@4,[D13(D10(@1)),D14(D10(@1))]) + translationSum(periodic,@4,@2)} (singleton, with [A,B] = AB − BA)",
+                            [
+                              1,
+                              2,
+                              4
+                            ],
+                            [
+                              "and",
+                              [
+                                "atom"
+                              ],
+                              [
+                                "not",
+                                [
+                                  "atom"
+                                ]
+                              ],
+                              [
+                                "atom"
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "differences": {
+              "structure:property.domain": {
+                "left": "chainFamily",
+                "right": "ChainFamily(periodic)"
+              },
+              "structure:property.body": {
+                "left": [
+                  "exists",
+                  "Herm(V(@0)^⊗2)",
+                  [
+                    0
+                  ],
+                  [
+                    "and",
+                    [
+                      "forall",
+                      "S(@0)",
+                      [
+                        0
+                      ],
+                      [
+                        "implies",
+                        [
+                          "atom"
+                        ],
+                        [
+                          "exists",
+                          "Herm(V(@0)^⊗2)",
+                          [
+                            0,
+                            2
+                          ],
+                          [
+                            "and",
+                            [
+                              "atom"
+                            ],
+                            [
+                              "atom"
+                            ]
+                          ]
+                        ]
+                      ]
+                    ],
+                    [
+                      "exists",
+                      "Herm(V(@0)^⊗2)",
+                      [
+                        0
+                      ],
+                      [
+                        "exists",
+                        "Nat",
+                        [
+                          0,
+                          2
+                        ],
+                        [
+                          "and",
+                          [
+                            "atom"
+                          ],
+                          [
+                            "forall",
+                            "S(@0)",
+                            [
+                              0
+                            ],
+                            [
+                              "implies",
+                              [
+                                "atom"
+                              ],
+                              [
+                                "exists",
+                                "End(V(@0)^⊗@4)",
+                                [
+                                  0,
+                                  1,
+                                  2,
+                                  4
+                                ],
+                                [
+                                  "and",
+                                  [
+                                    "atom"
+                                  ],
+                                  [
+                                    "atom"
+                                  ],
+                                  [
+                                    "not",
+                                    [
+                                      "atom"
+                                    ]
+                                  ],
+                                  [
+                                    "atom"
+                                  ],
+                                  [
+                                    "atom"
+                                  ]
+                                ]
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                "right": [
+                  "forall",
+                  "Op(Fin(dim(@0)), Fin(2))",
+                  [
+                    0
+                  ],
+                  [
+                    "implies",
+                    [
+                      "and",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "forall",
+                        "{m ∈ sizes(@0) | 2 ≤ m}",
+                        [
+                          0
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ],
+                    [
+                      "exists",
+                      "Op(Fin(dim(@0)), Fin(2))",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "and",
+                        [
+                          "atom"
+                        ],
+                        [
+                          "exists",
+                          "{N ∈ ℕ | 6 ≤ N}",
+                          [
+                            0,
+                            1,
+                            2
+                          ],
+                          [
+                            "forall",
+                            "{n ∈ sizes(@0) | @3 ≤ n}",
+                            [
+                              0,
+                              3
+                            ],
+                            [
+                              "given",
+                              "{i · translationSum(periodic,@4,[D13(D10(@1)),D14(D10(@1))]) + translationSum(periodic,@4,@2)} (singleton, with [A,B] = AB − BA)",
+                              [
+                                1,
+                                2,
+                                4
+                              ],
+                              [
+                                "and",
+                                [
+                                  "atom"
+                                ],
+                                [
+                                  "not",
+                                  [
+                                    "atom"
+                                  ]
+                                ],
+                                [
+                                  "atom"
+                                ]
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "kernel": {
+        "axioms": {
+          "applicableIff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "propertyIff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "emptyProperty": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "submittedBinders": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "sevenWorks": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "parityFails": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "evenZZCandidate": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "brokenOutside": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "exact_cases": []
+      },
+      "controls": {
+        "move_dimension": {
+          "patch": {
+            "Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Basic.lean": "-  2 ≤ H.dim ∧ (∀ m : ℕ, ∃ N ∈ H.sizes, m ≤ N) ∧\n+  (∀ m : ℕ, ∃ N ∈ H.sizes, m ≤ N) ∧\n-  ∀ h, IsBondDensity H h → ∃ A : Op (Fin H.dim) (Fin 2), A.IsHermitian ∧\n+  2 ≤ H.dim ∧ ∀ h, IsBondDensity H h → ∃ A : Op (Fin H.dim) (Fin 2), A.IsHermitian ∧\n"
+          },
+          "baseline_evidence": "emptyProperty",
+          "result": "caught",
+          "axioms": {
+            "emptyPropertyFails": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        "fixed_threshold": {
+          "patch": {
+            "Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Basic.lean": "-    ∃ B : ℕ, ∃ h₆ : 6 ≤ B, ∀ N (hN : N ∈ H.sizes) (hB : B ≤ N),\n-      let Q := charge ((by decide : 3 ≤ 6).trans (h₆.trans hB)) (strictPart h) A\n+    ∀ N (hN : N ∈ H.sizes) (hB : 6 ≤ N),\n+      let Q := charge ((by decide : 3 ≤ 6).trans hB) (strictPart h) A\n"
+          },
+          "baseline_evidence": "sevenWorks",
+          "result": "caught",
+          "axioms": {
+            "fixedBinders": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "fixedSixFails": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        "sizewise_correction": {
+          "patch": {
+            "Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Basic.lean": "-  ∀ h, IsBondDensity H h → ∃ A : Op (Fin H.dim) (Fin 2), A.IsHermitian ∧\n-    ∃ B : ℕ, ∃ h₆ : 6 ≤ B, ∀ N (hN : N ∈ H.sizes) (hB : B ≤ N),\n+  ∀ h, IsBondDensity H h → ∃ B : ℕ, ∃ h₆ : 6 ≤ B, ∀ N (hN : N ∈ H.sizes) (hB : B ≤ N),\n+      ∃ A : Op (Fin H.dim) (Fin 2), A.IsHermitian ∧\n"
+          },
+          "baseline_evidence": "parityFails",
+          "result": "caught",
+          "axioms": {
+            "sizewiseBinders": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "sizewiseParityPasses": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        "move_hermitian": {
+          "patch": {
+            "Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Basic.lean": "-  (∀ N (hN : N ∈ H.sizes), (H.hamiltonian N hN).IsHermitian ∧\n-    HokkyoNonintegrability.TranslationInvariant (H.hamiltonian N hN)) ∧\n+  (∀ N (hN : N ∈ H.sizes), HokkyoNonintegrability.TranslationInvariant (H.hamiltonian N hN)) ∧\n-  ∀ h, IsBondDensity H h → ∃ A : Op (Fin H.dim) (Fin 2), A.IsHermitian ∧\n+  (∀ N (hN : N ∈ H.sizes), (H.hamiltonian N hN).IsHermitian) ∧ ∀ h, IsBondDensity H h → ∃ A : Op (Fin H.dim) (Fin 2), A.IsHermitian ∧\n"
+          },
+          "baseline_evidence": "brokenOutside",
+          "result": "caught",
+          "axioms": {
+            "brokenMoved": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        }
+      },
+      "binding": {
+        "sections": {
+          "Criterion condition": "e9a2c97f15780f6ddef7dea768395b1ea3c69fc8fde87ab56db4cba60211666f",
+          "Scope": "49de0a21160b300284f95b0283332ae4a77a48bdcc5c0f2a0b578d0119b6589c",
+          "Test cases": "194592de52a5a909badaa33539fa1e7aa5cfec6aa6283678df25177b44921ccd",
+          "Lean correspondence": "20c9f366cb5a73f0a7bac053270a18f38f3672d65e117c0ceb071696f93b3d31"
+        },
+        "catalogs": {
+          "catalog/sites.md": {
+            "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+          },
+          "catalog/boundaries.md": {
+            "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+            "periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc"
+          },
+          "catalog/terms.md": {
+            "General conventions": "e2cf260420e001622b7ab8988c7b435a01928eff7c32251eb64dd5a15cf4e955",
+            "chainFamily": "9bd5919c1ebc95b6675f4fae708ab0d08d8f7045fa11d0b2410e4bf41eafdeac",
+            "localSpace": "4cf0238ab8db8b94ea43d6863846c980f0645dfa6ad8ab694f1da963b32b23f1",
+            "localCharge": "7d9e0d0fb5a0dcc3243dc98f43b34d177a32ba1ea8ac886d86209eeec5b73524",
+            "densitySum": "81925e882d283f725c725000673ececa50a5fa423eebb3bd93816f45a1ffce54"
+          }
+        },
+        "files": {
+          "Lean4QIntegrability/Core/Catalog/Basic.lean": "946b8fefc44e2e81a511afab6869ec2937202e5f921031d9816435d977b7158e",
+          "Lean4QIntegrability/Core/Lattice/Chain.lean": "0a5270382bd6eaa7ee895b37cd307e61677ad4f3948bc5e3d04d42e7dff1d37d",
+          "Lean4QIntegrability/Core/Lattice/Family.lean": "a6d235a1df8b7ac3c282ab1a030a623b24d63f133870d8f997117d0f1b151941",
+          "Lean4QIntegrability/Core/Lattice/Locality.lean": "309900372ed757bc33fbdfa105a73e49ce76c899de340171b7c7154873afba30",
+          "Lean4QIntegrability/Core/Lattice/Operator.lean": "b5470db509591ede149536e5223e3d8527dbb3a1f6538af8d657b38735807499",
+          "Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Basic.lean": "54037b8a9e159f277c473406832f3c17dd22acfd362fd1757c2742eb5ffdc925",
+          "Lean4QIntegrability/Criteria/HokkyoNonintegrability/Basic.lean": "c05b726f72552aac9200be1877c6f7e266b73d7a2e55c53cbdba96535d53bd81",
+          "Lean4QIntegrability/Criteria/ReshetikhinCondition/Basic.lean": "f2e616bd4b97d979c981b3967e7c3ded85d730ba0172f392e32bbdefd637bfe1",
+          "catalog/criteria/generalized_reshetikhin_condition.toml": "9acc9b9367c6a53d85083d49c7ed6ea5dbacce5172d43452995c0b52a7eb418a",
+          "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+          "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+        }
+      },
+      "unassigned_mutations": [],
+      "blind_control": {
+        "applicable": {
+          "same_structure": false,
+          "left": [
+            "given",
+            "ChainFamily(periodic)",
+            [],
+            [
+              "and",
+              [
+                "atom"
+              ],
+              [
+                "forall",
+                "ℕ",
+                [],
+                [
+                  "exists",
+                  "sizes(@0)",
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    "atom"
+                  ]
+                ]
+              ],
+              [
+                "forall",
+                "sizes(@0)",
+                [
+                  0
+                ],
+                [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "Fin(@1) → Fin(dim(@0))",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "forall",
+                      "Fin(@1) → Fin(dim(@0))",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "exists",
+                "Op(Fin(dim(@0)), Fin(2))",
+                [
+                  0
+                ],
+                [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "{n ∈ sizes(@0) | 2 ≤ n}",
+                    [
+                      0
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ],
+                  [
+                    "atom"
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "right": [
+            "given",
+            "ChainFamily(periodic)",
+            [],
+            [
+              "and",
+              [
+                "forall",
+                "ℕ",
+                [],
+                [
+                  "exists",
+                  "sizes(@0)",
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    "atom"
+                  ]
+                ]
+              ],
+              [
+                "forall",
+                "sizes(@0)",
+                [
+                  0
+                ],
+                [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "Fin(@1) → Fin(dim(@0))",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "forall",
+                      "Fin(@1) → Fin(dim(@0))",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "exists",
+                "Op(Fin(dim(@0)), Fin(2))",
+                [
+                  0
+                ],
+                [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "sizes(@0) ∩ [2,∞)",
+                    [
+                      0
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ],
+                  [
+                    "atom"
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "differences": {
+            "structure:applicable.body": {
+              "left": [
+                "and",
+                [
+                  "atom"
+                ],
+                [
+                  "forall",
+                  "ℕ",
+                  [],
+                  [
+                    "exists",
+                    "sizes(@0)",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ]
+                ],
+                [
+                  "forall",
+                  "sizes(@0)",
+                  [
+                    0
+                  ],
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "Fin(@1) → Fin(dim(@0))",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "forall",
+                        "Fin(@1) → Fin(dim(@0))",
+                        [
+                          0,
+                          1
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "exists",
+                  "Op(Fin(dim(@0)), Fin(2))",
+                  [
+                    0
+                  ],
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "{n ∈ sizes(@0) | 2 ≤ n}",
+                      [
+                        0
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ]
+                ]
+              ],
+              "right": [
+                "and",
+                [
+                  "forall",
+                  "ℕ",
+                  [],
+                  [
+                    "exists",
+                    "sizes(@0)",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ]
+                ],
+                [
+                  "forall",
+                  "sizes(@0)",
+                  [
+                    0
+                  ],
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "Fin(@1) → Fin(dim(@0))",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "forall",
+                        "Fin(@1) → Fin(dim(@0))",
+                        [
+                          0,
+                          1
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "exists",
+                  "Op(Fin(dim(@0)), Fin(2))",
+                  [
+                    0
+                  ],
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "sizes(@0) ∩ [2,∞)",
+                      [
+                        0
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ]
+                ]
+              ]
+            }
+          }
+        },
+        "property": {
+          "same_structure": false,
+          "left": [
+            "given",
+            "ChainFamily(periodic)",
+            [],
+            [
+              "forall",
+              "Op(Fin(dim(@0)), Fin(2))",
+              [
+                0
+              ],
+              [
+                "implies",
+                [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "{m ∈ sizes(@0) | 2 ≤ m}",
+                    [
+                      0
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ]
+                ],
+                [
+                  "exists",
+                  "Op(Fin(dim(@0)), Fin(2))",
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "exists",
+                      "{N ∈ ℕ | 6 ≤ N}",
+                      [
+                        0,
+                        1,
+                        2
+                      ],
+                      [
+                        "forall",
+                        "{n ∈ sizes(@0) | @3 ≤ n}",
+                        [
+                          0,
+                          3
+                        ],
+                        [
+                          "given",
+                          "{i · translationSum(periodic,@4,[D13(D10(@1)),D14(D10(@1))]) + translationSum(periodic,@4,@2)} (singleton, with [A,B] = AB − BA)",
+                          [
+                            1,
+                            2,
+                            4
+                          ],
+                          [
+                            "and",
+                            [
+                              "atom"
+                            ],
+                            [
+                              "not",
+                              [
+                                "atom"
+                              ]
+                            ],
+                            [
+                              "atom"
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "right": [
+            "given",
+            "ChainFamily(periodic)",
+            [],
+            [
+              "and",
+              [
+                "atom"
+              ],
+              [
+                "forall",
+                "Op(Fin(dim(@0)), Fin(2))",
+                [
+                  0
+                ],
+                [
+                  "implies",
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "sizes(@0) ∩ [2,∞)",
+                      [
+                        0
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ],
+                  [
+                    "exists",
+                    "Op(Fin(dim(@0)), Fin(2))",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "and",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "exists",
+                        "ℕ ∩ [6,∞)",
+                        [
+                          0,
+                          1,
+                          2
+                        ],
+                        [
+                          "forall",
+                          "sizes(@0) ∩ [@3,∞)",
+                          [
+                            0,
+                            3
+                          ],
+                          [
+                            "and",
+                            [
+                              "atom"
+                            ],
+                            [
+                              "atom"
+                            ],
+                            [
+                              "atom"
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "differences": {
+            "structure:property.body": {
+              "left": [
+                "forall",
+                "Op(Fin(dim(@0)), Fin(2))",
+                [
+                  0
+                ],
+                [
+                  "implies",
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "{m ∈ sizes(@0) | 2 ≤ m}",
+                      [
+                        0
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ],
+                  [
+                    "exists",
+                    "Op(Fin(dim(@0)), Fin(2))",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "and",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "exists",
+                        "{N ∈ ℕ | 6 ≤ N}",
+                        [
+                          0,
+                          1,
+                          2
+                        ],
+                        [
+                          "forall",
+                          "{n ∈ sizes(@0) | @3 ≤ n}",
+                          [
+                            0,
+                            3
+                          ],
+                          [
+                            "given",
+                            "{i · translationSum(periodic,@4,[D13(D10(@1)),D14(D10(@1))]) + translationSum(periodic,@4,@2)} (singleton, with [A,B] = AB − BA)",
+                            [
+                              1,
+                              2,
+                              4
+                            ],
+                            [
+                              "and",
+                              [
+                                "atom"
+                              ],
+                              [
+                                "not",
+                                [
+                                  "atom"
+                                ]
+                              ],
+                              [
+                                "atom"
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "right": [
+                "and",
+                [
+                  "atom"
+                ],
+                [
+                  "forall",
+                  "Op(Fin(dim(@0)), Fin(2))",
+                  [
+                    0
+                  ],
+                  [
+                    "implies",
+                    [
+                      "and",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "forall",
+                        "sizes(@0) ∩ [2,∞)",
+                        [
+                          0
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ],
+                    [
+                      "exists",
+                      "Op(Fin(dim(@0)), Fin(2))",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "and",
+                        [
+                          "atom"
+                        ],
+                        [
+                          "exists",
+                          "ℕ ∩ [6,∞)",
+                          [
+                            0,
+                            1,
+                            2
+                          ],
+                          [
+                            "forall",
+                            "sizes(@0) ∩ [@3,∞)",
+                            [
+                              0,
+                              3
+                            ],
+                            [
+                              "and",
+                              [
+                                "atom"
+                              ],
+                              [
+                                "atom"
+                              ],
+                              [
+                                "atom"
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "candidate": {
+        "input": {
+          "family": "Periodic qubits at every even N ≥ 2, with Z = diag(1,−1), h = Z⊗Z + Z⊗I and H_N the sum of all directed translates of h.",
+          "applicable": true,
+          "property": false,
+          "derivation": "Even lengths are positive and unbounded. The common density is Hermitian and its sum is cyclically invariant, including both starts at two. Projection removes Z⊗I and retains Z⊗Z. Adjacent copies commute, so every corrected charge lies in rangeLE 2. For each B ≥ 6 an even N ≥ B witnesses failure."
+        },
+        "witness": [
+          "evenZZCandidate"
+        ]
+      },
+      "crosswalk": {
+        "lean:GeneralizedReshetikhinCondition.criterion": {
+          "status": "match",
+          "location": "Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Basic.lean — criterion, Applicable, strictPart, charge, Satisfies",
+          "evidence": [
+            "The registered declaration elaborates to Criterion.mk Applicable Satisfies on ChainFamily .periodic. ChainFamily fixes one natural dimension d and a set of positive lengths. At each allowed N, Op (Fin d) (Fin N) is a complex matrix on all product-basis configurations Fin N → Fin d, as required for the unconstrained tensor product.",
+            "Applicable requires d ≥ 2 and, for every natural M, an allowed N ≥ M. At every allowed N, including 1, it requires H_N to be Hermitian and invariant under shifting both matrix indices by one site modulo N.",
+            "Applicable requires one h with IsBondDensity H h and strictPart h ≠ 0. IsBondDensity requires h to be Hermitian and its periodic translation sum to equal H_N at every allowed N ≥ 2. Boundary.starts includes every start, Chain.shift preserves factor order modulo N, and Op.embed acts by the identity off the bond. Thus both directed bonds count at N = 2. The density permits one-site and scalar parts.",
+            "strictPart sums matching second-factor indices for Tr₂ h and matching first-factor indices for Tr₁ h. Op.site places these matrices on sites 0 and 1 respectively, with identity on the other factor. Subtracting each with coefficient 1/d and adding (Tr h)/d² times the identity gives the stated projection.",
+            "Satisfies quantifies over every representing h, then chooses a Hermitian two-site A and a natural B ≥ 6 before quantifying over every allowed N ≥ B, including equality. A and B may syntactically depend on h. On any allowed ring of length at least three, projecting the normalized reduction of H_N to one directed bond recovers strictPart h, since every other bond meets it in at most one site. Unboundedness supplies such a ring, so all representatives yield the same charge for a fixed A, and the same witnesses work for all of them.",
+            "charge embeds strictPart h on ordered pairs (0,1) and (1,2), takes their commutator in that order, sums its periodic translates, and multiplies by i. It adds the periodic translates of the same A at every bond, including the seam. Hermiticity is the only restriction on A. The projected density is Hermitian, so i times the commutator is Hermitian and the full charge is self-adjoint.",
+            "Satisfies tests the full summed Q for membership in periodic rangeLE 3 and exclusion from periodic rangeLE 2. Chain.rangeLE is the catalog’s complex span of the identity and arbitrary operators embedded on contiguous intervals, including wrapping intervals. Commute (H.hamiltonian N hN) Q requires H_N Q = Q H_N for the full Hamiltonian, including its on-site terms."
+          ]
+        }
+      }
+    },
+    "verdict": {
+      "decision": "pass",
+      "findings": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBQAvQjmehovFIb+gMImkeHSlbVFc4z+lOPdZ\nCkt0EC5CAakOKIW1aBBJjkGazGaAYYqUhfQ3FcQOchtxX5udkP\n-----END SSH SIGNATURE-----\n"
+}
