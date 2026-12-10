@@ -63,7 +63,7 @@ For a reconstruction, the JSON object `parameters` has exactly two keys, `J` and
 
 Write $S$ for $J=J^{\mathsf T}$ and $r=\operatorname{rank}J$. For symmetric $J$, let $d$ count its distinct eigenvalues, with their signs. At rank one, $L=\operatorname{im}J$ is the exchange axis. When $r=3$ and $d=2$, $L$ denotes the one-dimensional eigenspace of the simple eigenvalue. Orthogonality uses the Euclidean inner product. These definitions are invariant under a common rotation of the spin axes.
 
-All subdomains are conditions on the input parameters and apply at every allowed size of either boundary. The first two rows split the full parameter space. The remaining eleven rows partition `symmetricExchange` and correspond one for one to Table 1 of `Sanatani2026a`.
+All subdomains are conditions on the input parameters and apply at every allowed size of either boundary. The first two rows split the full parameter space. The eleven rows beginning with `freeSpins` partition `symmetricExchange` and correspond one for one to Table 1 of `Sanatani2026a`.
 
 | Subdomain ID | Exact condition | Motivation |
 | --- | --- | --- |
@@ -126,7 +126,7 @@ A common rotation of the spin axes at all sites acts on $H_N$ as a unitary trans
 
 Mizuki Sanatani (published on arXiv as Mizuki Yamaguchi), Yuuya Chiba and Naoto Shiraishi use Pauli matrices, uniform coefficients, symmetric exchange and periodic site labels $1,\ldots,N$ in `Sanatani2026a`, Eq. (1). Here site numbering starts at zero and the sign and normalization are the same. Allowing all real $J$ extends that Hamiltonian beyond the hypothesis of their classification. [Eq. (1) and Table 1](https://arxiv.org/html/2411.02162v1#T1)
 
-The four indented rows under `nonsymmetricExchange` are project subdomains. The first two partition the nonsymmetric full-rank branch. The other two cover selected singular exchanges. For example, rank-two exchange with a common null line and a field outside that line falls outside all four.
+The four indented rows under `nonsymmetricExchange` are project subdomains. The general periodic Hamiltonian is the uniform Hermitian $d=2$ specialization of `Hokkyo2025`, Sec. II.1, Eq. (3). Expanding the bond density in products of traceless Pauli matrices gives the nine real entries of $J$, and expanding the traceless on-site density gives $\mathbf b$. The four child conditions label subsets of those same coefficients. The first two partition the nonsymmetric full-rank branch. The other two cover selected singular exchanges. For example, rank-two exchange with a common null line and a field outside that line falls outside all four. [Eq. (3)](https://arxiv.org/html/2501.18400v3#S2.E3)
 
 Table 1 of `Sanatani2026a` lists `freeSpins`, `isingLongitudinal`, `isingTransverse`, `xyNormalField`, `xxx`, `xxzAxialField` and `xyzZeroField` as integrable. A global spin rotation diagonalizes the symmetric exchange and rotates the field in the same basis. The subdomain conditions above express the table in the original axes.
 
@@ -151,6 +151,8 @@ In `SpinHalfNearestNeighbor.Parameters`, `J : Matrix (Fin 3) (Fin 3) ℝ` and `b
 `SpinHalfNearestNeighbor.openFree` admits $N\ge1$. A bond starts at $j$ exactly when $j+2\le N$. At $N=1$ the Hamiltonian consists of the full single-site field.
 
 ### Parameter subdomains
+
+The table lists the implemented predicates. The four additional natural-language conditions `chiralFullRankAxial`, `chiralFullRankNonaxial`, `chiralPlanarNormalField` and `rankTwoDifferentKernels` currently have no registered Lean predicates.
 
 | Subdomain ID | Lean predicate | Condition |
 | --- | --- | --- |
