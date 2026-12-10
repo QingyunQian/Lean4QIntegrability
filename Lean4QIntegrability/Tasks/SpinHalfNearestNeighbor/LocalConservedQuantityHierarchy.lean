@@ -10,6 +10,15 @@ namespace Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.LocalConservedQuanti
 
 namespace periodic
 
+nonrec abbrev chiralFullRankAxial : Prop :=
+  Claim SpinHalfNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinHalfNearestNeighbor.chiralFullRankAxial
+
+nonrec abbrev chiralFullRankNonaxial : Prop :=
+  FailsClaim SpinHalfNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinHalfNearestNeighbor.chiralFullRankNonaxial
+
+nonrec abbrev chiralPlanarNormalField : Prop :=
+  Claim SpinHalfNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinHalfNearestNeighbor.chiralPlanarNormalField
+
 nonrec abbrev chiralRankOneInPlaneField : Prop :=
   FailsClaim SpinHalfNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinHalfNearestNeighbor.chiralRankOneInPlaneField
 
@@ -27,6 +36,9 @@ nonrec abbrev isingMixed : Prop :=
 
 nonrec abbrev isingTransverse : Prop :=
   Claim SpinHalfNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinHalfNearestNeighbor.isingTransverse
+
+nonrec abbrev rankTwoDifferentKernels : Prop :=
+  FailsClaim SpinHalfNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinHalfNearestNeighbor.rankTwoDifferentKernels
 
 nonrec abbrev xxx : Prop :=
   Claim SpinHalfNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinHalfNearestNeighbor.xxx
