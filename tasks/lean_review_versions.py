@@ -33,7 +33,7 @@ ARCHIVES = {
 # Reports from per-boundary and per-subdomain reviews before higher-dimensional
 # basis labels were supported. Each entry binds its own target files as well as
 # the common tools; new reports use the current code.
-BASIS_REVIEW_COMMIT = "37ceeb55c12b864540a37f12144f52e141a31280"
+BASIS_REVIEW_COMMIT = "db1ea5b5e134f3b6c1caa159eed01f888bbf6bdb"
 BASIS_REVIEW_POLICIES = {
     ("generalized_reshetikhin_condition", "periodic"): "1bdbddbf99f40eb3355fd07c0c63b3f9e07e85c52b8db9452652b34f85efc603",
     ("hokkyo_nonintegrability", "periodic"): "56c8415a0981d363047a876de7faf7bbd617c235622d44923da9cc2fe0b44544",
@@ -42,6 +42,9 @@ BASIS_REVIEW_POLICIES = {
     ("no_higher_local_charges", "openFree"): "db5e041614f096fd8d3013fb0e621d7d0f0c7e677e71408547c139d905d7013e",
     ("no_higher_local_charges", "periodic"): "38e56fedbf65910749a6723e71250ba25f9419d769be41570656737865693981",
     ("parametrized_reshetikhin_condition", "periodic"): "9a96479e10f687528e90bf9c0c34852cb66eda0e3a436e45ce33e87ad56c72a1",
+    ("spin_half_nearest_neighbor", "conditions/chiralFullRankAxial"): "16cad6e007eefc449fa53ebe779c9e50a54d1cdbe80129caa76465f0aa60384c",
+    ("spin_half_nearest_neighbor", "conditions/chiralFullRankNonaxial"): "e9c0e7fd91b093646705c5ea1bef538de9a547a0bbaa1f94c50450ed74bd8c03",
+    ("spin_half_nearest_neighbor", "conditions/chiralPlanarNormalField"): "62f653356f67f9e99d3506c693c6c8f033c7b811d9265e476770a32d7a4648c9",
     ("spin_half_nearest_neighbor", "conditions/chiralRankOneInPlaneField"): "3cc135969ef47e2b4b48e9363d94986fb714ca91e023d72e0f6a784fe24c2f3c",
     ("spin_half_nearest_neighbor", "conditions/chiralRankTwoInPlaneField"): "3997d66abbd846a354645a570e8329016d740cd028fc1ad765b2faf29fa8ca29",
     ("spin_half_nearest_neighbor", "conditions/freeSpins"): "dce2e9d3f63e5cedfb5083fe6bac699344e9f10eb75b6b7da5b6ef689cadff0d",
@@ -49,6 +52,7 @@ BASIS_REVIEW_POLICIES = {
     ("spin_half_nearest_neighbor", "conditions/isingMixed"): "f70b7b57e8bfc7a54199d91b5681ab728bdca6e147cefdb3cdd61fe1ae2266c0",
     ("spin_half_nearest_neighbor", "conditions/isingTransverse"): "fe3c6e6f694e8a4cec006b7b234ec310d9e7c359ab1d326ab9405715a324ba8a",
     ("spin_half_nearest_neighbor", "conditions/nonsymmetricExchange"): "ce2431cc97a5731ef4f7fe031c7a97a6885bfed4d46f6aca7d29a524b8f430d9",
+    ("spin_half_nearest_neighbor", "conditions/rankTwoDifferentKernels"): "aa129fed80ada1866fbf790d5cda74df4b187924f32c0799e67600db69c1a82a",
     ("spin_half_nearest_neighbor", "conditions/symmetricExchange"): "0b79ee945a2020002d4acf151278aea9b44afb1ff84c04082dea2dab483bc5af",
     ("spin_half_nearest_neighbor", "conditions/xxx"): "c6157adcd4dcc921f4887c317fc219258b14a48821b0793a92f9370d68dfa07e",
     ("spin_half_nearest_neighbor", "conditions/xxzAxialField"): "4746309ac8f74defd67a23bfcab3a9b5094a31001374cd3269fbc40984fcc371",
