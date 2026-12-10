@@ -102,14 +102,11 @@ section Telescoping
 
 variable {L ι : Type*} [LieRing L] [Fintype ι]
 
-/-- Elements `x j` indexed by the bonds of a ring with successor `σ`, in which only neighbours
-fail to commute. If `[x_j + x_{σ j}, [x_j, x_{σ j}]]` is a difference `k_{σ j} - k_j`, then
-`∑_j [x_j, x_{σ j}]` commutes with `∑_j x_j`. -/
-theorem lie_sum_adjacent (σ : Equiv.Perm ι) (x k : ι → L)
+/-- Summing the Jacobi identity leaves just the adjacent three-site source. -/
+theorem lie_sum_adjacent_eq (σ : Equiv.Perm ι) (x : ι → L)
     (one : ∀ j, σ j ≠ j) (two : ∀ j, σ (σ j) ≠ j) (three : ∀ j, σ (σ (σ j)) ≠ j)
-    (far : ∀ j l, l ≠ j → σ l ≠ j → l ≠ σ j → ⁅x l, x j⁆ = 0)
-    (identity : ∀ j, ⁅x j + x (σ j), ⁅x j, x (σ j)⁆⁆ = k (σ j) - k j) :
-    ⁅∑ l, x l, ∑ j, ⁅x j, x (σ j)⁆⁆ = 0 := by
+    (far : ∀ j l, l ≠ j → σ l ≠ j → l ≠ σ j → ⁅x l, x j⁆ = 0) :
+    ⁅∑ l, x l, ∑ j, ⁅x j, x (σ j)⁆⁆ = ∑ j, ⁅x j + x (σ j), ⁅x j, x (σ j)⁆⁆ := by
   classical
   -- `[H, x_j] = [x_{j-1}, x_j] + [x_{j+1}, x_j]`.
   have current (j : ι) : ⁅∑ l, x l, x j⁆ = ⁅x (σ.symm j), x j⁆ + ⁅x (σ j), x j⁆ := by
@@ -129,7 +126,8 @@ theorem lie_sum_adjacent (σ : Equiv.Perm ι) (x k : ι → L)
       exact absurd (Finset.mem_univ _) h
   let g : ι → L := fun j => ⁅x j, ⁅x (σ j), x (σ (σ j))⁆⁆
   have each (j : ι) :
-      ⁅∑ l, x l, ⁅x j, x (σ j)⁆⁆ = (k (σ j) - k j) + (g (σ.symm j) - g j) := by
+      ⁅∑ l, x l, ⁅x j, x (σ j)⁆⁆ =
+        ⁅x j + x (σ j), ⁅x j, x (σ j)⁆⁆ + (g (σ.symm j) - g j) := by
     have apart : ⁅x (σ.symm j), x (σ j)⁆ = 0 :=
       far (σ j) (σ.symm j)
         (fun h => two (σ.symm j) (by rw [σ.apply_symm_apply]; exact h.symm))
@@ -143,14 +141,23 @@ theorem lie_sum_adjacent (σ : Equiv.Perm ι) (x k : ι → L)
     have third : ⁅x j, ⁅x (σ (σ j)), x (σ j)⁆⁆ = -g j := by
       simp only [g]
       rw [← lie_skew (x (σ j)) (x (σ (σ j))), lie_neg, neg_neg]
-    have sum := identity j
-    rw [add_lie] at sum
     rw [leibniz_lie, current j, current (σ j), σ.symm_apply_apply, add_lie, lie_add, first,
-      second, third, ← sum]
+      second, third, add_lie]
     abel
   rw [lie_sum, Finset.sum_congr rfl fun j _ => each j, Finset.sum_add_distrib,
-    Finset.sum_sub_distrib, Finset.sum_sub_distrib, Equiv.sum_comp σ k,
-    Equiv.sum_comp σ.symm g, sub_self, sub_self, add_zero]
+    Finset.sum_sub_distrib, Equiv.sum_comp σ.symm g, sub_self, add_zero]
+
+/-- Elements `x j` indexed by the bonds of a ring with successor `σ`, in which only neighbours
+fail to commute. If `[x_j + x_{σ j}, [x_j, x_{σ j}]]` is a difference `k_{σ j} - k_j`, then
+`∑_j [x_j, x_{σ j}]` commutes with `∑_j x_j`. -/
+theorem lie_sum_adjacent (σ : Equiv.Perm ι) (x k : ι → L)
+    (one : ∀ j, σ j ≠ j) (two : ∀ j, σ (σ j) ≠ j) (three : ∀ j, σ (σ (σ j)) ≠ j)
+    (far : ∀ j l, l ≠ j → σ l ≠ j → l ≠ σ j → ⁅x l, x j⁆ = 0)
+    (identity : ∀ j, ⁅x j + x (σ j), ⁅x j, x (σ j)⁆⁆ = k (σ j) - k j) :
+    ⁅∑ l, x l, ∑ j, ⁅x j, x (σ j)⁆⁆ = 0 := by
+  rw [lie_sum_adjacent_eq σ x one two three far]
+  simp_rw [identity]
+  rw [Finset.sum_sub_distrib, Equiv.sum_comp σ k, sub_self]
 
 end Telescoping
 
@@ -198,21 +205,23 @@ theorem translationSum_lie_bonds (h₂ : 2 ≤ N) (h₃ : 3 ≤ N) (h : Op (Fin 
   simp only [Chain.translationSum, Boundary.starts, embed_lie, embed_leftBond h₂ h₃,
     embed_rightBond h₂ h₃, next_apply]
 
-/-- A bond density with `[h_{12} + h_{23}, [h_{12}, h_{23}]] = K_{23} - K_{12}` gives the
-conserved quantity `∑_j [h_j, h_{j+1}]` on every ring of at least four sites. -/
-theorem commute_translationSum_lie_bonds (hN : 4 ≤ N) {h K : Op (Fin d) (Fin 2)}
-    (identity : LocalIdentity h K) :
-    Commute (Chain.translationSum .periodic (show 2 ≤ N by omega) h)
-      (Chain.translationSum .periodic (show 3 ≤ N by omega) ⁅leftBond h, rightBond h⁆) := by
+/-- The commutator of the global bond sum with the adjacent-bond charge equals the
+periodic sum of the three-site source, including on the four-site ring. -/
+theorem lie_translationSum_lie_bonds (hN : 4 ≤ N) (h : Op (Fin d) (Fin 2)) :
+    ⁅Chain.translationSum .periodic (by omega : 2 ≤ N) h,
+      Chain.translationSum .periodic (by omega : 3 ≤ N) ⁅leftBond h, rightBond h⁆⁆ =
+      Chain.translationSum .periodic (by omega : 3 ≤ N)
+        ⁅leftBond h + rightBond h, ⁅leftBond h, rightBond h⁆⁆ := by
   have h₂ : 2 ≤ N := by omega
   have h₃ : 3 ≤ N := by omega
   have distinct (j : Fin N) {a : ℕ} (ha : a < N) (pos : a ≠ 0) : offset j a ≠ j := by
     intro e
     have e' : offset j a = offset j 0 := by rw [e, Chain.offset_zero]
     exact pos ((offset_injective j ha (by omega)).mp e')
-  rw [commute_iff_lie_eq, translationSum_lie_bonds h₂ h₃]
-  refine lie_sum_adjacent (next N) (fun j => Op.embed (shift j h₂) h)
-    (fun j => Op.embed (shift j h₂) K) ?_ ?_ ?_ ?_ ?_
+  rw [translationSum_lie_bonds h₂ h₃]
+  simp only [Chain.translationSum, Boundary.starts, embed_lie, Op.embed_add,
+    embed_leftBond h₂ h₃, embed_rightBond h₂ h₃]
+  apply lie_sum_adjacent_eq (next N) (fun j => Op.embed (shift j h₂) h)
   · exact fun j => distinct j (by omega) one_ne_zero
   · intro j
     simp only [next_apply, offset_add]
@@ -227,10 +236,19 @@ theorem commute_translationSum_lie_bonds (hN : 4 ≤ N) {h K : Op (Fin d) (Fin 2
     · simpa using after
     · simpa using before
     · simpa using fun e => ne ((offset_start_injective 1 l j).mp e)
-  · intro j
-    have moved := congrArg (Op.embed (shift j h₃)) identity
-    simpa only [embed_lie, Op.embed_add, Op.embed_sub, embed_leftBond h₂ h₃,
-      embed_rightBond h₂ h₃, next_apply] using moved
+
+/-- A bond density with `[h_{12} + h_{23}, [h_{12}, h_{23}]] = K_{23} - K_{12}` gives the
+conserved quantity `∑_j [h_j, h_{j+1}]` on every ring of at least four sites. -/
+theorem commute_translationSum_lie_bonds (hN : 4 ≤ N) {h K : Op (Fin d) (Fin 2)}
+    (identity : LocalIdentity h K) :
+    Commute (Chain.translationSum .periodic (show 2 ≤ N by omega) h)
+      (Chain.translationSum .periodic (show 3 ≤ N by omega) ⁅leftBond h, rightBond h⁆) := by
+  rw [commute_iff_lie_eq, lie_translationSum_lie_bonds hN, identity]
+  have two : 2 ≤ N := by omega
+  have three : 3 ≤ N := by omega
+  simp only [Chain.translationSum, Boundary.starts, Op.embed_sub, embed_leftBond two three,
+    embed_rightBond two three, Finset.sum_sub_distrib, ← next_apply]
+  rw [Equiv.sum_comp (next N) (fun j => Op.embed (shift j two) K), sub_self]
 
 end Ring
 
