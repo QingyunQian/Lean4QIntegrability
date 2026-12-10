@@ -26,17 +26,17 @@ private theorem field_def {m} (i : Fin m) (a : Pauli) :
     simpa [fieldWord] using e
   · simp [fieldWord, eq, placed_miss i (![a] : PauliWord 1) j (fun t => by fin_cases t; simpa using eq)]
 
-private theorem bond_zero {n} (i : Fin (n+1)) (j : Fin n) (a b : Pauli) (na : a ≠ .I) (nb : b ≠ .I)
+private theorem bond_zero {n} (i : Fin (n + 1)) (j : Fin n) (a b : Pauli) (na : a ≠ .I) (nb : b ≠ .I)
     (A : ℂ) : termResponse (uniformCoeff A) (oneZ i) (placed j.castSucc (![a,b] : PauliWord 2)) = 0 := by
-  let v : PauliWord (n+1) := placed j.castSucc (![a,b] : PauliWord 2)
-  have different : PauliWord.combine (oneZ i) v ≠ allY (n+1) := by
+  let v : PauliWord (n + 1) := placed j.castSucc (![a,b] : PauliWord 2)
+  have different : PauliWord.combine (oneZ i) v ≠ allY (n + 1) := by
     intro eq
     have at0 : v j.castSucc = a := by
       simpa [v] using placed_at j.castSucc (![a,b] : PauliWord 2) (by have := j.isLt; omega) 0
     have next : offset j.castSucc 1 = j.succ := Fin.ext (Nat.mod_eq_of_lt j.succ.isLt)
     have at1 : v j.succ = b := by
       simpa [v,next] using placed_at j.castSucc (![a,b] : PauliWord 2) (by have := j.isLt; omega) 1
-    have intact (q : Fin (n+1)) (ne : q ≠ i) : v q = .I := by
+    have intact (q : Fin (n + 1)) (ne : q ≠ i) : v q = .I := by
       have atq := congrFun eq q
       simp only [PauliWord.combine, oneZ, Function.update_of_ne ne, allY] at atq
       cases h : v q <;> simp_all [Pauli.combine]
@@ -48,7 +48,7 @@ private theorem bond_zero {n} (i : Fin (n+1)) (j : Fin n) (a b : Pauli) (na : a 
   change (_ - _) * uniformCoeff A (PauliWord.combine (oneZ i) v) = 0
   simp only [uniformCoeff, ite_eq_right different, mul_zero]
 
-private theorem field_only {n} (i j : Fin (n+1)) (a : Pauli) (A : ℂ) :
+private theorem field_only {n} (i j : Fin (n + 1)) (a : Pauli) (A : ℂ) :
     termResponse (uniformCoeff A) (oneZ i) (placed j (![a] : PauliWord 1)) =
       if j = i ∧ a = .X then (2*Complex.I)*A else 0 := by
   rw [field_def]
@@ -57,7 +57,7 @@ private theorem field_only {n} (i j : Fin (n+1)) (a : Pauli) (A : ℂ) :
     have ph := field_phase (oneZ i) i a
     unfold termResponse
     rw [ph.1, ph.2]
-    have hit : PauliWord.combine (oneZ i) (fieldWord i a) = allY (n+1) ↔ a=.X := by
+    have hit : PauliWord.combine (oneZ i) (fieldWord i a) = allY (n + 1) ↔ a=.X := by
       constructor
       · intro same
         have atI := congrFun same i
@@ -67,7 +67,7 @@ private theorem field_only {n} (i j : Fin (n+1)) (a : Pauli) (A : ℂ) :
         funext q
         by_cases qi : q=i
         · subst q; simp [PauliWord.combine, oneZ, fieldWord, allY,Pauli.combine]
-        · simp [PauliWord.combine, oneZ, fieldWord, allY, Function.update_of_ne qi, qi, Pauli.combine]
+        · simp [PauliWord.combine, oneZ, fieldWord, allY, qi, Pauli.combine]
     by_cases ax : a = .X
     · subst a
       have atX := hit.mpr rfl
@@ -77,7 +77,7 @@ private theorem field_only {n} (i j : Fin (n+1)) (a : Pauli) (A : ℂ) :
       ring
     · have off := mt hit.mp ax
       simp only [uniformCoeff, ite_eq_right off, mul_zero, eq_self, ax, true_and, ite_false]
-  · have miss : PauliWord.combine (oneZ i) (fieldWord j a) ≠ allY (n+1) := by
+  · have miss : PauliWord.combine (oneZ i) (fieldWord j a) ≠ allY (n + 1) := by
       intro same
       have e := congrFun same i
       simp [PauliWord.combine, oneZ, fieldWord, Ne.symm eq, allY,Pauli.combine] at e
@@ -86,11 +86,11 @@ private theorem field_only {n} (i j : Fin (n+1)) (a : Pauli) (A : ℂ) :
 
 /-- Every exchange bond has zero response between the one-defect test and the
 all-Y word. The transverse X field alone contributes at the defective site. -/
-theorem oneZ_action {n} (c d s t g : ℝ) (A : ℂ) (i : Fin (n+1)) :
+theorem oneZ_action {n} (c d s t g : ℝ) (A : ℂ) (i : Fin (n + 1)) :
     action (canonical c d s t g) (uniformCoeff A) (oneZ i) = ((s*d : ℝ) : ℂ) * (2*Complex.I) * A := by
   have axes (a : Fin 3) : axis a ≠ .I := by fin_cases a <;> decide
   have field (a : Pauli) :
-      (∑ j : Fin (n+1), termResponse (uniformCoeff A) (oneZ i) (placed j (![a] : PauliWord 1))) =
+      (∑ j : Fin (n + 1), termResponse (uniformCoeff A) (oneZ i) (placed j (![a] : PauliWord 1))) =
       if a=.X then (2*Complex.I)*A else 0 := by
     rw [Finset.sum_eq_single i]
     · simp [field_only]

@@ -27,7 +27,8 @@ theorem rank_one_transfer {N n} (size : 2 * (n + 3) + 3 ≤ N) (c d s t g : ℝ)
       (if j=2 then (d : ℂ) * skew z .X * entry Q pos (axis i) (Fin.cons y mid) (z.combine .X) +
         (c : ℂ) * skew z .Z * entry Q pos (axis i) (Fin.cons y mid) (z.combine .Z) else 0) = 0 := by
   have eq := transfer_equation size (canonical c d s t g) Q hc hQ pos i j y z mid
-  fin_cases i <;> fin_cases j <;> simpa [canonical, axis, Fin.sum_univ_three] using eq
+  fin_cases i <;> fin_cases j <;> simp [axis] <;>
+    simpa [canonical, axis, Fin.sum_univ_three] using eq
 
 /-- Conditions on the nine strict endpoint coefficients. The only possible
 endpoint tensors are (d X + c Z) ⊗ Z and Z ⊗ (d X + c Z). -/
@@ -90,7 +91,7 @@ theorem endpoint_shape {N n} (size : 2 * (n + 3) + 3 ≤ N) (c d s t g : ℝ) (h
     simpa [skew, Pauli.phase, Pauli.combine, xy, plusI, hd] using eq
   have zz : (d : ℂ) * entry Q pos .Z w .Z = (c : ℂ) * (entry Q pos .X w .Z + entry Q pos .Z w .X) := by
     have eq := parallel .Y
-    simp [skew, Pauli.phase, Pauli.combine, xx] at eq
+    simp only [skew, Pauli.phase, Pauli.combine, sub_neg_eq_add, xx, mul_zero, zero_sub, mul_neg] at eq
     apply (mul_left_injective₀ (mul_ne_zero NZ (show (2 : ℂ) * Complex.I ≠ 0 by norm_num)))
     linear_combination eq
   exact ⟨xx,xy,yx,yy,yz,zy,zz⟩

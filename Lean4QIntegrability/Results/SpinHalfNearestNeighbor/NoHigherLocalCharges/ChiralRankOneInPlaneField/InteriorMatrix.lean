@@ -32,10 +32,10 @@ theorem eq_of_coeff_eq {m} {A B : Op (Fin 2) (Fin m)} (h : ∀ w : PauliWord m, 
   exact congrArg synthesize (funext h)
 
 /-- The nonempty open segment, keeping the same orientation as the periodic exchange. -/
-noncomputable def nativeSegment {n} (p : Parameters) : Op (Fin 2) (Fin (n+1)) :=
+noncomputable def nativeSegment {n} (p : Parameters) : Op (Fin 2) (Fin (n + 1)) :=
   (∑ a : Fin 3, ∑ b : Fin 3, (p.J a b : ℂ) • ∑ d : Fin n,
     (placed d.castSucc (![axis a, axis b] : PauliWord 2)).matrix) +
-  ∑ a : Fin 3, (p.b a : ℂ) • ∑ d : Fin (n+1), (placed d (![axis a] : PauliWord 1)).matrix
+  ∑ a : Fin 3, (p.b a : ℂ) • ∑ d : Fin (n + 1), (placed d (![axis a] : PauliWord 1)).matrix
 
 private noncomputable def test {m} (w : PauliWord m) (A : Op (Fin 2) (Fin m)) :
     Op (Fin 2) (Fin m) →ₗ[ℂ] ℂ where
@@ -43,16 +43,16 @@ private noncomputable def test {m} (w : PauliWord m) (A : Op (Fin 2) (Fin m)) :
   map_add' H G := by simp [add_mul,mul_add,add_sub_add_comm,PauliWord.coeff_add]
   map_smul' z H := by simp [← smul_sub,PauliWord.coeff_smul]
 
-theorem coeff_native_comm {n} (p : Parameters) (M : PauliWord (n+1) → ℂ) (w : PauliWord (n+1)) :
+theorem coeff_native_comm {n} (p : Parameters) (M : PauliWord (n + 1) → ℂ) (w : PauliWord (n + 1)) :
     w.coeff (nativeSegment p * synthesize M - synthesize M * nativeSegment p) = action p M w := by
-  have word (v : PauliWord (n+1)) : test w (synthesize M) v.matrix = termResponse M w v := by
+  have word (v : PauliWord (n + 1)) : test w (synthesize M) v.matrix = termResponse M w v := by
     change w.coeff (_ - _) = _
     rw [PauliWord.response_eq]
     simp only [PauliWord.response, coeff_synthesize, termResponse]
   change test w (synthesize M) (nativeSegment p) = _
   simp only [nativeSegment, map_add, map_sum, map_smul, smul_eq_mul, action, word]
 
-def firstZ (n : ℕ) : PauliWord (n+1) := Fin.cons .Z (fun _ => .I)
+def firstZ (n : ℕ) : PauliWord (n + 1) := Fin.cons .Z (fun _ => .I)
 
 private theorem anti_response {m} (w v : PauliWord m) (M : PauliWord m → ℂ) :
     w.coeff (v.matrix * synthesize M + synthesize M * v.matrix) =
@@ -67,7 +67,7 @@ private theorem anti_response {m} (w v : PauliWord m) (M : PauliWord m → ℂ) 
     ring
   simpa only [coeff_synthesize] using e
 
-theorem coeff_firstZ_anti {n} (w : PauliWord (n+1)) (M : PauliWord (n+1) → ℂ) :
+theorem coeff_firstZ_anti {n} (w : PauliWord (n + 1)) (M : PauliWord (n + 1) → ℂ) :
     w.coeff ((firstZ n).matrix * synthesize M + synthesize M * (firstZ n).matrix) = axisSum M w := by
   have field : firstZ n = fieldWord 0 .Z := by
     funext i
@@ -82,8 +82,8 @@ theorem coeff_firstZ_anti {n} (w : PauliWord (n+1)) (M : PauliWord (n+1) → ℂ
 
 theorem native_reverse {N n} (size : 2 * (n + 3) + 3 ≤ N) (c d s t g : ℝ) (hd : d ≠ 0)
     (Q : Op (Fin 2) (Fin N)) (hc : Commute (hamiltonian .periodic (canonical c d s t g) N) Q)
-    (hQ : Q ∈ Chain.rangeLE (Fin 2) .periodic N (n+3)) (pos : Fin N) :
-    let M := synthesize (fun u : PauliWord (n+1) => entry Q pos .Z u .X)
+    (hQ : Q ∈ Chain.rangeLE (Fin 2) .periodic N (n + 3)) (pos : Fin N) :
+    let M := synthesize (fun u : PauliWord (n + 1) => entry Q pos .Z u .X)
     let H := nativeSegment (canonical c d s t g)
     H*M = M*H ∧ (firstZ n).matrix * M + M * (firstZ n).matrix = ((-2*s : ℝ) : ℂ) • M := by
   have both := reverse_equations size c d s t g hd Q hc hQ pos

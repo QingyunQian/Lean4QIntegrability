@@ -20,19 +20,19 @@ private theorem truncate_last {n} (i : Fin n) : Fin.init (oneZ i.castSucc) = one
   funext j
   by_cases same : j=i
   · subst j; simp [Fin.init,oneZ]
-  · have ne := fun (e : j.castSucc=i.castSucc) => same (Fin.ext (congrArg (fun q : Fin (n+1) => q.val) e))
+  · have ne := fun (e : j.castSucc=i.castSucc) => same (Fin.ext (congrArg (fun q : Fin (n + 1) => q.val) e))
     simp [Fin.init,oneZ,allY,Function.update_of_ne same,Function.update_of_ne ne]
 
 /-- Successive single-defect rows determine the shorter coefficient, starting
 at the left boundary. The last row forces the common amplitude to vanish. -/
 theorem forward_zero {N n} (size : 2 * (n + 3) + 3 ≤ N) (c d s t g : ℝ) (hd : d ≠ 0) (hs : s ≠ 0)
     (Q : Op (Fin 2) (Fin N)) (hc : Commute (hamiltonian .periodic (canonical c d s t g) N) Q)
-    (hQ : Q ∈ Chain.rangeLE (Fin 2) .periodic N (n+3)) (pos : Fin N) (w : PauliWord (n+1)) :
+    (hQ : Q ∈ Chain.rangeLE (Fin 2) .periodic N (n + 3)) (pos : Fin N) (w : PauliWord (n + 1)) :
     entry Q pos .X w .Z = 0 := by
   classical
-  let A := entry Q pos .X (allY (n+1)) .Z
+  let A := entry Q pos .X (allY (n + 1)) .Z
   let B := ((s*d : ℝ) : ℂ)*A
-  have row (j : Fin N) (i : Fin (n+1)) :
+  have row (j : Fin N) (i : Fin (n + 1)) :
       B + (if i=0 then 0 else lowerPair Q (offset j 1) c d (Fin.tail (oneZ i))) +
         (if i=Fin.last n then (d : ℂ)*alpha Q j n else -lowerPair Q j c d (Fin.init (oneZ i))) = 0 :=
     defect_equation size c d s t g hd Q hc hQ j pos i
@@ -47,9 +47,9 @@ theorem forward_zero {N n} (size : 2 * (n + 3) + 3 ≤ N) (c d s t g : ℝ) (hd 
       push_cast
       linear_combination -eq
     | succ k ih =>
-      let i : Fin n := ⟨k+1,bound⟩
+      let i : Fin n := ⟨k + 1,bound⟩
       let previous : Fin n := ⟨k,by omega⟩
-      have other : i.castSucc ≠ 0 := by intro z; have e := congrArg Fin.val z; change k+1=0 at e; omega
+      have other : i.castSucc ≠ 0 := by intro z; have e := congrArg Fin.val z; change k + 1=0 at e; omega
       have eq := row j i.castSucc
       rw [ite_eq_right other, ite_eq_right (Fin.castSucc_ne_last i), truncate_last] at eq
       have prior : Fin.tail (oneZ i.castSucc) = oneZ previous := truncate_first previous
@@ -57,7 +57,7 @@ theorem forward_zero {N n} (size : 2 * (n + 3) + 3 ≤ N) (c d s t g : ℝ) (hd 
       change lowerPair Q j c d (oneZ i) = _
       push_cast
       linear_combination -eq
-  have left (i : Fin (n+1)) (j : Fin N) :
+  have left (i : Fin (n + 1)) (j : Fin N) :
       (if i=0 then 0 else lowerPair Q (offset j 1) c d (Fin.tail (oneZ i))) = (i.val:ℂ)*B := by
     refine Fin.cases ?_ (fun prev => ?_) i
     · simp
@@ -73,7 +73,7 @@ theorem forward_zero {N n} (size : 2 * (n + 3) + 3 ≤ N) (c d s t g : ℝ) (hd 
   have bzero := (mul_eq_zero.mp vanishes).resolve_left (by exact_mod_cast (show (n:ℝ)+2 ≠ 0 by positivity))
   have azero : A = 0 := (mul_eq_zero.mp bzero).resolve_left (Complex.ofReal_ne_zero.mpr (mul_ne_zero hs hd))
   have form := forward_shape size c d s t g hd Q hc hQ pos pos w
-  change entry Q pos .X w .Z = if w=allY (n+1) then A else 0 at form
+  change entry Q pos .X w .Z = if w=allY (n + 1) then A else 0 at form
   simpa only [azero, ite_self] using form
 
 end Lean4QIntegrability.SpinHalfNearestNeighbor.RankOnePeriodic
