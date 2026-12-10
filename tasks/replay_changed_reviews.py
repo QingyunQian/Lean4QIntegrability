@@ -16,8 +16,15 @@ commit that passed gives the same result again. This command measures a change f
 - a Lean module reaches the entries whose registered module imports it;
 - an entry of the literature library reaches the entries whose specification names it.
 
-The measure is sound only from a base where every review passed. The default branch
-is that base: each push to it runs `--all`, which is `review_lean.py check`.
+The measure is sound only from a commit where every review passed. A pull request is
+measured from the default branch. A push to that branch is measured with `--since`
+from the newest commit of it where this job passed, see tasks/last_verified.py, and a
+run of a night or by hand runs `--all`, which is `review_lean.py check`.
+
+`--since` moves only the measure. A replay still compares the declaration of a
+criterion with the one at `--base`, the commit just before the change: the crosswalk
+of a criterion names the declaration it was issued against, and a criterion that
+changed twice since an older commit would name another one.
 
 This file is no review tool that a signed report binds, see `policy` in review_lean.py.
 """
@@ -339,11 +346,13 @@ def sessions(folder):
     return found
 
 
-def replay(scope):
+def replay(scope, base=None):
     """Replay the selected reviews as `review_lean.py check` replays all of them.
 
     The sessions of the reviews that are not replayed count as seen, so a session
-    that a changed report shares with an unchanged one is still refused.
+    that a changed report shares with an unchanged one is still refused. `base` is the
+    commit that a replay compares a criterion declaration with, by default the one
+    the change was measured from.
     """
     import review_lean
     from lean_review import conditions
@@ -355,7 +364,9 @@ def replay(scope):
             seen.update(sessions(report_folder(scope.work, r)))
     review_lean.command(["lake", "build", "--wfail"])
     decisions = [
-        review_lean.review_target(name, boundary, scope.work, None, scope.base, seen)
+        review_lean.review_target(
+            name, boundary, scope.work, None, scope.base if base is None else base, seen
+        )
         if boundary
         else conditions.review(name, subdomain, scope.work, None, seen)
         for name, boundary, subdomain in selected
@@ -378,18 +389,31 @@ def plan(base):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--base", required=True, help="A commit where every review passed")
+    parser.add_argument(
+        "--base",
+        required=True,
+        help="The commit before the change, where every review passed unless --since "
+        "names an earlier one",
+    )
+    parser.add_argument(
+        "--since",
+        help="Measure the change from this commit, where every review passed, "
+        "instead of --base",
+    )
     parser.add_argument("--all", action="store_true", help="Replay every review")
     parser.add_argument("--plan", action="store_true", help="Say what would run, and stop")
     parser.add_argument(
         "--output", type=Path, help="With --plan, append lean_review=true or false here"
     )
     args = parser.parse_args()
-    base = git("rev-parse", "--verify", "--end-of-options", args.base + "^{commit}").strip()
+    def commit(name):
+        return git("rev-parse", "--verify", "--end-of-options", name + "^{commit}").strip()
+
+    base = commit(args.base)
     check = [sys.executable, "tasks/review_lean.py", "check", "--base", base]
     if args.all:
         return subprocess.call(check, cwd=ROOT)
-    scope, failure = plan(base)
+    scope, failure = plan(commit(args.since) if args.since else base)
     if scope is None:
         print(f"The change could not be measured, so every review is replayed. {failure}")
     else:
@@ -406,7 +430,7 @@ def main():
         return subprocess.call(check, cwd=ROOT)
     if not scope.selected:
         return 0
-    return replay(scope)
+    return replay(scope, base)
 
 
 if __name__ == "__main__":

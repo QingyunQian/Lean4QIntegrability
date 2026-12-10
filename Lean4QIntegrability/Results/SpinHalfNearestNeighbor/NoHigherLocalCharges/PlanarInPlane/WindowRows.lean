@@ -101,6 +101,27 @@ private theorem sum_window {N m} (hm : m ≤ N) (s : Fin N) (f : Fin N → ℂ)
   by_contra! h
   exact miss (Finset.mem_image.mpr ⟨⟨d.val, h⟩, Finset.mem_univ _, e⟩)
 
+/-- The maximal-window formula with its actual commutator coefficient. -/
+theorem maximal_window_coefficient {N n} (hN : 2 * (n + 2) ≤ N) (p : Parameters)
+    {Q : Op (Fin 2) (Fin N)} (hQ : Q ∈ Chain.rangeLE (Fin 2) .periodic N (n + 2))
+    (s : Fin N) (v : PauliWord (n + 2)) (hl : v 0 ≠ .I) (hr : v (Fin.last (n + 1)) ≠ .I) :
+    (placed s v).coeff ⁅hamiltonian .periodic p N, Q⁆ =
+    (∑ a, ∑ b, (p.J a b : ℂ) * ∑ d : Fin (n + 1),
+      (placed s v).response (placed (offset s d.val) ![axis a, axis b]) Q) +
+    (∑ a, (p.b a : ℂ) * ∑ d : Fin (n + 2),
+      (placed s v).response (placed (offset s d.val) ![axis a]) Q) := by
+  have bond (a b : Fin 3) := sum_window (by omega : n + 1 ≤ N) s
+    (fun j => (placed s v).response (placed j ![axis a, axis b]) Q)
+    (fun d hd => exterior_bond_zero hN s v hl hr d hd _ _ (XYZZeroField.axis_ne_I a)
+      (XYZZeroField.axis_ne_I b) hQ)
+  have field (a : Fin 3) := sum_window (by omega : n + 2 ≤ N) s
+    (fun j => (placed s v).response (placed j ![axis a]) Q) (fun d hd => by
+      have outside := placed_outside s v (offset s d.val)
+        (by simpa [relative_offset, Nat.mod_eq_of_lt d.isLt] using hd)
+      rw [field_response, outside]
+      cases axis a <;> simp [Pauli.phase])
+  simpa only [bond, field] using commutator_row (Q := Q) (by omega) p (placed s v)
+
 /-- The original Hamiltonian tested on a maximal interval has the sum of its
 open bonds and site fields in that window, with the original ring's Pauli
 coefficients. Both ends of the window can cross the chosen ring origin. -/
@@ -111,17 +132,7 @@ theorem maximal_window {N n} (hN : 2 * (n + 2) ≤ N) (p : Parameters)
       (placed s v).response (placed (offset s d.val) ![axis a, axis b]) Q) +
     (∑ a, (p.b a : ℂ) * ∑ d : Fin (n + 2),
       (placed s v).response (placed (offset s d.val) ![axis a]) Q) = 0 := by
-  have bond (a b : Fin 3) := sum_window (by omega : n + 1 ≤ N) s
-    (fun j => (placed s v).response (placed j ![axis a, axis b]) Q)
-    (fun d hd => exterior_bond_zero hN s v hl hr d hd _ _ (XYZZeroField.axis_ne_I a)
-      (XYZZeroField.axis_ne_I b) hQ.1)
-  have field (a : Fin 3) := sum_window (by omega : n + 2 ≤ N) s
-    (fun j => (placed s v).response (placed j ![axis a]) Q) (fun d hd => by
-      have outside := placed_outside s v (offset s d.val)
-        (by simpa [relative_offset, Nat.mod_eq_of_lt d.isLt] using hd)
-      rw [field_response, outside]
-      cases axis a <;> simp [Pauli.phase])
-  simpa only [bond, field] using conservation_row (by omega) p hQ.2 (placed s v)
+  rw [← maximal_window_coefficient hN p hQ.1 s v hl hr, hQ.2.lie_eq, PauliWord.coeff_zero]
 
 private theorem trim_bond_sum (n : ℕ) (f : Fin (n + 2) → ℂ)
     (mid : ∀ i, 0 < i.val → i.val < n + 1 → f i = 0) :
@@ -154,14 +165,13 @@ theorem field_input_nonidentity (x a : Pauli) (hz : x.phase a - a.phase x ≠ 0)
     x.combine a ≠ .I := by
   cases a <;> cases x <;> simp_all [Pauli.phase, Pauli.combine]
 
-/-- At one site beyond the allowed range, a nonzero field response cannot
-erase an endpoint, and an interior bond cannot touch either endpoint.
-Only the two extensions by one bond remain in the physical row. -/
-theorem extension_end_row {N n} (hN : 2 * (n + 3) ≤ N) (p : Parameters)
-    {Q : Op (Fin 2) (Fin N)} (hQ : Chain.IsLocalCharge .periodic (n + 2) (hamiltonian .periodic p N) Q)
+/-- The coefficient one site beyond the range of an arbitrary candidate. -/
+theorem extension_end_coefficient {N n} (hN : 2 * (n + 3) ≤ N) (p : Parameters)
+    {Q : Op (Fin 2) (Fin N)} (hQ : Q ∈ Chain.rangeLE (Fin 2) .periodic N (n + 2))
     (s : Fin N) (v : PauliWord (n + 3)) (hl : v 0 ≠ .I) (hr : v (Fin.last (n + 2)) ≠ .I) :
+    (placed s v).coeff ⁅hamiltonian .periodic p N, Q⁆ =
     ∑ a, ∑ b, (p.J a b : ℂ) * ((placed s v).response (placed s ![axis a, axis b]) Q +
-      (placed s v).response (placed (offset s (n + 1)) ![axis a, axis b]) Q) = 0 := by
+      (placed s v).response (placed (offset s (n + 1)) ![axis a, axis b]) Q) := by
   let w := placed s v
   let last := offset s (n + 2)
   have room : n + 3 ≤ N := by omega
@@ -170,7 +180,7 @@ theorem extension_end_row {N n} (hN : 2 * (n + 3) ≤ N) (p : Parameters)
     rwa [e]
   have val₁ : w last ≠ .I := fun e => hr ((placed_at s v room (Fin.last (n + 2))).symm.trans e)
   have vanish (u : PauliWord N) (a : u s ≠ .I) (b : u last ≠ .I) : u.coeff Q = 0 :=
-    PauliWord.coeff_eq_zero_of_not_within hQ.1 _ (far_pair (by omega) s u a b)
+    PauliWord.coeff_eq_zero_of_not_within hQ _ (far_pair (by omega) s u a b)
   have field (a : Fin 3) (d : Fin N) : w.response (placed d ![axis a]) Q = 0 := by
     rw [field_response]
     by_cases hz : (w d).phase (axis a) - (axis a).phase (w d) = 0
@@ -200,13 +210,22 @@ theorem extension_end_row {N n} (hN : 2 * (n + 3) ≤ N) (p : Parameters)
       simpa [PauliWord.combine, bond_letters (by omega : 2 ≤ N), j, offset_add,
         one.2, two.2, combine_I] using val₁)
     rw [z, mul_zero])
-  have wider : Chain.IsLocalCharge .periodic (n + 3) (hamiltonian .periodic p N) Q :=
-    ⟨Chain.rangeLE_mono (by omega : n + 2 ≤ n + 3) hQ.1, hQ.2⟩
-  have row := maximal_window (n := n + 1) hN p wider s v hl hr
-  change (∑ a, ∑ b, _ * ∑ d : Fin (n + 2),
+  have row := maximal_window_coefficient (n := n + 1) hN p
+    (Chain.rangeLE_mono (by omega : n + 2 ≤ n + 3) hQ) s v hl hr
+  change w.coeff ⁅hamiltonian .periodic p N, Q⁆ = (∑ a, ∑ b, _ * ∑ d : Fin (n + 2),
     w.response (placed (offset s d.val) ![axis a, axis b]) Q) +
-    (∑ a, _ * ∑ d : Fin (n + 3), w.response (placed (offset s d.val) ![axis a]) Q) = 0 at row
+    (∑ a, _ * ∑ d : Fin (n + 3), w.response (placed (offset s d.val) ![axis a]) Q) at row
   simpa only [field, Finset.sum_const_zero, mul_zero, add_zero, trim, Fin.val_zero,
     Fin.val_last, Chain.offset_zero] using row
+
+/-- At one site beyond the allowed range, a nonzero field response cannot
+erase an endpoint, and an interior bond cannot touch either endpoint.
+Only the two extensions by one bond remain in the physical row. -/
+theorem extension_end_row {N n} (hN : 2 * (n + 3) ≤ N) (p : Parameters)
+    {Q : Op (Fin 2) (Fin N)} (hQ : Chain.IsLocalCharge .periodic (n + 2) (hamiltonian .periodic p N) Q)
+    (s : Fin N) (v : PauliWord (n + 3)) (hl : v 0 ≠ .I) (hr : v (Fin.last (n + 2)) ≠ .I) :
+    ∑ a, ∑ b, (p.J a b : ℂ) * ((placed s v).response (placed s ![axis a, axis b]) Q +
+      (placed s v).response (placed (offset s (n + 1)) ![axis a, axis b]) Q) = 0 := by
+  rw [← extension_end_coefficient hN p hQ.1 s v hl hr, hQ.2.lie_eq, PauliWord.coeff_zero]
 
 end Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.PlanarInPlane

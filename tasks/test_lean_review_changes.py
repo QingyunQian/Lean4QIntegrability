@@ -383,6 +383,27 @@ class ReplayTests(unittest.TestCase):
         # The sessions of the reviews that are not replayed are already seen.
         self.assertEqual(calls[0][3], {"s-periodic", "s-criterion"})
 
+    def test_a_criterion_is_compared_with_the_commit_before_the_change(self):
+        # The change is measured from an earlier commit. The crosswalk of a criterion
+        # was issued against the declaration just before the change.
+        import review_lean
+        from lean_review import conditions
+
+        found = scope({REPORTS + "/demo_chain/openFree/report.json": "M"})
+        found.work = self.work
+        bases = []
+        with (
+            patch.object(review_lean, "command"),
+            patch.object(
+                review_lean,
+                "review_target",
+                lambda name, boundary, work, key, base, seen: bases.append(base) or "pass",
+            ),
+            patch.object(conditions, "review", lambda *args: "pass"),
+        ):
+            self.assertEqual(replay_changed_reviews.replay(found, "before"), 0)
+        self.assertEqual(bases, ["before"])
+
     def test_the_status_is_that_of_a_check(self):
         changed = {"catalog/models/demo_chain.md": "M"}
         done = {PERIODIC: "pass", OPEN: "units_approved", NONZERO: "pass"}
@@ -437,6 +458,30 @@ class CommandTests(unittest.TestCase):
             found, failure = replay_changed_reviews.plan("base")
         self.assertIsNone(found)
         self.assertEqual(failure, "ValueError: missing review")
+
+    def test_since_moves_the_measure_and_not_the_base(self):
+        measured = []
+
+        def plan(base):
+            measured.append(base)
+            return scope({"catalog/models/demo_chain.md": "M"}), None
+
+        named = lambda *args: args[-1].removesuffix("^{commit}") + "\n"
+        out = io.StringIO()
+        with (
+            patch.object(
+                sys,
+                "argv",
+                ["replay_changed_reviews.py", "--base", "before", "--since", "verified"],
+            ),
+            patch.object(replay_changed_reviews, "git", named),
+            patch.object(replay_changed_reviews, "plan", plan),
+            patch.object(replay_changed_reviews, "replay", return_value=0) as replay,
+            contextlib.redirect_stdout(out),
+        ):
+            self.assertEqual(replay_changed_reviews.main(), 0)
+        self.assertEqual(measured, ["verified"])
+        self.assertEqual(replay.call_args.args[1], "before")
 
     def test_every_review_or_none_needs_no_selection(self):
         with patch.object(replay_changed_reviews.subprocess, "call", return_value=0) as call:
