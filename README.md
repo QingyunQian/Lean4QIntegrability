@@ -8,6 +8,8 @@ Lean4QIntegrability formalizes the models and criteria studied in quantum integr
 
 We hope to turn the conclusions in the literature about integrability and nonintegrability into verified theorems, one at a time, and to let people and AI reach new conclusions faster on these precise propositions.
 
+**To see the results so far, open the [results site](https://rainshed.github.io/Lean4QIntegrability/).** It has one table per model. A row is a familiar chain with its Hamiltonian, a column is a criterion, and a cell says whether the criterion holds there and whether the proof is verified.
+
 ## Taking part
 
 A different person can take each step, and you are welcome to do just one.
@@ -42,8 +44,8 @@ The verifier can confirm that a proof is valid. It cannot confirm that the propo
 
 Models, criteria, expected results and proofs all enter the repository one at a time through public submission and review. CI regenerates the pages below after each merge, so they always match the contents of the repository.
 
-- [Results site](https://rainshed.github.io/Lean4QIntegrability/): one table per model, showing the Hamiltonian, the parameter values and the criterion behind each expected result.
-- [Current status](STATUS.md): how far each model, criterion and expected result has come.
+- [Results site](https://rainshed.github.io/Lean4QIntegrability/): the place to read the results. Select a cell of a table to see the Hamiltonian, the parameter values, what the criterion tests and what the result says.
+- [Current status](STATUS.md): how far each model, criterion and expected result has come, and the work that is open.
 - [Model overview](catalog/models/INDEX.md) and [criterion overview](catalog/criteria/INDEX.md): everything in the catalog.
 - [Literature overview](catalog/references/INDEX.md): the works that the catalog cites, and who cites each of them.
 
