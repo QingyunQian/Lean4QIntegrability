@@ -86,6 +86,18 @@ class ExactCaseTests(ChainFixture):
         with self.assertRaisesRegex(ValueError, "unknown on-site catalog entry"):
             checks.site_basis(MODEL)
 
+    def test_on_site_setting_uses_the_model_catalog_id_syntax(self):
+        source = self.document.read_text()
+        for cell, dim in (("[`spinHalf`](../sites.md#spinhalf)", 2), ("`spinOne` (spin-1 basis)", 3)):
+            with self.subTest(cell=cell):
+                self.document.write_text(source.replace("| `spinHalf` |", f"| {cell} |"))
+                self.assertEqual(checks.site_basis(MODEL)[0], dim)
+        for cell in ("spinHalf", "`spinHalf` or `spinOne`", "`spinHalf` and `missingSite`"):
+            with self.subTest(cell=cell):
+                self.document.write_text(source.replace("| `spinHalf` |", f"| {cell} |"))
+                with self.assertRaisesRegex(ValueError, "expected one catalog ID"):
+                    checks.site_basis(MODEL)
+
     def test_open_reference_and_cases_cannot_cover_the_ring(self):
         target = "DemoChain.openFree"
         case = {

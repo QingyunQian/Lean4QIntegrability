@@ -5,6 +5,7 @@ import re
 
 from model_review.evaluate import require
 from review_catalogs import definitions, units
+from status import CODE, settings
 
 from . import packet, registry
 from .packet import ALLOWED, ROOT, TARGETS, WORK, declaration, lean, mapping
@@ -99,15 +100,15 @@ def site_basis(name):
     """The selected site catalog entry and its dimension, both bound by upstream review."""
     source = (packet.ROOT / packet.document_path(name)).read_text()
     hamiltonian = packet.review_sections(name, source, "models")[packet.HAMILTONIAN]
-    rows = [packet.table_cells(line) for line in packet.visible_lines(hamiltonian)]
-    sites = [
-        cells[1] for cells in rows if len(cells) == 2 and cells[0] == "On-site degrees of freedom"
-    ]
-    require(len(sites) == 1, f"{name}: expected one on-site setting in the Hamiltonian")
-    site = re.fullmatch(r"`([A-Za-z0-9_]+)`", sites[0])
+    rows = settings(list(packet.visible_lines(hamiltonian))) or []
+    cells = [value for _, setting, value in rows if setting == "On-site degrees of freedom"]
+    require(len(cells) == 1, f"{name}: expected one on-site setting in the Hamiltonian")
+    entries = CODE.findall(cells[0])
+    require(len(entries) == 1, f"{name}: expected one catalog ID in the on-site setting")
+    site = entries[0]
     catalog = units((packet.ROOT / "catalog/sites.md").read_text())
-    require(site and site[1] in catalog, f"{name}: unknown on-site catalog entry {sites[0]}")
-    body = definitions(catalog[site[1]])
+    require(site in catalog, f"{name}: unknown on-site catalog entry {site}")
+    body = definitions(catalog[site])
     visible = "\n".join(packet.visible_lines(body))
     dimensions = re.findall(r"^\$d\s*=\s*([0-9]+)\$", visible, re.MULTILINE)
     require(len(dimensions) == 1, f"{name}: expected one fixed dimension in the on-site entry")
