@@ -1,0 +1,715 @@
+{
+  "payload": {
+    "stage": "review",
+    "binding": {
+      "policy": "criterion-review-v7",
+      "sections": {
+        "Title and summary": "b3fe1e68c5c264de18643c595d03c6c82783a56c879becfea0305517fc25f89b",
+        "Criterion condition": "fc9a17592e45f09edf8c90d4492b464032c2407ee5257bf45c6622bb8e08eb6d",
+        "Scope": "9ddc30dafaf425ca006dd7f56f8375765b2fdb4481c18a0dbc4daeb188088b20",
+        "Test cases": "fc6e982febd16735b20723ba67e0aaa7bdc6f1896ab3b9798692eebc3d767bc9",
+        "Sources and rationale": "5438b07110bad9674c62bdb75d7181a357e45096163edd68001d67d6b53e4e22"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "84f301ab4e20074aeef3892c743fedcd3ed9fedd0d58b42b91676f472341ef93"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "454fb6640d35744f7b2a5673ea650e415c40a5b2c1b439c43ce5385c58286e0f",
+          "periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc"
+        },
+        "catalog/terms.md": {
+          "General conventions": "4bcd3cffcf0023b5f0bed8989cb3b5503b8b8dfdb9f231cc0a97fa15c3bf7246",
+          "chainFamily": "7dffef8ea07bcc108870ec56b7a7ba5dce70b841c1281c9fdb8aedd55b993a80",
+          "localSpace": "fb7abe121fa93d5d55f7452acdd02c377c5ba722006a9f2524f0e253641758f0",
+          "localCharge": "1646a676864c9937ce01fe7ca8a4ef24ef53821f935a41489de708427a30586b",
+          "densitySum": "81925e882d283f725c725000673ececa50a5fa423eebb3bd93816f45a1ffce54"
+        }
+      },
+      "references": {
+        "Grabowski1995": {
+          "doi": "10.1088/0305-4470/28/17/013",
+          "eprint": "hep-th/9412039",
+          "numbering": "arXiv v1"
+        },
+        "Hokkyo2026": {
+          "doi": "10.1103/y66t-t8zw",
+          "eprint": "2508.20713",
+          "numbering": "arXiv v5"
+        },
+        "Shiraishi2026": {
+          "doi": "10.1103/lcn4-tbcm",
+          "eprint": "2504.14315",
+          "numbering": "arXiv v4"
+        }
+      },
+      "prompts": {
+        "blind.md": "7ac6e3563c192236833abb3c46b72ddd3b604afb37bd988959db963da5e492a0",
+        "audit.md": "587b131eb9a1bfb8295adf0eac364ec664895fec5877d324d696efc56c01066e"
+      }
+    },
+    "freezes": [
+      {
+        "payload": {
+          "stage": "blind",
+          "packet_id": "5323b28b870a37891ae408406db4d291affeb043260850030e6ac377d88c8687",
+          "session": "01a26062-e066-7881-842b-09e9145a276b",
+          "model": "gpt-6.2-sol",
+          "answer": {
+            "packet_id": "5323b28b870a37891ae408406db4d291affeb043260850030e6ac377d88c8687",
+            "applicable": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "atom",
+                    "text": "适用任意符合在位目录一般约定的在位自由度。@H 是取定边界与模型参数值后的一族，S(@H) ⊆ ℤ_{>0} 是其允许尺寸集。"
+                  },
+                  {
+                    "op": "atom",
+                    "text": "Boundary(@H) = periodic。尺寸 N ∈ S(@H) 的站点编号为 0,…,N−1，站点下标按模 N 归约。"
+                  },
+                  {
+                    "op": "atom",
+                    "text": "PhysicalConstraint(@H) = None。每个允许尺寸的物理空间为整个张量积空间 K_N(@H)，判据在该空间上检验。"
+                  },
+                  {
+                    "op": "forall",
+                    "name": "N",
+                    "domain": "S(@H)",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "atom",
+                      "text": "H_N(@H,@N) ∈ localSpace(@H,@N,2) ⊆ End(K_N(@H,@N))，即相互作用范围至多为两个周期连续站点。"
+                    }
+                  },
+                  {
+                    "op": "exists",
+                    "name": "d",
+                    "domain": "Nat",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "and",
+                      "args": [
+                        {
+                          "op": "atom",
+                          "text": "@d ≥ 2，@H 的所有站点和所有允许尺寸共用同一个在位空间 V = ℂ^@d。"
+                        },
+                        {
+                          "op": "forall",
+                          "name": "N",
+                          "domain": "S(@H)",
+                          "depends": [
+                            "H"
+                          ],
+                          "body": {
+                            "op": "atom",
+                            "text": "K_N(@H,@N) = (ℂ^@d)^{⊗@N}，且 H_N(@H,@N) ∈ End(K_N(@H,@N))。"
+                          }
+                        },
+                        {
+                          "op": "forall",
+                          "name": "M",
+                          "domain": "Nat",
+                          "depends": [],
+                          "body": {
+                            "op": "exists",
+                            "name": "N",
+                            "domain": "S(@H)",
+                            "depends": [
+                              "H",
+                              "M"
+                            ],
+                            "body": {
+                              "op": "atom",
+                              "text": "@N ≥ @M。"
+                            }
+                          }
+                        },
+                        {
+                          "op": "forall",
+                          "name": "N",
+                          "domain": "S(@H)",
+                          "depends": [
+                            "H"
+                          ],
+                          "body": {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "H_N(@H,@N)† = H_N(@H,@N) 于 K_N(@H,@N) 上。"
+                              },
+                              {
+                                "op": "atom",
+                                "text": "T_N(@H,@N) H_N(@H,@N) T_N(@H,@N)† = H_N(@H,@N)，其中 T_N(@H,@N) 是 K_N(@H,@N) 上循环平移一个站点的酉算符。"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "op": "exists",
+                          "name": "h",
+                          "domain": "End((ℂ^@d)^{⊗2})",
+                          "depends": [
+                            "H",
+                            "d"
+                          ],
+                          "body": {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@h† = @h 于 (ℂ^@d)^{⊗2} 上。"
+                              },
+                              {
+                                "op": "forall",
+                                "name": "N",
+                                "domain": "S(@H)",
+                                "depends": [
+                                  "H"
+                                ],
+                                "body": {
+                                  "op": "implies",
+                                  "args": [
+                                    {
+                                      "op": "atom",
+                                      "text": "@N ≥ 2。"
+                                    },
+                                    {
+                                      "op": "atom",
+                                      "text": "H_N(@H,@N) = densitySum(@h,@N,periodic) 于 K_N(@H,@N) 上。求和遍历站点 0,…,@N−1，将 @h 的两个因子依次放在当前站点与模 @N 的下一站点，在其余站点放单位算符，每个起点计一次。"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "op": "atom",
+                                "text": "Proj^{HS}_{End₀(ℂ^@d) ⊗ End₀(ℂ^@d)}(@h) ≠ 0，其中 End₀(ℂ^@d) = {A ∈ End(ℂ^@d) ∣ tr(A) = 0}，正交投影在 End((ℂ^@d)^{⊗2}) 的 Hilbert–Schmidt 内积下取。"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "property": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "exists",
+                "name": "B",
+                "domain": "Nat",
+                "depends": [
+                  "H"
+                ],
+                "body": {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "atom",
+                      "text": "@B ≥ 6。"
+                    },
+                    {
+                      "op": "forall",
+                      "name": "N",
+                      "domain": "S(@H)",
+                      "depends": [
+                        "H"
+                      ],
+                      "body": {
+                        "op": "implies",
+                        "args": [
+                          {
+                            "op": "atom",
+                            "text": "@N ≥ @B。"
+                          },
+                          {
+                            "op": "exists",
+                            "name": "Q",
+                            "domain": "End(K_N(@H,@N))",
+                            "depends": [
+                              "H",
+                              "N"
+                            ],
+                            "body": {
+                              "op": "and",
+                              "args": [
+                                {
+                                  "op": "atom",
+                                  "text": "@Q ∈ localSpace(@H,@N,3)，即 @Q 属于全链单位算符及所有支撑在长度至多 3 的周期连续区间内的算符的复线性张成。支撑在区间内指区间外的张量因子上作用为单位算符。"
+                                },
+                                {
+                                  "op": "not",
+                                  "args": [
+                                    {
+                                      "op": "atom",
+                                      "text": "@Q ∈ localSpace(@H,@N,2)，即 @Q 属于按同一周期区间规则以长度 2 为上界所得的复线性张成，其中包含全链单位算符。"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "op": "atom",
+                                  "text": "@Q† = @Q 于 K_N(@H,@N) 上。"
+                                },
+                                {
+                                  "op": "atom",
+                                  "text": "[H_N(@H,@N),@Q] = 0 于 K_N(@H,@N) 上，即 @Q 满足该尺寸的 localCharge 守恒条件。"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "negation": "在 applicable 成立的前提下，足以否定 property 且与其否定等价的证据是：对每个整数 B ≥ 6，给出一个允许尺寸 N ∈ S 且 N ≥ B，并证明在该尺寸的整个物理空间 V^{⊗N} 上，∀Q ∈ ℒ_{N,3}，(Q† = Q ∧ [H_N,Q] = 0) ⇒ Q ∈ ℒ_{N,2}。等价地，可给出趋于无穷的一列这样的坏尺寸，并在每个尺寸验证实线性空间 {Q ∈ ℒ_{N,3} ∣ Q† = Q, [H_N,Q] = 0} 包含于 ℒ_{N,2}。该包含关系须覆盖位置依赖和非平移不变的候选算符。单个或有限多个坏尺寸可被更大的 B 越过。若 applicable 失败，则该输入超出判据适用范围。",
+            "probes": {
+              "case-40": {
+                "situation": "对一族满足 applicable 的 H，设 F ⊆ S 是全部缺少自伴、守恒、确切范围三算符的允许尺寸。已知 F 有限。",
+                "answer": "property 成立。F 为空时取 B = 6，否则取 B = max(6, 1 + max F)。反过来，若 property 成立，则全部坏尺寸都在有限集 S ∩ {1,…,B−1} 内。",
+                "reason": "共同阈值只限制哪些尺寸须通过检验。每个达到阈值的允许尺寸可各自选取 Q，其局部项可随位置和尺寸变化。由于 S 无界，阈值之后仍有允许尺寸。若仅知有限次检验通过，或只知有无界多个好尺寸，则信息不足以推出此处的结论。"
+              },
+              "case-41": {
+                "situation": "对一族满足 applicable 的 H，在任意大的允许尺寸上，自伴且与 H_N 对易的所有 ℒ_{N,3} 元素都属于 ℒ_{N,2}。",
+                "answer": "property 被否定。任给候选 B ≥ 6，都能选到一个 N ∈ S 且 N ≥ B，使所需 Q 的集合为空。",
+                "reason": "坏尺寸集合无界，因而每个阈值都会包含某个坏尺寸。若只排除了某个扇区内的候选、平移不变的候选或由统一密度生成的候选，便仍缺少对全空间中所有候选的排除。若尚未核实 applicable，信息不足以将这一观察判定为适用范围内的失败。"
+              },
+              "contrast": {
+                "situation": "取 d = 2、S = ℤ_{>0}、周期边界和完整张量积空间，令 H_1 = 0，并对 N ≥ 2 取 H_N = ∑_{j=0}^{N−1} Z_j Z_{(j+1) mod N}，其中 Z = diag(1,−1)。共同密度 h = Z ⊗ Z 自伴，其双无迹投影等于自身且非零。",
+                "answer": "此族适用，且 property 以最小许可阈值 B = 6 成立。alternative 在允许尺寸 N = 2 失败。",
+                "reason": "对每个 N ≥ 6，Q = Z_0 Z_1 Z_2 自伴，支撑在三个连续站点上，并与 H_N 的各项对易。它在 Hilbert–Schmidt 内积下与 ℒ_{N,2} 正交，因为每个至多两站点的支撑都遗漏了 Q 的至少一个无迹因子。N = 2 时，ℒ_{2,2} 与 ℒ_{2,3} 都等于全算符空间，差集为空。N = 2 属于此族的允许尺寸，公式中的阈值使这一尺寸无须通过 property 的检验。",
+                "alternative": "对每个允许尺寸 N ∈ S 都要求存在自伴、守恒且确切范围为三的算符。"
+              }
+            },
+            "ambiguities": []
+          }
+        },
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAga8Q9k9uoHTeN6P+GoFSrA/zcMp\n6KH5R60Zc17LfwwxQAAAAQY3JpdGVyaW9uLXJldmlldwAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEAYiNoNajG+ONxTCZheDYHMOF+Cq9iuE+VXazj6zp30WjBJU2\n3m9HmSdEV+BoIGvVVv5sUk77AvFOxGOPr84IEL\n-----END SSH SIGNATURE-----\n"
+      },
+      {
+        "payload": {
+          "stage": "blind",
+          "packet_id": "5323b28b870a37891ae408406db4d291affeb043260850030e6ac377d88c8687",
+          "session": "01a26062-e066-7a41-b921-410f8fc2a40f",
+          "model": "gpt-6.2-sol",
+          "answer": {
+            "packet_id": "5323b28b870a37891ae408406db4d291affeb043260850030e6ac377d88c8687",
+            "applicable": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "exists",
+                "name": "d",
+                "domain": "Nat",
+                "depends": [
+                  "H"
+                ],
+                "body": {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "atom",
+                      "text": "@d ≥ 2，所有允许长度及所有格点共用同一个单点空间 Complex^(@d)。"
+                    },
+                    {
+                      "op": "atom",
+                      "text": "boundary(@H) = periodic，格点按链长取模。"
+                    },
+                    {
+                      "op": "atom",
+                      "text": "physicalConstraint(@H) = None。"
+                    },
+                    {
+                      "op": "forall",
+                      "name": "N",
+                      "domain": "S(@H)",
+                      "depends": [
+                        "H"
+                      ],
+                      "body": {
+                        "op": "atom",
+                        "text": "@H[@N] ∈ localSpace(@H,@N,2)，即相互作用的连续环区间长度至多为 2。"
+                      }
+                    },
+                    {
+                      "op": "forall",
+                      "name": "N",
+                      "domain": "S(@H)",
+                      "depends": [
+                        "H"
+                      ],
+                      "body": {
+                        "op": "and",
+                        "args": [
+                          {
+                            "op": "atom",
+                            "text": "physicalSpace(@H,@N) = (Complex^(@d))^{⊗@N}，取整个张量积空间。"
+                          },
+                          {
+                            "op": "atom",
+                            "text": "@H[@N] ∈ End((Complex^(@d))^{⊗@N})。"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "op": "atom",
+                      "text": "S(@H) ⊆ {1,2,3,…}，且 S(@H) ≠ ∅。"
+                    },
+                    {
+                      "op": "forall",
+                      "name": "M",
+                      "domain": "Nat",
+                      "depends": [],
+                      "body": {
+                        "op": "exists",
+                        "name": "N",
+                        "domain": "S(@H)",
+                        "depends": [
+                          "H",
+                          "M"
+                        ],
+                        "body": {
+                          "op": "atom",
+                          "text": "@N ≥ @M。"
+                        }
+                      }
+                    },
+                    {
+                      "op": "forall",
+                      "name": "N",
+                      "domain": "S(@H)",
+                      "depends": [
+                        "H"
+                      ],
+                      "body": {
+                        "op": "and",
+                        "args": [
+                          {
+                            "op": "atom",
+                            "text": "(@H[@N])† = @H[@N]，伴随取于整个物理空间。"
+                          },
+                          {
+                            "op": "atom",
+                            "text": "单格平移对 End((Complex^(@d))^{⊗@N}) 的共轭作用固定 @H[@N]。"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "op": "exists",
+                      "name": "h",
+                      "domain": "End((Complex^(@d))^{⊗2})",
+                      "depends": [
+                        "H",
+                        "d"
+                      ],
+                      "body": {
+                        "op": "and",
+                        "args": [
+                          {
+                            "op": "atom",
+                            "text": "(@h)† = @h。"
+                          },
+                          {
+                            "op": "forall",
+                            "name": "N",
+                            "domain": "S(@H)",
+                            "depends": [
+                              "H"
+                            ],
+                            "body": {
+                              "op": "implies",
+                              "args": [
+                                {
+                                  "op": "atom",
+                                  "text": "@N ≥ 2。"
+                                },
+                                {
+                                  "op": "atom",
+                                  "text": "@H[@N] = densitySum(@h,periodic,@N)。同一个 @h 按张量因子顺序置于每条有序相邻键，其余格点置恒等。所有 @N 个起点各计一次，格点按 @N 取模。"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "op": "atom",
+                            "text": "Π_HS(@h) ≠ 0，其中 Π_HS 是到 End_0(Complex^(@d)) ⊗ End_0(Complex^(@d)) 的 Hilbert–Schmidt 正交投影，End_0 是单点算符空间中的零迹子空间。"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "property": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "exists",
+                "name": "B",
+                "domain": "Nat",
+                "depends": [
+                  "H"
+                ],
+                "body": {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "atom",
+                      "text": "@B ≥ 6。"
+                    },
+                    {
+                      "op": "forall",
+                      "name": "N",
+                      "domain": "S(@H)",
+                      "depends": [
+                        "H"
+                      ],
+                      "body": {
+                        "op": "implies",
+                        "args": [
+                          {
+                            "op": "atom",
+                            "text": "@N ≥ @B。"
+                          },
+                          {
+                            "op": "exists",
+                            "name": "Q",
+                            "domain": "localSpace(@H,@N,3) \\ localSpace(@H,@N,2)",
+                            "depends": [
+                              "H",
+                              "N"
+                            ],
+                            "body": {
+                              "op": "and",
+                              "args": [
+                                {
+                                  "op": "atom",
+                                  "text": "(@Q)† = @Q，伴随取于整个物理空间。"
+                                },
+                                {
+                                  "op": "atom",
+                                  "text": "[@H[@N], @Q] = 0，等式成立于整个物理空间的算符空间。"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "negation": "设 H 满足 applicable。否定 property 的证据是在任意大的允许长度上证明包含关系：∀M∈Nat，∃N∈S，N≥max{6,M}，且 {Q∈ℒ_{N,3} : Q†=Q 且 [H_N,Q]=0} ⊆ ℒ_{N,2}。这里 ℒ_{N,k} 是整个 (ℂ^d)^{⊗N} 上由恒等算符和支撑于至多 k 个连续环格点的算符张成的复线性空间，包含跨周期接缝的支撑和任意位置依赖的线性组合。对任意候选阈值 B≥6，取 M=B 即得一个允许反例长度。反过来，若每个候选阈值都有一个允许反例长度，取 B=max{6,M} 即得上述证据。",
+            "probes": {
+              "case-40": {
+                "situation": "设 H 满足适用范围。令 F 为所有缺少恰好三体作用范围的自伴守恒量见证的允许长度，题设给出 F 有限。这里恰好三的含义是属于 ℒ_{N,3} 且不属于 ℒ_{N,2}。",
+                "answer": "property 成立。F 为空时取 B=6，否则取 B=max{6,1+max F}。",
+                "reason": "每个允许的 N≥B 都在 F 之外，因而可各自选取满足自伴性和对易性的 Q。反过来，若 property 成立，则全部失败长度都在 {1,…,B−1} 中，所以 F 有限。题设本身只给出守恒量见证的长度分布，适用范围须由各项前提确认。"
+              },
+              "case-41": {
+                "situation": "设 H 满足适用范围。对任意自然数 M，都有允许长度 N≥max{6,M}，在该长度所有属于 ℒ_{N,3} 的自伴守恒量都落入 ℒ_{N,2}。",
+                "answer": "property 在适用范围内被否定。任取候选阈值 B≥6，取 M=B 得到一个失败的允许长度 N≥B。",
+                "reason": "该长度的包含关系排除了局部存在量词所需的见证。有限多个失败长度给不出这项否定，因为阈值可以超过它们。若已经确认某项适用前提失败，则结论是超出适用范围。若适用前提尚未核实，题设只足以给出条件性的判别。"
+              },
+              "contrast": {
+                "alternative": "对每个允许长度 N≥2 都存在 Q∈ℒ_{N,3}∖ℒ_{N,2}，满足 Q†=Q 且 [H_N,Q]=0。",
+                "situation": "取 d=2，S={1,2,3,…}，周期边界和完整张量积物理空间。令 Z=diag(1,−1)，h=Z⊗Z，N≥2 时取 H_N=Σ_{j=0}^{N−1} Z_j Z_{(j+1) mod N}，并取 H_1=0。",
+                "answer": "原 property 以 B=6 成立。相近命题在允许长度 N=2 失败。",
+                "reason": "该族在所有允许长度上自伴且单格平移不变，并以同一个 h 实现 N≥2 的密度和。h 的两个因子都无迹，故二体投影等于 h。每个 N≥6 上的 Q=Z_0 Z_1 Z_2 自伴，并与对角的 H_N 对易。Q 对所有至多两个连续格点支撑的算符及恒等算符都 Hilbert–Schmidt 正交，因为至少有一个 Q 中的无迹 Z 因子在其支撑之外。Q 非零，所以属于 ℒ_{N,3}∖ℒ_{N,2}。N=2 时两个局部空间均为整条链的算符空间，差集为空。"
+              }
+            },
+            "ambiguities": [
+              {
+                "location": "Scope 表的 On-site degrees of freedom = Any 与单点目录的 Entry format",
+                "reading_a": "本次采用。Any 使用通用约定，容许每个符合范围前提的有限维单点张量积类型，维数 d≥2 可随链族选择，在每个固定链族内统一。",
+                "reading_b": "把 Any 严格理解为只覆盖实际列入单点目录的 ID，并额外要求输入链族声明一个有效条目。",
+                "impact": "读法 B 增加目录成员资格要求。给定材料没有列出具体单点条目，所以仅从维数及张量积结构无法确认这一额外要求。读法 A 可直接依据前提 1 与目录通用约定确定输入范围。"
+              }
+            ]
+          }
+        },
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAga8Q9k9uoHTeN6P+GoFSrA/zcMp\n6KH5R60Zc17LfwwxQAAAAQY3JpdGVyaW9uLXJldmlldwAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEDPTEVgTm4V6OUd5myEhV1ldp3j7ha47qLk++vTQFOmA7HKnc\nS4A3kLnPsVl7X+xN3UlM+PvxDBR7TI6iZtkAQM\n-----END SSH SIGNATURE-----\n"
+      }
+    ],
+    "impact": {
+      "previous": null,
+      "changed_sections": [
+        "Criterion condition",
+        "Scope"
+      ],
+      "registrations": {},
+      "model_definitions": {},
+      "clauses": []
+    },
+    "audit": {
+      "review_id": "7d19d5f7cf6c1c127d4b4124e9048391677da52f1fd41699374eb2d9b4f60afb",
+      "session": "01a26064-3f86-7063-9edb-22b3c4cb550a",
+      "model": "gpt-6.2-astra",
+      "checks": {
+        "applicable": {
+          "status": "match",
+          "location": "两份 applicable；Scope 设定表及前提 1–5",
+          "evidence": "固定同一 H，两树都要求 S 为无界正整数集、周期边界、全张量积、统一有限维 d≥2，并在每个允许长度要求 H_N 自伴、单格平移不变、属于 ℒ_{N,2}。两树的 h 都在尺寸量词之外，且投影非零与生成 H_N 都约束同一 h。若 1∈S，H_1 仍受逐尺寸条件约束，密度等式只从 N=2 起生效。右树多写的 S 非空由无界性推出。"
+        },
+        "property": {
+          "status": "match",
+          "location": "Criterion condition 显示公式及其后关于 Q 的两句；两份 property 的 ∃Q",
+          "evidence": "对每个须检验的 N，两树选中的全链算符恰好同时满足 Q∈ℒ_{N,3}、Q∉ℒ_{N,2}、Q†=Q、H_NQ=QH_N。前三站范围指整个算符属于相应复线性张成，故可含不同位置的项，也可有低范围分量，只要整个 Q 不落入 ℒ_{N,2}。两树均允许逐 N 选择 Q，无需平移不变、由 boost 生成或独立于其他守恒量的乘积。"
+        },
+        "negation": {
+          "status": "match",
+          "location": "两份 negation；Criterion condition 的 ∃B、∀N、∃Q",
+          "evidence": "在适用范围内，令 C_N={Q∈ℒ_{N,3} | Q†=Q 且 H_NQ=QH_N}。长度 N 无见证当且仅当 C_N⊆ℒ_{N,2}。第一份对每个 B≥6 要求存在这样的允许 N≥B。第二份对每个 M 要求存在这样的允许 N≥max(6,M)。令 M=B 得第一式，令 B=max(6,M) 得第二式。包含关系覆盖整个物理空间上的全部位置依赖候选。适用前提失败不构成此否定的证据。"
+        },
+        "scope": {
+          "status": "match",
+          "location": "Scope 五行设定及前提 1–5；catalog/boundaries.md 的 periodic 与 catalog/terms.md 的 densitySum",
+          "evidence": "输入是链族。Any 使用通用在位约定，periodic 允许区间跨接缝，None 保留全空间，范围上界是两个连续站点。前提 1 固定全族的 d；2 要求允许长度无界；3 在全部允许长度要求自伴与单格平移对称；4 在 N≥2 对同一自伴 h 的每个有序键计一次；5 取该 h 的双无迹分量。对 N≥3，各无序相邻对彼此不同，将 H_N 投影到某一指定键的双无迹分量、键外取恒等，只有该键的 h⁽²⁾ 有贡献，故 H_N∉ℒ_{N,1}。这也解释了正文为何只主张充分长时恰为二。两树均保留这些约束。"
+        },
+        "symbols": {
+          "status": "match",
+          "location": "Criterion condition、Scope 1–5；catalog/sites.md 的 Sites and basis、Site operators、Multi-site operators；catalog/terms.md 四个所引条目；periodic 条目",
+          "evidence": "H、H_N、S、允许长度 N 来自 chainFamily；M 是前提 2 中任意自然数下界，B 是公式中对一族共用的自然数阈值。d、V、K_N、I 由前提 1 和在位目录确定。j 是键的起点，0 至 N−1 与正文 1 至 N 只差循环重标，h_{j,j+1} 的因子顺序和计数由 densitySum 与 periodic 确定。k 是区间长度上界，ℒ_{N,k} 由 localSpace 定义，Q 的对易条件来自 localCharge，自伴及排除 ℒ_{N,2} 来自正文。† 是全空间或相应键空间上的伴随，[A,B]=AB−BA。T_N 是第一份为前提 3 的循环移位所取的名字。End 是线性自映射空间，End₀ 是迹零子空间，Π_HS(h)、Proj^{HS}(h) 和 h⁽²⁾ 都是前提 5 对内积 tr(A†B) 的指定投影。两份 densitySum 的参数书写次序虽异，其原子文字指定了同样的 h、N 和边界。"
+        },
+        "uniformity": {
+          "status": "match",
+          "location": "Scope 1、2、4；Criterion condition 的量词次序；两树的 depends",
+          "evidence": "先给 H 及 S(H)。d 可依 H，h 可依 H,d，二者都不能逐 N 或逐位置重选。无界性中 M 任意，所选 N 可依 H,M。性质中先选 B(H)≥6，再遍历 S(H) 中所有 N≥B，最后选 Q(H,N)；B 只筛选尺寸，不参与 Q 的算符方程。给定 B 和任意 M，前提 2 保证存在 N∈S 且 N≥max(B,M)，故尾部无界，不能以空真通过。"
+        },
+        "label": {
+          "status": "match",
+          "location": "Title and summary 的 integrable；Sources and rationale 三段；Grabowski–Mathieu v1 §2.1 猜想 1 后一段",
+          "evidence": "两份重建检验的都是三范围守恒量的存在性。项目采用 integrable 作为阳性证据标签。猜想 1 的方向是从可积性推出独立局域荷，作者明确把找到荷视为启发式证据。Hokkyo 定理 1 要求特定 boost 荷，另一篇的二分定理要求各向同性。两项额外前提都不能从两份 property 推出，因此标签的依据与正文给出的证据强度一致。[猜想 1](https://arxiv.org/pdf/hep-th/9412039v1#page=7) [Hokkyo 定理 1](https://arxiv.org/html/2508.20713v5#S2) [各向同性二分定理](https://arxiv.org/html/2504.14315v4#S0.E2)"
+        },
+        "structure:applicable.body": {
+          "status": "match",
+          "location": "第一份 applicable.body 的四个外层合取项及 ∃d 子树；第二份 applicable.body 的 ∃d 及其九个合取项；Scope 表与前提 1–5",
+          "evidence": "两边共同上级为给定的 chainFamily H。左侧在 ∃d 外叙述通用在位约定和正整数尺寸、周期边界、无约束、∀N∈S 的范围上界。右侧把相应条件写在 ∃d 内，通用在位约定由输入、共同的 ℂ^d 及全张量积实现。左侧单个逐 N 原子同时陈述 K_N 的等式与 H_N 的算符类型，右侧同一个 ∀N 下分写两个原子。其余三组量词分别表达无界性、逐 N 的两项对称性条件、共同 h 的三个约束。",
+          "left_to_right": "取左侧 d(H) 作右侧见证。搬入周期、无约束、正长度及 ∀N∈S 的范围条件，在每个 N 分出全空间等式与 End 成员关系。由 M=1 的无界性见证得 S≠∅。每个 M 沿用左侧的 N(H,M)，每个允许 N 沿用 H_N 的自伴与循环移位共轭等式。取同一个 h(H,d)，保留键空间、自伴、对每个允许 N≥2 的有序键和及非零双无迹投影，得到右侧全部合取项。",
+          "right_to_left": "取右侧 d(H)。由全张量积、共同在位空间及给定的链族得到左侧的通用在位与全空间描述；周期、无约束、正长度和 ∀N 的范围上界均可直接提出 ∃d。将每个 N 的物理空间等式与 End 成员关系合为左侧原子，保留 ∀M∃N≥M 的同一见证、所有 N 上的自伴及平移不变性，并将同一 h 及其全部三个条件置于 ∃d 内。舍去冗余的 S≠∅ 即得左树。两个方向都没有令 d 或 h 依赖 N。"
+        },
+        "structure:property.body.body.args[1].body.args[1].domain": {
+          "status": "match",
+          "location": "两份 property 在 N≥B 后的 ∃Q.domain；Criterion condition 的集合差",
+          "evidence": "两个裸定义域确实不同。例如 I 属于左域 End(K_N)，也属于 ℒ_{N,2}，故不属于右域。在各自完整的 ∃Q 作用域中，I 同样被左侧的否定成员条件排除。",
+          "left_to_right": "给定左侧成功的 Q(H,N)，由其主体的头两个条件得到 Q∈ℒ_{N,3}∖ℒ_{N,2}，故同一个 Q 可作右域见证，自伴和对易等式照用。",
+          "right_to_left": "右域是 End(K_N) 的子集，其中每个 Q 都满足左侧主体的正、负成员条件。取该 Q 作左域见证，余下两式由右侧主体给出。"
+        },
+        "structure:property.body.body.args[1].body.args[1].body": {
+          "status": "match",
+          "location": "第一份 ∃Q.body 的四项合取；第二份 ∃Q.body 的两项合取与紧邻的 ∃Q.domain",
+          "evidence": "固定同一个 H、B、允许的 N≥B。左主体的第三、四项分别与右主体的 Q†=Q、[H_N,Q]=0 完全相同，均在 K_N 上成立。左主体的前两项合起来就是右侧绑定的集合差。若脱离右侧定义域，零算符会满足两个等式，故比较必须计入绑定。",
+          "left_to_right": "从左主体的成员与非成员条件取得右域资格，再从四项合取取出自伴和对易两式作为右主体，无须改变 Q。",
+          "right_to_left": "对满足右主体的已绑定 Q，展开其域得 Q∈ℒ_{N,3} 且 Q∉ℒ_{N,2}，附上原有两式即得左主体。故任何给定 N 上，两边同时有见证或同时无见证。"
+        },
+        "probe:1:contrast": {
+          "status": "match",
+          "location": "会话 1，probes.contrast；其 alternative 要求每个 N∈S",
+          "evidence": "取其 S 为全体正整数、H_1=0、h=Z⊗Z 的周期链。共同 h 自伴且双无迹投影等于自身。对 N≥6，Z₀Z₁Z₂ 与所有键项对易且自伴；任一至多两站点的生成项遗漏一个无迹 Z，故与之迹正交。该非零见证有确切范围三，原读法在 B=6 通过。逐一检验全部允许长度的备选读法在 N=2 失败，因为 ℒ_{2,2}=ℒ_{2,3}=End(K₂)。与第一份所报两项结论一致。"
+        },
+        "probe:1:case-40": {
+          "status": "match",
+          "location": "公开 case-40 及其 Expected result；会话 1，probes.case-40",
+          "evidence": "设 F 是全部异常允许长度。若 F 为空，取 6；否则取 max(6,1+max F)。此后每个允许长度都在 F 外，按题设有自伴、守恒、确切范围三的见证。因此公开预期成立。第一份给出相同阈值，并正确指出反向有 F⊆S∩{1,…,B−1}。"
+        },
+        "probe:1:case-41": {
+          "status": "match",
+          "location": "公开 case-41 及其 Expected result；会话 1，probes.case-41",
+          "evidence": "给定任意拟用的 B≥6，从公开题设选取坏的允许长度 N≥B。若该 N 有见证，它既须在 ℒ_{N,2} 外，又因自伴、守恒且属于 ℒ_{N,3} 被题设收入 ℒ_{N,2}，矛盾。第一份据此判定适用范围内失败，且正确要求排除全部候选，仅排除平移不变候选不够。"
+        },
+        "probe:2:contrast": {
+          "status": "match",
+          "location": "会话 2，probes.contrast；其 alternative 要求每个允许的 N≥2",
+          "evidence": "第二份的备选量词从 2 开始。其周期 ZZ 链在 N=2 有两个有序键起点，H₂=2Z₀Z₁，符合共同密度条件，但两个局部空间均为全算符空间，备选命题失败。对每个 N≥6，非零对角串 Z₀Z₁Z₂ 与 H_N 对易、自伴，对所有两站点区间算符及 I 的迹内积为零，故原命题在 B=6 成立。H_1=0 也满足适用前提。"
+        },
+        "probe:2:case-40": {
+          "status": "match",
+          "location": "公开 case-40 及其 Expected result；会话 2，probes.case-40",
+          "evidence": "从公开题设取一个至少为 6 并超过每个异常长度的整数，则其尾部每个允许 N 均可独立取 Q。第二份用 F=∅ 时 B=6、否则 B=max(6,1+max F) 实现该构造，且其“恰好三”明确定义为集合差。其阳性结论以适用前提成立为条件。"
+        },
+        "probe:2:case-41": {
+          "status": "match",
+          "location": "公开 case-41 及其 Expected result；会话 2，probes.case-41",
+          "evidence": "无界多个坏长度意味着对任意 B≥6 都有 N∈S、N≥B，且该处自伴守恒候选全部落在低范围空间，故任何 B 均失败。第二份在自己的 ∀M 形式中代 M=B 得此 N，也正确说明有限多个坏长度可以全部越过。"
+        },
+        "ambiguity:2:1": {
+          "status": "match",
+          "location": "会话 2，ambiguities[0]；会话 1，applicable.body 第一项；Scope 的 Input、Any 和前提 1；catalog/sites.md 首段与 Entry format",
+          "evidence": "两份实际均采用读法 A：给定符合通用张量积约定的链族，各族可有不同 d，每族内共同固定 d≥2。读法 B 会额外要求链族声明已登记 ID，例如对直接给定矩阵与张量积、没有模型设置表的 ZZ 链，B 会因缺少声明而拒收。目录首段的 ID 声明约束模型文档；末段要求 Any 判据只用通用约定、对每个条目均适用。正文输入为 chainFamily，五项前提中没有声明 ID 的条件。因此可排除 B 的额外数学前提。第二份仅列出 B，并未在重建或用例中采用它。"
+        }
+      },
+      "sources": {
+        "source-1.1": {
+          "reference": "Grabowski1995",
+          "status": "match",
+          "locator": "arXiv:hep-th/9412039v1，§1 式 (1.6)，§2.1 猜想 1 及其后说明，§2.2(i)–(iii)，PDF 第 7–9 页。[指定版本](https://arxiv.org/pdf/hep-th/9412039v1#page=7)",
+          "evidence": "猜想 1 明列周期、平移不变、至多最近邻及对所有 N≥3 守恒的非零独立局域荷。§2.2(i) 讨论相对 H 和低阶荷的独立性以及低阶荷的乘积。§2.2(ii) 用只在 N=4,5 守恒的算符说明长度稳定性。项目的 ZZ 例给出实质区别：Z₀Z₁Z₂ 确有范围三，却是三个单点守恒算符的乘积。正文已经说明放宽了独立性，故没有把项目见证误归为论文见证。",
+          "mapping": {
+            "quantifiers": "文献提出可积性蕴含存在跨长度守恒的独立 H₃。项目对一族取一个阈值，此后每个允许 N 分别取 Q_N。",
+            "boundaries": "猜想明确指定平移不变周期链，式 (1.6) 允许单点项与最近邻项。项目的公共键密度可吸收均匀单点项，且额外要求双无迹分量非零。",
+            "sizes": "文献为所有整数 N≥3。项目为无界 S 中所有 N≥B，B≥6，允许有限例外与缺失尺寸。",
+            "normalization": "猜想强调非零和独立。项目以 Q∉ℒ_{N,2} 保证非零，并显式要求自伴，未固定范数。精确范围不蕴含对低阶荷乘积的独立性。",
+            "label": "猜想 1 后的说明把阳性结果作为可积性的线索，仍要求独立证明。项目据此采用 integrable 标签。"
+          }
+        },
+        "source-2.1": {
+          "reference": "Hokkyo2026",
+          "status": "match",
+          "locator": "arXiv:2508.20713v5，§II 式 (1)–(5)、定理 1、推论 2，附录 A。[指定版本](https://arxiv.org/html/2508.20713v5#S2)",
+          "evidence": "式 (2) 固定一项允许的单点修正 C 并定义 boost。式 (5) 给出 Q⁽³⁾=[B_H,H]=−Σ_i[h_{C,i},h_{C,i+1}]。定理 1 以这个 Q⁽³⁾ 守恒为前提，证明递归生成的各项守恒并两两对易。正文准确限定了此结论。取 ZZ 密度及 C=0 时，相邻键对易，式 (5) 为零，而项目仍有非零见证 Z₀Z₁Z₂，故两种见证不能直接互换。",
+          "mapping": {
+            "quantifiers": "对所定 boost，若其三阶荷守恒，则所有 n≥2 的递归荷均守恒且彼此对易。定理后的说明把每阶均有非零最高范围分量限定于相应情形。项目只量化一个可逐尺寸选择的 exact-range-three 荷。",
+            "boundaries": "式 (1)–(5) 先在整数格上处理平移不变的局域和；推论 2 与附录 A 使用相同密度的有限周期化。项目直接在有限周期环上允许位置依赖的 Q。",
+            "sizes": "推论 2 从某一个 N₀≥6 上指定 Q⁽³⁾ 的守恒推出所有 N≥4 且 2≤n,m≤N/2 的相互对易。项目的 B≥6 与逐 N 自由选取 Q 的量词不同。",
+            "normalization": "文献取 Q⁽²⁾=H，以不带 i 的对易子递归。对自伴密度取 C=0 时，式 (5) 反自伴，乘 i 可得自伴算符并保持对易性；乘相位不能保证非零或确切范围三。",
+            "label": "论文证明指定构造的层级对易性。项目一般见证缺少该构造，故此定理只支撑有附加假设的结论。"
+          }
+        },
+        "source-3.1": {
+          "reference": "Shiraishi2026",
+          "status": "match",
+          "locator": "arXiv:2504.14315v4，Setup and main result，式 (1)、(2) 后未编号的 Theorem，式 (3)、(4)；补充材料 §I.3 式 (S.19) 后。[指定版本](https://arxiv.org/html/2504.14315v4#S0.E2)",
+          "evidence": "式 (1) 限定每格为同一自旋 S、相互作用 SU(2) 不变；式 (2) 定义 D=[[h₁₂,h₂₃],h₁₂+h₂₃]。定理以其三站支撑分量 D³ 是否为零区分两种结论，段落正确保留了各向同性限制。存在可核实的版本署名差异：v4 首页和补充材料均署 Mizuki Yamaguchi，所给 DOI 的正式期刊版署 Mizuki Sanatani。条目的姓名取自期刊版，定理定位取自 v4，二者指向同一工作。[v4 首页](https://arxiv.org/html/2504.14315v4) [期刊署名](https://journals.aps.org/prb/abstract/10.1103/lcn4-tbcm)",
+          "mapping": {
+            "quantifiers": "对式 (1) 的平移不变各向同性最近邻自旋链，D³=0 时对每个整数 k≥3 有 k-local 守恒量，D³≠0 时没有非平凡局域守恒量。项目只检验范围三，且其共同 h 可以各向异性。",
+            "boundaries": "原文使用平移求和的体相相互作用，补充材料在 boost 定义后明确略去边界效应；项目则明确规定周期环、模 N 放置及接缝项。",
+            "sizes": "定理中遍历的是荷的作用范围 k，没有给出项目的允许长度集 S、阈值 B 或逐环选取 Q_N 的量词。自旋 S 是在位表示的自旋量子数，与项目表示长度集的 S 含义不同。",
+            "normalization": "式 (3)、(4) 从 Q²=H 递归，Q³ 取相邻密度对易子的和；自伴密度下可乘 i 转成自伴约定。D³ 是式 (2) 的三站分量，与项目对 h 的双无迹投影 h⁽²⁾ 是两个不同对象。",
+            "label": "论文在该各向同性模型类中证明二分。项目将一般阳性结果解释为层级的猜测性证据，未把这项证明推广到其全部输入。"
+          }
+        }
+      }
+    },
+    "result": {
+      "decision": "pass",
+      "fixes": [],
+      "manual": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAga8Q9k9uoHTeN6P+GoFSrA/zcMp\n6KH5R60Zc17LfwwxQAAAAQY3JpdGVyaW9uLXJldmlldwAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAED1UQM43jH6wgyBWHdCuz2PBLNLSPMR3YJLcHtOIoOoE6RRsO\nmX2DpwY0rWl5ljivmhbadCO29ngl46eF5YsJML\n-----END SSH SIGNATURE-----\n"
+}
