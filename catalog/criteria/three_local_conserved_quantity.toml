@@ -1,0 +1,6 @@
+id = "ThreeLocalConservedQuantity"
+module = "Lean4QIntegrability.Criteria.ThreeLocalConservedQuantity.Basic"
+description = "Each sufficiently large allowed ring admits a self-adjoint conserved quantity of exact range three."
+
+[boundaries]
+periodic = "ThreeLocalConservedQuantity.criterion"

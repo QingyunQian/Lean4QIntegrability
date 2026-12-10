@@ -15,8 +15,12 @@ statement.  This tool answers three questions about such a change.
    with the stored ones.  The propositions of relations and of their
    corollaries are among them.  With `--base` it replays the receipts that the
    change since that revision reaches, among them each receipt that the change
-   itself adds or edits; without it, every receipt.  `--check` also resolves
-   the Lean names that the catalog pages and guides cite.
+   itself adds or edits; without it, every receipt.  A registry reaches a
+   receipt through what is generated from it: the Lean file of the statement,
+   which is committed and must be current, and the entry of the target in the
+   generated index, which is compared with the one at that revision.  Receipts
+   are replayed side by side, `--jobs` at a time.  `--check` also resolves the
+   Lean names that the catalog pages and guides cite.
 3. Does Core still hold only what models and criteria share?  `--report` lists
    the changed declarations, the registered entries they reach and how many
    entries use each Core definition.  This part only informs.
@@ -24,12 +28,16 @@ statement.  This tool answers three questions about such a change.
 
 import argparse
 import hashlib
+import io
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import tomllib
@@ -42,7 +50,7 @@ from catalog_paths import (
     mappings,
     proof_targets,
 )
-from generate import catalog
+from generate import catalog, sync
 from generate import targets as generated_targets
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,13 +68,8 @@ PROOF_FILES = (
     "tasks/generate.py",
     "tasks/catalog_paths.py",
 )
-# A `[relation]` table of the knowledge catalogue states a proposition too.
-REGISTRIES = (
-    "tasks/registry/",
-    "catalog/models/",
-    "catalog/criteria/",
-    "catalog/knowledge/",
-)
+# A runner of GitHub has four cores; a replay holds two proof exports in memory.
+JOBS = 4
 RESULTS = "catalog/results/"
 # One file per verification target, named after it.
 TARGETS = "verifier/targets/"
@@ -284,16 +287,74 @@ def registered_target(path):
 
 
 def reaches_every_proof(path):
-    """Whether a change to this path can alter any statement or any proof."""
+    """Whether a change to this path can alter any statement or any proof.
+
+    A registry is not among them.  It reaches a proof only through what is generated
+    from it, and `restated` and the import graph follow both.
+    """
     if path in PROOF_FILES:
         return True
-    if path.startswith("verifier/"):
-        return registered_target(path) is None
-    return (
-        path.startswith(REGISTRIES)
-        and path.endswith(".toml")
-        and not path.endswith(".i18n.toml")
-    )
+    return path.startswith("verifier/") and registered_target(path) is None
+
+
+def index_at(revision):
+    """The generated index at a Git revision, listed by the generator of that revision.
+
+    None if it cannot be listed.  The index names, for each target, the module and the
+    statement that are verified and the proof composed for a corollary.
+    """
+    try:
+        with tempfile.TemporaryDirectory(prefix="core-base-") as folder:
+            tree = subprocess.run(
+                ["git", "archive", "--format=tar", revision],
+                cwd=ROOT,
+                capture_output=True,
+                check=True,
+            ).stdout
+            with tarfile.open(fileobj=io.BytesIO(tree)) as archive:
+                archive.extractall(folder, filter="data")
+            listed = subprocess.run(
+                [sys.executable, "tasks/generate.py", "--list"],
+                cwd=folder,
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout
+        index = json.loads(listed)
+    except (OSError, subprocess.CalledProcessError, tarfile.TarError, ValueError):
+        return None
+    return index if isinstance(index, dict) else None
+
+
+def restated(old, new):
+    """The targets whose entry of the generated index differs, or None if `old` is unknown.
+
+    A registry, a catalogue page or the generator changes what is verified for a target
+    only by changing this entry or a generated Lean file.
+    """
+    if old is None:
+        return None
+    # `old` was read from JSON, so `new` is compared in the same form.
+    new = json.loads(json.dumps(new))
+    return {name for name in {*old, *new} if old.get(name) != new.get(name)}
+
+
+def generated_files_problem():
+    """Why the generated Lean files do not state the registries, or None if they do.
+
+    The import graph follows a registry through these files, so they must be current.
+    """
+    try:
+        stale = sync(check=True)
+    except ValueError as error:
+        return str(error)
+    if stale:
+        return (
+            "stale generated target: "
+            + ", ".join(str(path.relative_to(ROOT)) for path in stale)
+            + ": run python3 tasks/generate.py"
+        )
+    return None
 
 
 def affects_proofs(paths):
@@ -380,21 +441,25 @@ def imported(modules, root=None):
     return found
 
 
-def reached_receipts(paths, proved, root=None):
+def reached_receipts(paths, proved, restated, root=None):
     """The proved targets whose receipts a change reaches, or None for all of them.
 
-    - The toolchain, the dependencies, the generator, a registry or the verifier
-      reaches every receipt.
+    - The toolchain, the dependencies, the generator or the verifier reaches every
+      receipt.
     - A file of verifier/targets/ reaches the target it registers.
-    - A Lean module reaches the targets whose statement or proof imports it.
+    - A Lean module reaches the targets whose statement or proof imports it.  A
+      generated proposition is such a module, so a registry that adds a proposition to
+      a file reaches the targets stated in that file.
+    - A target in `restated`, whose entry of the generated index changed, is reached.
+      If `restated` is None the entries could not be compared and every receipt is.
     - A receipt reaches its own target.
 
     The measure is sound only from a base where every receipt matched.  The default
     branch is that base: each push to it replays every receipt.
     """
-    if any(reaches_every_proof(path) for path in paths):
+    if restated is None or any(reaches_every_proof(path) for path in paths):
         return None
-    reached = set()
+    reached = set(restated)
     modules = set()
     for path in paths:
         if registered_target(path):
@@ -420,7 +485,40 @@ def receipt_differences(stored, fresh):
     return [key for key in RECEIPT_KEYS if stored.get(key) != fresh.get(key)]
 
 
-def check_receipts(base):
+def replay(target, stored):
+    """The receipt keys in which a fresh verification of a target differs, or why it failed.
+
+    The caller has built the modules of the target.
+    """
+    with tempfile.TemporaryDirectory(prefix="core-check-") as folder:
+        fresh = Path(folder) / "receipt.json"
+        run = subprocess.run(
+            [
+                sys.executable,
+                "verifier/check.py",
+                target,
+                "--self-test",
+                "--skip-build",
+                "--receipt",
+                str(fresh),
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if run.returncode:
+            return ["verification failed: " + (run.stdout + run.stderr)[-1500:]]
+        try:
+            receipt = json.loads(stored.read_text())
+        except ValueError:
+            receipt = None
+        if not isinstance(receipt, dict):
+            return ["the stored receipt is no JSON object"]
+        return receipt_differences(receipt, json.loads(fresh.read_text()))
+
+
+def check_receipts(base, jobs=None):
     """(receipts to renew, receipts without a proof), each with what was found."""
     results = ROOT / RESULTS
     targets = proof_targets(ROOT)
@@ -434,55 +532,53 @@ def check_receipts(base):
     orphans = orphan_receipts(targets, results, generated)
     chosen = None
     if base is not None:
-        chosen = reached_receipts(affects_proofs(changed_paths(base)), proved)
+        paths = affects_proofs(changed_paths(base))
+        index = None
+        if not any(reaches_every_proof(path) for path in paths):
+            index = index_at(base)
+            if index is None:
+                print(
+                    f"The generated index at {base} cannot be listed; "
+                    "every receipt is replayed.",
+                    flush=True,
+                )
+        chosen = reached_receipts(paths, proved, restated(index, generated))
         if chosen is not None and not chosen:
             print("No change reaches a statement, a proof or a receipt; none replayed.")
             return stale, orphans
+    waiting = []
     for target in proved:
-        path = results / f"{target}.json"
-        if not path.exists():
+        if not (results / f"{target}.json").exists():
             continue
         if chosen is not None and target not in chosen:
             print(f"{target}: unchanged since {base}, not replayed")
             continue
-        with tempfile.TemporaryDirectory(prefix="core-check-") as folder:
-            fresh = Path(folder) / "receipt.json"
-            run = subprocess.run(
-                [
-                    sys.executable,
-                    "verifier/check.py",
-                    target,
-                    "--self-test",
-                    "--receipt",
-                    str(fresh),
-                ],
-                cwd=ROOT,
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            if run.returncode:
-                stale.append(
-                    (
-                        target,
-                        ["verification failed: " + (run.stdout + run.stderr)[-1500:]],
-                    )
-                )
-                continue
-            try:
-                stored = json.loads(path.read_text())
-            except ValueError:
-                stored = None
-            if not isinstance(stored, dict):
-                stale.append((target, ["the stored receipt is no JSON object"]))
-                continue
-            keys = receipt_differences(stored, json.loads(fresh.read_text()))
-        print(
-            f"{target}: "
-            + ("matches its receipt" if not keys else "differs in " + ", ".join(keys))
-        )
-        if keys:
-            stale.append((target, keys))
+        waiting.append(target)
+    if not waiting:
+        return stale, orphans
+    # One build for all of them. Each replay then only reads what was built, so the
+    # replays can run side by side.
+    modules = sorted({module for target in waiting for module in proved[target]})
+    subprocess.run(
+        [lake(), "build", *modules], cwd=ROOT, check=True, stdout=sys.stderr
+    )
+
+    def found(target):
+        keys = replay(target, results / f"{target}.json")
+        if not keys:
+            verdict = "matches its receipt"
+        elif keys[0].startswith("verification failed"):
+            verdict = "verification failed"
+        else:
+            verdict = "differs in " + ", ".join(keys)
+        print(f"{target}: {verdict}", flush=True)
+        return keys
+
+    workers = max(1, jobs or min(JOBS, os.cpu_count() or 1))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for target, keys in zip(waiting, pool.map(found, waiting)):
+            if keys:
+                stale.append((target, keys))
     return stale, orphans
 
 
@@ -597,12 +693,22 @@ def main():
         "--base",
         help="with --receipts: replay only the receipts that the change since this revision reaches",
     )
+    parser.add_argument(
+        "--jobs",
+        type=int,
+        help="with --receipts: how many receipts to replay side by side "
+        f"(default: one for each core, {JOBS} at most)",
+    )
     args = parser.parse_args()
     if args.report:
         print(report(args.report), end="")
         return 0
     if args.receipts:
-        stale, orphans = check_receipts(args.base)
+        problem = generated_files_problem()
+        if problem:
+            print(problem, file=sys.stderr)
+            return 1
+        stale, orphans = check_receipts(args.base, args.jobs)
         for target, keys in stale:
             print(
                 f"Receipt for {target} must be renewed: {', '.join(keys)}\n"

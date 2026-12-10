@@ -1,0 +1,28 @@
+import Lean4QIntegrability.Criteria.GeneralizedReshetikhinCondition.Basic
+
+open Lean4QIntegrability Lean4QIntegrability.GeneralizedReshetikhinCondition
+namespace ReviewChecks
+
+private abbrev Test (H : ChainFamily .periodic) :=
+  Op (Fin H.dim) (Fin 2) → (N : ℕ) → N ∈ H.sizes → 3 ≤ N → Prop
+
+private def success (H : ChainFamily .periodic) (h : Op (Fin H.dim) (Fin 2)) : Test H :=
+  fun A N hN h₃ =>
+    let Q := charge h₃ (strictPart h) A
+    Q ∈ Chain.rangeLE (Fin H.dim) .periodic N 3 ∧
+      Q ∉ Chain.rangeLE (Fin H.dim) .periodic N 2 ∧ Commute (H.hamiltonian N hN) Q
+
+private def uniform (H : ChainFamily .periodic) (P : Test H) : Prop :=
+  ∃ A, A.IsHermitian ∧ ∃ B : ℕ, ∃ hb : 6 ≤ B,
+    ∀ N (hn : N ∈ H.sizes) (hB : B ≤ N), P A N hn ((by decide : 3 ≤ 6).trans (hb.trans hB))
+
+private def positiveQubits : ChainFamily .periodic where
+  dim := 2
+  sizes := {N | 0 < N}
+  positive _ h := h
+  hamiltonian _ _ := 0
+
+private def afterSix : Test positiveQubits := fun _ N _ _ => 7 ≤ N
+
+private def byParity : Test positiveQubits := fun A N _ _ =>
+  if N % 2 = 0 then A = 0 else A = 1

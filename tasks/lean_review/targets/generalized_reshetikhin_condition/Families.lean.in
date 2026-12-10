@@ -1,0 +1,144 @@
+import Lean4QIntegrability.Criteria.GeneralizedReshetikhinCondition.Examples
+import Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.IsingTransverse.Rotation
+
+open Lean4QIntegrability Lean4QIntegrability.GeneralizedReshetikhinCondition
+open HokkyoNonintegrability (TranslationInvariant)
+open Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.IsingTransverse
+namespace ReviewChecks
+
+private theorem bondSumInvariant {d N : ℕ} (hN : 2 ≤ N) (h : Op (Fin d) (Fin 2)) :
+    TranslationInvariant (Chain.translationSum .periodic hN h) := by
+  let ρ := rot N 1
+  let f := fun j : Fin N => Op.embed (Chain.shift j hN) h
+  have surj : Function.Surjective ρ := Finite.surjective_of_injective ρ.injective
+  let perm := Equiv.ofBijective ρ ⟨ρ.injective, surj⟩
+  have entry (j : Fin N) : Op.embed ρ (f j) = f (ρ j) := by
+    change Op.embed (rot N 1) (Op.embed (Chain.shift j hN) h) =
+      Op.embed (Chain.shift (Chain.offset j 1) hN) h
+    rw [Op.embed_embed, shift_trans_rot]
+  have fixed : Op.embed ρ (∑ j, f j) = ∑ j, f j := by
+    rw [Op.embed_sum]
+    simp only [entry]
+    exact Equiv.sum_comp perm f
+  intro s t
+  change (∑ j, f j) (s ∘ ρ) (t ∘ ρ) = (∑ j, f j) s t
+  have output := congrArg (fun A : Op (Fin d) (Fin N) => A s t) fixed
+  simpa only [Op.embed_apply, ite_eq_left (show ∀ i, (∀ a, ρ a ≠ i) → s i = t i from
+    fun i hi => by obtain ⟨a, ha⟩ := surj i; exact (hi a ha).elim)] using output
+
+
+private theorem tracePairs {d : ℕ} (h : Op (Fin d) (Fin 2)) :
+    h.trace = ∑ s : Fin d, ∑ t : Fin d, h ![s,t] ![s,t] := by
+  let e := (finTwoArrowEquiv (Fin d)).symm
+  rw [Matrix.trace, ← Equiv.sum_comp e h.diag, Fintype.sum_prod_type]
+  rfl
+
+private theorem strictPartEntry {d : ℕ} (h : Op (Fin d) (Fin 2)) (x y : Fin 2 → Fin d) :
+    strictPart h x y =
+      h x y
+      - (if x 1 = y 1 then (∑ t : Fin d, h ![x 0,t] ![y 0,t]) / (d : ℂ) else 0)
+      - (if x 0 = y 0 then (∑ t : Fin d, h ![t,x 1] ![t,y 1]) / (d : ℂ) else 0)
+      + (if x = y then (∑ s : Fin d, ∑ t : Fin d, h ![s,t] ![s,t]) / (d : ℂ) ^ 2 else 0) := by
+  classical
+  simp only [strictPart, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Op.site,
+    Op.tensor_apply, Fin.prod_univ_two, Function.update_self, Matrix.of_apply,
+    Function.update_of_ne (by decide : (0 : Fin 2) ≠ 1),
+    Function.update_of_ne (by decide : (1 : Fin 2) ≠ 0), Matrix.one_apply, smul_eq_mul]
+  rw [tracePairs]
+  split_ifs <;> simp_all [div_eq_mul_inv, mul_comm]
+
+/-- Diagonal entries of the qubit Pauli Z matrix. -/
+private def z (a : Fin 2) : ℂ := if a = 0 then 1 else -1
+
+/-- The diagonal of Z ⊗ Z, with the optional one-site term Z ⊗ I. -/
+private def zzDensity (field : Bool) : Op (Fin 2) (Fin 2) :=
+  Matrix.diagonal fun s => z (s 0) * z (s 1) + if field then z (s 0) else 0
+
+private theorem zzHermitian (field : Bool) : (zzDensity field).IsHermitian := by
+  apply Matrix.isHermitian_diagonal_of_self_adjoint
+  ext s
+  change star ((z (s 0) * z (s 1)) + _) = _
+  have hz (a : Fin 2) : star (z a) = z a := by
+    unfold z
+    split <;> simp
+  cases field <;> simp [hz]
+
+private theorem zzStrict (field : Bool) : strictPart (zzDensity field) = zzDensity false := by
+  ext x y
+  obtain ⟨⟨a,b⟩, rfl⟩ := (finTwoArrowEquiv (Fin 2)).symm.surjective x
+  obtain ⟨⟨c,e⟩, rfl⟩ := (finTwoArrowEquiv (Fin 2)).symm.surjective y
+  simp only [finTwoArrowEquiv_symm_apply, strictPartEntry, Fin.sum_univ_two]
+  cases field <;> fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases e <;>
+    norm_num [zzDensity, Matrix.diagonal_apply, z, Matrix.vecCons_inj]
+
+private theorem zzNonzero : zzDensity false ≠ 0 := by
+  intro zero
+  have eq := congrFun (congrFun zero ![0,0]) ![0,0]
+  norm_num [zzDensity, z] at eq
+
+private theorem embedDiagonal {m N : ℕ} (e : Fin m ↪ Fin N) (f : (Fin m → Fin 2) → ℂ) :
+    Op.embed e (Matrix.diagonal f) = Matrix.diagonal (fun x => f (x ∘ e)) := by
+  ext s t
+  by_cases same : s = t
+  · subst t
+    simp [Op.embed_apply]
+  · have neq : (∀ i, (∀ a, e a ≠ i) → s i = t i) → s ∘ e ≠ t ∘ e := by
+      intro off on
+      apply same
+      funext i
+      by_cases exists_a : ∃ a, e a = i
+      · obtain ⟨a,rfl⟩ := exists_a
+        exact congrFun on a
+      · exact off i (by simpa using exists_a)
+    simp only [Op.embed_apply, Matrix.diagonal_apply, ite_eq_right_iff.mpr (fun eq => (same eq).elim)]
+    split <;> simp_all
+
+private theorem zzCommute : Commute (ReshetikhinCondition.leftBond (zzDensity false))
+    (ReshetikhinCondition.rightBond (zzDensity false)) := by
+  simp only [ReshetikhinCondition.leftBond, ReshetikhinCondition.rightBond, zzDensity, embedDiagonal]
+  exact Matrix.commute_diagonal _ _
+
+private def evenZZ : ChainFamily .periodic where
+  dim := 2
+  sizes := {N | ∃ n, N = 2 * (n + 1)}
+  positive N h := by obtain ⟨n,rfl⟩ := h; omega
+  hamiltonian N hN := Chain.translationSum .periodic (show 2 ≤ N by obtain ⟨n,rfl⟩ := hN; omega)
+    (zzDensity true)
+
+private theorem evenLarge (m : ℕ) : ∃ N ∈ evenZZ.sizes, m ≤ N :=
+  ⟨2 * (m + 1), ⟨m, rfl⟩, by omega⟩
+
+private theorem evenDensity : ReshetikhinCondition.IsBondDensity evenZZ (zzDensity true) :=
+  ⟨zzHermitian true, fun _ _ _ => rfl⟩
+
+/-- A positive-size qubit family with an anti-Hermitian H₁ and ordinary ZZ rings at N ≥ 2. -/
+private def brokenAtOne : ChainFamily .periodic where
+  dim := 2
+  sizes := {N | 0 < N}
+  positive _ h := h
+  hamiltonian N _ := if h₂ : 2 ≤ N then Chain.translationSum .periodic h₂ (zzDensity false)
+    else Complex.I • 1
+
+private theorem brokenBad : ¬ (brokenAtOne.hamiltonian 1 (show 0 < 1 by decide)).IsHermitian := by
+  intro herm
+  have entry := congrFun (congrFun herm.eq (fun _ => (0 : Fin 2))) (fun _ => (0 : Fin 2))
+  change star (Complex.I * 1) = Complex.I * 1 at entry
+  have contradiction := congrArg Complex.im entry
+  norm_num at contradiction
+
+private theorem brokenSymmetry (N : ℕ) (hn : N ∈ brokenAtOne.sizes) :
+    TranslationInvariant (brokenAtOne.hamiltonian N hn) := by
+  by_cases h₂ : 2 ≤ N
+  · simpa [brokenAtOne, h₂] using bondSumInvariant h₂ (zzDensity false)
+  · have hp := brokenAtOne.positive N hn
+    obtain rfl : N = 1 := by omega
+    intro s t
+    have fixed (v : Fin 1 → Fin 2) : (fun j => v (Chain.offset j 1)) = v :=
+      funext fun j => congrArg v (Subsingleton.elim _ _)
+    change brokenAtOne.hamiltonian 1 hn (fun j => s (Chain.offset j 1)) (fun j => t (Chain.offset j 1)) = _
+    rw [fixed s, fixed t]
+
+private theorem brokenDensity : ReshetikhinCondition.IsBondDensity brokenAtOne (zzDensity false) :=
+  ⟨zzHermitian false, fun N hN h₂ => by
+    change Chain.translationSum .periodic h₂ (zzDensity false) = if _ : 2 ≤ N then _ else _
+    rw [dite_eq_left h₂]⟩

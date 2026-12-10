@@ -1,0 +1,12 @@
+/-- Restricting the audit's ZZ family to length two preserves all the remaining
+scope assumptions. The moved unboundedness requirement makes the property fail. -/
+theorem movedAtTwo (H : ChainFamily .periodic) (h₂ : 2 ∈ H.sizes) (passes : criterion.applicable H) :
+    criterion.applicable (singleSize H 2 h₂) ∧ ¬ criterion.property (singleSize H 2 h₂) := by
+  obtain ⟨dim, symmetry, h, u, ⟨herm, sums⟩, strict, nz⟩ := passes
+  refine ⟨⟨dim, ?_, h, u, ⟨herm, ?_⟩, strict, nz⟩, fun test => singleBounded H 2 h₂ test.1⟩
+  · intro N allowed
+    obtain rfl : N = 2 := allowed
+    exact symmetry _ h₂
+  · intro N allowed large
+    obtain rfl : N = 2 := allowed
+    exact sums _ h₂ large

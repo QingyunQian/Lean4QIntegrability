@@ -1,0 +1,36 @@
+{
+  "payload": {
+    "specification": {
+      "sections": {
+        "Criterion condition": "fc9a17592e45f09edf8c90d4492b464032c2407ee5257bf45c6622bb8e08eb6d",
+        "Scope": "9ddc30dafaf425ca006dd7f56f8375765b2fdb4481c18a0dbc4daeb188088b20",
+        "Test cases": "9fcd647629e65aea4c1fd312117a28a8996c0c24d83cfe0b91b7dadd42bee96a",
+        "Lean correspondence": "2462cc62c5cc9625b8dded9ed2e78370991ec2f751a3ff8a7bbba54033e7d15e"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+          "periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc"
+        },
+        "catalog/terms.md": {
+          "General conventions": "e2cf260420e001622b7ab8988c7b435a01928eff7c32251eb64dd5a15cf4e955",
+          "chainFamily": "9bd5919c1ebc95b6675f4fae708ab0d08d8f7045fa11d0b2410e4bf41eafdeac",
+          "localSpace": "4cf0238ab8db8b94ea43d6863846c980f0645dfa6ad8ab694f1da963b32b23f1",
+          "localCharge": "7d9e0d0fb5a0dcc3243dc98f43b34d177a32ba1ea8ac886d86209eeec5b73524",
+          "densitySum": "81925e882d283f725c725000673ececa50a5fa423eebb3bd93816f45a1ffce54"
+        }
+      }
+    },
+    "current": {
+      "declaration": "ThreeLocalConservedQuantity.criterion",
+      "module": "Lean4QIntegrability.Criteria.ThreeLocalConservedQuantity.Basic",
+      "path": "Lean4QIntegrability/Criteria/ThreeLocalConservedQuantity/Basic.lean",
+      "source": "module\n\npublic import Lean4QIntegrability.Criteria.HokkyoNonintegrability.Basic\n\n@[expose] public section\n\nnamespace Lean4QIntegrability.ThreeLocalConservedQuantity\n\n/-- The same self-adjoint density generates all rings of length at least two,\nand its Hilbert–Schmidt projection onto strict two-site interactions is nonzero. -/\ndef Applicable (H : ChainFamily .periodic) : Prop :=\n  2 ≤ H.dim ∧ (∀ M : ℕ, ∃ N ∈ H.sizes, M ≤ N) ∧\n  (∀ N (hN : N ∈ H.sizes), (H.hamiltonian N hN).IsHermitian ∧\n    HokkyoNonintegrability.TranslationInvariant (H.hamiltonian N hN)) ∧\n  ∃ h u, ReshetikhinCondition.IsBondDensity H h ∧ HokkyoNonintegrability.IsStrictPart h u ∧ u ≠ 0\n\n/-- Each allowed ring beyond a common threshold has its own Hermitian exact-range-three charge. -/\ndef Satisfies (H : ChainFamily .periodic) : Prop :=\n  ∃ B : ℕ, 6 ≤ B ∧ ∀ N (hN : N ∈ H.sizes), B ≤ N →\n    ∃ Q : Op (Fin H.dim) (Fin N), Q.IsHermitian ∧\n      Chain.IsLocalCharge .periodic 3 (H.hamiltonian N hN) Q ∧\n      Q ∉ Chain.rangeLE (Fin H.dim) .periodic N 2\n\ndef criterion : Criterion (ChainFamily .periodic) where\n  applicable := Applicable\n  property := Satisfies\n\nend Lean4QIntegrability.ThreeLocalConservedQuantity\n"
+    },
+    "previous": null
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECwqQra5Xav7i/TqNp4tO7246GbA7+7hfbaFX\n0gG/DJAye06fTSLy+KVBe9QOxfdjVuxSa2De0jqwoDXtlH4lIH\n-----END SSH SIGNATURE-----\n"
+}

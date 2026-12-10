@@ -10,7 +10,7 @@
 
 ### [广义 Reshetikhin 条件](generalized_reshetikhin_condition.zh.md)
 
-`GeneralizedReshetikhinCondition` · 待形式化
+`GeneralizedReshetikhinCondition` · Lean 声明：`periodic` [`GeneralizedReshetikhinCondition.criterion`](../../Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Basic.lean)
 
 若同一个两格点修正能使相邻相互作用项的对易子之和在每个充分长的允许环上成为确切范围为三的守恒量，则该均匀周期最近邻链族满足此判据。
 
@@ -75,7 +75,7 @@ $$
 
 ### [确切范围为三的局域守恒量](three_local_conserved_quantity.zh.md)
 
-`ThreeLocalConservedQuantity` · 待形式化
+`ThreeLocalConservedQuantity` · Lean 声明：`periodic` [`ThreeLocalConservedQuantity.criterion`](../../Lean4QIntegrability/Criteria/ThreeLocalConservedQuantity/Basic.lean)
 
 若均匀周期最近邻链族在每个充分大的允许链长上都有一个确切范围为三的自伴守恒量，则满足本判据。
 
