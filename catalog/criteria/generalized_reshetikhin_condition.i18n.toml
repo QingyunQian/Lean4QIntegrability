@@ -17,3 +17,7 @@ zh = "a1a12a245c231a4bc873d3e999a198c6a133ec109d3a4bbc8839661d642b3af8"
 ["/generalized-reshetikhin-condition/sources-and-rationale"]
 en = "93966d3033fc45305d74b58a1e8f1d452ca99156275fe4c303899496b46e2f0a"
 zh = "122ef1e3482102a3cfaebce72e43c261842ce10a0413f90e030d96201d5fda97"
+
+["/generalized-reshetikhin-condition/lean-correspondence"]
+en = "2db03b8191e473a34d4555b8e907755f1e096e190b7626449261308bf790d96b"
+zh = "292aa7ae8c77967922de6fffcb47aa58fec5c5c0bce38de9c4dc9a8831cb929d"

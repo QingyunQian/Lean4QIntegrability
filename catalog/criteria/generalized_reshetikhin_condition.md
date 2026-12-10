@@ -70,3 +70,13 @@ In Theorem 1, Akihiro Hokkyo proves that when the standard boost generates a con
 Hokkyo's earlier work uses leading-range components and a low-range obstruction to exclude higher local conserved quantities under its structural assumptions. [`Hokkyo2025`, Theorems 1–3](https://arxiv.org/html/2501.18400v3#S2) and [Sec. V](https://arxiv.org/html/2501.18400v3#S5)
 
 The integrable label follows the Reshetikhin test for a low-range conservation law. Here $A$ ranges over all self-adjoint two-site corrections, independently of any boost or parameter derivative. Whether this condition alone implies a full hierarchy of mutually commuting local conserved quantities is conjectural.
+
+## Lean correspondence
+
+| Specification | Lean declaration |
+| --- | --- |
+| Scope | `Applicable` checks the dimension, unbounded sizes, and Hermiticity and translation invariance at each allowed size. `ReshetikhinCondition.IsBondDensity` requires one Hermitian density on all rings of size at least two. Its `strictPart` must be nonzero. |
+| Strict interaction | `strictPart` computes the displayed projection by summing product-basis matrix entries for each partial trace. |
+| Criterion condition | `Satisfies` takes the strict part of a representing density, fixes one Hermitian correction and a threshold, then tests `charge` on each permitted ring above the threshold, including the threshold itself. `Chain.rangeLE` measures range on the full sum. `Commute` tests conservation against the full Hamiltonian. |
+
+The periodic entry is `GeneralizedReshetikhinCondition.criterion`. [Criterion definition](../../Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Basic.lean) · [Test cases](../../Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Examples.lean) · [Registration](generalized_reshetikhin_condition.toml)

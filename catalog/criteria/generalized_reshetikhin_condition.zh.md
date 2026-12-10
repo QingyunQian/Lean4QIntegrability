@@ -70,3 +70,13 @@ Akihiro Hokkyo 在定理 1 中证明，若标准 boost 生成的三阶量守恒�
 Hokkyo 的早期工作研究局域算符中范围最大的分量，并在其结构假设下，通过排除低阶候选算符来排除更高阶的局域守恒量。[`Hokkyo2025`，定理 1–3](https://arxiv.org/html/2501.18400v3#S2) 和[第 V 节](https://arxiv.org/html/2501.18400v3#S5)
 
 「可积」标签沿用以低阶局域守恒量检验可积性的 Reshetikhin 条件。这里的 $A$ 可以取任意自伴两格点修正，无须由 boost 或参数导数生成。仅凭此条件就能推出完整的两两对易局域守恒量层级，仍是猜想。
+
+## Lean 对照
+
+| 自然语言表述 | Lean 声明 |
+| --- | --- |
+| 适用范围 | `Applicable` 检查维数、链长集合无界，以及每个允许链长下的自伴性和平移不变性。`ReshetikhinCondition.IsBondDensity` 要求所有长度至少为二的环共用一个自伴密度，其 `strictPart` 须非零。 |
+| 严格二格相互作用 | `strictPart` 在乘积基下对矩阵元求和，得到两个偏迹，从而算出上式中的投影。 |
+| 判别条件 | `Satisfies` 取一个生成该链族的密度的严格二格分量，固定一个自伴修正和一个阈值，再对每个达到阈值的允许环检验 `charge`。`Chain.rangeLE` 检验完整周期和的范围，`Commute` 检验它是否与完整哈密顿量对易。 |
+
+周期边界的入口是 `GeneralizedReshetikhinCondition.criterion`。[判据定义](../../Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Basic.lean) · [测试用例](../../Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Examples.lean) · [登记](generalized_reshetikhin_condition.toml)
