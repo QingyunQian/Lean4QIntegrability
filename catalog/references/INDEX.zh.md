@@ -4,6 +4,15 @@
 
 每次合并后，CI 运行 `python3 tasks/status.py --write`，根据文献库 [references.bib](references.bib) 以及引用它的表述和预期结果生成本页，请勿手工修改。它只供浏览，每篇文献列在引用它所用的键名之下。添加文献见[文献库](README.zh.md)，进度见[当前状态](../../STATUS.zh.md)。
 
+## Brockmann 等 2013
+
+`Brockmann2013` · Michael Brockmann、Andreas Klümper、Vadim Ohanyan. *Exact description of magnetoelectric effect in the spin-1/2 XXZ chain with Dzyaloshinskii–Moriya interaction*. Physical Review B 87, 054407 (2013). · [doi:10.1103/PhysRevB.87.054407](https://doi.org/10.1103/PhysRevB.87.054407) · [arXiv:1210.7693](https://arxiv.org/abs/1210.7693)
+
+公式和定理的编号依据：arXiv v2。
+
+引用它的预期结果：
+- [`SpinHalfNearestNeighbor` × `chiralFullRankAxial` × `NoHigherLocalCharges`（`periodic`），式 (7)–(10)，轴向规范旋转](https://arxiv.org/html/1210.7693v2#S2)
+
 ## Chiba 2024
 
 `Chiba2024` · Yuuya Chiba. *Proof of absence of local conserved quantities in the mixed-field Ising chain*. Physical Review B 109, 035123 (2024). · [doi:10.1103/PhysRevB.109.035123](https://doi.org/10.1103/PhysRevB.109.035123) · [arXiv:2307.16703](https://arxiv.org/abs/2307.16703)
@@ -44,6 +53,10 @@
 
 引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md) · [XXZ 链](../models/xxz.zh.md) · [广义 Reshetikhin 条件](../criteria/generalized_reshetikhin_condition.zh.md) · [Hokkyo 不可积性判据](../criteria/hokkyo_nonintegrability.zh.md)
 
+引用它的预期结果：
+- [`SpinHalfNearestNeighbor` × `chiralFullRankNonaxial` × `NoHigherLocalCharges`（`periodic`），第 II.2 节定理 1 和 2](https://arxiv.org/html/2501.18400v3#S2.SS2)
+- [`SpinHalfNearestNeighbor` × `chiralFullRankNonaxial` × `LocalConservedQuantityHierarchy`（`periodic`），第 II.2 节定理 1 和 2](https://arxiv.org/html/2501.18400v3#S2.SS2)
+
 ## Hokkyo 2026
 
 `Hokkyo2026` · Akihiro Hokkyo. *Integrability from a single conservation law in quantum spin chains*. Physical Review B 114, 055108 (2026). · [doi:10.1103/y66t-t8zw](https://doi.org/10.1103/y66t-t8zw) · [arXiv:2508.20713](https://arxiv.org/abs/2508.20713)
@@ -51,6 +64,9 @@
 公式和定理的编号依据：arXiv v5。
 
 引用它的表述：[广义 Reshetikhin 条件](../criteria/generalized_reshetikhin_condition.zh.md) · [参数化 Reshetikhin 条件](../criteria/parametrized_reshetikhin_condition.zh.md) · [确切范围为三的局域守恒量](../criteria/three_local_conserved_quantity.zh.md)
+
+引用它的预期结果：
+- [`SpinHalfNearestNeighbor` × `chiralFullRankAxial` × `LocalConservedQuantityHierarchy`（`periodic`），第 II 节定理 1 和推论 2](https://arxiv.org/html/2508.20713v5#S2)
 
 ## Kitanine 等 2007
 

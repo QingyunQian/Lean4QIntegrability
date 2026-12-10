@@ -4,6 +4,15 @@ English | [中文](INDEX.zh.md)
 
 After each merge, CI runs `python3 tasks/status.py --write` to generate this page from the literature library [references.bib](references.bib) and from the specifications and expected results that cite it. It is for browsing only. Each work is listed under the key that cites it. To add a work, see [The literature library](README.md). Progress is tracked in [Current status](../../STATUS.md).
 
+## Brockmann et al. 2013
+
+`Brockmann2013` · Michael Brockmann, Andreas Klümper and Vadim Ohanyan. *Exact description of magnetoelectric effect in the spin-1/2 XXZ chain with Dzyaloshinskii–Moriya interaction*. Physical Review B 87, 054407 (2013). · [doi:10.1103/PhysRevB.87.054407](https://doi.org/10.1103/PhysRevB.87.054407) · [arXiv:1210.7693](https://arxiv.org/abs/1210.7693)
+
+Formulas and theorems are numbered as in: arXiv v2.
+
+Expected results:
+- [`SpinHalfNearestNeighbor` × `chiralFullRankAxial` × `NoHigherLocalCharges` (`periodic`), Eqs. (7)–(10), axial gauge rotation](https://arxiv.org/html/1210.7693v2#S2)
+
 ## Chiba 2024
 
 `Chiba2024` · Yuuya Chiba. *Proof of absence of local conserved quantities in the mixed-field Ising chain*. Physical Review B 109, 035123 (2024). · [doi:10.1103/PhysRevB.109.035123](https://doi.org/10.1103/PhysRevB.109.035123) · [arXiv:2307.16703](https://arxiv.org/abs/2307.16703)
@@ -44,6 +53,10 @@ Formulas and theorems are numbered as in: arXiv v3.
 
 Cited by: [Uniform nearest-neighbor spin-1 chain](../models/spin_one_nearest_neighbor.md) · [XXZ chain](../models/xxz.md) · [Generalized Reshetikhin condition](../criteria/generalized_reshetikhin_condition.md) · [Hokkyo nonintegrability criterion](../criteria/hokkyo_nonintegrability.md)
 
+Expected results:
+- [`SpinHalfNearestNeighbor` × `chiralFullRankNonaxial` × `NoHigherLocalCharges` (`periodic`), § II.2, Theorems 1 and 2](https://arxiv.org/html/2501.18400v3#S2.SS2)
+- [`SpinHalfNearestNeighbor` × `chiralFullRankNonaxial` × `LocalConservedQuantityHierarchy` (`periodic`), § II.2, Theorems 1 and 2](https://arxiv.org/html/2501.18400v3#S2.SS2)
+
 ## Hokkyo 2026
 
 `Hokkyo2026` · Akihiro Hokkyo. *Integrability from a single conservation law in quantum spin chains*. Physical Review B 114, 055108 (2026). · [doi:10.1103/y66t-t8zw](https://doi.org/10.1103/y66t-t8zw) · [arXiv:2508.20713](https://arxiv.org/abs/2508.20713)
@@ -51,6 +64,9 @@ Cited by: [Uniform nearest-neighbor spin-1 chain](../models/spin_one_nearest_nei
 Formulas and theorems are numbered as in: arXiv v5.
 
 Cited by: [Generalized Reshetikhin condition](../criteria/generalized_reshetikhin_condition.md) · [Parametrized Reshetikhin condition](../criteria/parametrized_reshetikhin_condition.md) · [Conserved quantity of exact range three](../criteria/three_local_conserved_quantity.md)
+
+Expected results:
+- [`SpinHalfNearestNeighbor` × `chiralFullRankAxial` × `LocalConservedQuantityHierarchy` (`periodic`), § II, Theorem 1 and Corollary 2](https://arxiv.org/html/2508.20713v5#S2)
 
 ## Kitanine et al. 2007
 

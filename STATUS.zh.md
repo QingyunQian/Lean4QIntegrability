@@ -12,7 +12,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 模型 | 3 | 3 | 2 |  |  |
 | 判据 | 7 | 7 | 3 |  |  |
-| 预期结果 | 27 | 27 | 27 | 17 | 17 |
+| 预期结果 | 31 | 27 | 27 | 17 | 17 |
 | 模型之间的特化 | 3 | 3 | 1 | 1 | 1 |
 | 判据之间的关系 | 2 | 2 | 2 | 2 | 2 |
 
@@ -36,6 +36,22 @@
 - [Hokkyo 不可积性判据](catalog/criteria/hokkyo_nonintegrability.zh.md)（`HokkyoNonintegrability`）
 - [参数化 Reshetikhin 条件](catalog/criteria/parametrized_reshetikhin_condition.zh.md)（`ParametrizedReshetikhinCondition`）
 - [确切范围为三的局域守恒量](catalog/criteria/three_local_conserved_quantity.zh.md)（`ThreeLocalConservedQuantity`）
+
+### 待定稿的预期结果
+
+这些预期结果以草稿登记。补齐所列各项后，删去登记中的 `draft = true` 即可定稿，写法见[提交预期结果](tasks/registry/README.zh.md)。
+
+- `SpinHalfNearestNeighbor` × `chiralFullRankAxial` × `LocalConservedQuantityHierarchy`（`periodic`）：子域 `chiralFullRankAxial` 待写进模型文档的子域表。登记在[注册表](tasks/registry/spin_half_nearest_neighbor.toml)
+- `SpinHalfNearestNeighbor` × `chiralFullRankAxial` × `NoHigherLocalCharges`（`periodic`）：子域 `chiralFullRankAxial` 待写进模型文档的子域表。登记在[注册表](tasks/registry/spin_half_nearest_neighbor.toml)
+- `SpinHalfNearestNeighbor` × `chiralFullRankNonaxial` × `NoHigherLocalCharges`（`periodic`）：子域 `chiralFullRankNonaxial` 待写进模型文档的子域表。登记在[注册表](tasks/registry/spin_half_nearest_neighbor.toml)
+- `SpinHalfNearestNeighbor` × `chiralFullRankNonaxial` × `LocalConservedQuantityHierarchy`（`periodic`）：子域 `chiralFullRankNonaxial` 待写进模型文档的子域表。登记在[注册表](tasks/registry/spin_half_nearest_neighbor.toml)
+
+### 待形式化的参数域
+
+模型已有 Lean 表述，但预期结果用到的参数域还没有 Lean 谓词。写出谓词并登记到模型 TOML 的 `[conditions]` 后，相应命题会自动生成。写法见[提交模型的 Lean 表述](Lean4QIntegrability/Models/README.zh.md)。
+
+- `SpinHalfNearestNeighbor` 的 `chiralFullRankAxial`：$J\ne J^{\mathsf T},\quad\det J\ne0,\quad JJ^{\mathsf T}=J^{\mathsf T}J,\quad(J-J^{\mathsf T})\mathbf b=0$，登记到[模型 TOML](catalog/models/spin_half_nearest_neighbor.toml)，2 条预期结果在等它
+- `SpinHalfNearestNeighbor` 的 `chiralFullRankNonaxial`：$J\ne J^{\mathsf T},\quad\det J\ne0,\quad(JJ^{\mathsf T}\ne J^{\mathsf T}J\ \lor\ (J-J^{\mathsf T})\mathbf b\ne0)$，登记到[模型 TOML](catalog/models/spin_half_nearest_neighbor.toml)，2 条预期结果在等它
 
 ### 待证明的命题
 
@@ -113,6 +129,10 @@
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=3,\ d=3,\ \mathbf b=0$（`xyzZeroField`） | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `fails` | 取交换矩阵的主轴为坐标轴。令 $h_j$ 为键 $j$ 上的交换项。对 $N\ge6$，$Q=i\sum_j[h_j,h_{j+1}]$ 与交换项对易。其 $X_j Z_{j+1}Y_{j+2}$ 的系数为 $-2J_xJ_y\ne0$，故确切范围为三。 | 定稿 | 显式见证，可直接验算 | [已验收](catalog/results/SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_xyzZeroField.json) `SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_xyzZeroField` |
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=3,\ d=3,\ \mathbf b\ne0$（`xyzNonzeroField`） | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `holds` | 对每个 $k>2$，取 $B(k)=2k$。在每个链长 $N\ge B(k)$ 的环上，定理排除所有确切范围 $3\le\ell\le k$ 的守恒量，包括系数依赖格点的情形。因此范围至多为 $k$ 的守恒算符均可写在范围二以内。 | 定稿 | 文献定理：[Sanatani 等 2026，第 II 节定理 1 和第 V.6 节](https://arxiv.org/html/2411.02163v1#S2) | [待证明](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/NoHigherLocalCharges.lean) `SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_xyzNonzeroField` |
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=3,\ d=3,\ \mathbf b\ne0$（`xyzNonzeroField`） | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `fails` | 层级的第一阶须在所有充分长的环上都有固定的确切范围 $k>2$。其中每个满足 $N\ge2k$ 的链长都由不存在性定理排除了这一范围的守恒量。 | 定稿 | 文献定理：[Sanatani 等 2026，第 II 节定理 1 和第 V.6 节](https://arxiv.org/html/2411.02163v1#S2) | [待证明](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/LocalConservedQuantityHierarchy.lean) `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xyzNonzeroField` |
+| [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $J\ne J^{\mathsf T},\quad\det J\ne0,\quad JJ^{\mathsf T}=J^{\mathsf T}J,\quad(J-J^{\mathsf T})\mathbf b=0$（`chiralFullRankAxial`，提议） | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `holds` | 将零场交换的 boost 守恒量归一化为自伴算符。键对易映射的单射性保证每一阶 $k\ge3$ 都有确切范围 $k$。当 $N\ge2k$ 时，直到该阶的守恒量两两对易。各键均与轴向总磁化对易，故加入轴向场后整个层级仍守恒。 | 草稿 | 文献结果，表述待核对：[Hokkyo 2026，第 II 节定理 1 和推论 2](https://arxiv.org/html/2508.20713v5#S2) | 待补：子域 `chiralFullRankAxial` 待写进模型文档的子域表 |
+| [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $J\ne J^{\mathsf T},\quad\det J\ne0,\quad JJ^{\mathsf T}=J^{\mathsf T}J,\quad(J-J^{\mathsf T})\mathbf b=0$（`chiralFullRankAxial`，提议） | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `fails` | 设 $B_j$ 为交换键。在每个 $N\ge6$ 的环上，$Q_3=\sum_j[B_j,B_{j+1}]/(2i)$ 自伴，确切范围为三，并分别与键之和及轴向场对易。相互作用范围为二。 | 草稿 | 显式见证，可直接验算：[Brockmann 等 2013，式 (7)–(10)，轴向规范旋转](https://arxiv.org/html/1210.7693v2#S2) | 待补：子域 `chiralFullRankAxial` 待写进模型文档的子域表 |
+| [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $J\ne J^{\mathsf T},\quad\det J\ne0,\quad(JJ^{\mathsf T}\ne J^{\mathsf T}J\ \lor\ (J-J^{\mathsf T})\mathbf b\ne0)$（`chiralFullRankNonaxial`，提议） | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `holds` | 满秩键的唯一性固定三格最高阶密度。此域中任何二格修正都无法消去全部 36 个确切范围三的系数。降阶定理排除所有确切范围 $3\le k\le\lfloor N/2\rfloor$ 的守恒量，允许系数随格点变化。 | 草稿 | 文献结果，表述待核对：[Hokkyo 2025，第 II.2 节定理 1 和 2](https://arxiv.org/html/2501.18400v3#S2.SS2) | 待补：子域 `chiralFullRankNonaxial` 待写进模型文档的子域表 |
+| [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $J\ne J^{\mathsf T},\quad\det J\ne0,\quad(JJ^{\mathsf T}\ne J^{\mathsf T}J\ \lor\ (J-J^{\mathsf T})\mathbf b\ne0)$（`chiralFullRankNonaxial`，提议） | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `fails` | 相互作用范围为二。在充分大的环上，对所有确切范围 $3\le k\le\lfloor N/2\rfloor$ 的排除与任何候选对易层级的第一项矛盾。 | 草稿 | 文献结果，表述待核对：[Hokkyo 2025，第 II.2 节定理 1 和 2](https://arxiv.org/html/2501.18400v3#S2.SS2) | 待补：子域 `chiralFullRankNonaxial` 待写进模型文档的子域表 |
 | [XXZ 链](catalog/models/xxz.zh.md) | `periodic` | 零场，$\Delta=0$（`xx`） | [Reshetikhin 条件](catalog/criteria/reshetikhin_condition.zh.md)（可积） | `holds` | 自伴密度 $h=X\otimes X+Y\otimes Y$ 在每个 $N\ge2$ 的周期链上生成 $H_N$，其中 $N=2$ 时两条有向键都计入。由 Pauli 矩阵乘法得 $[h_{12}+h_{23},[h_{12},h_{23}]]=4(h_{23}-h_{12})$，故可取 $K=4h$。 | 定稿 | 显式见证，可直接验算 | [已验收](catalog/results/XXZ_ReshetikhinCondition_periodic_xx.json) `XXZ_ReshetikhinCondition_periodic_xx` |
 | [XXZ 链](catalog/models/xxz.zh.md) | `periodic` | 零场，$\Delta=1$（`xxx`） | [Reshetikhin 条件](catalog/criteria/reshetikhin_condition.zh.md)（可积） | `holds` | 令 $P$ 为交换两个自旋的算符。自伴密度 $h=X\otimes X+Y\otimes Y+Z\otimes Z=2P-I$ 在每个 $N\ge2$ 的周期链上生成 $H_N$，其中 $H_2=2h$。相邻格点的交换算符平方为恒等算符，且满足辫子关系，故 $[h_{12}+h_{23},[h_{12},h_{23}]]=16(P_{23}-P_{12})$，可取 $K=16P$。 | 定稿 | 显式见证，可直接验算 | [已验收](catalog/results/XXZ_ReshetikhinCondition_periodic_xxx.json) `XXZ_ReshetikhinCondition_periodic_xxx` |
 | [XXZ 链](catalog/models/xxz.zh.md) | `periodic` | 只取偶数链长。存在一个实数 $h_\mathrm{s}$，满足 $h_\mathrm{s}\Delta\ne0$，且对每个正偶数 $N$ 和每个格点 $0\le j<N$ 都有 $h_{N,j}=(-1)^j h_\mathrm{s}$。参数 $h=(h_N)_{N\ge1}$ 沿用全模型定义。奇数链长的场分量可任取，不参与子域判定。相应的奇数链不属于该子域。（`staggeredField`） | [Reshetikhin 条件](catalog/criteria/reshetikhin_condition.zh.md)（可积） | `not_applicable` | 在允许的 $N=2$ 周期链上，单格平移 $P$ 交换两个格点，任意键密度的平移和 $Q_2[b]=b+PbP$ 在此变换下均不变。交换项也保持不变，但非零场项 $h_\mathrm{s}(Z_0-Z_1)$ 变号，因此不存在表示该链族的键密度。 | 定稿 | 显式见证，可直接验算 | [已验收](catalog/results/XXZ_ReshetikhinCondition_periodic_staggeredField.json) `XXZ_ReshetikhinCondition_periodic_staggeredField` |
