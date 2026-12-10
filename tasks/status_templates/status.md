@@ -2,7 +2,7 @@
 
 English | [中文](STATUS.zh.md)
 
-After each merge, CI runs `python3 tasks/status.py --write` to generate this page from `catalog/`, `tasks/registry/`, `verifier/targets/` and `catalog/results/`. The [contributing guide](CONTRIBUTING.md) explains the stages.
+After each merge, CI runs `python3 tasks/status.py --write` to generate this page from `catalog/`, `tasks/registry/`, `verifier/targets/` and `catalog/results/`. The [contributing guide](CONTRIBUTING.md) explains the stages. The [results site](https://rainshed.github.io/Lean4QIntegrability/) shows the expected results as one table per model.
 
 ## Overview
 

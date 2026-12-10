@@ -42,6 +42,7 @@ Lean4QIntegrability 用 [Lean 4](https://lean-lang.org/) 形式化量子可积�
 
 模型、判据、预期结果和证明都通过公开的提交和审核逐条进入仓库。下面的页面由 CI 在每次合并后重新生成，始终与仓库内容一致。
 
+- [结果总览](https://rainshed.github.io/Lean4QIntegrability/)：每个模型一张表，可以查看每条预期结果背后的哈密顿量、参数取值和判据。
 - [当前状态](STATUS.zh.md)：每个模型、判据和预期结果走到了哪一步。
 - [模型一览](catalog/models/INDEX.zh.md)和[判据一览](catalog/criteria/INDEX.zh.md)：目录中的全部条目。
 - [文献一览](catalog/references/INDEX.zh.md)：目录引用的文献，以及谁引用了它们。

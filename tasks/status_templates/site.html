@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lean4QIntegrability results</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{
+  /* One table per model on the left, a sticky reading panel on the right; the panel moves below on narrow screens. */
+  --paper:#f5f6f9; --surface:#ffffff; --ink:#1b2130; --ink-2:#566074; --line:#dde2ea; --line-2:#b9c1cf;
+  --accent:#2f4bb3; --accent-soft:#e8ecfa;
+  --ok:#1c7048; --ok-soft:#e2f2e9; --ok-line:#a6d3ba;
+  --integ:#0d6b77; --nonint:#a2481b;
+  --font-body:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+  --font-display:Georgia,"Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif;
+  --font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme:dark;
+    --paper:#11141b; --surface:#191d27; --ink:#e7eaf0; --ink-2:#9aa4b6; --line:#2b3241; --line-2:#48526a;
+    --accent:#a3b4ff; --accent-soft:#222b49;
+    --ok:#83d6a8; --ok-soft:#16372a; --ok-line:#2e6a4b;
+    --integ:#72cdd8; --nonint:#f0a47c;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.65}
+a{color:var(--accent)}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 20px 60px}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:start}
+header h1{font-family:var(--font-display);font-size:26px;font-weight:600;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;color:var(--ink-2);max-width:48em}
+.tools{display:flex;gap:12px;align-items:center;font-size:13px;white-space:nowrap}
+.legend{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--ink-2);align-items:center}
+.legend .sw{display:inline-block;width:34px;height:16px;border-radius:5px;vertical-align:-3px;margin-right:6px}
+.sw.acc{background:var(--ok-soft);border:1px solid var(--ok-line)}
+.sw.pen{border:1px dashed var(--line-2)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:24px;margin-top:24px;align-items:start}
+.model{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 18px 14px;margin-bottom:20px}
+.model h2{font-family:var(--font-display);font-size:19px;font-weight:600;margin:0}
+.model .sub{color:var(--ink-2);font-size:13px;margin:2px 0 6px}
+.model .hgen{overflow-x:auto;padding:2px 0 6px;font-size:14px}
+.grid{display:grid;gap:6px;align-items:stretch;margin-top:8px}
+.colh{font-size:13px;line-height:1.35;padding:0 4px 6px;align-self:end}
+.colh b{display:block;font-weight:600}
+.tag{font-size:12px;font-weight:600}
+.integrable{color:var(--integ)} .nonintegrable{color:var(--nonint)}
+button{font:inherit;color:inherit}
+.rowh{background:transparent;border:0;border-radius:8px;text-align:left;padding:6px 8px;cursor:pointer;min-width:0}
+.rowh:hover{background:var(--accent-soft)}
+.rowh .nm{font-weight:600;display:block}
+.rowh .sig{display:block;font-size:12.5px;color:var(--ink-2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cell{border:1px dashed var(--line-2);background:transparent;border-radius:8px;padding:6px 8px;cursor:pointer;min-height:54px;display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.3;text-align:center}
+.cell:hover{border-color:var(--accent)}
+.cell.verified{background:var(--ok-soft);border:1px solid var(--ok-line)}
+.cell .v{font-weight:600}
+.cell.verified .v{color:var(--ok)}
+.cell .c{font-size:12px;color:var(--ink-2)}
+.cell .c.integrable{color:var(--integ)} .cell .c.nonintegrable{color:var(--nonint)}
+.cell.sel,.rowh.sel{outline:2px solid var(--accent);outline-offset:1px}
+.cell:focus-visible,.rowh:focus-visible,.lang:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.none{display:flex;align-items:center;justify-content:center;color:var(--line-2);font-size:13px}
+.lang{background:transparent;border:1px solid var(--line-2);border-radius:6px;padding:2px 10px;cursor:pointer}
+aside{position:sticky;top:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 20px 16px;max-height:calc(100vh - 32px);overflow-y:auto}
+aside h2{font-family:var(--font-display);font-size:20px;font-weight:600;margin:0 0 8px;line-height:1.4;text-wrap:balance}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.pill{font-size:12px;border-radius:999px;padding:1px 9px;border:1px solid var(--line-2);color:var(--ink-2)}
+.pill.verified{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}
+.pill.integrable{border-color:var(--integ)} .pill.nonintegrable{border-color:var(--nonint)}
+section{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+section h3{font-size:12.5px;font-weight:600;color:var(--ink-2);margin:0 0 6px;letter-spacing:.02em}
+section h4{font-size:14px;font-weight:600;margin:10px 0 2px}
+section p{margin:4px 0}
+.disp{overflow-x:auto;padding:6px 0;font-size:14.5px}
+.box{background:var(--accent-soft);border-radius:8px;padding:8px 12px;margin:6px 0}
+.box .disp{padding:2px 0}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 12px;font-size:13.5px;margin:4px 0}
+.kv dt{color:var(--ink-2)} .kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.small{font-size:13px;color:var(--ink-2)}
+.md{font-size:13.5px}
+.md p{margin:6px 0}
+.md table{border-collapse:collapse;font-size:13px;margin:6px 0}
+.md td,.md th{border:1px solid var(--line);padding:2px 8px;text-align:left}
+code{font-family:var(--font-mono);font-size:12.5px;overflow-wrap:anywhere}
+details{margin-top:8px} summary{cursor:pointer;font-size:13px;color:var(--accent)}
+.empty{color:var(--ink-2);padding:24px 0}
+@media (max-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  aside{position:static;max-height:none}
+}
+@media (max-width:520px){
+  header{grid-template-columns:minmax(0,1fr)}
+  .cell{min-height:48px;padding:4px}
+  .rowh .sig{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header id="head"></header>
+<div class="layout">
+  <main id="main"></main>
+  <aside id="detail" aria-live="polite"></aside>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+// tasks/results_site.py replaces the slot below with the page data and the wording of tasks/status_templates/site.toml.
+const SITE = /*__SITE__*/null;
+const MARK = {holds: '✓', fails: '✗', not_applicable: '–'};
+let LANG, W, D, RES, selected = null;
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const fill = (s, values) => s.replace(/\{(\w+)\}/g, (_, k) => values[k] ?? '');
+function tex(s, display) {
+  if (!window.katex) return esc(display ? s : '$' + s + '$');
+  try { return katex.renderToString(s, {displayMode: !!display, throwOnError: false}); } catch (e) { return esc(s); }
+}
+// Inline Markdown as the registry and the specifications use it: formulas, code, bold and links.
+function plain(s) {
+  return esc(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
+}
+const rich = s => String(s || '').split('$').map((p, i) => i % 2 ? tex(p) : plain(p)).join('');
+const disp = s => '<div class="disp">' + tex(s, true) + '</div>';
+// A cell that holds one formula is shown as a displayed formula.
+const formula = s => /^\$[^$]+\$$/.test(s.trim()) ? disp(s.trim().slice(1, -1)) : '<p>' + rich(s) + '</p>';
+// Block Markdown of one section of a specification: paragraphs, numbered items, displayed formulas and tables.
+function md(text) {
+  const out = [];
+  let para = [], table = [];
+  const flush = () => {
+    if (para.length) out.push('<p>' + rich(para.join(' ')) + '</p>');
+    if (table.length) out.push('<table>' + table.map(r => '<tr>' + r.map(c => '<td>' + rich(c) + '</td>').join('') + '</tr>').join('') + '</table>');
+    para = []; table = [];
+  };
+  const lines = text.split('\n').map(l => l.trim());
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.startsWith('$$')) {
+      flush();
+      let body = line.slice(2);
+      while (!body.trimEnd().endsWith('$$') && i + 1 < lines.length) body += '\n' + lines[++i];
+      out.push(disp(body.trimEnd().replace(/\$\$$/, '')));
+    } else if (!line) {
+      flush();
+    } else if (line.startsWith('|')) {
+      if (para.length) flush();
+      const cells = line.split(/(?<!\\)\|/).slice(1, -1).map(c => c.trim());
+      if (!cells.every(c => /^:?-+:?$/.test(c))) table.push(cells);
+    } else if (/^#+ /.test(line)) {
+      flush();
+      out.push('<h4>' + rich(line.replace(/^#+ /, '')) + '</h4>');
+    } else {
+      if (/^(\d+\.|[-*]) /.test(line) || table.length) flush();
+      para.push(line);
+    }
+  }
+  flush();
+  return out.join('');
+}
+const src = (path, text) => !path ? '' : SITE.source
+  ? '<a href="' + esc(SITE.source + '/' + path) + '">' + (text || '<code>' + esc(path) + '</code>') + '</a>'
+  : (text || '<code>' + esc(path) + '</code>');
+
+function domainOf(x) {
+  const m = D.models.find(m => m.id === x.model);
+  const d = m && m.domains.find(d => d.id === x.condition);
+  return d || {id: x.condition, condition: x.domain || '', name: '', form: '', values: ''};
+}
+const domainName = d => d.name || d.id;
+
+function renderHead() {
+  document.title = W.title;
+  const verified = RES.filter(x => x.stage === 'verified').length;
+  document.getElementById('head').innerHTML =
+    '<div><h1>' + esc(W.title) + '</h1><p>' + esc(W.intro) + '</p></div>' +
+    '<div class="tools">' + (SITE.source ? src('STATUS' + (LANG === 'zh' ? '.zh' : '') + '.md', esc(W.status_page)) : '') +
+    '<button class="lang" id="lang">' + esc(W.other_language) + '</button></div>' +
+    '<div class="legend"><span><span class="sw acc"></span>' + esc(W.legend_verified) + '</span>' +
+    '<span><span class="sw pen"></span>' + esc(W.legend_open) + '</span>' +
+    '<span>' + esc(fill(W.count, {verified, total: RES.length})) + '</span></div>';
+  document.getElementById('lang').onclick = () => setLanguage(LANG === 'zh' ? 'en' : 'zh');
+}
+
+function renderMain() {
+  let html = '';
+  for (const m of D.models) {
+    const mine = RES.filter(x => x.model === m.id);
+    for (const boundary of [...new Set(mine.map(x => x.boundary))]) {
+      const rs = mine.filter(x => x.boundary === boundary);
+      const cols = D.criteria.filter(c => rs.some(x => x.criterion === c.id));
+      const known = m.domains.map(d => d.id);
+      const rows = [...known, ...new Set(rs.map(x => x.condition).filter(c => !known.includes(c)))]
+        .filter(c => rs.some(x => x.condition === c));
+      html += '<div class="model"><h2>' + esc(m.title) + '</h2>';
+      html += '<div class="sub">' + rich(m.summary) + ' ' + esc(W.boundary) + ' <code>' + esc(boundary) + '</code> · ' +
+        esc(fill(W.count, {verified: rs.filter(x => x.stage === 'verified').length, total: rs.length})) + '</div>';
+      if (m.formula) html += '<div class="hgen">' + tex(m.formula, true) + '</div>';
+      html += '<div class="grid" style="grid-template-columns:minmax(0,1.7fr) repeat(' + cols.length + ',minmax(0,1fr))">';
+      html += '<div class="colh small">' + esc(W.subdomain_column) + '</div>';
+      for (const c of cols) html += '<div class="colh"><b>' + esc(c.title) + '</b><span class="tag ' + c.kind + '">' + esc(fill(W.column_label, {label: c.label})) + '</span></div>';
+      for (const id of rows) {
+        const cells = cols.map(c => RES.findIndex(x => x.model === m.id && x.boundary === boundary && x.condition === id && x.criterion === c.id));
+        const d = domainOf(RES[cells.find(i => i >= 0)]);
+        html += '<button class="rowh" data-i="' + cells.find(i => i >= 0) + '" data-row="' + esc(m.id + '/' + boundary + '/' + id) + '"><span class="nm">' + esc(domainName(d)) + '</span><span class="sig">' + rich(d.form || d.condition) + '</span></button>';
+        cols.forEach((c, k) => {
+          const i = cells[k];
+          if (i < 0) { html += '<div class="none">' + esc(W.unregistered) + '</div>'; return; }
+          const x = RES[i];
+          const sense = x.expectation === 'holds' ? '<span class="c ' + c.kind + '">' + esc(fill(W.sense, {label: c.label})) + '</span>' : '';
+          html += '<button class="cell ' + x.stage + '" data-i="' + i + '" aria-label="' + esc(domainName(d) + ' · ' + c.title + ' · ' + W[x.expectation] + ' · ' + W['stage_' + x.stage]) + '"><span class="v">' + MARK[x.expectation] + ' ' + esc(W[x.expectation]) + '</span>' + sense + '</button>';
+        });
+      }
+      html += '</div></div>';
+    }
+  }
+  document.getElementById('main').innerHTML = html || '<p class="empty">' + esc(W.empty) + '</p>';
+}
+
+function mark() {
+  document.querySelectorAll('.sel').forEach(n => n.classList.remove('sel'));
+  const x = RES[selected];
+  if (!x) return;
+  const c = document.querySelector('.cell[data-i="' + selected + '"]');
+  if (c) c.classList.add('sel');
+  const r = document.querySelector('.rowh[data-row="' + CSS.escape(x.model + '/' + x.boundary + '/' + x.condition) + '"]');
+  if (r) r.classList.add('sel');
+}
+
+function renderDetail() {
+  const el = document.getElementById('detail');
+  const x = RES[selected];
+  if (!x) { el.innerHTML = '<p class="empty">' + esc(W.empty) + '</p>'; return; }
+  const m = D.models.find(m => m.id === x.model) || {id: x.model, title: x.model, domains: []};
+  const c = D.criteria.find(c => c.id === x.criterion) || {id: x.criterion, title: x.criterion, label: '', kind: ''};
+  const d = domainOf(x);
+  let h = '<h2>' + esc(fill(W['headline_' + x.expectation], {domain: domainName(d), criterion: c.title})) + '</h2>';
+  h += '<div class="pills"><span class="pill ' + x.stage + '">' + esc(W['stage_' + x.stage]) + '</span>';
+  h += '<span class="pill ' + c.kind + '">' + esc(fill(W.label_pill, {label: c.label})) + '</span>';
+  h += '<span class="pill">' + esc(x.derived ? W.corollary : x.evidence) + '</span>';
+  h += '<span class="pill">' + esc(W.boundary) + ' <code>' + esc(x.boundary) + '</code></span></div>';
+  h += '<p class="small">' + esc(W['means_' + x.expectation]) + (x.expectation === 'holds' ? ' ' + esc(fill(W.sense_sentence, {label: c.label})) : '') + '</p>';
+
+  h += '<section><h3>' + esc(W.section_model) + '</h3><h4>' + esc(m.title) + '</h4>';
+  if (m.formula) h += disp(m.formula);
+  if (m.summary) h += '<p class="small">' + rich(m.summary) + '</p>';
+  h += '<h4>' + esc(fill(W.this_subdomain, {name: domainName(d)})) + '</h4>';
+  if (d.form) h += '<div class="box"><div class="small">' + esc(W.standard_form) + '</div>' + formula(d.form) + '<div>' + esc(W.parameter_values) + rich(d.values) + '</div></div>';
+  h += '<dl class="kv"><dt>' + esc(W.exact_condition) + '</dt><dd>' + rich(d.condition) + (x.domain_suggested ? ' ' + esc(W.proposed) : '') + '</dd>';
+  h += '<dt>' + esc(W.subdomain_id) + '</dt><dd><code>' + esc(x.model + '.' + x.condition) + '</code></dd>';
+  if (m.spec) h += '<dt>' + esc(W.specification) + '</dt><dd>' + src(m.spec) + '</dd>';
+  h += '</dl></section>';
+
+  h += '<section><h3>' + esc(W.section_criterion) + '</h3><h4>' + esc(c.title) + '</h4>';
+  if (c.summary) h += '<p>' + rich(c.summary) + '</p>';
+  if (c.condition) h += '<details open><summary>' + esc(W.criterion_condition) + '</summary><div class="md">' + md(c.condition) + '</div></details>';
+  if (c.spec) h += '<dl class="kv"><dt>' + esc(W.specification) + '</dt><dd>' + src(c.spec) + '</dd></dl>';
+  h += '</section>';
+
+  h += '<section><h3>' + esc(W.section_result) + '</h3>';
+  if (x.summary) h += '<p>' + rich(x.summary) + '</p>';
+  for (const route of x.routes || []) h += '<p>' + fill(esc(W.route), {source: '<code>' + esc(route.source) + '</code>', via: '<code>' + esc(route.via) + '</code>'}) + '</p>';
+  if (x.reference) h += '<p class="small">' + esc(W.reference) + (x.reference_url ? '<a href="' + esc(x.reference_url) + '">' + esc(x.reference) + '</a>' : esc(x.reference)) + '</p>';
+  const open = [...(x.gaps || []), ...(x.blockers || [])];
+  if (open.length) h += '<p class="small">' + esc(W.waiting_for) + open.map(rich).join(W.separator) + '</p>';
+  h += '</section>';
+
+  h += '<section><h3>' + esc(W.section_lean) + '</h3><dl class="kv">';
+  if (x.statement) h += '<dt>' + esc(W.statement) + '</dt><dd>' + src(x.statement_file, '<code>' + esc(x.statement) + '</code>') + '</dd>';
+  if (x.proof) h += '<dt>' + esc(W.proof) + '</dt><dd>' + (x.proof_file ? src(x.proof_file, '<code>' + esc(x.proof) + '</code>') : '<code>' + esc(x.proof) + '</code>') + '</dd>';
+  h += '<dt>' + esc(W.receipt) + '</dt><dd>' + (x.receipt ? src(x.receipt) : esc(W.none_yet)) + '</dd>';
+  if (x.target) h += '<dt>' + esc(W.target) + '</dt><dd><code>' + esc(x.target) + '</code></dd>';
+  h += '</dl></section>';
+  el.innerHTML = h;
+  el.scrollTop = 0;
+}
+
+function select(i, scroll) {
+  selected = i;
+  const x = RES[i];
+  if (x && x.target) history.replaceState(null, '', '#' + x.target);
+  mark();
+  renderDetail();
+  if (scroll && window.matchMedia('(max-width:980px)').matches) document.getElementById('detail').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+function setLanguage(language) {
+  const target = selected === null ? decodeURIComponent(location.hash.slice(1)) : (RES[selected] || {}).target;
+  LANG = language;
+  W = SITE.wording[LANG];
+  D = SITE.data[LANG];
+  RES = D.results;
+  document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
+  try { localStorage.setItem('language', LANG); } catch (e) {}
+  renderHead();
+  renderMain();
+  const found = RES.findIndex(x => x.target === target);
+  const first = RES.findIndex(x => x.stage === 'verified');
+  selected = found >= 0 ? found : first >= 0 ? first : RES.length ? 0 : null;
+  mark();
+  renderDetail();
+}
+
+function firstLanguage() {
+  const asked = new URLSearchParams(location.search).get('lang');
+  if (asked in SITE.data) return asked;
+  try { const kept = localStorage.getItem('language'); if (kept in SITE.data) return kept; } catch (e) {}
+  return (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+}
+
+document.getElementById('main').addEventListener('click', e => {
+  const b = e.target.closest('[data-i]');
+  if (b) select(+b.dataset.i, true);
+});
+setLanguage(firstLanguage());
+</script>
+</body>
+</html>
