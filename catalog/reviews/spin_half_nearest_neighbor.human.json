@@ -1,8 +1,8 @@
 {
   "payload": {
-    "subject_sha256": "581a50dbb9f4473f4a0747b7b541676e9fe756ea9070e7a8d811d5c9ed5b94c2",
+    "subject_sha256": "526a35f010c034b1945e9169a0b4ce6bb3d0f862b64ca1963729afc4eabcc7da",
     "reviewer": "Yupeng Wang (rainshed)",
-    "reason": "我确认这四个非对称交换参数域的划分由本项目提出。所引文献用于母 Hamiltonian 和已有分类，本次确认只针对四个子域的定义归属。"
+    "reason": "我确认这六个参数域的划分和自由端约定是本项目采用的，授权签署 #89 这份模型报告。"
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAALbW9kZWwtaHVtYW4AAAAAAAAABnNoYTUxMgAAAFMAAAALc3No\nLWVkMjU1MTkAAABABvQ5Lw/0kucz4A3/oAI7oR5OdjhgAKhNasLgakcAB/jI1bSb9Zy/J2\n+v5XhTqlSE7+xX1FVry7KK5s6yOlUxAg==\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAALbW9kZWwtaHVtYW4AAAAAAAAABnNoYTUxMgAAAFMAAAALc3No\nLWVkMjU1MTkAAABAncuzLo1KPQbJxlJiUIVBmkBQZFoK/PVcsvKjo+/lcy2LeGlQ676a0J\na0T+phf480v8I/ujsk1EMH5PLYmydjCQ==\n-----END SSH SIGNATURE-----\n"
 }
