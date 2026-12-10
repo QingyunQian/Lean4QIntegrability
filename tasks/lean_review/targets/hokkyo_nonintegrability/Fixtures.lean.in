@@ -1,0 +1,52 @@
+import Lean4QIntegrability.Knowledge.Pauli.Locality
+
+open Lean4QIntegrability Lean4QIntegrability.HokkyoNonintegrability
+namespace ReviewChecks
+
+private def emptyFamily : ChainFamily .periodic where
+  dim := 1
+  sizes := ∅
+  positive _ := False.elim
+  hamiltonian _ h := False.elim h
+
+private def sevenOnly : ChainFamily .periodic where
+  dim := 2
+  sizes := {7}
+  positive N h := by obtain rfl : N = 7 := h; decide
+  hamiltonian _ _ := 0
+
+private def allRings : ChainFamily .periodic where
+  dim := 2
+  sizes := {N | 0 < N}
+  positive _ h := h
+  hamiltonian _ _ := 0
+
+/-- On any ring with at least three sites the string Z₀ Z₁ Z₂ has exact range three.
+A two-site cyclic interval cannot cover its three distinct nonidentity factors. -/
+private theorem tripleZ {N : ℕ} (hN : 3 ≤ N) :
+    ∃ Q : Op (Fin 2) (Fin N), Q ∈ Chain.rangeLE (Fin 2) .periodic N 3 ∧
+      Q ∉ Chain.rangeLE (Fin 2) .periodic N 2 := by
+  let w : PauliWord N := fun i => if i.val < 3 then .Z else .I
+  refine ⟨w.matrix, PauliWord.mem_rangeLE (Or.inr ⟨⟨0, by omega⟩, ?_⟩), ?_⟩
+  · intro i active
+    by_cases small : i.val < 3
+    · exact ⟨i.val, small, Fin.ext (by simp [Chain.offset, Nat.mod_eq_of_lt i.isLt])⟩
+    · simp [w, small] at active
+  · intro mem
+    have impossible : ¬ w.Within 2 := by
+      have active (i : Fin 3) : w (Fin.castLE hN i) ≠ .I := by simp [w, i.isLt]
+      rintro (zero | ⟨j, covers⟩)
+      · exact active 0 (zero _)
+      · have cover (i : Fin 3) : ∃ a : Fin 2, Fin.castLE hN i = Chain.offset j a.val := by
+          obtain ⟨a, ha, e⟩ := covers _ (active i)
+          exact ⟨⟨a, ha⟩, e⟩
+        choose offsets h using cover
+        have inj : Function.Injective offsets := by
+          intro i l eq
+          apply Fin.ext
+          exact congrArg (@Fin.val N) ((h i).trans ((congrArg (fun a : Fin 2 =>
+            Chain.offset j a.val) eq).trans (h l).symm))
+        have card := Fintype.card_le_of_injective offsets inj
+        simp at card
+    have h := PauliWord.coeff_eq_zero_of_not_within mem w impossible
+    simp at h

@@ -1,0 +1,35 @@
+{
+  "payload": {
+    "specification": {
+      "sections": {
+        "Criterion condition": "bfd8032ae6b2fbfd4f0c3deae1211f75d625de97508cf8813a2d3651e36c659c",
+        "Scope": "3e13e036e58feb6d0809744624cfbba3bdaeeadac8ae43515b8a269a5ab11cd6",
+        "Test cases": "40702c2960feda9756d6b013c94d37645c8b29d1c8e8281a7de83c52c838d827",
+        "Lean correspondence": "3008e9388c3d73070dc11e52829772351ddb99921b8af572e0ccd0fa2e96489c"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+          "periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc"
+        },
+        "catalog/terms.md": {
+          "General conventions": "e2cf260420e001622b7ab8988c7b435a01928eff7c32251eb64dd5a15cf4e955",
+          "chainFamily": "9bd5919c1ebc95b6675f4fae708ab0d08d8f7045fa11d0b2410e4bf41eafdeac",
+          "localSpace": "4cf0238ab8db8b94ea43d6863846c980f0645dfa6ad8ab694f1da963b32b23f1",
+          "densitySum": "81925e882d283f725c725000673ececa50a5fa423eebb3bd93816f45a1ffce54"
+        }
+      }
+    },
+    "current": {
+      "declaration": "HokkyoNonintegrability.criterion",
+      "module": "Lean4QIntegrability.Criteria.HokkyoNonintegrability.Basic",
+      "path": "Lean4QIntegrability/Criteria/HokkyoNonintegrability/Basic.lean",
+      "source": "module\n\npublic import Lean4QIntegrability.Criteria.ReshetikhinCondition.Basic\npublic import Mathlib.LinearAlgebra.Matrix.Trace\n\n@[expose] public section\n\nnamespace Lean4QIntegrability.HokkyoNonintegrability\n\n/-- Hilbert–Schmidt orthogonality on the product-basis matrix algebra. -/\ndef Orthogonal {d N : ℕ} (A B : Op (Fin d) (Fin N)) : Prop :=\n  (A.conjTranspose * B).trace = 0\n\n/-- On a pair of sites the one-local space is spanned by the identity and the terms on\neither factor. Its Hilbert–Schmidt orthogonal complement is the span of tensors of two\ntraceless factors, since the one-site algebra splits as scalars and traceless matrices.\nThe strict projection has a one-local residual and lies in that orthogonal complement. -/\ndef IsStrictPart {d : ℕ} (h u : Op (Fin d) (Fin 2)) : Prop :=\n  h - u ∈ Chain.rangeLE (Fin d) .periodic 2 1 ∧\n    ∀ T ∈ Chain.rangeLE (Fin d) .periodic 2 1, Orthogonal T u\n\n/-- On either endpoint of a bond, only the zero traceless matrix commutes with the\nstrict interaction. Both tests take arbitrary complex matrices. -/\ndef InjectiveInteraction {d : ℕ} (u : Op (Fin d) (Fin 2)) : Prop :=\n  ∀ X : Matrix (Fin d) (Fin d) ℂ, X.trace = 0 →\n    (Commute u (Op.site X 0) → X = 0) ∧ (Commute u (Op.site X 1) → X = 0)\n\n/-- At each sufficiently large allowed size, the strict two-site solutions are exactly\nthe complex multiples of the periodic sum of the strict interaction. -/\ndef TwoLocalUnique (H : ChainFamily .periodic) (u : Op (Fin H.dim) (Fin 2)) : Prop :=\n  ∃ B₂ : ℕ, ∃ h₆ : 6 ≤ B₂, ∀ N (hN : N ∈ H.sizes) (hB : B₂ ≤ N),\n    ∀ X : Op (Fin H.dim) (Fin N),\n      (X ∈ Chain.rangeLE (Fin H.dim) .periodic N 2 ∧\n        (∀ Y ∈ Chain.rangeLE (Fin H.dim) .periodic N 1, Orthogonal Y X) ∧\n        ⁅H.hamiltonian N hN, X⁆ ∈ Chain.rangeLE (Fin H.dim) .periodic N 2) ↔\n      ∃ c : ℂ, X = c • Chain.translationSum .periodic ((by decide : 2 ≤ 6).trans (h₆.trans hB)) u\n\n/-- Invariance of all matrix entries under the simultaneous unit translation of the\ntwo configurations. The shift of a site is taken modulo the ring length. -/\ndef TranslationInvariant {d N : ℕ} (A : Op (Fin d) (Fin N)) : Prop :=\n  ∀ s t, A (fun j => s (Chain.offset j 1)) (fun j => t (Chain.offset j 1)) = A s t\n\ndef Applicable (H : ChainFamily .periodic) : Prop :=\n  2 ≤ H.dim ∧ (∀ m : ℕ, ∃ N ∈ H.sizes, m ≤ N) ∧\n  (∀ N (hN : N ∈ H.sizes),\n    (H.hamiltonian N hN).IsHermitian ∧ TranslationInvariant (H.hamiltonian N hN)) ∧\n  ∃ h u, ReshetikhinCondition.IsBondDensity H h ∧ IsStrictPart h u ∧\n    InjectiveInteraction u ∧ TwoLocalUnique H u\n\ndef Satisfies (H : ChainFamily .periodic) : Prop :=\n  ∃ B : ℕ, 6 ≤ B ∧ ∀ N (hN : N ∈ H.sizes), B ≤ N →\n    ∀ Q ∈ Chain.rangeLE (Fin H.dim) .periodic N 3,\n      ⁅H.hamiltonian N hN, Q⁆ ∈ Chain.rangeLE (Fin H.dim) .periodic N 2 →\n        Q ∈ Chain.rangeLE (Fin H.dim) .periodic N 2\n\ndef criterion : Criterion (ChainFamily .periodic) where\n  applicable := Applicable\n  property := Satisfies\n\nend Lean4QIntegrability.HokkyoNonintegrability\n"
+    },
+    "previous": null
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBizXyFUyRHFwJJVOpYPBeQC9cUjCieAbht4f\nUdbdr2QLwhs7iA5ImD4nP+sgMJYlaGRnlkrlLCy+7pGAwHF0MG\n-----END SSH SIGNATURE-----\n"
+}

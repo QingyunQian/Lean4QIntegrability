@@ -1,6 +1,15 @@
 {
   "hokkyo_nonintegrability/periodic": {
-    "mutations": {},
-    "candidate": {"theorems": []}
+    "mutations": {
+      "3164459b20d63965892c9b9b07560ae955152e75894a715c0826930dc4b04977": "fixed_threshold",
+      "320f60fe755b35b086e99b525a9f5114d7e37de7d4cdd6171f984b19f647fdc9": "sizewise_threshold",
+      "de519369534b4de9a01f118be45cc5619ea4c13bf97dab49b821eb3ae7dbe089": "move_unbounded"
+    },
+    "candidate": {
+      "sha256": "1ff4f210dbf86e18c6108dedef8ee22c549f3206677a8e0190e0c484165438f2",
+      "theorems": [
+        "sevenOnlyCandidate"
+      ]
+    }
   }
 }

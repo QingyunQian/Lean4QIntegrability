@@ -1,0 +1,311 @@
+{
+  "payload": {
+    "target": "hokkyo_nonintegrability",
+    "variant": "original",
+    "boundary": "periodic",
+    "binding": {
+      "sections": {
+        "Criterion condition": "bfd8032ae6b2fbfd4f0c3deae1211f75d625de97508cf8813a2d3651e36c659c",
+        "Scope": "3e13e036e58feb6d0809744624cfbba3bdaeeadac8ae43515b8a269a5ab11cd6",
+        "Test cases": "40702c2960feda9756d6b013c94d37645c8b29d1c8e8281a7de83c52c838d827",
+        "Lean correspondence": "3008e9388c3d73070dc11e52829772351ddb99921b8af572e0ccd0fa2e96489c"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+          "periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc"
+        },
+        "catalog/terms.md": {
+          "General conventions": "e2cf260420e001622b7ab8988c7b435a01928eff7c32251eb64dd5a15cf4e955",
+          "chainFamily": "9bd5919c1ebc95b6675f4fae708ab0d08d8f7045fa11d0b2410e4bf41eafdeac",
+          "localSpace": "4cf0238ab8db8b94ea43d6863846c980f0645dfa6ad8ab694f1da963b32b23f1",
+          "densitySum": "81925e882d283f725c725000673ececa50a5fa423eebb3bd93816f45a1ffce54"
+        }
+      },
+      "files": {
+        "Lean4QIntegrability/Core/Catalog/Basic.lean": "946b8fefc44e2e81a511afab6869ec2937202e5f921031d9816435d977b7158e",
+        "Lean4QIntegrability/Core/Lattice/Chain.lean": "0a5270382bd6eaa7ee895b37cd307e61677ad4f3948bc5e3d04d42e7dff1d37d",
+        "Lean4QIntegrability/Core/Lattice/Family.lean": "a6d235a1df8b7ac3c282ab1a030a623b24d63f133870d8f997117d0f1b151941",
+        "Lean4QIntegrability/Core/Lattice/Locality.lean": "309900372ed757bc33fbdfa105a73e49ce76c899de340171b7c7154873afba30",
+        "Lean4QIntegrability/Core/Lattice/Operator.lean": "b5470db509591ede149536e5223e3d8527dbb3a1f6538af8d657b38735807499",
+        "Lean4QIntegrability/Criteria/HokkyoNonintegrability/Basic.lean": "c05b726f72552aac9200be1877c6f7e266b73d7a2e55c53cbdba96535d53bd81",
+        "Lean4QIntegrability/Criteria/ReshetikhinCondition/Basic.lean": "f2e616bd4b97d979c981b3967e7c3ded85d730ba0172f392e32bbdefd637bfe1",
+        "catalog/criteria/hokkyo_nonintegrability.toml": "a9327b0423b126a71de720eae5bb2b91d9c3417e3756a020b91b05edb4005bfd",
+        "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      }
+    },
+    "packet": {
+      "role": "criterion",
+      "entries": [
+        "D10"
+      ],
+      "parameter_keys": [],
+      "declarations": [
+        {
+          "name": "D10",
+          "type": "Lean4QIntegrability.Criterion (Lean4QIntegrability.ChainFamily Lean4QIntegrability.Boundary.periodic)",
+          "fields": [],
+          "body": "Lean4QIntegrability.Criterion.mk D3\n  D7"
+        },
+        {
+          "name": "D7",
+          "type": "Lean4QIntegrability.ChainFamily Lean4QIntegrability.Boundary.periodic → Prop",
+          "fields": [],
+          "body": "fun (v0 : Lean4QIntegrability.ChainFamily Lean4QIntegrability.Boundary.periodic) =>\n  ∃ (v1 : ℕ),\n    6 ≤ v1 ∧\n      ∀ (v2 : ℕ) (v3 : v2 ∈ Lean4QIntegrability.ChainFamily.sizes v0),\n        v1 ≤ v2 →\n          ∀\n            v5 ∈\n              Lean4QIntegrability.Chain.rangeLE (Fin (Lean4QIntegrability.ChainFamily.dim v0))\n                Lean4QIntegrability.Boundary.periodic v2 3,\n            ⁅Lean4QIntegrability.ChainFamily.hamiltonian v0 v2 v3, v5⁆ ∈\n                Lean4QIntegrability.Chain.rangeLE (Fin (Lean4QIntegrability.ChainFamily.dim v0))\n                  Lean4QIntegrability.Boundary.periodic v2 2 →\n              v5 ∈\n                Lean4QIntegrability.Chain.rangeLE (Fin (Lean4QIntegrability.ChainFamily.dim v0))\n                  Lean4QIntegrability.Boundary.periodic v2 2"
+        },
+        {
+          "name": "Lean4QIntegrability.Criterion",
+          "type": "Type → Type",
+          "fields": [
+            "Lean4QIntegrability.Criterion.applicable",
+            "Lean4QIntegrability.Criterion.property"
+          ],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.Criterion.mk",
+          "type": "{v0 : Type} → (v0 → Prop) → (v0 → Prop) → Lean4QIntegrability.Criterion v0",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.Boundary.periodic",
+          "type": "Lean4QIntegrability.Boundary",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.ChainFamily",
+          "type": "Lean4QIntegrability.Boundary → Type",
+          "fields": [
+            "Lean4QIntegrability.ChainFamily.dim",
+            "Lean4QIntegrability.ChainFamily.sizes",
+            "Lean4QIntegrability.ChainFamily.positive",
+            "Lean4QIntegrability.ChainFamily.hamiltonian"
+          ],
+          "body": ""
+        },
+        {
+          "name": "D3",
+          "type": "Lean4QIntegrability.ChainFamily Lean4QIntegrability.Boundary.periodic → Prop",
+          "fields": [],
+          "body": "fun (v0 : Lean4QIntegrability.ChainFamily Lean4QIntegrability.Boundary.periodic) =>\n  2 ≤ Lean4QIntegrability.ChainFamily.dim v0 ∧\n    (∀ (v1 : ℕ), ∃ v2 ∈ Lean4QIntegrability.ChainFamily.sizes v0, v1 ≤ v2) ∧\n      (∀ (v1 : ℕ) (v2 : v1 ∈ Lean4QIntegrability.ChainFamily.sizes v0),\n          Matrix.IsHermitian (Lean4QIntegrability.ChainFamily.hamiltonian v0 v1 v2) ∧\n            D8\n              (Lean4QIntegrability.ChainFamily.hamiltonian v0 v1 v2)) ∧\n        ∃ (v1 : Lean4QIntegrability.Op (Fin (Lean4QIntegrability.ChainFamily.dim v0)) (Fin 2)) (v2 :\n          Lean4QIntegrability.Op (Fin (Lean4QIntegrability.ChainFamily.dim v0)) (Fin 2)),\n          D11 v0 v1 ∧\n            D5 v1 v2 ∧\n              D4 v2 ∧\n                D9 v0 v2"
+        },
+        {
+          "name": "Lean4QIntegrability.Op",
+          "type": "Type u_1 → Type u_2 → Type (max u_1 u_2)",
+          "fields": [],
+          "body": "fun (v0 : Type u_1) (v1 : Type u_2) => Matrix (v1 → v0) (v1 → v0) ℂ"
+        },
+        {
+          "name": "Lean4QIntegrability.ChainFamily.hamiltonian",
+          "type": "{v0 : Lean4QIntegrability.Boundary} →\n  (v1 : Lean4QIntegrability.ChainFamily v0) →\n    (v2 : ℕ) →\n      v2 ∈ Lean4QIntegrability.ChainFamily.sizes v1 →\n        Lean4QIntegrability.Op (Fin (Lean4QIntegrability.ChainFamily.dim v1)) (Fin v2)",
+          "fields": [],
+          "body": "fun (v0 : Lean4QIntegrability.Boundary) (v1 : Lean4QIntegrability.ChainFamily v0) => v1.4"
+        },
+        {
+          "name": "Lean4QIntegrability.ChainFamily.dim",
+          "type": "{v0 : Lean4QIntegrability.Boundary} → Lean4QIntegrability.ChainFamily v0 → ℕ",
+          "fields": [],
+          "body": "fun (v0 : Lean4QIntegrability.Boundary) (v1 : Lean4QIntegrability.ChainFamily v0) => v1.1"
+        },
+        {
+          "name": "Lean4QIntegrability.Chain.rangeLE",
+          "type": "(v0 : Type u_2) →\n  [v1 : DecidableEq v0] → Lean4QIntegrability.Boundary → (v3 : ℕ) → ℕ → Submodule ℂ (Lean4QIntegrability.Op v0 (Fin v3))",
+          "fields": [],
+          "body": "fun (v0 : Type u_2) [DecidableEq v0] (v2 : Lean4QIntegrability.Boundary) (v3 v4 : ℕ) =>\n  Submodule.span ℂ\n    ({1} ∪\n      {v5 : Lean4QIntegrability.Op v0 (Fin v3) |\n        ∃ (v6 : ℕ) (v7 : v6 ≤ v3),\n          v6 ≤ v4 ∧\n            ∃ v8 ∈ Lean4QIntegrability.Boundary.starts v2 v3 v6,\n              ∃ (v9 : Lean4QIntegrability.Op v0 (Fin v6)),\n                Lean4QIntegrability.Op.embed (Lean4QIntegrability.Chain.shift v8 v7) v9 = v5})"
+        },
+        {
+          "name": "Lean4QIntegrability.ChainFamily.sizes",
+          "type": "{v0 : Lean4QIntegrability.Boundary} → Lean4QIntegrability.ChainFamily v0 → Set ℕ",
+          "fields": [],
+          "body": "fun (v0 : Lean4QIntegrability.Boundary) (v1 : Lean4QIntegrability.ChainFamily v0) => v1.2"
+        },
+        {
+          "name": "Lean4QIntegrability.Criterion.applicable",
+          "type": "{v0 : Type} → Lean4QIntegrability.Criterion v0 → v0 → Prop",
+          "fields": [],
+          "body": "fun (v0 : Type) (v1 : Lean4QIntegrability.Criterion v0) => v1.1"
+        },
+        {
+          "name": "Lean4QIntegrability.Criterion.property",
+          "type": "{v0 : Type} → Lean4QIntegrability.Criterion v0 → v0 → Prop",
+          "fields": [],
+          "body": "fun (v0 : Type) (v1 : Lean4QIntegrability.Criterion v0) => v1.2"
+        },
+        {
+          "name": "Lean4QIntegrability.Boundary",
+          "type": "Type",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.ChainFamily.mk",
+          "type": "{v0 : Lean4QIntegrability.Boundary} →\n  (v1 : ℕ) →\n    (v2 : Set ℕ) →\n      (∀ v3 ∈ v2, 0 < v3) →\n        ((v4 : ℕ) → v4 ∈ v2 → Lean4QIntegrability.Op (Fin v1) (Fin v4)) → Lean4QIntegrability.ChainFamily v0",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.ChainFamily.positive",
+          "type": "∀ {v0 : Lean4QIntegrability.Boundary} (v1 : Lean4QIntegrability.ChainFamily v0),\n  ∀ v2 ∈ Lean4QIntegrability.ChainFamily.sizes v1, 0 < v2",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "D9",
+          "type": "(v0 : Lean4QIntegrability.ChainFamily Lean4QIntegrability.Boundary.periodic) →\n  Lean4QIntegrability.Op (Fin (Lean4QIntegrability.ChainFamily.dim v0)) (Fin 2) → Prop",
+          "fields": [],
+          "body": "fun (v0 : Lean4QIntegrability.ChainFamily Lean4QIntegrability.Boundary.periodic)\n    (v1 : Lean4QIntegrability.Op (Fin (Lean4QIntegrability.ChainFamily.dim v0)) (Fin 2)) =>\n  ∃ (v2 : ℕ) (v3 : 6 ≤ v2),\n    ∀ (v4 : ℕ) (v5 : v4 ∈ Lean4QIntegrability.ChainFamily.sizes v0) (v6 : v2 ≤ v4)\n      (v7 : Lean4QIntegrability.Op (Fin (Lean4QIntegrability.ChainFamily.dim v0)) (Fin v4)),\n      v7 ∈\n            Lean4QIntegrability.Chain.rangeLE (Fin (Lean4QIntegrability.ChainFamily.dim v0))\n              Lean4QIntegrability.Boundary.periodic v4 2 ∧\n          (∀\n              v8 ∈\n                Lean4QIntegrability.Chain.rangeLE (Fin (Lean4QIntegrability.ChainFamily.dim v0))\n                  Lean4QIntegrability.Boundary.periodic v4 1,\n              D6 v8 v7) ∧\n            ⁅Lean4QIntegrability.ChainFamily.hamiltonian v0 v4 v5, v7⁆ ∈\n              Lean4QIntegrability.Chain.rangeLE (Fin (Lean4QIntegrability.ChainFamily.dim v0))\n                Lean4QIntegrability.Boundary.periodic v4 2 ↔\n        ∃ (v8 : ℂ), v7 = v8 • Lean4QIntegrability.Chain.translationSum Lean4QIntegrability.Boundary.periodic ⋯ v1"
+        },
+        {
+          "name": "D5",
+          "type": "{v0 : ℕ} → Lean4QIntegrability.Op (Fin v0) (Fin 2) → Lean4QIntegrability.Op (Fin v0) (Fin 2) → Prop",
+          "fields": [],
+          "body": "fun {v0 : ℕ} (v1 v2 : Lean4QIntegrability.Op (Fin v0) (Fin 2)) =>\n  v1 - v2 ∈ Lean4QIntegrability.Chain.rangeLE (Fin v0) Lean4QIntegrability.Boundary.periodic 2 1 ∧\n    ∀ v3 ∈ Lean4QIntegrability.Chain.rangeLE (Fin v0) Lean4QIntegrability.Boundary.periodic 2 1,\n      D6 v3 v2"
+        },
+        {
+          "name": "D4",
+          "type": "{v0 : ℕ} → Lean4QIntegrability.Op (Fin v0) (Fin 2) → Prop",
+          "fields": [],
+          "body": "fun {v0 : ℕ} (v1 : Lean4QIntegrability.Op (Fin v0) (Fin 2)) =>\n  ∀ (v2 : Matrix (Fin v0) (Fin v0) ℂ),\n    Matrix.trace v2 = 0 →\n      (Commute v1 (Lean4QIntegrability.Op.site v2 0) → v2 = 0) ∧\n        (Commute v1 (Lean4QIntegrability.Op.site v2 1) → v2 = 0)"
+        },
+        {
+          "name": "D8",
+          "type": "{v0 v1 : ℕ} → Lean4QIntegrability.Op (Fin v0) (Fin v1) → Prop",
+          "fields": [],
+          "body": "fun {v0 v1 : ℕ} (v2 : Lean4QIntegrability.Op (Fin v0) (Fin v1)) =>\n  ∀ (v3 v4 : Fin v1 → Fin v0),\n    (v2 (fun (v5 : Fin v1) => v3 (Lean4QIntegrability.Chain.offset v5 1)) fun (v5 : Fin v1) =>\n        v4 (Lean4QIntegrability.Chain.offset v5 1)) =\n      v2 v3 v4"
+        },
+        {
+          "name": "D11",
+          "type": "(v0 : Lean4QIntegrability.ChainFamily Lean4QIntegrability.Boundary.periodic) →\n  Lean4QIntegrability.Op (Fin (Lean4QIntegrability.ChainFamily.dim v0)) (Fin 2) → Prop",
+          "fields": [],
+          "body": "fun (v0 : Lean4QIntegrability.ChainFamily Lean4QIntegrability.Boundary.periodic)\n    (v1 : Lean4QIntegrability.Op (Fin (Lean4QIntegrability.ChainFamily.dim v0)) (Fin 2)) =>\n  Matrix.IsHermitian v1 ∧\n    ∀ (v2 : ℕ) (v3 : v2 ∈ Lean4QIntegrability.ChainFamily.sizes v0) (v4 : 2 ≤ v2),\n      Lean4QIntegrability.Chain.translationSum Lean4QIntegrability.Boundary.periodic v4 v1 =\n        Lean4QIntegrability.ChainFamily.hamiltonian v0 v2 v3"
+        },
+        {
+          "name": "Lean4QIntegrability.Chain.shift",
+          "type": "{v0 v1 : ℕ} → Fin v1 → v0 ≤ v1 → Fin v0 ↪ Fin v1",
+          "fields": [],
+          "body": "fun {v0 v1 : ℕ} (v2 : Fin v1) (v3 : v0 ≤ v1) =>\n  Function.Embedding.mk (fun (v4 : Fin v0) => Lean4QIntegrability.Chain.offset v2 ↑v4) ⋯"
+        },
+        {
+          "name": "Lean4QIntegrability.Boundary.starts",
+          "type": "Lean4QIntegrability.Boundary → (v1 : ℕ) → ℕ → Finset (Fin v1)",
+          "fields": [],
+          "body": "fun (v0 : Lean4QIntegrability.Boundary) (v1 v2 : ℕ) =>\n  match v0 with\n  | Lean4QIntegrability.Boundary.periodic => Finset.univ\n  | Lean4QIntegrability.Boundary.openFree => {v4 : Fin v1 | ↑v4 + v2 ≤ v1}"
+        },
+        {
+          "name": "Lean4QIntegrability.Op.embed",
+          "type": "{v0 : Type u_1} →\n  {v1 : Type u_2} →\n    {v2 : Type u_3} →\n      [v3 : Fintype v1] →\n        [v4 : DecidableEq v1] →\n          [v5 : Fintype v2] →\n            [v6 : DecidableEq v0] → (v2 ↪ v1) → Lean4QIntegrability.Op v0 v2 → Lean4QIntegrability.Op v0 v1",
+          "fields": [],
+          "body": "fun {v0 : Type u_1} {v1 : Type u_2} {v2 : Type u_3} [Fintype v1] [DecidableEq v1] [Fintype v2] [DecidableEq v0]\n    (v7 : v2 ↪ v1) (v8 : Lean4QIntegrability.Op v0 v2) =>\n  Matrix.of fun (v9 v10 : v1 → v0) =>\n    if ∀ (v11 : v1), (∀ (v12 : v2), v7 v12 ≠ v11) → v9 v11 = v10 v11 then v8 (v9 ∘ ⇑v7) (v10 ∘ ⇑v7) else 0"
+        },
+        {
+          "name": "Lean4QIntegrability.Boundary.openFree",
+          "type": "Lean4QIntegrability.Boundary",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "D6",
+          "type": "{v0 v1 : ℕ} → Lean4QIntegrability.Op (Fin v0) (Fin v1) → Lean4QIntegrability.Op (Fin v0) (Fin v1) → Prop",
+          "fields": [],
+          "body": "fun {v0 v1 : ℕ} (v2 v3 : Lean4QIntegrability.Op (Fin v0) (Fin v1)) => Matrix.trace (Matrix.conjTranspose v2 * v3) = 0"
+        },
+        {
+          "name": "Lean4QIntegrability.Chain.translationSum",
+          "type": "{v0 : Type u_1} →\n  [v1 : DecidableEq v0] →\n    {v2 v3 : ℕ} →\n      Lean4QIntegrability.Boundary → v2 ≤ v3 → Lean4QIntegrability.Op v0 (Fin v2) → Lean4QIntegrability.Op v0 (Fin v3)",
+          "fields": [],
+          "body": "fun {v0 : Type u_1} [DecidableEq v0] {v2 v3 : ℕ} (v4 : Lean4QIntegrability.Boundary) (v5 : v2 ≤ v3)\n    (v6 : Lean4QIntegrability.Op v0 (Fin v2)) =>\n  ∑ v7 ∈ Lean4QIntegrability.Boundary.starts v4 v3 v2,\n    Lean4QIntegrability.Op.embed (Lean4QIntegrability.Chain.shift v7 v5) v6"
+        },
+        {
+          "name": "Lean4QIntegrability.Op.site",
+          "type": "{v0 : Type u_1} →\n  {v1 : Type u_2} →\n    [v2 : Fintype v1] →\n      [v3 : DecidableEq v1] → [v4 : DecidableEq v0] → Matrix v0 v0 ℂ → v1 → Lean4QIntegrability.Op v0 v1",
+          "fields": [],
+          "body": "fun {v0 : Type u_1} {v1 : Type u_2} [Fintype v1] [DecidableEq v1] [DecidableEq v0] (v5 : Matrix v0 v0 ℂ) (v6 : v1) =>\n  Lean4QIntegrability.Op.tensor (Function.update (fun (v7 : v1) => 1) v6 v5)"
+        },
+        {
+          "name": "Lean4QIntegrability.Chain.offset",
+          "type": "{v0 : ℕ} → Fin v0 → ℕ → Fin v0",
+          "fields": [],
+          "body": "fun {v0 : ℕ} (v1 : Fin v0) (v2 : ℕ) => Fin.mk ((↑v1 + v2) % v0) ⋯"
+        },
+        {
+          "name": "Lean4QIntegrability.Chain.shift._proof_7",
+          "type": "∀ {v0 v1 : ℕ} (v2 : Fin v1),\n  v0 ≤ v1 →\n    ∀ (v4 v5 : Fin v0),\n      (fun (v6 : Fin v0) => Lean4QIntegrability.Chain.offset v2 ↑v6) v4 =\n          (fun (v6 : Fin v0) => Lean4QIntegrability.Chain.offset v2 ↑v6) v5 →\n        v4 = v5",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.Boundary.starts.match_1",
+          "type": "(v0 : Lean4QIntegrability.Boundary → Sort u_1) →\n  (v1 : Lean4QIntegrability.Boundary) →\n    (Unit → v0 Lean4QIntegrability.Boundary.periodic) → (Unit → v0 Lean4QIntegrability.Boundary.openFree) → v0 v1",
+          "fields": [],
+          "body": "fun (v0 : Lean4QIntegrability.Boundary → Sort u_1) (v1 : Lean4QIntegrability.Boundary)\n    (v2 : Unit → v0 Lean4QIntegrability.Boundary.periodic) (v3 : Unit → v0 Lean4QIntegrability.Boundary.openFree) =>\n  Lean4QIntegrability.Boundary.casesOn v1 (v2 ()) (v3 ())"
+        },
+        {
+          "name": "Lean4QIntegrability.Op.tensor",
+          "type": "{v0 : Type u_1} → {v1 : Type u_2} → [v2 : Fintype v1] → (v1 → Matrix v0 v0 ℂ) → Lean4QIntegrability.Op v0 v1",
+          "fields": [],
+          "body": "fun {v0 : Type u_1} {v1 : Type u_2} [Fintype v1] (v3 : v1 → Matrix v0 v0 ℂ) =>\n  Matrix.of fun (v4 v5 : v1 → v0) => ∏ v6 : v1, v3 v6 (v4 v6) (v5 v6)"
+        },
+        {
+          "name": "Lean4QIntegrability.Chain.offset._proof_1",
+          "type": "∀ {v0 : ℕ} (v1 : Fin v0) (v2 : ℕ), (↑v1 + v2) % v0 < v0",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "Lean4QIntegrability.Boundary.casesOn",
+          "type": "{v0 : Lean4QIntegrability.Boundary → Sort u} →\n  (v1 : Lean4QIntegrability.Boundary) →\n    v0 Lean4QIntegrability.Boundary.periodic → v0 Lean4QIntegrability.Boundary.openFree → v0 v1",
+          "fields": [],
+          "body": "fun {v0 : Lean4QIntegrability.Boundary → Sort u} (v1 : Lean4QIntegrability.Boundary)\n    (v2 : v0 Lean4QIntegrability.Boundary.periodic) (v3 : v0 Lean4QIntegrability.Boundary.openFree) =>\n  Lean4QIntegrability.Boundary.rec v2 v3 v1"
+        },
+        {
+          "name": "Lean4QIntegrability.Boundary.rec",
+          "type": "{v0 : Lean4QIntegrability.Boundary → Sort u} →\n  v0 Lean4QIntegrability.Boundary.periodic →\n    v0 Lean4QIntegrability.Boundary.openFree → (v3 : Lean4QIntegrability.Boundary) → v0 v3",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "D0",
+          "type": "NeZero (1 + 1)",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "D1",
+          "type": "∀ (v0 : ℕ), 6 ≤ v0 → ∀ (v2 : ℕ), v0 ≤ v2 → 2 ≤ v2",
+          "fields": [],
+          "body": ""
+        },
+        {
+          "name": "D2",
+          "type": "2 ≤ 6",
+          "fields": [],
+          "body": ""
+        }
+      ]
+    },
+    "aliases": {
+      "constants": {
+        "Lean4QIntegrability.Auxiliary.proof_050bd7509200e2ff": "D0",
+        "Lean4QIntegrability.Auxiliary.proof_0f3ae51ab01ad963": "D1",
+        "Lean4QIntegrability.Auxiliary.proof_49b971d9befc067f": "D2",
+        "Lean4QIntegrability.HokkyoNonintegrability.Applicable": "D3",
+        "Lean4QIntegrability.HokkyoNonintegrability.InjectiveInteraction": "D4",
+        "Lean4QIntegrability.HokkyoNonintegrability.IsStrictPart": "D5",
+        "Lean4QIntegrability.HokkyoNonintegrability.Orthogonal": "D6",
+        "Lean4QIntegrability.HokkyoNonintegrability.Satisfies": "D7",
+        "Lean4QIntegrability.HokkyoNonintegrability.TranslationInvariant": "D8",
+        "Lean4QIntegrability.HokkyoNonintegrability.TwoLocalUnique": "D9",
+        "Lean4QIntegrability.HokkyoNonintegrability.criterion": "D10",
+        "Lean4QIntegrability.ReshetikhinCondition.IsBondDensity": "D11"
+      },
+      "parameters": {}
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDpq/YGeDsi9u0lDynTwBzD5sJTWW2ik2LJJ6\nZY4OXYSN5bxkPmXan/OJ5v46Q/Y9FL/Jbed8lI/2KYcwO2IXkG\n-----END SSH SIGNATURE-----\n"
+}

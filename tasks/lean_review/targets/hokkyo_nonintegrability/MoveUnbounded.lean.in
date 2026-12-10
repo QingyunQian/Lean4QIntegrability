@@ -1,0 +1,5 @@
+theorem sevenOnlyUnboundedFails : ¬ criterion.property sevenOnly := by
+  intro satisfying
+  obtain ⟨N, hN, large⟩ := satisfying.1 8
+  obtain rfl : N = 7 := hN
+  omega

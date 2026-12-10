@@ -1,0 +1,25 @@
+{
+  "payload": {
+    "stage": "hokkyo_nonintegrability-crosswalk",
+    "parent": "7eb132f9d302a8df1e0cd1702cbf41928dd2d061257c7af1b44210d645f090bc",
+    "prompt_sha256": "a091d73c816156316390fb8006c86509c5dc2e056794c6b6e2bf476f19ac7894",
+    "model": "gpt-6.2-astra",
+    "session": "01a26087-5572-7002-a929-d4efbe8afde5",
+    "answer": {
+      "lean:HokkyoNonintegrability.criterion": {
+        "status": "match",
+        "location": "Lean4QIntegrability/Criteria/HokkyoNonintegrability/Basic.lean, declarations `criterion`, `Applicable`, and `Satisfies`",
+        "evidence": [
+          "The registered declaration elaborates to `Criterion.mk Applicable Satisfies` on `ChainFamily .periodic`. The first field records scope and the second records the criterion condition. No previous declaration was supplied for comparison.",
+          "For scope clause 1, `ChainFamily` fixes one natural dimension d and a set S of positive sizes. `Applicable` requires d ≥ 2 and, for every natural m, some N ∈ S with m ≤ N. `Op (Fin d) (Fin N)` is the full complex matrix algebra indexed by product configurations. At every allowed size, including size one if present, the Hamiltonian must be Hermitian and invariant under shifting both matrix configurations by one site modulo N.",
+          "For clause 2, `Applicable` chooses h and u once for the family. `IsBondDensity H h` requires h to be Hermitian and its periodic `translationSum` to equal H_N at every allowed N ≥ 2. `Boundary.starts`, `Chain.shift`, and `Op.embed` place the two factors in order at j and j+1 modulo N, with identity elsewhere. Every start contributes, including both directed placements at N = 2.",
+          "For clause 3, let L be the two-site one-local space. `IsStrictPart h u` requires h − u ∈ L and u orthogonal to every element of L under trace(A†B). The one-site algebra splits orthogonally into scalars and traceless matrices, so L contains the scalar and both single-site summands, and its orthogonal complement is exactly the tensor product of the two traceless spaces. Thus u is the specified projection. `InjectiveInteraction u` tests every complex traceless X and separately requires X = 0 if u commutes with X ⊗ I or if u commutes with I ⊗ X.",
+          "For clause 4, `TwoLocalUnique H u` chooses one B₂ ≥ 6 before quantifying over allowed N ≥ B₂ and all complex operators X at that size. Its biconditional gives both inclusions of the required equality: X is two-local, orthogonal to every one-local Y, and has two-local commutator with H_N exactly when X equals a complex scalar times the periodic sum of the same u. The scalar is quantified inside the test for X.",
+          "`Chain.rangeLE` implements `localSpace` as the complex span of the identity and arbitrary matrices embedded on cyclic intervals of length at most k. Terms at different starts can have independent coefficients. In particular, Z₀ + Z₂ belongs to the one-local space and is nonscalar, giving exact range one as specified.",
+          "`Satisfies H` chooses a single natural B ≥ 6 for H, independently of the scope threshold B₂. For every allowed N ≥ B and every Q in the three-local space, it requires that [H_N,Q] in the two-local space implies Q is itself two-local. Q has no Hermiticity or translation-invariance restriction. Cofinal exact-range-three witnesses with range-one commutators therefore defeat every B, while finitely many exceptional sizes are excluded by choosing B above them."
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAzn/sbQZrbtecVsjZaADj3dPjYxdNGBxvdJT\nRyPauu2uhJsxiLt+Kh9z06ob5ZU3kfeQhTp2/3ZL6QFgmDq98P\n-----END SSH SIGNATURE-----\n"
+}
