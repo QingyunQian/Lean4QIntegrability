@@ -1,0 +1,8 @@
+id = "ParametrizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy"
+description = "For a periodic chain family with an injective strict two-site interaction and self-adjoint Hamiltonian at length one if allowed, the parametrized Reshetikhin condition implies a hierarchy of commuting local conserved quantities."
+
+[relation]
+kind = "implies"
+from = "ParametrizedReshetikhinCondition"
+to = "LocalConservedQuantityHierarchy"
+extra_hypotheses = true
