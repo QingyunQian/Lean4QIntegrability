@@ -1,0 +1,8 @@
+id = "HokkyoNonintegrabilityImpliesNoHigherLocalCharges"
+description = "A periodic chain family satisfying the Hokkyo criterion has no local conserved quantities beyond its interaction range."
+
+[relation]
+kind = "implies"
+from = "HokkyoNonintegrability"
+to = "NoHigherLocalCharges"
+extra_hypotheses = false
