@@ -31,8 +31,8 @@ en = "ba8fe1e35ec32ea92a6e1be22839e7c2378c61cde439f5dc5f8ea999149e154f"
 zh = "ee6482bc37a155b94cb4e451606dd174827c3dd7e27f5ab2d6e2d58eabc99023"
 
 ["/uniform-nearest-neighbor-spin-12-chain/sources-and-rationale/boundary-periodic"]
-en = "840d9bae7d08722a6539c561f543b6e27770c30a2e77172c063864c1d6429d1c"
-zh = "7bad7281e696e88e45d69bcd9df338b0e2fc513263d1c7e05c7b15468ba7f53f"
+en = "fa26f482805e8997c0979637ce5fd853cf23ca464d4d2040bb442877655d0586"
+zh = "853708f8987b97b31f4e2f480037ff752b7769e4f34fd881477ca902e2a7f1e4"
 
 ["/uniform-nearest-neighbor-spin-12-chain/sources-and-rationale/boundary-openfree"]
 en = "59bcf3642634b50ebb50d49f05a61a23da7251638b4c3921d30b0a99c9fc5385"

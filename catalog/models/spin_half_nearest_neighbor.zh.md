@@ -126,7 +126,7 @@ $$
 
 Mizuki Sanatani（预印本署名 Mizuki Yamaguchi）、Yuuya Chiba 和 Naoto Shiraishi 在 `Sanatani2026a` 式 (1) 中采用 Pauli 矩阵、均匀系数、对称交换和周期格点编号 $1,\ldots,N$。本文格点编号从零开始，符号与归一化相同。允许任意实矩阵 $J$ 将该 Hamiltonian 扩展到了文献分类的假设之外。[式 (1) 与表 1](https://arxiv.org/html/2411.02162v1#T1)
 
-`nonsymmetricExchange` 下方缩进的四行是本项目定义的子域。一般周期 Hamiltonian 是 `Hokkyo2025` 第 II.1 节式 (3) 在 $d=2$、厄米且各格点取相同系数时的特例。在 Pauli 矩阵张积基底中展开两格各因子无迹的键密度，得到 $J$ 的九个实矩阵元。展开无迹单格点密度，则得到 $\mathbf b$。四个子域条件只限定这些系数的取值。前两行划分非对称满秩分支，后两行覆盖部分奇异交换。例如，若秩二交换有共同零方向，而磁场偏离该方向，则不属于这四个子域。[式 (3)](https://arxiv.org/html/2501.18400v3#S2.E3)
+`nonsymmetricExchange` 下方缩进的四行是本项目定义的子域。一般周期 Hamiltonian 是 `Hokkyo2025` 的 “Models” 小节式 (3) 在 $d=2$、厄米且各格点取相同系数时的特例。在 Pauli 矩阵张积基底中展开两格各因子无迹的键密度，得到 $J$ 的九个实矩阵元。展开无迹单格点密度，则得到 $\mathbf b$。四个子域条件只限定这些系数的取值。前两行划分非对称满秩分支，后两行覆盖部分奇异交换。例如，若秩二交换有共同零方向，而磁场偏离该方向，则不属于这四个子域。[式 (3)](https://arxiv.org/html/2501.18400v3#S2.E3)
 
 `Sanatani2026a` 表 1 将 `freeSpins`、`isingLongitudinal`、`isingTransverse`、`xyNormalField`、`xxx`、`xxzAxialField` 和 `xyzZeroField` 列为可积。全局自旋旋转把对称交换矩阵化为对角形，并将磁场变换到同一组坐标轴。上表的子域条件把文献分类写在原始坐标系中。
 
