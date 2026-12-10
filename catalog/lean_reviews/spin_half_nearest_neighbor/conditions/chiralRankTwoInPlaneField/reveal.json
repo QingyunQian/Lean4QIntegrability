@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "553c05b263616081f2e1a9a321c4376a6a81326c97dd57cfe0e90c3b98908a6c",
+    "prompt_sha256": "58664bbc4b7f5c721b8f7f98fd4077f9efb5d7f003813336b51c14d9b4792215",
+    "model": "gpt-6.2-astra",
+    "session": "01a2613f-2556-77f1-bcaf-0d663d4d13d6",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "chiralRankTwoInPlaneField row and Parameters.mk",
+          "evidence": "The predicate requires nonsymmetric J, rank two, equal kernels of J and its transpose, and Jb ≠ 0. The last condition is exactly the stated nonzero field component perpendicular to the common null line. Parameters.mk accepts every real 3×3 matrix and three-component field."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The row applies at every allowed size of either boundary, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes row for SpinHalfNearestNeighbor.chiralRankTwoInPlaneField",
+          "evidence": "The named definition has all four conjuncts exactly as written, including the kernel-membership equivalence for every vector and the final p.J.mulVec p.b ≠ 0."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEB3vzHeWIV989sjj02chXDUCyQau9HxoNh8Ji\npo0tG6uBPCiL/lWpiBNBfycnoMDJKRU7EOk5rdWZamgbWMPJIG\n-----END SSH SIGNATURE-----\n"
+}
