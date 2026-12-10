@@ -57,6 +57,16 @@ private theorem one_band (N : ℕ) : HopBand (1 : Op Spin (Fin N)) 0 1 := by
     obtain rfl := (hop_zero_iff i j).mp eq
     simp
 
+/-- The constant unit series supplies the identity front at order zero and
+zero fronts at every positive order. -/
+theorem hopBand_unit_coeff (N k : ℕ) :
+    HopBand (PowerSeries.coeff k (1 : PowerSeries (Op Spin (Fin N)))) k
+      (PowerSeries.coeff k (1 : PowerSeries ℂ)) := by
+  simp only [PowerSeries.coeff_one]
+  split_ifs with h
+  · subst k; exact one_band N
+  · exact zero_band N k
+
 private theorem tail_band {N k : ℕ} (room : 2 * k < N) :
     HopBand (PowerSeries.coeff k (transferSeries N - 1)) k (PowerSeries.coeff k frontTail) := by
   rw [map_sub, transferSeries, PowerSeries.coeff_mk, PowerSeries.coeff_one, frontTail_coeff]
