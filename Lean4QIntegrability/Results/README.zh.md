@@ -45,7 +45,7 @@
 - 搜索脚本或证书生成程序放在 `solving/`，并说明如何复现。
 - PR 写明任务、入口定理、证明思路及参与者分工。使用 Agent 时可注明其负责的部分。
 - `lake build` 编译本目录下的每个 Lean 文件，新文件不必在根模块 `Lean4QIntegrability.lean` 中导入。
-- 对完整的注册任务和关系，新建 `verifier/targets/<target>.toml`，文件名是目标名，内容是下面这样的 `proof_module` 和 `proof` 两行。每个目标一个文件，两份提交不会改到同一个文件。目标命题由生成器提供，不在这里重写。同一个 PR 须附上验证器写出的 `catalog/results/<target>.json`。登记了 `proof` 却没有验收记录时，CI 的 `core` 任务失败。验收记录背后没有登记的证明时，它同样失败。PR 新增或修改的每份验收记录都由它重放。
+- 对完整的注册任务和关系，新建 `verifier/targets/<target>.toml`，文件名是目标名，内容是下面这样的 `proof_module` 和 `proof` 两行。每个目标一个文件，两份提交不会改到同一个文件。目标命题由生成器提供，不在这里重写。文件只含这两行：出现其他字段时，`python3 tasks/generate.py --check` 和验证器都会拒绝。同一个 PR 须附上验证器写出的 `catalog/results/<target>.json`。登记了 `proof` 却没有验收记录时，CI 的 `core` 任务失败。验收记录背后没有登记的证明时，它同样失败。PR 新增或修改的每份验收记录都由它重放。
 
 ```toml
 proof_module = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.XXX"
@@ -63,7 +63,7 @@ python3 verifier/check.py TARGET --self-test --receipt catalog/results/TARGET.js
 python3 tasks/status.py
 ```
 
-验证器对照独立生成的目标命题、检查公理并在独立进程中重放证明。`--self-test` 另外确认它会拒绝占位证明、未授权的公理和被替换的命题，并把这三项记入验收记录。CI 重放时带同一个选项，缺少这三项的验收记录须重新生成。[验证器](../../verifier/check.py)
+验证器对照独立生成的目标命题、检查公理并在独立进程中重放证明。它先确认对照目标陈述的就是生成的声明本身，被导入的模块无法改变这个名字的所指。`--self-test` 另外确认它会拒绝占位证明、未授权的公理和被替换的命题，并把这三项记入验收记录。CI 重放时带同一个选项，缺少这三项的验收记录须重新生成。[验证器](../../verifier/check.py)
 
 贡献者也可以不经过仓库源码，只提交 Lean 环境的导出。设 `Submission.lean` 中有一个名为 `submission`、类型为生成声明的定理。下面的命令编译它，用 `leanexport` 把定理和它引用的定义导出为 NDJSON，再把这份导出交给同一个目标。
 

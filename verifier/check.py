@@ -44,7 +44,11 @@ def registered_targets():
     }
 
 
-GENERATED_OVERRIDES = ("statement", "module", "additional_import", "open")
+# All that a registration may say of a generated target. The generator states the
+# proposition and names its module, and the challenge imports that module alone: any
+# other field could change what the statement elaborates to. tasks/generate.py refuses
+# the same registrations from tasks/catalog_paths.py, where Lean is not installed.
+REGISTERED_FIELDS = ("proof", "proof_module")
 
 
 def merge_targets(targets, generated):
@@ -52,11 +56,12 @@ def merge_targets(targets, generated):
     merged = {key: dict(value) for key, value in targets.items()}
     for key, metadata in generated.items():
         target = merged.setdefault(key, {})
-        forbidden = [field for field in GENERATED_OVERRIDES if field in target]
-        if forbidden:
-            fields = ", ".join(forbidden)
+        refused = sorted(set(target) - set(REGISTERED_FIELDS))
+        if refused:
             raise ValueError(
-                f"the generated statement for {key} cannot be overridden ({fields})"
+                f"verifier/targets/{key}.toml may hold only "
+                f"{' and '.join(REGISTERED_FIELDS)}, because the proposition of {key} "
+                f"is generated: remove {', '.join(refused)}"
             )
         target.update({k: metadata[k] for k in ("module", "statement")})
         # A corollary of a registered relation: the generator composes its proof
@@ -96,7 +101,9 @@ def main():
     lake = shutil.which("lake") or str(Path.home() / ".elan/bin/lake")
     run([*generator, "--check"])
     imports = [target["module"]]
-    if options.target not in generated and "additional_import" in target:
+    # Read for a target that states its own proposition; merge_targets refuses both
+    # `additional_import` and `open` on a generated one.
+    if "additional_import" in target:
         imports.append(target["additional_import"])
     build = list(imports)
     proof_modules = []
@@ -118,9 +125,7 @@ def main():
         compare = [str(lean_bin / "lean"), "--run", str(VERIFIER / "Compare.lean")]
         names = capture([*compare, "targets"], env=env).splitlines()
 
-        opened = ["Lean4QIntegrability"]
-        if options.target not in generated:
-            opened += target.get("open", [])
+        opened = ["Lean4QIntegrability", *target.get("open", [])]
 
         def export(name, mods, statement, proof, declarations=""):
             source = work / f"{name}.lean"

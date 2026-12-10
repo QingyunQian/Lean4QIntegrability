@@ -327,14 +327,14 @@ def proofs(targets, generated=None):
         else:
             continue
         modules = [modules] if isinstance(modules, str) else list(modules)
-        statement = [
-            module
-            for module in (
-                composed.get("module", target.get("module")),
-                target.get("additional_import"),
-            )
-            if module
-        ]
+        # A generated proposition is stated by its own module alone. Only a target
+        # that states its own proposition can import another module beside it.
+        if "module" in composed:
+            statement = [composed["module"]]
+        else:
+            statement = [
+                target[key] for key in ("module", "additional_import") if key in target
+            ]
         found[name] = statement + modules
     return found
 

@@ -265,7 +265,14 @@ class ReceiptTests(unittest.TestCase):
             "both": {
                 "proof": "@b",
                 "proof_module": [P + "Results.B", P + "Results.B2"],
+            },
+            # States its own proposition, so it can import another module beside it.
+            "explicit": {
+                "module": P + "Core.E",
+                "statement": "E.prop",
                 "additional_import": P + "Knowledge.K",
+                "proof": "@e",
+                "proof_module": P + "Results.E",
             },
         }
         generated = {
@@ -287,13 +294,9 @@ class ReceiptTests(unittest.TestCase):
         self.assertEqual(
             proofs(targets, generated),
             {
-                "both": [
-                    P + "Tasks.B",
-                    P + "Knowledge.K",
-                    P + "Results.B",
-                    P + "Results.B2",
-                ],
+                "both": [P + "Tasks.B", P + "Results.B", P + "Results.B2"],
                 "corollary": [P + "Tasks.C", P + "Results.A", P + "Results.B"],
+                "explicit": [P + "Core.E", P + "Knowledge.K", P + "Results.E"],
                 "hand": [P + "Tasks.A", P + "Results.A"],
             },
         )
@@ -422,6 +425,8 @@ class VerifierTargetTests(unittest.TestCase):
             ("module", P + "Results.Fake"),
             ("additional_import", P + "Results.Shadow"),
             ("open", ["FakeNamespace"]),
+            # A field that nothing reads: only the two fields of a proof are admitted.
+            ("proof_modules", [P + "Results.P"]),
         ):
             with self.subTest(field=field):
                 targets = {"T": {"proof": "p", "proof_module": P + "Results.P", field: value}}
