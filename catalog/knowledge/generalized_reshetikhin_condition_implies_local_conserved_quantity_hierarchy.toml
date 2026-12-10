@@ -1,0 +1,8 @@
+id = "GeneralizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy"
+description = "Under two-sided injectivity and uniqueness in the full strict two-site space, the generalized Reshetikhin condition is conjectured to imply a hierarchy of commuting local conserved quantities."
+
+[relation]
+kind = "implies"
+from = "GeneralizedReshetikhinCondition"
+to = "LocalConservedQuantityHierarchy"
+extra_hypotheses = true
