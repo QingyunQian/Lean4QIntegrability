@@ -137,3 +137,67 @@ zh = "63a3e2693ca54cec5ca3961d0cc04f0e2c3bd4c541556b8710d64c4be882db67"
 ["SpinHalfNearestNeighbor/periodic/xyzNonzeroField/LocalConservedQuantityHierarchy/locator"]
 en = "6d27bdb0e0d354c01e3acf227205519b6df2313064c0c4fbf207f39dbfba2d0a"
 zh = "80d4195fef54745736d635962f02e5e6b5b887194c6913cfb02bad1fb61023eb"
+
+["SpinHalfNearestNeighbor/periodic/chiralFullRankAxial/LocalConservedQuantityHierarchy/summary"]
+en = "6e173a9f712594f7d944c79da65b06c3534389fa1c4b55f4263be0328313839a"
+zh = "8b7dfa705a4eaf8d02d4c04e92f9f6d40785051d2c19927d0cacb7ad15063099"
+
+["SpinHalfNearestNeighbor/periodic/chiralFullRankAxial/LocalConservedQuantityHierarchy/locator"]
+en = "69ee9231c05549de93a3ba826da6748b73375444f474b5aebeb274b447e2f5b9"
+zh = "b3ce3605206554ff6f0cde1e4d36c2358f0afe4fef9f321f3676ce3676cd80eb"
+
+["SpinHalfNearestNeighbor/periodic/chiralFullRankAxial/NoHigherLocalCharges/summary"]
+en = "784422d4922731ffd61b160c385330606ae0ff0711a88d5e0cb8debb5c2d0486"
+zh = "8a3366afe1b87fc0694a74aa301019c9307b857ef0a535f1e424ba6918ac8e07"
+
+["SpinHalfNearestNeighbor/periodic/chiralFullRankAxial/NoHigherLocalCharges/locator"]
+en = "89bd7c6138b74070f676f648885ef62a1517778a1854c5a00bc328864f98f31b"
+zh = "29428a17302d73ec282cad5e722beec64866a6346a94b9c98d34402ef451f034"
+
+["SpinHalfNearestNeighbor/periodic/chiralFullRankNonaxial/NoHigherLocalCharges/summary"]
+en = "b34e3ddbde5843b617a5594249a11dadd1077617b64187b8224b284af2d7de84"
+zh = "8d0097a4d52549a3a188374921846f8a64dc45d3ed9539d9112c1a920bb46df0"
+
+["SpinHalfNearestNeighbor/periodic/chiralFullRankNonaxial/NoHigherLocalCharges/locator"]
+en = "64ef28646293116ae3b91257cd0bcf4108154ad6b451e8f531db22addaedec7f"
+zh = "ce063ce204ef4e169b7a2f406e44a1e1f527245a6b52d7a68f5a2890a764012c"
+
+["SpinHalfNearestNeighbor/periodic/chiralFullRankNonaxial/LocalConservedQuantityHierarchy/summary"]
+en = "669bbc9368bce61cb9d6c223efd54452fe799eda6a36c3c6a69bec0f1be617d8"
+zh = "1b9bb78060671d948e2ccc866ca3e5bec5da552455bad6c832d4b14cf8b3af94"
+
+["SpinHalfNearestNeighbor/periodic/chiralFullRankNonaxial/LocalConservedQuantityHierarchy/locator"]
+en = "64ef28646293116ae3b91257cd0bcf4108154ad6b451e8f531db22addaedec7f"
+zh = "ce063ce204ef4e169b7a2f406e44a1e1f527245a6b52d7a68f5a2890a764012c"
+
+["SpinHalfNearestNeighbor/periodic/chiralPlanarNormalField/LocalConservedQuantityHierarchy/summary"]
+en = "b111fc1db299dc5fbfe9410acfebbc08cac5f785a46e266ad0f4bbafd2371581"
+zh = "ab910030fbfed2092c4aa992c0f4b54c6b88dc1e7afd14b3cdbad5e932fea525"
+
+["SpinHalfNearestNeighbor/periodic/chiralPlanarNormalField/LocalConservedQuantityHierarchy/locator"]
+en = "125c437ab8284f5fd1946769261b1d4b753f685ac9e0acab67392bcec2dc8cb8"
+zh = "cba28718dded56a08b1a3d9ddc20d9e21ac48f7a4a1da7884a4f7f106e2f8be8"
+
+["SpinHalfNearestNeighbor/periodic/chiralPlanarNormalField/NoHigherLocalCharges/summary"]
+en = "891a3cb0cc41af0bf578127391644e79d269da40de753ddfcf12101cd4b82835"
+zh = "0141393524f2da3f69792010b5776247758898c59b72d4d948d9e7dc76ec90a1"
+
+["SpinHalfNearestNeighbor/periodic/chiralPlanarNormalField/NoHigherLocalCharges/locator"]
+en = "125c437ab8284f5fd1946769261b1d4b753f685ac9e0acab67392bcec2dc8cb8"
+zh = "cba28718dded56a08b1a3d9ddc20d9e21ac48f7a4a1da7884a4f7f106e2f8be8"
+
+["SpinHalfNearestNeighbor/periodic/rankTwoDifferentKernels/NoHigherLocalCharges/summary"]
+en = "c9ec13a9ac3b528af95b842738bd78003a3e5027fe3e1f70ac09f2875498d245"
+zh = "3f924b0c970398b8dd941d352fcfe8717b0e83eaa7481dde88e1debe3f5f92c1"
+
+["SpinHalfNearestNeighbor/periodic/rankTwoDifferentKernels/NoHigherLocalCharges/locator"]
+en = "64ef28646293116ae3b91257cd0bcf4108154ad6b451e8f531db22addaedec7f"
+zh = "ce063ce204ef4e169b7a2f406e44a1e1f527245a6b52d7a68f5a2890a764012c"
+
+["SpinHalfNearestNeighbor/periodic/rankTwoDifferentKernels/LocalConservedQuantityHierarchy/summary"]
+en = "8e1cd435ef26649e5e7f0869151fd8b2f99eea9e9048da8a6d80c12d679576d5"
+zh = "20b3b48e2ce0be0deb07feb86dac78ddd563105d3a06724ff77ee5cceee41910"
+
+["SpinHalfNearestNeighbor/periodic/rankTwoDifferentKernels/LocalConservedQuantityHierarchy/locator"]
+en = "64ef28646293116ae3b91257cd0bcf4108154ad6b451e8f531db22addaedec7f"
+zh = "ce063ce204ef4e169b7a2f406e44a1e1f527245a6b52d7a68f5a2890a764012c"

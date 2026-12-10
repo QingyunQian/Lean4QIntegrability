@@ -8,6 +8,22 @@
 
 ## 标为可积
 
+### [广义 Reshetikhin 条件](generalized_reshetikhin_condition.zh.md)
+
+`GeneralizedReshetikhinCondition` · 待形式化
+
+若同一个两格点修正能使相邻相互作用项的对易子之和在每个充分长的允许环上成为确切范围为三的守恒量，则该均匀周期最近邻链族满足此判据。
+
+$$
+h^{(2)}=h-\frac{\operatorname{Tr}_2 h}{d}\otimes I
+          -I\otimes\frac{\operatorname{Tr}_1 h}{d}
+          +\frac{\operatorname{Tr}h}{d^2}I\otimes I .
+$$
+
+| 输入 | 单点自由度 | 边界 | 物理约束 | 相互作用范围 |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | 任意 | `periodic` | 无 | 至多 2 个连续格点 |
+
 ### [对易局域守恒量层级](local_conserved_quantity_hierarchy.zh.md)
 
 `LocalConservedQuantityHierarchy` · Lean 声明：`periodic` [`LocalConservedQuantityHierarchy.periodic`](../../Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean)；`openFree` [`LocalConservedQuantityHierarchy.openFree`](../../Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean)
@@ -23,6 +39,21 @@ $$
 | 输入 | 单点自由度 | 边界 | 物理约束 | 相互作用范围 |
 | --- | --- | --- | --- | --- |
 | `chainFamily` | 任意 | 任意 | 无 | 任意 |
+
+### [参数化 Reshetikhin 条件](parametrized_reshetikhin_condition.zh.md)
+
+`ParametrizedReshetikhinCondition` · 待形式化
+
+若周期链族的某个键密度能延拓为一条光滑曲线，在整个实参数区间上满足局域对易子恒等式，则该链族满足此判据。
+
+$$
+\mathcal D(H)=\{a\in\operatorname{Herm}(V^{\otimes2}) :
+\forall N\in S,\ N\ge2\ \Longrightarrow\ Q_N[a]=H_N\}.
+$$
+
+| 输入 | 单点自由度 | 边界 | 物理约束 | 相互作用范围 |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | 任意 | `periodic` | 无 | 至多 2 个连续格点 |
 
 ### [Reshetikhin 条件](reshetikhin_condition.zh.md)
 
@@ -42,7 +73,41 @@ $$
 | --- | --- | --- | --- | --- |
 | `chainFamily` | 任意 | `periodic` | 无 | 至多 2 个连续格点 |
 
+### [确切范围为三的局域守恒量](three_local_conserved_quantity.zh.md)
+
+`ThreeLocalConservedQuantity` · 待形式化
+
+若均匀周期最近邻链族在每个充分大的允许链长上都有一个确切范围为三的自伴守恒量，则满足本判据。
+
+$$
+\exists B\in\mathbb N,\ B\ge 6,\quad
+\forall N\in S,\ N\ge B\ \Longrightarrow\
+\exists Q\in\mathcal L_{N,3}\setminus\mathcal L_{N,2},\quad
+Q^\dagger=Q\ \land\ [H_N,Q]=0 .
+$$
+
+| 输入 | 单点自由度 | 边界 | 物理约束 | 相互作用范围 |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | 任意 | `periodic` | 无 | 至多 2 个连续格点 |
+
 ## 标为不可积
+
+### [Hokkyo 不可积性判据](hokkyo_nonintegrability.zh.md)
+
+`HokkyoNonintegrability` · 待形式化
+
+对于键相互作用满足单射性及二阶局域唯一性的周期最近邻链，本判据检验在每个充分长的环上，确切范围为三的每个算符与 Hamiltonian 的对易子是否都具有大于二的范围。
+
+$$
+\exists B\in\mathbb N,\quad B\ge6\quad\land\quad
+\forall N\in S,\quad N\ge B\ \Longrightarrow\
+\bigl(\forall Q\in\mathcal L_{N,3},\quad
+[H_N,Q]\in\mathcal L_{N,2}\ \Longrightarrow\ Q\in\mathcal L_{N,2}\bigr).
+$$
+
+| 输入 | 单点自由度 | 边界 | 物理约束 | 相互作用范围 |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | 任意 | `periodic` | 无 | 至多 2 个连续格点 |
 
 ### [无超出相互作用范围的局域守恒量](no_higher_local_charges.zh.md)
 
