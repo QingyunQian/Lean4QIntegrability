@@ -269,3 +269,59 @@ reference = "Sanatani2026b"
 locator = "§ II, Theorem 1 and § V.6"
 locator_zh = "第 II 节定理 1 和第 V.6 节"
 url = "https://arxiv.org/html/2411.02163v1#S2"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+boundary = "periodic"
+condition = "chiralFullRankAxial"
+criterion = "LocalConservedQuantityHierarchy"
+expectation = "holds"
+scientific_status = "literature_to_adapt"
+summary = 'Take self-adjoint normalizations of the zero-field exchange boost charges. Bond injectivity gives exact range $k$ at each order $k\ge3$. At $N\ge2k$ the charges through that order commute pairwise. Every bond commutes with total axial magnetization, so adding an axial field preserves the whole hierarchy.'
+summary_zh = '将零场交换的 boost 守恒量归一化为自伴算符。键对易映射的单射性保证每一阶 $k\ge3$ 都有确切范围 $k$。当 $N\ge2k$ 时，直到该阶的守恒量两两对易。各键均与轴向总磁化对易，故加入轴向场后整个层级仍守恒。'
+reference = "Hokkyo2026"
+locator = "§ II, Theorem 1 and Corollary 2"
+locator_zh = "第 II 节定理 1 和推论 2"
+url = "https://arxiv.org/html/2508.20713v5#S2"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+boundary = "periodic"
+condition = "chiralFullRankAxial"
+criterion = "NoHigherLocalCharges"
+expectation = "fails"
+scientific_status = "explicit_witness"
+summary = 'Let $B_j$ be the exchange bond. On every ring with $N\ge6$, $Q_3=\sum_j[B_j,B_{j+1}]/(2i)$ is self-adjoint, has exact range three and commutes separately with the bond sum and with the axial field. The interaction range is two.'
+summary_zh = '设 $B_j$ 为交换键。在每个 $N\ge6$ 的环上，$Q_3=\sum_j[B_j,B_{j+1}]/(2i)$ 自伴，确切范围为三，并分别与键之和及轴向场对易。相互作用范围为二。'
+reference = "Brockmann2013"
+locator = "Eqs. (7)–(10), axial gauge rotation"
+locator_zh = "式 (7)–(10)，轴向规范旋转"
+url = "https://arxiv.org/html/1210.7693v2#S2"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+boundary = "periodic"
+condition = "chiralFullRankNonaxial"
+criterion = "NoHigherLocalCharges"
+expectation = "holds"
+scientific_status = "literature_to_adapt"
+summary = 'Full-rank bond rigidity fixes the leading three-site density. On this subdomain no two-site correction cancels all 36 exact-range-three coefficients. The local reduction then excludes all exact ranges $3\le k\le\lfloor N/2\rfloor$, including position-dependent charges.'
+summary_zh = '满秩键的唯一性固定三格最高阶密度。此域中任何二格修正都无法消去全部 36 个确切范围三的系数。降阶定理排除所有确切范围 $3\le k\le\lfloor N/2\rfloor$ 的守恒量，允许系数随格点变化。'
+reference = "Hokkyo2025"
+locator = "§ II.2, Theorems 1 and 2"
+locator_zh = "第 II.2 节定理 1 和 2"
+url = "https://arxiv.org/html/2501.18400v3#S2.SS2"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+boundary = "periodic"
+condition = "chiralFullRankNonaxial"
+criterion = "LocalConservedQuantityHierarchy"
+expectation = "fails"
+scientific_status = "literature_to_adapt"
+summary = 'The interaction range is two. Exclusion of every exact range $3\le k\le\lfloor N/2\rfloor$ contradicts the first member of any proposed commuting hierarchy on sufficiently long rings.'
+summary_zh = '相互作用范围为二。在充分大的环上，对所有确切范围 $3\le k\le\lfloor N/2\rfloor$ 的排除与任何候选对易层级的第一项矛盾。'
+reference = "Hokkyo2025"
+locator = "§ II.2, Theorems 1 and 2"
+locator_zh = "第 II.2 节定理 1 和 2"
+url = "https://arxiv.org/html/2501.18400v3#S2.SS2"
