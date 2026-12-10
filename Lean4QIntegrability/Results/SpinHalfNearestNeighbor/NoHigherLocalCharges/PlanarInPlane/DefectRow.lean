@@ -50,4 +50,50 @@ theorem one_defect_row {N n} (hN : 2 * (n + 3) ≤ N) (p : Parameters)
       placed_combine, z, mul_zero]
   simpa only [trim] using maximal_end_row hN p hQ s v full gap
 
+private theorem same_phase (p : Pauli) : p.phase p = 1 := by cases p <;> rfl
+private theorem same_combine (p : Pauli) : p.combine p = .I := by cases p <;> rfl
+private theorem cross_ne_I (p q : Pauli) (hp : p ≠ q) : p.combine q ≠ .I := by
+  cases p <;> cases q <;> simp_all [Pauli.combine]
+
+/-- At the left boundary a nonzero response can shorten a full probe only
+when its first letter equals the first exchange letter. If they differ, the
+other letters must match, creating an interior identity. -/
+theorem trimmed_left_list {N} (Q : Op (Fin 2) (Fin N)) (s : Fin N) (x y a b : Pauli)
+    (xs : List Pauli) (fits : xs.length + 2 ≤ N) (hx : x ≠ .I) (hy : y ≠ .I)
+    (ha : a ≠ .I) (hb : b ≠ .I) (gap : ∀ u ≠ Pauli.I, listCoeff Q s (u :: .I :: xs) = 0) :
+    (placedList s (x :: y :: xs)).response (placed s ![a,b]) Q =
+      if a = x then (y.phase b - b.phase y) * listCoeff Q (offset s 1) (y.combine b :: xs)
+      else 0 := by
+  rw [left_list_response (by omega)]
+  by_cases eq : a = x
+  · subst a
+    simp [bondFactor, same_phase, same_combine, listCoeff_cons_I Q s (y.combine b :: xs) fits]
+  rw [ite_eq_right eq]
+  by_cases z : bondFactor x y a b = 0
+  · simp [z]
+  obtain (h | ⟨_, hyb⟩) := match_of_bondFactor_ne_zero hx hy ha hb z
+  · exact (eq h.1.symm).elim
+  · rw [hyb, same_combine, gap _ (cross_ne_I _ _ (Ne.symm eq)), mul_zero]
+
+/-- The right boundary shortens the probe at its original start. -/
+theorem trimmed_right_list {N} (Q : Op (Fin 2) (Fin N)) (s : Fin N) (x y a b : Pauli)
+    (xs : List Pauli) (fits : xs.length + 2 ≤ N) (hx : x ≠ .I) (hy : y ≠ .I)
+    (ha : a ≠ .I) (hb : b ≠ .I) (gap : ∀ u ≠ Pauli.I, listCoeff Q s (xs ++ [.I, u]) = 0) :
+    (placedList s (xs ++ [x,y])).response (placed (offset s xs.length) ![a,b]) Q =
+      if b = y then (x.phase a - a.phase x) * listCoeff Q s (xs ++ [x.combine a])
+      else 0 := by
+  rw [right_list_response Q s x y a b xs fits]
+  by_cases eq : b = y
+  · subst b
+    rw [ite_eq_left rfl, same_combine]
+    rw [show xs ++ [x.combine a, .I] = (xs ++ [x.combine a]) ++ [.I] by simp]
+    rw [listCoeff_snoc_I]
+    simp [bondFactor, same_phase]
+  rw [ite_eq_right eq]
+  by_cases z : bondFactor x y a b = 0
+  · simp [z]
+  obtain (⟨hxa, _⟩ | h) := match_of_bondFactor_ne_zero hx hy ha hb z
+  · rw [hxa, same_combine, gap _ (cross_ne_I _ _ (Ne.symm eq)), mul_zero]
+  · exact (eq h.2.symm).elim
+
 end Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.PlanarInPlane
