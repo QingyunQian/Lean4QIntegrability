@@ -1,0 +1,15 @@
+private def sizewise (H : ChainFamily .periodic) (P : Test H) : Prop :=
+  ∃ B : ℕ, ∃ hb : 6 ≤ B, ∀ N (hn : N ∈ H.sizes) (hB : B ≤ N),
+    ∃ A, A.IsHermitian ∧ P A N hn ((by decide : 3 ≤ 6).trans (hb.trans hB))
+
+theorem sizewiseBinders (H : ChainFamily .periodic) :
+    criterion.property H ↔ ∀ h, ReshetikhinCondition.IsBondDensity H h → sizewise H (success H h) :=
+  Iff.rfl
+
+theorem sizewiseParityPasses : sizewise positiveQubits byParity := by
+  refine ⟨6, le_rfl, fun N _ _ => ?_⟩
+  by_cases even : N % 2 = 0
+  · exact ⟨0, Matrix.isHermitian_zero, by simp [byParity, even]⟩
+  · exact ⟨1, Matrix.isHermitian_one, by simp [byParity, even]⟩
+
+end ReviewChecks

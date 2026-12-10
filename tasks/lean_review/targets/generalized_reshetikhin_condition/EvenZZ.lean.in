@@ -1,0 +1,19 @@
+theorem evenZZCandidate : criterion.applicable evenZZ ∧ ¬ criterion.property evenZZ := by
+  constructor
+  · refine ⟨le_rfl, evenLarge, ?_, zzDensity true, evenDensity, ?_⟩
+    · intro N hN
+      obtain ⟨n,rfl⟩ := hN
+      exact ⟨Chain.translationSum_isHermitian _ _ (zzHermitian true), bondSumInvariant _ _⟩
+    · change strictPart (zzDensity true) ≠ 0
+      rw [zzStrict]
+      exact zzNonzero
+  · apply not_of_commuting_strict evenLarge evenDensity
+    change Commute (ReshetikhinCondition.leftBond (strictPart (zzDensity true)))
+      (ReshetikhinCondition.rightBond (strictPart (zzDensity true)))
+    rw [zzStrict]
+    exact zzCommute
+
+theorem brokenOutside : ¬ criterion.applicable brokenAtOne :=
+  outside_of_nonhermitian_one _ brokenBad
+
+end ReviewChecks

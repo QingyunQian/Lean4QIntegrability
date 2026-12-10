@@ -1,0 +1,25 @@
+{
+  "payload": {
+    "stage": "generalized_reshetikhin_condition-crosswalk",
+    "parent": "3ea445ed461f8f758a576320e69957ed733fd3f9718e4afd5cea254c8578dd12",
+    "prompt_sha256": "6a9cbf5c8d15e18bdd60139ecda661039885dd9ea48784108a91474cbcb67e31",
+    "model": "gpt-6.2-astra",
+    "session": "01a26188-a100-7661-8360-62014434be52",
+    "answer": {
+      "lean:GeneralizedReshetikhinCondition.criterion": {
+        "status": "match",
+        "location": "Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Basic.lean — criterion, Applicable, strictPart, charge, Satisfies",
+        "evidence": [
+          "The registered declaration elaborates to Criterion.mk Applicable Satisfies on ChainFamily .periodic. ChainFamily fixes one natural dimension d and a set of positive lengths. At each allowed N, Op (Fin d) (Fin N) is a complex matrix on all product-basis configurations Fin N → Fin d, as required for the unconstrained tensor product.",
+          "Applicable requires d ≥ 2 and, for every natural M, an allowed N ≥ M. At every allowed N, including 1, it requires H_N to be Hermitian and invariant under shifting both matrix indices by one site modulo N.",
+          "Applicable requires one h with IsBondDensity H h and strictPart h ≠ 0. IsBondDensity requires h to be Hermitian and its periodic translation sum to equal H_N at every allowed N ≥ 2. Boundary.starts includes every start, Chain.shift preserves factor order modulo N, and Op.embed acts by the identity off the bond. Thus both directed bonds count at N = 2. The density permits one-site and scalar parts.",
+          "strictPart sums matching second-factor indices for Tr₂ h and matching first-factor indices for Tr₁ h. Op.site places these matrices on sites 0 and 1 respectively, with identity on the other factor. Subtracting each with coefficient 1/d and adding (Tr h)/d² times the identity gives the stated projection.",
+          "Satisfies quantifies over every representing h, then chooses a Hermitian two-site A and a natural B ≥ 6 before quantifying over every allowed N ≥ B, including equality. A and B may syntactically depend on h. On any allowed ring of length at least three, projecting the normalized reduction of H_N to one directed bond recovers strictPart h, since every other bond meets it in at most one site. Unboundedness supplies such a ring, so all representatives yield the same charge for a fixed A, and the same witnesses work for all of them.",
+          "charge embeds strictPart h on ordered pairs (0,1) and (1,2), takes their commutator in that order, sums its periodic translates, and multiplies by i. It adds the periodic translates of the same A at every bond, including the seam. Hermiticity is the only restriction on A. The projected density is Hermitian, so i times the commutator is Hermitian and the full charge is self-adjoint.",
+          "Satisfies tests the full summed Q for membership in periodic rangeLE 3 and exclusion from periodic rangeLE 2. Chain.rangeLE is the catalog’s complex span of the identity and arbitrary operators embedded on contiguous intervals, including wrapping intervals. Commute (H.hamiltonian N hN) Q requires H_N Q = Q H_N for the full Hamiltonian, including its on-site terms."
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBBtmb7r6qR3bt4qIggCWXzkKignJ9BGph+X7\nf+XZYGwDsHRz8oKygAVKNJcYNOHfMYosdYBNyzQ2flzZy+dMIG\n-----END SSH SIGNATURE-----\n"
+}

@@ -10,6 +10,10 @@ on:
 # the target branch that the merge was built on, and a change is measured from there.
 # pull_request.base.sha can be older, for instance the merge just before the commit in
 # which publish-status regenerated the pages, and would count those pages as changed.
+#
+# The public keys that verify a signature are read from tasks/trusted_keys.toml. A
+# pull request reads the file from HEAD^1, so a change that it makes to the file does
+# not let it sign for itself. Every other run reads the file of the commit it checks.
 jobs:
   # What a pull request needs of the jobs that install Lean. They are skipped when it
   # changes nothing they read, lean-review replays only the reviews it reaches, see
@@ -35,7 +39,6 @@ jobs:
         id: measure
         env:
           EVENT: ${{ github.event_name }}
-          LEAN_REVIEW_PUBLIC_KEY: ${{ vars.LEAN_REVIEW_PUBLIC_KEY }}
         run: |
           if [[ "$EVENT" != "pull_request" ]]; then
             echo "lean=true" >> "$GITHUB_OUTPUT"
@@ -51,6 +54,8 @@ jobs:
           else
             echo "lean=true" >> "$GITHUB_OUTPUT"
           fi
+          keys=$(python3 tasks/trusted_keys.py --event "$EVENT")
+          eval "$keys"
           python3 tasks/replay_changed_reviews.py --base "$base" --plan --output "$GITHUB_OUTPUT"
   bilingual-docs:
     runs-on: ubuntu-latest
@@ -98,8 +103,6 @@ jobs:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          MODEL_REVIEW_PUBLIC_KEY: ${{ vars.MODEL_REVIEW_PUBLIC_KEY }}
-          MODEL_HUMAN_PUBLIC_KEY: ${{ vars.MODEL_HUMAN_PUBLIC_KEY }}
         run: |
           if [[ "$EVENT" == "pull_request" ]]; then
             base=$(git rev-parse HEAD^1)
@@ -108,6 +111,8 @@ jobs:
           else
             base="$BEFORE"
           fi
+          keys=$(python3 tasks/trusted_keys.py --event "$EVENT")
+          eval "$keys"
           python3 tasks/review_models.py check --base "$base"
   criterion-review:
     runs-on: ubuntu-latest
@@ -128,9 +133,9 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
-          CRITERION_REVIEW_PUBLIC_KEY: ${{ vars.CRITERION_REVIEW_PUBLIC_KEY }}
-          CRITERION_HUMAN_PUBLIC_KEY: ${{ vars.CRITERION_HUMAN_PUBLIC_KEY }}
         run: |
+          keys=$(python3 tasks/trusted_keys.py --event "$EVENT")
+          eval "$keys"
           if [[ "$EVENT" == "pull_request" ]]; then
             python3 tasks/review_criteria.py check --base "$(git rev-parse HEAD^1)"
           elif [[ -z "$BEFORE" || "$BEFORE" =~ ^0+$ ]]; then
@@ -171,12 +176,6 @@ jobs:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          LEAN_REVIEW_PUBLIC_KEY: ${{ vars.LEAN_REVIEW_PUBLIC_KEY }}
-          LEAN_HUMAN_PUBLIC_KEY: ${{ vars.CRITERION_HUMAN_PUBLIC_KEY }}
-          MODEL_REVIEW_PUBLIC_KEY: ${{ vars.MODEL_REVIEW_PUBLIC_KEY }}
-          MODEL_HUMAN_PUBLIC_KEY: ${{ vars.MODEL_HUMAN_PUBLIC_KEY }}
-          CRITERION_REVIEW_PUBLIC_KEY: ${{ vars.CRITERION_REVIEW_PUBLIC_KEY }}
-          CRITERION_HUMAN_PUBLIC_KEY: ${{ vars.CRITERION_HUMAN_PUBLIC_KEY }}
         run: |
           if [[ "$EVENT" == "pull_request" ]]; then
             base=$(git rev-parse HEAD^1)
@@ -185,6 +184,8 @@ jobs:
           else
             base="$BEFORE"
           fi
+          keys=$(python3 tasks/trusted_keys.py --event "$EVENT")
+          eval "$keys"
           # A pull request replays the reviews that its change reaches. They passed on
           # the commit it is measured from, where every review was replayed.
           if [[ "$EVENT" == "pull_request" ]]; then
@@ -259,8 +260,10 @@ jobs:
     permissions:
       contents: read
     steps:
+      # Two commits: the keys of a pull request are read from the parent of the test merge.
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -272,15 +275,20 @@ jobs:
       # The snapshot is current and every shared declaration has a signed approval.
       - name: Check additions to Knowledge
         env:
-          KNOWLEDGE_HUMAN_PUBLIC_KEY: ${{ vars.CRITERION_HUMAN_PUBLIC_KEY }}
-        run: python3 tasks/check_knowledge.py --check
+          EVENT: ${{ github.event_name }}
+        run: |
+          keys=$(python3 tasks/trusted_keys.py --event "$EVENT")
+          eval "$keys"
+          python3 tasks/check_knowledge.py --check
   relations:
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
+      # Two commits: the keys of a pull request are read from the parent of the test merge.
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -289,8 +297,11 @@ jobs:
       # Each definition and hypothesis predicate behind a relation proposition has a signed approval.
       - name: Check the approvals behind relation propositions
         env:
-          RELATION_HUMAN_PUBLIC_KEY: ${{ vars.CRITERION_HUMAN_PUBLIC_KEY }}
-        run: python3 tasks/check_relations.py --check
+          EVENT: ${{ github.event_name }}
+        run: |
+          keys=$(python3 tasks/trusted_keys.py --event "$EVENT")
+          eval "$keys"
+          python3 tasks/check_relations.py --check
   status:
     runs-on: ubuntu-latest
     permissions:
