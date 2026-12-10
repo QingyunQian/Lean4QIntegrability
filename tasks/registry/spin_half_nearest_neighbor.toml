@@ -276,6 +276,8 @@ boundary = "periodic"
 condition = "chiralPlanarNormalField"
 criterion = "LocalConservedQuantityHierarchy"
 expectation = "holds"
+draft = true
+domain = '$J\ne J^{\mathsf T},\quad\exists n\in\mathbb R^3\setminus\{0\},\quad Jn=J^{\mathsf T}n=0,\quad\mathbf b\in\mathbb R n$'
 scientific_status = "explicit_witness"
 summary = 'Take Z along the common null vector. For $m\ge2$ and $N\ge2(m+1)$, use the periodic sums $Q_m=\sum_j(X_j Z_{j+1}\cdots Z_{j+m-1}Y_{j+m}-Y_j Z_{j+1}\cdots Z_{j+m-1}X_{j+m})$. Their exact range is $m+1$. In each Jordan–Wigner parity sector their symbols are proportional to $\sin(mp)I$, giving conservation and pairwise commutation.'
 summary_zh = '取 Z 沿共同零方向。对 $m\ge2$、$N\ge2(m+1)$，取周期和 $Q_m=\sum_j(X_j Z_{j+1}\cdots Z_{j+m-1}Y_{j+m}-Y_j Z_{j+1}\cdots Z_{j+m-1}X_{j+m})$，确切范围为 $m+1$。在两个 Jordan–Wigner 奇偶扇区中，其符号均正比于 $\sin(mp)I$，故守恒且两两对易。'
@@ -290,6 +292,8 @@ boundary = "periodic"
 condition = "chiralPlanarNormalField"
 criterion = "NoHigherLocalCharges"
 expectation = "fails"
+draft = true
+domain = '$J\ne J^{\mathsf T},\quad\exists n\in\mathbb R^3\setminus\{0\},\quad Jn=J^{\mathsf T}n=0,\quad\mathbf b\in\mathbb R n$'
 scientific_status = "explicit_witness"
 summary = 'Choose Z normal to the exchange plane. The periodic sum $Q=\sum_j(X_jZ_{j+1}Y_{j+2}-Y_jZ_{j+1}X_{j+2})$ commutes with the planar exchange and with the normal field. It has exact range three for all $N\ge6$.'
 summary_zh = '取 Z 垂直于交换平面。周期和 $Q=\sum_j(X_jZ_{j+1}Y_{j+2}-Y_jZ_{j+1}X_{j+2})$ 与平面交换及法向场均对易，在所有 $N\ge6$ 的环上有确切范围三。'
@@ -304,6 +308,8 @@ boundary = "periodic"
 condition = "rankTwoDifferentKernels"
 criterion = "NoHigherLocalCharges"
 expectation = "holds"
+draft = true
+domain = '$\operatorname{rank}J=2,\quad\ker J\ne\ker J^{\mathsf T},\quad\mathbf b\in\mathbb R^3$'
 scientific_status = "literature_to_adapt"
 summary = 'For this subdomain, the distinct row and column planes force adjacent two-site solutions of Hokkyo’s condition (6) to be the same scalar multiple of the corresponding bond. The gap matrix $-4[S,\operatorname{cof}J]$, with $S=(J+J^{\mathsf T})/2$, cannot vanish for distinct null lines. These model-specific facts allow Hokkyo’s three-site reduction to exclude every exact range $3\le k\le\lfloor N/2\rfloor$ for any field.'
 summary_zh = '在本子域上，不同的行、列平面迫使 Hokkyo 条件 (6) 中相邻的二格解都是对应交换键的同一倍数。设 $S=(J+J^{\mathsf T})/2$，左右零空间不同时，中间为空位的系数矩阵 $-4[S,\operatorname{cof}J]$ 无法为零。结合这些针对本子域的推导和 Hokkyo 的三格降阶，可在任意磁场下排除所有确切范围 $3\le k\le\lfloor N/2\rfloor$。'
@@ -318,6 +324,8 @@ boundary = "periodic"
 condition = "rankTwoDifferentKernels"
 criterion = "LocalConservedQuantityHierarchy"
 expectation = "fails"
+draft = true
+domain = '$\operatorname{rank}J=2,\quad\ker J\ne\ker J^{\mathsf T},\quad\mathbf b\in\mathbb R^3$'
 scientific_status = "literature_to_adapt"
 summary = 'By the rank-two exclusion, each fixed exact range $k>2$ is absent on all rings with $N\ge 2k$. This excludes the first member of any proposed commuting local-charge hierarchy.'
 summary_zh = '由秩二排除结论，对每个固定的确切范围 $k>2$，所有 $N\ge 2k$ 的环上都不存在该范围的守恒量。这排除了任意对易局域守恒量层级的首项。'
