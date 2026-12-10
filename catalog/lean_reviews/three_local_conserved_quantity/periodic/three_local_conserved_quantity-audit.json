@@ -1,0 +1,256 @@
+{
+  "payload": {
+    "stage": "three_local_conserved_quantity-audit",
+    "parent": "724b0f9521eba8d798598737920eabd0560327dd8ea51e66525b7de4acfc4377",
+    "prompt_sha256": "d3228f390a7989297a1b4f94e1e0835a8100b4f17665cffa8bbe60f0dea134d2",
+    "model": "gpt-6.2-astra",
+    "session": "01a2617e-86ba-71c3-8544-fc6ea44d1c02",
+    "answer": {
+      "checks": {
+        "applicable": {
+          "status": "match",
+          "location": "Scope 1–5; Applicable",
+          "evidence": "The periodic family fixes the full tensor spaces and positive sizes. Applicable checks d ≥ 2, unbounded sizes, Hermiticity, one-site translation invariance and one Hermitian bond density with nonzero strict part.",
+          "left_to_right": "Use the published density h and its Hilbert–Schmidt projection r. Then h−r is in the two-site range-one space and r is orthogonal to that space, as IsStrictPart requires.",
+          "right_to_left": "IsBondDensity gives the same h at every allowed N ≥ 2. Its sum lies in rangeLE 2. At N = 1 every operator already has range at most one. IsStrictPart and r ≠ 0 give the required nonzero projection."
+        },
+        "property": {
+          "status": "match",
+          "location": "Criterion condition; Satisfies",
+          "evidence": "Both require one B ≥ 6 and a Hermitian, commuting witness in the range-three space outside the range-two space at every allowed N ≥ B.",
+          "left_to_right": "Keep B and each Q. Range-three membership and vanishing commutator give IsLocalCharge.",
+          "right_to_left": "Unpack IsLocalCharge into membership and commutation. The separate Hermiticity and range-two exclusion complete the published witness."
+        },
+        "negation": {
+          "status": "match",
+          "location": "Both natural negations; blind.negation; Satisfies",
+          "evidence": "For a fixed applicable H, failure means every B ≥ 6 has an allowed N ≥ B at which every Hermitian commuting range-three operator belongs to range two.",
+          "left_to_right": "Given an arbitrary lower bound M, apply failure at B = max(6,M) to obtain a bad length at least M.",
+          "right_to_left": "For any proposed B, a bad length at least B rules out its witness requirement. One applicable family with this property supplies the blind counterexample."
+        },
+        "uniformity": {
+          "status": "match",
+          "location": "Applicable.IsBondDensity; Satisfies",
+          "evidence": "The density precedes the length quantifier in applicability. In the property, B precedes the length quantifier and Q follows it.",
+          "left_to_right": "Use the common h and B once each, then choose the published Q for the particular N.",
+          "right_to_left": "Extract one h for all density sums and one B for the whole tail. The embedded terms of Q can vary with position and its matrix can vary with N."
+        },
+        "core": {
+          "status": "match",
+          "location": "Op, Op.embed, Boundary.starts, Chain.offset, shift, translationSum, rangeLE and IsLocalCharge",
+          "evidence": "Periodic starts contains every site. shift uses addition modulo N. embed reads the local matrix in factor order and enforces equality of configurations off its support. rangeLE takes the complex span with identity.",
+          "left_to_right": "Embed each interval operator at its start and take the stated linear combination. For k ≥ N the length-N embedding covers the ring. A bond sum uses each ordered start once, including both starts at N = 2.",
+          "right_to_left": "Each generator acts as identity off a cyclic interval of length ≤ k, or is identity. Thus its span is localSpace. Commute H Q is HQ = QH."
+        },
+        "clause_placement": {
+          "status": "match",
+          "location": "criterion = Criterion.mk Applicable Satisfies",
+          "evidence": "The first projection gives the scope. The second gives the eventual charge condition.",
+          "left_to_right": "Check the family and density premises in Applicable and use the threshold and charge witnesses in Satisfies.",
+          "right_to_left": "Reading the projections separately recovers both published clauses. A true property can occur on a family outside the scope."
+        },
+        "typed_scope": {
+          "status": "match",
+          "location": "Registered periodic entry; criterion type; ChainFamily.hamiltonian",
+          "evidence": "The entry takes ChainFamily periodic. Its operators are complex matrices on configurations Fin N → Fin H.dim at each allowed size.",
+          "left_to_right": "Represent a published periodic family in its fixed ordered on-site basis, using its positive size set and full-space Hamiltonians.",
+          "right_to_left": "Read the boundary from the type, the single dimension from H.dim and the full tensor-product basis from the matrix indices."
+        },
+        "degeneracy": {
+          "status": "match",
+          "location": "ChainFamily.positive; Applicable; Satisfies",
+          "evidence": "Unboundedness excludes an empty or bounded applicable size set. A zero strict part fails applicability. Zero, identity and all other range-two operators fail as charge witnesses.",
+          "left_to_right": "An exact-range-three witness survives the Lean exclusion. A published nonzero strict component supplies r ≠ 0.",
+          "right_to_left": "The exclusions enforce the same two nondegeneracy requirements. A bounded family may satisfy the raw property vacuously, but fails applicability."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Reference reconstruction versus registered Applicable and Satisfies",
+          "evidence": "The reference explicitly tests all cyclic shifts, range ≤ 2 and h outside the range-one space W. The original uses one shift, a bond sum and a nonzero strict projection.",
+          "left_to_right": "All shifts include the generating shift modulo N. Set r to the projection of h onto W⊥. Since h is outside W, r ≠ 0. Reverse the density equality and reorder the property conjunction.",
+          "right_to_left": "Iterate the one-site shift to obtain every cyclic shift. The bond sum gives range ≤ 2 for N ≥ 2, and the full one-site embedding covers N = 1. A nonzero orthogonal component implies h is outside W."
+        },
+        "0:structure:applicable.domain": {
+          "status": "match",
+          "location": "Tree 0 applicability input",
+          "evidence": "The natural scope explicitly fixes periodic boundary.",
+          "left_to_right": "Index the scoped family by periodic.",
+          "right_to_left": "The typed input supplies the natural boundary assertion."
+        },
+        "0:structure:applicable.body": {
+          "status": "match",
+          "location": "Tree 0 scope conjunction versus Applicable",
+          "evidence": "Dimension, physical space and positivity are family data. One-site conjugation permutes both matrix indices. On two sites W = End(V)⊗I + I⊗End(V), so W⊥ = End₀(V)⊗End₀(V) by the orthogonal scalar/traceless decomposition.",
+          "left_to_right": "Use the fixed dimension and size set, evaluate translation invariance on basis entries and choose r = proj_W⊥ h. The density formula and nonzero projection discharge the remaining conjuncts.",
+          "right_to_left": "Choose d = H.dim. The index equalities give conjugation invariance. The density sum gives the range bound at N ≥ 2 and full one-site support gives it at N = 1. Orthogonality and h−r ∈ W identify r uniquely as the published projection."
+        },
+        "0:structure:property.domain": {
+          "status": "match",
+          "location": "Tree 0 property input",
+          "evidence": "The condition is evaluated on the periodic entry.",
+          "left_to_right": "Pass the periodic instance of H to Satisfies.",
+          "right_to_left": "Read the typed H as the family on that ring."
+        },
+        "0:structure:property.body.domain": {
+          "status": "match",
+          "location": "Tree 0 threshold binder",
+          "evidence": "Nat and ℕ denote the same domain.",
+          "left_to_right": "Use the same natural B ≥ 6.",
+          "right_to_left": "Use the Lean natural witness as B."
+        },
+        "0:structure:property.body.body.args[1].domain": {
+          "status": "match",
+          "location": "Tree 0 allowed-length binder",
+          "evidence": "S(H) is H.sizes.",
+          "left_to_right": "Supply N and its membership proof.",
+          "right_to_left": "Instantiate the Lean quantifier at each N in S(H)."
+        },
+        "0:structure:property.body.body.args[1].body.args[1].domain": {
+          "status": "match",
+          "location": "Tree 0 charge domain",
+          "evidence": "End(K_N) has the full configuration basis used by Op (Fin H.dim) (Fin N).",
+          "left_to_right": "Take the matrix entries of Q in that basis.",
+          "right_to_left": "Let the matrix act on the same tensor basis to recover the endomorphism."
+        },
+        "0:structure:property.body.body.args[1].body.args[1].depends": {
+          "status": "match",
+          "location": "Tree 0 Q dependencies",
+          "evidence": "The blind tree also lists the already chosen threshold. The witness conditions contain only H, N and Q.",
+          "left_to_right": "Use Q for H,N while ignoring the extra threshold argument.",
+          "right_to_left": "Fix the single successful B for H. Specializing the witnesses to that B supplies one choice at each qualifying N."
+        },
+        "0:structure:property.body.body.args[1].body.args[1].body.args[1]": {
+          "status": "match",
+          "location": "Tree 0 witness conjunction, index 1",
+          "evidence": "Natural index 1 excludes range two. Blind index 1 asserts range three.",
+          "left_to_right": "Use natural index 0 for blind index 1 and natural index 1 for blind index 3.",
+          "right_to_left": "Use blind index 3 for the natural exclusion and blind index 1 for natural range-three membership."
+        },
+        "0:structure:property.body.body.args[1].body.args[1].body.args[3]": {
+          "status": "match",
+          "location": "Tree 0 witness conjunction, index 3",
+          "evidence": "Natural index 3 asserts commutation. Blind index 3 excludes range two.",
+          "left_to_right": "Move natural commutation to blind index 2 and the natural exclusion to blind index 3.",
+          "right_to_left": "Move blind commutation to natural index 3 and the blind exclusion to natural index 1."
+        },
+        "1:structure:applicable.domain": {
+          "status": "match",
+          "location": "Tree 1 applicability input",
+          "evidence": "The scope names periodic and the registered family carries that index.",
+          "left_to_right": "Represent the scoped H as ChainFamily periodic.",
+          "right_to_left": "The family index witnesses the boundary clause."
+        },
+        "1:structure:applicable.body": {
+          "status": "match",
+          "location": "Tree 1 dimension binder and scope conjunction versus Applicable",
+          "evidence": "The explicit d is the fixed family dimension. Nonemptiness follows from unboundedness at M = 0. The strict-part test is the orthogonal decomposition on two sites.",
+          "left_to_right": "Store the fixed d and positive S in the family. Read cyclic conjugation as equality at every shifted pair of indices. Use the common Hermitian h and its published nonzero projection as the Lean witnesses.",
+          "right_to_left": "Take d = H.dim and use positive and unboundedness for the size clauses. Op gives the full physical space. Recover translation invariance entrywise and locality from the common bond sum or, at N = 1, full-site support. IsStrictPart identifies the nonzero traceless–traceless projection."
+        },
+        "1:structure:property.domain": {
+          "status": "match",
+          "location": "Tree 1 property input",
+          "evidence": "Both predicates here are evaluated on a periodic family.",
+          "left_to_right": "Use H with the periodic type index.",
+          "right_to_left": "Interpret that typed H as the natural periodic input."
+        },
+        "1:structure:property.body.domain": {
+          "status": "match",
+          "location": "Tree 1 threshold binder",
+          "evidence": "Nat is ℕ.",
+          "left_to_right": "Retain the same B and lower bound.",
+          "right_to_left": "Read the Lean threshold as a natural number."
+        },
+        "1:structure:property.body.body.args[1].domain": {
+          "status": "match",
+          "location": "Tree 1 length binder",
+          "evidence": "The natural allowed set is the family sizes field.",
+          "left_to_right": "Supply N ∈ S as membership in H.sizes.",
+          "right_to_left": "Use each allowed N with its membership proof."
+        },
+        "1:structure:property.body.body.args[1].body.args[1].domain": {
+          "status": "match",
+          "location": "Tree 1 restricted Q binder",
+          "evidence": "The natural binder restricts Q to the set difference. The blind binder ranges over matrices with both restrictions in the body.",
+          "left_to_right": "Take the underlying matrix and retain its range-three membership and range-two exclusion.",
+          "right_to_left": "Package the matrix with these two facts as an element of the set difference."
+        },
+        "1:structure:property.body.body.args[1].body.args[1].depends": {
+          "status": "match",
+          "location": "Tree 1 Q dependencies",
+          "evidence": "B is fixed once for H before any qualifying N is considered.",
+          "left_to_right": "The natural choice at N also works in the context containing B.",
+          "right_to_left": "Specialize to the selected B for H and retain the resulting Q at each N. Its required properties do not mention B."
+        },
+        "1:structure:property.body.body.args[1].body.args[1].body": {
+          "status": "match",
+          "location": "Tree 1 witness body",
+          "evidence": "The two natural body clauses are Hermiticity and commutation. Its binder supplies the other two blind conjuncts.",
+          "left_to_right": "Unpack the binder and append its two locality facts to Hermiticity and commutation.",
+          "right_to_left": "Use the locality facts for the restricted binder and retain Hermiticity and commutation for its body."
+        },
+        "probe:case-34": {
+          "status": "match",
+          "location": "Test row 1; case-34",
+          "evidence": "The probe predicts the published positive result.",
+          "left_to_right": "Choose B = max(6,1 + max(E ∪ {0})) for finite exceptional set E.",
+          "right_to_left": "Given a successful B, all exceptions are among the finitely many natural lengths below B."
+        },
+        "probe:case-35": {
+          "status": "match",
+          "location": "Test row 2; case-35",
+          "evidence": "The probe predicts the published negative result.",
+          "left_to_right": "Choose a bad allowed N ≥ B to defeat each proposed B.",
+          "right_to_left": "Failure at B = max(6,M) yields a bad allowed length at least M."
+        },
+        "probe:contrast": {
+          "status": "match",
+          "location": "Contrast probe; both test rows",
+          "evidence": "Bounded exceptional lengths give row 1 and unbounded exceptional lengths give row 2. Applicability is separate in both.",
+          "left_to_right": "A working B bounds the failures. Unbounded failures defeat every B even if successes are also unbounded.",
+          "right_to_left": "A bound on failures yields a working threshold above it. Without a working threshold, failures occur above every bound."
+        }
+      },
+      "candidate": {
+        "family": "Periodic qubits at every N ≥ 2, with Z = diag(1,−1), h = Z⊗Z and H_N the sum of h over all N ordered bonds.",
+        "applicable": true,
+        "property": true,
+        "derivation": "The sizes are positive and unbounded. The common density is Hermitian and equals its own nonzero strict projection because Z is traceless. Its cyclic sum is Hermitian and shift invariant. Take B = 6 and Q_N = Z₀Z₁Z₂. It commutes with the diagonal Hamiltonian. For any term on at most two sites, at least one of the three Z factors lies outside its support, giving zero Hilbert–Schmidt pairing by tr Z = 0. Thus the nonzero Q_N is orthogonal to the entire range-two span."
+      },
+      "mutations": [
+        {
+          "change": "Fix the threshold at six.",
+          "discriminating test": "Test Satisfies on periodic qubits with S = {6} and H₆ = |000000⟩⟨111111| + |111111⟩⟨000000| replaced by a Hamiltonian at a length with the case-35 no-witness premise: equivalently, restrict any case-35 family to a singleton bad size N ≥ 6.",
+          "reason": "On the singleton bad size the original property holds with B = N+1, while the fixed threshold requires a witness at N. This is a conditional predicate test using the published bad-size premise."
+        },
+        {
+          "change": "Choose the threshold separately after each allowed N is given.",
+          "discriminating test": "Apply the property to the published case-35 hypothesis.",
+          "reason": "The mutant can always take B = max(6,N+1), making its implication true at that N. The original fails because one B must cover the entire tail."
+        },
+        {
+          "change": "Move unboundedness of the size set from Applicable to Satisfies as a required conjunct.",
+          "discriminating test": "Restrict the candidate ZZ family to S = {2}. The original gives applicable=false and property=true. The mutant gives applicable=true and property=false.",
+          "reason": "The two ordered bonds give H₂ = 2Z⊗Z, so all other scope premises hold. B = 6 leaves no charge obligation, while the moved unboundedness conjunct fails."
+        }
+      ],
+      "coverage": [
+        {
+          "row": "case-34",
+          "expected": "Property holds.",
+          "lean_theorem": "The supplied correspondence attributes the finite-exception lemma to Examples.lean. Its declaration and proof are outside the supplied graph.",
+          "numerical_probe": "None supplied. The textual probe agrees with the row.",
+          "mathematical_obligation": "Establish a Hermitian commuting witness outside range two and inside range three at each nonexceptional allowed length. The finite-exception bound then supplies B."
+        },
+        {
+          "row": "case-35",
+          "expected": "Property fails.",
+          "lean_theorem": "The supplied correspondence attributes the arbitrarily-large-exception lemma to Examples.lean. Its declaration and proof are outside the supplied graph.",
+          "numerical_probe": "None supplied. The textual probe and contrast agree with the row.",
+          "mathematical_obligation": "Prove the inclusion of all Hermitian commuting range-three operators in range two at an unbounded set of allowed lengths, including position-dependent operators. Each such length defeats every threshold up to that length."
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDAOUQ9A6aMybb5ZobQmohOhdBwbmWYPQMGQp\nTDJmIVNdxom20SbZ6voVWbd8Htu2g0VmO9aP9DMzeawzwCEhIH\n-----END SSH SIGNATURE-----\n"
+}
