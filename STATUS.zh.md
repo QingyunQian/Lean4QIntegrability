@@ -11,10 +11,10 @@
 | 对象 | 已登记 | 表述完整 | 已形式化 | 已有证明 | 已验收 |
 | --- | --- | --- | --- | --- | --- |
 | 模型 | 3 | 3 | 2 |  |  |
-| 判据 | 7 | 7 | 5 |  |  |
-| 预期结果 | 39 | 39 | 31 | 21 | 21 |
+| 判据 | 7 | 7 | 7 |  |  |
+| 预期结果 | 39 | 39 | 31 | 24 | 24 |
 | 模型之间的特化 | 3 | 3 | 1 | 1 | 1 |
-| 判据之间的关系 | 9 | 9 | 3 | 2 | 2 |
+| 判据之间的关系 | 10 | 10 | 3 | 2 | 2 |
 
 预期结果的「表述完整」指已定稿：引用的模型和判据都有完整的自然语言表述，边界和子域已在模型文档中定义，依据齐全。「已形式化」指模型和判据在所登记的边界上都已有 Lean 声明，参数域已有 Lean 谓词，命题已自动生成。
 
@@ -27,13 +27,6 @@
 这些模型的自然语言表述已完整，还没有 Lean 表述。写法见[提交模型的 Lean 表述](Lean4QIntegrability/Models/README.zh.md)。
 
 - [均匀最近邻自旋 1 链](catalog/models/spin_one_nearest_neighbor.zh.md)（`SpinOneNearestNeighbor`）
-
-### 待形式化的判据
-
-这些判据的自然语言表述已完整，还没有 Lean 表述。写法见[提交判据的 Lean 表述](Lean4QIntegrability/Criteria/README.zh.md)。
-
-- [广义 Reshetikhin 条件](catalog/criteria/generalized_reshetikhin_condition.zh.md)（`GeneralizedReshetikhinCondition`）
-- [确切范围为三的局域守恒量](catalog/criteria/three_local_conserved_quantity.zh.md)（`ThreeLocalConservedQuantity`）
 
 ### 待形式化的参数域
 
@@ -48,9 +41,6 @@
 
 模型和判据在所登记的边界上都已有 Lean 表述，参数域已有 Lean 谓词，命题已自动生成，还没有证明。关系的命题和推论的命题也列在这里。写法见[提交证明](Lean4QIntegrability/Results/README.zh.md)。
 
-- `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xyNormalField`：[Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodic.xyNormalField](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/LocalConservedQuantityHierarchy.lean)
-- `SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_xyInPlaneComponent`：[Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodic.xyInPlaneComponent](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/NoHigherLocalCharges.lean)
-- `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xyInPlaneComponent`：[Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodic.xyInPlaneComponent](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/LocalConservedQuantityHierarchy.lean)
 - `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xxx`：[Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodic.xxx](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/LocalConservedQuantityHierarchy.lean)
 - `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xxzAxialField`：[Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodic.xxzAxialField](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/LocalConservedQuantityHierarchy.lean)
 - `SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_xxzOffAxisField`：[Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodic.xxzOffAxisField](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/NoHigherLocalCharges.lean)
@@ -76,11 +66,11 @@
 
 | 判据 | ID | 各边界的 Lean 声明 |
 | --- | --- | --- |
-| [广义 Reshetikhin 条件](catalog/criteria/generalized_reshetikhin_condition.zh.md) | `GeneralizedReshetikhinCondition` | 待形式化 |
+| [广义 Reshetikhin 条件](catalog/criteria/generalized_reshetikhin_condition.zh.md) | `GeneralizedReshetikhinCondition` | `periodic` [`GeneralizedReshetikhinCondition.criterion`](Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Basic.lean) |
 | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md) | `LocalConservedQuantityHierarchy` | `periodic` [`LocalConservedQuantityHierarchy.periodic`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean)；`openFree` [`LocalConservedQuantityHierarchy.openFree`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean) |
 | [参数化 Reshetikhin 条件](catalog/criteria/parametrized_reshetikhin_condition.zh.md) | `ParametrizedReshetikhinCondition` | `periodic` [`ParametrizedReshetikhinCondition.criterion`](Lean4QIntegrability/Criteria/ParametrizedReshetikhinCondition/Basic.lean) |
 | [Reshetikhin 条件](catalog/criteria/reshetikhin_condition.zh.md) | `ReshetikhinCondition` | `periodic` [`ReshetikhinCondition.criterion`](Lean4QIntegrability/Criteria/ReshetikhinCondition/Basic.lean) |
-| [确切范围为三的局域守恒量](catalog/criteria/three_local_conserved_quantity.zh.md) | `ThreeLocalConservedQuantity` | 待形式化 |
+| [确切范围为三的局域守恒量](catalog/criteria/three_local_conserved_quantity.zh.md) | `ThreeLocalConservedQuantity` | `periodic` [`ThreeLocalConservedQuantity.criterion`](Lean4QIntegrability/Criteria/ThreeLocalConservedQuantity/Basic.lean) |
 
 ### 标为不可积
 
@@ -107,10 +97,10 @@
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=1,\ \mathbf b\in L^\perp,\ \mathbf b\ne0$（`isingTransverse`） | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `fails` | 取交换轴为 X 轴，横场方向为 Z 轴。周期和 $Q=\sum_j(X_j Z_{j+1} Y_{j+2}-Y_j Z_{j+1} X_{j+2})$ 分别与交换项和均匀场对易。对 $N\ge6$，互异的 Pauli 串给出确切范围三，超过相互作用范围二。 | 定稿 | 显式见证，可直接验算 | [已验收](catalog/results/SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_isingTransverse.json) `SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_isingTransverse` |
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=1,\ \mathbf b\notin L\cup L^\perp$（`isingMixed`） | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `holds` | 对每个 $k>2$，所引定理给出 $B(k)=2k$，本库已验收的证明取较大的 $B(k)=2k+3$。在每个链长 $N\ge B(k)$ 的环上，所有确切范围 $3\le\ell\le k$ 的守恒量都被排除，包括系数依赖格点的情形。因此范围至多为 $k$ 的守恒算符均可写在范围二以内。 | 定稿 | 文献定理：[Sanatani 等 2026，第 II 节定理 1 和第 V.4 节](https://arxiv.org/html/2411.02163v1#S2) | [已验收](catalog/results/SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_isingMixed.json) `SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_isingMixed` |
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=1,\ \mathbf b\notin L\cup L^\perp$（`isingMixed`） | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `fails` | 层级的第一阶须在所有充分长的环上都有固定的确切范围 $k>2$。其中每个满足 $N\ge2k+3$ 的链长上，本子域已证明的不存在性结果都排除了这一范围的守恒量。 | 定稿 | 文献定理：[Sanatani 等 2026，第 II 节定理 1 和第 V.4 节](https://arxiv.org/html/2411.02163v1#S2) | [已验收](catalog/results/SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_isingMixed.json) `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_isingMixed` |
-| [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=2,\ J\mathbf b=0$（`xyNormalField`） | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `holds` | 取两条交换主轴为 X、Y 轴，其平面的法线为 Z 轴。周期自由费米子守恒量给出彼此对易的自伴层级，确切范围从二以上严格递增。适配时，对每个范围，在每个充分长的自旋环上拼合两个费米子宇称扇区。 | 定稿 | 文献结果，表述待核对：[Sanatani 等 2026，第 II 节定理 1 后的讨论及第 III 节表 1](https://arxiv.org/html/2411.02163v1#S3) | [待证明](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/LocalConservedQuantityHierarchy.lean) `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xyNormalField` |
+| [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=2,\ J\mathbf b=0$（`xyNormalField`） | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `holds` | 取两条交换主轴为 X、Y 轴，其平面的法线为 Z 轴。周期自由费米子守恒量给出彼此对易的自伴层级，确切范围从二以上严格递增。适配时，对每个范围，在每个充分长的自旋环上拼合两个费米子宇称扇区。 | 定稿 | 文献结果，表述待核对：[Sanatani 等 2026，第 II 节定理 1 后的讨论及第 III 节表 1](https://arxiv.org/html/2411.02163v1#S3) | [已验收](catalog/results/SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xyNormalField.json) `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xyNormalField` |
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=2,\ J\mathbf b=0$（`xyNormalField`） | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `fails` | 取两条交换主轴为 X、Y 轴，其平面的法线为 Z 轴。周期和 $Q=\sum_j(X_j Z_{j+1} Y_{j+2}-Y_j Z_{j+1} X_{j+2})$ 分别与交换项和均匀场对易。对 $N\ge6$，互异的 Pauli 串给出确切范围三，超过相互作用范围二。 | 定稿 | 显式见证，可直接验算 | [已验收](catalog/results/SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_xyNormalField.json) `SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_xyNormalField` |
-| [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=2,\ J\mathbf b\ne0$（`xyInPlaneComponent`） | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `holds` | 对每个 $k>2$，取 $B(k)=2k$。在每个链长 $N\ge B(k)$ 的环上，定理排除所有确切范围 $3\le\ell\le k$ 的守恒量，包括系数依赖格点的情形。因此范围至多为 $k$ 的守恒算符均可写在范围二以内。 | 定稿 | 文献定理：[Sanatani 等 2026，第 II 节定理 1 和第 V.5 节](https://arxiv.org/html/2411.02163v1#S2) | [待证明](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/NoHigherLocalCharges.lean) `SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_xyInPlaneComponent` |
-| [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=2,\ J\mathbf b\ne0$（`xyInPlaneComponent`） | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `fails` | 层级的第一阶须在所有充分长的环上都有固定的确切范围 $k>2$。其中每个满足 $N\ge2k$ 的链长都由不存在性定理排除了这一范围的守恒量。 | 定稿 | 文献定理：[Sanatani 等 2026，第 II 节定理 1 和第 V.5 节](https://arxiv.org/html/2411.02163v1#S2) | [待证明](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/LocalConservedQuantityHierarchy.lean) `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xyInPlaneComponent` |
+| [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=2,\ J\mathbf b\ne0$（`xyInPlaneComponent`） | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `holds` | 对每个 $k>2$，取 $B(k)=2k$。在每个链长 $N\ge B(k)$ 的环上，定理排除所有确切范围 $3\le\ell\le k$ 的守恒量，包括系数依赖格点的情形。因此范围至多为 $k$ 的守恒算符均可写在范围二以内。 | 定稿 | 文献定理：[Sanatani 等 2026，第 II 节定理 1 和第 V.5 节](https://arxiv.org/html/2411.02163v1#S2) | [已验收](catalog/results/SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_xyInPlaneComponent.json) `SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_xyInPlaneComponent` |
+| [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=2,\ J\mathbf b\ne0$（`xyInPlaneComponent`） | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `fails` | 层级的第一阶须在所有充分长的环上都有固定的确切范围 $k>2$。其中每个满足 $N\ge2k$ 的链长都由不存在性定理排除了这一范围的守恒量。 | 定稿 | 文献定理：[Sanatani 等 2026，第 II 节定理 1 和第 V.5 节](https://arxiv.org/html/2411.02163v1#S2) | [已验收](catalog/results/SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xyInPlaneComponent.json) `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xyInPlaneComponent` |
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=3,\ d=1$（`xxx`） | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `holds` | 取场方向为 Z 轴，零场时任选一轴。各向同性交换的转移矩阵守恒量与总 Z 自旋对易，在任意均匀场强下均守恒。在每条环上核对各阶的自伴归一化和确切范围 $k$ 的非零项，得到覆盖 $3\le k\le N/2$ 的同一族两两对易算符。 | 定稿 | 文献结果，表述待核对：[Nozawa & Fukai 2020，式 (15)–(20) 及关于 XXZ 链磁场的讨论](https://arxiv.org/html/2003.02856v3) | [待证明](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/LocalConservedQuantityHierarchy.lean) `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xxx` |
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=3,\ d=1$（`xxx`） | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `fails` | 取场方向为 Z 轴，零场时任选一轴。令 $h_j$ 为键 $j$ 上的交换项。对 $N\ge6$，$Q=i\sum_j[h_j,h_{j+1}]$ 与交换项及均匀 Z 场对易。其 $X_j Z_{j+1}Y_{j+2}$ 的系数为 $-2J_xJ_y\ne0$，故确切范围为三。 | 定稿 | 显式见证，可直接验算 | [已验收](catalog/results/SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_xxx.json) `SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_xxx` |
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=3,\ d=2,\ \mathbf b\in L$（`xxzAxialField`） | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `holds` | 取单重交换本征值对应的轴为 Z 轴。XXZ 转移矩阵守恒量与总 Z 自旋对易，在轴向场下均守恒，含零场。在每条环上核对各阶的自伴归一化和确切范围 $k$ 的非零项，得到覆盖 $3\le k\le N/2$ 的同一族两两对易算符。 | 定稿 | 文献结果，表述待核对：[Nozawa & Fukai 2020，式 (15)–(20) 及关于 XXZ 链磁场的讨论](https://arxiv.org/html/2003.02856v3) | [待证明](Lean4QIntegrability/Tasks/SpinHalfNearestNeighbor/LocalConservedQuantityHierarchy.lean) `SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xxzAxialField` |
@@ -155,7 +145,8 @@
 
 | 定理 | 关系 | 边界 | 额外前提 | 进度 |
 | --- | --- | --- | --- | --- |
-| [`GeneralizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/generalized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.zh.md) | [广义 Reshetikhin 条件](catalog/criteria/generalized_reshetikhin_condition.zh.md)（可积） `implies` [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） |  | 有 | 等待：判据 `GeneralizedReshetikhinCondition` 待形式化 |
+| [`GeneralizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/generalized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.zh.md) | [广义 Reshetikhin 条件](catalog/criteria/generalized_reshetikhin_condition.zh.md)（可积） `implies` [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `periodic` | 有 | 等待：边界 `periodic` 的前提谓词待形式化，登记到 `[relation.hypotheses]` |
+| [`GeneralizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/generalized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.zh.md) | [广义 Reshetikhin 条件](catalog/criteria/generalized_reshetikhin_condition.zh.md)（可积） `implies` [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `openFree` | 有 | 等待：判据 `GeneralizedReshetikhinCondition` 的边界 `openFree` 待形式化；边界 `openFree` 的前提谓词待形式化，登记到 `[relation.hypotheses]` |
 | [`HokkyoNonintegrabilityImpliesNoHigherLocalCharges`](catalog/knowledge/hokkyo_nonintegrability_implies_no_higher_local_charges.zh.md) | [Hokkyo 不可积性判据](catalog/criteria/hokkyo_nonintegrability.zh.md)（不可积） `implies` [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `periodic` | 无 | [待证明](Lean4QIntegrability/Tasks/Relations/HokkyoNonintegrabilityImpliesNoHigherLocalCharges.lean) `HokkyoNonintegrabilityImpliesNoHigherLocalCharges_periodic` |
 | [`HokkyoNonintegrabilityImpliesNoHigherLocalCharges`](catalog/knowledge/hokkyo_nonintegrability_implies_no_higher_local_charges.zh.md) | [Hokkyo 不可积性判据](catalog/criteria/hokkyo_nonintegrability.zh.md)（不可积） `implies` [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `openFree` | 无 | 等待：判据 `HokkyoNonintegrability` 的边界 `openFree` 待形式化 |
 | [`LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges`](catalog/knowledge/local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.zh.md) | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） `excludes` [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `periodic` | 无 | [已验收](catalog/results/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic.json) `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic` |

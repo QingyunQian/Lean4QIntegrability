@@ -118,4 +118,13 @@ theorem hamiltonian_in_frame (p : Parameters) (O : Matrix (Fin 3) (Fin 3) ℝ)
   · rw [exchange]; rfl
   · simp [IsingMixed.conj]
 
+/-- One basis change rotates all three spin axes and every two-site exchange density. -/
+theorem axes_and_bond_in_frame (O : Matrix (Fin 3) (Fin 3) ℝ) (orth : O.transpose * O = 1)
+    (orient : O.col 1 = crossProduct (O.col 2) (O.col 0)) :
+    ∃ S T : Matrix (Fin 2) (Fin 2) ℂ, S * T = 1 ∧
+      (∀ a, S * spin (O.col a) * T = (axis a).matrix) ∧
+      ∀ p : Parameters, IsingMixed.conj S T (bondDensity p) = bondDensity (coordinates p O) := by
+  obtain ⟨S, T, inv, axes⟩ := spin_axes O orth orient
+  exact ⟨S, T, inv, axes, fun p => rotated_bond p O S T (axis_in_frame O orth S T axes)⟩
+
 end Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.SpinFrame

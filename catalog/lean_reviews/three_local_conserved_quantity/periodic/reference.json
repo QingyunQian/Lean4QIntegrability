@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "afc2e67c0e30d500b1ebc911539e32b99500afe3158e0522b8a5a9a1ae25fd3a",
+    "model": "gpt-6.2-astra",
+    "session": "01a2617b-6d31-7793-b573-46ad59ac1591",
+    "answer": {
+      "applicable": "fun H : ChainFamily .periodic =>\n  2 ≤ H.dim ∧\n  (∀ (M : ℕ), ∃ (N : ℕ), N ∈ H.sizes ∧ M ≤ N) ∧\n  (∀ (N : ℕ) (hN : N ∈ H.sizes),\n    (H.hamiltonian N hN).IsHermitian ∧\n    (∀ (a : Fin N), Op.embed (Chain.shift a (le_refl N)) (H.hamiltonian N hN) = H.hamiltonian N hN) ∧\n    H.hamiltonian N hN ∈ Chain.rangeLE (Fin H.dim) .periodic N 2) ∧\n  (∃ (h : Op (Fin H.dim) (Fin 2)),\n    h.IsHermitian ∧\n    (∀ (N : ℕ) (hN : N ∈ H.sizes) (h₂ : 2 ≤ N),\n      H.hamiltonian N hN = Chain.translationSum .periodic h₂ h) ∧\n    h ∉ Chain.rangeLE (Fin H.dim) .periodic 2 1)",
+      "property": "fun H : ChainFamily .periodic =>\n  ∃ (B : ℕ), 6 ≤ B ∧\n    ∀ (N : ℕ) (hN : N ∈ H.sizes) (_ : B ≤ N),\n      ∃ (Q : Op (Fin H.dim) (Fin N)),\n        Q ∈ Chain.rangeLE (Fin H.dim) .periodic N 3 ∧\n        Q ∉ Chain.rangeLE (Fin H.dim) .periodic N 2 ∧\n        Q.IsHermitian ∧ Commute (H.hamiltonian N hN) Q",
+      "rationale": "The family type supplies a fixed finite on-site basis, full tensor-product operators and positive allowed lengths. A one-site shift generates every cyclic shift, so invariance under all shifts expresses premise 3. The range-two bound applies at every allowed length, while the common bond-density formula starts at length two. On the two-site space, the span of the identity and single-site operators is the Hilbert–Schmidt orthogonal complement of the traceless–traceless subspace. Excluding h from that span expresses premise 5. The criterion places Q inside the length quantifier so each sufficiently long allowed chain can have its own Hermitian conserved quantity of exact range three."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECmB+vcvSwMP7aRAyqA9ou4dL4ClZUX6GEQGY\nAwc3GjfrY4An+yk8aAWOByxFyXHjAs12ShcRbBIdfJ0Y6jeAcK\n-----END SSH SIGNATURE-----\n"
+}
