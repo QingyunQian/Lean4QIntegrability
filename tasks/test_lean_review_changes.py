@@ -15,8 +15,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+import lean_review_versions
 import replay_changed_reviews
-from replay_changed_reviews import EVERY, Scope
+from replay_changed_reviews import EVERY, Scope, reviewed_sections
+from review_sections import section_digests
+from test_lean_review_sections import CRITERION_DOC, MODEL_DOC
 
 PERIODIC = ("demo_chain", "periodic", None)
 OPEN = ("demo_chain", "openFree", None)
@@ -32,6 +35,7 @@ def scope(changed, tools=(), library=()):
     """A scope over two entries, without a repository behind it."""
     made = object.__new__(Scope)
     made.base = "base"
+    made.work = Path("catalog/lean_reviews")
     made.registrations = [*CHAIN, CRITERION]
     made.changed = dict(changed)
     made.tools = list(tools)
@@ -90,6 +94,10 @@ class ReachTests(unittest.TestCase):
             # A model that has no formalization yet, with its upstream receipt.
             "catalog/models/other_chain.md",
             "catalog/models/other_chain.i18n.toml",
+            # Reviews read the English specification of an entry.
+            "catalog/models/demo_chain.zh.md",
+            "catalog/models/demo_chain.i18n.toml",
+            "catalog/criteria/demo_criterion.zh.md",
             "catalog/reviews/other_chain.json",
             # The propositions of the tasks import the models, and no model imports them.
             "Lean4QIntegrability.lean",
@@ -127,8 +135,8 @@ class ReachTests(unittest.TestCase):
 
     def test_the_files_of_an_entry_reach_its_reviews(self):
         for path in (
+            # A specification that cannot be compared with the base, as here.
             "catalog/models/demo_chain.md",
-            "catalog/models/demo_chain.zh.md",
             "catalog/models/demo_chain.toml",
             "catalog/reviews/demo_chain.json",
             TARGET + "/target.py",
@@ -219,6 +227,106 @@ class ReachTests(unittest.TestCase):
         self.assertIn("demo_chain/conditions/nonzero: unchanged since base, not replayed", lines)
         lines = scope({"lean-toolchain": "M", path: "M"}).describe()
         self.assertEqual(lines, ["Every review is replayed: lean-toolchain changed since base"])
+
+
+PAGES = {
+    "models": ("catalog/models/demo_chain.md", MODEL_DOC, CHAIN),
+    "criteria": ("catalog/criteria/demo_criterion.md", CRITERION_DOC, [CRITERION]),
+}
+NOTES = "\n### Parameter subdomains\n"
+
+
+class PageTests(unittest.TestCase):
+    """A changed specification reaches the reviews that read the changed part."""
+
+    def reached(self, kind, edit, status="M", receipt=True, archived=()):
+        path, before, _ = PAGES[kind]
+        now = edit(before)
+        self.assertNotEqual(now, before)
+        upstream = Path(replay_changed_reviews.UPSTREAM[kind]) / (Path(path).stem + ".json")
+        bound = section_digests(before, reviewed_sections(kind)) if receipt is True else receipt
+        binding = {"policy": "current", **({} if bound is None else {"sections": bound})}
+
+        def git(*args):
+            self.assertEqual(args, ("show", f"base:{path}"))
+            return before
+
+        def published(name, boundary, work):
+            return {"policy": "earlier"} if (name, boundary, None) in archived else None
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for file, text in ((path, now), (upstream, json.dumps({"payload": {"binding": binding}}))):
+                (root / file).parent.mkdir(parents=True, exist_ok=True)
+                (root / file).write_text(text)
+            with (
+                patch.object(replay_changed_reviews, "ROOT", root),
+                patch.object(replay_changed_reviews, "git", git),
+                patch.object(lean_review_versions, "published_pilot", published),
+            ):
+                return scope({path: status}).selected
+
+    def test_text_that_no_review_reads_reaches_none(self):
+        cases = {
+            "a section outside both reviews": lambda s: s.replace("Each $Z_j$ commutes", "Every $Z_j$ commutes"),
+            "a new section below the test table": lambda s: s.replace(
+                "## Known symmetries", "## Standard forms\n\nA reading aid.\n\n## Known symmetries"
+            ),
+            "the language switch": lambda s: s.replace("demo_chain.zh.md", "demo.zh.md"),
+        }
+        for label, edit in cases.items():
+            with self.subTest(label):
+                self.assertEqual(self.reached("models", edit), [])
+        self.assertEqual(
+            self.reached("criteria", lambda s: s.replace("demo_criterion.zh.md", "demo.zh.md")), []
+        )
+
+    def test_the_lean_correspondence_reaches_the_reviews_that_read_the_changed_part(self):
+        cases = {
+            # The text that the report of every boundary reads, and no subdomain.
+            "shared": (lambda s: s.replace("sums the bond term", "adds the bond term"), [PERIODIC, OPEN]),
+            "one boundary": (
+                lambda s: s.replace(NOTES, "\n### Boundary `openFree`\n\nNo closing bond.\n" + NOTES),
+                [OPEN],
+            ),
+            "one subdomain": (lambda s: s.replace("requires `p.J ≠ 0`", "is `p.J ≠ 0`"), [NONZERO]),
+        }
+        for label, (edit, expected) in cases.items():
+            with self.subTest(label):
+                self.assertEqual(self.reached("models", edit), expected)
+        edit = lambda s: s.replace("states the condition", "is the condition")
+        self.assertEqual(self.reached("criteria", edit), [CRITERION])
+
+    def test_a_section_of_the_upstream_review_reaches_every_review_of_the_entry(self):
+        cases = {
+            "the summary": lambda s: s.replace("one nearest-neighbor coupling", "one coupling"),
+            "the text of one boundary": lambda s: s.replace("N-2$.", "N-2$ alone."),
+            "the row of one subdomain": lambda s: s.replace("The bond is present.", "A bond."),
+            "the sources": lambda s: s.replace("classical Ising chain", "Ising chain"),
+            # The receipt binds the line at which the test table begins.
+            "a line above the test table": lambda s: s.replace("## Test cases", "\n## Test cases"),
+        }
+        for label, edit in cases.items():
+            with self.subTest(label):
+                self.assertEqual(self.reached("models", edit), CHAIN)
+        edit = lambda s: s.replace("restates `Doe2020`", "is `Doe2020`")
+        self.assertEqual(self.reached("criteria", edit), [CRITERION])
+
+    def test_what_cannot_be_compared_reaches_every_review_of_the_entry(self):
+        unread = lambda s: s.replace("Each $Z_j$ commutes", "Every $Z_j$ commutes")
+        self.assertEqual(self.reached("models", unread), [])
+        for status in "AD":
+            with self.subTest(status=status):
+                self.assertEqual(self.reached("models", unread, status=status), CHAIN)
+        # An upstream receipt that binds the whole page, or other digests than these.
+        self.assertEqual(self.reached("models", unread, receipt=None), CHAIN)
+        self.assertEqual(self.reached("models", unread, receipt={"Hamiltonian": "0"}), CHAIN)
+        # A report replayed with the tools of an earlier commit may read anything.
+        self.assertEqual(self.reached("models", unread, archived=[OPEN]), [OPEN])
+        self.assertEqual(self.reached("criteria", lambda s: s + "\n", archived=[CRITERION]), [CRITERION])
+        # Text that the tools cannot split: a note that names no subdomain.
+        broken = lambda s: s + "\nA note on no subdomain.\n"
+        self.assertEqual(self.reached("models", broken), CHAIN)
 
 
 class ReplayTests(unittest.TestCase):

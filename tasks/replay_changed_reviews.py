@@ -7,8 +7,10 @@ commit that passed gives the same result again. This command measures a change f
 
 - the toolchain, the dependencies, a review tool, a shared catalog or the workflow
   reaches every review, and so does a path this command does not know;
-- the specification of an entry, its mapping, its upstream receipt and the shared
-  files of its review target reach the reviews of that entry;
+- the mapping of an entry, its upstream receipt and the shared files of its review
+  target reach the reviews of that entry;
+- the English specification of an entry reaches the reviews that read a changed part
+  of it, see `Scope.reach_page`, and its translation reaches none;
 - the directory of one boundary or one subdomain, in the review target or among the
   signed reports, reaches that review alone;
 - a Lean module reaches the entries whose registered module imports it;
@@ -41,6 +43,11 @@ UNREAD_AT_TOP = (".md", ".i18n.toml", "LICENSE", ".gitignore")
 UNREAD_PAGES = ("README", "INDEX")
 # Files under `tasks/` that are no review tool and still need the job: its unit tests.
 TESTS = "tasks/test_"
+# Reviews read the English specification. The translation and the record of the pair
+# belong to the bilingual check.
+TRANSLATION = (".zh.md", ".i18n.toml")
+# The receipt of the review that every Lean review of an entry checks first.
+UPSTREAM = {"models": "catalog/reviews", "criteria": "catalog/criterion_reviews"}
 
 
 def git(*args):
@@ -85,6 +92,42 @@ def library_changes(base):
         or key not in new
         or (old[key].kind, old[key].fields) != (new[key].kind, new[key].fields)
     }
+
+
+def reviewed_sections(kind):
+    """The sections that the upstream review of a model or a criterion binds."""
+    if kind == "models":
+        from model_review.packet import REVIEWED
+    else:
+        from criterion_review.packet import REVIEWED
+    return REVIEWED
+
+
+def readings(name, kind, registrations, work, source):
+    """What each review of an entry reads of its specification, from the text alone.
+
+    Returns the digests that the upstream receipt binds, then {registration: text}.
+    The text of a review is the sections that its report binds, as its boundary or
+    its subdomain reads them. It is None for a report that is replayed with the tools
+    of an earlier commit, which may read the page in another way.
+    """
+    from lean_review import packet
+    from lean_review_versions import published_pilot
+    from review_sections import section_digests
+
+    blocks = packet.review_sections(name, source, kind)
+    found = {}
+    for registration in registrations:
+        _, boundary, subdomain = registration
+        if subdomain:
+            found[registration] = packet.subdomain_sections(blocks, subdomain)
+        elif published_pilot(name, boundary, work) is not None:
+            found[registration] = None
+        elif kind == "models":
+            found[registration] = packet.boundary_reading(blocks, boundary)
+        else:
+            found[registration] = blocks
+    return section_digests(source, reviewed_sections(kind)), found
 
 
 class Scope:
@@ -188,7 +231,9 @@ class Scope:
             return []
         if kind in ("models", "criteria") and len(parts) == 2:
             name = entry_name(path)
-            return self.of(name) if self.category.get(name) == kind else []
+            if self.category.get(name) != kind or path.endswith(TRANSLATION):
+                return []
+            return self.reach_page(path, name) if path.endswith(".md") else self.of(name)
         upstream = {"reviews": "models", "criterion_reviews": "criteria"}
         if kind in upstream and len(parts) == 2 and not parts[1].startswith("_"):
             name = entry_name(path)
@@ -201,6 +246,39 @@ class Scope:
             return self.of(parts[1], boundary=parts[2])
         # The shared catalogs of sites, boundaries and terms, and their approval.
         return [EVERY]
+
+    def reach_page(self, path, name):
+        """The reviews of an entry that read a changed part of its English specification.
+
+        A replay reads the page in two ways. It checks the upstream receipt, which
+        binds a digest of each section of the model or criterion review, and it binds
+        the review sections as its own boundary or subdomain reads them. A review for
+        which both are the same at the base and now reads the same text again, so a
+        change elsewhere on the page reaches no review, and a change in the Lean
+        correspondence reaches the boundaries and subdomains that read the changed
+        part. A change in a section of the upstream review reaches every review of
+        the entry, which all check that receipt.
+
+        Whatever cannot be compared reaches every review of the entry as well: a page
+        that was added or removed, an upstream receipt that does not bind these
+        digests, and text that the tools of today cannot split. A report that is
+        replayed with the tools of an earlier commit is reached by any change of the
+        page, since those tools may read it in another way.
+        """
+        own = self.of(name)
+        if self.changed[path] != "M":
+            return own
+        kind = self.category[name]
+        try:
+            receipt = json.loads((ROOT / UPSTREAM[kind] / f"{name}.json").read_text())
+            bound = receipt["payload"]["binding"]["sections"]
+            before, old = readings(name, kind, own, self.work, git("show", f"{self.base}:{path}"))
+            now, new = readings(name, kind, own, self.work, (ROOT / path).read_text())
+        except Exception:  # noqa: BLE001  Whatever fails here, replay the reviews of the entry.
+            return own
+        if not before == now == bound:
+            return own
+        return [r for r in own if old[r] is None or old[r] != new[r]]
 
     def reach_ledger(self, path):
         """An approval added to the ledger is read with the report it was given for.
