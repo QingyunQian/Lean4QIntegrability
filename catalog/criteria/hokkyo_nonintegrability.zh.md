@@ -69,3 +69,15 @@ $$
 ## 来源与依据
 
 Akihiro Hokkyo 在 `Hokkyo2025` 第 II.2 节式 (4) 中给出键两端的单射性，式 (5)–(6) 给出二阶局域唯一性。在这两个前提下，定理 1 在满足三格点检验的环上排除了每个确切范围 $3\le k\le N/2$ 的守恒算符。这一结论给出「不可积」标签的依据。原文讨论单个周期环，允许相互作用依赖格点位置及 Hamiltonian 非自伴。此处在每个尺寸至少为二的环上对同一个自伴最近邻密度的平移求和得到 Hamiltonian，并对三格点检验和二阶局域唯一性分别取至少为六的链长阈值。密度中的标量项在所有对易子和严格两格点投影中均消去。[第 II.2 节及定理 1](https://arxiv.org/html/2501.18400v3#S2.SS2)
+
+## Lean 对照
+
+| 表述 | Lean 声明 |
+| --- | --- |
+| 无约束周期链 | `Applicable` 接受 `ChainFamily .periodic`，核对单点维数与允许尺寸无上界，并要求每个允许尺寸的 Hamiltonian 自伴且平移不变。`TranslationInvariant` 将矩阵元的两个构型同时平移一个格点。 |
+| 密度及其严格两格点分量 | `ReshetikhinCondition.IsBondDensity` 要求同一个自伴密度生成所有尺寸至少为二的允许环。`IsStrictPart` 要求其严格分量属于无迹因子张量积的张成空间，而余项与该空间 Hilbert–Schmidt 正交。 |
+| 结构性假设 | `InjectiveInteraction` 分别检验两端的无迹矩阵。`TwoLocalUnique` 要求在每个充分大的尺寸上，完整解空间等于严格相互作用之和的全部复数倍。 |
+| 判别条件 | `Satisfies` 先选统一的尺寸阈值，再对链长和完整的复算符空间 `Chain.rangeLE` 量化，检验对易子的范围。 |
+| 测试用例 | `not_of_cofinal_range_one` 用任意大尺寸上的见证排除每个阈值。`of_finite_exceptions` 选取大于所有有限多个例外尺寸的阈值。 |
+
+周期边界的登记声明为 `HokkyoNonintegrability.criterion`。[判据定义](../../Lean4QIntegrability/Criteria/HokkyoNonintegrability/Basic.lean) · [测试用例](../../Lean4QIntegrability/Criteria/HokkyoNonintegrability/Examples.lean) · [登记](hokkyo_nonintegrability.toml)

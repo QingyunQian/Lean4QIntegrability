@@ -17,3 +17,7 @@ zh = "a26615ef8d2a472e69b390110d7d16d49c1c3691acce044b7e4920a0cb54c6d3"
 ["/hokkyo-nonintegrability-criterion/sources-and-rationale"]
 en = "914d7643c397b8f5f9711d97411326b7dcb8eadd8b4fce10bbc25f82e925429d"
 zh = "2fb959f59b838345d4836f316941ac9f2003f6b511720ccb2823fbfe82c44a6b"
+
+["/hokkyo-nonintegrability-criterion/lean-correspondence"]
+en = "447135ad2c4ebca200a3c08fd0f3c53793fc6df4387fe49d045f1633b9ad1930"
+zh = "ea3fe5be5c04baad116ef37657dc2427dcd071daa2d34f1d06e867ffc117d496"
