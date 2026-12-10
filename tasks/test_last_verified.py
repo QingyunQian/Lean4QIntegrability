@@ -177,6 +177,19 @@ class WorkflowTests(unittest.TestCase):
             self.calls("core"), [({"push", "schedule", "workflow_dispatch"}, {"core"})]
         )
 
+    def test_a_push_replays_from_a_commit_where_the_reviews_passed(self):
+        self.assertEqual(
+            self.calls("lean-review"),
+            [({"push", "schedule", "workflow_dispatch"}, {"lean-review"})],
+        )
+        # The rehearsal is measured from the commit that the replay found.
+        self.assertIn(
+            'echo "verified=$verified" >> "$GITHUB_OUTPUT"', self.jobs["lean-review"]
+        )
+        self.assertIn(
+            "VERIFIED: ${{ steps.replay.outputs.verified }}", self.jobs["lean-review"]
+        )
+
     def test_the_nightly_run_is_measured_from_a_run_that_checked_everything(self):
         # A push replays what its change reaches, so it is not such a run.
         self.assertEqual(
@@ -184,7 +197,7 @@ class WorkflowTests(unittest.TestCase):
         )
 
     def test_the_jobs_named_exist_and_may_read_the_runs(self):
-        for job in ("scope", "core"):
+        for job in ("scope", "core", "lean-review"):
             with self.subTest(job=job):
                 for _, named in self.calls(job):
                     self.assertLessEqual(named, set(self.jobs))

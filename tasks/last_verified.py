@@ -3,9 +3,11 @@
 Two decisions of the workflow rest on this commit.
 
 - A push to the default branch replays the verification receipts that the change
-  since this commit reaches, see tasks/check_core.py, instead of every receipt.  The
-  commit must be one where the job passed, not the one before the push: a receipt
-  that failed there would be left out of every later run that does not touch it.
+  since this commit reaches, see tasks/check_core.py, and the Lean reviews that it
+  reaches, see tasks/replay_changed_reviews.py, instead of all of them.  The commit
+  must be one where the job passed, not the one before the push: a receipt or a
+  review that failed there would be left out of every later run that does not touch
+  it.
 - The nightly run leaves the Lean jobs out when nothing that they read has changed
   since the last run that checked everything.
 

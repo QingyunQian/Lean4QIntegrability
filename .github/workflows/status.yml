@@ -1,9 +1,10 @@
 name: status
 # A branch is checked through its pull request, once for each commit. A run started
 # by hand checks everything. So does a push to the default branch, except that it
-# replays only the verification receipts that the change reaches since the newest
-# commit where they matched. Each night everything is checked once more if anything
-# that the Lean jobs read has changed since the last run that checked everything.
+# replays only the verification receipts and the Lean reviews that the change reaches
+# since the newest commit where they passed. Each night everything is checked once
+# more if anything that the Lean jobs read has changed since the last run that
+# checked everything.
 # The event of a night may name no repository. Its run is on the default branch, so
 # the checks then take the name of that branch from the run.
 on:
@@ -197,6 +198,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -210,10 +212,12 @@ jobs:
           build-args: "--wfail"
       - run: python3 -m unittest discover -s tasks -p 'test_lean_review*.py'
       - name: Replay signed English formalization reviews
+        id: replay
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$EVENT" == "pull_request" ]]; then
             base=$(git rev-parse HEAD^1)
@@ -225,24 +229,44 @@ jobs:
           keys=$(python3 tasks/trusted_keys.py --event "$EVENT")
           eval "$keys"
           # A pull request replays the reviews that its change reaches. They passed on
-          # the commit it is measured from, where every review was replayed.
+          # the commit it is measured from. A push to the default branch is measured
+          # from the newest commit where this job passed, see tasks/last_verified.py,
+          # and not from the commit before it: a review that failed there would be left
+          # out from then on. The declaration of a criterion is still compared with
+          # the commit before the push, which its crosswalk was issued against. A run
+          # of a night or by hand replays every review, and so does a push that finds
+          # no such commit.
           if [[ "$EVENT" == "pull_request" ]]; then
             python3 tasks/replay_changed_reviews.py --base "$base"
+            exit 0
+          fi
+          verified=""
+          if [[ "$EVENT" == "push" ]]; then
+            verified=$(python3 tasks/last_verified.py --event push --event schedule --event workflow_dispatch --job lean-review)
+          fi
+          echo "verified=$verified" >> "$GITHUB_OUTPUT"
+          if [[ -n "$verified" ]]; then
+            echo "The reviews passed at $verified; replaying what has changed since."
+            python3 tasks/replay_changed_reviews.py --base "$base" --since "$verified"
           else
             python3 tasks/replay_changed_reviews.py --base "$base" --all
           fi
       # Issue the receipts of one model again in a copy, with throwaway keys. A change
       # under tasks/ counts unless it lies in the own directory of a review target, which
       # is what a submission adds, or is a unit test, a guide or a row of the task
-      # registry. The rehearsal fails while its model has no receipts.
+      # registry. The rehearsal fails while its model has no receipts. A push to the
+      # default branch is measured from the commit that its replay was measured from.
       - name: Rehearse a submission when the review tools changed
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
+          VERIFIED: ${{ steps.replay.outputs.verified }}
         run: |
           if [[ "$EVENT" == "pull_request" ]]; then
             base=$(git rev-parse HEAD^1)
+          elif [[ -n "$VERIFIED" ]]; then
+            base="$VERIFIED"
           elif [[ -z "$BEFORE" || "$BEFORE" =~ ^0+$ ]]; then
             base=$(git merge-base HEAD "origin/$DEFAULT_BRANCH")
           else
