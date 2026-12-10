@@ -38,7 +38,7 @@ The generator assembles the proposition of a relation. The models, criteria and 
 The `relations` job in CI runs `python3 tasks/check_relations.py --check`. It fails when a generated proposition uses a definition or predicate without an approval, and lists the items awaiting approval. Contributors and agents do not run the approval command.
 
 ```sh
-export RELATION_HUMAN_PUBLIC_KEY="$(gh variable get CRITERION_HUMAN_PUBLIC_KEY)"
+eval "$(python3 tasks/trusted_keys.py)"
 python3 tasks/check_relations.py --approve --reviewer "$reviewer" --reason "$reason" --key "$human_signing_key"
 python3 tasks/check_relations.py --check
 ```

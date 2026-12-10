@@ -4,7 +4,7 @@
 
 ## 运行一次
 
-以下命令在仓库根目录执行。`base` 填本次 PR 的目标分支基线，与 CI 的比较基线一致。`--base` 接受任何能解析为提交的 Git 引用：分支名、标签或提交 ID，例如 `origin/main`。每条命令先用 Git 把它解析一次，此后只用完整的提交 ID，解析不出提交的引用报错。下面先取出提交 ID 再传给各条命令，这样分支在揭题和签发之间移动时，两步比较的仍是同一个基线。本地尚未提交的修改可以用 `HEAD`。复核运行者持有 `REVIEW_KEY` 指向的私钥，`CRITERION_REVIEW_PUBLIC_KEY` 为对应公钥的单行文本。人工裁决另用 `HUMAN_KEY` 和 `CRITERION_HUMAN_PUBLIC_KEY`。
+以下命令在仓库根目录执行。`base` 填本次 PR 的目标分支基线，与 CI 的比较基线一致。`--base` 接受任何能解析为提交的 Git 引用：分支名、标签或提交 ID，例如 `origin/main`。每条命令先用 Git 把它解析一次，此后只用完整的提交 ID，解析不出提交的引用报错。下面先取出提交 ID 再传给各条命令，这样分支在揭题和签发之间移动时，两步比较的仍是同一个基线。本地尚未提交的修改可以用 `HEAD`。复核运行者持有 `REVIEW_KEY` 指向的私钥，`CRITERION_REVIEW_PUBLIC_KEY` 为对应公钥的单行文本。人工裁决另用 `HUMAN_KEY` 和 `CRITERION_HUMAN_PUBLIC_KEY`。CI 信任的公钥记在 [`tasks/trusted_keys.toml`](../trusted_keys.toml)，`eval "$(python3 tasks/trusted_keys.py)"` 把它们载入当前 shell，本地校验回执不需要仓库的任何权限。
 
 ```sh
 name=no_local_charges
@@ -73,6 +73,6 @@ python3 tasks/review_criteria.py approve "$name" --key "$HUMAN_KEY" --reviewer "
 
 ## CI 与启用
 
-管理员在仓库 Actions variables 配置 CRITERION_REVIEW_PUBLIC_KEY 和 CRITERION_HUMAN_PUBLIC_KEY，将 criterion-review 设为合并前必过检查，保护工作流和校验器。签发操作使用受信任版本的工具。私钥由项目运行者和人工审核者分别保管。
+管理员在仓库 Actions variables 配置 CRITERION_REVIEW_PUBLIC_KEY 和 CRITERION_HUMAN_PUBLIC_KEY，并在 `tasks/trusted_keys.toml` 中记下同样的两把公钥，更换密钥时两处一起改。管理员将 criterion-review 设为合并前必过检查，保护工作流和校验器。签发操作使用受信任版本的工具。私钥由项目运行者和人工审核者分别保管。
 
 CI 按变更前的 Git 提交选取本次改动，也校验已有回执。没有变更的旧条目可在首次修改时补审。复核章节或提示词变化后，绑定旧版本的回执失效。公共目录变化后，只有依赖被改动单元的回执失效。三份目录或提示词变化时检查全部完整判据，证据齐全仍可自动通过。新分支首次 push 无基线时盘点全部完整判据。运行 `python3 tasks/review_criteria.py check` 可在本地做同样的全量盘点。

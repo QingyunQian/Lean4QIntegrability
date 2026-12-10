@@ -16,6 +16,7 @@ A contributor cannot sign, so these are reported and do not fail the run.  With
 """
 
 import argparse
+import os
 import sys
 from itertools import groupby
 from pathlib import Path
@@ -29,6 +30,7 @@ import check_references
 import check_relations
 import generate
 import status
+import trusted_keys
 from expected_results import RegistryError, long_summaries, registry_files
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -84,8 +86,8 @@ def unrecorded():
 def unsigned():
     """What the relation propositions use that no maintainer has signed for, name -> digest.
 
-    None when the existing approvals cannot be read here, which is the case on a
-    machine without the public key that CI trusts.
+    None when the existing approvals cannot be read here, for instance because no
+    trusted public key was found to verify them with.
     """
     found = check_relations.units(generate.relations()[2], check_relations.interface())
     if not found:
@@ -194,10 +196,17 @@ def main():
 
     # 7. Signatures behind relation propositions.  Only a maintainer can give one,
     # so a missing one is reported apart from the checks above and fails nothing here.
+    # The existing ones are verified with the keys in the repository, which need no
+    # access to its settings. A key that the shell already set is kept.
+    try:
+        for name, key in trusted_keys.load().items():
+            os.environ.setdefault(name, key)
+    except (OSError, ValueError):
+        pass
     waiting = unsigned()
     if waiting is None:
         say(
-            "关系签批：本机没有配置 CI 信任的公钥，无法核对已有的签批，"
+            "关系签批：本机无法用 tasks/trusted_keys.toml 中的公钥核对已有的签批，"
             "由 CI 的 relations 任务检查。"
         )
     elif waiting:

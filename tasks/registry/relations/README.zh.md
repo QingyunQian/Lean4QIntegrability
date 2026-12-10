@@ -38,7 +38,7 @@
 CI 的 `relations` 任务运行 `python3 tasks/check_relations.py --check`。已生成的命题用到没有签批的定义或谓词时失败，并列出等待签批的项目。贡献者和 Agent 不运行签批命令。
 
 ```sh
-export RELATION_HUMAN_PUBLIC_KEY="$(gh variable get CRITERION_HUMAN_PUBLIC_KEY)"
+eval "$(python3 tasks/trusted_keys.py)"
 python3 tasks/check_relations.py --approve --reviewer "$reviewer" --reason "$reason" --key "$human_signing_key"
 python3 tasks/check_relations.py --check
 ```
