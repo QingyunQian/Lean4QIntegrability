@@ -3,10 +3,26 @@ module
 public import Lean4QIntegrability.Models.SpinOneNearestNeighbor.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 @[expose] public section
 
 namespace Lean4QIntegrability.SpinOneNearestNeighbor
+
+private theorem sqrt_sq : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := by
+  rw [← Complex.ofReal_pow, Real.sq_sqrt (by norm_num)]
+  norm_num
+
+local macro "spin_entry" : tactic => `(tactic| (
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [generator, Spin.sz, Spin.sy, Spin.sx, Spin.lowering_apply, Spin.raising, Spin.Level,
+      Matrix.mul_apply, Matrix.smul_apply, Matrix.one_apply, Matrix.diagonal_apply, Fin.sum_univ_succ, pow_two] <;>
+    ring_nf <;> norm_num [sqrt_sq, Complex.I_sq] <;> ring))
+
+theorem quadrupole_xx_yy : generator 3 = Spin.sx 2 ^ 2 - Spin.sy 2 ^ 2 := by spin_entry
+theorem quadrupole_zz : generator 4 = (3 : ℂ) • Spin.sz 2 ^ 2 - (2 : ℂ) • (1 : Spin.Mat 2) := by spin_entry
+theorem quadrupole_xy : generator 5 = Spin.sx 2 * Spin.sy 2 + Spin.sy 2 * Spin.sx 2 := by spin_entry
 
 private theorem hermitian_sum {ι α : Type*} [Fintype ι] {A : ι → Matrix α α ℂ}
     (h : ∀ i, (A i).IsHermitian) : (∑ i, A i).IsHermitian := by
@@ -26,7 +42,9 @@ theorem generator_isHermitian (a : Fin 8) : (generator a).IsHermitian := by
   have hx : (Spin.sx 2).IsHermitian := by
     simp [Spin.sx, Spin.lowering, Matrix.IsHermitian, Matrix.conjTranspose_smul, add_comm]
   have hy : (Spin.sy 2).IsHermitian := by
-    simp [Spin.sy, Spin.lowering, Matrix.IsHermitian, Matrix.conjTranspose_smul]
+    suffices (Complex.I / 2) • ((Spin.raising 2).conjTranspose - Spin.raising 2) =
+        (-Complex.I / 2) • (Spin.raising 2 - (Spin.raising 2).conjTranspose) by
+      simpa [Spin.sy, Spin.lowering, Matrix.IsHermitian, Matrix.conjTranspose_smul] using this
     rw [neg_div, neg_smul, ← smul_neg, neg_sub]
   have hz : (Spin.sz 2).IsHermitian := by
     simp [Spin.sz, Matrix.IsHermitian]
