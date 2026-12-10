@@ -15,7 +15,8 @@ namespace Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuan
 open XXX (Spin Aux sitePermutation)
 open Lean4QIntegrability.SpinHalfNearestNeighbor (Parameters axis)
 
-private theorem vertex_one (q : ℂ) (s t : Spin) :
+/-- At the regular point the local weights reduce to a scalar multiple of the swap vertex. -/
+theorem vertex_one (q : ℂ) (s t : Spin) :
     vertex q 1 s t = (q ^ 2 - 1) • XXX.vertex 0 s t := by
   ext a b
   fin_cases a <;> fin_cases b <;> fin_cases s <;> fin_cases t <;>
