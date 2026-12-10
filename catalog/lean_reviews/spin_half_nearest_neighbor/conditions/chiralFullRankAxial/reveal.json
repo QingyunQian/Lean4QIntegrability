@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "3a76603491427f9cc0fc4a27e02bf2c20fc95cf99eb7175a5e4713e532435257",
+    "prompt_sha256": "141e5e827947b62cf591438a72480856aefcd2b237659c8eaec8b6dc43749d16",
+    "model": "gpt-6.2-astra",
+    "session": "01a2619b-b42a-72c2-964d-54a7e54f1b36",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "chiralFullRankAxial row and Parameters.mk",
+          "evidence": "The kernel proved equivalence to the row’s four conditions: J ≠ Jᵀ, det J ≠ 0, JJᵀ = JᵀJ, and (J − Jᵀ)b = 0. The last equation admits zero field. Parameters.mk accepts every real 3×3 matrix and three-component field."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification says the row applies “at every allowed size of either boundary,” and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes, SpinHalfNearestNeighbor.chiralFullRankAxial",
+          "evidence": "The registered name and all four conjuncts agree with the note. Its nonsymmetricExchange dependency unfolds to ¬ Matrix.IsSymm p.J."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECjZwVyMjiSyIultzqWofv9oFVpnNqN8dYR9F\nhXrGRATlYey+Tqz8aaS9PiT8nDqPsqkahRF3xiFaZuizp1cNMA\n-----END SSH SIGNATURE-----\n"
+}
