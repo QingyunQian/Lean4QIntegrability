@@ -14,19 +14,26 @@ open Lean4QIntegrability.SpinHalfNearestNeighbor (Parameters axis hamiltonian)
 open XYZZeroField (bondDensity_eq couplings translationSum_exchange)
 open XXZAxialField (site_eq_placed)
 
+/-- Pauli coefficient of a periodic Hamiltonian commutator, including the closing bond. -/
+theorem commutator_row {N : ℕ} (hN : 2 ≤ N) (p : Parameters) {Q : Op (Fin 2) (Fin N)}
+    (w : PauliWord N) :
+    w.coeff ⁅hamiltonian .periodic p N, Q⁆ =
+    (∑ a, ∑ b, (p.J a b : ℂ) * ∑ j : Fin N, w.response (placed j ![axis a, axis b]) Q) +
+      (∑ a, (p.b a : ℂ) * ∑ j : Fin N, w.response (placed j ![axis a]) Q) := by
+  simp only [Ring.lie_def, hamiltonian, dite_eq_left hN, bondDensity_eq, translationSum_exchange,
+    couplings, Matrix.map_apply, site_eq_placed, add_mul, mul_add, Matrix.sum_mul, Matrix.mul_sum,
+    Matrix.smul_mul, Matrix.mul_smul, PauliWord.coeff_sub, PauliWord.coeff_sum,
+    PauliWord.coeff_add, PauliWord.coeff_smul]
+  simp only [← PauliWord.response_eq, PauliWord.coeff_sub, Finset.sum_sub_distrib,
+    mul_sub, sub_add_sub_comm]
+
 /-- The coefficient of any test word in the exact conservation equation, including the
 closing bond. The charge need not be invariant under lattice translations. -/
 theorem conservation_row {N : ℕ} (hN : 2 ≤ N) (p : Parameters) {Q : Op (Fin 2) (Fin N)}
     (hc : Commute (hamiltonian .periodic p N) Q) (w : PauliWord N) :
     (∑ a, ∑ b, (p.J a b : ℂ) * ∑ j : Fin N, w.response (placed j ![axis a, axis b]) Q) +
       (∑ a, (p.b a : ℂ) * ∑ j : Fin N, w.response (placed j ![axis a]) Q) = 0 := by
-  have eq := congrArg w.coeff (sub_eq_zero.mpr hc.eq)
-  simp only [hamiltonian, dite_eq_left hN, bondDensity_eq, translationSum_exchange, couplings,
-    Matrix.map_apply, site_eq_placed, add_mul, mul_add, Matrix.sum_mul, Matrix.mul_sum,
-    Matrix.smul_mul, Matrix.mul_smul, PauliWord.coeff_sub, PauliWord.coeff_sum,
-    PauliWord.coeff_add, PauliWord.coeff_smul, PauliWord.coeff_zero] at eq
-  simpa only [← PauliWord.response_eq, PauliWord.coeff_sub, Finset.sum_sub_distrib,
-    mul_sub, sub_add_sub_comm] using eq
+  rw [← commutator_row hN p w, hc.lie_eq, PauliWord.coeff_zero]
 
 open Chain (offset)
 

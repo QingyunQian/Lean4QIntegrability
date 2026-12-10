@@ -104,10 +104,11 @@ theorem right_extension {N k} {Q : Op (Fin 2) (Fin N)}
       (by simp; omega)
     simpa [List.append_assoc] using congrArg (bondFactor q (axis j) (axis a) (axis b) * ·) z
 
-/-- The extension equation holds for the actual endpoint coefficients of
-every local conserved operator, including at the closing bond of the ring. -/
-theorem physical_extension_rows {N n} (hN : 2 * (n + 4) ≤ N) (p : Parameters)
-    {Q : Op (Fin 2) (Fin N)} (hQ : Chain.IsLocalCharge .periodic (n + 3) (hamiltonian .periodic p N) Q)
+/-- If the commutator stays within the candidate's range, its highest extension
+coefficients satisfy the same matrix equation as a conserved operator. -/
+theorem extension_rows_of_bounded_commutator {N n} (hN : 2 * (n + 4) ≤ N) (p : Parameters)
+    {Q : Op (Fin 2) (Fin N)} (hQ : Q ∈ Chain.rangeLE (Fin 2) .periodic N (n + 3))
+    (hc : ⁅hamiltonian .periodic p N, Q⁆ ∈ Chain.rangeLE (Fin 2) .periodic N (n + 3))
     (s : Fin N) (x y : Pauli) (m : List Pauli) (hm : m.length = n) :
     p.J.map Complex.ofReal * crossTable x * endpointTable Q (offset s 1) (m ++ [y]) =
       endpointTable Q s (x :: m) * crossTable y * p.J.map Complex.ofReal := by
@@ -125,11 +126,16 @@ theorem physical_extension_rows {N n} (hN : 2 * (n + 4) ≤ N) (p : Parameters)
   have first : v 0 ≠ .I := XYZZeroField.axis_ne_I i
   have last : v (Fin.last (n + 3)) ≠ .I := by
     simpa [v, w, ← hm] using XYZZeroField.axis_ne_I j
-  have raw := extension_end_row (n := n + 1) hN p hQ s v first last
+  have far : ¬ OpenWithin v (n + 3) := by
+    intro near
+    have := near 0 (Fin.last (n + 3)) first last
+    simp at this
+  have raw := (extension_end_coefficient (n := n + 1) hN p hQ s v first last).symm.trans
+    (coeff_placed_zero hc s v (by omega) far)
   rw [vw] at raw
-  have left (a b : Fin 3) := left_extension hQ.1 s i j a b x (m ++ [y])
+  have left (a b : Fin 3) := left_extension hQ s i j a b x (m ++ [y])
     (by simp [hm]) hN
-  have right (a b : Fin 3) := right_extension hQ.1 s i j a b y (x :: m)
+  have right (a b : Fin 3) := right_extension hQ s i j a b y (x :: m)
     (by simp [hm]) hN
   simp only [List.append_assoc, List.cons_append, List.nil_append] at left right
   simp only [List.length_cons, hm] at right
@@ -152,5 +158,16 @@ theorem physical_extension_rows {N n} (hN : 2 * (n + 4) ≤ N) (p : Parameters)
   apply mul_left_cancel₀ nonzero
   simp only [Matrix.mul_apply, Matrix.map_apply, Fin.sum_univ_three] at raw ⊢
   linear_combination raw
+
+/-- The extension equation holds for the actual endpoint coefficients of
+every local conserved operator, including at the closing bond of the ring. -/
+theorem physical_extension_rows {N n} (hN : 2 * (n + 4) ≤ N) (p : Parameters)
+    {Q : Op (Fin 2) (Fin N)} (hQ : Chain.IsLocalCharge .periodic (n + 3) (hamiltonian .periodic p N) Q)
+    (s : Fin N) (x y : Pauli) (m : List Pauli) (hm : m.length = n) :
+    p.J.map Complex.ofReal * crossTable x * endpointTable Q (offset s 1) (m ++ [y]) =
+      endpointTable Q s (x :: m) * crossTable y * p.J.map Complex.ofReal := by
+  apply extension_rows_of_bounded_commutator hN p hQ.1 _ s x y m hm
+  rw [hQ.2.lie_eq]
+  exact Submodule.zero_mem _
 
 end Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.PlanarInPlane
