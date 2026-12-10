@@ -1,0 +1,7 @@
+namespace ReviewChecks
+
+theorem fieldDimensionFails :
+    ¬ ParametrizedReshetikhinCondition.criterion.applicable fieldFamily :=
+  fun h => (by decide : ¬ 3 ≤ 2) h.1
+
+end ReviewChecks

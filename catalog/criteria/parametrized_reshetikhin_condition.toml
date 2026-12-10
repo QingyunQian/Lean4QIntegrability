@@ -1,0 +1,6 @@
+id = "ParametrizedReshetikhinCondition"
+module = "Lean4QIntegrability.Criteria.ParametrizedReshetikhinCondition.Basic"
+description = "A periodic bond density extends through zero to a smooth Hermitian curve satisfying the parametrized local identity throughout an open interval."
+
+[boundaries]
+periodic = "ParametrizedReshetikhinCondition.criterion"

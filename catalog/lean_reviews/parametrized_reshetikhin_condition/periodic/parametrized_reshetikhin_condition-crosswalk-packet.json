@@ -1,0 +1,35 @@
+{
+  "payload": {
+    "specification": {
+      "sections": {
+        "Criterion condition": "70343b008bbc80ef722b1eabb59ba5365b217bcd2d95fa953dbfe49724cf3da9",
+        "Scope": "cb66a94ad0eb9d24f9aa10043ff63f5140db3540deaaf7ab54f2e8b823b08007",
+        "Test cases": "a1d67e87b43070bef7a763c276a68021cc88fe4ad76fe5292370e144ce05db60",
+        "Lean correspondence": "060f1e7d3055dea45fe1d8ac517a8ae2633d5bad37d68c73f47a23498af4a704"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+          "periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc"
+        },
+        "catalog/terms.md": {
+          "General conventions": "e2cf260420e001622b7ab8988c7b435a01928eff7c32251eb64dd5a15cf4e955",
+          "chainFamily": "9bd5919c1ebc95b6675f4fae708ab0d08d8f7045fa11d0b2410e4bf41eafdeac",
+          "localSpace": "4cf0238ab8db8b94ea43d6863846c980f0645dfa6ad8ab694f1da963b32b23f1",
+          "densitySum": "81925e882d283f725c725000673ececa50a5fa423eebb3bd93816f45a1ffce54"
+        }
+      }
+    },
+    "current": {
+      "declaration": "ParametrizedReshetikhinCondition.criterion",
+      "module": "Lean4QIntegrability.Criteria.ParametrizedReshetikhinCondition.Basic",
+      "path": "Lean4QIntegrability/Criteria/ParametrizedReshetikhinCondition/Basic.lean",
+      "source": "module\n\npublic import Lean4QIntegrability.Criteria.ReshetikhinCondition.Basic\npublic import Mathlib.Analysis.Calculus.ContDiff.Basic\npublic import Mathlib.Analysis.Calculus.Deriv.Basic\npublic import Mathlib.Analysis.Matrix.Normed\n\n@[expose] public section\n\nnamespace Lean4QIntegrability.ParametrizedReshetikhinCondition\n\nopen ReshetikhinCondition (leftBond rightBond IsBondDensity)\nopen scoped ContDiff Matrix.Norms.Elementwise\n\n/-- The ordered three-site identity for the bond density, its real parameter derivative\nand a single two-site difference witness. -/\ndef LocalIdentity {d : ℕ} (h dh K : Op (Fin d) (Fin 2)) : Prop :=\n  ⁅leftBond h + rightBond h, ⁅leftBond h, rightBond h⁆⁆ +\n    Complex.I • (⁅leftBond h, leftBond dh⁆ + ⁅leftBond h, rightBond dh⁆ +\n      ⁅rightBond h, leftBond dh⁆) = rightBond K - leftBond K\n\n/-- One curve is smooth and Hermitian on an open neighborhood of zero. Its value at\nzero represents the family and each parameter on the interval has its own witness. -/\ndef Satisfies (H : ChainFamily .periodic) : Prop :=\n  ∃ ε : ℝ, 0 < ε ∧ ∃ h : ℝ → Op (Fin H.dim) (Fin 2),\n    ContDiffOn ℝ ∞ h (Set.Ioo (-ε) ε) ∧\n    (∀ t ∈ Set.Ioo (-ε) ε, (h t).IsHermitian) ∧\n    IsBondDensity H (h 0) ∧\n    ∀ t ∈ Set.Ioo (-ε) ε, ∃ K, LocalIdentity (h t) (deriv h t) K\n\ndef criterion : Criterion (ChainFamily .periodic) where\n  applicable := ReshetikhinCondition.Applicable\n  property := Satisfies\n\nend Lean4QIntegrability.ParametrizedReshetikhinCondition\n"
+    },
+    "previous": null
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBWiOHuRpzLqIGcUOnnBBFrg0D1P2pkuMVOQx\nGA9Mn+qoWpdE2qToR4DyafHLAtZBE/9Tre8ATEJpGIijiJjegA\n-----END SSH SIGNATURE-----\n"
+}

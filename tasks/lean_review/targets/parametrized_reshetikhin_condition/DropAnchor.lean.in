@@ -1,0 +1,18 @@
+import Lean4QIntegrability.Criteria.ParametrizedReshetikhinCondition.Basic
+import Lean4QIntegrability.Criteria.ReshetikhinCondition.Examples
+
+open Lean4QIntegrability
+open scoped Matrix.Norms.Elementwise
+namespace ReviewChecks
+
+/-- Dropping the anchor lets an unrelated zero curve satisfy the mutated property. -/
+theorem alternatingUnanchored :
+    ParametrizedReshetikhinCondition.criterion.property
+      (ReshetikhinCondition.alternatingFamily 2) := by
+  refine ⟨1, zero_lt_one, fun _ => 0, contDiffOn_const, fun _ _ => Matrix.isHermitian_zero, ?_⟩
+  intro t _
+  exact ⟨0, by
+    simp [ParametrizedReshetikhinCondition.LocalIdentity, ReshetikhinCondition.leftBond,
+      ReshetikhinCondition.rightBond, Ring.lie_def]⟩
+
+end ReviewChecks

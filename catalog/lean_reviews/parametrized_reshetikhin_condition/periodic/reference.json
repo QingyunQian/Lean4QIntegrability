@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "668e3bc59ba731cc90e92e63b91455bea51c43b2605913c0415131767644705c",
+    "model": "gpt-6.2-astra",
+    "session": "01a26082-7915-7e80-bcc2-1da56a48dd0c",
+    "answer": {
+      "applicable": "fun H : ChainFamily .periodic => 2 ≤ H.dim ∧ (∀ M : ℕ, ∃ N : ℕ, N ∈ H.sizes ∧ M ≤ N) ∧ (∃ a : Op (Fin H.dim) (Fin 2), Matrix.IsHermitian a ∧ ∀ (N : ℕ) (hN : N ∈ H.sizes) (h2 : 2 ≤ N), Chain.translationSum .periodic h2 a = H.hamiltonian N hN)",
+      "property": "fun H : ChainFamily .periodic =>\n  let D := Op (Fin H.dim) (Fin 2)\n  let T := Op (Fin H.dim) (Fin 3)\n  let pos := fun x : ℝ => ∃ y : ℝ, y ≠ 0 ∧ x = y * y\n  let inside := fun (e t : ℝ) => pos (e + t) ∧ pos (e - t)\n  let left := fun a : D => (Op.embed (Chain.shift (0 : Fin 3) (by decide : 2 ≤ 3)) a : T)\n  let right := fun a : D => (Op.embed (Chain.shift (1 : Fin 3) (by decide : 2 ≤ 3)) a : T)\n  let bracket := fun (a b : T) => a * b - b * a\n  ∃ e : ℝ, pos e ∧ ∃ h : ℝ → D,\n    (∀ t : ℝ, inside e t → Matrix.IsHermitian (h t)) ∧\n    ∃ jet : ℕ → ℝ → D,\n      (∀ t : ℝ, inside e t → jet 0 t = h t) ∧\n      (∀ (k : ℕ) (t : ℝ), inside e t → ∀ n : ℕ, ∃ δ : ℝ, pos δ ∧\n        ∀ s : ℝ, inside δ s → inside e (t + s) →\n        ∀ (i j : Fin 2 → Fin H.dim), ∃ z w : ℂ,\n          z * star z + w * star w = 1 ∧\n          ((n + 1 : ℕ) : ℂ) * (jet k (t + s) i j - jet k t i j - (s : ℂ) * jet (k + 1) t i j) = (s : ℂ) * z) ∧\n      (∀ (N : ℕ) (hN : N ∈ H.sizes) (h2 : 2 ≤ N), Chain.translationSum .periodic h2 (h 0) = H.hamiltonian N hN) ∧\n      (∀ t : ℝ, inside e t → ∃ K : D,\n        let a := left (h t)\n        let b := right (h t)\n        let u := left (jet 1 t)\n        let v := right (jet 1 t)\n        bracket (a + b) (bracket a b) + Complex.I • (bracket a u + bracket a v + bracket b u) = right K - left K)",
+      "rationale": "ChainFamily supplies positive allowed lengths and the full tensor-product operator type. A single Hermitian two-site density gives the required range and both directed bonds at length two. The guard leaves length one unrestricted. In the property, jet records successive derivatives of the same curve on the open interval. The scalar equation with w expresses |z| ≤ 1, so the entrywise first-order remainder is bounded by |s|/(n+1) for every n on a sufficiently small neighborhood. This gives differentiability at every order and identifies jet 1 with the derivative. Only h at zero represents the family. The two placements of each K use the same witness at that t."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDyRbH9U1uBRMnuyB0KXHcmYlVVWe8SKWnoPq\nRyt/LY46caWac/wQUvlTL1JgQPjA9C8aNc3JhtAuetczRCsckM\n-----END SSH SIGNATURE-----\n"
+}

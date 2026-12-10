@@ -1,0 +1,25 @@
+{
+  "payload": {
+    "stage": "parametrized_reshetikhin_condition-crosswalk",
+    "parent": "5b93ec83287a086c2ac2ea4fa757441fadb798d4a40428f498c357587a016b3c",
+    "prompt_sha256": "d3ff9fd5e00981c7e097f8a35e78ce3770d93cfcea02a6b9106ec31e345a9491",
+    "model": "gpt-6.2-astra",
+    "session": "01a26099-89fd-73a0-b7f0-bf9590ec4fb1",
+    "answer": {
+      "lean:ParametrizedReshetikhinCondition.criterion": {
+        "status": "match",
+        "location": "Lean4QIntegrability/Criteria/ParametrizedReshetikhinCondition/Basic.lean, declarations `criterion`, `Satisfies`, and `LocalIdentity`",
+        "evidence": [
+          "The registered declaration has type `Criterion (ChainFamily .periodic)`. Its elaborated constructor assigns `ReshetikhinCondition.Applicable` to the scope and `Satisfies` to the property.",
+          "`ChainFamily.mk` fixes one natural dimension d for the family and requires every allowed size to be positive. At each allowed N, `Op (Fin d) (Fin N)` is a complex matrix indexed by all configurations `Fin N → Fin d`, giving the full tensor-product space. `Applicable` requires d ≥ 2 and, for every natural M, some allowed N ≥ M.",
+          "`Applicable` quantifies one two-site density before the size quantifier in `IsBondDensity`. That density must be Hermitian, and its periodic translation sum must equal H_N at every allowed N ≥ 2. This leaves H_1 unrestricted. A two-site density can include a one-site term tensored with identity or a scalar identity, as required for range at most two.",
+          "`Boundary.starts .periodic` includes every start j. `Chain.shift` and `Chain.offset` send local factor k to (j+k) mod N, and `Op.embed` acts as identity on the remaining sites. Thus `translationSum` implements the catalog’s directed `densitySum`. Translation by one site permutes its summands, and at N = 2 the starts 0 and 1 count separately in orders (0,1) and (1,0).",
+          "For the fixed H, `Satisfies` chooses ε > 0 and one curve h before quantifying over t. It requires real `ContDiffOn` of all orders and pointwise Hermiticity on (−ε, ε). A curve on that open interval extends arbitrarily outside it without changing its interior derivatives. Only `h 0` must satisfy `IsBondDensity H`, and it may be any representing density.",
+          "For every t in the interval, `LocalIdentity` receives `h t`, the real derivative `deriv h t` of that same curve, and one existentially quantified complex two-site matrix K. K may depend on t and has no Hermiticity or regularity requirement. `leftBond` and `rightBond` embed on ordered sites (0,1) and (1,2). Writing L and R for those placements, the nested commutator is [Lh+Rh,[Lh,Rh]], the derivative term is i([Lh,Lḣ]+[Lh,Rḣ]+[Rh,Lḣ]), and the right side is RK−LK with the same K in both placements.",
+          "Both test cases follow by taking the constant curve at the representing density. Its derivative vanishes, so the given K₀ works throughout the interval. When the two placements commute, K = 0 works. No previous declaration was supplied for revision comparison."
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECLSyGgRHf/e/IQ5OGm9rRaqhj4vrBsHDX2qh\neArMSG3D8J4Oh0iYSU1aVLuas/ad/sZBN69nPvProxSXTeqmoD\n-----END SSH SIGNATURE-----\n"
+}

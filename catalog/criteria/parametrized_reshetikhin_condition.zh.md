@@ -60,3 +60,14 @@ $$
 Links、Zhou、McKenzie 和 Gould 从 Yang–Baxter 解出发，在 `Links2001` 的式 (10)–(12) 推出含参数导数的升降算符及含三个导数对易子的局域恒等式。原文式 (12) 中三个导数项的系数都是 $+1$。本文取一条光滑实参数曲线作为给定周期链族的存在性见证。[arXiv v2 式 (12)](https://arxiv.org/pdf/cond-mat/0011368v2#page=3)
 
 可积标签取自 `Hokkyo2026` 第 VI.2 节式 (38)–(42) 和定理 13 中参数化守恒量的构造。在该文的约定下，参数化的三阶守恒量在整个开参数域上守恒，即可得到递推生成的两两对易守恒量。本文的局域恒等式采用自伴约定。在无限链上，记形式 boost 算符为 $B_H=\sum_{j\in\mathbb Z} jh_j$，其中 $h_j$ 为键 $(j,j+1)$ 上的密度。将 $\mathscr B(X)=i[B_H,X]+\partial_t X$ 作用于 $H$ 得到平移不变的三阶守恒量，其局域密度为 $q_j=-i[h_j,h_{j+1}]+\dot h_j$。在它与 $H$ 的对易子中（取顺序 $[H,\sum_j q_j]$），四格点项由 Jacobi 恒等式抵消，余下 $F(h,\dot h)$ 的平移和乘以 $-i$。这给出局域恒等式中导数项的系数 $+i$。在足够长的周期环上，将该密度周期化，即沿各条周期键对 $q_j$ 求和。若在有限环上直接用按位置加权的 Hamiltonian 密度和取普通对易子，会在格点编号绕回起点的键上产生一项一般非零的接缝项。递推所生成的守恒量的确切范围是否逐阶增长，还需另证非退化性。[arXiv v5 第 II 节、第 VI.2 节及附录 A](https://arxiv.org/html/2508.20713v5#S6.SS2)
+
+## Lean 对照
+
+| 自然语言表述 | Lean 声明 |
+| --- | --- |
+| 周期环上的适用范围 | `Criterion.applicable` 使用 `ReshetikhinCondition.Applicable`。链族类型固定完整张量积及其单点维数，并将允许链长限制为正整数。适用范围要求单点维数至少为二、允许链长无上界，且由同一自伴密度在所有至少为二的允许尺寸上按有向键求和生成链族。 |
+| 光滑密度曲线 | `Satisfies` 选取正实数半径和定义在实直线上的曲线。`ContDiffOn` 要求曲线在开区间内对实参数各阶连续可微，且逐点满足 `Matrix.IsHermitian`。判别条件只用到区间内的取值，因此定义在该区间上的曲线可在区间外任意延拓。 |
+| 零点取值及局域恒等式 | `ReshetikhinCondition.IsBondDensity` 要求零点密度表示给定链族。对区间中的每个参数，`LocalIdentity` 取该处的曲线值、实参数导数（`deriv`）以及该处的两格点见证，用 `leftBond` 和 `rightBond` 将各矩阵置于有序的两条键上。 |
+| 测试用例 | `of_standardIdentity` 选取常值曲线和给定的差分见证。`of_commuting` 取零算符作为见证。 |
+
+周期边界的登记声明为 `ParametrizedReshetikhinCondition.criterion`。[定义](../../Lean4QIntegrability/Criteria/ParametrizedReshetikhinCondition/Basic.lean) · [测试用例证明](../../Lean4QIntegrability/Criteria/ParametrizedReshetikhinCondition/Examples.lean) · [登记](parametrized_reshetikhin_condition.toml)

@@ -1,0 +1,46 @@
+namespace ReviewChecks
+
+open Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.XXX (embed_site commute_site_embed)
+
+/-- The proposed family has a common Hermitian density Z⊗I; the two placements commute. -/
+theorem fieldCandidate : ParametrizedReshetikhinCondition.criterion.applicable fieldFamily ∧
+    ParametrizedReshetikhinCondition.criterion.property fieldFamily := by
+  let a := Op.site Pauli.Z.matrix (0 : Fin 2)
+  have gen : IsBondDensity fieldFamily a := by
+    refine ⟨Pauli.site_isHermitian _ _, ?_⟩
+    intro N hN h₂
+    change Chain.translationSum .periodic h₂ a = fieldFamily.hamiltonian N hN
+    simp only [fieldFamily, show N ≠ 1 by omega, ite_false, Chain.translationSum, Boundary.starts,
+      a, embed_site]
+    apply Finset.sum_congr rfl
+    intro j _
+    congr 1
+    apply Fin.ext
+    simp [Chain.shift, Chain.offset, Nat.mod_eq_of_lt j.isLt]
+  have commute : Commute (leftBond a) (rightBond a) := by
+    rw [ReshetikhinCondition.leftBond, ReshetikhinCondition.rightBond, show a = _ from rfl, embed_site]
+    apply commute_site_embed
+    decide
+  refine ⟨⟨by decide, allPositiveUnbounded, a, gen⟩, ?_⟩
+  exact ParametrizedReshetikhinCondition.of_commuting gen commute
+
+theorem quadraticOutside : ¬ ParametrizedReshetikhinCondition.criterion.applicable quadratic := by
+  rintro ⟨_, _, a, _, gen⟩
+  change Op (Fin 2) (Fin 2) at a
+  change ∀ N (_ : 0 < N) (hn : 2 ≤ N),
+    Chain.translationSum .periodic hn a = (N : ℂ)^2 • 1 at gen
+  have cell (N : ℕ) (hn : 2 ≤ N) := congrFun₂ (gen N (by omega) hn) (fun _ => 0) (fun _ => 0)
+  have two := cell 2 (by decide)
+  have three := cell 3 (by decide)
+  norm_num [Chain.translationSum, Boundary.starts, Matrix.sum_apply, Op.embed_apply,
+    Function.comp_def, Matrix.smul_apply, Matrix.one_apply, Fin.sum_univ_two, Fin.sum_univ_three] at two three
+  have bad : (6 : ℂ) = 0 := by linear_combination 3 * two - 2 * three
+  norm_num at bad
+
+theorem singleOutside : ¬ ParametrizedReshetikhinCondition.criterion.applicable singleSize ∧
+    ParametrizedReshetikhinCondition.criterion.property singleSize := by
+  refine ⟨fun h => singleBounded h.2.1, ?_⟩
+  apply ParametrizedReshetikhinCondition.of_commuting zeroGen
+  simp [Commute, SemiconjBy, leftBond, rightBond]
+
+end ReviewChecks

@@ -1,0 +1,7 @@
+namespace ReviewChecks
+
+theorem singleMoved : ParametrizedReshetikhinCondition.criterion.applicable singleSize ∧
+    ¬ ParametrizedReshetikhinCondition.criterion.property singleSize :=
+  ⟨⟨by decide, 0, zeroGen⟩, fun h => singleBounded h.1⟩
+
+end ReviewChecks

@@ -1,0 +1,141 @@
+{
+  "payload": {
+    "stage": "parametrized_reshetikhin_condition-drop_anchor-blind",
+    "parent": "8386987e8d02cebb3f619f42ff50d7797a458c2dde29090eec31e3d0fa529bcc",
+    "prompt_sha256": "c9f20c1bbec1934ab6e39b803b2d662985376381e10f20884cc12114e8ac49d9",
+    "model": "gpt-6.2-astra",
+    "session": "01a26098-db77-7710-857e-f1c0e611a83d",
+    "answer": {
+      "applicable": {
+        "op": "given",
+        "name": "H",
+        "domain": "ChainFamily(periodic)",
+        "depends": [],
+        "body": {
+          "op": "and",
+          "args": [
+            {
+              "op": "atom",
+              "text": "2 ≤ dim(@H)"
+            },
+            {
+              "op": "forall",
+              "name": "m",
+              "domain": "ℕ",
+              "depends": [],
+              "body": {
+                "op": "exists",
+                "name": "n",
+                "domain": "sizes(@H)",
+                "depends": [
+                  "H",
+                  "m"
+                ],
+                "body": {
+                  "op": "atom",
+                  "text": "@m ≤ @n"
+                }
+              }
+            },
+            {
+              "op": "exists",
+              "name": "h",
+              "domain": "Op (Fin (dim(@H))) (Fin 2)",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "atom",
+                    "text": "IsHermitian(@h)"
+                  },
+                  {
+                    "op": "forall",
+                    "name": "N",
+                    "domain": "{n ∈ sizes(@H) | 2 ≤ n}",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "atom",
+                      "text": "The sum of the embeddings of @h on ordered pairs (j, (j+1) mod @N) over all j ∈ Fin(@N) equals hamiltonian(@H, @N)."
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "property": {
+        "op": "given",
+        "name": "H",
+        "domain": "ChainFamily(periodic)",
+        "depends": [],
+        "body": {
+          "op": "exists",
+          "name": "r",
+          "domain": "{s ∈ ℝ | 0 < s}",
+          "depends": [
+            "H"
+          ],
+          "body": {
+            "op": "exists",
+            "name": "F",
+            "domain": "ℝ → Op (Fin (dim(@H))) (Fin 2)",
+            "depends": [
+              "H",
+              "r"
+            ],
+            "body": {
+              "op": "and",
+              "args": [
+                {
+                  "op": "atom",
+                  "text": "ContDiffOn ℝ ∞ @F (Set.Ioo (-@r) @r)"
+                },
+                {
+                  "op": "forall",
+                  "name": "t",
+                  "domain": "(-@r, @r)",
+                  "depends": [
+                    "r"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "IsHermitian(@F(@t))"
+                      },
+                      {
+                        "op": "exists",
+                        "name": "K",
+                        "domain": "Op (Fin (dim(@H))) (Fin 2)",
+                        "depends": [
+                          "H",
+                          "r",
+                          "F",
+                          "t"
+                        ],
+                        "body": {
+                          "op": "atom",
+                          "text": "[L(A)+R(A), [L(A), R(A)]] + i·([L(A), L(B)] + [L(A), R(B)] + [R(A), L(B)]) = R(@K) − L(@K), where A = @F(@t), B = deriv(@F, @t), [X,Y] = XY − YX, and L and R embed a two-site operator on sites (0,1) and (1,2) of three sites, respectively."
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "negation": "A violation would require an applicable H for which, for every r > 0 and every two-site operator curve F that is smooth and Hermitian on (−r,r), there is a t in that interval at which no two-site K satisfies the displayed identity. Such evidence is impossible here. For every H, choose r = 1, the constant zero curve F, and K = 0 at every t. The derivative and both sides of the identity vanish. The property imposes no condition tying F(0) to the density h from applicability.",
+      "ambiguities": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECSCOKyhxDfNRc9afFnunB8Cq2q2e1WWh7fZq\nTqptKNzvtVR+xuM07h4++b/0EbA6ij4dU7RLdACwCYPjus3IYM\n-----END SSH SIGNATURE-----\n"
+}

@@ -1,0 +1,16 @@
+import Lean4QIntegrability.Criteria.ParametrizedReshetikhinCondition.Basic
+import Lean4QIntegrability.Criteria.ReshetikhinCondition.Examples
+
+open Lean4QIntegrability
+namespace ReviewChecks
+
+/-- At odd sizes this family is the size times the identity, at even sizes it is zero.
+The anchor of any curve would represent both subsequences by the same Hermitian density. -/
+theorem alternatingFails :
+    ¬ ParametrizedReshetikhinCondition.criterion.property
+      (ReshetikhinCondition.alternatingFamily 2) := by
+  rintro ⟨_, _, h, _, _, gen, _⟩
+  apply ReshetikhinCondition.alternating_outside 2 (by decide)
+  exact ⟨by decide, fun m => ⟨max 2 m, le_max_left 2 m, le_max_right 2 m⟩, h 0, gen⟩
+
+end ReviewChecks
