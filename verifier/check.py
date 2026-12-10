@@ -84,6 +84,12 @@ def main():
         "--receipt", type=Path, help="write the verified result metadata as JSON"
     )
     cli.add_argument(
+        "--skip-build",
+        action="store_true",
+        help="the caller has built the statement and proof modules with lake, "
+        "as tasks/check_core.py does once for all the receipts it replays",
+    )
+    cli.add_argument(
         "--save-export", type=Path, help="keep a copy of the verified standalone proof"
     )
     options = cli.parse_args()
@@ -104,7 +110,8 @@ def main():
         registered = target["proof_module"]
         proof_modules = [registered] if isinstance(registered, str) else registered
         build += proof_modules
-    run([lake, "build", *build])
+    if not options.skip_build:
+        run([lake, "build", *build])
     lean_bin = Path(capture([lake, "env", "lean", "--print-prefix"])) / "bin"
     search = capture([lake, "env", "printenv", "LEAN_PATH"])
     with tempfile.TemporaryDirectory(prefix="qintegrability-check-") as directory:
