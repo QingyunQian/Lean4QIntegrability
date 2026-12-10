@@ -1,0 +1,8 @@
+id = "SpinOneNearestNeighbor"
+module = "Lean4QIntegrability.Models.SpinOneNearestNeighbor.Conditions"
+description = "Spin-1 chain with a real oriented coupling of eight traceless Hermitian generators and a uniform single-site potential."
+
+[boundaries]
+periodic = "SpinOneNearestNeighbor.periodic"
+
+[conditions]
