@@ -1,5 +1,6 @@
 """Regression tests for the Core interface snapshot, cited Lean names and receipt replay."""
 
+import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
@@ -403,6 +404,58 @@ class LeanScriptTests(unittest.TestCase):
         self.assertIn("import Lean4QIntegrability.Tasks.Anchor", lines)
         for module in check_core.generated_modules(check_core.ROOT):
             self.assertIn(f"import {module}", lines)
+
+
+class VerifierTargetTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        path = Path(__file__).resolve().parents[1] / "verifier" / "check.py"
+        spec = importlib.util.spec_from_file_location("verifier_check", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        cls.merge_targets = staticmethod(module.merge_targets)
+
+    def test_generated_targets_reject_statement_context_overrides(self):
+        generated = {"T": {"module": P + "Tasks.T", "statement": "Tasks.T.prop"}}
+        for field, value in (
+            ("statement", "True"),
+            ("module", P + "Results.Fake"),
+            ("additional_import", P + "Results.Shadow"),
+            ("open", ["FakeNamespace"]),
+        ):
+            with self.subTest(field=field):
+                targets = {"T": {"proof": "p", "proof_module": P + "Results.P", field: value}}
+                with self.assertRaisesRegex(ValueError, rf"T.*{field}"):
+                    self.merge_targets(targets, generated)
+
+    def test_generated_and_explicit_targets_merge_allowed_fields(self):
+        generated = {
+            "G": {"module": P + "Tasks.G", "statement": "Tasks.G.prop"},
+            "C": {
+                "module": P + "Tasks.C",
+                "statement": "Tasks.C.prop",
+                "proof": "composed",
+                "proof_modules": [P + "Results.A"],
+            },
+        }
+        targets = {
+            "G": {"proof": "hand", "proof_module": P + "Results.G"},
+            "E": {
+                "module": P + "Core.E",
+                "statement": "E.prop",
+                "additional_import": P + "Knowledge.K",
+                "open": ["Extra"],
+                "proof": "explicit",
+                "proof_module": P + "Results.E",
+            },
+        }
+        merged = self.merge_targets(targets, generated)
+        self.assertEqual(merged["G"]["module"], P + "Tasks.G")
+        self.assertEqual(merged["G"]["statement"], "Tasks.G.prop")
+        self.assertEqual(merged["C"]["proof"], "composed")
+        self.assertEqual(merged["C"]["proof_module"], [P + "Results.A"])
+        self.assertEqual(merged["E"]["additional_import"], P + "Knowledge.K")
+        self.assertEqual(merged["E"]["open"], ["Extra"])
 
 
 if __name__ == "__main__":
