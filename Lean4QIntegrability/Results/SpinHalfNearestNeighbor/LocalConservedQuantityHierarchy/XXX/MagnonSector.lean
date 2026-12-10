@@ -8,7 +8,7 @@ public import Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConserved
 
 namespace Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.XXX
 
-private def spinCount {N : ℕ} (s : Fin N → Spin) : ℕ := ∑ i, (s i).val
+def spinCount {N : ℕ} (s : Fin N → Spin) : ℕ := ∑ i, (s i).val
 
 private theorem vertex_ice (u : ℂ) (s t a b : Spin) (ne : vertex u s t a b ≠ 0) :
     a.val + s.val = b.val + t.val := by
@@ -48,10 +48,10 @@ private theorem normalized_eval {N : ℕ} (hN : 0 < N) (u : ℂ) (s t : Fin N �
   rw [PEquiv.mul_toMatrix_toPEquiv] at eq
   exact eq
 
-private theorem spinCount_oneFlip {N : ℕ} (i : Fin N) : spinCount (oneFlip i) = 1 := by
+theorem spinCount_oneFlip {N : ℕ} (i : Fin N) : spinCount (oneFlip i) = 1 := by
   simp [spinCount, oneFlip, apply_ite Fin.val]
 
-private theorem oneFlip_of_count {N : ℕ} (s : Fin N → Spin) (hs : spinCount s = 1) :
+theorem oneFlip_of_count {N : ℕ} (s : Fin N → Spin) (hs : spinCount s = 1) :
     ∃ i, s = oneFlip i := by
   let down := Finset.univ.filter fun i => s i = 1
   have count : down.card = spinCount s := by
