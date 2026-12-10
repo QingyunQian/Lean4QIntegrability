@@ -73,6 +73,6 @@ python3 tasks/review_criteria.py approve "$name" --key "$HUMAN_KEY" --reviewer "
 
 ## CI 与启用
 
-管理员在仓库 Actions variables 配置 CRITERION_REVIEW_PUBLIC_KEY 和 CRITERION_HUMAN_PUBLIC_KEY，并在 `tasks/trusted_keys.toml` 中记下同样的两把公钥，更换密钥时两处一起改。管理员将 criterion-review 设为合并前必过检查，保护工作流和校验器。签发操作使用受信任版本的工具。私钥由项目运行者和人工审核者分别保管。
+CI 信任的公钥 CRITERION_REVIEW_PUBLIC_KEY 和 CRITERION_HUMAN_PUBLIC_KEY 记在 `tasks/trusted_keys.toml`。PR 按目标分支上的这份文件校验，它对文件的改动不影响自身的检查。管理员将 criterion-review 设为合并前必过检查，保护工作流和校验器。签发操作使用受信任版本的工具。私钥由项目运行者和人工审核者分别保管。
 
 CI 按变更前的 Git 提交选取本次改动，也校验已有回执。没有变更的旧条目可在首次修改时补审。复核章节或提示词变化后，绑定旧版本的回执失效。公共目录变化后，只有依赖被改动单元的回执失效。三份目录或提示词变化时检查全部完整判据，证据齐全仍可自动通过。新分支首次 push 无基线时盘点全部完整判据。运行 `python3 tasks/review_criteria.py check` 可在本地做同样的全量盘点。

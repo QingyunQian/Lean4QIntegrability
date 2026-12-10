@@ -7,7 +7,10 @@ environment variable, so load them into a shell before replaying a receipt:
 
 With `--base`, the keys are read from that commit instead of the working tree. A
 pull request is checked against the keys of the branch it targets, so a change that
-it makes to the file does not let it sign for itself.
+it makes to the file does not let it sign for itself. CI passes the event that
+started the run with `--event`. For a pull request it runs on GitHub's test merge,
+whose first parent `HEAD^1` is the commit of the target branch, and the keys are
+read from there. Every other run reads the commit that it checks.
 """
 
 import argparse
@@ -64,14 +67,24 @@ def load(root=ROOT, base=None):
     return parse(shown.stdout)
 
 
+def target(event):
+    """The commit whose keys a CI run started by `event` trusts, None for its own."""
+    return "HEAD^1" if event == "pull_request" else None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument(
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument(
         "--base", help="Read the keys from this commit instead of the working tree"
+    )
+    source.add_argument(
+        "--event",
+        help="The GitHub event of a CI run; pull_request reads the keys from HEAD^1",
     )
     args = parser.parse_args()
     try:
-        keys = load(base=args.base)
+        keys = load(base=args.base or target(args.event))
     except (OSError, ValueError) as error:
         sys.exit(str(error))
     for name, key in sorted(keys.items()):
