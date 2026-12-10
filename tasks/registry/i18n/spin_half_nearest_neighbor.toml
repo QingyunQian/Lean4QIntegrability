@@ -201,3 +201,19 @@ zh = "20b3b48e2ce0be0deb07feb86dac78ddd563105d3a06724ff77ee5cceee41910"
 ["SpinHalfNearestNeighbor/periodic/rankTwoDifferentKernels/LocalConservedQuantityHierarchy/locator"]
 en = "64ef28646293116ae3b91257cd0bcf4108154ad6b451e8f531db22addaedec7f"
 zh = "ce063ce204ef4e169b7a2f406e44a1e1f527245a6b52d7a68f5a2890a764012c"
+
+["SpinHalfNearestNeighbor/periodic/chiralRankOneInPlaneField/NoHigherLocalCharges/summary"]
+en = "de8c626db3c129e4d943f45993d5179636cddb71bf361064e1221df7ca1b2b1e"
+zh = "138972fccd67ee4b6fa6118c0333e061ca0ef05cea1207a5239bd9a76a73e065"
+
+["SpinHalfNearestNeighbor/periodic/chiralRankOneInPlaneField/LocalConservedQuantityHierarchy/summary"]
+en = "6117afddb15a55c79f1792c08b0ab274e496388cc3e7380750a3fbc2820b7d8b"
+zh = "c07e08b08cc60afd70b3d986774d09439fdc5a6724fe568afc5afd2531847d3c"
+
+["SpinHalfNearestNeighbor/periodic/chiralRankTwoInPlaneField/NoHigherLocalCharges/summary"]
+en = "a46129ddc7b1da9b425cb9a3f89f131b751d66b8fe2d053c1099c7bebf3cd7eb"
+zh = "29e9a9e6a3df52bd0fa899feb11a9cca0902bbc61dfa19881dff51fe6a6527c2"
+
+["SpinHalfNearestNeighbor/periodic/chiralRankTwoInPlaneField/LocalConservedQuantityHierarchy/summary"]
+en = "995c666883af30c7bf4a9f745e2b20a5bd06ef5a556bfaefeee95de17c16beb8"
+zh = "f980d960ca357c28ff9b067c091b922b5885921b6c164200a30aa28eb2069aca"

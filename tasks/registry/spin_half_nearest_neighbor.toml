@@ -381,3 +381,43 @@ reference = "Hokkyo2025"
 locator = "§ II.2, Theorems 1 and 2"
 locator_zh = "第 II.2 节定理 1 和 2"
 url = "https://arxiv.org/html/2501.18400v3#S2"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+boundary = "periodic"
+condition = "chiralRankOneInPlaneField"
+criterion = "NoHigherLocalCharges"
+expectation = "holds"
+scientific_status = "conjecture"
+summary = "For each k ≥ 3 and N ≥ 2k + 2, the predicted maximum range of a conserved operator of range at most k is two. The leading Pauli tensor has two possible endpoint pairs. An in-plane field obstructs the first, and the second obeys a pinned open-segment equation with a nonzero terminal flip amplitude."
+summary_zh = "对每个 k ≥ 3 和 N ≥ 2k + 2，预期范围至多为 k 的守恒量都可写成至多二格局域项之和。最高 Pauli 系数只有两组可能的端点。面内场对第一组给出非零阻碍，第二组服从首端自旋固定、末端翻转振幅非零的开段方程。"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+boundary = "periodic"
+condition = "chiralRankOneInPlaneField"
+criterion = "LocalConservedQuantityHierarchy"
+expectation = "fails"
+scientific_status = "conjecture"
+summary = "The bond gives interaction range two. The predicted exclusion of each fixed exact range k > 2 for N ≥ 2k + 2 would exclude the first charge in a commuting local hierarchy."
+summary_zh = "非零交换键给出相互作用范围二。若对于每个固定的确切范围 k > 2，在 N ≥ 2k + 2 时成立预期的排除结论，则对易局域守恒量层级的首项无法存在。"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+boundary = "periodic"
+condition = "chiralRankTwoInPlaneField"
+criterion = "NoHigherLocalCharges"
+expectation = "holds"
+scientific_status = "conjecture"
+summary = "For k ≥ 3 and N ≥ 2k + 2, each conserved operator of range at most k is expected to have range at most two. The common null line fixes the interior Pauli direction. At each position the in-plane field then gives an equation for the leading endpoint matrix involving two idempotents and the positive coefficient k − 2."
+summary_zh = "对 k ≥ 3 和 N ≥ 2k + 2，预期范围至多为 k 的守恒量都具有至多二格的范围。共同零轴固定内部 Pauli 字母的方向。面内场在每个起点给出最高端点系数矩阵的方程，其中含两个幂等矩阵和正系数 k − 2。"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+boundary = "periodic"
+condition = "chiralRankTwoInPlaneField"
+criterion = "LocalConservedQuantityHierarchy"
+expectation = "fails"
+scientific_status = "conjecture"
+summary = "A hierarchy would need a first charge of fixed exact range k > 2 at every sufficiently large size. The proposed endpoint-matrix elimination forbids such a charge on rings with N ≥ 2k + 2."
+summary_zh = "对易层级要求在所有充分大的尺寸上均存在固定确切范围 k > 2 的首项。预期的端点矩阵消元将对所有 N ≥ 2k + 2 的环排除该首项。"
