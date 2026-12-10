@@ -77,6 +77,6 @@ The integrable label follows the Reshetikhin test for a low-range conservation l
 | --- | --- |
 | Scope | `Applicable` checks the dimension, unbounded sizes, and Hermiticity and translation invariance at each allowed size. `ReshetikhinCondition.IsBondDensity` requires one Hermitian density on all rings of size at least two. Its `strictPart` must be nonzero. |
 | Strict interaction | `strictPart` computes the displayed projection by summing product-basis matrix entries for each partial trace. |
-| Criterion condition | `Satisfies` takes the strict part of a representing density, fixes one Hermitian correction and a threshold, then tests `charge` on each permitted ring above the threshold, including the threshold itself. `Chain.rangeLE` measures range on the full sum. `Commute` tests conservation against the full Hamiltonian. |
+| Criterion condition | `Satisfies` uses the strict part of any representing density. It fixes one Hermitian correction and a threshold, then tests `charge` on each permitted ring above the threshold, including the threshold itself. `Chain.rangeLE` measures range on the full sum. `Commute` tests conservation against the full Hamiltonian. |
 
 The periodic entry is `GeneralizedReshetikhinCondition.criterion`. [Criterion definition](../../Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Basic.lean) · [Test cases](../../Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Examples.lean) · [Registration](generalized_reshetikhin_condition.toml)

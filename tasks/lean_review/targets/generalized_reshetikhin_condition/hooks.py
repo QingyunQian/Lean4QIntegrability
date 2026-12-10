@@ -22,8 +22,8 @@ def variant_sources(name, variant, boundary):
         raise ValueError(f"Unknown generalized Reshetikhin mutation {variant}")
     module = mapping(name)["module"]
     source = patch_definition(module_source(module), "Applicable", "2 ≤ H.dim ∧ ", "", variant)
-    source = patch_definition(source, "Satisfies", "∃ h, IsBondDensity H h",
-                              "2 ≤ H.dim ∧ ∃ h, IsBondDensity H h", variant)
+    source = patch_definition(source, "Satisfies", "∀ h, IsBondDensity H h",
+                              "2 ≤ H.dim ∧ ∀ h, IsBondDensity H h", variant)
     return {module: source}
 
 

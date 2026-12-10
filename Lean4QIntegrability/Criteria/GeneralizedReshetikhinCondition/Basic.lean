@@ -31,7 +31,7 @@ def Applicable (H : ChainFamily .periodic) : Prop :=
   ∃ h, IsBondDensity H h ∧ strictPart h ≠ 0
 
 def Satisfies (H : ChainFamily .periodic) : Prop :=
-  ∃ h, IsBondDensity H h ∧ ∃ A : Op (Fin H.dim) (Fin 2), A.IsHermitian ∧
+  ∀ h, IsBondDensity H h → ∃ A : Op (Fin H.dim) (Fin 2), A.IsHermitian ∧
     ∃ B : ℕ, ∃ h₆ : 6 ≤ B, ∀ N (hN : N ∈ H.sizes) (hB : B ≤ N),
       let Q := charge ((by decide : 3 ≤ 6).trans (h₆.trans hB)) (strictPart h) A
       Q ∈ Chain.rangeLE (Fin H.dim) .periodic N 3 ∧
