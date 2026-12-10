@@ -102,6 +102,14 @@ class WorkflowTests(unittest.TestCase):
                 with self.subTest(job=name):
                     self.assertNotIn("    if:", block)
 
+    def test_a_fork_publishes_nothing(self):
+        # A fork has no Pages site to deploy to, and a commit of regenerated status
+        # pages would set its default branch apart from the one it was forked from.
+        for name in AFTER_MERGE:
+            with self.subTest(job=name):
+                condition = re.search(r"^    if: (.*)$", self.jobs[name], re.MULTILINE)
+                self.assertIn("!github.event.repository.fork", condition.group(1))
+
 
 if __name__ == "__main__":
     unittest.main()

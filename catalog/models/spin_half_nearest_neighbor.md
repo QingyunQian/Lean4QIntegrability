@@ -69,10 +69,12 @@ All subdomains are conditions on the input parameters and apply at every allowed
 | --- | --- | --- |
 | `symmetricExchange` | $S$ | Exchange invariant under bond reversal |
 | `nonsymmetricExchange` | $J\ne J^{\mathsf T}$ | Exchange with a nonzero antisymmetric part |
-| ↳ `chiralFullRankAxial` | $J\ne J^{\mathsf T},\quad\det J\ne0,\quad JJ^{\mathsf T}=J^{\mathsf T}J,\quad(J-J^{\mathsf T})\mathbf b=0$ | The four ↳ entries are children of `nonsymmetricExchange`. This full-rank row and the next partition its full-rank branch. Here the exchange is normal and the field lies along the antisymmetric axis, including zero field. |
+| ↳ `chiralFullRankAxial` | $J\ne J^{\mathsf T},\quad\det J\ne0,\quad JJ^{\mathsf T}=J^{\mathsf T}J,\quad(J-J^{\mathsf T})\mathbf b=0$ | The six ↳ entries are children of `nonsymmetricExchange`. This full-rank row and the next partition its full-rank branch. Here the exchange is normal and the field lies along the antisymmetric axis, including zero field. |
 | ↳ `chiralFullRankNonaxial` | $J\ne J^{\mathsf T},\quad\det J\ne0,\quad(JJ^{\mathsf T}\ne J^{\mathsf T}J\ \lor\ (J-J^{\mathsf T})\mathbf b\ne0)$ | Full-rank exchange that is nonnormal or has a field component perpendicular to the antisymmetric axis |
 | ↳ `chiralPlanarNormalField` | $J\ne J^{\mathsf T},\quad\exists n\in\mathbb R^3\setminus\{0\},\quad Jn=J^{\mathsf T}n=0,\quad\mathbf b\in\mathbb R n$ | Exchange confined to a plane with a field normal to it, including zero field |
-| ↳ `rankTwoDifferentKernels` | $\operatorname{rank}J=2,\quad\ker J\ne\ker J^{\mathsf T},\quad\mathbf b\in\mathbb R^3$ | Different right and left null lines, in any field. The two singular child rows cover selected cases only. |
+| ↳ `rankTwoDifferentKernels` | $\operatorname{rank}J=2,\quad\ker J\ne\ker J^{\mathsf T},\quad\mathbf b\in\mathbb R^3$ | Different right and left null lines, in any field. |
+| ↳ `chiralRankOneInPlaneField` | $J\ne J^{\mathsf T},\quad\operatorname{rank}J=1,\quad(J\mathbf b\ne0\ \lor\ J^{\mathsf T}\mathbf b\ne0)$ | The field has nonzero projection onto the plane spanned by the two exchange directions. |
+| ↳ `chiralRankTwoInPlaneField` | $J\ne J^{\mathsf T},\quad\operatorname{rank}J=2,\quad\ker J=\ker J^{\mathsf T},\quad J\mathbf b\ne0$ | The field has a nonzero component perpendicular to the common null line. |
 | `freeSpins` | $J=0$ | Independent spins in any field |
 | `isingLongitudinal` | $S,\ r=1,\ \mathbf b\in L$ | Ising exchange with longitudinal field, including zero field |
 | `isingTransverse` | $S,\ r=1,\ \mathbf b\in L^\perp,\ \mathbf b\ne0$ | Transverse-field Ising chain |
@@ -126,7 +128,7 @@ A common rotation of the spin axes at all sites acts on $H_N$ as a unitary trans
 
 Mizuki Sanatani (published on arXiv as Mizuki Yamaguchi), Yuuya Chiba and Naoto Shiraishi use Pauli matrices, uniform coefficients, symmetric exchange and periodic site labels $1,\ldots,N$ in `Sanatani2026a`, Eq. (1). Here site numbering starts at zero and the sign and normalization are the same. Allowing all real $J$ extends that Hamiltonian beyond the hypothesis of their classification. [Eq. (1) and Table 1](https://arxiv.org/html/2411.02162v1#T1)
 
-The four indented rows under `nonsymmetricExchange` are project subdomains. The general periodic Hamiltonian is the uniform Hermitian $d=2$ specialization of Eq. (3) in the “Models” subsection of `Hokkyo2025`. Expanding the bond density in products of traceless Pauli matrices gives the nine real entries of $J$, and expanding the traceless on-site density gives $\mathbf b$. The four child conditions label subsets of those same coefficients. The first two partition the nonsymmetric full-rank branch. The other two cover selected singular exchanges. For example, rank-two exchange with a common null line and a field outside that line falls outside all four. [Eq. (3)](https://arxiv.org/html/2501.18400v3#S2.E3)
+The six indented rows under `nonsymmetricExchange` are project subdomains. The general periodic Hamiltonian is the uniform Hermitian $d=2$ specialization of Eq. (3) in the “Models” subsection of `Hokkyo2025`. Expanding the bond density in products of traceless Pauli matrices gives the nine real entries of $J$, and expanding the traceless on-site density gives $\mathbf b$. A nonsymmetric rank-one exchange has the form $J=uv^{\mathsf T}$ with independent $u,v$. Its common null space is the line normal to their span. At rank two, compare the two null lines. When they agree, split by whether the field lies on their common line. These four singular subdomains and the two full-rank subdomains exhaust the uniform nonsymmetric exchange parameters. [Eq. (3)](https://arxiv.org/html/2501.18400v3#S2.E3)
 
 Table 1 of `Sanatani2026a` lists `freeSpins`, `isingLongitudinal`, `isingTransverse`, `xyNormalField`, `xxx`, `xxzAxialField` and `xyzZeroField` as integrable. A global spin rotation diagonalizes the symmetric exchange and rotates the field in the same basis. The subdomain conditions above express the table in the original axes.
 
@@ -160,6 +162,8 @@ In `SpinHalfNearestNeighbor.Parameters`, `J : Matrix (Fin 3) (Fin 3) ℝ` and `b
 | `chiralFullRankNonaxial` | `SpinHalfNearestNeighbor.chiralFullRankNonaxial` | `nonsymmetricExchange p ∧ p.J.det ≠ 0 ∧ (p.J * p.J.transpose ≠ p.J.transpose * p.J ∨ (p.J - p.J.transpose).mulVec p.b ≠ 0)` |
 | `chiralPlanarNormalField` | `SpinHalfNearestNeighbor.chiralPlanarNormalField` | `nonsymmetricExchange p ∧ ∃ n : Fin 3 → ℝ, n ≠ 0 ∧ p.J.mulVec n = 0 ∧ p.J.transpose.mulVec n = 0 ∧ ∃ t : ℝ, p.b = t • n` |
 | `rankTwoDifferentKernels` | `SpinHalfNearestNeighbor.rankTwoDifferentKernels` | `p.J.rank = 2 ∧ ¬ (∀ v : Fin 3 → ℝ, p.J.mulVec v = 0 ↔ p.J.transpose.mulVec v = 0)` The field `p.b : Fin 3 → ℝ` is unconstrained. |
+| `chiralRankOneInPlaneField` | `SpinHalfNearestNeighbor.chiralRankOneInPlaneField` | `nonsymmetricExchange p ∧ p.J.rank = 1 ∧ (p.J.mulVec p.b ≠ 0 ∨ p.J.transpose.mulVec p.b ≠ 0)` |
+| `chiralRankTwoInPlaneField` | `SpinHalfNearestNeighbor.chiralRankTwoInPlaneField` | `nonsymmetricExchange p ∧ p.J.rank = 2 ∧ (∀ v, p.J.mulVec v = 0 ↔ p.J.transpose.mulVec v = 0) ∧ p.J.mulVec p.b ≠ 0` |
 | `freeSpins` | `SpinHalfNearestNeighbor.freeSpins` | `p.J = 0` |
 | `isingLongitudinal` | `SpinHalfNearestNeighbor.isingLongitudinal` | `symmetricExchange p ∧ p.J.rank = 1 ∧ fieldInImage p` The field lies in the image of J. |
 | `isingTransverse` | `SpinHalfNearestNeighbor.isingTransverse` | `symmetricExchange p ∧ p.J.rank = 1 ∧ fieldPerpImage p ∧ p.b ≠ 0` The field is orthogonal to the image of J. |

@@ -4,7 +4,7 @@
 
 ## 运行一次复核
 
-以下命令在仓库根目录执行，需要 Python 3.11+、OpenSSH 和 Docker。CI 只用 Python 和 OpenSSH。示例用环境变量 `REVIEW_KEY` 指向项目复核运行者的 Ed25519 私钥，`MODEL_REVIEW_PUBLIC_KEY` 为对应公钥的单行文本。仓库管理员单独指定可信公钥，重建会话只收到盲审材料。
+以下命令在仓库根目录执行，需要 Python 3.11+、OpenSSH 和 Docker。CI 只用 Python 和 OpenSSH。示例用环境变量 `REVIEW_KEY` 指向项目复核运行者的 Ed25519 私钥，`MODEL_REVIEW_PUBLIC_KEY` 为对应公钥的单行文本。CI 信任的公钥记在 [`tasks/trusted_keys.toml`](../trusted_keys.toml)，`eval "$(python3 tasks/trusted_keys.py)"` 把它们载入当前 shell，本地校验回执不需要仓库的任何权限。仓库管理员单独指定可信公钥，重建会话只收到盲审材料。
 
 ```sh
 name=mixed_field_ising
@@ -97,7 +97,7 @@ python3 tasks/review_models.py approve catalogs --kind catalogs --reviewer "$REV
 
 ## CI 与启用
 
-默认分支要求 PR 合并，将 `model-format`、`model-review` 设为必过检查，保护这两个工作流及校验器的修改。在仓库 Actions variables 分别配置 `MODEL_REVIEW_PUBLIC_KEY` 和 `MODEL_HUMAN_PUBLIC_KEY`。私钥由项目运行者和人工审核者分别保管。复核运行者只用受信任版本的工具签发回执。仓库变量、必过状态和签发身份需由仓库管理员配置。
+默认分支要求 PR 合并，将 `model-format`、`model-review` 设为必过检查，保护这两个工作流及校验器的修改。在仓库 Actions variables 分别配置 `MODEL_REVIEW_PUBLIC_KEY` 和 `MODEL_HUMAN_PUBLIC_KEY`，并在 `tasks/trusted_keys.toml` 中记下同样的两把公钥。更换密钥时两处一起改。私钥由项目运行者和人工审核者分别保管。复核运行者只用受信任版本的工具签发回执。仓库变量、必过状态和签发身份需由仓库管理员配置。
 
 CI 用变更前的 Git 提交选取新增或修改的模型，并校验目录中已有的所有模型回执。首轮启用时，未改动的历史模型可在下次修改时补审。收据删除或变更也触发检查。草稿沿用格式检查；原有完整条目降为草稿，需要用 `approve --kind draft` 记录理由。草稿完成时走完整流程。已启用的提示词变更后，全部完整模型重新复核。公共目录变更后，全部完整模型重新过检，其中只有依赖被改动单元的回执失效。各类改动需要重做的环节见[何时复核](#何时复核)。
 

@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "19ffd0ff31d507b72f4cbd485e35f81dc41b5f9e6d86fe791ed924d6b1d3cc26",
+    "prompt_sha256": "d878aeb1971add1770d8d8e4ba807d8145e92ba276655b94feca7d7d7a0a6410",
+    "model": "gpt-6.2-astra",
+    "session": "01a2613f-2556-74c2-8e2e-1722e8a85141",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "chiralRankOneInPlaneField row and Parameters.mk",
+          "evidence": "The constructor accepts all twelve real coefficients. The predicate requires exactly a nonsymmetric rank-one J and a field b with Jb ≠ 0 or Jᵀb ≠ 0. This disjunction means b has nonzero projection onto the plane spanned by the row and column directions of J."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification says “every allowed size of either boundary,” and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes, chiralRankOneInPlaneField row",
+          "evidence": "The named definition uses nonsymmetricExchange p, rank equality to 1, and the stated disjunction of nonzero mulVec results for J and its transpose, exactly as written."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDgiMmYdaGKDaKgelTwZgGbTFhhqvHFJyxt9J\nSywrijI2797YnNZrlW9L/eHHq3qlrTT1l8vylZiJK8TTJG2TgL\n-----END SSH SIGNATURE-----\n"
+}

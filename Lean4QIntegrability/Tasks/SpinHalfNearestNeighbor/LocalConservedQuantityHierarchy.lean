@@ -19,6 +19,12 @@ nonrec abbrev chiralFullRankNonaxial : Prop :=
 nonrec abbrev chiralPlanarNormalField : Prop :=
   Claim SpinHalfNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinHalfNearestNeighbor.chiralPlanarNormalField
 
+nonrec abbrev chiralRankOneInPlaneField : Prop :=
+  FailsClaim SpinHalfNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinHalfNearestNeighbor.chiralRankOneInPlaneField
+
+nonrec abbrev chiralRankTwoInPlaneField : Prop :=
+  FailsClaim SpinHalfNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinHalfNearestNeighbor.chiralRankTwoInPlaneField
+
 nonrec abbrev freeSpins : Prop :=
   Claim SpinHalfNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinHalfNearestNeighbor.freeSpins
 

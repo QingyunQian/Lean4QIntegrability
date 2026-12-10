@@ -50,6 +50,26 @@ Leave these pages out of your change, so that two open pull requests never confl
 - The `lean-review` CI check replays the signed review of every registered Lean formalization against its reviewed English specification: each registered boundary of each model and criterion, and each parameter subdomain that has a receipt. A pull request replays only the reviews whose files it changes, and every review is replayed again after the merge. A new Lean registration needs review coverage in the same PR: the directory of review settings and the signed receipts of every registered boundary. [Lean formalization review](tasks/lean_review/README.md)
 - A PR that submits the Lean formalization of a model or a criterion leaves the shared review tools unchanged, including the files that a family of review targets shares. When a submission shows a defect in them, fix it in a separate PR with a regression test and merge that PR first, so that the receipts of the submission are issued by tools that its author did not change.
 
+## Checks that need a signature
+
+Some checks pass only once the PR holds a signed receipt or a signed approval. The private keys are held by the person running the review and by the domain reviewers, who are all maintainers at present. A contributor does not run the commands that issue a receipt or sign an approval.
+
+| Contribution | Check that waits for a signature | Who signs |
+| --- | --- | --- |
+| An expected result, a draft of a model or criterion specification, a proof | None | No one |
+| A specialization, a criterion relation without extra hypotheses | Usually none. `relations` waits when a proposition uses the definition of the relation, `Model.Specializes`, `Criterion.Implies` or `Criterion.Excludes`, for the first time | A maintainer approves the definition |
+| A criterion relation with extra hypotheses | `relations` | A maintainer approves the hypothesis predicate |
+| A complete model specification | `model-review` | The person running the review issues the receipt. A domain reviewer adds an approval when the review requires a human decision |
+| A complete criterion specification | `criterion-review` | The same |
+| The Lean formalization of a model or a criterion, with each boundary and each parameter subdomain | `lean-review` | The same |
+| A declaration added to `Lean4QIntegrability/Knowledge/` | `knowledge` | A maintainer approves it |
+
+To submit a contribution that needs a signature, open the PR as usual and say in its description which checks are waiting for one. Until then these checks and `merge-gate` fail, and the output of each check says what is missing. This is not an error in the submission. A maintainer runs the review and pushes the signed receipts and approvals to the branch of the PR, so keep the option “Allow edits by maintainers” on the PR page. A fork owned by an organization does not offer it. A maintainer then continues on a branch of the main repository, in a new PR that links the original one and credits the contributor.
+
+On your first PR to this repository, CI starts after a maintainer approves the run.
+
+Anyone can verify the existing signatures locally. The public keys that CI trusts are in [tasks/trusted_keys.toml](tasks/trusted_keys.toml), and `eval "$(python3 tasks/trusted_keys.py)"` loads them into the current shell. The commands in the review guides that check and replay receipts then run.
+
 ## Pull requests and merging
 
 - Name the branch after the change, for example `register-xxz-zerofield-reshetikhin`. Write the title and the description of the PR in English or in Chinese, under the three headings of the [PR template](.github/pull_request_template.md), which is in Chinese: what the PR contributes, what reviewers should check, and the commands you ran with their results.

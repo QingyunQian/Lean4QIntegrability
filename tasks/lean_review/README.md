@@ -14,15 +14,10 @@ CI 的 `lean-review` 任务按登记对象与边界重放签名报告。推送�
 
 自旋 1/2 链的每个签发目标各用四个独立的 Codex CLI 会话编写一格点参照式、盲读原版、揭题复核及盲读变异版。程序在固定的 Docker 镜像中逐元比较一至三格点的重建矩阵。每条变异的补丁，以及揭题会话所提的每条变异对应到哪条补丁，记在各目标的[对象目录](targets/spin_half/)中。
 
-在仓库根目录可运行与 CI 相同的检查。PR 的基线取目标分支提交，以下命令使用本地的 `origin/main`。需要 Git 历史来验证上游旧格式回执和变更前的判据声明。CI 只使用配置的可信公钥，重放过程中不调用模型。
+在仓库根目录可运行与 CI 相同的检查。PR 的基线取目标分支提交，以下命令使用本地的 `origin/main`。需要 Git 历史来验证上游旧格式回执和变更前的判据声明。CI 只使用配置的可信公钥，重放过程中不调用模型。同一组公钥记在 [`tasks/trusted_keys.toml`](../trusted_keys.toml)，下面第一条命令把它们载入当前 shell，不需要仓库的任何权限。
 
 ```sh
-export MODEL_REVIEW_PUBLIC_KEY="$(gh variable get MODEL_REVIEW_PUBLIC_KEY)"
-export MODEL_HUMAN_PUBLIC_KEY="$(gh variable get MODEL_HUMAN_PUBLIC_KEY)"
-export CRITERION_REVIEW_PUBLIC_KEY="$(gh variable get CRITERION_REVIEW_PUBLIC_KEY)"
-export CRITERION_HUMAN_PUBLIC_KEY="$(gh variable get CRITERION_HUMAN_PUBLIC_KEY)"
-export LEAN_HUMAN_PUBLIC_KEY="$CRITERION_HUMAN_PUBLIC_KEY"
-export LEAN_REVIEW_PUBLIC_KEY="$(gh variable get LEAN_REVIEW_PUBLIC_KEY)"
+eval "$(python3 tasks/trusted_keys.py)"
 python3 tasks/review_lean.py check --base origin/main
 ```
 

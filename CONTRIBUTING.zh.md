@@ -50,6 +50,26 @@ python3 tasks/status.py --json
 - CI 的 `lean-review` 检查对照已审核的英文表述，重放每个已登记 Lean 表述的签名复核记录：每个模型和判据的每种登记边界，以及有回执的每个参数子域。PR 只重放其改动涉及的复核记录，合并后再重放全部。新增 Lean 登记须在同一个 PR 中补齐复核，即每种登记边界的对象目录和签名回执。[Lean 表述复核流程](tasks/lean_review/README.md)
 - 提交模型或判据的 Lean 表述的 PR 不修改共用的复核工具，包括同族复核对象共用的文件。提交暴露出它们的缺陷时，修复单独提交一个 PR，带回归测试，并先于该提交合并。这样签发回执的工具不是提交者改过的。
 
+## 需要签名的检查
+
+一部分检查只有在 PR 中有签名回执或签批后才通过。签名用的私钥由复核运行者和领域审核者保管，目前都是维护者。贡献者不运行签发和签批的命令。
+
+| 贡献 | 等待签名的检查 | 谁签名 |
+| --- | --- | --- |
+| 预期结果，模型或判据表述的草稿，证明 | 无 | 无 |
+| 特化，不带额外前提的判据关系 | 通常没有。关系的定义 `Model.Specializes`、`Criterion.Implies` 或 `Criterion.Excludes` 第一次被命题用到时，`relations` 等待 | 维护者签批该定义 |
+| 带额外前提的判据关系 | `relations` | 维护者签批前提谓词 |
+| 完整的模型表述 | `model-review` | 复核运行者签发回执。复核要求人工裁决时，另加领域审核者的签批 |
+| 完整的判据表述 | `criterion-review` | 同上 |
+| 模型或判据的 Lean 表述，含每种边界和每个参数子域 | `lean-review` | 同上 |
+| `Lean4QIntegrability/Knowledge/` 中新增的声明 | `knowledge` | 维护者签批 |
+
+提交需要签名的贡献时，照常开 PR，并在描述中写明哪些检查在等签名。等待期间这些检查和 `merge-gate` 显示失败，检查的输出说明还缺什么。这不是提交的错误。维护者运行复核，把签名回执和签批推送到 PR 的分支，所以请保留 PR 页面上的「Allow edits by maintainers」选项。组织名下的 fork 没有这个选项，这时维护者在主仓库的分支上接着做，在新的 PR 中链接原 PR 并注明贡献者。
+
+首次向本仓库提交 PR 时，CI 在维护者批准后才开始运行。
+
+任何人都可以在本地核对已有的签名。CI 信任的公钥记在 [tasks/trusted_keys.toml](tasks/trusted_keys.toml)，`eval "$(python3 tasks/trusted_keys.py)"` 把它们载入当前 shell，之后各复核指南中校验和重放回执的命令即可运行。
+
 ## PR 与合并
 
 - 分支按改动命名，例如 `register-xxz-zerofield-reshetikhin`。PR 的标题和描述用中文或英文均可，按 [PR 模板](.github/pull_request_template.md)的三个标题填写：贡献内容、请审核者核对、验证依据（实际运行的命令及结果）。模板目前只有中文。

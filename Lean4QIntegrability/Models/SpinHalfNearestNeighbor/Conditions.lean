@@ -77,4 +77,14 @@ def chiralPlanarNormalField (p : Parameters) : Prop :=
 def rankTwoDifferentKernels (p : Parameters) : Prop :=
   p.J.rank = 2 ∧ ¬ (∀ v : Fin 3 → ℝ, p.J.mulVec v = 0 ↔ p.J.transpose.mulVec v = 0)
 
+/-- The field has nonzero projection on the span of the two rank-one directions. -/
+def chiralRankOneInPlaneField (p : Parameters) : Prop :=
+  nonsymmetricExchange p ∧ p.J.rank = 1 ∧
+    (p.J.mulVec p.b ≠ 0 ∨ p.J.transpose.mulVec p.b ≠ 0)
+
+/-- At rank two the common null line is the normal to the exchange plane. -/
+def chiralRankTwoInPlaneField (p : Parameters) : Prop :=
+  nonsymmetricExchange p ∧ p.J.rank = 2 ∧
+    (∀ v, p.J.mulVec v = 0 ↔ p.J.transpose.mulVec v = 0) ∧ p.J.mulVec p.b ≠ 0
+
 end Lean4QIntegrability.SpinHalfNearestNeighbor

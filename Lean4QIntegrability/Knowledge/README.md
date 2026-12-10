@@ -27,7 +27,7 @@ python3 tasks/check_knowledge.py
 维护者读过新增的声明后，用自己的人工密钥签名。命令只签还没有记录的声明，并把新记录追加到签批记录末尾，已有记录保持不变。
 
 ```sh
-export KNOWLEDGE_HUMAN_PUBLIC_KEY="$(gh variable get CRITERION_HUMAN_PUBLIC_KEY)"
+eval "$(python3 tasks/trusted_keys.py)"
 python3 tasks/check_knowledge.py --approve --reviewer "$reviewer" --reason "$reason" --key "$human_signing_key"
 python3 tasks/check_knowledge.py --check
 ```
