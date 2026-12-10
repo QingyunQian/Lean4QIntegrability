@@ -42,7 +42,7 @@ private theorem factor_commute {n : ℕ} {S T : Finset (Fin (n + 1))}
     · exact Commute.one_right _
   · exact Commute.one_left _
 
-private theorem product_split {R : Type*} [Monoid R] {n : ℕ} (f g : Fin n → R)
+theorem product_split {R : Type*} [Monoid R] {n : ℕ} (f g : Fin n → R)
     (comm : ∀ i j, Commute (f i) (g j)) :
     (List.ofFn fun i => f i * g i).prod = (List.ofFn f).prod * (List.ofFn g).prod := by
   induction n with

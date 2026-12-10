@@ -13,7 +13,7 @@ namespace Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuan
 open Lean4QIntegrability.SpinHalfNearestNeighbor
 open Lean4QIntegrability.LocalConservedQuantityHierarchy
 
-private theorem adjoint_local {b : Boundary} {N k : ℕ} {A : Op Spin (Fin N)}
+public theorem adjoint_local {b : Boundary} {N k : ℕ} {A : Op Spin (Fin N)}
     (bounded : A ∈ Chain.rangeLE Spin b N k) : A.conjTranspose ∈ Chain.rangeLE Spin b N k := by
   induction bounded using Submodule.span_induction with
   | mem M mem =>
