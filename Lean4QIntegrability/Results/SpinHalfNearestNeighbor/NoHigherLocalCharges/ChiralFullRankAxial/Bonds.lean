@@ -17,7 +17,7 @@ open Lean4QIntegrability.SpinHalfNearestNeighbor (axis)
 open Results.XXZ.NoHigherLocalCharges.ZeroField (word word_mul)
 
 /-- Terms acting on the two outer spins with identity on the middle spin. -/
-public noncomputable def separated (A : Matrix (Fin 3) (Fin 3) ℂ) : Op (Fin 2) (Fin 3) :=
+@[expose] public noncomputable def separated (A : Matrix (Fin 3) (Fin 3) ℂ) : Op (Fin 2) (Fin 3) :=
   ∑ i, ∑ j, A i j • word (axis i) .I (axis j)
 
 /-- Each surviving Pauli word has one identity factor. On sites 1 and 3 the
