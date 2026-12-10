@@ -134,7 +134,7 @@ The nonintegrable subdomains are `isingMixed`, `xyInPlaneComponent`, `xxzOffAxis
 
 ### Boundary `openFree`
 
-Cutting the closing bond and retaining both end fields defines the free-end extension for every $J$. The same parameter subdomains apply to the free-end chain. The full classification in `Sanatani2026a`, Table 1, has periodic boundary conditions.
+Cutting the closing bond and retaining both end fields defines the free-end extension for every $J$. For $N\ge2$, this operator also follows from the site-dependent Eq. (3) of `Hokkyo2025` by setting the bond from site $N-1$ to site $0$ to zero and keeping every on-site term. At $N=1$ the on-site term alone remains. The same parameter subdomains apply to the free-end chain. The full classification in `Sanatani2026a`, Table 1, has periodic boundary conditions.
 
 For `isingMixed`, choose the exchange axis as $z$ and the perpendicular field component along $x$. Yuuya Chiba gives the open Hamiltonian in `Chiba2024`, Section V.A, Eq. (130), with an overall minus sign relative to the same couplings here. By Eq. (132), every conserved quantity on this chain of range at most $k$ with $2k\le N$ is a linear combination of $I$ and $H_N$. The overall sign preserves this conclusion. [Eqs. (130)–(132)](https://arxiv.org/pdf/2307.16703v3#page=10)
 

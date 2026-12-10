@@ -35,8 +35,8 @@ en = "840d9bae7d08722a6539c561f543b6e27770c30a2e77172c063864c1d6429d1c"
 zh = "7bad7281e696e88e45d69bcd9df338b0e2fc513263d1c7e05c7b15468ba7f53f"
 
 ["/uniform-nearest-neighbor-spin-12-chain/sources-and-rationale/boundary-openfree"]
-en = "904eaa64c8ae59a4efe8c23bbd1d7da82d640336ece130a7033fc5c2390f359a"
-zh = "ea6ed5af13135750faa497b6ac3e620d54dae76ab24fe53add0555f97ff5f927"
+en = "59bcf3642634b50ebb50d49f05a61a23da7251638b4c3921d30b0a99c9fc5385"
+zh = "22f20a9e49112ae6b8c425f0e3d3bdf8aeb962dc7a6b2713d934b5ea385e03b4"
 
 ["/uniform-nearest-neighbor-spin-12-chain/lean-correspondence"]
 en = "44d14481e958cb6de4145e1ce6aaa9a444e73f64b3043edfa2788e1a5ab26528"
