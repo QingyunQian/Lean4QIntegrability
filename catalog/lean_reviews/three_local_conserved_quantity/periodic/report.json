@@ -1,0 +1,2174 @@
+{
+  "payload": {
+    "format": "lean-review-v9",
+    "reviewer_model": "gpt-6.2-astra",
+    "target": "three_local_conserved_quantity",
+    "boundary": "periodic",
+    "declaration": "ThreeLocalConservedQuantity.criterion",
+    "policy": {
+      "tasks/criterion_review/evaluate.py": "6b3d3b8e7d8245a4306e3a0c551dadbe9b840976c09c17cbe930d2346a4e5a35",
+      "tasks/lean_review/Inspect.lean": "a46114438e56518ff39da06d4477b73242d7bb21290d40383334a83e09f745a3",
+      "tasks/lean_review/audit.md": "21e04bfa0cfd80fa901831e7fea28a968a6693debee18572a48a9508d638514a",
+      "tasks/lean_review/blind-criterion.md": "43106b9625e277f9dfe09c7eeb2f31d53ae58d6b622f71575dd8bf6cb0a4190e",
+      "tasks/lean_review/blind-model.md": "22d69d74a09fccef8c068a8aa369673f658e9822aa85f22c74c127a6f98335cd",
+      "tasks/lean_review/checks.py": "3e4c04ad34f60c51d00f1cde928875a840fccf9331665fefc063e7c282587a78",
+      "tasks/lean_review/controls.py": "be90da5550eee10134dc28cfb535795cf2db01faec6439b06c105eb88697cb1a",
+      "tasks/lean_review/crosswalk.py": "24b3925e036c2e8509329650267ec115e57406654520e504fa33e8a773a65074",
+      "tasks/lean_review/discrepancy.py": "35656f9cebe096fd6df6977de005422ecad04cfca74975c2c4e92312054f4cb8",
+      "tasks/lean_review/evidence.py": "236f1c71c4bc6150dbe4ada7460c187b2a7a79c57f93b3d146bc28de443ae48e",
+      "tasks/lean_review/impact.py": "2d135437aebfc768a53d2698aeffaa1b4004580177d110ca8f676035a3190ea0",
+      "tasks/lean_review/packet.py": "f04c8f597ebf9a7fb973e256ec58cd5ed4e8130479021d4ce0560dc08fff3c69",
+      "tasks/lean_review/pipeline.py": "bda506229d614c4c48fcf0b109b14815a1b59d464e3a1b2b4104a3bdc2c88b52",
+      "tasks/lean_review/proposals.py": "90824065f871c03e5e1c0ad7b6a3c2260655d0fc85c0bc37e9aedacb8eb844af",
+      "tasks/lean_review/reference-criterion.md": "123d9593ee7cb0a378a1fc1b52a0633ab104615cc9d6454bab2abc2249502d74",
+      "tasks/lean_review/reference.py": "2906340ba00b693dad414ec113f2b6c4ba5c6438dc1ac06d5b8d5ff23e8553ab",
+      "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
+      "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
+      "tasks/lean_review/targets/three_local_conserved_quantity/Baseline.lean.in": "b5ac86faaa452654871354e587e434ced1f5f46d80261a1261d80a2321a98280",
+      "tasks/lean_review/targets/three_local_conserved_quantity/FixedThreshold.lean.in": "b7e6382a9e614be41b9b57cd8132c545b58a47e28285bcf604aa0928f2c16d4e",
+      "tasks/lean_review/targets/three_local_conserved_quantity/Fixtures.lean.in": "b439716fa257872a3cfc47c42d32ef161a8be084221b3000cf4c1cc5e91784ba",
+      "tasks/lean_review/targets/three_local_conserved_quantity/MoveDimension.lean.in": "dc6ff71af0576f3f560060434dbdabad28d47762142680c08816b5c1c78fafd4",
+      "tasks/lean_review/targets/three_local_conserved_quantity/MoveUnbounded.lean.in": "deb64666b8b5368d3059462f1341147d3865b4b602e7d96dddbc0158f80a7519",
+      "tasks/lean_review/targets/three_local_conserved_quantity/Reference.lean": "357657aea658b145dc6beb28679aac06a99f65fbf79fbb4b04aa86208923dd76",
+      "tasks/lean_review/targets/three_local_conserved_quantity/SizewiseThreshold.lean.in": "4f6f6c8638d310e5f7579fe648c248280cd42d0a5c991cb14361cdaebfb862a6",
+      "tasks/lean_review/targets/three_local_conserved_quantity/hooks.py": "6a93ad7b350457939e1484fa535aa9a082c089e5f14293bd40edcbf261ab1025",
+      "tasks/lean_review/targets/three_local_conserved_quantity/proof_plan.json": "46a7bb4275ede26b556179a8e9b44d5d2ef06b516ce66a1a4bb026528520ad05",
+      "tasks/lean_review/targets/three_local_conserved_quantity/target.py": "6f7b76de1822fe8dabc6c73cdd4eb4519f8aa2f005c0c19148408ee25b530ef1",
+      "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
+      "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
+      "tasks/model_review/runner.py": "bd4fbabd6dbea5f0eff62a64d0219be4de19a83f91bec51dc1c24977f25b87e7",
+      "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
+      "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617",
+      "tasks/review_lean.py": "baac5b8759f570b98158e36770f866913290bc43b039f823e9781454ccae6dbf"
+    },
+    "stages": {
+      "reference": "9d202bb157c9d19572452ca8c079eae057a688f7b785d6118f9f5c27cfaf4919",
+      "three_local_conserved_quantity-upstream": "432d979565a6aa6e14f04f71b15ad304c241b29ad9195e6290b32acf853ca186",
+      "three_local_conserved_quantity-audit": "dccd3d4b898bdd8f917892bdf99c395c9b377e6b61aa81c36d04e64824c94786",
+      "criterion-probes": "e0e1340d256e476bc2a82871422c1064d731ddda22b2efb324a2e695f18e25c2",
+      "three_local_conserved_quantity-crosswalk-packet": "06282ee14cff1b06b6427b0afce04bdd5758aa3e16c100d8e8ddd98d573abcfd",
+      "three_local_conserved_quantity-crosswalk": "eb26f0c21c247118d64889c71ab7c8d3e7a3568dd8c0467c3d468cb22e93577f",
+      "three_local_conserved_quantity-original-packet": "49f483d9011ea75bc93edaa1b0921ccd7c5b89708dae1bc6b51ade596b8f182c",
+      "three_local_conserved_quantity-original-blind": "6af56515f3ab7afb38cd2a48cdc3dcfcc3bc83d07c3c1d959686748163ca5f4d",
+      "three_local_conserved_quantity-move_dimension-packet": "9c0639524a0eaebd278db274e441118eb0acdd8313b32fb1b5aabf5de9463ff3",
+      "three_local_conserved_quantity-move_dimension-blind": "94a2e25297ad6ec1ed6783a45ddf6f2802c5a434e4fe4e02e9c6e061a0777e3a"
+    },
+    "result": {
+      "observations": [
+        {
+          "applicable": {
+            "same_structure": false,
+            "left": [
+              "given",
+              "chainFamily",
+              [],
+              [
+                "and",
+                [
+                  "atom"
+                ],
+                [
+                  "atom"
+                ],
+                [
+                  "atom"
+                ],
+                [
+                  "forall",
+                  "S(@0)",
+                  [
+                    0
+                  ],
+                  [
+                    "atom"
+                  ]
+                ],
+                [
+                  "exists",
+                  "Nat",
+                  [
+                    0
+                  ],
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "S(@0)",
+                      [
+                        0
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ],
+                    [
+                      "forall",
+                      "Nat",
+                      [],
+                      [
+                        "exists",
+                        "S(@0)",
+                        [
+                          0,
+                          2
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ],
+                    [
+                      "forall",
+                      "S(@0)",
+                      [
+                        0
+                      ],
+                      [
+                        "and",
+                        [
+                          "atom"
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ],
+                    [
+                      "exists",
+                      "End((ℂ^@1)^{⊗2})",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "and",
+                        [
+                          "atom"
+                        ],
+                        [
+                          "forall",
+                          "S(@0)",
+                          [
+                            0
+                          ],
+                          [
+                            "implies",
+                            [
+                              "atom"
+                            ],
+                            [
+                              "atom"
+                            ]
+                          ]
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "right": [
+              "given",
+              "ChainFamily(periodic)",
+              [],
+              [
+                "and",
+                [
+                  "atom"
+                ],
+                [
+                  "forall",
+                  "ℕ",
+                  [],
+                  [
+                    "exists",
+                    "sizes(@0)",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ]
+                ],
+                [
+                  "forall",
+                  "sizes(@0)",
+                  [
+                    0
+                  ],
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "Fin(@1) → Fin(dim(@0))",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "forall",
+                        "Fin(@1) → Fin(dim(@0))",
+                        [
+                          0,
+                          1
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "exists",
+                  "Op(Fin(dim(@0)), Fin(2))",
+                  [
+                    0
+                  ],
+                  [
+                    "exists",
+                    "Op(Fin(dim(@0)), Fin(2))",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "and",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "forall",
+                        "sizes(@0)",
+                        [
+                          0
+                        ],
+                        [
+                          "implies",
+                          [
+                            "atom"
+                          ],
+                          [
+                            "atom"
+                          ]
+                        ]
+                      ],
+                      [
+                        "atom"
+                      ],
+                      [
+                        "forall",
+                        "rangeLE(Fin(dim(@0)), periodic, 2, 1)",
+                        [
+                          0
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "differences": {
+              "structure:applicable.domain": {
+                "left": "chainFamily",
+                "right": "ChainFamily(periodic)"
+              },
+              "structure:applicable.body": {
+                "left": [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "atom"
+                  ],
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "S(@0)",
+                    [
+                      0
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ],
+                  [
+                    "exists",
+                    "Nat",
+                    [
+                      0
+                    ],
+                    [
+                      "and",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "forall",
+                        "S(@0)",
+                        [
+                          0
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ],
+                      [
+                        "forall",
+                        "Nat",
+                        [],
+                        [
+                          "exists",
+                          "S(@0)",
+                          [
+                            0,
+                            2
+                          ],
+                          [
+                            "atom"
+                          ]
+                        ]
+                      ],
+                      [
+                        "forall",
+                        "S(@0)",
+                        [
+                          0
+                        ],
+                        [
+                          "and",
+                          [
+                            "atom"
+                          ],
+                          [
+                            "atom"
+                          ]
+                        ]
+                      ],
+                      [
+                        "exists",
+                        "End((ℂ^@1)^{⊗2})",
+                        [
+                          0,
+                          1
+                        ],
+                        [
+                          "and",
+                          [
+                            "atom"
+                          ],
+                          [
+                            "forall",
+                            "S(@0)",
+                            [
+                              0
+                            ],
+                            [
+                              "implies",
+                              [
+                                "atom"
+                              ],
+                              [
+                                "atom"
+                              ]
+                            ]
+                          ],
+                          [
+                            "atom"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                "right": [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "ℕ",
+                    [],
+                    [
+                      "exists",
+                      "sizes(@0)",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ],
+                  [
+                    "forall",
+                    "sizes(@0)",
+                    [
+                      0
+                    ],
+                    [
+                      "and",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "forall",
+                        "Fin(@1) → Fin(dim(@0))",
+                        [
+                          0,
+                          1
+                        ],
+                        [
+                          "forall",
+                          "Fin(@1) → Fin(dim(@0))",
+                          [
+                            0,
+                            1
+                          ],
+                          [
+                            "atom"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "exists",
+                    "Op(Fin(dim(@0)), Fin(2))",
+                    [
+                      0
+                    ],
+                    [
+                      "exists",
+                      "Op(Fin(dim(@0)), Fin(2))",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "and",
+                        [
+                          "atom"
+                        ],
+                        [
+                          "forall",
+                          "sizes(@0)",
+                          [
+                            0
+                          ],
+                          [
+                            "implies",
+                            [
+                              "atom"
+                            ],
+                            [
+                              "atom"
+                            ]
+                          ]
+                        ],
+                        [
+                          "atom"
+                        ],
+                        [
+                          "forall",
+                          "rangeLE(Fin(dim(@0)), periodic, 2, 1)",
+                          [
+                            0
+                          ],
+                          [
+                            "atom"
+                          ]
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              }
+            }
+          },
+          "property": {
+            "same_structure": false,
+            "left": [
+              "given",
+              "chainFamily",
+              [],
+              [
+                "exists",
+                "Nat",
+                [
+                  0
+                ],
+                [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "S(@0)",
+                    [
+                      0
+                    ],
+                    [
+                      "implies",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "exists",
+                        "End(K_N(@0,@2))",
+                        [
+                          0,
+                          2
+                        ],
+                        [
+                          "and",
+                          [
+                            "atom"
+                          ],
+                          [
+                            "not",
+                            [
+                              "atom"
+                            ]
+                          ],
+                          [
+                            "atom"
+                          ],
+                          [
+                            "atom"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "right": [
+              "given",
+              "ChainFamily(periodic)",
+              [],
+              [
+                "exists",
+                "ℕ",
+                [
+                  0
+                ],
+                [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "sizes(@0)",
+                    [
+                      0
+                    ],
+                    [
+                      "implies",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "exists",
+                        "Op(Fin(dim(@0)), Fin(@2))",
+                        [
+                          0,
+                          1,
+                          2
+                        ],
+                        [
+                          "and",
+                          [
+                            "atom"
+                          ],
+                          [
+                            "atom"
+                          ],
+                          [
+                            "atom"
+                          ],
+                          [
+                            "not",
+                            [
+                              "atom"
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "differences": {
+              "structure:property.domain": {
+                "left": "chainFamily",
+                "right": "ChainFamily(periodic)"
+              },
+              "structure:property.body.domain": {
+                "left": "Nat",
+                "right": "ℕ"
+              },
+              "structure:property.body.body.args[1].domain": {
+                "left": "S(@0)",
+                "right": "sizes(@0)"
+              },
+              "structure:property.body.body.args[1].body.args[1].domain": {
+                "left": "End(K_N(@0,@2))",
+                "right": "Op(Fin(dim(@0)), Fin(@2))"
+              },
+              "structure:property.body.body.args[1].body.args[1].depends": {
+                "left": [
+                  0,
+                  2
+                ],
+                "right": [
+                  0,
+                  1,
+                  2
+                ]
+              },
+              "structure:property.body.body.args[1].body.args[1].body.args[1]": {
+                "left": [
+                  "not",
+                  [
+                    "atom"
+                  ]
+                ],
+                "right": [
+                  "atom"
+                ]
+              },
+              "structure:property.body.body.args[1].body.args[1].body.args[3]": {
+                "left": [
+                  "atom"
+                ],
+                "right": [
+                  "not",
+                  [
+                    "atom"
+                  ]
+                ]
+              }
+            }
+          }
+        },
+        {
+          "applicable": {
+            "same_structure": false,
+            "left": [
+              "given",
+              "chainFamily",
+              [],
+              [
+                "exists",
+                "Nat",
+                [
+                  0
+                ],
+                [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "atom"
+                  ],
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "S(@0)",
+                    [
+                      0
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ],
+                  [
+                    "forall",
+                    "S(@0)",
+                    [
+                      0
+                    ],
+                    [
+                      "and",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ],
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "Nat",
+                    [],
+                    [
+                      "exists",
+                      "S(@0)",
+                      [
+                        0,
+                        2
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ],
+                  [
+                    "forall",
+                    "S(@0)",
+                    [
+                      0
+                    ],
+                    [
+                      "and",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ],
+                  [
+                    "exists",
+                    "End((Complex^(@1))^{⊗2})",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "and",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "forall",
+                        "S(@0)",
+                        [
+                          0
+                        ],
+                        [
+                          "implies",
+                          [
+                            "atom"
+                          ],
+                          [
+                            "atom"
+                          ]
+                        ]
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "right": [
+              "given",
+              "ChainFamily(periodic)",
+              [],
+              [
+                "and",
+                [
+                  "atom"
+                ],
+                [
+                  "forall",
+                  "ℕ",
+                  [],
+                  [
+                    "exists",
+                    "sizes(@0)",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ]
+                ],
+                [
+                  "forall",
+                  "sizes(@0)",
+                  [
+                    0
+                  ],
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "Fin(@1) → Fin(dim(@0))",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "forall",
+                        "Fin(@1) → Fin(dim(@0))",
+                        [
+                          0,
+                          1
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "exists",
+                  "Op(Fin(dim(@0)), Fin(2))",
+                  [
+                    0
+                  ],
+                  [
+                    "exists",
+                    "Op(Fin(dim(@0)), Fin(2))",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "and",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "forall",
+                        "sizes(@0)",
+                        [
+                          0
+                        ],
+                        [
+                          "implies",
+                          [
+                            "atom"
+                          ],
+                          [
+                            "atom"
+                          ]
+                        ]
+                      ],
+                      [
+                        "atom"
+                      ],
+                      [
+                        "forall",
+                        "rangeLE(Fin(dim(@0)), periodic, 2, 1)",
+                        [
+                          0
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "differences": {
+              "structure:applicable.domain": {
+                "left": "chainFamily",
+                "right": "ChainFamily(periodic)"
+              },
+              "structure:applicable.body": {
+                "left": [
+                  "exists",
+                  "Nat",
+                  [
+                    0
+                  ],
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "atom"
+                    ],
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "S(@0)",
+                      [
+                        0
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ],
+                    [
+                      "forall",
+                      "S(@0)",
+                      [
+                        0
+                      ],
+                      [
+                        "and",
+                        [
+                          "atom"
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ],
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "Nat",
+                      [],
+                      [
+                        "exists",
+                        "S(@0)",
+                        [
+                          0,
+                          2
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ],
+                    [
+                      "forall",
+                      "S(@0)",
+                      [
+                        0
+                      ],
+                      [
+                        "and",
+                        [
+                          "atom"
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ],
+                    [
+                      "exists",
+                      "End((Complex^(@1))^{⊗2})",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "and",
+                        [
+                          "atom"
+                        ],
+                        [
+                          "forall",
+                          "S(@0)",
+                          [
+                            0
+                          ],
+                          [
+                            "implies",
+                            [
+                              "atom"
+                            ],
+                            [
+                              "atom"
+                            ]
+                          ]
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                "right": [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "ℕ",
+                    [],
+                    [
+                      "exists",
+                      "sizes(@0)",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ],
+                  [
+                    "forall",
+                    "sizes(@0)",
+                    [
+                      0
+                    ],
+                    [
+                      "and",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "forall",
+                        "Fin(@1) → Fin(dim(@0))",
+                        [
+                          0,
+                          1
+                        ],
+                        [
+                          "forall",
+                          "Fin(@1) → Fin(dim(@0))",
+                          [
+                            0,
+                            1
+                          ],
+                          [
+                            "atom"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "exists",
+                    "Op(Fin(dim(@0)), Fin(2))",
+                    [
+                      0
+                    ],
+                    [
+                      "exists",
+                      "Op(Fin(dim(@0)), Fin(2))",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "and",
+                        [
+                          "atom"
+                        ],
+                        [
+                          "forall",
+                          "sizes(@0)",
+                          [
+                            0
+                          ],
+                          [
+                            "implies",
+                            [
+                              "atom"
+                            ],
+                            [
+                              "atom"
+                            ]
+                          ]
+                        ],
+                        [
+                          "atom"
+                        ],
+                        [
+                          "forall",
+                          "rangeLE(Fin(dim(@0)), periodic, 2, 1)",
+                          [
+                            0
+                          ],
+                          [
+                            "atom"
+                          ]
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              }
+            }
+          },
+          "property": {
+            "same_structure": false,
+            "left": [
+              "given",
+              "chainFamily",
+              [],
+              [
+                "exists",
+                "Nat",
+                [
+                  0
+                ],
+                [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "S(@0)",
+                    [
+                      0
+                    ],
+                    [
+                      "implies",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "exists",
+                        "localSpace(@0,@2,3) \\ localSpace(@0,@2,2)",
+                        [
+                          0,
+                          2
+                        ],
+                        [
+                          "and",
+                          [
+                            "atom"
+                          ],
+                          [
+                            "atom"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "right": [
+              "given",
+              "ChainFamily(periodic)",
+              [],
+              [
+                "exists",
+                "ℕ",
+                [
+                  0
+                ],
+                [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "sizes(@0)",
+                    [
+                      0
+                    ],
+                    [
+                      "implies",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "exists",
+                        "Op(Fin(dim(@0)), Fin(@2))",
+                        [
+                          0,
+                          1,
+                          2
+                        ],
+                        [
+                          "and",
+                          [
+                            "atom"
+                          ],
+                          [
+                            "atom"
+                          ],
+                          [
+                            "atom"
+                          ],
+                          [
+                            "not",
+                            [
+                              "atom"
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "differences": {
+              "structure:property.domain": {
+                "left": "chainFamily",
+                "right": "ChainFamily(periodic)"
+              },
+              "structure:property.body.domain": {
+                "left": "Nat",
+                "right": "ℕ"
+              },
+              "structure:property.body.body.args[1].domain": {
+                "left": "S(@0)",
+                "right": "sizes(@0)"
+              },
+              "structure:property.body.body.args[1].body.args[1].domain": {
+                "left": "localSpace(@0,@2,3) \\ localSpace(@0,@2,2)",
+                "right": "Op(Fin(dim(@0)), Fin(@2))"
+              },
+              "structure:property.body.body.args[1].body.args[1].depends": {
+                "left": [
+                  0,
+                  2
+                ],
+                "right": [
+                  0,
+                  1,
+                  2
+                ]
+              },
+              "structure:property.body.body.args[1].body.args[1].body": {
+                "left": [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "atom"
+                  ]
+                ],
+                "right": [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "atom"
+                  ],
+                  [
+                    "atom"
+                  ],
+                  [
+                    "not",
+                    [
+                      "atom"
+                    ]
+                  ]
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "kernel": {
+        "axioms": {
+          "zzCandidate": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "applicableIff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "propertyIff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "finiteExceptions": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "cofinalExceptions": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "emptyProperty": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "singleOutside": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "scalarFails": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "exact_cases": []
+      },
+      "controls": {
+        "move_dimension": {
+          "patch": {
+            "Lean4QIntegrability/Criteria/ThreeLocalConservedQuantity/Basic.lean": "-  2 ≤ H.dim ∧ (∀ M : ℕ, ∃ N ∈ H.sizes, M ≤ N) ∧\n+  (∀ M : ℕ, ∃ N ∈ H.sizes, M ≤ N) ∧\n-  ∃ B : ℕ, 6 ≤ B ∧ ∀ N (hN : N ∈ H.sizes), B ≤ N →\n+  2 ≤ H.dim ∧ ∃ B : ℕ, 6 ≤ B ∧ ∀ N (hN : N ∈ H.sizes), B ≤ N →\n"
+          },
+          "baseline_evidence": "emptyProperty",
+          "result": "caught",
+          "axioms": {
+            "emptyPropertyFails": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        "fixed_threshold": {
+          "patch": {
+            "Lean4QIntegrability/Criteria/ThreeLocalConservedQuantity/Basic.lean": "-  ∃ B : ℕ, 6 ≤ B ∧ ∀ N (hN : N ∈ H.sizes), B ≤ N →\n+  ∀ N (hN : N ∈ H.sizes), 6 ≤ N →\n"
+          },
+          "baseline_evidence": "singleOutside",
+          "result": "caught",
+          "axioms": {
+            "badSingletonFails": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "scalarSixFails": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        "sizewise_threshold": {
+          "patch": {
+            "Lean4QIntegrability/Criteria/ThreeLocalConservedQuantity/Basic.lean": "-  ∃ B : ℕ, 6 ≤ B ∧ ∀ N (hN : N ∈ H.sizes), B ≤ N →\n+  ∀ N (hN : N ∈ H.sizes), ∃ B : ℕ, 6 ≤ B ∧ (B ≤ N →\n-      Q ∉ Chain.rangeLE (Fin H.dim) .periodic N 2\n+      Q ∉ Chain.rangeLE (Fin H.dim) .periodic N 2)\n"
+          },
+          "baseline_evidence": "scalarFails",
+          "result": "caught",
+          "axioms": {
+            "sizewisePassesEveryFamily": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        "move_unbounded": {
+          "patch": {
+            "Lean4QIntegrability/Criteria/ThreeLocalConservedQuantity/Basic.lean": "-  2 ≤ H.dim ∧ (∀ M : ℕ, ∃ N ∈ H.sizes, M ≤ N) ∧\n+  2 ≤ H.dim ∧ \n-  ∃ B : ℕ, 6 ≤ B ∧ ∀ N (hN : N ∈ H.sizes), B ≤ N →\n+  (∀ M : ℕ, ∃ N ∈ H.sizes, M ≤ N) ∧ ∃ B : ℕ, 6 ≤ B ∧ ∀ N (hN : N ∈ H.sizes), B ≤ N →\n"
+          },
+          "baseline_evidence": "singleOutside",
+          "result": "caught",
+          "axioms": {
+            "movedAtTwo": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        }
+      },
+      "binding": {
+        "sections": {
+          "Criterion condition": "fc9a17592e45f09edf8c90d4492b464032c2407ee5257bf45c6622bb8e08eb6d",
+          "Scope": "9ddc30dafaf425ca006dd7f56f8375765b2fdb4481c18a0dbc4daeb188088b20",
+          "Test cases": "9fcd647629e65aea4c1fd312117a28a8996c0c24d83cfe0b91b7dadd42bee96a",
+          "Lean correspondence": "2462cc62c5cc9625b8dded9ed2e78370991ec2f751a3ff8a7bbba54033e7d15e"
+        },
+        "catalogs": {
+          "catalog/sites.md": {
+            "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+          },
+          "catalog/boundaries.md": {
+            "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+            "periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc"
+          },
+          "catalog/terms.md": {
+            "General conventions": "e2cf260420e001622b7ab8988c7b435a01928eff7c32251eb64dd5a15cf4e955",
+            "chainFamily": "9bd5919c1ebc95b6675f4fae708ab0d08d8f7045fa11d0b2410e4bf41eafdeac",
+            "localSpace": "4cf0238ab8db8b94ea43d6863846c980f0645dfa6ad8ab694f1da963b32b23f1",
+            "localCharge": "7d9e0d0fb5a0dcc3243dc98f43b34d177a32ba1ea8ac886d86209eeec5b73524",
+            "densitySum": "81925e882d283f725c725000673ececa50a5fa423eebb3bd93816f45a1ffce54"
+          }
+        },
+        "files": {
+          "Lean4QIntegrability/Core/Catalog/Basic.lean": "946b8fefc44e2e81a511afab6869ec2937202e5f921031d9816435d977b7158e",
+          "Lean4QIntegrability/Core/Lattice/Chain.lean": "0a5270382bd6eaa7ee895b37cd307e61677ad4f3948bc5e3d04d42e7dff1d37d",
+          "Lean4QIntegrability/Core/Lattice/Family.lean": "a6d235a1df8b7ac3c282ab1a030a623b24d63f133870d8f997117d0f1b151941",
+          "Lean4QIntegrability/Core/Lattice/Locality.lean": "309900372ed757bc33fbdfa105a73e49ce76c899de340171b7c7154873afba30",
+          "Lean4QIntegrability/Core/Lattice/Operator.lean": "b5470db509591ede149536e5223e3d8527dbb3a1f6538af8d657b38735807499",
+          "Lean4QIntegrability/Criteria/HokkyoNonintegrability/Basic.lean": "c05b726f72552aac9200be1877c6f7e266b73d7a2e55c53cbdba96535d53bd81",
+          "Lean4QIntegrability/Criteria/ReshetikhinCondition/Basic.lean": "f2e616bd4b97d979c981b3967e7c3ded85d730ba0172f392e32bbdefd637bfe1",
+          "Lean4QIntegrability/Criteria/ThreeLocalConservedQuantity/Basic.lean": "2096fbfc170b36478617508b8f490c61db2339804cf7e890e41bffefef465102",
+          "catalog/criteria/three_local_conserved_quantity.toml": "f8454f1a0e56b166bc7ac630b0519914631109e759d14be7408c0877f2524f9a",
+          "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+          "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+        }
+      },
+      "unassigned_mutations": [],
+      "blind_control": {
+        "applicable": {
+          "same_structure": false,
+          "left": [
+            "given",
+            "ChainFamily(periodic)",
+            [],
+            [
+              "and",
+              [
+                "atom"
+              ],
+              [
+                "forall",
+                "ℕ",
+                [],
+                [
+                  "exists",
+                  "sizes(@0)",
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    "atom"
+                  ]
+                ]
+              ],
+              [
+                "forall",
+                "sizes(@0)",
+                [
+                  0
+                ],
+                [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "Fin(@1) → Fin(dim(@0))",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "forall",
+                      "Fin(@1) → Fin(dim(@0))",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "exists",
+                "Op(Fin(dim(@0)), Fin(2))",
+                [
+                  0
+                ],
+                [
+                  "exists",
+                  "Op(Fin(dim(@0)), Fin(2))",
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "sizes(@0)",
+                      [
+                        0
+                      ],
+                      [
+                        "implies",
+                        [
+                          "atom"
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ],
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "rangeLE(Fin(dim(@0)), periodic, 2, 1)",
+                      [
+                        0
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "right": [
+            "given",
+            "ChainFamily(periodic)",
+            [],
+            [
+              "and",
+              [
+                "forall",
+                "ℕ",
+                [],
+                [
+                  "exists",
+                  "sizes(@0)",
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    "atom"
+                  ]
+                ]
+              ],
+              [
+                "forall",
+                "sizes(@0)",
+                [
+                  0
+                ],
+                [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "Fin(@1) → Fin(dim(@0))",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "forall",
+                      "Fin(@1) → Fin(dim(@0))",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "exists",
+                "Op(Fin(dim(@0)), Fin(2))",
+                [
+                  0
+                ],
+                [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "sizes(@0)",
+                    [
+                      0
+                    ],
+                    [
+                      "implies",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ],
+                  [
+                    "exists",
+                    "Op(Fin(dim(@0)), Fin(2))",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "and",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "atom"
+                      ],
+                      [
+                        "forall",
+                        "rangeLE(Fin(dim(@0)), periodic, 2, 1)",
+                        [
+                          0
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "differences": {
+            "structure:applicable.body": {
+              "left": [
+                "and",
+                [
+                  "atom"
+                ],
+                [
+                  "forall",
+                  "ℕ",
+                  [],
+                  [
+                    "exists",
+                    "sizes(@0)",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ]
+                ],
+                [
+                  "forall",
+                  "sizes(@0)",
+                  [
+                    0
+                  ],
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "Fin(@1) → Fin(dim(@0))",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "forall",
+                        "Fin(@1) → Fin(dim(@0))",
+                        [
+                          0,
+                          1
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "exists",
+                  "Op(Fin(dim(@0)), Fin(2))",
+                  [
+                    0
+                  ],
+                  [
+                    "exists",
+                    "Op(Fin(dim(@0)), Fin(2))",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "and",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "forall",
+                        "sizes(@0)",
+                        [
+                          0
+                        ],
+                        [
+                          "implies",
+                          [
+                            "atom"
+                          ],
+                          [
+                            "atom"
+                          ]
+                        ]
+                      ],
+                      [
+                        "atom"
+                      ],
+                      [
+                        "forall",
+                        "rangeLE(Fin(dim(@0)), periodic, 2, 1)",
+                        [
+                          0
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ],
+                      [
+                        "atom"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "right": [
+                "and",
+                [
+                  "forall",
+                  "ℕ",
+                  [],
+                  [
+                    "exists",
+                    "sizes(@0)",
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      "atom"
+                    ]
+                  ]
+                ],
+                [
+                  "forall",
+                  "sizes(@0)",
+                  [
+                    0
+                  ],
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "Fin(@1) → Fin(dim(@0))",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "forall",
+                        "Fin(@1) → Fin(dim(@0))",
+                        [
+                          0,
+                          1
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "exists",
+                  "Op(Fin(dim(@0)), Fin(2))",
+                  [
+                    0
+                  ],
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "sizes(@0)",
+                      [
+                        0
+                      ],
+                      [
+                        "implies",
+                        [
+                          "atom"
+                        ],
+                        [
+                          "atom"
+                        ]
+                      ]
+                    ],
+                    [
+                      "exists",
+                      "Op(Fin(dim(@0)), Fin(2))",
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        "and",
+                        [
+                          "atom"
+                        ],
+                        [
+                          "atom"
+                        ],
+                        [
+                          "forall",
+                          "rangeLE(Fin(dim(@0)), periodic, 2, 1)",
+                          [
+                            0
+                          ],
+                          [
+                            "atom"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            }
+          }
+        },
+        "property": {
+          "same_structure": false,
+          "left": [
+            "given",
+            "ChainFamily(periodic)",
+            [],
+            [
+              "exists",
+              "ℕ",
+              [
+                0
+              ],
+              [
+                "and",
+                [
+                  "atom"
+                ],
+                [
+                  "forall",
+                  "sizes(@0)",
+                  [
+                    0
+                  ],
+                  [
+                    "implies",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "exists",
+                      "Op(Fin(dim(@0)), Fin(@2))",
+                      [
+                        0,
+                        1,
+                        2
+                      ],
+                      [
+                        "and",
+                        [
+                          "atom"
+                        ],
+                        [
+                          "atom"
+                        ],
+                        [
+                          "atom"
+                        ],
+                        [
+                          "not",
+                          [
+                            "atom"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "right": [
+            "given",
+            "ChainFamily(periodic)",
+            [],
+            [
+              "and",
+              [
+                "atom"
+              ],
+              [
+                "exists",
+                "ℕ",
+                [
+                  0
+                ],
+                [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "sizes(@0)",
+                    [
+                      0
+                    ],
+                    [
+                      "implies",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "exists",
+                        "Op(Fin(dim(@0)), Fin(@2))",
+                        [
+                          0,
+                          2
+                        ],
+                        [
+                          "and",
+                          [
+                            "atom"
+                          ],
+                          [
+                            "atom"
+                          ],
+                          [
+                            "atom"
+                          ],
+                          [
+                            "atom"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "differences": {
+            "structure:property.body": {
+              "left": [
+                "exists",
+                "ℕ",
+                [
+                  0
+                ],
+                [
+                  "and",
+                  [
+                    "atom"
+                  ],
+                  [
+                    "forall",
+                    "sizes(@0)",
+                    [
+                      0
+                    ],
+                    [
+                      "implies",
+                      [
+                        "atom"
+                      ],
+                      [
+                        "exists",
+                        "Op(Fin(dim(@0)), Fin(@2))",
+                        [
+                          0,
+                          1,
+                          2
+                        ],
+                        [
+                          "and",
+                          [
+                            "atom"
+                          ],
+                          [
+                            "atom"
+                          ],
+                          [
+                            "atom"
+                          ],
+                          [
+                            "not",
+                            [
+                              "atom"
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "right": [
+                "and",
+                [
+                  "atom"
+                ],
+                [
+                  "exists",
+                  "ℕ",
+                  [
+                    0
+                  ],
+                  [
+                    "and",
+                    [
+                      "atom"
+                    ],
+                    [
+                      "forall",
+                      "sizes(@0)",
+                      [
+                        0
+                      ],
+                      [
+                        "implies",
+                        [
+                          "atom"
+                        ],
+                        [
+                          "exists",
+                          "Op(Fin(dim(@0)), Fin(@2))",
+                          [
+                            0,
+                            2
+                          ],
+                          [
+                            "and",
+                            [
+                              "atom"
+                            ],
+                            [
+                              "atom"
+                            ],
+                            [
+                              "atom"
+                            ],
+                            [
+                              "atom"
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "candidate": {
+        "input": {
+          "family": "Periodic qubits at every N ≥ 2, with Z = diag(1,−1), h = Z⊗Z and H_N the sum of h over all N ordered bonds.",
+          "applicable": true,
+          "property": true,
+          "derivation": "The sizes are positive and unbounded. The common density is Hermitian and equals its own nonzero strict projection because Z is traceless. Its cyclic sum is Hermitian and shift invariant. Take B = 6 and Q_N = Z₀Z₁Z₂. It commutes with the diagonal Hamiltonian. For any term on at most two sites, at least one of the three Z factors lies outside its support, giving zero Hilbert–Schmidt pairing by tr Z = 0. Thus the nonzero Q_N is orthogonal to the entire range-two span."
+        },
+        "witness": [
+          "zzCandidate"
+        ]
+      },
+      "crosswalk": {
+        "lean:ThreeLocalConservedQuantity.criterion": {
+          "status": "match",
+          "location": "Lean4QIntegrability/Criteria/ThreeLocalConservedQuantity/Basic.lean — criterion, Applicable, and Satisfies",
+          "evidence": [
+            "The registered declaration elaborates to Criterion.mk Applicable Satisfies on ChainFamily .periodic. The first predicate supplies the scope and the second supplies the property. No previous declaration was supplied for comparison.",
+            "Each family fixes one natural dimension d, and Applicable requires d ≥ 2. At every allowed N, Op (Fin d) (Fin N) is a complex matrix indexed by all configurations Fin N → Fin d, giving the full unconstrained tensor-product space. ChainFamily.positive ensures every allowed length is positive. Applicable requires ∀ M, ∃ N ∈ H.sizes, M ≤ N, exactly the stated unboundedness.",
+            "At every allowed N, including N = 1 when present, Applicable requires H_N to be Hermitian and translation invariant. TranslationInvariant shifts both matrix indices by one site using offset modulo N.",
+            "Applicable chooses one two-site h for the family. IsBondDensity requires h to be Hermitian and its periodic translationSum to equal H_N at every allowed N ≥ 2. Boundary.starts includes every starting site once, shift places the two factors in order modulo N, and Op.embed acts as the identity elsewhere. This implements the catalog’s densitySum, including both starts at N = 2.",
+            "For that same h, IsStrictPart h u requires h − u to lie in the two-site range-at-most-one space and u to be orthogonal to that space under tr(A†u). The space is spanned by A ⊗ I and I ⊗ A. Since the single-site matrix space splits orthogonally into scalar and traceless parts, its two-site range-at-most-one space has orthogonal complement End₀(V) ⊗ End₀(V). Thus u is precisely the specified projection, and Applicable requires u ≠ 0.",
+            "For each fixed family, Satisfies chooses one natural B ≥ 6. For every N ∈ H.sizes with B ≤ N, it then chooses a Hermitian Q. IsLocalCharge requires Q ∈ rangeLE 3 and Commute H_N Q, equivalent to [H_N,Q] = 0. The separate exclusion Q ∉ rangeLE 2 gives exact range three.",
+            "At both ranges, rangeLE takes the complex span of the identity and arbitrary operators embedded on consecutive periodic intervals, including intervals that wrap around. This permits position-dependent terms. The existential quantifier for Q is inside the length quantifier, so its terms may also vary with N. Consequently finitely many exceptional lengths can be passed by choosing B above them, while arbitrarily large exceptional lengths defeat every B."
+          ]
+        }
+      }
+    },
+    "verdict": {
+      "decision": "pass",
+      "findings": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEADwjrYPOFOUyEhVYnWkQvBXlyChEx/EyiZQB\nURGXOByXkOkN12LmZW19Ux9KDRn8wObVzR2L5fqO2NjeMxbUsL\n-----END SSH SIGNATURE-----\n"
+}

@@ -1,0 +1,13 @@
+private def fixed (H : ChainFamily .periodic) (P : Test H) : Prop :=
+  ∃ A, A.IsHermitian ∧ ∀ N (hn : N ∈ H.sizes) (h₆ : 6 ≤ N),
+    P A N hn ((by decide : 3 ≤ 6).trans h₆)
+
+theorem fixedBinders (H : ChainFamily .periodic) :
+    criterion.property H ↔ ∀ h, ReshetikhinCondition.IsBondDensity H h → fixed H (success H h) :=
+  Iff.rfl
+
+theorem fixedSixFails : ¬ fixed positiveQubits afterSix := by
+  rintro ⟨A, _, tests⟩
+  exact (by decide : ¬ 7 ≤ 6) (tests 6 (by decide : 0 < 6) le_rfl)
+
+end ReviewChecks

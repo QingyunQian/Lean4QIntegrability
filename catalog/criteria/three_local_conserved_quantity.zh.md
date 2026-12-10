@@ -47,3 +47,12 @@ M. P. Grabowski 和 P. Mathieu 猜想，若周期平移不变最近邻链可积�
 Akihiro Hokkyo 证明，若特定的 boost 算符生成的三格点算符守恒，则所生成层级中的算符彼此对易。本判据对见证的构造方式没有这项要求。[`Hokkyo2026`，式 (5) 及定理 1](https://arxiv.org/html/2508.20713v5#S2)
 
 Naoto Shiraishi 和 Mizuki Sanatani 在各向同性最近邻自旋链上证明了完全可积与不存在非平凡局域守恒量之间的二分定理。各向同性是该定理的额外前提。对本判据的全部适用范围，由检验通过推断存在对易守恒量层级仍属猜想。[`Shiraishi2026`，式 (2) 后的主定理](https://arxiv.org/html/2504.14315v4#S0.E2)
+
+## Lean 对应
+
+| 自然语言表述 | Lean 声明 |
+| --- | --- |
+| 周期链上的适用范围 | `Applicable` 检查维数、允许链长集合无界，以及每个允许链长上的自伴性和单格点平移不变性。`ReshetikhinCondition.IsBondDensity` 要求所有至少为二的允许链长共用同一个自伴密度。`HokkyoNonintegrability.IsStrictPart` 刻画它在严格二格点子空间上的 Hilbert–Schmidt 投影，要求该投影非零。 |
+| 判别条件 | `Satisfies` 选取一个至少为六的统一阈值。在每个达到或超过该阈值的允许链长上，`Chain.IsLocalCharge` 要求见证在范围三空间内且与 Hamiltonian 对易。该见证自伴，并且不在范围二空间内。 |
+
+[Lean 判据](../../Lean4QIntegrability/Criteria/ThreeLocalConservedQuantity/Basic.lean)配对这两个谓词。[用例引理](../../Lean4QIntegrability/Criteria/ThreeLocalConservedQuantity/Examples.lean)分别处理仅有有限多个例外链长以及有任意大的例外链长的情形。
