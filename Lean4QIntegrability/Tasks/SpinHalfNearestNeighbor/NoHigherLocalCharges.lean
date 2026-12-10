@@ -10,6 +10,15 @@ namespace Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges
 
 namespace periodic
 
+nonrec abbrev chiralFullRankAxial : Prop :=
+  FailsClaim SpinHalfNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinHalfNearestNeighbor.chiralFullRankAxial
+
+nonrec abbrev chiralFullRankNonaxial : Prop :=
+  Claim SpinHalfNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinHalfNearestNeighbor.chiralFullRankNonaxial
+
+nonrec abbrev chiralPlanarNormalField : Prop :=
+  FailsClaim SpinHalfNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinHalfNearestNeighbor.chiralPlanarNormalField
+
 nonrec abbrev chiralRankOneInPlaneField : Prop :=
   Claim SpinHalfNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinHalfNearestNeighbor.chiralRankOneInPlaneField
 
@@ -27,6 +36,9 @@ nonrec abbrev isingMixed : Prop :=
 
 nonrec abbrev isingTransverse : Prop :=
   FailsClaim SpinHalfNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinHalfNearestNeighbor.isingTransverse
+
+nonrec abbrev rankTwoDifferentKernels : Prop :=
+  Claim SpinHalfNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinHalfNearestNeighbor.rankTwoDifferentKernels
 
 nonrec abbrev xxx : Prop :=
   FailsClaim SpinHalfNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinHalfNearestNeighbor.xxx
