@@ -137,20 +137,15 @@ private theorem scaled_annihilate {a x b y : V} {c : ℂ}
   rw [scale, map_smul, ← cross_anticomm a b, smul_neg, ← sub_eq_add_neg] at mix
   simpa using mix
 
-/-- Equality of the three-Pauli coefficients forces both neighboring complex
-couplings to be the same scalar multiple of the physical exchange. -/
-public theorem eq_smul_pair {p : Parameters} (hp : rankTwoDifferentKernels p)
-    (X Y : Matrix (Fin 3) (Fin 3) ℂ)
-    (h : ∀ i e j, triple X (couplings p) i e j = triple (couplings p) Y i e j) :
-    ∃ c : ℂ, X = c • couplings p ∧ Y = c • couplings p := by
-  let A := couplings p
+private theorem scalar_pair (A X Y : M)
+    (h : ∀ i e j, triple X A i e j = triple A Y i e j)
+    (par : ∀ {a x : V}, Compatible A Y a x → crossProduct a x = 0)
+    {r s : Fin 3} (independent : crossProduct (A r) (A s) ≠ 0) :
+    ∃ c : ℂ, X = c • A ∧ Y = c • A := by
   have rows (i : Fin 3) : Compatible A Y (A i) (X i) := by
     intro j
     funext e
     exact h i e j
-  obtain ⟨n, i₀, outside, line, r, s, independent⟩ := coupling_geometry hp
-  change crossProduct (A r) (A s) ≠ 0 at independent
-  have par {a x : V} (g : Compatible A Y a x) := parallel outside line (rows i₀) g
   have mixed (i j : Fin 3) : crossProduct (A i) (X j) + crossProduct (A j) (X i) = 0 := by
     simpa [par (rows i), par (rows j)] using par (compatible_add (rows i) (rows j))
   have rn : A r ≠ 0 := by
@@ -176,5 +171,33 @@ public theorem eq_smul_pair {p : Parameters} (hp : rankTwoDifferentKernels p)
       simpa [sub_eq_zero] using g.symm
     exact sub_eq_zero.mp (cross_separates independent (kill r) (kill s))
   exact Matrix.ext fun i j => congrFun (ycol j) i
+
+/-- Equality of the three-Pauli coefficients forces both neighboring complex
+couplings to be the same scalar multiple of the physical exchange. -/
+public theorem eq_smul_pair {p : Parameters} (hp : rankTwoDifferentKernels p)
+    (X Y : Matrix (Fin 3) (Fin 3) ℂ)
+    (h : ∀ i e j, triple X (couplings p) i e j = triple (couplings p) Y i e j) :
+    ∃ c : ℂ, X = c • couplings p ∧ Y = c • couplings p := by
+  obtain ⟨n, i, outside, line, r, s, independent⟩ := coupling_geometry hp
+  have anchor : Compatible (couplings p) Y ((couplings p) i) (X i) :=
+    fun j => funext fun e => h i e j
+  exact scalar_pair _ X Y h (fun g => parallel outside line anchor g) independent
+
+/-- For an invertible exchange the column space already fills the ambient
+space, so the kernel equation forces each compatible pair to be parallel. -/
+public theorem eq_smul_pair_of_det {A : Matrix (Fin 3) (Fin 3) ℂ} (invertible : A.det ≠ 0)
+    (X Y : Matrix (Fin 3) (Fin 3) ℂ) (h : ∀ i e j, triple X A i e j = triple A Y i e j) :
+    ∃ c : ℂ, X = c • A ∧ Y = c • A := by
+  apply scalar_pair A X Y h (r := 0) (s := 1)
+  · intro a x eq
+    exact A.transpose.eq_zero_of_mulVec_eq_zero (by simpa using invertible) (orthogonal eq)
+  · apply crossProduct_ne_zero_iff_linearIndependent.mpr
+    let pick : Fin 2 → Fin 3 := ![0, 1]
+    have inj : Function.Injective pick := by decide
+    have pair := (A.linearIndependent_rows_of_det_ne_zero invertible).comp pick inj
+    have rows : A.row ∘ pick = ![A 0, A 1] := by
+      funext i
+      fin_cases i <;> rfl
+    rwa [rows] at pair
 
 end Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.RankTwoDifferentKernels
