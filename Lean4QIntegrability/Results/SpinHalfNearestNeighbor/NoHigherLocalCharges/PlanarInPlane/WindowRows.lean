@@ -150,7 +150,7 @@ theorem maximal_end_row {N n} (hN : 2 * (n + 3) ≤ N) (p : Parameters)
   simpa only [trim, Fin.val_zero, Fin.val_last, Chain.offset_zero] using
     maximal_window (n := n + 1) hN p hQ s v (full _) (full _)
 
-private theorem field_input_nonidentity (x a : Pauli) (hz : x.phase a - a.phase x ≠ 0) :
+theorem field_input_nonidentity (x a : Pauli) (hz : x.phase a - a.phase x ≠ 0) :
     x.combine a ≠ .I := by
   cases a <;> cases x <;> simp_all [Pauli.phase, Pauli.combine]
 
