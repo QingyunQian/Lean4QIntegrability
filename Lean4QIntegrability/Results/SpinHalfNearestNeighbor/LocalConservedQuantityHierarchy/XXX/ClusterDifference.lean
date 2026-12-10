@@ -19,7 +19,7 @@ theorem mixedDifference_eq_complex {ι A : Type*} [AddCommGroup A] [Module ℂ A
       ∑ t ∈ s.powerset, ((-1 : ℂ) ^ (s.card - t.card)) • f t := by
   simp only [mixedDifference, ← Int.cast_smul_eq_zsmul ℂ, Int.cast_pow, Int.cast_neg, Int.cast_one]
 
-private theorem mixedDifference_ignores {ι A : Type*} [DecidableEq ι] [AddCommGroup A]
+theorem mixedDifference_ignores {ι A : Type*} [DecidableEq ι] [AddCommGroup A]
     {s : Finset ι} {i : ι} (hi : i ∈ s) (f : Finset ι → A)
     (ignore : ∀ t ⊆ s.erase i, f (insert i t) = f t) : mixedDifference s f = 0 := by
   let e := s.erase i
