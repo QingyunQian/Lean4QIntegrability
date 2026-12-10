@@ -1,0 +1,8 @@
+id = "ReshetikhinConditionImpliesLocalConservedQuantityHierarchy"
+description = "With two-sided injectivity of the strict bond interaction and a self-adjoint Hamiltonian at length one if allowed, the Reshetikhin condition implies a hierarchy of commuting local conserved quantities on periodic rings."
+
+[relation]
+kind = "implies"
+from = "ReshetikhinCondition"
+to = "LocalConservedQuantityHierarchy"
+extra_hypotheses = true
