@@ -1,0 +1,684 @@
+{
+  "payload": {
+    "stage": "review",
+    "binding": {
+      "policy": "criterion-review-v7",
+      "sections": {
+        "Title and summary": "cffdc1f730b578b905bfcc80e80d29f6894f2f43564c1cea4ed31fee16c66559",
+        "Criterion condition": "70343b008bbc80ef722b1eabb59ba5365b217bcd2d95fa953dbfe49724cf3da9",
+        "Scope": "cb66a94ad0eb9d24f9aa10043ff63f5140db3540deaaf7ab54f2e8b823b08007",
+        "Test cases": "0c8945ca153c240d2e1ea8e27e33f36f39f5e874363db01ba3225f1a10af2c33",
+        "Sources and rationale": "db7b5fc69a47aa937f98a5a1b3b1feef023539ae6b45bd1bc5ad9c9e4daa392b"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "84f301ab4e20074aeef3892c743fedcd3ed9fedd0d58b42b91676f472341ef93"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "454fb6640d35744f7b2a5673ea650e415c40a5b2c1b439c43ce5385c58286e0f",
+          "periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc"
+        },
+        "catalog/terms.md": {
+          "General conventions": "4bcd3cffcf0023b5f0bed8989cb3b5503b8b8dfdb9f231cc0a97fa15c3bf7246",
+          "chainFamily": "7dffef8ea07bcc108870ec56b7a7ba5dce70b841c1281c9fdb8aedd55b993a80",
+          "localSpace": "fb7abe121fa93d5d55f7452acdd02c377c5ba722006a9f2524f0e253641758f0",
+          "densitySum": "81925e882d283f725c725000673ececa50a5fa423eebb3bd93816f45a1ffce54"
+        }
+      },
+      "references": {
+        "Hokkyo2026": {
+          "doi": "10.1103/y66t-t8zw",
+          "eprint": "2508.20713",
+          "numbering": "arXiv v5"
+        },
+        "Links2001": {
+          "doi": "10.1103/PhysRevLett.86.5096",
+          "eprint": "cond-mat/0011368",
+          "numbering": "arXiv v2"
+        }
+      },
+      "prompts": {
+        "blind.md": "7ac6e3563c192236833abb3c46b72ddd3b604afb37bd988959db963da5e492a0",
+        "audit.md": "587b131eb9a1bfb8295adf0eac364ec664895fec5877d324d696efc56c01066e"
+      }
+    },
+    "freezes": [
+      {
+        "payload": {
+          "stage": "blind",
+          "packet_id": "dfd4896927aa02e4b633754e45d27ed498cc7fcabf270b6f24ed18882b5e5795",
+          "session": "01a26062-e066-7043-8f8a-89c45fa01e19",
+          "model": "gpt-6.2-sol",
+          "answer": {
+            "packet_id": "dfd4896927aa02e4b633754e45d27ed498cc7fcabf270b6f24ed18882b5e5795",
+            "applicable": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "exists",
+                "name": "d",
+                "domain": "Nat",
+                "depends": [
+                  "H"
+                ],
+                "body": {
+                  "op": "exists",
+                  "name": "S",
+                  "domain": "PowerSet(Nat)",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "@S = AllowedSizes(@H)，且 @H 的指标集恰为 @S。"
+                      },
+                      {
+                        "op": "atom",
+                        "text": "@H 的在位自由度可为任何符合在位目录一般张量积约定的种类。"
+                      },
+                      {
+                        "op": "atom",
+                        "text": "Boundary(@H) = periodic。"
+                      },
+                      {
+                        "op": "atom",
+                        "text": "PhysicalConstraint(@H) = None，无物理扇区或投影限制。"
+                      },
+                      {
+                        "op": "forall",
+                        "name": "N",
+                        "domain": "@S",
+                        "depends": [
+                          "S"
+                        ],
+                        "body": {
+                          "op": "atom",
+                          "text": "@H[@N] ∈ ℒ_{@N,2}（localSpace），即属于全链恒等算符与支撑于至多两个连续周期站点的算符所张成的复线性空间。"
+                        }
+                      },
+                      {
+                        "op": "atom",
+                        "text": "2 ≤ @d < ∞，且 @H 在每个允许尺寸的每个站点均使用同一在位空间 V(@H) = ℂ^@d。"
+                      },
+                      {
+                        "op": "forall",
+                        "name": "N",
+                        "domain": "@S",
+                        "depends": [
+                          "S"
+                        ],
+                        "body": {
+                          "op": "and",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "PhysicalSpace(@H,@N) = V(@H)^{⊗@N}，即完整张量积。"
+                            },
+                            {
+                              "op": "atom",
+                              "text": "@H[@N] ∈ End_ℂ(V(@H)^{⊗@N})。当 @N = 1 时，整个 End_ℂ(V(@H)) 都是允许的取值空间。"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "op": "atom",
+                        "text": "@S ⊆ Nat_{>0}。"
+                      },
+                      {
+                        "op": "forall",
+                        "name": "M",
+                        "domain": "Nat",
+                        "depends": [],
+                        "body": {
+                          "op": "exists",
+                          "name": "N",
+                          "domain": "@S",
+                          "depends": [
+                            "S",
+                            "M"
+                          ],
+                          "body": {
+                            "op": "atom",
+                            "text": "@N ≥ @M。"
+                          }
+                        }
+                      },
+                      {
+                        "op": "exists",
+                        "name": "a",
+                        "domain": "Herm(V(@H)^{⊗2})",
+                        "depends": [
+                          "H",
+                          "d",
+                          "S"
+                        ],
+                        "body": {
+                          "op": "forall",
+                          "name": "N",
+                          "domain": "@S",
+                          "depends": [
+                            "S"
+                          ],
+                          "body": {
+                            "op": "implies",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@N ≥ 2。"
+                              },
+                              {
+                                "op": "and",
+                                "args": [
+                                  {
+                                    "op": "atom",
+                                    "text": "Q_@N[@a]（densitySum）= @H[@N]，等式在 End_ℂ(V(@H)^{⊗@N}) 中成立。Q_@N[@a] 对起点 0,…,@N−1 各取一次同一个 @a，将第一因子放在起点、第二因子放在模 @N 的后继、其余因子取恒等，随后求和。@a 可以包含均匀单站点项和常数项。"
+                                  },
+                                  {
+                                    "op": "atom",
+                                    "text": "T_@N @H[@N] T_@N^{-1} = @H[@N]，其中 T_@N 在 V(@H)^{⊗@N} 上循环平移一个站点。"
+                                  },
+                                  {
+                                    "op": "implies",
+                                    "args": [
+                                      {
+                                        "op": "atom",
+                                        "text": "@N = 2。"
+                                      },
+                                      {
+                                        "op": "atom",
+                                        "text": "Q_@N[@a] = @a + Swap_V @a Swap_V，其中 Swap_V 在 V(@H)^{⊗2} 上交换两个因子，分别计入 0→1 和 1→0 两条有向键。"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "property": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "exists",
+                "name": "epsilon",
+                "domain": "Real_{>0}",
+                "depends": [
+                  "H"
+                ],
+                "body": {
+                  "op": "exists",
+                  "name": "h",
+                  "domain": "C^∞((-@epsilon,@epsilon), Herm(V(@H)^{⊗2}))",
+                  "depends": [
+                    "H",
+                    "epsilon"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "@h(0) ∈ D(@H) ⊆ Herm(V(@H)^{⊗2})，其中 D(@H) 是在所有允许尺寸 ≥ 2 上通过 densitySum 生成 @H 的二站点自伴密度集合。"
+                      },
+                      {
+                        "op": "forall",
+                        "name": "t",
+                        "domain": "(-@epsilon,@epsilon) ⊂ Real",
+                        "depends": [
+                          "epsilon"
+                        ],
+                        "body": {
+                          "op": "exists",
+                          "name": "K",
+                          "domain": "End_ℂ(V(@H)^{⊗2})",
+                          "depends": [
+                            "H",
+                            "epsilon",
+                            "h",
+                            "t"
+                          ],
+                          "body": {
+                            "op": "atom",
+                            "text": "F(@h(@t),@h'(@t)) = I_V ⊗ @K − @K ⊗ I_V，等式在三个有序站点的 End_ℂ(V(@H)^{⊗3}) 中成立。其左边为 [@h(@t)_{12}+@h(@t)_{23},[@h(@t)_{12},@h(@t)_{23}]] + i([@h(@t)_{12},@h'(@t)_{12}]+[@h(@t)_{12},@h'(@t)_{23}]+[@h(@t)_{23},@h'(@t)_{12}])。下标 12 和 23 分别表示右张量和左张量 I_V，I_V 是 V(@H) 上的恒等算符，撇号表示对实参数求导，交换子按所写顺序取积之差。"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "negation": "在 applicable 成立的前提下，property 为假当且仅当对每个实数 ε>0，以及每条 h∈C^∞((−ε,ε),Herm(V^{⊗2})) 且 h(0)∈D(H) 的曲线，都存在 t∈(−ε,ε)，使得对每个 K∈End_ℂ(V^{⊗2})，在 End_ℂ(V^{⊗3}) 中都有 F(h(t),h′(t))≠K_{23}−K_{12}。一项足够的证据是证明对每个 a∈D(H) 和每个 b∈Herm(V^{⊗2})，F(a,b) 都在映射 K↦K_{23}−K_{12} 的像之外。此时所有候选曲线都在 t=0 失败，因为其初值与导数必为这样的一对 (a,b)。仅排除某条曲线、某个初值的零导数或某个 K，信息不足。适用前提失败属于超出判据范围。",
+            "probes": {
+              "case-55": {
+                "situation": "输入满足适用前提。存在 a∈D(H) 和 K₀∈End_ℂ(V^{⊗2})，使 a 的双重交换子在三个有序站点上等于 (K₀)₂₃−(K₀)₁₂。",
+                "answer": "property 成立。可取 ε=1、h(t)=a，并在每个 t∈(−1,1) 取 K=K₀。",
+                "reason": "同一条常值曲线光滑且 h(0)=a，导数项处处为零。题给等式因此在整个区间成立。若只知道 a 在若干尺寸上生成链，a∈D(H) 仍待核实。例如只取 S={2} 时，即使同一个三站点等式成立，输入也因尺寸集有界而超出适用范围。"
+              },
+              "case-56": {
+                "situation": "输入满足适用前提。至少一个生成全部允许尺寸 ≥2 的自伴二站点密度 a 满足 [a₁₂,a₂₃]=0。",
+                "answer": "property 成立。可取 ε=1、h(t)=a，并在整个区间取二站点零算符 K=0。",
+                "reason": "内层交换子消失，常值曲线的导数也处处为零，因此 F 恒为零。若只发现某个代表密度的交换子非零，仍可能有其他代表密度满足本探针，或通过双重交换子等式或光滑曲线满足 property；仅凭这一观察无法否定 property。"
+              },
+              "contrast": {
+                "situation": "取 d=2、S={2,3,…}、周期边界和完整张量积空间，令 H_N=Q_N[Z⊗Z]。取泡利矩阵 X=[[0,1],[1,0]]、Y=[[0,−i],[i,0]]、Z=diag(1,−1)。考察同一代表密度 Z⊗Z 出发的常值曲线和曲线 h(t)=Z⊗Z+t(Y⊗Z)。",
+                "answer": "原 property 成立。alternative 对每个 ε>0 都失败，失败时刻为 t=0。",
+                "reason": "常值曲线满足相邻密度交换，因此以 K=0 作统一见证。第二条曲线在零处有 F=2 X⊗I⊗I+2 Z⊗X⊗Z。每个 K₂₃−K₁₂ 的每一项都至少在一个端点为恒等算符，与 Z⊗X⊗Z 的迹内积为零。这里的 F 有非零迹内积，所以第二条曲线在零处无可用的 K。",
+                "alternative": "存在 ε>0，使每条 h∈C^∞((−ε,ε),Herm(V^{⊗2})) 且 h(0)∈D(H) 的曲线，都对区间中每个 t 存在二站点 K 满足三站点恒等式。"
+              }
+            },
+            "ambiguities": [
+              {
+                "location": "Scope 第 3 条的 H_1 不受限制与 chainFamily 中的 operator",
+                "reading_a": "若 1∈S，H_1 可以是 End_ℂ(V) 中任意算符；二站点密度的生成要求从 N≥2 开始。",
+                "reading_b": "把 Hamiltonian 一词理解为自带自伴性要求，则 H_1 可以是 Herm(V) 中任意算符，免除的只是由共同二站点密度生成的要求。",
+                "impact": "本次采用 reading_a，因为目录把 chainFamily 定义为算符族，而且第 3 条明确给 H_1 无限制的取值。例如 d=2、S 为全体正整数、H_1=iI_V 且所有 N≥2 的 H_N=0，在 reading_a 下适用并有零曲线见证，在 reading_b 下超出适用范围。"
+              }
+            ]
+          }
+        },
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAga8Q9k9uoHTeN6P+GoFSrA/zcMp\n6KH5R60Zc17LfwwxQAAAAQY3JpdGVyaW9uLXJldmlldwAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEBHCKM+P0F42SPuLBrWN7Af+BLEREXN0EXMr9KWcaHxIn4wyf\ndeaYsy81bTQEYg486vFGykJEGS61rYD5Aj61YG\n-----END SSH SIGNATURE-----\n"
+      },
+      {
+        "payload": {
+          "stage": "blind",
+          "packet_id": "dfd4896927aa02e4b633754e45d27ed498cc7fcabf270b6f24ed18882b5e5795",
+          "session": "01a26062-e066-74d1-b762-64519fb02cda",
+          "model": "gpt-6.2-sol",
+          "answer": {
+            "packet_id": "dfd4896927aa02e4b633754e45d27ed498cc7fcabf270b6f24ed18882b5e5795",
+            "applicable": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "atom",
+                    "text": "链族 @H 的边界设定为 periodic。"
+                  },
+                  {
+                    "op": "atom",
+                    "text": "链族 @H 的物理约束设定为 None。"
+                  },
+                  {
+                    "op": "forall",
+                    "name": "N",
+                    "domain": "S(@H)",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "atom",
+                      "text": "(@H)_@N ∈ localSpace(@N,2)，其中 localSpace(@N,2) 是 periodic 边界下全空间恒等算符与支撑于至多两个连续站点的算符的复线性张成。@N=1 时此空间为全算符空间。"
+                    }
+                  },
+                  {
+                    "op": "exists",
+                    "name": "d",
+                    "domain": "Nat",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "and",
+                      "args": [
+                        {
+                          "op": "atom",
+                          "text": "@d ≥ 2，且 @H 在每个站点和每个允许尺寸使用同一个有序单站点空间 V(@H)=Complex^@d，基按 0 至 @d−1 排列。"
+                        },
+                        {
+                          "op": "forall",
+                          "name": "N",
+                          "domain": "S(@H)",
+                          "depends": [
+                            "H"
+                          ],
+                          "body": {
+                            "op": "atom",
+                            "text": "@H 在尺寸 @N 的物理空间为整个 V(@H)^{⊗@N}，张量因子按站点 0 至 @N−1 排列，且 (@H)_@N ∈ End(V(@H)^{⊗@N})。"
+                          }
+                        },
+                        {
+                          "op": "atom",
+                          "text": "S(@H) ⊆ Nat_{>0}，其中 S(@H) 是 @H 的全部允许尺寸。"
+                        },
+                        {
+                          "op": "forall",
+                          "name": "M",
+                          "domain": "Nat",
+                          "depends": [],
+                          "body": {
+                            "op": "exists",
+                            "name": "N",
+                            "domain": "S(@H)",
+                            "depends": [
+                              "H",
+                              "M"
+                            ],
+                            "body": {
+                              "op": "atom",
+                              "text": "@N ≥ @M。"
+                            }
+                          }
+                        },
+                        {
+                          "op": "exists",
+                          "name": "a",
+                          "domain": "Herm(V(@H)^{⊗2})",
+                          "depends": [
+                            "H"
+                          ],
+                          "body": {
+                            "op": "forall",
+                            "name": "N",
+                            "domain": "S(@H)",
+                            "depends": [
+                              "H"
+                            ],
+                            "body": {
+                              "op": "implies",
+                              "args": [
+                                {
+                                  "op": "atom",
+                                  "text": "@N ≥ 2。"
+                                },
+                                {
+                                  "op": "and",
+                                  "args": [
+                                    {
+                                      "op": "atom",
+                                      "text": "在 Herm(V(@H)^{⊗@N}) 中，densitySum(@N,@a)=(@H)_@N。该和对每个起点 0 至 @N−1 各取一次，将 @a 的第一因子放在起点，第二因子放在模 @N 的后继站点。@N=2 时 0→1 与 1→0 均计入。@a 可以包含均匀单站点项及恒等项。"
+                                    },
+                                    {
+                                      "op": "atom",
+                                      "text": "在 V(@H)^{⊗@N} 上，(@H)_@N 在周期平移一个站点的共轭作用下不变。"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "property": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "exists",
+                "name": "epsilon",
+                "domain": "Real_{>0}",
+                "depends": [
+                  "H"
+                ],
+                "body": {
+                  "op": "exists",
+                  "name": "h",
+                  "domain": "C^∞((-@epsilon,@epsilon),Herm(V(@H)^{⊗2}))",
+                  "depends": [
+                    "H",
+                    "epsilon"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "forall",
+                        "name": "N",
+                        "domain": "S(@H)",
+                        "depends": [
+                          "H"
+                        ],
+                        "body": {
+                          "op": "implies",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "@N ≥ 2。"
+                            },
+                            {
+                              "op": "atom",
+                              "text": "densitySum(@N,@h(0))=(@H)_@N，等式在 End(V(@H)^{⊗@N}) 中成立。densitySum 使用全部有向周期键，@N=2 时计入两个方向。此子句即 @h(0)∈𝒟(@H)。"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "op": "forall",
+                        "name": "t",
+                        "domain": "(-@epsilon,@epsilon) ⊂ Real",
+                        "depends": [
+                          "epsilon"
+                        ],
+                        "body": {
+                          "op": "exists",
+                          "name": "K",
+                          "domain": "End(V(@H)^{⊗2})",
+                          "depends": [
+                            "H",
+                            "epsilon",
+                            "h",
+                            "t"
+                          ],
+                          "body": {
+                            "op": "atom",
+                            "text": "在三个有序站点的 End(V(@H)^{⊗3}) 中，[(@h(@t))₁₂+(@h(@t))₂₃,[(@h(@t))₁₂,(@h(@t))₂₃]] + i([(@h(@t))₁₂,(@h′(@t))₁₂]+[(@h(@t))₁₂,(@h′(@t))₂₃]+[(@h(@t))₂₃,(@h′(@t))₁₂]) = (@K)₂₃−(@K)₁₂。下标 12 表示右张量乘 I_{V(@H)}，下标 23 表示左张量乘 I_{V(@H)}，交换子按写定顺序取乘积之差，@h′(@t) 是对实参数的导数。右侧两项使用同一个复线性算符 @K。"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "negation": "在 applicable 成立的前提下，property 的否定是：对每个实数 ε>0 及每条满足 h(0)∈𝒟(H) 的 C^∞ 曲线 h:(−ε,ε)→Herm(V^{⊗2})，存在 t∈(−ε,ε)，使得对每个 K∈End(V^{⊗2})，在 End(V^{⊗3}) 中都有 F(h(t),h′(t))≠K₂₃−K₁₂。一个充分的否定证据是证明，对每个 a∈𝒟(H) 和每个 b∈Herm(V^{⊗2})，F(a,b) 都不属于复线性映射 Δ:End(V^{⊗2})→End(V^{⊗3}), Δ(K)=K₂₃−K₁₂ 的像。这样每条候选曲线在 t=0 就失败，因为它的初值及导数必分别落在上述两个取值空间。每对 (a,b) 也都可通过光滑曲线 h(t)=a+tb 实现为零点数据，因此仅排除个别初值、个别导数或某条曲线，信息不足。若 applicable 失败，则该输入超出判据范围。",
+            "probes": {
+              "case-55": {
+                "situation": "某个 a∈𝒟(H) 与某个 K₀∈End(V^{⊗2}) 满足给定的双重交换子等式。",
+                "answer": "在适用范围内，property 成立。可取 ε=1、h(t)=a，并对每个 t∈(−1,1) 取 K=K₀。",
+                "reason": "常值曲线光滑，h(0)=a 统一生成所有允许的 N≥2 的链。其导数处处为零，故 F 处处等于已给出的双重交换子，一个 K₀ 同时适用于整个区间。若只知道本行而未核实边界、物理空间及尺寸集合等前提，信息不足以判定 applicable。"
+              },
+              "case-56": {
+                "situation": "某个 a∈𝒟(H) 的两个相邻嵌入在 V^{⊗3} 上满足 [a₁₂,a₂₃]=0。",
+                "answer": "在适用范围内，property 成立。可取 ε=1、h(t)=a，并对每个 t∈(−1,1) 取 K 为两站点零算符。",
+                "reason": "内层交换子为零，因而双重交换子为零。常值曲线的导数也为零，所以 F 在整个区间恒为零。此行给出了 case-55 的 K₀=0 情形，适用范围仍由 Scope 的全部前提决定。"
+              },
+              "contrast": {
+                "situation": "取 d=2、S={2,3,…}、periodic 边界及全张量积物理空间。令 X=[[0,1],[1,0]]、Z=[[1,0],[0,−1]]、Y=[Z,X]/(2i)，a=Z⊗Z，H_N=Q_N[a]。比较常值曲线 h(t)=a 与同初值曲线 h(t)=a+t(X⊗X)。两条曲线都可定义在任意 (−ε,ε) 上。",
+                "answer": "该链族适用，且常值曲线证明 property 成立。备选命题对任意 ε>0 都失败，因为第二条曲线在 t=0 无解。若把同一族限制到 S={2}，则无界性前提失败，该输入超出适用范围。",
+                "reason": "常值曲线的两个相邻密度嵌入交换，故 K=0 可用。第二条曲线在零点的 F 等于 −2(Z⊗Y⊗X+X⊗Y⊗Z)。其在 Z⊗Y⊗X 上的 Hilbert–Schmidt 内积非零。任何 K₂₃−K₁₂ 在该内积下都为零，因为两项各在一个端点带恒等因子，而 X 和 Z 都无迹。这个证据排除了第二条曲线，单凭它无法否定原来的存在命题。",
+                "alternative": "存在 ε>0，使每条满足 h(0)∈𝒟(H) 的光滑自伴两站点密度曲线 h:(−ε,ε)→Herm(V^{⊗2}) 都在每个 t∈(−ε,ε) 存在某个两站点复线性 K，使 F(h(t),h′(t))=K₂₃−K₁₂。"
+              }
+            },
+            "ambiguities": [
+              {
+                "location": "Scope 的 Boundary 行与 chainFamily 对输入的定义",
+                "reading_a": "把 periodic 作为输入的边界设定来核验，并另外核验周期密度表示。本次采用此读法，以保留设定表的独立前提。",
+                "reading_b": "把 chainFamily 只视为带尺寸索引的算符序列，只要存在所要求的周期密度表示，就把该序列视作满足 periodic 行。",
+                "impact": "具有 open 边界设定的无界零哈密顿量族，在其余前提满足时，按读法 A 超出范围，按读法 B 可用零密度进入范围。若只给出算符序列而缺少边界设定，读法 A 下即使已知周期表示也不足以确认该行。"
+              }
+            ]
+          }
+        },
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAga8Q9k9uoHTeN6P+GoFSrA/zcMp\n6KH5R60Zc17LfwwxQAAAAQY3JpdGVyaW9uLXJldmlldwAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEDRh0jmp3oj/FcYfViqLvq+PIqN6ONNFk7f++9c8iqhDuJOBc\nItSxz+HjxgYJWmYrmST/jOyom0WfeKfpPo6M8C\n-----END SSH SIGNATURE-----\n"
+      }
+    ],
+    "impact": {
+      "previous": null,
+      "changed_sections": [
+        "Criterion condition",
+        "Scope"
+      ],
+      "registrations": {},
+      "model_definitions": {},
+      "clauses": []
+    },
+    "audit": {
+      "review_id": "384f58da8f86655c558458333c7f7365e131dbc4a5086a8736144bb7134ed9d9",
+      "session": "01a26069-3531-7d30-8169-69f6784b72a4",
+      "model": "gpt-6.2-astra",
+      "checks": {
+        "applicable": {
+          "status": "match",
+          "location": "两份 applicable；Scope 设定表及第 1–3 条；𝒟(H) 的定义。",
+          "evidence": "固定输入 H 后，两份回答都要求周期边界、无约束、同一个有限 d≥2、各尺寸的完整张量积、正整数尺寸集无界。两份都在尺寸量词之外选一个自伴二站点密度 a，对每个允许的 N≥2 检查 Q_N[a]=H_N。单站点项和标量可以写入 a。共同表示蕴含单站点平移不变性及至多二站点的范围。N=1 时范围条件允许整个 End(V)，生成等式没有实例。"
+        },
+        "property": {
+          "status": "match",
+          "location": "两份 property 的两个合取项；Criterion condition 中 F 的定义、存在式及末段。",
+          "evidence": "两份都只在零点要求同一 h(0) 生成 H。令 A=h₁₂、B=h₂₃、C=ḣ₁₂、D=ḣ₂₃，两份最后的原子均为 [A+B,[A,B]]+i([A,C]+[A,D]+[B,C])=I⊗K−K⊗I。三个导数项的次序、系数及右端符号均与正文相同。等式作用于 V 的三重张量积，即使允许尺寸集没有 3 也可检验。"
+        },
+        "negation": {
+          "status": "match",
+          "location": "两份 negation；正文 ∃ε ∃h (h(0)∈𝒟(H) ∧ ∀t ∃K …)。",
+          "evidence": "在适用域内固定任意 ε>0。初值不合格的曲线自动失去见证资格。对每条初值合格的光滑曲线，否定要求存在该曲线自己的失败时刻，届时所有 K 都失败。两份都给出充分证据：对所有 a∈𝒟(H)、b∈Herm(V⊗V)，F(a,b) 均在 Δ(K)=I⊗K−K⊗I 的像外，则共同失败时刻可取 0。第二份补充的 h(t)=a+tb 确能实现任意这类初值与导数。通过某个零点检验仍不足以建立整段曲线。"
+        },
+        "scope": {
+          "status": "match",
+          "location": "Scope 表的五行及第 1–3 条；catalog/sites.md 一般约定；catalog/boundaries.md 的 periodic；catalog/terms.md 的 localSpace、densitySum。",
+          "evidence": "输入是给定链族。Any 使用站点目录的普通张量积约定。periodic 按起点求和，None 保留整个物理空间。范围行在两份树中均按 ℒ_{N,2} 检查。第 1 条固定所有站点和尺寸的 d，第 2 条允许稀疏但无界的 S，第 3 条要求 𝒟(H) 非空。若 P 为因子交换，Q₂[a]=a+PaP；即使两项相等也各计一次。N=1 时不定义这个二站点和，故未给 H₁ 增加生成或自伴条件。"
+        },
+        "symbols": {
+          "status": "match",
+          "location": "Criterion condition 的三个定义式；三个目录的一般约定及所选条目；两份逻辑树、negation 与 contrast。",
+          "evidence": "H、H_N、S、N 来自 chainFamily；d、V、I_V、站点编号、基序及有序张量嵌入来自 sites 与 Scope 1。M 是 Scope 2 中任意阈值。j、模 N 后继及 Q_N 来自 periodic 与 densitySum，ℒ_{N,2} 来自 localSpace。a、𝒟(H)、Herm、End、ε、I_ε、t、h、ḣ、F、K、下标 12 和 23、交换子及虚数单位 i 的用法由正文给定。S(H)、V(H) 取输入已有的数据；T_N 和 Swap 分别是周期平移和因子交换。b 是零点切向量，Δ 是右端差分映射，K₀ 来自 case-55。两份 contrast 各自定义所用的泡利矩阵，第二份的 [Z,X]/(2i) 就是 Y。"
+        },
+        "uniformity": {
+          "status": "match",
+          "location": "Scope 2–3；两份 applicable 与 property 的绑定次序；chainFamily 的 sufficiently long 定义。",
+          "evidence": "每个 H 固定一个 d 和其全部 S。无界性为 ∀M ∃N∈S，N≥M，故任何有限阈值以上都有允许尺寸。代表密度在 ∀N 之前选定；初值等式覆盖所有允许的 N≥2，包括可用的小尺寸。性质中 ε 可依赖 H，h 可依赖 H、ε；ε>0 保证区间包含零及非零点。同一条 h 用于全部 t 和全部尺寸。K 可依赖 H、ε、h、t，在每个 t 的两项嵌入中共用，不要求另选曲线、K 对 t 光滑或 K 依赖 N。文献的长环局部性阈值可随所比较的荷的范围而变。"
+        },
+        "label": {
+          "status": "match",
+          "location": "Title and summary 的 integrable；Sources and rationale 第二段；Hokkyo v5 §II、§VI.2 Theorem 13。",
+          "evidence": "局部差分在平移求和后抵消，故整段曲线上第三荷守恒。Theorem 13 在其递推约定下给出各阶荷两两对易；正文采用的自伴递推保留了证明所用的导子与平移恒等式，具体换算见 source-2.1。由此有项目标签所依据的守恒荷构造。该标签没有把每阶都产生独立、恰为该阶范围的荷写进性质。例如 h≡0 通过判据，却使这套递推的所有荷为零。"
+        },
+        "structure:applicable.body": {
+          "status": "match",
+          "location": "comparison.applicable.differences 的整棵 applicable.body；左树 ∃d ∃S 的全部合取项；右树外层合取及 ∃d 内的全部合取项。",
+          "evidence": "左树的 S 被等式唯一固定为输入指标集，d 在两树中均被 V(H) 的维数固定。边界、约束、范围独立于书写这些绑定的位置。量化全体尺寸的物理空间检查与只在 N≥2 执行的共同密度检查，两边都有。左树的 Any 是目录一般约定，右树的基序是同一约定的展开。",
+          "left_to_right": "以 S(H) 替换所有 S，保留 periodic、None 及每个尺寸的 ℒ_{N,2} 成员关系。取原 d，按目录读取有序基。合并每个 N 的完整物理空间和 End 成员关系。S 的正性不变，每个 M 的原 N 仍是无界性见证。保留共同的 a；其依赖的 d、S 已由 H 确定。对 N≥2，自伴 a 的有向嵌入之和自伴，故在 End 中的等式也在 Herm 中成立。平移不变性保持；N=2 的交换公式正是两个有向起点的求和。",
+          "right_to_left": "取右树的 d，并引入 S=AllowedSizes(H)。正整数、∀M 的尺寸见证、所有 N 的范围条件以及边界与约束逐项沿用。固定 V=ℂ^d 及完整有序张量积满足左树的 Any 约定；将每个 N 的物理空间与 End 成员关系拆开。N=1 时 ℒ_{1,2}=End(V)，且密度等式的前件为假。保留右树在 ∀N 之外选的 a；允许其还依赖已固定的 d、S 不改变见证。N≥2 时把 Herm 中的等式读入 End，平移循环置换各起点；N=2 时反向嵌入恰为 PaP。均允许 a 含均匀单站点项与标量。"
+        },
+        "structure:property.body.body.domain": {
+          "status": "match",
+          "location": "两份 property.body.body.domain；正文 h∈C^∞(I_ε,Herm(V^{⊗2}))。",
+          "evidence": "两个域字符串只在逗号后有无空格上不同。ε 已由外层存在量词选定，V(H) 随输入固定，Herm 是实向量空间。",
+          "left_to_right": "给定左侧 ε、h，原函数在右侧相同开区间上仍处处自伴且有各阶实导数，可原样作为见证。",
+          "right_to_left": "给定右侧 ε、h，保持定义域、值域及每个函数值，得到同一左侧光滑曲线，其初值、各点导数和可能的失败时刻完全相同。"
+        },
+        "structure:property.body.body.body.args[0]": {
+          "status": "match",
+          "location": "左树首合取项 h(0)∈D(H)；右树首合取项 ∀N∈S(H)；正文 𝒟(H) 的集合定义。",
+          "evidence": "两项都在曲线绑定以内、参数全称量词以外。N 遍历给定 H 的全部允许尺寸。守卫 N≥2 只限制生成等式，应用于同一个零点值。",
+          "left_to_right": "展开成员关系，对任意允许 N≥2 取出 Q_N[h(0)]=H_N，其中 N=2 有两个起点；对 N=1 蕴含式空真。",
+          "right_to_left": "曲线值域已保证 h(0) 自伴。把右树所有受守卫的等式与自伴性合并即得 h(0)∈𝒟(H)；任何一个允许 N≥2 的等式失败都会使两项同时失败。"
+        },
+        "structure:property.body.body.body.args[1].body.domain": {
+          "status": "match",
+          "location": "两份 ∀t 内的 ∃K.domain 及随后的原子；正文末句 same complex-linear K。",
+          "evidence": "左树显写 End_ℂ，右树写 End 并在原子中明定复线性。两者作用于同一 V(H)⊗V(H)，允许依赖相同的 H、ε、h、t。",
+          "left_to_right": "逐点保留左侧 K 及其矩阵元。它属于右侧 End，两个嵌入仍为 I⊗K 和 K⊗I。",
+          "right_to_left": "右侧见证是复空间的复线性自映射，因而本身就在 End_ℂ 中。保留该见证即可，无需附加自伴性，也没有跨 t 选择同一矩阵的条件。"
+        },
+        "probe:1:contrast": {
+          "status": "match",
+          "location": "第一份 probes.contrast，a=Z⊗Z、b=Y⊗Z。",
+          "evidence": "原存在命题为真：常值曲线的相邻 ZZ 密度对易，K=0。全曲线备选为假：对 h=a+tb，零点的同键项 i[a₁₂,b₁₂]=2X⊗I⊗I，跨键项 i[a₁₂,b₂₃]=2Z⊗X⊗Z，另一跨键项为零。所得 F 与 Z⊗X⊗Z 的迹内积为 16，而任意 ΔK 与其内积为零，因为在左端或右端要取 tr Z。每个正半径都包含该失败点，与第一份的两项判断相符。"
+        },
+        "probe:1:case-55": {
+          "status": "match",
+          "location": "公开 case-55；第一份 probes.case-55。",
+          "evidence": "取 ε=1、h≡a，则初值属于 𝒟(H)，三个导数项逐项为零。所给双重交换子等于 ΔK₀，故每个 t 均取 K₀ 即通过。第一份给出此见证，并正确指出改取 S={2} 会违反适用前提。"
+        },
+        "probe:1:case-56": {
+          "status": "match",
+          "location": "公开 case-56；第一份 probes.case-56。",
+          "evidence": "对题给 a 取常值曲线。内层交换子消失，外层交换子及全部导数项也消失，取 K=0 得到全区间恒等式。第一份据此判真；其补充亦成立，因为某一代表不对易只排除了这个充分条件在该代表上的应用。"
+        },
+        "ambiguity:1:1": {
+          "status": "match",
+          "location": "第一份 ambiguities[0]；第二份 applicable 的 End 与 N≥2 守卫；Scope 3 的 H₁ is unrestricted；chainFamily 条目。",
+          "evidence": "读法 A 允许 H₁∈End(V)，读法 B 另限 H₁∈Herm(V)。取 S 为全部正整数，H₁=iI，H_N=0（N≥2）；A 下适用且 h≡0 通过，B 下超出范围。目录把输入定义为算符族，正文明确放开 H₁。第一份显选 A；第二份的 Herm 等式只在 N≥2 内执行，故也实际采用 A。备选 B 可由文本排除。"
+        },
+        "probe:2:contrast": {
+          "status": "match",
+          "location": "第二份 probes.contrast，a=Z⊗Z、b=X⊗X。",
+          "evidence": "原命题为真，常值 ZZ 密度给出 Δ0。对同初值曲线 a+tb，同键 ZZ 与 XX 对易，两个跨键项由 [Z,X]=2iY 给出 F(0)=−2(Z⊗Y⊗X+X⊗Y⊗Z)。与 Z⊗Y⊗X 的迹内积是 −16；任意 ΔK 的对应内积因端点无迹而为零。故对每个 ε，全曲线备选都在 t=0 遇到反例。第二份分别判定了这两个命题，也正确把限制为 S={2} 的情形判为超出范围。"
+        },
+        "probe:2:case-55": {
+          "status": "match",
+          "location": "公开 case-55；第二份 probes.case-55。",
+          "evidence": "共同代表 a 已给定，常值延拓使 F 在各点都等于所给双重交换子，故同一个 K₀ 足以满足全部逐点存在式。第二份取 ε=1 得出公开预期，并正确区分该代入与另行核验边界、空间和尺寸前提。"
+        },
+        "probe:2:case-56": {
+          "status": "match",
+          "location": "公开 case-56；第二份 probes.case-56。",
+          "evidence": "相邻嵌入对易使双重交换子为零，故该行也满足 case-55 的假设，取 K₀=0。第二份所给 h≡a 使导数为零且保留全部尺寸的生成等式，因而在适用域内判真。"
+        },
+        "ambiguity:2:1": {
+          "status": "match",
+          "location": "第二份 ambiguities[0]；两份 applicable 的独立 periodic 原子；Scope 的 Boundary 行及 boundaries 目录首段。",
+          "evidence": "A 核对模型选定的边界，B 从算符序列可作周期表示便推认边界。对标为 open 的无界零族，A 判超出范围，B 接受且 h≡0 通过。目录把边界作为模型选择的设置，Scope 又明确选 periodic，因而有相同矩阵不能消去设置检查。两份实际都采用 A。若只得到没有设置的矩阵序列，周期表示本身不足以核实输入的边界。"
+        }
+      },
+      "sources": {
+        "source-1.1": {
+          "reference": "Links2001",
+          "status": "match",
+          "locator": "Links、Zhou、McKenzie、Gould，arXiv:cond-mat/0011368v2，第 2 页式 (3)–(8)，第 3 页式 (9)–(12) 及 (12) 后的推导说明。[指定版本 PDF](https://arxiv.org/pdf/cond-mat/0011368v2#page=3)",
+          "evidence": "正则条件 R(u,u)=P 给出 h(v)=−P∂ᵤR(u,v)|ᵤ₌ᵥ。式 (10) 的梯算符含 −∑j jh_j 与 ∂ᵥ，式 (11) 给其与转移矩阵的关系。作者说明对式 (3) 作混合三阶微分并用式 (7) 得到 (12)。其右端是同一个二站点 x 的 x₂₃−x₁₂，作者还给出了 x 的显式表达式。",
+          "mapping": {
+            "quantifiers": "文献从给定正则 R 推出相应密度及 x 的恒等式。项目改问给定 H 是否有一条实光滑密度曲线和逐点 K，只在零点匹配 H。",
+            "boundaries": "论文在式 (6) 后指定周期边界。式 (12) 自身是三个有序张量因子上的局部等式。论文也讨论分次张量积，项目的站点目录限于普通张量积。",
+            "sizes": "式 (6) 对长度 L 的环求和，式 (12) 不含 L。项目的无界 S、N=2 双键和 N=1 豁免来自自身的链族定义。",
+            "normalization": "式 (12) 的双重交换子和三个导数交换子的系数均为 +1，撇号是对 v 求导。项目写 +i 的依据在第二段的自伴递推推导；这不是对式 (12) 系数的直接抄录。",
+            "label": "式 (4)、(8) 给出 R 矩阵构造中的对易荷。第一段据此交代局部条件的来源，没有从任意通过项目判据的曲线反推出 R 矩阵。"
+          }
+        },
+        "source-2.1": {
+          "reference": "Hokkyo2026",
+          "status": "match",
+          "locator": "Hokkyo，arXiv:2508.20713v5，§II 式 (2)–(5) 及 Corollary 2；§IV Lemmas 8–9；§VI.2 式 (38)–(42)、Theorem 13；Appendix A Definition 15、Theorem 16、Corollary 19。[指定版本全文](https://arxiv.org/html/2508.20713v5#S6.SS2)",
+          "evidence": "式 (40) 的导子是 ad(B_H)+v·∇，式 (41) 给出 −∑[h_j,h_{j+1}]+v·∇H。项目另取 D=i ad(B_H)+∂ₜ。令 C_j=[h_j,h_{j+1}]，则 DH=∑(−iC_j+ḣ_j)。在 [H,∑C_j] 中，每对四站点项 [h_{j−1},C_j]+[h_{j+1},C_{j−1}] 因 [h_{j−1},h_{j+1}]=0 和 Jacobi 相消。其余为 ∑[h_j+h_{j+1},C_j]。将 [H,∑ḣ_j] 按同键与左右邻键重排，恰得正文三个导数交换子的平移和。因此 [H,DH]=−i∑F_j，局部差分足以保证其为零。",
+          "mapping": {
+            "quantifiers": "原定理给定开集 U 上的参数 Hamiltonian，要求存在同一光滑实向量场 v，使第三荷在每个 λ∈U 守恒；结论对各 λ 的所有荷阶成立。项目从固定链族出发存在量化一条曲线，在 U=(−ε,ε) 上逐点保证守恒。",
+            "boundaries": "式 (38) 定义在 ℤ 上。附录 A 将平移不变局部量周期化。用 0,…,N−1 编号，直接算环上 [∑j jh_j,H]，对足够长的环会比 −∑[h_j,h_{j+1}] 多出 N[h_{N−1},h₀]。正文对接缝项的说明正确。",
+            "sizes": "固定有限范围的荷可在足够长的环上比较。§II 的非参数 Corollary 2 明列 N₀≥6 和 2≤n,m≤N/2；正文没有将这些具体界冒用为参数定理的适用前提。项目要求所有允许 N≥2 的是零点密度表示。",
+            "normalization": "正文的 D 属于证明的推广。直接以实 v=1 代入原式 (40) 不会产生 i。推广可核验：D 仍满足式 (42) 的导子法则；对平移不变的 A，其平移差为 i[H,A]，守恒时仍为零。因而原证明的 Jacobi 递推和对自伴 H 使用的双重交换子引理仍适用。该论证无需把实参数解析延拓，也无需令 v 取虚数值。",
+            "label": "Theorem 13 保证递归荷平移不变、守恒、逐点两两对易。§II 式 (3) 后另以注入性保证最高范围分量非零。项目以对易荷构造支撑 integrable 标签，并保留了对确切范围增长的限定。"
+          }
+        }
+      }
+    },
+    "result": {
+      "decision": "pass",
+      "fixes": [],
+      "manual": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAga8Q9k9uoHTeN6P+GoFSrA/zcMp\n6KH5R60Zc17LfwwxQAAAAQY3JpdGVyaW9uLXJldmlldwAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAECbZzNMtyWOxP/rgNPmkwXfLpdcy0eS+dYPuXILmOrNnwOG+D\ny9vG9ElNTkqimzNRih2fpJYyPMYOdxvPuOLR0P\n-----END SSH SIGNATURE-----\n"
+}
