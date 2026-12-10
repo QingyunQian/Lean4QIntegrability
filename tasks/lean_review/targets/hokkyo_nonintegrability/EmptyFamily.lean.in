@@ -1,0 +1,8 @@
+open Lean4QIntegrability Lean4QIntegrability.HokkyoNonintegrability
+namespace ReviewChecks
+
+private def emptyFamily : ChainFamily .periodic where
+  dim := 1
+  sizes := ∅
+  positive _ := False.elim
+  hamiltonian _ h := False.elim h

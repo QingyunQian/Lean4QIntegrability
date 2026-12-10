@@ -1,0 +1,2 @@
+theorem emptyProperty : criterion.property emptyFamily :=
+  ⟨6, le_rfl, fun _ h => False.elim h⟩

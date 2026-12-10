@@ -11,14 +11,13 @@ namespace Lean4QIntegrability.HokkyoNonintegrability
 def Orthogonal {d N : ℕ} (A B : Op (Fin d) (Fin N)) : Prop :=
   (A.conjTranspose * B).trace = 0
 
-/-- Tensor products of two traceless factors span the strict two-site component. -/
-def tracelessPairs (d : ℕ) : Submodule ℂ (Op (Fin d) (Fin 2)) :=
-  Submodule.span ℂ {T | ∃ X Y : Matrix (Fin d) (Fin d) ℂ,
-    X.trace = 0 ∧ Y.trace = 0 ∧ T = Op.tensor ![X, Y]}
-
-/-- The Hilbert–Schmidt projection is specified by its image and orthogonal residual. -/
+/-- On a pair of sites the one-local space is spanned by the identity and the terms on
+either factor. Its Hilbert–Schmidt orthogonal complement is the span of tensors of two
+traceless factors, since the one-site algebra splits as scalars and traceless matrices.
+The strict projection has a one-local residual and lies in that orthogonal complement. -/
 def IsStrictPart {d : ℕ} (h u : Op (Fin d) (Fin 2)) : Prop :=
-  u ∈ tracelessPairs d ∧ ∀ T ∈ tracelessPairs d, Orthogonal T (h - u)
+  h - u ∈ Chain.rangeLE (Fin d) .periodic 2 1 ∧
+    ∀ T ∈ Chain.rangeLE (Fin d) .periodic 2 1, Orthogonal T u
 
 /-- On either endpoint of a bond, only the zero traceless matrix commutes with the
 strict interaction. Both tests take arbitrary complex matrices. -/
