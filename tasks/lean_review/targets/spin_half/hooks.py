@@ -194,13 +194,13 @@ def preflight(name, boundary):
         f"{name}/{boundary}: CASES has no row for the blind control {table.BLIND_CONTROL}",
     )
     dim, _ = site_basis(name)
-    for variant, row in cases.items():
+    for variant, (request, row, column, _, _) in cases.items():
         require(
-            row[0]["boundary"] == boundary,
+            request["boundary"] == boundary,
             f"{name}/{boundary}: the case of {variant} is on another boundary",
         )
         require(
-            all(basis_string(label, row[0]["n"], dim) for label in row[1:3]),
+            all(basis_string(label, request["n"], dim) for label in (row, column)),
             f"{name}/{boundary}: invalid basis string in the case of {variant}",
         )
     assigned = {
@@ -250,10 +250,6 @@ def controls(name, boundary):
         require(
             req["boundary"] == boundary,
             f"{name}/{boundary}: the case of {variant} is on another boundary",
-        )
-        require(
-            all(basis_string(label, row[0]["n"], dim) for label in row[1:3]),
-            f"{name}/{boundary}: invalid basis string in the case of {variant}",
         )
         baseline = prove(
             name, entry_source(name, req, row, col, expected), boundary=boundary
