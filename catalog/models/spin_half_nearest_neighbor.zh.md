@@ -152,12 +152,14 @@ Mizuki Sanatani（预印本署名 Mizuki Yamaguchi）、Yuuya Chiba 和 Naoto Sh
 
 ### 参数子域
 
-下表列出已实现的谓词。四个新增的自然语言条件 `chiralFullRankAxial`、`chiralFullRankNonaxial`、`chiralPlanarNormalField` 和 `rankTwoDifferentKernels` 目前均无已登记的 Lean 谓词。
-
 | 子域 ID | Lean 谓词 | 条件 |
 | --- | --- | --- |
 | `symmetricExchange` | `SpinHalfNearestNeighbor.symmetricExchange` | `p.J.IsSymm` |
 | `nonsymmetricExchange` | `SpinHalfNearestNeighbor.nonsymmetricExchange` | `¬ symmetricExchange p` |
+| `chiralFullRankAxial` | `SpinHalfNearestNeighbor.chiralFullRankAxial` | `nonsymmetricExchange p ∧ p.J.det ≠ 0 ∧ p.J * p.J.transpose = p.J.transpose * p.J ∧ (p.J - p.J.transpose).mulVec p.b = 0` |
+| `chiralFullRankNonaxial` | `SpinHalfNearestNeighbor.chiralFullRankNonaxial` | `nonsymmetricExchange p ∧ p.J.det ≠ 0 ∧ (p.J * p.J.transpose ≠ p.J.transpose * p.J ∨ (p.J - p.J.transpose).mulVec p.b ≠ 0)` |
+| `chiralPlanarNormalField` | `SpinHalfNearestNeighbor.chiralPlanarNormalField` | `nonsymmetricExchange p ∧ ∃ n : Fin 3 → ℝ, n ≠ 0 ∧ p.J.mulVec n = 0 ∧ p.J.transpose.mulVec n = 0 ∧ ∃ t : ℝ, p.b = t • n` |
+| `rankTwoDifferentKernels` | `SpinHalfNearestNeighbor.rankTwoDifferentKernels` | `p.J.rank = 2 ∧ ¬ (∀ v : Fin 3 → ℝ, p.J.mulVec v = 0 ↔ p.J.transpose.mulVec v = 0)` 磁场 `p.b : Fin 3 → ℝ` 不受限制。 |
 | `freeSpins` | `SpinHalfNearestNeighbor.freeSpins` | `p.J = 0` |
 | `isingLongitudinal` | `SpinHalfNearestNeighbor.isingLongitudinal` | `symmetricExchange p ∧ p.J.rank = 1 ∧ fieldInImage p` 磁场属于 J 的像。 |
 | `isingTransverse` | `SpinHalfNearestNeighbor.isingTransverse` | `symmetricExchange p ∧ p.J.rank = 1 ∧ fieldPerpImage p ∧ p.b ≠ 0` 磁场与 J 的像正交。 |

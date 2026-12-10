@@ -152,12 +152,14 @@ In `SpinHalfNearestNeighbor.Parameters`, `J : Matrix (Fin 3) (Fin 3) ℝ` and `b
 
 ### Parameter subdomains
 
-The table lists the implemented predicates. The four additional natural-language conditions `chiralFullRankAxial`, `chiralFullRankNonaxial`, `chiralPlanarNormalField` and `rankTwoDifferentKernels` currently have no registered Lean predicates.
-
 | Subdomain ID | Lean predicate | Condition |
 | --- | --- | --- |
 | `symmetricExchange` | `SpinHalfNearestNeighbor.symmetricExchange` | `p.J.IsSymm` |
 | `nonsymmetricExchange` | `SpinHalfNearestNeighbor.nonsymmetricExchange` | `¬ symmetricExchange p` |
+| `chiralFullRankAxial` | `SpinHalfNearestNeighbor.chiralFullRankAxial` | `nonsymmetricExchange p ∧ p.J.det ≠ 0 ∧ p.J * p.J.transpose = p.J.transpose * p.J ∧ (p.J - p.J.transpose).mulVec p.b = 0` |
+| `chiralFullRankNonaxial` | `SpinHalfNearestNeighbor.chiralFullRankNonaxial` | `nonsymmetricExchange p ∧ p.J.det ≠ 0 ∧ (p.J * p.J.transpose ≠ p.J.transpose * p.J ∨ (p.J - p.J.transpose).mulVec p.b ≠ 0)` |
+| `chiralPlanarNormalField` | `SpinHalfNearestNeighbor.chiralPlanarNormalField` | `nonsymmetricExchange p ∧ ∃ n : Fin 3 → ℝ, n ≠ 0 ∧ p.J.mulVec n = 0 ∧ p.J.transpose.mulVec n = 0 ∧ ∃ t : ℝ, p.b = t • n` |
+| `rankTwoDifferentKernels` | `SpinHalfNearestNeighbor.rankTwoDifferentKernels` | `p.J.rank = 2 ∧ ¬ (∀ v : Fin 3 → ℝ, p.J.mulVec v = 0 ↔ p.J.transpose.mulVec v = 0)` The field `p.b : Fin 3 → ℝ` is unconstrained. |
 | `freeSpins` | `SpinHalfNearestNeighbor.freeSpins` | `p.J = 0` |
 | `isingLongitudinal` | `SpinHalfNearestNeighbor.isingLongitudinal` | `symmetricExchange p ∧ p.J.rank = 1 ∧ fieldInImage p` The field lies in the image of J. |
 | `isingTransverse` | `SpinHalfNearestNeighbor.isingTransverse` | `symmetricExchange p ∧ p.J.rank = 1 ∧ fieldPerpImage p ∧ p.b ≠ 0` The field is orthogonal to the image of J. |

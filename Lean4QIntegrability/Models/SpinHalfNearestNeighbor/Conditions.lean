@@ -59,4 +59,22 @@ def xyzZeroField (p : Parameters) : Prop :=
 def xyzNonzeroField (p : Parameters) : Prop :=
   symmetricExchange p ∧ p.J.rank = 3 ∧ distinctEigenvalues p = 3 ∧ p.b ≠ 0
 
+def chiralFullRankAxial (p : Parameters) : Prop :=
+  nonsymmetricExchange p ∧ p.J.det ≠ 0 ∧
+    p.J * p.J.transpose = p.J.transpose * p.J ∧
+    (p.J - p.J.transpose).mulVec p.b = 0
+
+def chiralFullRankNonaxial (p : Parameters) : Prop :=
+  nonsymmetricExchange p ∧ p.J.det ≠ 0 ∧
+    (p.J * p.J.transpose ≠ p.J.transpose * p.J ∨
+      (p.J - p.J.transpose).mulVec p.b ≠ 0)
+
+def chiralPlanarNormalField (p : Parameters) : Prop :=
+  nonsymmetricExchange p ∧
+    ∃ n : Fin 3 → ℝ, n ≠ 0 ∧ p.J.mulVec n = 0 ∧ p.J.transpose.mulVec n = 0 ∧
+      ∃ t : ℝ, p.b = t • n
+
+def rankTwoDifferentKernels (p : Parameters) : Prop :=
+  p.J.rank = 2 ∧ ¬ (∀ v : Fin 3 → ℝ, p.J.mulVec v = 0 ↔ p.J.transpose.mulVec v = 0)
+
 end Lean4QIntegrability.SpinHalfNearestNeighbor
