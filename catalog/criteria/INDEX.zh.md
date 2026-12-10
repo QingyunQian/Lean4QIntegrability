@@ -61,6 +61,23 @@ $$
 
 ## 标为不可积
 
+### [Hokkyo 不可积性判据](hokkyo_nonintegrability.zh.md)
+
+`HokkyoNonintegrability` · 待形式化
+
+对于键相互作用满足单射性及二阶局域唯一性的周期最近邻链，本判据检验在每个充分长的环上，确切范围为三的每个算符与 Hamiltonian 的对易子是否都具有大于二的范围。
+
+$$
+\exists B\in\mathbb N,\quad B\ge6\quad\land\quad
+\forall N\in S,\quad N\ge B\ \Longrightarrow\
+\bigl(\forall Q\in\mathcal L_{N,3},\quad
+[H_N,Q]\in\mathcal L_{N,2}\ \Longrightarrow\ Q\in\mathcal L_{N,2}\bigr).
+$$
+
+| 输入 | 单点自由度 | 边界 | 物理约束 | 相互作用范围 |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | 任意 | `periodic` | 无 | 至多 2 个连续格点 |
+
 ### [无超出相互作用范围的局域守恒量](no_higher_local_charges.zh.md)
 
 `NoHigherLocalCharges` · Lean 声明：`periodic` [`NoHigherLocalCharges.periodic`](../../Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean)；`openFree` [`NoHigherLocalCharges.openFree`](../../Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean)

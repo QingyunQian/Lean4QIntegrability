@@ -11,7 +11,7 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 | Object | Registered | Fully stated | Formalized | Proved | Verified |
 | --- | --- | --- | --- | --- | --- |
 | Models | 3 | 3 | 2 |  |  |
-| Criteria | 4 | 4 | 3 |  |  |
+| Criteria | 5 | 5 | 3 |  |  |
 | Expected results | 27 | 27 | 27 | 17 | 17 |
 | Model specializations | 3 | 3 | 1 | 1 | 1 |
 | Criterion relations | 2 | 2 | 2 | 2 | 2 |
@@ -32,6 +32,7 @@ These models have complete specifications and await Lean declarations. [Submit a
 
 These criteria have complete specifications and await Lean declarations. [Submit a Lean criterion](Lean4QIntegrability/Criteria/README.md)
 
+- [Hokkyo nonintegrability criterion](catalog/criteria/hokkyo_nonintegrability.md) (`HokkyoNonintegrability`)
 - [Conserved quantity of exact range three](catalog/criteria/three_local_conserved_quantity.md) (`ThreeLocalConservedQuantity`)
 
 ### Propositions awaiting proof
@@ -73,6 +74,7 @@ A criterion specifies its scope and condition. Its label records whether the lit
 
 | Criterion | ID | Lean declaration by boundary |
 | --- | --- | --- |
+| [Hokkyo nonintegrability criterion](catalog/criteria/hokkyo_nonintegrability.md) | `HokkyoNonintegrability` | Awaiting formalization |
 | [Absence of local conserved quantities beyond the interaction range](catalog/criteria/no_higher_local_charges.md) | `NoHigherLocalCharges` | `periodic` [`NoHigherLocalCharges.periodic`](Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean); `openFree` [`NoHigherLocalCharges.openFree`](Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean) |
 
 ## Expected results

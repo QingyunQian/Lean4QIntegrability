@@ -11,7 +11,7 @@
 | 对象 | 已登记 | 表述完整 | 已形式化 | 已有证明 | 已验收 |
 | --- | --- | --- | --- | --- | --- |
 | 模型 | 3 | 3 | 2 |  |  |
-| 判据 | 4 | 4 | 3 |  |  |
+| 判据 | 5 | 5 | 3 |  |  |
 | 预期结果 | 27 | 27 | 27 | 17 | 17 |
 | 模型之间的特化 | 3 | 3 | 1 | 1 | 1 |
 | 判据之间的关系 | 2 | 2 | 2 | 2 | 2 |
@@ -32,6 +32,7 @@
 
 这些判据的自然语言表述已完整，还没有 Lean 表述。写法见[提交判据的 Lean 表述](Lean4QIntegrability/Criteria/README.zh.md)。
 
+- [Hokkyo 不可积性判据](catalog/criteria/hokkyo_nonintegrability.zh.md)（`HokkyoNonintegrability`）
 - [确切范围为三的局域守恒量](catalog/criteria/three_local_conserved_quantity.zh.md)（`ThreeLocalConservedQuantity`）
 
 ### 待证明的命题
@@ -73,6 +74,7 @@
 
 | 判据 | ID | 各边界的 Lean 声明 |
 | --- | --- | --- |
+| [Hokkyo 不可积性判据](catalog/criteria/hokkyo_nonintegrability.zh.md) | `HokkyoNonintegrability` | 待形式化 |
 | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md) | `NoHigherLocalCharges` | `periodic` [`NoHigherLocalCharges.periodic`](Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean)；`openFree` [`NoHigherLocalCharges.openFree`](Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean) |
 
 ## 预期结果

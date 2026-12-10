@@ -61,6 +61,23 @@ $$
 
 ## Labeled nonintegrable
 
+### [Hokkyo nonintegrability criterion](hokkyo_nonintegrability.md)
+
+`HokkyoNonintegrability` · Awaiting formalization
+
+On a periodic nearest-neighbor chain with injective bond interaction and two-local uniqueness, this criterion tests whether the commutator of every operator of exact range three with the Hamiltonian has range greater than two on all sufficiently long rings.
+
+$$
+\exists B\in\mathbb N,\quad B\ge6\quad\land\quad
+\forall N\in S,\quad N\ge B\ \Longrightarrow\
+\bigl(\forall Q\in\mathcal L_{N,3},\quad
+[H_N,Q]\in\mathcal L_{N,2}\ \Longrightarrow\ Q\in\mathcal L_{N,2}\bigr).
+$$
+
+| Input | On-site degrees of freedom | Boundary | Physical constraint | Interaction range |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | Any | `periodic` | None | At most 2 consecutive sites |
+
 ### [Absence of local conserved quantities beyond the interaction range](no_higher_local_charges.md)
 
 `NoHigherLocalCharges` · Lean declaration: `periodic` [`NoHigherLocalCharges.periodic`](../../Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean); `openFree` [`NoHigherLocalCharges.openFree`](../../Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean)

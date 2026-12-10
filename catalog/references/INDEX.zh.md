@@ -34,7 +34,7 @@
 
 公式和定理的编号依据：arXiv v3。
 
-引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md) · [XXZ 链](../models/xxz.zh.md)
+引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md) · [XXZ 链](../models/xxz.zh.md) · [Hokkyo 不可积性判据](../criteria/hokkyo_nonintegrability.zh.md)
 
 ## Hokkyo 2026
 
