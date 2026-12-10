@@ -17,3 +17,7 @@ zh = "5f5c59b4b73c29f99b6e74f047c516508db0fa8b59e5b491700ee4dfb639ea55"
 ["/conserved-quantity-of-exact-range-three/sources-and-rationale"]
 en = "f281ade9de314293adce1e54f2f1fba6b961ac991b72a00561b16adc4f584fce"
 zh = "aa837fce6afa40f342277d6d8e0931da5967d4dfac2346bf9d71cb854045b586"
+
+["/conserved-quantity-of-exact-range-three/lean-correspondence"]
+en = "de1dac9c5feaeca30883270c4c59cdfd11e0daf915d3b13ddcb69928cae9a623"
+zh = "457b108807f324789b95d777353c18ea8d6b040263e2a8ad446aba6640f7b1eb"
