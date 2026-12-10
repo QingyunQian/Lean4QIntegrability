@@ -21,6 +21,16 @@
 
 引用它的表述：[均匀最近邻自旋 1/2 链](../models/spin_half_nearest_neighbor.zh.md) · [无超出相互作用范围的局域守恒量](../criteria/no_higher_local_charges.zh.md)
 
+## Fagotti 2017
+
+`Fagotti2017` · Maurizio Fagotti. *Charges and currents in quantum spin chains: late-time dynamics and spontaneous currents*. Journal of Physics A: Mathematical and Theoretical 50, 034005 (2017). · [doi:10.1088/1751-8121/50/3/034005](https://doi.org/10.1088/1751-8121/50/3/034005) · [arXiv:1608.02869](https://arxiv.org/abs/1608.02869)
+
+公式和定理的编号依据：arXiv v2。
+
+引用它的预期结果：
+- [`SpinHalfNearestNeighbor` × `chiralPlanarNormalField` × `LocalConservedQuantityHierarchy`（`periodic`），第 2.2.1 节，式 (2.20)–(2.21)](https://arxiv.org/pdf/1608.02869v2#page=8)
+- [`SpinHalfNearestNeighbor` × `chiralPlanarNormalField` × `NoHigherLocalCharges`（`periodic`），第 2.2.1 节，式 (2.20)–(2.21)](https://arxiv.org/pdf/1608.02869v2#page=8)
+
 ## Fan 等 2026
 
 `Fan2026` · Wen-Ming Fan、Kun Hao、Yang-Yang Chen、Xiao-Hui Wang、Kun Zhang、Vladimir Korepin. *Minimal nonintegrable models with three-site interactions*. arXiv:2602.07867 (2026). · [arXiv:2602.07867](https://arxiv.org/abs/2602.07867)
@@ -56,6 +66,8 @@
 引用它的预期结果：
 - [`SpinHalfNearestNeighbor` × `chiralFullRankNonaxial` × `NoHigherLocalCharges`（`periodic`），第 II.2 节定理 1 和 2](https://arxiv.org/html/2501.18400v3#S2.SS2)
 - [`SpinHalfNearestNeighbor` × `chiralFullRankNonaxial` × `LocalConservedQuantityHierarchy`（`periodic`），第 II.2 节定理 1 和 2](https://arxiv.org/html/2501.18400v3#S2.SS2)
+- [`SpinHalfNearestNeighbor` × `rankTwoDifferentKernels` × `NoHigherLocalCharges`（`periodic`），第 II.2 节定理 1 和 2](https://arxiv.org/html/2501.18400v3#S2)
+- [`SpinHalfNearestNeighbor` × `rankTwoDifferentKernels` × `LocalConservedQuantityHierarchy`（`periodic`），第 II.2 节定理 1 和 2](https://arxiv.org/html/2501.18400v3#S2)
 
 ## Hokkyo 2026
 

@@ -21,6 +21,16 @@ Formulas and theorems are numbered as in: arXiv v3.
 
 Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_neighbor.md) · [Absence of local conserved quantities beyond the interaction range](../criteria/no_higher_local_charges.md)
 
+## Fagotti 2017
+
+`Fagotti2017` · Maurizio Fagotti. *Charges and currents in quantum spin chains: late-time dynamics and spontaneous currents*. Journal of Physics A: Mathematical and Theoretical 50, 034005 (2017). · [doi:10.1088/1751-8121/50/3/034005](https://doi.org/10.1088/1751-8121/50/3/034005) · [arXiv:1608.02869](https://arxiv.org/abs/1608.02869)
+
+Formulas and theorems are numbered as in: arXiv v2.
+
+Expected results:
+- [`SpinHalfNearestNeighbor` × `chiralPlanarNormalField` × `LocalConservedQuantityHierarchy` (`periodic`), § 2.2.1, Eqs. (2.20)–(2.21)](https://arxiv.org/pdf/1608.02869v2#page=8)
+- [`SpinHalfNearestNeighbor` × `chiralPlanarNormalField` × `NoHigherLocalCharges` (`periodic`), § 2.2.1, Eqs. (2.20)–(2.21)](https://arxiv.org/pdf/1608.02869v2#page=8)
+
 ## Fan et al. 2026
 
 `Fan2026` · Wen-Ming Fan, Kun Hao, Yang-Yang Chen, Xiao-Hui Wang, Kun Zhang and Vladimir Korepin. *Minimal nonintegrable models with three-site interactions*. arXiv:2602.07867 (2026). · [arXiv:2602.07867](https://arxiv.org/abs/2602.07867)
@@ -56,6 +66,8 @@ Cited by: [Uniform nearest-neighbor spin-1 chain](../models/spin_one_nearest_nei
 Expected results:
 - [`SpinHalfNearestNeighbor` × `chiralFullRankNonaxial` × `NoHigherLocalCharges` (`periodic`), § II.2, Theorems 1 and 2](https://arxiv.org/html/2501.18400v3#S2.SS2)
 - [`SpinHalfNearestNeighbor` × `chiralFullRankNonaxial` × `LocalConservedQuantityHierarchy` (`periodic`), § II.2, Theorems 1 and 2](https://arxiv.org/html/2501.18400v3#S2.SS2)
+- [`SpinHalfNearestNeighbor` × `rankTwoDifferentKernels` × `NoHigherLocalCharges` (`periodic`), § II.2, Theorems 1 and 2](https://arxiv.org/html/2501.18400v3#S2)
+- [`SpinHalfNearestNeighbor` × `rankTwoDifferentKernels` × `LocalConservedQuantityHierarchy` (`periodic`), § II.2, Theorems 1 and 2](https://arxiv.org/html/2501.18400v3#S2)
 
 ## Hokkyo 2026
 
