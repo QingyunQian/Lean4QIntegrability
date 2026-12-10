@@ -16,21 +16,21 @@
       "tasks/lean_review/pipeline.py": "bda506229d614c4c48fcf0b109b14815a1b59d464e3a1b2b4104a3bdc2c88b52",
       "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
       "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
-      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/conditions/isingMixed.lean": "2e71d8e3b8199168dd69145a632e566eb7b54e1f2d3b7d3b7c1d561f6ad204aa",
+      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/conditions/isingMixed.lean": "ec69477227c12a6e0523c3e750c2569f12526eee7032b4cb1e1cfece4332cf86",
       "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
       "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
       "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
       "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
     },
     "stages": {
-      "reference": "68143d266e2f932b866cf9eefbf576df5c6f894bc96fd229452c57a7e41c3da6",
-      "definition": "5b917cb39999eb898e6de121d8141f1082e54212d1d682a38ef6676991e71239",
-      "reveal": "f0e19677f67302eb76b99a4bed5526d1e738edc75cf84540af86a21e7afb938d"
+      "reference": "3f5262329f69fd0080290ebd9281c187c17ee9dbf8244ae0951269662007d74e",
+      "definition": "822f94bfbcdb8f2bb3c504ca6ad0cff495e3bb14feb5b4d433f28e28af761e74",
+      "reveal": "b99c0f9dfb476983d125a8ee7a816d8b2cfd19496ca4b7c0656cc4db2e3cc2bc"
     },
     "result": {
       "binding": {
         "sections": {
-          "Parameters and subdomains": "48555a86e183cbe158b168e6b5c50b6eedbf4e41f12c7f2bb6ccaebe89ce410a",
+          "Parameters and subdomains": "d1b1dfe0dd79676907301e357e644aa37e595f077c8e5faf39835efed823b35b",
           "Subdomain": "833aca0c006d55f978a9eb5bd1976e3a3cc155390cacb50819919a401aa7eb24",
           "Lean notes": "37bc469c1d07b3181df480c7acb8d7dcb1b8f1bb6e0a64b9305ba8e5a63e5780"
         },
@@ -71,7 +71,7 @@
         }
       },
       "kernel": {
-        "reference": "fun (p : Parameters) => (∀ i j : Fin 3, p.J i j = p.J j i) ∧ ∃ k : Fin 3, (∀ j : Fin 3, ∃ a : ℝ, ∀ i : Fin 3, p.J i j = a * p.J i k) ∧ (¬ ∃ a : ℝ, ∀ i : Fin 3, p.b i = a * p.J i k) ∧ p.b 0 * p.J 0 k + p.b 1 * p.J 1 k + p.b 2 * p.J 2 k ≠ 0",
+        "reference": "fun (p : Parameters) => ∃ (u : Fin 3 → ℝ) (c : ℝ), c ≠ 0 ∧ (∀ i j : Fin 3, p.J i j = c * u i * u j) ∧ (p.b 0 * u 0 + p.b 1 * u 1 + p.b 2 * u 2 ≠ 0) ∧ ¬ (∃ t : ℝ, ∀ i : Fin 3, p.b i = t * u i)",
         "sizes": {
           "reference": null,
           "registered": null,
@@ -89,17 +89,17 @@
         "condition": {
           "status": "match",
           "location": "isingMixed row and Parameters.mk",
-          "evidence": "The kernel-proved reference requires exactly symmetric rank-one J with b outside both im J and its orthogonal complement. Parameters.mk accepts every real 3×3 matrix and three-component real vector."
+          "evidence": "The predicate requires exactly a symmetric rank-one J and a field b outside both im J and its orthogonal complement. Parameters.mk accepts every real 3×3 matrix and real three-vector."
         },
         "sizes": {
           "status": "match",
           "location": "Parameters and subdomains; registered_sizes",
-          "evidence": "The specification says the row applies at every allowed size of either boundary. registered_sizes is null, so every model chain length is admitted."
+          "evidence": "The row applies at every allowed size of either boundary, and registered_sizes is null."
         },
         "lean_crosswalk": {
           "status": "match",
-          "location": "Lean notes for isingMixed and its definition",
-          "evidence": "The definition has the four stated conjuncts. symmetricExchange tests matrix symmetry, fieldInImage means Jv = b for some v, and fieldPerpImage means (Jv) · b = 0 for every v. Negating both field predicates gives exactly the stated exclusions."
+          "location": "Lean notes for SpinHalfNearestNeighbor.isingMixed",
+          "evidence": "The definition has the four stated conjuncts. fieldInImage means Jv = b for some v, and fieldPerpImage means (Jv) · b = 0 for every v. Negating both gives the stated exclusions."
         }
       }
     },
@@ -108,5 +108,5 @@
       "findings": []
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEArmzxH7c5kkC0v3bKMq13JPyXBgB+mt68GDL\ntch1uSE1kqKjg1co2T8PcPYq/rORKED4jNlVW9J2njdYHUGncC\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEChr3+I16fJalpPoLXEWY3/PxzQe1h6DqDzRs\n48+O/9btZjQU635xYhcTn0Two+teGMMizb2vGBePMPG0JuDzQB\n-----END SSH SIGNATURE-----\n"
 }

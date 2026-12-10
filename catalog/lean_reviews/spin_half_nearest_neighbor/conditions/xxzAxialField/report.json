@@ -16,21 +16,21 @@
       "tasks/lean_review/pipeline.py": "bda506229d614c4c48fcf0b109b14815a1b59d464e3a1b2b4104a3bdc2c88b52",
       "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
       "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
-      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/conditions/xxzAxialField.lean": "2336554d7a8fd4c3715c8d4cd4af8f76bccacfaa7855a408019b73e053598da6",
+      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/conditions/xxzAxialField.lean": "26b9771e8ef92565be9eafc944896fac1aeddfc1fedf2778e1c0a4265f06b9b9",
       "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
       "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
       "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
       "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
     },
     "stages": {
-      "reference": "0abe0353f665b8394b0c188bc095ab00a7740c115aae10ed0690a2e9fb8a0d74",
-      "definition": "c29695cedda42f84101a00cbe6a5aeaf14b60047845e9eb7e6ba4b8719399144",
-      "reveal": "7681b9fa0443459d4e808a9eacfbec8f3092a0195eb95deddf0214ee186b9ac0"
+      "reference": "9ce40898f0d908961127296f93a2c8ccfdb60a6d9c5090798c9265a4c28164a0",
+      "definition": "3c43f13cd6c24e80ab1a070f71cd64b152e1a5bda42c40e1eb3ee180fae79435",
+      "reveal": "a6c4132f2273b51555031c987406aaa0269a3805718e3f59a11a9919ef0e8e9e"
     },
     "result": {
       "binding": {
         "sections": {
-          "Parameters and subdomains": "48555a86e183cbe158b168e6b5c50b6eedbf4e41f12c7f2bb6ccaebe89ce410a",
+          "Parameters and subdomains": "d1b1dfe0dd79676907301e357e644aa37e595f077c8e5faf39835efed823b35b",
           "Subdomain": "5c63bb21613a657075efb21d65322b0f70bb07fbd79f26b9ba4d9ec99d67967a",
           "Lean notes": "84a04aa62c966bec9cb3365fa65c019fc8178aa21a34fe505d0e1d16d0e2fcdd"
         },
@@ -71,7 +71,7 @@
         }
       },
       "kernel": {
-        "reference": "fun (p : Parameters) => ∃ (a c t : ℝ) (u : Fin 3 → ℝ), a ≠ 0 ∧ c ≠ 0 ∧ a ≠ c ∧ u 0 * u 0 + u 1 * u 1 + u 2 * u 2 = 1 ∧ (∀ i, p.J i i = a + (c - a) * u i * u i) ∧ (∀ i j, i ≠ j → p.J i j = (c - a) * u i * u j) ∧ (∀ i, p.b i = t * u i)",
+        "reference": "fun (p : Parameters) => ∃ a c : ℝ, a ≠ 0 ∧ c ≠ 0 ∧ a ≠ c ∧ ∃ u : Fin 3 → ℝ, u 0 * u 0 + u 1 * u 1 + u 2 * u 2 = 1 ∧ (∀ i j : Fin 3, (i = j → p.J i j = a + (c - a) * u i * u j) ∧ (i ≠ j → p.J i j = (c - a) * u i * u j)) ∧ ∃ t : ℝ, ∀ i : Fin 3, p.b i = t * u i",
         "sizes": {
           "reference": null,
           "registered": null,
@@ -89,7 +89,7 @@
         "condition": {
           "status": "match",
           "location": "xxzAxialField row and Parameters.mk",
-          "evidence": "The kernel-proved equivalence gives exactly symmetric rank-three J with two distinct eigenvalues and b in the simple eigenspace, including b = 0. The constructor accepts every real 3×3 matrix and real three-vector."
+          "evidence": "The kernel-proved reference admits exactly symmetric rank-three J with two distinct eigenvalues and b in the simple eigenspace, including b = 0. Parameters.mk imposes no additional condition."
         },
         "sizes": {
           "status": "match",
@@ -98,8 +98,8 @@
         },
         "lean_crosswalk": {
           "status": "match",
-          "location": "Lean notes for xxzAxialField; distinctEigenvalues and fieldOnSimpleAxis",
-          "evidence": "The predicate has the four stated conjuncts. distinctEigenvalues counts the real characteristic roots after removing duplicates. fieldOnSimpleAxis requires Jb = λb for a real root λ of multiplicity one, an equation satisfied by b = 0."
+          "location": "xxzAxialField, symmetricExchange, distinctEigenvalues, fieldOnSimpleAxis",
+          "evidence": "The definition has the four stated conjuncts. symmetricExchange tests matrix symmetry. distinctEigenvalues counts the real characteristic roots after removing duplicates. fieldOnSimpleAxis requires Jb = λb for a real root λ of multiplicity one, an equation satisfied by b = 0."
         }
       }
     },
@@ -108,5 +108,5 @@
       "findings": []
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEC5pQy09pMltCiujZN+kJODR4E6mmzL9i5kpw\nxCwSwVgt1brIgCM/2vmoU6OMOg42OIATM2SqOHU93dy55QpvkD\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDC9SUULEqkGXdYvkDD4m5ZYaV2rhJT4WO9WU\nLR0lR44MK5l04dibiy0YDEaPYEguH3EPLv4jAA9/pzuGLlFS4A\n-----END SSH SIGNATURE-----\n"
 }

@@ -5,7 +5,7 @@
     "declaration": "SpinHalfNearestNeighbor.xyInPlaneComponent",
     "binding": {
       "sections": {
-        "Parameters and subdomains": "48555a86e183cbe158b168e6b5c50b6eedbf4e41f12c7f2bb6ccaebe89ce410a",
+        "Parameters and subdomains": "d1b1dfe0dd79676907301e357e644aa37e595f077c8e5faf39835efed823b35b",
         "Subdomain": "27bd2b3c9ea13f49da45433e7e3328c184df8ea9e2d7cbebb53331c33bf12f7b",
         "Lean notes": "aa354730ccb83feb47d6814bdd9bccc9b275e896b053b4ab7e6b8da72dce9602"
       },
@@ -43,9 +43,9 @@
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
       }
     },
-    "reference_sha256": "710da7008af65b27845b046d67923a4a23bea9fbc6360ae689d67c11b3dae1f8",
+    "reference_sha256": "42fecffa64164a37be6dba055d243b04911bdd9eee83d21e435a2bf1ed7f76f0",
     "kernel": {
-      "reference": "fun (p : Parameters) => (∀ i j, p.J i j = p.J j i) ∧ (∃ i j k l, p.J i k * p.J j l ≠ p.J i l * p.J j k) ∧ (p.J 0 0 * (p.J 1 1 * p.J 2 2 - p.J 1 2 * p.J 2 1) - p.J 0 1 * (p.J 1 0 * p.J 2 2 - p.J 1 2 * p.J 2 0) + p.J 0 2 * (p.J 1 0 * p.J 2 1 - p.J 1 1 * p.J 2 0) = 0) ∧ (∃ i, p.J i 0 * p.b 0 + p.J i 1 * p.b 1 + p.J i 2 * p.b 2 ≠ 0)",
+      "reference": "fun (p : Parameters) => (∀ i j : Fin 3, p.J i j = p.J j i) ∧ (p.J 0 0 * (p.J 1 1 * p.J 2 2 - p.J 1 2 * p.J 2 1) - p.J 0 1 * (p.J 1 0 * p.J 2 2 - p.J 1 2 * p.J 2 0) + p.J 0 2 * (p.J 1 0 * p.J 2 1 - p.J 1 1 * p.J 2 0) = 0) ∧ (∃ i j k l : Fin 3, p.J i k * p.J j l ≠ p.J i l * p.J j k) ∧ (∃ i : Fin 3, p.J i 0 * p.b 0 + p.J i 1 * p.b 1 + p.J i 2 * p.b 2 ≠ 0)",
       "sizes": {
         "reference": null,
         "registered": null,
@@ -60,5 +60,5 @@
       }
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECsUwYBm2XKhhQu+Felidyz5WOipQTdaKvkIt\nR76nhSOwPQ0qSHCIwWbDUkfpFRHrf2DHuP39W7pC5gsVSNPycE\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAcM0jtMRiVAwMLeTxTKuJ/VBnV7FuNY+rW5S\nqEJbEFIrZCP0QpJKpFEnV+j80Sxusy5EC9735NwDUVS4inpZoJ\n-----END SSH SIGNATURE-----\n"
 }

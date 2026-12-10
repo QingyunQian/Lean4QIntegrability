@@ -1,29 +1,29 @@
 {
   "payload": {
     "stage": "reveal",
-    "parent": "55028de4f5df176b8b4a17ac5621e937b8e160e92a83ca76067eadeec4df64a2",
-    "prompt_sha256": "8bf6e20eed0af68d36dbb460b35ee1c5a0f66645ea3e9d39a392ad2ea4b90919",
+    "parent": "571583216fd896132900bb461cd0c1287726bca53aa6f312541daf4e2a6f1553",
+    "prompt_sha256": "40c9bc9bafffb8025a64233ce549d4b50f3472275c2d545b588da8d9368a32bc",
     "model": "gpt-6.2-astra",
-    "session": "01a2516c-b992-76a1-91ed-dab9ba344625",
+    "session": "01a2607a-d3b6-7561-a2f9-7778081e8160",
     "answer": {
       "checks": {
         "condition": {
           "status": "match",
           "location": "symmetricExchange row, exact condition S",
-          "evidence": "The kernel proved equivalence to J i j = J j i for every pair of axes, exactly the stated symmetry. The constructor accepts any real three-component field b."
+          "evidence": "The kernel proved equivalence to entrywise symmetry of J, exactly the stated condition J = Jᵀ. The constructor accepts every real three-vector b."
         },
         "sizes": {
           "status": "match",
-          "location": "Parameters and subdomains, “every allowed size of either boundary”",
-          "evidence": "registered_sizes is null, so the subdomain admits every chain length of the model."
+          "location": "Parameters and subdomains, size scope",
+          "evidence": "The row applies at every allowed size of either boundary, and registered_sizes is null."
         },
         "lean_crosswalk": {
           "status": "match",
           "location": "Lean notes, symmetricExchange row",
-          "evidence": "SpinHalfNearestNeighbor.symmetricExchange applies Matrix.IsSymm to p.J, exactly as the note states with p.J.IsSymm."
+          "evidence": "The named predicate SpinHalfNearestNeighbor.symmetricExchange has body Matrix.IsSymm (Parameters.J p), exactly the noted p.J.IsSymm."
         }
       }
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEArl7A4HCS6BgiPE1WNlwd0ibJ9/GA85MRsd4\nM6wV/GgBjr/N4oyNXuoj0iYQ5XdOlth+n4QYRSccdvYF04fgkF\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAVEfaYkZao0Lg/Gc1dDD+jfSyXmIfHS2tIj0\nt8d6Zdra84/LEEhyLcRyvZTYhVVVUEAEtSPUuz/14pjMuJhK8H\n-----END SSH SIGNATURE-----\n"
 }

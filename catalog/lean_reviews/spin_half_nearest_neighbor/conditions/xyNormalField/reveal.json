@@ -1,29 +1,29 @@
 {
   "payload": {
     "stage": "reveal",
-    "parent": "03221776860e0c7d80774d0c60570fddbf7929a3323e3f224f7835eb56b51320",
-    "prompt_sha256": "7c0407e368ede060d7be734faa21e00a8f0dac85d78e5aef068cf9ae77e31491",
+    "parent": "e4dc442efb38c5207504199f1ce51cf51abeea0bcccffd6175457e0e1000ab7b",
+    "prompt_sha256": "ba09bd6c1614ba0b9fae06741d390d1c04094c10e36db3f11d2cea7da7f8e680",
     "model": "gpt-6.2-astra",
-    "session": "01a2516d-5c6e-7021-a191-ca3ea4170bcd",
+    "session": "01a2607b-1891-71b1-aea3-b696b0a12f3f",
     "answer": {
       "checks": {
         "condition": {
           "status": "match",
           "location": "xyNormalField row and Parameters.mk",
-          "evidence": "The predicate requires exactly symmetric J, rank J = 2, and Jb = 0, which permits zero field. The constructor accepts every real 3×3 matrix and real three-vector."
+          "evidence": "The predicate requires exactly symmetric J, rank two and Jb = 0, which includes zero field. The constructor accepts every real 3×3 matrix and real three-vector."
         },
         "sizes": {
           "status": "match",
           "location": "Parameters and subdomains; registered_sizes",
-          "evidence": "The specification says the row applies “at every allowed size of either boundary,” and registered_sizes is null."
+          "evidence": "The row applies at every allowed chain length, and registered_sizes is null."
         },
         "lean_crosswalk": {
           "status": "match",
-          "location": "Lean notes for xyNormalField; SpinHalfNearestNeighbor.xyNormalField",
-          "evidence": "The registered body is exactly symmetricExchange p ∧ p.J.rank = 2 ∧ p.J.mulVec p.b = 0. Its symmetricExchange dependency tests Matrix.IsSymm p.J."
+          "location": "Lean notes for SpinHalfNearestNeighbor.xyNormalField",
+          "evidence": "The definition is exactly symmetricExchange p ∧ p.J.rank = 2 ∧ p.J.mulVec p.b = 0, and symmetricExchange p unfolds to Matrix.IsSymm p.J."
         }
       }
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBATcE1PFNy6dE67aHd2OpUIp5h7BmTMYmbwq\nY/CIliAYRnYTMATncGSR0V7KaidJMIkMt4RzNdBZVMMaUfDkIO\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEC7dBhzwFBPEjwwsf+/PXfUqBUeHxRpPgD97Z\neyCJHhCTB1ZJ5SN1M2c0AQRSTVA8p4YAfA6sOBytgbAHYVYAEH\n-----END SSH SIGNATURE-----\n"
 }

@@ -16,21 +16,21 @@
       "tasks/lean_review/pipeline.py": "bda506229d614c4c48fcf0b109b14815a1b59d464e3a1b2b4104a3bdc2c88b52",
       "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
       "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
-      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/conditions/xxzOffAxisField.lean": "75e7ab3c8da99a03fba70e4d87f2030059c464c6c3df155cfcad61b4e4d5f97a",
+      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/conditions/xxzOffAxisField.lean": "d6f7799967f0fea2ed4fff95d9236fd27002b1f511824dcf6e4970ca6ff9fdae",
       "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
       "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
       "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
       "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
     },
     "stages": {
-      "reference": "6d9cd0be639a445440aac105a16766656b9efb612984953c4d7638968ff7d02a",
-      "definition": "71d6986a58e281705f5fbdc37de15e06c3aea709d3d2cc01f6c84dba5b13ef5b",
-      "reveal": "c8059e8547d83197e3c8fed99ec14b255ce641ea4f7b2fafb73a3d0464d66ac7"
+      "reference": "5cbef0652120527bb8608c7aeddb6ee6f827481cd65a110a5fb498c0cd8bd572",
+      "definition": "0661848312b686dcc51bfdb4bbd0f7a4d3776cf3255fb3275b87e0b387634c85",
+      "reveal": "d8808ed764243c3f86bf7023e3191adf709107b56c2d060a495d4c424d6cc262"
     },
     "result": {
       "binding": {
         "sections": {
-          "Parameters and subdomains": "48555a86e183cbe158b168e6b5c50b6eedbf4e41f12c7f2bb6ccaebe89ce410a",
+          "Parameters and subdomains": "d1b1dfe0dd79676907301e357e644aa37e595f077c8e5faf39835efed823b35b",
           "Subdomain": "3890c5830a42cdd748c5b97ebfc61803c2920e106d0aaf4f33618b588b96ec49",
           "Lean notes": "5e9b21f85dba4dad520e2e715c21592866bbb1ddd547fce1b0b27ff68be99b0e"
         },
@@ -71,7 +71,7 @@
         }
       },
       "kernel": {
-        "reference": "fun (p : Parameters) => ∃ (a c : ℝ) (u : Fin 3 → ℝ), u 0 * u 0 + u 1 * u 1 + u 2 * u 2 = 1 ∧ a ≠ 0 ∧ c ≠ 0 ∧ a ≠ c ∧ (∀ i, p.J i i = a + (c - a) * u i * u i) ∧ (∀ i j, i ≠ j → p.J i j = (c - a) * u i * u j) ∧ (∃ i j, p.b i * u j ≠ p.b j * u i)",
+        "reference": "fun (p : Parameters) => ∃ (a c : ℝ) (u : Fin 3 → ℝ), a ≠ 0 ∧ c ≠ 0 ∧ a + c ≠ 0 ∧ u 0 * u 0 + u 1 * u 1 + u 2 * u 2 = 1 ∧ (∀ i j : Fin 3, p.J i j = (if i = j then a else 0) + c * u i * u j) ∧ ¬ (∃ t : ℝ, ∀ i : Fin 3, p.b i = t * u i)",
         "sizes": {
           "reference": null,
           "registered": null,
@@ -89,17 +89,17 @@
         "condition": {
           "status": "match",
           "location": "xxzOffAxisField row and Parameters.mk",
-          "evidence": "The kernel-proved equivalence covers exactly symmetric rank-three J with two distinct eigenvalues and b outside the simple eigenspace. Parameters.mk accepts every real 3×3 matrix and real three-vector."
+          "evidence": "The kernel-proved equivalence gives exactly symmetric rank-three J with two distinct eigenvalues and b outside the simple eigenspace. Parameters.mk accepts every real 3×3 matrix and real three-vector."
         },
         "sizes": {
           "status": "match",
-          "location": "“at every allowed size of either boundary” and registered_sizes",
-          "evidence": "The row admits every model chain length, and registered_sizes is null."
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification says the row applies at every allowed size of either boundary. registered_sizes is null."
         },
         "lean_crosswalk": {
           "status": "match",
-          "location": "xxzOffAxisField, symmetricExchange, distinctEigenvalues and fieldOnSimpleAxis",
-          "evidence": "The predicate uses the four stated conjuncts. symmetricExchange tests matrix symmetry. distinctEigenvalues counts real characteristic roots after removing duplicates. fieldOnSimpleAxis tests Jb = λb for a real root of multiplicity one, an equation satisfied by the zero vector."
+          "location": "xxzOffAxisField, symmetricExchange, distinctEigenvalues, and fieldOnSimpleAxis",
+          "evidence": "The registered conjunction matches the notes. symmetricExchange tests matrix symmetry, and distinctEigenvalues counts the real characteristic roots after removing duplicates. fieldOnSimpleAxis tests Jb = λb for a real root λ of multiplicity one, so its eigenspace includes b = 0."
         }
       }
     },
@@ -108,5 +108,5 @@
       "findings": []
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECg0XGGhUZEDHobxi3XRoB4X36srFPtie/h/p\nDQzRurU8xQTq1YomgN7ugU94m2NoCKZWz8W8EcGpurbZr6UFMB\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECZpswDMaoWcDzmU9rrLEGiOQS5w7NbIany5d\nWwFirK7IMth+KQAgHanfopw/+EBNTsnxyAUDDSmszYrJ29gnwN\n-----END SSH SIGNATURE-----\n"
 }

@@ -16,21 +16,21 @@
       "tasks/lean_review/pipeline.py": "bda506229d614c4c48fcf0b109b14815a1b59d464e3a1b2b4104a3bdc2c88b52",
       "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
       "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
-      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/conditions/isingLongitudinal.lean": "94bc91a206867815e2381206edc71fdd70a485050a3899d4299060655eacd16a",
+      "tasks/lean_review/targets/spin_half/spin_half_nearest_neighbor/conditions/isingLongitudinal.lean": "88caf4568347fe9aed371024df5c0a2e7758dcc10ca9afccda6b5b4087789e89",
       "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
       "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
       "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
       "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
     },
     "stages": {
-      "reference": "33dd2a53c25e8a556c5564c1645a4e767e58b53959affbafcfd0859f3b5353a2",
-      "definition": "248207e12743941aeb6ca174e1a26861d380eaebca28544d911b4d46944a5bd3",
-      "reveal": "7cef29c81ac2365e5231bce931800e0eeadc044d3dc54b1cab0eba09d8e99b26"
+      "reference": "ef8db07e476259fed648736884722f71b3cfd78585f5ecd8e9cd30726e002405",
+      "definition": "64d851ed56abd93fc3d86eb99ad66abc49fc2a5f26e6c907efaa27825611b45c",
+      "reveal": "85e5557f672ecb43fd396b29c38a3a8f355864b94390f2f3d6c4406abfb92f73"
     },
     "result": {
       "binding": {
         "sections": {
-          "Parameters and subdomains": "48555a86e183cbe158b168e6b5c50b6eedbf4e41f12c7f2bb6ccaebe89ce410a",
+          "Parameters and subdomains": "d1b1dfe0dd79676907301e357e644aa37e595f077c8e5faf39835efed823b35b",
           "Subdomain": "58a549779e55b44740b1c5e12357dd99339d1a4ccf5ca0d2228045e9076ac4b3",
           "Lean notes": "de89d3f5a7d034786836eac21faacbb96d0819adab5595f9c28f452051833884"
         },
@@ -70,7 +70,7 @@
         }
       },
       "kernel": {
-        "reference": "fun (p : Parameters) => (∀ i j : Fin 3, p.J i j = p.J j i) ∧ (∃ i j : Fin 3, p.J i j ≠ 0 ∧ (∀ k l : Fin 3, p.J i j * p.J k l = p.J i l * p.J k j) ∧ (∃ t : ℝ, ∀ k : Fin 3, p.b k = t * p.J k j))",
+        "reference": "fun (p : Parameters) => (∀ i j : Fin 3, p.J i j = p.J j i) ∧ (∃ i k : Fin 3, p.J i k ≠ 0 ∧ (∀ j l : Fin 3, p.J i k * p.J j l = p.J j k * p.J i l) ∧ (∃ t : ℝ, ∀ j : Fin 3, p.b j = t * p.J j k))",
         "sizes": {
           "reference": null,
           "registered": null,
@@ -88,17 +88,17 @@
         "condition": {
           "status": "match",
           "location": "isingLongitudinal row and Parameters.mk",
-          "evidence": "The predicate requires exactly a symmetric rank-one J and b in its image. The zero field qualifies because J maps zero to zero. Parameters.mk accepts all twelve real coefficients without further conditions."
+          "evidence": "The predicate requires exactly a symmetric rank-one J and b in its image. The zero field qualifies because J sends zero to zero. Parameters.mk accepts every real 3×3 matrix and three-component real vector."
         },
         "sizes": {
           "status": "match",
           "location": "Parameters and subdomains; registered_sizes",
-          "evidence": "The row applies at every allowed size of either boundary, and registered_sizes is null."
+          "evidence": "The row applies at every allowed size of either boundary. The null registration admits every chain length of the model."
         },
         "lean_crosswalk": {
           "status": "match",
-          "location": "Lean notes for SpinHalfNearestNeighbor.isingLongitudinal",
-          "evidence": "The definition has the three stated conjuncts. symmetricExchange tests Matrix.IsSymm, and fieldInImage requires a vector v with J.mulVec v = b, exactly membership in the image of J."
+          "location": "SpinHalfNearestNeighbor.isingLongitudinal, symmetricExchange, and fieldInImage",
+          "evidence": "The registered body is the conjunction stated in the notes. symmetricExchange tests Matrix.IsSymm, and fieldInImage requires a vector v with Jv = b, exactly membership in the image of J."
         }
       }
     },
@@ -107,5 +107,5 @@
       "findings": []
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDOclG/f5BtuQuTHS1bAVJWUVgLUM53mGSkHW\nssVW53413IiVs7CEKX+zlkzO+Xf52U7VVrLsju5+ivmaYcvA4O\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEC6/MQUFa3RkJm7bwO1xS7peJOsGfDTLpgnjh\naGssvNENchr+WpN4Tsua/Rx0jpCiGbnVI28/kjD24fI2At5QcL\n-----END SSH SIGNATURE-----\n"
 }

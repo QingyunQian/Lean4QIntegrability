@@ -5,7 +5,7 @@
     "declaration": "SpinHalfNearestNeighbor.isingLongitudinal",
     "binding": {
       "sections": {
-        "Parameters and subdomains": "48555a86e183cbe158b168e6b5c50b6eedbf4e41f12c7f2bb6ccaebe89ce410a",
+        "Parameters and subdomains": "d1b1dfe0dd79676907301e357e644aa37e595f077c8e5faf39835efed823b35b",
         "Subdomain": "58a549779e55b44740b1c5e12357dd99339d1a4ccf5ca0d2228045e9076ac4b3",
         "Lean notes": "de89d3f5a7d034786836eac21faacbb96d0819adab5595f9c28f452051833884"
       },
@@ -44,9 +44,9 @@
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
       }
     },
-    "reference_sha256": "33dd2a53c25e8a556c5564c1645a4e767e58b53959affbafcfd0859f3b5353a2",
+    "reference_sha256": "ef8db07e476259fed648736884722f71b3cfd78585f5ecd8e9cd30726e002405",
     "kernel": {
-      "reference": "fun (p : Parameters) => (∀ i j : Fin 3, p.J i j = p.J j i) ∧ (∃ i j : Fin 3, p.J i j ≠ 0 ∧ (∀ k l : Fin 3, p.J i j * p.J k l = p.J i l * p.J k j) ∧ (∃ t : ℝ, ∀ k : Fin 3, p.b k = t * p.J k j))",
+      "reference": "fun (p : Parameters) => (∀ i j : Fin 3, p.J i j = p.J j i) ∧ (∃ i k : Fin 3, p.J i k ≠ 0 ∧ (∀ j l : Fin 3, p.J i k * p.J j l = p.J j k * p.J i l) ∧ (∃ t : ℝ, ∀ j : Fin 3, p.b j = t * p.J j k))",
       "sizes": {
         "reference": null,
         "registered": null,
@@ -61,5 +61,5 @@
       }
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBZ4ZOnsg/y/0WzANKub1kyTnKx51XSgqb1OA\n3gs9wLyqdhKCkXqcD3tFiOl0Ul14WNBW782b9aXO5kiWf9/McN\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEC8C40Cbcej1V8Oai6ci7Xr0GqVEqLcem0lH/\nJAEkR1K3qAhh/lL+ty/F9ScPvzJn3TtIMEk/yM3Qz3/TGI4BEO\n-----END SSH SIGNATURE-----\n"
 }

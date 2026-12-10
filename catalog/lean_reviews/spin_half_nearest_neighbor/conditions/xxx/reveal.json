@@ -1,29 +1,29 @@
 {
   "payload": {
     "stage": "reveal",
-    "parent": "4bbba03e7209d68e5a46c87bb7f441bfb4e8e7810319b7ac43cec7766a6a55a9",
-    "prompt_sha256": "449b602b2d466e06e552a66d090489adeeb0cf268cd203faefb93e32c81b41d8",
+    "parent": "ad088e7f09271f52e889280783ea67612cf91cad064f43bf31eaf37958656d47",
+    "prompt_sha256": "5a14e0049a7507be958e54b0529ba2087e9b5d098929c34f1f44934d4df03748",
     "model": "gpt-6.2-astra",
-    "session": "01a2516d-5c6d-7580-a0ea-c87494aebd1e",
+    "session": "01a2607a-d3a9-74f2-9749-ab6d8f0a4741",
     "answer": {
       "checks": {
         "condition": {
           "status": "match",
           "location": "xxx row and SpinHalfNearestNeighbor.xxx",
-          "evidence": "A real symmetric 3×3 matrix has rank three and one distinct eigenvalue exactly when it is a nonzero scalar multiple of the identity. The kernel proved this equivalence for every parameter, and b is unrestricted."
+          "evidence": "A real symmetric 3×3 matrix of rank three with one distinct eigenvalue is exactly a nonzero scalar multiple of the identity. The kernel proved this equivalence for the registered predicate, and b is unrestricted as required by “in any field”."
         },
         "sizes": {
           "status": "match",
           "location": "Parameters and subdomains; registered_sizes",
-          "evidence": "The specification applies xxx at every allowed size of either boundary. registered_sizes is null, so every model chain length is admitted."
+          "evidence": "The specification says the row applies “at every allowed size of either boundary”, and registered_sizes is null."
         },
         "lean_crosswalk": {
           "status": "match",
           "location": "Lean notes for xxx; definitions of xxx, symmetricExchange and distinctEigenvalues",
-          "evidence": "xxx requires matrix symmetry, rank three and distinctEigenvalues equal to one. distinctEigenvalues counts the real roots of J’s characteristic polynomial after toFinset removes duplicates."
+          "evidence": "xxx conjoins symmetry of J, rank three and a distinct eigenvalue count of one. distinctEigenvalues converts the real roots of J's characteristic polynomial to a finset before counting, so each distinct root is counted once."
         }
       }
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAbDPmG9hFDH0f/cGEP5lPSAYX0hpAmn84ZEO\nVWamxLgW9XPV501d3Xf+zl2fozeqfKny0F03XNaxhwXUE+2BwC\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEA2jVUMKO1tsw9V8vASP8xhoDRo2LedTuk4Vl\nU9DIMSirIUoKo61KA+nZUbNqQcubong5elPqNHelgMQPCG7ToJ\n-----END SSH SIGNATURE-----\n"
 }

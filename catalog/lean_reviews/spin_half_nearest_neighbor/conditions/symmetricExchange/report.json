@@ -23,14 +23,14 @@
       "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
     },
     "stages": {
-      "reference": "b17b6531ac8b78bdae9923125d3b302959350338ea7ec0bb9887505119878e7d",
-      "definition": "55028de4f5df176b8b4a17ac5621e937b8e160e92a83ca76067eadeec4df64a2",
-      "reveal": "286f105cb40cb3bd726a509c84e6c8c29e67b922b51efc18450690df59a0b963"
+      "reference": "0d15c0b3029fc73b69a9c61491bc5a858898f15d822995bbd0ea326f1270ee0f",
+      "definition": "571583216fd896132900bb461cd0c1287726bca53aa6f312541daf4e2a6f1553",
+      "reveal": "6457df0ff08cfa3edd88800e32f952ddda5b29b668c0a440b19f5593302ebd71"
     },
     "result": {
       "binding": {
         "sections": {
-          "Parameters and subdomains": "48555a86e183cbe158b168e6b5c50b6eedbf4e41f12c7f2bb6ccaebe89ce410a",
+          "Parameters and subdomains": "d1b1dfe0dd79676907301e357e644aa37e595f077c8e5faf39835efed823b35b",
           "Subdomain": "6f01615d38ea8c24a41980937ee357335fe51fd5cfed21a9eababe408a592d0f",
           "Lean notes": "03ed4836d1afcb7fb99038eb22596bc6e82ab10e958ecedf0050edaff4b57642"
         },
@@ -86,17 +86,17 @@
         "condition": {
           "status": "match",
           "location": "symmetricExchange row, exact condition S",
-          "evidence": "The kernel proved equivalence to J i j = J j i for every pair of axes, exactly the stated symmetry. The constructor accepts any real three-component field b."
+          "evidence": "The kernel proved equivalence to entrywise symmetry of J, exactly the stated condition J = Jᵀ. The constructor accepts every real three-vector b."
         },
         "sizes": {
           "status": "match",
-          "location": "Parameters and subdomains, “every allowed size of either boundary”",
-          "evidence": "registered_sizes is null, so the subdomain admits every chain length of the model."
+          "location": "Parameters and subdomains, size scope",
+          "evidence": "The row applies at every allowed size of either boundary, and registered_sizes is null."
         },
         "lean_crosswalk": {
           "status": "match",
           "location": "Lean notes, symmetricExchange row",
-          "evidence": "SpinHalfNearestNeighbor.symmetricExchange applies Matrix.IsSymm to p.J, exactly as the note states with p.J.IsSymm."
+          "evidence": "The named predicate SpinHalfNearestNeighbor.symmetricExchange has body Matrix.IsSymm (Parameters.J p), exactly the noted p.J.IsSymm."
         }
       }
     },
@@ -105,5 +105,5 @@
       "findings": []
     }
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECGsHQJvRQSGnKgWVc7eEhhcOMkS5KhlaP1Pj\nYsazGQV27oIlphozja0VIbKkx8HGIwbu/0rrahHorQn6KHOCcK\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECDuNKF1e0Eq0ZnHn3sDjf9WWWO3MoIYqozQE\nh0oizAYzmWLJdaoz+ELJzqjc1nfvMnezMkNTvyBhkurs0IMKwJ\n-----END SSH SIGNATURE-----\n"
 }
