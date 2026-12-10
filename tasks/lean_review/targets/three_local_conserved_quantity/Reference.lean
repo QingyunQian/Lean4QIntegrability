@@ -1,5 +1,5 @@
 import Lean4QIntegrability.Criteria.ThreeLocalConservedQuantity.Examples
-import Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.IsingTransverse.Rotation
+import Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.IsingTransverse.Strings
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 
@@ -95,6 +95,76 @@ private theorem fixedImpliesInvariant {d N : ℕ} (A : Op (Fin d) (Fin N))
 
 private theorem shift_eq_rot {N : ℕ} (a : Fin N) : Chain.shift a (le_refl N) = rot N a.val :=
   Function.Embedding.ext fun i => Fin.ext (by simp [Chain.offset, Nat.add_comm])
+
+private def zWord (k : ℕ) : PauliWord k := fun _ => .Z
+
+private theorem zzAbove : (zWord 2).matrix ∉ Chain.rangeLE (Fin 2) .periodic 2 1 := by
+  intro small
+  have above : ¬ (zWord 2).Within 1 := by
+    rintro (zero | ⟨j, covering⟩)
+    · exact (by decide : (zWord 2) 0 ≠ .I) (zero 0)
+    · have eq (i : Fin 2) : i = j := by
+        obtain ⟨a, ha, e⟩ := covering i (by decide : Pauli.Z ≠ .I)
+        obtain rfl : a = 0 := by omega
+        simpa using e
+      exact (by decide : (0 : Fin 2) ≠ 1) ((eq 0).trans (eq 1).symm)
+  have impossible := PauliWord.coeff_eq_zero_of_not_within small (zWord 2) above
+  simp at impossible
+
+private theorem zCommute {N m k : ℕ} (a b : Fin N) :
+    Commute (placed a (zWord m)).matrix (placed b (zWord k)).matrix := by
+  let u := placed a (zWord m)
+  let v := placed b (zWord k)
+  change u.matrix * v.matrix = v.matrix * u.matrix
+  rw [PauliWord.matrix_mul, PauliWord.matrix_mul]
+  have phase (i : Fin N) : (u i).phase (v i) = (v i).phase (u i) := by
+    simp only [u, v, placed, zWord]
+    split_ifs <;> rfl
+  have combine (i : Fin N) : (u i).combine (v i) = (v i).combine (u i) := by
+    simp only [u, v, placed, zWord]
+    split_ifs <;> rfl
+  rw [show u.phase v = v.phase u from Finset.prod_congr rfl fun i _ => phase i,
+    show u.combine v = v.combine u from funext combine]
+
+/-- The common density of the independent audit's family is Z ⊗ Z. -/
+private noncomputable def zzFamily : ChainFamily .periodic where
+  dim := 2
+  sizes := {N | 2 ≤ N}
+  positive _ large := by change 2 ≤ _ at large; omega
+  hamiltonian _ large := Chain.translationSum .periodic large (zWord 2).matrix
+
+private theorem zzSum {N : ℕ} (hN : 2 ≤ N) : zzFamily.hamiltonian N hN =
+    ∑ j : Fin N, (placed j (zWord 2)).matrix := by
+  simp [zzFamily, Chain.translationSum, Boundary.starts, embed_shift_matrix]
+
+theorem zzCandidate : criterion.applicable zzFamily ∧ criterion.property zzFamily := by
+  constructor
+  · obtain ⟨u, strict, nz⟩ := (strictIff _).mpr zzAbove
+    refine ⟨le_rfl, fun M => ⟨M + 2, by change 2 ≤ M + 2; omega, by omega⟩,
+      ?_, (zWord 2).matrix, u, ⟨PauliString.toOp_isHermitian _, fun _ _ _ => rfl⟩, strict, nz⟩
+    intro N hN
+    refine ⟨?_, fixedImpliesInvariant _ (bondSumFixed hN (zWord 2).matrix 1)⟩
+    rw [zzSum hN]
+    exact Finset.sum_induction _ Matrix.IsHermitian (fun _ _ ha hb => ha.add hb)
+      Matrix.isHermitian_zero fun j _ => PauliString.toOp_isHermitian _
+  · refine ⟨6, le_rfl, ?_⟩
+    intro N hN large
+    let j : Fin N := ⟨0, by omega⟩
+    let w := zWord 3
+    let Q := (placed j w).matrix
+    refine ⟨Q, PauliString.toOp_isHermitian _, ⟨?_, ?_⟩, ?_⟩
+    · change Q ∈ Chain.rangeLE (Fin 2) .periodic N 3
+      rw [show Q = Op.embed (Chain.shift j (by omega : 3 ≤ N)) w.matrix from
+        (embed_shift_matrix j _ w).symm]
+      exact Chain.embed_shift_mem_rangeLE (by omega) le_rfl (Finset.mem_univ j) w.matrix
+    · rw [zzSum hN]
+      exact Commute.sum_left _ _ _ fun i _ => zCommute i j
+    · intro small
+      have short : ¬ OpenWithin w 2 := fun fit => by
+        exact (by decide : ¬ (2 : Fin 3).val < (0 : Fin 3).val + 2)
+          (fit 0 2 (by decide) (by decide))
+      have zero := coeff_placed_zero small j w (by omega) short
+      simp [Q] at zero
 
 theorem applicableIff (H : ChainFamily .periodic) : criterion.applicable H ↔ refApplicable H := by
   constructor

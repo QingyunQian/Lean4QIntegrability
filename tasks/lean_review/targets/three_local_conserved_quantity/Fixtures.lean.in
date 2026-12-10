@@ -6,3 +6,34 @@ private def emptyFamily : ChainFamily .periodic where
   sizes := ∅
   positive _ := False.elim
   hamiltonian _ h := False.elim h
+
+/-- Restrict a chain family to a single allowed size, retaining its Hamiltonian. -/
+private def singleSize (H : ChainFamily .periodic) (n : ℕ) (hn : n ∈ H.sizes) :
+    ChainFamily .periodic where
+  dim := H.dim
+  sizes := {n}
+  positive N eq := by obtain rfl : N = n := eq; exact H.positive _ hn
+  hamiltonian N eq := H.hamiltonian N (by obtain rfl : N = n := eq; exact hn)
+
+private theorem singleBounded (H : ChainFamily .periodic) (n : ℕ) (hn : n ∈ H.sizes) :
+    ¬ ∀ M : ℕ, ∃ N ∈ (singleSize H n hn).sizes, M ≤ N := by
+  intro unbounded
+  obtain ⟨N, allowed, large⟩ := unbounded (n + 1)
+  obtain rfl : N = n := allowed
+  omega
+
+private theorem scalarMember {N : ℕ} (Q : Op (Fin 1) (Fin N)) :
+    Q ∈ Chain.rangeLE (Fin 1) .periodic N 2 := by
+  let s : Fin N → Fin 1 := fun _ => 0
+  have eq : Q = Q s s • 1 := by
+    ext x y
+    rw [Subsingleton.elim x s, Subsingleton.elim y s]
+    simp
+  rw [eq]
+  exact Submodule.smul_mem _ _ Chain.one_mem_rangeLE
+
+private def allScalar : ChainFamily .periodic where
+  dim := 1
+  sizes := {N | 0 < N}
+  positive _ h := h
+  hamiltonian _ _ := 0

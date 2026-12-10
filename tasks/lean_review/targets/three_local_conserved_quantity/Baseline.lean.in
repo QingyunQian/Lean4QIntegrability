@@ -1,2 +1,14 @@
 theorem emptyProperty : criterion.property emptyFamily :=
   ⟨6, le_rfl, fun _ h => False.elim h⟩
+
+theorem singleOutside (H : ChainFamily .periodic) (n : ℕ) (hn : n ∈ H.sizes) :
+    ¬ criterion.applicable (singleSize H n hn) ∧ criterion.property (singleSize H n hn) := by
+  refine ⟨fun app => singleBounded H n hn app.2.1, max 6 (n + 1), le_max_left _ _, ?_⟩
+  intro N allowed large
+  obtain rfl : N = n := allowed
+  omega
+
+theorem scalarFails : ¬ criterion.property allScalar := by
+  rintro ⟨B, bound, charges⟩
+  obtain ⟨Q, _, _, above⟩ := charges B (show 0 < B by omega) le_rfl
+  exact above (scalarMember Q)
