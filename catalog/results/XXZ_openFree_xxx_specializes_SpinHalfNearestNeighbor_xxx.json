@@ -1,0 +1,29 @@
+{
+  "target": "XXZ_openFree_xxx_specializes_SpinHalfNearestNeighbor_xxx",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "1d3c3de1004fe87d250e524a21e76de8056fc3b61b355fcf177ce698a6b8886e",
+  "proof_sha256": "dd6d1fd0594588119050b5d6dc956db38f0e783e374a55077c435a0bbbebc388",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 485.58,
+  "boundary": "openFree",
+  "condition": "xxx",
+  "general_condition": "xxx",
+  "general_model": "SpinHalfNearestNeighbor",
+  "kind": "specialization",
+  "model": "XXZ",
+  "module": "Lean4QIntegrability.Tasks.Specializations.XXZ",
+  "statement": "Tasks.Specializations.XXZ.openFree.xxx_to_SpinHalfNearestNeighbor_xxx",
+  "proof_module": "Lean4QIntegrability.Results.XXZ.Specializations",
+  "proof": "Lean4QIntegrability.Results.XXZ.Specializations.openFreeXXXToSpinHalfXXX",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
