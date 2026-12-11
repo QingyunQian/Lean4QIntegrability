@@ -11,6 +11,9 @@ PROOFS = "Lean4QIntegrability/Results"
 # One file per verification target, named after it, so that two submissions never
 # edit the same file.
 TARGETS = "verifier/targets"
+# All that such a file may say of a generated target, whose proposition and module the
+# generator states. verifier/check.py keeps its own copy: it imports nothing from here.
+REGISTERED_FIELDS = ("proof", "proof_module")
 # The single table that held every target. tasks/lean_review/impact.py still opens
 # it, and a signed Lean review binds that file, so the table stays and stays empty.
 RETIRED_TARGETS = "verifier/targets.toml"
