@@ -72,6 +72,33 @@ def merge_targets(targets, generated):
     return merged
 
 
+def statement_imports(target):
+    """The modules the challenge imports: they state the target and nothing else."""
+    imports = [target["module"]]
+    # Read for a target that states its own proposition; merge_targets refuses both
+    # `additional_import` and `open` on a generated one.
+    if "additional_import" in target:
+        imports.append(target["additional_import"])
+    return imports
+
+
+def proof_imports(target):
+    """The modules of a registered or composed proof, one module or several."""
+    registered = target["proof_module"]
+    return [registered] if isinstance(registered, str) else list(registered)
+
+
+def solution_imports(target):
+    """The modules the exported proof imports: those of the statement, then its own.
+
+    The export states the target, so it reads the statement's modules whatever the proof
+    imports. A proof registered by hand reaches them already. The proof composed for a
+    corollary names the modules of its two premises, and those state the premises: a
+    corollary under another criterion or another model is stated in a module neither imports.
+    """
+    return list(dict.fromkeys([*statement_imports(target), *proof_imports(target)]))
+
+
 def main():
     targets = registered_targets()
     generator = [sys.executable, str(ROOT / "tasks/generate.py")]
@@ -106,17 +133,8 @@ def main():
         )
     lake = shutil.which("lake") or str(Path.home() / ".elan/bin/lake")
     run([*generator, "--check"])
-    imports = [target["module"]]
-    # Read for a target that states its own proposition; merge_targets refuses both
-    # `additional_import` and `open` on a generated one.
-    if "additional_import" in target:
-        imports.append(target["additional_import"])
-    build = list(imports)
-    proof_modules = []
-    if not options.submission_export:
-        registered = target["proof_module"]
-        proof_modules = [registered] if isinstance(registered, str) else registered
-        build += proof_modules
+    imports = statement_imports(target)
+    build = imports if options.submission_export else solution_imports(target)
     if not options.skip_build:
         run([lake, "build", *build])
     lean_bin = Path(capture([lake, "env", "lean", "--print-prefix"])) / "bin"
@@ -173,7 +191,7 @@ def main():
         else:
             solution = export(
                 "Solution",
-                proof_modules,
+                solution_imports(target),
                 target["statement"],
                 target["proof"],
             )
