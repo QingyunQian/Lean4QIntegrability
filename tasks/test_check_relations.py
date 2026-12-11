@@ -120,3 +120,102 @@ class PreparationTests(unittest.TestCase):
     def test_approvals_that_cannot_be_read_here_are_left_to_ci(self):
         found = {SPECIALIZES: "structure aaaa"}
         self.assertIsNone(self.waiting(found, ValueError("需配置可信公钥")))
+
+
+class RelationBoundaryTests(unittest.TestCase):
+    """Criterion relations stay within the boundaries allowed by both endpoints."""
+
+    def test_relation_propositions_skip_boundaries_outside_endpoint_scope(self):
+        from relations import relation_propositions
+
+        criteria = {
+            "RingOnly": {
+                "id": "RingOnly",
+                "module": "M.RingOnly",
+                "boundaries": {"periodic": "RingOnly.criterion"},
+                "allowed_boundaries": ("periodic",),
+            },
+            "AnyChain": {
+                "id": "AnyChain",
+                "module": "M.AnyChain",
+                "boundaries": {
+                    "periodic": "AnyChain.periodic",
+                    "openFree": "AnyChain.openFree",
+                },
+                "allowed_boundaries": None,
+            },
+            "BothPartial": {
+                "id": "BothPartial",
+                "module": "M.BothPartial",
+                "boundaries": {"periodic": "BothPartial.periodic"},
+                "allowed_boundaries": ("periodic", "openFree"),
+            },
+        }
+        ring_rel = {
+            "id": "RingImpliesAny",
+            "kind": "implies",
+            "from": "RingOnly",
+            "to": "AnyChain",
+            "extra_hypotheses": False,
+            "hypotheses": {},
+            "module": None,
+        }
+        rows = list(relation_propositions(ring_rel, criteria))
+        self.assertEqual([boundary for boundary, *_ in rows], ["periodic"])
+        self.assertEqual(rows[0][3], [])
+
+        # When both endpoints allow `openFree`, it still reports the unformalized side.
+        both_rel = dict(ring_rel, id="BothImpliesAny", **{"from": "BothPartial"})
+        rows = list(relation_propositions(both_rel, criteria))
+        self.assertEqual([boundary for boundary, *_ in rows], ["periodic", "openFree"])
+        self.assertEqual(rows[1][3], [("boundary", "BothPartial", "openFree")])
+
+    def test_derive_skips_relations_outside_endpoint_boundary_scope(self):
+        from relations import derive
+
+        class FakeTask(dict):
+            valid = True
+
+            def __init__(self, model, criterion, condition, boundary, expectation):
+                super().__init__(expectation=expectation)
+                self.key = (model, criterion, condition, boundary)
+
+        tasks = [
+            FakeTask("M", "AnyChain", "all", "periodic", "fails"),
+            FakeTask("M", "AnyChain", "all", "openFree", "fails"),
+        ]
+        relations = [
+            {
+                "id": "RingImpliesAny",
+                "kind": "implies",
+                "from": "RingOnly",
+                "to": "AnyChain",
+                "extra_hypotheses": False,
+            }
+        ]
+        allowed = {"RingOnly": ("periodic",), "AnyChain": None}
+        found = derive(tasks, [], relations, allowed_boundaries=allowed)
+        self.assertEqual(
+            [item["key"] for item in found],
+            [("M", "RingOnly", "all", "periodic")],
+        )
+
+    def test_criterion_boundaries_parses_scope_table(self):
+        from relations import criterion_boundaries
+
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "ring.md").write_text(
+                "# Ring\n\nStable ID: `RingOnly`.\n\n## Scope\n\n"
+                "| Setting | Value |\n| --- | --- |\n| Boundary | `periodic` |\n",
+                encoding="utf-8",
+            )
+            (root / "any.md").write_text(
+                "# Any\n\nStable ID: `AnyChain`.\n\n## Scope\n\n"
+                "| Setting | Value |\n| --- | --- |\n| Boundary | Any |\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                criterion_boundaries(root),
+                {"RingOnly": ("periodic",), "AnyChain": None},
+            )

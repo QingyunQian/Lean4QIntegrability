@@ -46,10 +46,12 @@ from relations import (
     RESERVED,
     SPECIALIZATIONS,
     corollaries,
+    criterion_boundaries,
     criterion_relations,
     derive,
     relation_propositions,
     relation_target,
+    scope_boundaries,
     specialization_proposition,
     transfer,
 )
@@ -116,6 +118,11 @@ def catalog(kind, root=None):
                     entry, f"catalog/{kind}/{path.name}"
                 ).items()
             }
+        if kind == "criteria":
+            spec = path.with_suffix(".md")
+            entry["allowed_boundaries"] = (
+                scope_boundaries(spec) if spec.is_file() else None
+            )
         entries[key] = entry
     return entries
 
@@ -163,7 +170,10 @@ def derivations(root=None):
     root = root or ROOT
     entries, specializations = registered(root)
     return derive(
-        entries, specializations, criterion_relations(root / "catalog" / "knowledge")
+        entries,
+        specializations,
+        criterion_relations(root / "catalog" / "knowledge"),
+        criterion_boundaries(root / "catalog" / "criteria"),
     )
 
 
@@ -233,7 +243,10 @@ def render(root=None):
         return None
 
     found = derive(
-        entries, specializations, criterion_relations(root / "catalog" / "knowledge")
+        entries,
+        specializations,
+        criterion_relations(root / "catalog" / "knowledge"),
+        criterion_boundaries(root / "catalog" / "criteria"),
     )
     for key, item in corollaries(found).items():
         model, criterion, condition, boundary = key

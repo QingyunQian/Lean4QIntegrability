@@ -9,10 +9,15 @@ waits for, and carries the registered expected results along the relations.
 It reads no catalogue itself: the generator passes in what the mappings declare.
 """
 
+import re
 import tomllib
 
-from catalog_paths import SIZE_RESTRICTION, mappings, model_term
+from catalog_paths import SIZE_RESTRICTION, mappings, model_term, specs
 from expected_results import IDENT
+
+STABLE_ID = re.compile(r"^Stable ID:\s*`([A-Za-z_][A-Za-z0-9_]*)`", re.MULTILINE)
+HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+BACKTICK_ID = re.compile(r"`([^`]+)`")
 
 KINDS = {"implies": "Criterion.Implies", "excludes": "Criterion.Excludes"}
 GRAMMAR = "Lean4QIntegrability.Core.Catalog.Relation"
@@ -129,8 +134,46 @@ def specialization_proposition(entry, models):
     return "Model.Specializes " + " ".join(terms), imports, []
 
 
+def scope_boundaries(path):
+    """Allowed boundary IDs from the `Boundary` row of a criterion's `Scope` table, or None."""
+    text = HTML_COMMENT.sub("", path.read_text(encoding="utf-8"))
+    in_scope = False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            in_scope = line.strip() == "## Scope"
+            continue
+        if in_scope and line.startswith("|"):
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if len(cells) >= 2 and cells[0] == "Boundary":
+                if cells[1] in ("Any", "TBD"):
+                    return None
+                found = BACKTICK_ID.findall(cells[1])
+                return tuple(found) if found else None
+    return None
+
+
+def criterion_boundaries(folder):
+    """{criterion ID: allowed boundary tuple or None}, read from catalog/criteria/."""
+    if not folder.is_dir():
+        return {}
+    found = {}
+    for path in specs(folder):
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+        match = STABLE_ID.search(HTML_COMMENT.sub("", text))
+        if match:
+            found[match.group(1)] = scope_boundaries(path)
+    return found
+
+
+def _allowed_on(allowed, boundary):
+    return allowed is None or boundary in allowed
+
+
 def relation_propositions(relation, criteria):
-    """One criterion relation on each boundary that both criteria list or formalize.
+    """One criterion relation on each shared allowed boundary formalized by either endpoint.
 
     Yields `(boundary, proposition, imports, missing)` with `missing` as above.
     """
@@ -143,9 +186,15 @@ def relation_propositions(relation, criteria):
         ]
         yield None, None, [], missing
         return
-    boundaries = dict.fromkeys(
+    candidates = dict.fromkeys(
         [*ends[0]["boundaries"], *ends[1]["boundaries"], *relation["hypotheses"]]
     )
+    boundaries = [
+        boundary
+        for boundary in candidates
+        if boundary in relation["hypotheses"]
+        or all(_allowed_on(end.get("allowed_boundaries"), boundary) for end in ends)
+    ]
     for boundary in boundaries:
         missing = [
             ("boundary", end["id"], boundary)
@@ -172,7 +221,7 @@ def relation_propositions(relation, criteria):
 # --- What the relations yield ---------------------------------------------------
 
 
-def derive(tasks, specializations, relations):
+def derive(tasks, specializations, relations, allowed_boundaries=None):
     """Carry the final expected results along the registered relations.
 
     A conclusion is `(model, criterion, condition, boundary) -> expectation`.
@@ -212,6 +261,10 @@ def derive(tasks, specializations, relations):
             }
             hypotheses = ["hypotheses"] if relation["extra_hypotheses"] else []
             a, b = relation["from"], relation["to"]
+            if allowed_boundaries is not None and not all(
+                _allowed_on(allowed_boundaries.get(end), boundary) for end in (a, b)
+            ):
+                continue
             if relation["kind"] == "implies":
                 if criterion == a and expectation == "holds":
                     yield (model, b, condition, boundary), "holds", via, hypotheses
