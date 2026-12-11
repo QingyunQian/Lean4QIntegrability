@@ -13,7 +13,7 @@ open Lean4QIntegrability.SpinHalfNearestNeighbor (Parameters chiralFullRankAxial
 open XXZAxialField (fieldVector torque)
 open XYZZeroField (couplings cross)
 
-private def crossMatrix (v : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+def crossMatrix (v : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   !![0, -v 2, v 1; v 2, 0, -v 0; -v 1, v 0, 0]
 
 private def skewAxis (A : Matrix (Fin 3) (Fin 3) ℝ) : Fin 3 → ℝ :=
@@ -54,7 +54,7 @@ private theorem field_commutes {p : Parameters} (hp : chiralFullRankAxial p) :
   rw [← ht, crossMatrix_smul, crossMatrix_skewAxis, smul_mul_assoc, mul_smul_comm,
     sub_mul, mul_sub, hp.2.2.1]
 
-private theorem torque_entry (p : Parameters) (d g : Fin 3) :
+theorem torque_entry (p : Parameters) (d g : Fin 3) :
     torque (fieldVector p) (couplings p) d g =
       ↑((crossMatrix p.b * p.J - p.J * crossMatrix p.b) d g) := by
   fin_cases d <;> fin_cases g <;>
