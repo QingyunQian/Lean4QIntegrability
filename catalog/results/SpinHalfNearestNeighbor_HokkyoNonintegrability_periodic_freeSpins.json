@@ -1,0 +1,29 @@
+{
+  "target": "SpinHalfNearestNeighbor_HokkyoNonintegrability_periodic_freeSpins",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "97eba3c79d85431f1a31f9cb8e9c4ad9b784296caf789a8e25ba23e187f729d8",
+  "proof_sha256": "7b597506b63eb515545e276c2a16af6931dbfee640db056df8be2b7e1ee82c57",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 187.52,
+  "boundary": "periodic",
+  "condition": "freeSpins",
+  "criterion": "HokkyoNonintegrability",
+  "expectation": "not_applicable",
+  "model": "SpinHalfNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.HokkyoNonintegrability",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.SpinHalfNearestNeighbor.HokkyoNonintegrability.periodic.freeSpins",
+  "proof_module": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NotApplicable.FreeSpins",
+  "proof": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NotApplicable.periodicFreeSpinsHokkyo",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
