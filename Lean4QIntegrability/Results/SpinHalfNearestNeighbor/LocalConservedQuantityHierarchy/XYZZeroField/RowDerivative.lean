@@ -29,12 +29,13 @@ theorem entry_derivative {N : ℕ} (T : OpSeries N) (s t : Fin N → Spin) :
 private def dmat (M : Matrix Spin Spin Series) : Matrix Spin Spin Series := M.map (derivative (R := ℂ))
 
 private theorem dmat_mul (A B : Matrix Spin Spin Series) : dmat (A*B) = dmat A * B + A * dmat B := by
-  ext i j
+  apply Matrix.ext
+  intro i j
   simp only [dmat, Matrix.map_apply, Matrix.mul_apply, Matrix.add_apply, map_sum,
     Derivation.leibniz, smul_eq_mul, ← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro p _
-  ring
+  ring1
 
 private theorem dmat_prod {N : ℕ} (f : Fin N → Matrix Spin Spin Series) :
     dmat (List.ofFn f).prod = ∑ i : Fin N, (List.ofFn (fun j => if i = j then dmat (f j) else f j)).prod := by
