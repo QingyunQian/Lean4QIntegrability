@@ -59,7 +59,7 @@ private theorem cutGateProduct_succ {n : ℕ} (V : Fin (n + 1) → PhysicalGate)
   intro x
   fin_cases x <;> rfl
 
-private theorem tail_embed {n : ℕ} (M : Op Spin (Fin n)) (a b : Spin) (s t : Fin n → Spin) :
+theorem tail_embed {n : ℕ} (M : Op Spin (Fin n)) (a b : Spin) (s t : Fin n → Spin) :
     Op.embed (Fin.succEmb _) M (scons a s) (scons b t) = if a = b then M s t else 0 := by
   rw [Op.embed_apply]
   have off : (∀ i, (∀ j, Fin.succEmb _ j ≠ i) → scons a s i = scons b t i) ↔ a = b := by
@@ -92,7 +92,7 @@ private theorem first_embed {n : ℕ} (M : PhysicalGate) (a b c d : Spin) (s t :
     refine Fin.cases (fun h => (h 0 rfl).elim) (fun j => ?_) i
     exact Fin.cases (fun h => (h 1 rfl).elim) (fun _ _ => rfl) j
 
-private theorem first_mul_tail {n : ℕ} (V : PhysicalGate) (M : Op Spin (Fin (n + 1)))
+theorem first_mul_tail {n : ℕ} (V : PhysicalGate) (M : Op Spin (Fin (n + 1)))
     (a b c : Spin) (s : Fin n → Spin) (t : Fin (n + 1) → Spin) :
     (Op.embed (cutBond (0 : Fin (n + 1))) (checkedGate V) * Op.embed (Fin.succEmb _) M)
       (scons a (scons b s)) (scons c t) = ∑ x : Spin, V ![a,b] ![x,c] * M (scons x s) t := by
