@@ -48,6 +48,26 @@ summary = 'Let $b_j=X_jX_{j+1}+Y_jY_{j+1}+\Delta Z_jZ_{j+1}$ with sites modulo $
 summary_zh = '令 $b_j=X_jX_{j+1}+Y_jY_{j+1}+\Delta Z_jZ_{j+1}$，格点下标按 $N$ 取模。对每个 $N\ge4$ 和每个实数 $\Delta$，$Q_{3,N}=i\sum_{j=0}^{N-1}[b_j,b_{j+1}]$ 与 $H_N$ 对易。它含有 $-2X_jZ_{j+1}Y_{j+2}+2Y_jZ_{j+1}X_{j+2}$，其系数与 $\Delta$ 无关，所以确切范围为 $3$，而相互作用范围为 $r=2$。判别条件在 $k=3$ 处失败：任取阈值 $B$，链长 $N=\max(B,4)$ 都给出反例。'
 scientific_status = "explicit_witness"
 
+[[task]]
+model = "XXZ"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "zeroField"
+boundary = "periodic"
+expectation = "holds"
+summary = 'At $N=1$, $H_1=(2+\Delta)I$ is Hermitian and translation invariant. For $N\ge2$, $b=X\otimes X+Y\otimes Y+\Delta Z\otimes Z$ is self-adjoint and traceless on each factor, so every representing density has strict two-site part $h^{(2)}=b\ne0$. Taking $A=0$ and $B=6$, $Q_N^{(3)}(0)=i\sum_{j=0}^{N-1}[b_j,b_{j+1}]$ commutes with $H_N$ and has $X_jZ_{j+1}Y_{j+2}$ coefficient $-2\ne0$, giving exact range $3$.'
+summary_zh = '$N=1$ 时 $H_1=(2+\Delta)I$ 自伴且平移不变；$N\ge2$ 时 $b=X\otimes X+Y\otimes Y+\Delta Z\otimes Z$ 自伴且各因子无迹，故任一表示密度的严格两格点分量均为 $h^{(2)}=b\ne0$。取 $A=0$、$B=6$，$Q_N^{(3)}(0)=i\sum_{j=0}^{N-1}[b_j,b_{j+1}]$ 与 $H_N$ 对易，且 $X_jZ_{j+1}Y_{j+2}$ 系数为 $-2\ne0$，确切范围为 $3$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "XXZ"
+criterion = "ParametrizedReshetikhinCondition"
+condition = "staggeredField"
+boundary = "periodic"
+expectation = "not_applicable"
+summary = 'On the allowed ring $N=2$, the one-site translation $P$ swaps the sites and leaves every periodic bond-density sum $Q_2[a]=a+PaP$ invariant. The exchange terms are invariant, whereas the nonzero staggered field $h_\mathrm{s}(Z_0-Z_1)$ flips sign. Hence $\mathcal D(H)=\varnothing$, so the family lies outside the scope.'
+summary_zh = '在允许的 $N=2$ 周期链上，单格平移 $P$ 交换两个格点，任意周期键密度和 $Q_2[a]=a+PaP$ 均保持不变。交换项不变，而非零交错场 $h_\mathrm{s}(Z_0-Z_1)$ 变号。因此 $\mathcal D(H)=\varnothing$，链族不在适用范围内。'
+scientific_status = "explicit_witness"
+
 [[specialization]]
 model = "XXZ"
 condition = "zeroFieldEasyPlane"
