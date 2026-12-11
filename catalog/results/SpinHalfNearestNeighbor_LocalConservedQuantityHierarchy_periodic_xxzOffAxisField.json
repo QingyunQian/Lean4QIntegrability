@@ -1,0 +1,29 @@
+{
+  "target": "SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xxzOffAxisField",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "9b01ef224f318e09dc42c6d7d0755258861dc67c267cd41557b302b7db572d91",
+  "proof_sha256": "37489ea2ca5086c87d427f4b0550b58e2e6c8b1231483f5ec75726a1d2feede7",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 261.96,
+  "boundary": "periodic",
+  "condition": "xxzOffAxisField",
+  "criterion": "LocalConservedQuantityHierarchy",
+  "expectation": "fails",
+  "model": "SpinHalfNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy",
+  "scientific_status": "known_theorem",
+  "statement": "Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodic.xxzOffAxisField",
+  "proof_module": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.XXZOffAxisField",
+  "proof": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodicXXZOffAxisField",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
