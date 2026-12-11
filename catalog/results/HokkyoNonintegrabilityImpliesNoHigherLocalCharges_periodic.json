@@ -1,0 +1,30 @@
+{
+  "target": "HokkyoNonintegrabilityImpliesNoHigherLocalCharges_periodic",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "8b53ab06490563c74795a44ad30266dce71a06c3ce6c0eab6c496408ec078ba8",
+  "proof_sha256": "be6d223cb522c6a06039b537599bb49b8b316267ff94bb2ccb52af59469d18fd",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 165.2,
+  "boundary": "periodic",
+  "extra_hypotheses": false,
+  "from": "HokkyoNonintegrability",
+  "hypothesis": null,
+  "kind": "implies",
+  "module": "Lean4QIntegrability.Tasks.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges",
+  "relation": "HokkyoNonintegrabilityImpliesNoHigherLocalCharges",
+  "statement": "Tasks.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges.periodic",
+  "to": "NoHigherLocalCharges",
+  "proof_module": "Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges.Periodic",
+  "proof": "Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges.periodic",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
