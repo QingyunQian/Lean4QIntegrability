@@ -55,7 +55,7 @@ abbrev TwoSeries := PowerSeries Series
 def transferCoeff (g z : ℂ) (N n : ℕ) : Matrix (Fin N → Spin) (Fin N → Spin) ℂ :=
   (transfer (C g) (parallelSeries g z) X N).map (coeff n)
 
-private theorem extractCommute {ι : Type*} [Fintype ι] [DecidableEq ι] (S T : Matrix ι ι Series)
+theorem extractCommute {ι : Type*} [Fintype ι] [DecidableEq ι] (S T : Matrix ι ι Series)
     (comm : Commute ((C : Series →+* TwoSeries).mapMatrix S)
       ((PowerSeries.map (C : ℂ →+* Series)).mapMatrix T)) (m n : ℕ) :
     Commute (S.map (coeff m)) (T.map (coeff n)) := by
