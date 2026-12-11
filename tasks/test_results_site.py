@@ -82,13 +82,25 @@ class PageDataTests(unittest.TestCase):
                 {
                     "id": "full",
                     "condition": "$J\\ne0$",
+                    "family": "",
                     "name": "Named chain",
                     "form": "$H_N=\\sum_jZ_j$",
                     "values": "any $h$",
                 },
-                {"id": "bare", "condition": "$J=0$", "name": "", "form": "", "values": ""},
+                {"id": "bare", "condition": "$J=0$", "family": "", "name": "", "form": "", "values": ""},
             ],
         )
+
+    def test_subdomains_follow_the_standard_forms_and_keep_their_family(self):
+        model = STATE["models"][0] | {
+            "subdomains": {"a": "$A$", "b": "$B$", "c": "$C$"},
+            "standard_forms": {"c": ("C", "", ""), "a": ("A", "", "")},
+            "families": {"a": "c"},
+        }
+        [entry] = results_site.page_data(STATE | {"models": [model]}, {"C": "integrable"}, "en")["models"]
+        # A reader sees the order of the standard forms; a subdomain they omit comes last.
+        self.assertEqual([d["id"] for d in entry["domains"]], ["c", "a", "b"])
+        self.assertEqual([d["family"] for d in entry["domains"]], ["", "c", ""])
 
     def test_an_expected_result_names_its_evidence_and_its_reference(self):
         claim = self.data["results"][0]

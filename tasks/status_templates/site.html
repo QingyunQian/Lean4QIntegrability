@@ -6,111 +6,197 @@
 <title>Lean4QIntegrability results</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
+/* Hue does one job on this page: the conclusion that a result gives. Blue is integrable in the
+   sense of a criterion, orange nonintegrable, gray no conclusion. How far the proof has come is
+   drawn by the fill: tinted once verified, a solid outline once proved, a dashed outline before.
+   The details of a result open below its row, so the table keeps the whole width of the page. */
 :root{
-  /* One table per model on the left, a sticky reading panel on the right; the panel moves below on narrow screens. */
-  --paper:#f5f6f9; --surface:#ffffff; --ink:#1b2130; --ink-2:#566074; --line:#dde2ea; --line-2:#b9c1cf;
-  --accent:#2f4bb3; --accent-soft:#e8ecfa;
-  --ok:#1c7048; --ok-soft:#e2f2e9; --ok-line:#a6d3ba;
-  --integ:#0d6b77; --nonint:#a2481b;
-  --font-body:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
-  --font-display:Georgia,"Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif;
-  --font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
+  --paper:#f9f9f9; --surface:#ffffff; --ink:#191919; --ink-2:#666666; --hair:#e7e7e7; --base:#c2c2c2;
+  --int:#257de0; --non:#f47230;
+  --nil:color-mix(in oklab,var(--ink-2) 45%,var(--surface));
+  --int-soft:color-mix(in oklab,var(--int) 15%,var(--surface));
+  --non-soft:color-mix(in oklab,var(--non) 15%,var(--surface));
+  --nil-soft:color-mix(in oklab,var(--ink-2) 10%,var(--surface));
+  --wash:color-mix(in oklab,var(--ink) 4%,var(--surface));
+  --font:system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --crit:112px; --verdict:132px;
 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme:dark){
   :root{
     color-scheme:dark;
-    --paper:#11141b; --surface:#191d27; --ink:#e7eaf0; --ink-2:#9aa4b6; --line:#2b3241; --line-2:#48526a;
-    --accent:#a3b4ff; --accent-soft:#222b49;
-    --ok:#83d6a8; --ok-soft:#16372a; --ok-line:#2e6a4b;
-    --integ:#72cdd8; --nonint:#f0a47c;
+    --paper:#0b0b0b; --surface:#191919; --ink:#efefef; --ink-2:#9c9c9c; --hair:#303030; --base:#474747;
+    --int:#338ced; --non:#e76624;
+    --int-soft:color-mix(in oklab,var(--int) 24%,var(--surface));
+    --non-soft:color-mix(in oklab,var(--non) 24%,var(--surface));
+    --nil-soft:color-mix(in oklab,var(--ink-2) 16%,var(--surface));
+    --wash:color-mix(in oklab,var(--ink) 6%,var(--surface));
   }
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.65}
-a{color:var(--accent)}
-.wrap{max-width:1280px;margin:0 auto;padding:28px 20px 60px}
-header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:start}
-header h1{font-family:var(--font-display);font-size:26px;font-weight:600;margin:0 0 6px;text-wrap:balance}
-header p{margin:0;color:var(--ink-2);max-width:48em}
-.tools{display:flex;gap:12px;align-items:center;font-size:13px;white-space:nowrap}
-.legend{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--ink-2);align-items:center}
-.legend .sw{display:inline-block;width:34px;height:16px;border-radius:5px;vertical-align:-3px;margin-right:6px}
-.sw.acc{background:var(--ok-soft);border:1px solid var(--ok-line)}
-.sw.pen{border:1px dashed var(--line-2)}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:24px;margin-top:24px;align-items:start}
-.model{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 18px 14px;margin-bottom:20px}
-.model h2{font-family:var(--font-display);font-size:19px;font-weight:600;margin:0}
-.model .sub{color:var(--ink-2);font-size:13px;margin:2px 0 6px}
-.model .hgen{overflow-x:auto;padding:2px 0 6px;font-size:14px}
-.grid{display:grid;gap:6px;align-items:stretch;margin-top:8px}
-.colh{font-size:13px;line-height:1.35;padding:0 4px 6px;align-self:end}
-.colh b{display:block;font-weight:600}
-.tag{font-size:12px;font-weight:600}
-.integrable{color:var(--integ)} .nonintegrable{color:var(--nonint)}
+body{background:var(--paper);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.6}
+a{color:var(--int)}
 button{font:inherit;color:inherit}
-.rowh{background:transparent;border:0;border-radius:8px;text-align:left;padding:6px 8px;cursor:pointer;min-width:0}
-.rowh:hover{background:var(--accent-soft)}
-.rowh .nm{font-weight:600;display:block}
-.rowh .sig{display:block;font-size:12.5px;color:var(--ink-2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.cell{border:1px dashed var(--line-2);background:transparent;border-radius:8px;padding:6px 8px;cursor:pointer;min-height:54px;display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.3;text-align:center}
-.cell:hover{border-color:var(--accent)}
-.cell.verified{background:var(--ok-soft);border:1px solid var(--ok-line)}
-.cell .v{font-weight:600}
-.cell.verified .v{color:var(--ok)}
-.cell .c{font-size:12px;color:var(--ink-2)}
-.cell .c.integrable{color:var(--integ)} .cell .c.nonintegrable{color:var(--nonint)}
-.cell.sel,.rowh.sel{outline:2px solid var(--accent);outline-offset:1px}
-.cell:focus-visible,.rowh:focus-visible,.lang:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.none{display:flex;align-items:center;justify-content:center;color:var(--line-2);font-size:13px}
-.lang{background:transparent;border:1px solid var(--line-2);border-radius:6px;padding:2px 10px;cursor:pointer}
-aside{position:sticky;top:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 20px 16px;max-height:calc(100vh - 32px);overflow-y:auto}
-aside h2{font-family:var(--font-display);font-size:20px;font-weight:600;margin:0 0 8px;line-height:1.4;text-wrap:balance}
-.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
-.pill{font-size:12px;border-radius:999px;padding:1px 9px;border:1px solid var(--line-2);color:var(--ink-2)}
-.pill.verified{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}
-.pill.integrable{border-color:var(--integ)} .pill.nonintegrable{border-color:var(--nonint)}
-section{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
-section h3{font-size:12.5px;font-weight:600;color:var(--ink-2);margin:0 0 6px;letter-spacing:.02em}
-section h4{font-size:14px;font-weight:600;margin:10px 0 2px}
-section p{margin:4px 0}
-.disp{overflow-x:auto;padding:6px 0;font-size:14.5px}
-.box{background:var(--accent-soft);border-radius:8px;padding:8px 12px;margin:6px 0}
-.box .disp{padding:2px 0}
-.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 12px;font-size:13.5px;margin:4px 0}
-.kv dt{color:var(--ink-2)} .kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+code{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+.wrap{max-width:1320px;margin:0 auto;padding:28px 24px 64px}
+
+/* Head: title, headline figures, legend and the list of models. */
+.top{display:flex;justify-content:space-between;gap:12px 24px;align-items:flex-start;flex-wrap:wrap}
+.top h1{font-size:26px;font-weight:650;margin:0 0 6px;letter-spacing:-.01em}
+.top p{margin:0;color:var(--ink-2);max-width:60em}
+.tools{display:flex;gap:14px;align-items:center;font-size:13px;white-space:nowrap}
+.lang{background:var(--surface);border:1px solid var(--base);border-radius:6px;padding:3px 10px;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 14px}
+.kpi{background:var(--surface);border:1px solid var(--hair);border-radius:10px;padding:12px 14px}
+.kpi .lb{font-size:12.5px;color:var(--ink-2)}
+.kpi .v{font-size:28px;font-weight:600;line-height:1.25}
+.meter{display:block;height:6px;border-radius:3px;background:var(--hair);overflow:hidden;margin:6px 0 4px}
+.meter i{display:block;height:100%;background:var(--ink);border-radius:3px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.sw.c-int{background:var(--int)} .sw.c-non{background:var(--non)} .sw.c-nil{background:var(--nil)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 32px;font-size:13px;color:var(--ink-2);margin:0 0 12px}
+.legend .grp{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.legend b{color:var(--ink);font-weight:600}
+.smp{display:inline-flex;align-items:center;gap:6px}
+.mnav{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13px;color:var(--ink-2)}
+.mnav button{background:var(--surface);border:1px solid var(--hair);border-radius:999px;padding:2px 12px;cursor:pointer}
+.mnav button:hover{border-color:var(--base)}
+
+/* A chip shows one conclusion: a cell of the table, the conclusion of a row, or a subdomain in the overview. */
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:7px;padding:3px 10px;font-size:13px;line-height:1.35;
+  border:1.5px solid var(--nil);background:var(--surface);color:var(--ink);cursor:pointer;text-align:center;max-width:100%}
+.chip .mk{font-weight:700;color:var(--ink-2)}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--nil);flex:none}
+.chip.c-nil{color:var(--ink-2)}
+.chip.c-int{border-color:var(--int)} .chip.c-int .mk{color:var(--int)} .chip.c-int .dot{background:var(--int)}
+.chip.c-non{border-color:var(--non)} .chip.c-non .mk{color:var(--non)} .chip.c-non .dot{background:var(--non)}
+.chip.s-verified.c-int{background:var(--int-soft)} .chip.s-verified.c-non{background:var(--non-soft)} .chip.s-verified.c-nil{background:var(--nil-soft)}
+.chip.s-open{border-style:dashed}
+.chip:hover{box-shadow:0 0 0 3px var(--hair)}
+.chip.mini{padding:0 7px;cursor:default}
+.chip.mini:hover{box-shadow:none}
+.chip.sel{outline:2px solid var(--ink);outline-offset:2px}
+.chip:focus-visible,.nm:focus-visible,.mnav button:focus-visible,.lang:focus-visible,.x:focus-visible{outline:2px solid var(--int);outline-offset:2px}
+.blank{color:var(--base);font-weight:700}
+
+/* One card per model: what it is, its conclusions at a glance, then its table. */
+.model{background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:22px 24px 18px;margin:20px 0 28px;scroll-margin-top:12px}
+.mhead h2{font-size:21px;font-weight:650;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:13px;color:var(--ink-2);margin:4px 0 8px}
+.meta .meter{width:120px;margin:0}
+.msum{margin:0;color:var(--ink-2);font-size:14px;max-width:64em}
+.hgen{overflow-x:auto;padding:4px 0 8px;font-size:14px}
+h3.cap{font-size:12.5px;font-weight:600;color:var(--ink-2);margin:0 0 8px;letter-spacing:.02em}
+.glance{border-top:1px solid var(--hair);padding:14px 0 6px}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.lane{background:var(--paper);border-radius:10px;padding:10px 12px 12px}
+.lane .lh{display:flex;align-items:center;font-size:13.5px;font-weight:600;margin-bottom:8px}
+.lane .lh .n{margin-left:8px;color:var(--ink-2);font-weight:500}
+.lane .chips{display:flex;flex-wrap:wrap;gap:6px}
+.lane .chip{text-align:left;justify-content:flex-start}
+
+/* The table. Each row is its own grid with the columns of the table. */
+.tbl{border-top:1px solid var(--hair);margin-top:12px;padding-top:10px}
+.bnd{font-size:13px;font-weight:600;margin:4px 0 0}
+.thead,.tr{display:grid;grid-template-columns:var(--cols);column-gap:8px}
+.thead{position:sticky;top:0;z-index:3;background:var(--surface);border-bottom:1px solid var(--base);padding:8px 0 8px;align-items:end}
+.th0,.thv{grid-row:1/3;align-self:end;font-size:12.5px;color:var(--ink-2)}
+.thv{text-align:center}
+.thg{font-size:12px;font-weight:600;color:var(--ink-2);padding:0 2px 4px;border-bottom:2px solid;margin-bottom:6px}
+.thg{border-color:var(--base)} .thg.int{border-color:var(--int)} .thg.non{border-color:var(--non)}
+.thc{font-size:12px;font-weight:600;line-height:1.3;text-align:center;word-break:keep-all;overflow-wrap:anywhere;hyphens:auto;text-wrap:balance}
+.tgroup{padding:16px 6px 6px;border-bottom:1px solid var(--hair);display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline}
+.tgroup .gn{font-weight:650}
+.tgroup .gf{font-size:13px;color:var(--ink-2)}
+.tr{border-bottom:1px solid var(--hair);padding:9px 0;align-items:center;border-radius:6px}
+.tr:hover,.tr.hl{background:var(--wash)}
+.tr.on{background:var(--wash);border-bottom-color:transparent}
+.tr.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%,30%{background:var(--int-soft)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.tr.flash{animation:none}}
+.rh{padding:0 6px;min-width:0}
+.rh.nest{padding-left:24px;position:relative}
+.rh.nest::before{content:"";position:absolute;left:9px;top:-9px;bottom:-9px;border-left:1.5px solid var(--hair)}
+.nm{display:inline;background:none;border:0;padding:0;font-weight:600;font-size:14.5px;text-align:left;cursor:pointer}
+.nm:hover{text-decoration:underline;text-decoration-color:var(--base);text-underline-offset:3px}
+.fm{display:block;font-size:13px;margin-top:2px}
+.pv{display:block;font-size:12.5px;color:var(--ink-2)}
+.tv{display:flex;flex-direction:column;align-items:center;gap:4px}
+.tv .chip{padding:3px 8px}
+.td{display:flex;justify-content:center}
+.td .chip{width:100%}
+.td .cn{display:none}
+
+/* The details of one result, opened below its row. */
+.detail{background:var(--paper);border:1px solid var(--hair);border-radius:12px;padding:16px 20px 18px;margin:6px 0 14px}
+.dhead{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.dhead h3{font-size:17px;font-weight:650;margin:0;line-height:1.5}
+.dhead h3 .chip{cursor:default;margin-right:8px;vertical-align:1px}
+.x{background:var(--surface);border:1px solid var(--base);border-radius:6px;padding:0 9px;cursor:pointer;font-size:17px;line-height:26px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.pill{font-size:12px;border-radius:999px;padding:1px 9px;border:1px solid var(--base);color:var(--ink-2);background:var(--surface)}
+.means{font-size:13.5px;color:var(--ink-2);margin:4px 0 12px;max-width:70em}
+.dcols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:22px}
+.dcols h4{font-size:12.5px;font-weight:600;color:var(--ink-2);margin:0 0 6px;letter-spacing:.02em}
+.dcols h4.sp{margin-top:14px}
+.dcols p{margin:4px 0}
+.dname{font-weight:650}
+.dform{font-size:16px;margin:8px 0 4px;line-height:2}
 .small{font-size:13px;color:var(--ink-2)}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 12px;font-size:13.5px;margin:8px 0}
+.kv dt{color:var(--ink-2)} .kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+details{margin-top:8px} summary{cursor:pointer;font-size:13px;color:var(--int)}
+.disp{overflow-x:auto;padding:6px 0;font-size:14.5px}
 .md{font-size:13.5px}
 .md p{margin:6px 0}
 .md table{border-collapse:collapse;font-size:13px;margin:6px 0}
-.md td,.md th{border:1px solid var(--line);padding:2px 8px;text-align:left}
-code{font-family:var(--font-mono);font-size:12.5px;overflow-wrap:anywhere}
-details{margin-top:8px} summary{cursor:pointer;font-size:13px;color:var(--accent)}
+.md td,.md th{border:1px solid var(--hair);padding:2px 8px;text-align:left}
 .empty{color:var(--ink-2);padding:24px 0}
+
+@media (max-width:1180px){:root{--crit:98px;--verdict:128px}}
 @media (max-width:980px){
-  .layout{grid-template-columns:minmax(0,1fr)}
-  aside{position:static;max-height:none}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .dcols section:first-child{grid-column:1/-1}
 }
-@media (max-width:520px){
-  header{grid-template-columns:minmax(0,1fr)}
-  .cell{min-height:48px;padding:4px}
-  .rowh .sig{display:none}
+/* On a phone a row becomes a card: its name and form, its conclusion, then one line per criterion. */
+@media (max-width:760px){
+  .wrap{padding:20px 14px 48px}
+  .model{padding:16px 14px}
+  .thead{display:none}
+  .tr{display:block;padding:12px 0}
+  .tv{flex-direction:row;justify-content:flex-start;margin:8px 6px 6px}
+  .td{justify-content:space-between;align-items:center;gap:12px;padding:3px 6px}
+  .td .cn{display:block;font-size:13px;color:var(--ink-2)}
+  .td .chip{width:auto;flex:none}
+  .td.blank{display:none}
+  .rh.nest{padding-left:6px}
+  .rh.nest::before{display:none}
+  .dcols{grid-template-columns:minmax(0,1fr)}
+  .detail{padding:14px 14px 16px}
+  .kv{grid-template-columns:minmax(0,1fr);gap:0}
+  .kv dd{margin-bottom:6px}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
 <header id="head"></header>
-<div class="layout">
-  <main id="main"></main>
-  <aside id="detail" aria-live="polite"></aside>
-</div>
+<main id="main"></main>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script>
 // tasks/results_site.py replaces the slot below with the page data and the wording of tasks/status_templates/site.toml.
 const SITE = /*__SITE__*/null;
 const MARK = {holds: '✓', fails: '✗', not_applicable: '–'};
+// How far a proof has come, from a draft to a verified proof.
+const RANK = {draft: 0, waiting: 1, stated: 2, proved: 3, verified: 4};
+// The class that colors a conclusion.
+const TONE = {integrable: 'c-int', nonintegrable: 'c-non', none: 'c-nil'};
+// Scrolling glides unless the reader asked for less motion.
+const glide = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 let LANG, W, D, RES, selected = null;
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -127,10 +213,9 @@ function plain(s) {
     .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
 }
+// Inline formulas break after their operators, so a long Hamiltonian wraps instead of being cut.
 const rich = s => String(s || '').split('$').map((p, i) => i % 2 ? tex(p) : plain(p)).join('');
 const disp = s => '<div class="disp">' + tex(s, true) + '</div>';
-// A cell that holds one formula is shown as a displayed formula.
-const formula = s => /^\$[^$]+\$$/.test(s.trim()) ? disp(s.trim().slice(1, -1)) : '<p>' + rich(s) + '</p>';
 // Block Markdown of one section of a specification: paragraphs, numbered items, displayed formulas and tables.
 function md(text) {
   const out = [];
@@ -168,144 +253,269 @@ function md(text) {
 const src = (path, text) => !path ? '' : SITE.source
   ? '<a href="' + esc(SITE.source + '/' + path) + '">' + (text || '<code>' + esc(path) + '</code>') + '</a>'
   : (text || '<code>' + esc(path) + '</code>');
+const pct = (part, whole) => whole ? Math.round(100 * part / whole) : 0;
+const meter = (part, whole) => '<span class="meter"><i style="width:' + pct(part, whole) + '%"></i></span>';
 
+const modelOf = id => D.models.find(m => m.id === id) || {id, title: id, summary: '', formula: '', spec: '', domains: []};
+const criterionOf = id => D.criteria.find(c => c.id === id) || {id, title: id, label: '', kind: '', summary: '', condition: '', spec: ''};
 function domainOf(x) {
-  const m = D.models.find(m => m.id === x.model);
-  const d = m && m.domains.find(d => d.id === x.condition);
-  return d || {id: x.condition, condition: x.domain || '', name: '', form: '', values: ''};
+  const d = modelOf(x.model).domains.find(d => d.id === x.condition);
+  return d || {id: x.condition, condition: x.domain || '', family: '', name: '', form: '', values: ''};
 }
 const domainName = d => d.name || d.id;
+const rowKey = x => x.model + '/' + x.boundary + '/' + x.condition;
+const stageClass = stage => stage === 'verified' ? 's-verified' : stage === 'proved' ? 's-proved' : 's-open';
+// A result concludes the label of its criterion where the criterion holds, and nothing otherwise.
+function conclusion(x) {
+  const kind = criterionOf(x.criterion).kind;
+  return x.expectation === 'holds' && kind in TONE ? kind : 'none';
+}
+const verdictWord = kind => kind === 'integrable' ? W.verdict_integrable : kind === 'nonintegrable' ? W.verdict_nonintegrable : W.verdict_none;
+
+// One row per model, boundary and subdomain with a result, in the order of the results.
+function rows() {
+  const found = new Map();
+  RES.forEach((x, i) => {
+    const key = rowKey(x);
+    if (!found.has(key)) found.set(key, {key, model: x.model, boundary: x.boundary, condition: x.condition, results: []});
+    found.get(key).results.push(i);
+  });
+  return [...found.values()];
+}
+// What a row concludes: for each label, the result whose proof has come furthest.
+function verdict(row) {
+  const best = {};
+  for (const i of row.results) {
+    const kind = conclusion(RES[i]);
+    if (kind !== 'none' && (best[kind] === undefined || RANK[RES[i].stage] > RANK[RES[best[kind]].stage])) best[kind] = i;
+  }
+  const found = ['integrable', 'nonintegrable'].filter(kind => kind in best).map(kind => ({kind, i: best[kind]}));
+  return found.length ? found : [{kind: 'none', i: row.results[0]}];
+}
+function basis(v) {
+  if (v.kind === 'none') return W.verdict_none;
+  const x = RES[v.i];
+  return fill(W.verdict_basis, {verdict: verdictWord(v.kind), criterion: criterionOf(x.criterion).title, stage: W['stage_' + x.stage]});
+}
+const verdictChip = (v, text, extra) =>
+  '<button class="chip ' + TONE[v.kind] + ' ' + (v.kind === 'none' ? 's-open' : stageClass(RES[v.i].stage)) + '" data-open="' + v.i + '"' +
+  (extra || '') + ' title="' + esc(basis(v)) + '">' + text + '</button>';
+function cell(i) {
+  const x = RES[i], c = criterionOf(x.criterion);
+  const about = [W[x.expectation], x.expectation === 'holds' && c.label ? fill(W.sense, {label: c.label}) : '',
+    W['stage_' + x.stage], x.derived ? W.corollary : x.evidence].filter(Boolean).join(' · ');
+  return '<button class="chip ' + TONE[conclusion(x)] + ' ' + stageClass(x.stage) + '" data-open="' + i + '" title="' + esc(about) +
+    '" aria-label="' + esc(c.title + ' · ' + about) + '"><span class="mk">' + MARK[x.expectation] + '</span>' + esc(W[x.expectation]) + '</button>';
+}
+const sample = (cls, mark, text) => '<span class="smp"><span class="chip mini ' + cls + '"><span class="mk">' + mark + '</span></span>' + esc(text) + '</span>';
 
 function renderHead() {
   document.title = W.title;
+  const all = rows();
   const verified = RES.filter(x => x.stage === 'verified').length;
-  document.getElementById('head').innerHTML =
-    '<div><h1>' + esc(W.title) + '</h1><p>' + esc(W.intro) + '</p></div>' +
+  const models = new Set(all.map(r => r.model)).size;
+  // Each subdomain gives at most one conclusion of each label.
+  const concluded = kind => all.flatMap(r => verdict(r).filter(v => v.kind === kind));
+  const tile = kind => {
+    const found = concluded(kind), settled = found.filter(v => RES[v.i].stage === 'verified').length;
+    return '<div class="kpi"><div class="lb"><span class="sw ' + TONE[kind] + '"></span>' + esc(kind === 'integrable' ? W.kpi_integrable : W.kpi_nonintegrable) + '</div><div class="v">' +
+      found.length + '</div>' + meter(settled, found.length) + '<div class="lb">' + esc(fill(W.kpi_verified, {count: settled})) + '</div></div>';
+  };
+  let h = '<div class="top"><div><h1>' + esc(W.title) + '</h1><p>' + esc(W.intro) + '</p></div>' +
     '<div class="tools">' + (SITE.source ? src('STATUS' + (LANG === 'zh' ? '.zh' : '') + '.md', esc(W.status_page)) : '') +
-    '<button class="lang" id="lang">' + esc(W.other_language) + '</button></div>' +
-    '<div class="legend"><span><span class="sw acc"></span>' + esc(W.legend_verified) + '</span>' +
-    '<span><span class="sw pen"></span>' + esc(W.legend_open) + '</span>' +
-    '<span>' + esc(fill(W.count, {verified, total: RES.length})) + '</span></div>';
+    '<button class="lang" id="lang">' + esc(W.other_language) + '</button></div></div>';
+  h += '<div class="kpis">' +
+    '<div class="kpi"><div class="lb">' + esc(W.kpi_results) + '</div><div class="v">' + RES.length + '</div>' + meter(verified, RES.length) +
+    '<div class="lb">' + esc(fill(W.count, {verified, total: RES.length})) + '</div></div>' +
+    '<div class="kpi"><div class="lb">' + esc(W.kpi_subdomains) + '</div><div class="v">' + all.length + '</div>' +
+    '<div class="lb">' + esc(fill(W.kpi_models, {count: models})) + '</div></div>' + tile('integrable') + tile('nonintegrable') + '</div>';
+  h += '<div class="legend"><div class="grp"><b>' + esc(W.legend_color) + '</b>' +
+    sample('c-int s-proved', '✓', W.legend_integrable) + sample('c-non s-proved', '✓', W.legend_nonintegrable) +
+    sample('c-nil s-proved', '✗', W.legend_none) + '<span class="smp"><span class="blank">·</span>' + esc(W.unregistered) + '</span></div>' +
+    '<div class="grp"><b>' + esc(W.legend_fill) + '</b>' + sample('c-int s-verified', '✓', W.stage_verified) +
+    sample('c-int s-proved', '✓', W.stage_proved) + sample('c-int s-open', '✓', W.legend_pending) + '</div></div>';
+  h += '<nav class="mnav"><span>' + esc(W.models_nav) + '</span>' + D.models.filter(m => RES.some(x => x.model === m.id))
+    .map(m => '<button data-jump="' + esc(m.id) + '">' + esc(m.title) + '</button>').join('') + '</nav>';
+  document.getElementById('head').innerHTML = h;
   document.getElementById('lang').onclick = () => setLanguage(LANG === 'zh' ? 'en' : 'zh');
 }
 
+// The subdomains of a model sorted by what they conclude.
+function glance(mine) {
+  let h = '<div class="glance"><h3 class="cap">' + esc(W.overview) + '</h3><div class="lanes">';
+  for (const kind of ['integrable', 'nonintegrable', 'none']) {
+    const found = mine.flatMap(r => verdict(r).filter(v => v.kind === kind).map(v => ({r, v})));
+    if (!found.length) continue;
+    h += '<div class="lane"><div class="lh"><span class="sw ' + TONE[kind] + '"></span>' + esc(verdictWord(kind)) +
+      '<span class="n">' + found.length + '</span></div><div class="chips">' +
+      found.map(({r, v}) => verdictChip(v, esc(domainName(domainOf(RES[v.i]))), ' data-row-of="' + esc(r.key) + '"')).join('') + '</div></div>';
+  }
+  return h + '</div></div>';
+}
+
+function row(r, cols, nested) {
+  const d = domainOf(RES[r.results[0]]);
+  const found = verdict(r);
+  let h = '<div class="tr" data-row="' + esc(r.key) + '"><div class="rh' + (nested ? ' nest' : '') + '">' +
+    '<button class="nm" data-open="' + found[0].i + '">' + esc(domainName(d)) + '</button>';
+  if (d.form) h += '<span class="fm">' + rich(d.form) + '</span>' + (d.values ? '<span class="pv">' + esc(W.parameter_values) + rich(d.values) + '</span>' : '');
+  else if (d.condition) h += '<span class="pv">' + esc(W.exact_condition) + ' ' + rich(d.condition) + '</span>';
+  h += '</div><div class="tv">' + found.map(v => verdictChip(v, '<span class="dot"></span>' + esc(verdictWord(v.kind)))).join('') + '</div>';
+  for (const c of cols) {
+    const i = r.results.find(i => RES[i].criterion === c.id);
+    h += i === undefined
+      ? '<div class="td blank" title="' + esc(W.unregistered) + '"><span class="cn">' + esc(c.title) + '</span><span class="blank">·</span></div>'
+      : '<div class="td"><span class="cn">' + esc(c.title) + '</span>' + cell(i) + '</div>';
+  }
+  return h + '</div>';
+}
+
+// The table of one model and boundary. Its rows follow the standard forms of the model and are
+// grouped by the families those nest them in; its columns put the criteria of each label together.
+function table(m, mine, boundary) {
+  const count = id => mine.reduce((n, r) => n + r.results.filter(i => RES[i].criterion === id).length, 0);
+  const order = kind => D.criteria.filter(c => c.kind === kind && count(c.id)).sort((a, b) => count(b.id) - count(a.id));
+  const ints = order('integrable'), nons = order('nonintegrable');
+  const others = D.criteria.filter(c => c.kind !== 'integrable' && c.kind !== 'nonintegrable' && count(c.id));
+  const cols = [...ints, ...nons, ...others];
+  let h = '<div class="tbl" style="--cols:minmax(0,1fr) var(--verdict) repeat(' + cols.length + ',var(--crit))">';
+  if (boundary) h += '<h3 class="bnd">' + esc(W.boundary) + ' <code>' + esc(boundary) + '</code></h3>';
+  h += '<div class="thead"><div class="th0">' + esc(W.subdomain_column) + '</div><div class="thv">' + esc(W.verdict_column) + '</div>';
+  if (ints.length) h += '<div class="thg int" style="grid-column:span ' + ints.length + '">' + esc(W.group_integrable) + '</div>';
+  if (nons.length) h += '<div class="thg non" style="grid-column:span ' + nons.length + '">' + esc(W.group_nonintegrable) + '</div>';
+  if (others.length) h += '<div class="thg" style="grid-column:span ' + others.length + '"></div>';
+  h += cols.map(c => '<div class="thc">' + esc(c.title) + '</div>').join('') + '</div>';
+  const byId = new Map(mine.map(r => [r.condition, r]));
+  const shown = new Set();
+  for (const d of m.domains) {
+    const r = byId.get(d.id);
+    if (!r && m.domains.some(e => e.family === d.id && byId.has(e.id)))
+      h += '<div class="tgroup"><span class="gn">' + esc(domainName(d)) + '</span>' + (d.form ? '<span class="gf">' + rich(d.form) + '</span>' : '') + '</div>';
+    if (r) { h += row(r, cols, Boolean(d.family)); shown.add(d.id); }
+  }
+  for (const r of mine) if (!shown.has(r.condition)) h += row(r, cols, false);
+  return h + '</div>';
+}
+
 function renderMain() {
+  const all = rows();
   let html = '';
   for (const m of D.models) {
-    const mine = RES.filter(x => x.model === m.id);
-    for (const boundary of [...new Set(mine.map(x => x.boundary))]) {
-      const rs = mine.filter(x => x.boundary === boundary);
-      const cols = D.criteria.filter(c => rs.some(x => x.criterion === c.id));
-      const known = m.domains.map(d => d.id);
-      const rows = [...known, ...new Set(rs.map(x => x.condition).filter(c => !known.includes(c)))]
-        .filter(c => rs.some(x => x.condition === c));
-      html += '<div class="model"><h2>' + esc(m.title) + '</h2>';
-      html += '<div class="sub">' + rich(m.summary) + ' ' + esc(W.boundary) + ' <code>' + esc(boundary) + '</code> · ' +
-        esc(fill(W.count, {verified: rs.filter(x => x.stage === 'verified').length, total: rs.length})) + '</div>';
-      if (m.formula) html += '<div class="hgen">' + tex(m.formula, true) + '</div>';
-      html += '<div class="grid" style="grid-template-columns:minmax(0,1.7fr) repeat(' + cols.length + ',minmax(0,1fr))">';
-      html += '<div class="colh small">' + esc(W.subdomain_column) + '</div>';
-      for (const c of cols) html += '<div class="colh"><b>' + esc(c.title) + '</b><span class="tag ' + c.kind + '">' + esc(fill(W.column_label, {label: c.label})) + '</span></div>';
-      for (const id of rows) {
-        const cells = cols.map(c => RES.findIndex(x => x.model === m.id && x.boundary === boundary && x.condition === id && x.criterion === c.id));
-        const d = domainOf(RES[cells.find(i => i >= 0)]);
-        html += '<button class="rowh" data-i="' + cells.find(i => i >= 0) + '" data-row="' + esc(m.id + '/' + boundary + '/' + id) + '"><span class="nm">' + esc(domainName(d)) + '</span><span class="sig">' + rich(d.form || d.condition) + '</span></button>';
-        cols.forEach((c, k) => {
-          const i = cells[k];
-          if (i < 0) { html += '<div class="none">' + esc(W.unregistered) + '</div>'; return; }
-          const x = RES[i];
-          const sense = x.expectation === 'holds' ? '<span class="c ' + c.kind + '">' + esc(fill(W.sense, {label: c.label})) + '</span>' : '';
-          html += '<button class="cell ' + x.stage + '" data-i="' + i + '" aria-label="' + esc(domainName(d) + ' · ' + c.title + ' · ' + W[x.expectation] + ' · ' + W['stage_' + x.stage]) + '"><span class="v">' + MARK[x.expectation] + ' ' + esc(W[x.expectation]) + '</span>' + sense + '</button>';
-        });
-      }
-      html += '</div></div>';
-    }
+    const mine = all.filter(r => r.model === m.id);
+    if (!mine.length) continue;
+    const results = mine.flatMap(r => r.results);
+    const verified = results.filter(i => RES[i].stage === 'verified').length;
+    const boundaries = [...new Set(mine.map(r => r.boundary))];
+    html += '<section class="model" id="m-' + esc(m.id) + '"><div class="mhead"><h2>' + esc(m.title) + '</h2>' +
+      '<div class="meta"><span>' + esc(W.boundary) + ' ' + boundaries.map(b => '<code>' + esc(b) + '</code>').join(' ') + '</span>' +
+      '<span>' + esc(fill(W.model_meta, {rows: mine.length, total: results.length, verified})) + '</span>' + meter(verified, results.length) + '</div>';
+    if (m.summary) html += '<p class="msum">' + rich(m.summary) + '</p>';
+    if (m.formula) html += '<div class="hgen">' + tex(m.formula, true) + '</div>';
+    html += '</div>' + glance(mine);
+    for (const boundary of boundaries) html += table(m, mine.filter(r => r.boundary === boundary), boundaries.length > 1 ? boundary : '');
+    html += '</section>';
   }
   document.getElementById('main').innerHTML = html || '<p class="empty">' + esc(W.empty) + '</p>';
 }
 
-function mark() {
-  document.querySelectorAll('.sel').forEach(n => n.classList.remove('sel'));
-  const x = RES[selected];
-  if (!x) return;
-  const c = document.querySelector('.cell[data-i="' + selected + '"]');
-  if (c) c.classList.add('sel');
-  const r = document.querySelector('.rowh[data-row="' + CSS.escape(x.model + '/' + x.boundary + '/' + x.condition) + '"]');
-  if (r) r.classList.add('sel');
-}
-
-function renderDetail() {
-  const el = document.getElementById('detail');
-  const x = RES[selected];
-  if (!x) { el.innerHTML = '<p class="empty">' + esc(W.empty) + '</p>'; return; }
-  const m = D.models.find(m => m.id === x.model) || {id: x.model, title: x.model, domains: []};
-  const c = D.criteria.find(c => c.id === x.criterion) || {id: x.criterion, title: x.criterion, label: '', kind: ''};
-  const d = domainOf(x);
-  let h = '<h2>' + esc(fill(W['headline_' + x.expectation], {domain: domainName(d), criterion: c.title})) + '</h2>';
-  h += '<div class="pills"><span class="pill ' + x.stage + '">' + esc(W['stage_' + x.stage]) + '</span>';
-  h += '<span class="pill ' + c.kind + '">' + esc(fill(W.label_pill, {label: c.label})) + '</span>';
+function detail(x) {
+  const m = modelOf(x.model), c = criterionOf(x.criterion), d = domainOf(x);
+  const family = d.family && m.domains.find(e => e.id === d.family);
+  let h = '<div class="dhead"><h3><span class="chip ' + TONE[conclusion(x)] + ' ' + stageClass(x.stage) + '"><span class="mk">' +
+    MARK[x.expectation] + '</span>' + esc(W[x.expectation]) + '</span>' +
+    esc(fill(W['headline_' + x.expectation], {domain: domainName(d), criterion: c.title})) + '</h3>' +
+    '<button class="x" data-close title="' + esc(W.close) + '" aria-label="' + esc(W.close) + '">×</button></div>';
+  h += '<div class="pills"><span class="pill">' + esc(W['stage_' + x.stage]) + '</span>';
+  if (c.label) h += '<span class="pill">' + esc(fill(W.label_pill, {label: c.label})) + '</span>';
   h += '<span class="pill">' + esc(x.derived ? W.corollary : x.evidence) + '</span>';
   h += '<span class="pill">' + esc(W.boundary) + ' <code>' + esc(x.boundary) + '</code></span></div>';
-  h += '<p class="small">' + esc(W['means_' + x.expectation]) + (x.expectation === 'holds' ? ' ' + esc(fill(W.sense_sentence, {label: c.label})) : '') + '</p>';
+  h += '<p class="means">' + esc(W['means_' + x.expectation]) + (x.expectation === 'holds' && c.label ? ' ' + esc(fill(W.sense_sentence, {label: c.label})) : '') + '</p>';
 
-  h += '<section><h3>' + esc(W.section_model) + '</h3><h4>' + esc(m.title) + '</h4>';
-  if (m.formula) h += disp(m.formula);
-  if (m.summary) h += '<p class="small">' + rich(m.summary) + '</p>';
-  h += '<h4>' + esc(fill(W.this_subdomain, {name: domainName(d)})) + '</h4>';
-  if (d.form) h += '<div class="box"><div class="small">' + esc(W.standard_form) + '</div>' + formula(d.form) + '<div>' + esc(W.parameter_values) + rich(d.values) + '</div></div>';
+  h += '<div class="dcols"><section><h4>' + esc(W.section_model) + '</h4><div class="dname">' + esc(domainName(d)) + '</div>';
+  if (family) h += '<div class="small">' + esc(fill(W.family, {name: domainName(family)})) + '</div>';
+  if (d.form) {
+    h += '<div class="dform">' + rich(d.form) + '</div>';
+    if (d.values) h += '<p class="small">' + esc(W.parameter_values) + rich(d.values) + '</p>';
+    h += '<p class="small">' + esc(W.standard_form) + '</p>';
+  }
   h += '<dl class="kv"><dt>' + esc(W.exact_condition) + '</dt><dd>' + rich(d.condition) + (x.domain_suggested ? ' ' + esc(W.proposed) : '') + '</dd>';
   h += '<dt>' + esc(W.subdomain_id) + '</dt><dd><code>' + esc(x.model + '.' + x.condition) + '</code></dd>';
   if (m.spec) h += '<dt>' + esc(W.specification) + '</dt><dd>' + src(m.spec) + '</dd>';
-  h += '</dl></section>';
+  h += '</dl><details><summary>' + esc(m.title) + '</summary>' + (m.formula ? disp(m.formula) : '') + (m.summary ? '<p class="small">' + rich(m.summary) + '</p>' : '') + '</details></section>';
 
-  h += '<section><h3>' + esc(W.section_criterion) + '</h3><h4>' + esc(c.title) + '</h4>';
+  h += '<section><h4>' + esc(W.section_criterion) + '</h4><div class="dname">' + esc(c.title) + '</div>';
   if (c.summary) h += '<p>' + rich(c.summary) + '</p>';
-  if (c.condition) h += '<details open><summary>' + esc(W.criterion_condition) + '</summary><div class="md">' + md(c.condition) + '</div></details>';
+  if (c.condition) h += '<details><summary>' + esc(W.criterion_condition) + '</summary><div class="md">' + md(c.condition) + '</div></details>';
   if (c.spec) h += '<dl class="kv"><dt>' + esc(W.specification) + '</dt><dd>' + src(c.spec) + '</dd></dl>';
   h += '</section>';
 
-  h += '<section><h3>' + esc(W.section_result) + '</h3>';
+  h += '<section><h4>' + esc(W.section_result) + '</h4>';
   if (x.summary) h += '<p>' + rich(x.summary) + '</p>';
   for (const route of x.routes || []) h += '<p>' + fill(esc(W.route), {source: '<code>' + esc(route.source) + '</code>', via: '<code>' + esc(route.via) + '</code>'}) + '</p>';
   if (x.reference) h += '<p class="small">' + esc(W.reference) + (x.reference_url ? '<a href="' + esc(x.reference_url) + '">' + esc(x.reference) + '</a>' : esc(x.reference)) + '</p>';
   const open = [...(x.gaps || []), ...(x.blockers || [])];
   if (open.length) h += '<p class="small">' + esc(W.waiting_for) + open.map(rich).join(W.separator) + '</p>';
-  h += '</section>';
-
-  h += '<section><h3>' + esc(W.section_lean) + '</h3><dl class="kv">';
+  h += '<h4 class="sp">' + esc(W.section_lean) + '</h4><dl class="kv">';
   if (x.statement) h += '<dt>' + esc(W.statement) + '</dt><dd>' + src(x.statement_file, '<code>' + esc(x.statement) + '</code>') + '</dd>';
   if (x.proof) h += '<dt>' + esc(W.proof) + '</dt><dd>' + (x.proof_file ? src(x.proof_file, '<code>' + esc(x.proof) + '</code>') : '<code>' + esc(x.proof) + '</code>') + '</dd>';
   h += '<dt>' + esc(W.receipt) + '</dt><dd>' + (x.receipt ? src(x.receipt) : esc(W.none_yet)) + '</dd>';
   if (x.target) h += '<dt>' + esc(W.target) + '</dt><dd><code>' + esc(x.target) + '</code></dd>';
-  h += '</dl></section>';
-  el.innerHTML = h;
-  el.scrollTop = 0;
+  return h + '</dl></section></div>';
 }
 
-function select(i, scroll) {
-  selected = i;
+function mark() {
+  document.querySelectorAll('.sel,.tr.on').forEach(n => n.classList.remove('sel', 'on'));
+  if (selected === null) return;
+  document.querySelectorAll('.tbl [data-open="' + selected + '"]').forEach(n => { if (n.classList.contains('chip')) n.classList.add('sel'); });
+  const r = document.querySelector('.tr[data-row="' + CSS.escape(rowKey(RES[selected])) + '"]');
+  if (r) r.classList.add('on');
+}
+
+// Open the details of result i below its row. `how` says what to bring into view: the row or the details.
+function openResult(i, how) {
   const x = RES[i];
-  if (x && x.target) history.replaceState(null, '', '#' + x.target);
+  const r = x && document.querySelector('.tr[data-row="' + CSS.escape(rowKey(x)) + '"]');
+  if (!r) return;
+  document.getElementById('detail')?.remove();
+  selected = i;
+  const el = document.createElement('div');
+  el.id = 'detail';
+  el.className = 'detail';
+  el.setAttribute('aria-live', 'polite');
+  el.innerHTML = detail(x);
+  r.after(el);
   mark();
-  renderDetail();
-  if (scroll && window.matchMedia('(max-width:980px)').matches) document.getElementById('detail').scrollIntoView({behavior: 'smooth', block: 'start'});
+  if (x.target) history.replaceState(null, '', '#' + x.target);
+  if (how === 'row') {
+    r.scrollIntoView({behavior: glide(), block: 'center'});
+    r.classList.remove('flash');
+    void r.offsetWidth;
+    r.classList.add('flash');
+  } else if (how === 'detail') {
+    el.scrollIntoView({behavior: glide(), block: 'nearest'});
+  }
+}
+
+function closeResult() {
+  document.getElementById('detail')?.remove();
+  selected = null;
+  mark();
+  history.replaceState(null, '', location.pathname + location.search);
 }
 
 function setLanguage(language) {
-  const target = selected === null ? decodeURIComponent(location.hash.slice(1)) : (RES[selected] || {}).target;
+  const target = selected === null ? decodeURIComponent(location.hash.slice(1)) : RES[selected].target;
   LANG = language;
   W = SITE.wording[LANG];
   D = SITE.data[LANG];
   RES = D.results;
+  selected = null;
   document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
   try { localStorage.setItem('language', LANG); } catch (e) {}
   renderHead();
   renderMain();
-  const found = RES.findIndex(x => x.target === target);
-  const first = RES.findIndex(x => x.stage === 'verified');
-  selected = found >= 0 ? found : first >= 0 ? first : RES.length ? 0 : null;
-  mark();
-  renderDetail();
+  const found = target ? RES.findIndex(x => x.target === target) : -1;
+  if (found >= 0) openResult(found, 'detail');
 }
 
 function firstLanguage() {
@@ -315,9 +525,23 @@ function firstLanguage() {
   return (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
 }
 
-document.getElementById('main').addEventListener('click', e => {
-  const b = e.target.closest('[data-i]');
-  if (b) select(+b.dataset.i, true);
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-close]')) return closeResult();
+  const jump = e.target.closest('[data-jump]');
+  if (jump) return document.getElementById('m-' + jump.dataset.jump)?.scrollIntoView({behavior: glide(), block: 'start'});
+  const b = e.target.closest('[data-open]');
+  if (!b) return;
+  const i = +b.dataset.open;
+  if (b.closest('.glance')) openResult(i, 'row');
+  else if (i === selected) closeResult();
+  else openResult(i, 'detail');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && selected !== null) closeResult(); });
+// Pointing at a subdomain in the overview lights up its row.
+document.addEventListener('pointerover', e => {
+  const chip = e.target.closest('[data-row-of]');
+  document.querySelectorAll('.tr.hl').forEach(n => n.classList.remove('hl'));
+  if (chip) document.querySelector('.tr[data-row="' + CSS.escape(chip.dataset.rowOf) + '"]')?.classList.add('hl');
 });
 setLanguage(firstLanguage());
 </script>
