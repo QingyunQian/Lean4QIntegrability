@@ -137,6 +137,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 -m unittest discover -s tasks -p test_model_review.py
+      - run: python3 -m unittest discover -s tasks -p test_review_catalogs.py
       - name: Verify signed model reviews
         env:
           EVENT: ${{ github.event_name }}
