@@ -421,3 +421,43 @@ expectation = "fails"
 scientific_status = "conjecture"
 summary = "A hierarchy would need a first charge of fixed exact range k > 2 at every sufficiently large size. The proposed endpoint-matrix elimination forbids such a charge on rings with N ≥ 2k + 2."
 summary_zh = "对易层级要求在所有充分大的尺寸上均存在固定确切范围 k > 2 的首项。预期的端点矩阵消元将对所有 N ≥ 2k + 2 的环排除该首项。"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "freeSpins"
+boundary = "openFree"
+expectation = "holds"
+summary = 'Take the field direction as the Z axis, choosing any axis at zero field. On the open chain with free ends, for $k\ge3$ and $N\ge2k$, the self-adjoint strings $Z_0\cdots Z_{k-1}$ have exact range $k$ and commute with the Hamiltonian and with each other. Their ranges exceed the interaction range ($r\le1$).'
+summary_zh = '取磁场方向为 Z 轴，零场时任选一轴。在自由开边界链上，对 $k\ge3$ 和 $N\ge2k$，自伴串 $Z_0\cdots Z_{k-1}$ 的确切范围为 $k$，与哈密顿量对易且彼此对易。各阶范围均超过相互作用范围（$r\le1$）。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "NoHigherLocalCharges"
+condition = "freeSpins"
+boundary = "openFree"
+expectation = "fails"
+summary = 'Take the field direction as the Z axis, choosing any axis at zero field. On every open chain with free ends of length $N\ge6$, the conserved string $Z_0Z_1Z_2$ has exact range three. This exceeds the interaction range ($r\le1$) for arbitrarily long chains.'
+summary_zh = '取磁场方向为 Z 轴，零场时任选一轴。在每条链长 $N\ge6$ 的自由开边界链上，守恒串 $Z_0Z_1Z_2$ 的确切范围为三，在任意大链长上均超过相互作用范围（$r\le1$）。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "isingLongitudinal"
+boundary = "openFree"
+expectation = "holds"
+summary = 'Take the Ising exchange axis as the Z axis, also at zero field. On the open chain with free ends, for $k\ge3$ and $N\ge2k$, the self-adjoint strings $Z_0\cdots Z_{k-1}$ have exact range $k$ and commute with the Hamiltonian and with each other. Their ranges exceed the interaction range ($r=2$).'
+summary_zh = '取 Ising 交换轴为 Z 轴，零场时沿用该轴。在自由开边界链上，对 $k\ge3$ 和 $N\ge2k$，自伴串 $Z_0\cdots Z_{k-1}$ 的确切范围为 $k$，与哈密顿量对易且彼此对易。各阶范围均超过相互作用范围（$r=2$）。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "NoHigherLocalCharges"
+condition = "isingLongitudinal"
+boundary = "openFree"
+expectation = "fails"
+summary = 'Take the Ising exchange axis as the Z axis, also at zero field. On every open chain with free ends of length $N\ge6$, the conserved string $Z_0Z_1Z_2$ has exact range three. This exceeds the interaction range ($r=2$) for arbitrarily long chains.'
+summary_zh = '取 Ising 交换轴为 Z 轴，零场时沿用该轴。在每条链长 $N\ge6$ 的自由开边界链上，守恒串 $Z_0Z_1Z_2$ 的确切范围为三，在任意大链长上均超过相互作用范围（$r=2$）。'
+scientific_status = "explicit_witness"

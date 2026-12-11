@@ -8,6 +8,16 @@ public import Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Conditions
 
 namespace Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy
 
+namespace openFree
+
+nonrec abbrev freeSpins : Prop :=
+  Claim SpinHalfNearestNeighbor.openFree LocalConservedQuantityHierarchy.openFree SpinHalfNearestNeighbor.freeSpins
+
+nonrec abbrev isingLongitudinal : Prop :=
+  Claim SpinHalfNearestNeighbor.openFree LocalConservedQuantityHierarchy.openFree SpinHalfNearestNeighbor.isingLongitudinal
+
+end openFree
+
 namespace periodic
 
 nonrec abbrev chiralFullRankAxial : Prop :=

@@ -217,3 +217,19 @@ zh = "29e9a9e6a3df52bd0fa899feb11a9cca0902bbc61dfa19881dff51fe6a6527c2"
 ["SpinHalfNearestNeighbor/periodic/chiralRankTwoInPlaneField/LocalConservedQuantityHierarchy/summary"]
 en = "995c666883af30c7bf4a9f745e2b20a5bd06ef5a556bfaefeee95de17c16beb8"
 zh = "f980d960ca357c28ff9b067c091b922b5885921b6c164200a30aa28eb2069aca"
+
+["SpinHalfNearestNeighbor/openFree/freeSpins/LocalConservedQuantityHierarchy/summary"]
+en = "86f6243238db05531e8e58ff57550eec64f6dbd7ce586aa6fcd8a3d986fcfde0"
+zh = "542a4e32807d37764472e9d238b0c1c821e033045c940df9f6e5069e4a5c3913"
+
+["SpinHalfNearestNeighbor/openFree/freeSpins/NoHigherLocalCharges/summary"]
+en = "0613a6eed97311ac8359e93e09129328960887ee3d526ace375f6eb9c91ca462"
+zh = "ea5be5dea98537662f5b3ea1b15e3c086316f00eeb042e03379a47f4e19b5368"
+
+["SpinHalfNearestNeighbor/openFree/isingLongitudinal/LocalConservedQuantityHierarchy/summary"]
+en = "cd6218e94dcb972a7485be8ab1bd2c2a7176c6a032c6e2bd2d695722bd4d07a6"
+zh = "90bd4db7467e332e06b5404a74ff6d67e70db83a7944aba02e2eddaa17a66648"
+
+["SpinHalfNearestNeighbor/openFree/isingLongitudinal/NoHigherLocalCharges/summary"]
+en = "cb2f97ec445c981f2135018ab9a8da5af25cc49f50c21b5cb8e7abf9b17f9c05"
+zh = "c256394d4c97bbe4583f4b79dbc6595360a92d2f80daa5277b064fc6263c21c2"
