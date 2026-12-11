@@ -501,3 +501,13 @@ expectation = "holds"
 scientific_status = "explicit_witness"
 summary = 'On each ring of length $N\ge8$, the strict three-site part is a multiple of the adjacent exchange-bond commutator sum. For nonnormal exchange a nonzero cofactor commutator obstructs this multiple. For normal exchange an off-axis field rotates the bond by a nonzero torque. The two-site correction would then have a constant nonzero increment around the ring, forcing the boost multiple to vanish.'
 summary_zh = '在每条链长 $N\ge8$ 的环上，严格三格点部分是相邻交换键对易子之和的倍数。交换矩阵非正规时，与余因子矩阵的非零对易子排除了非零倍数。交换矩阵正规时，偏轴场使交换键产生非零转矩。若上述倍数非零，二格点修正在环上每一步都有同一非零增量，与周期性矛盾。'
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "xxzOffAxisField"
+boundary = "periodic"
+expectation = "holds"
+scientific_status = "explicit_witness"
+summary = 'On a periodic ring with at least eight sites, the off-axis field rotates the simple exchange axis into its perpendicular plane. The two exchange eigenvalues are distinct, so the resulting torque is nonzero. The full-rank field obstruction then forces every three-local candidate whose commutator with the Hamiltonian is at most two-local to be at most two-local itself.'
+summary_zh = '在至少八个格点的周期环上，偏轴场使交换矩阵单重特征值对应的轴产生垂直于该轴的变化。由于两个交换本征值不同，转矩非零。由满秩交换的磁场阻碍定理，若一个范围至多为三的算符与哈密顿量的对易子范围至多为二，则该算符本身的范围也至多为二。'

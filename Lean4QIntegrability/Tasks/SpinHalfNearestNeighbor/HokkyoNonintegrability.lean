@@ -29,6 +29,9 @@ nonrec abbrev isingTransverse : Prop :=
 nonrec abbrev rankTwoDifferentKernels : Prop :=
   Claim SpinHalfNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinHalfNearestNeighbor.rankTwoDifferentKernels
 
+nonrec abbrev xxzOffAxisField : Prop :=
+  Claim SpinHalfNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinHalfNearestNeighbor.xxzOffAxisField
+
 end periodic
 
 end Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.HokkyoNonintegrability
