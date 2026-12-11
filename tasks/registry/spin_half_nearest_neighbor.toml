@@ -421,3 +421,53 @@ expectation = "fails"
 scientific_status = "conjecture"
 summary = "A hierarchy would need a first charge of fixed exact range k > 2 at every sufficiently large size. The proposed endpoint-matrix elimination forbids such a charge on rings with N ≥ 2k + 2."
 summary_zh = "对易层级要求在所有充分大的尺寸上均存在固定确切范围 k > 2 的首项。预期的端点矩阵消元将对所有 N ≥ 2k + 2 的环排除该首项。"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "freeSpins"
+boundary = "periodic"
+expectation = "holds"
+summary = 'With $J=0$, assign the uniform field to the first site of each directed bond, $h=(\mathbf b\cdot\boldsymbol\sigma)\otimes I$. Adjacent embedded bonds $h_{12}$ and $h_{23}$ act on disjoint sites ($0$ and $1$), so $[h_{12},h_{23}]=0$ and the Reshetikhin identity holds with $K=0$.'
+summary_zh = '当 $J=0$ 时，将均匀场附在每条有向键的第一个格点上，取 $h=(\mathbf b\cdot\boldsymbol\sigma)\otimes I$ 。相邻嵌入键 $h_{12}$ 与 $h_{23}$ 作用在不相交格点（ $0$ 与 $1$ ）上，故 $[h_{12},h_{23}]=0$ ，Reshetikhin 恒等式在 $K=0$ 时成立。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "isingLongitudinal"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Write the symmetric rank-one exchange as $J=c\mathbf u\mathbf u^{\mathsf T}$ and the longitudinal field as $\mathbf b=t\mathbf u$, and set $S=\mathbf u\cdot\boldsymbol\sigma$. Assigning the field to the first site of each directed bond gives $h=c(S\otimes S)+t(S\otimes I)$. Every tensor factor of $h_{12}$ and $h_{23}$ is either $S$ or $I$, so $[h_{12},h_{23}]=0$ and the Reshetikhin identity holds with $K=0$.'
+summary_zh = '将对称秩一交换写为 $J=c\mathbf u\mathbf u^{\mathsf T}$ ，纵向场写为 $\mathbf b=t\mathbf u$ ，并记 $S=\mathbf u\cdot\boldsymbol\sigma$ 。把场项附在每条有向键的第一个格点上得 $h=c(S\otimes S)+t(S\otimes I)$ 。$h_{12}$ 与 $h_{23}$ 在每个格点上的张量因子均为 $S$ 或 $I$ ，故 $[h_{12},h_{23}]=0$ ，Reshetikhin 恒等式在 $K=0$ 时成立。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "isingLongitudinal"
+boundary = "periodic"
+expectation = "fails"
+summary = 'Assigning the longitudinal field to the first site gives a Hermitian generating bond density $h$ whose strict two-site projection is the nonzero exchange $u=c(S\otimes S)$ ($c\ne0$, $S=\mathbf u\cdot\boldsymbol\sigma\ne0$). Adjacent copies $u_{12}$ and $u_{23}$ commute, so for every two-site correction $A$ the candidate charge $Q_N^{(3)}(A)$ collapses to a sum of two-site terms in $\mathcal L_{N,2}$ and never has exact range three.'
+summary_zh = '将纵向场附在每条有向键的首格点得到自伴生成键密度 $h$ ，其严格两格点投影为非零交换项 $u=c(S\otimes S)$ （ $c\ne0$ ， $S=\mathbf u\cdot\boldsymbol\sigma\ne0$ ）。相邻拷贝 $u_{12}$ 与 $u_{23}$ 对易，因此对任意两格点修正 $A$ ，候选守恒量 $Q_N^{(3)}(A)$ 都退化为 $\mathcal L_{N,2}$ 中的两格点之和，无法具有确切范围三。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "isingTransverse"
+boundary = "periodic"
+expectation = "fails"
+summary = 'Assigning the transverse field to the first site gives a Hermitian generating bond density $h$ whose strict two-site projection is still the nonzero rank-one exchange $u=c(S\otimes S)$ ($c\ne0$, $S=\mathbf u\cdot\boldsymbol\sigma\ne0$). Although this model is integrable, its range-three charge comes from the field term: adjacent copies $u_{12}$ and $u_{23}$ commute, so for every two-site correction $A$ the candidate charge $Q_N^{(3)}(A)$ lies in $\mathcal L_{N,2}$.'
+summary_zh = '将横向场附在每条有向键的首格点得到自伴生成键密度 $h$ ，其严格两格点投影仍为非零秩一交换项 $u=c(S\otimes S)$ （ $c\ne0$ ， $S=\mathbf u\cdot\boldsymbol\sigma\ne0$ ）。尽管该模型可积，但其三格守恒量来自场项：相邻拷贝 $u_{12}$ 与 $u_{23}$ 对易，因此对任意两格点修正 $A$ ，候选守恒量 $Q_N^{(3)}(A)$ 都落在 $\mathcal L_{N,2}$ 中。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "isingMixed"
+boundary = "periodic"
+expectation = "fails"
+summary = 'Assigning the mixed field to the first site gives a Hermitian generating bond density $h$ whose strict two-site projection is the nonzero rank-one exchange $u=c(S\otimes S)$ ($c\ne0$, $S=\mathbf u\cdot\boldsymbol\sigma\ne0$). Adjacent copies $u_{12}$ and $u_{23}$ commute, so for every two-site correction $A$ the candidate charge $Q_N^{(3)}(A)$ reduces to a two-local operator in $\mathcal L_{N,2}$ and never achieves exact range three.'
+summary_zh = '将混合场附在每条有向键的首格点得到自伴生成键密度 $h$ ，其严格两格点投影为非零秩一交换项 $u=c(S\otimes S)$ （ $c\ne0$ ， $S=\mathbf u\cdot\boldsymbol\sigma\ne0$ ）。相邻拷贝 $u_{12}$ 与 $u_{23}$ 对易，因此对任意两格点修正 $A$ ，候选守恒量 $Q_N^{(3)}(A)$ 都退化为 $\mathcal L_{N,2}$ 中的两局域算符，无法具有确切范围三。'
+scientific_status = "explicit_witness"

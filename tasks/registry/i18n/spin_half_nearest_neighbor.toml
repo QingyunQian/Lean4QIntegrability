@@ -217,3 +217,23 @@ zh = "29e9a9e6a3df52bd0fa899feb11a9cca0902bbc61dfa19881dff51fe6a6527c2"
 ["SpinHalfNearestNeighbor/periodic/chiralRankTwoInPlaneField/LocalConservedQuantityHierarchy/summary"]
 en = "995c666883af30c7bf4a9f745e2b20a5bd06ef5a556bfaefeee95de17c16beb8"
 zh = "f980d960ca357c28ff9b067c091b922b5885921b6c164200a30aa28eb2069aca"
+
+["SpinHalfNearestNeighbor/periodic/freeSpins/ReshetikhinCondition/summary"]
+en = "fdc3963863d02785ebe16707563e44335000d584488bdf510cbbcc53382ecaa5"
+zh = "eaed83ba88a49e93d9afc31b3476a1a0cd12cae90569cd7366885fd2163ee185"
+
+["SpinHalfNearestNeighbor/periodic/isingLongitudinal/ReshetikhinCondition/summary"]
+en = "c75a408a077459ab7692b697be547f5137b5f6e16df6211a73030b6e77ebb12e"
+zh = "06366995de679c715085c7eeea651206211f14aadcfa5de59a91e2c9891c1864"
+
+["SpinHalfNearestNeighbor/periodic/isingLongitudinal/GeneralizedReshetikhinCondition/summary"]
+en = "d5ab8ca28559f3ebd98997b86944a6466af901e32ca0a84d5e74160594c9bf50"
+zh = "e7e3abccddfae9dfe16228eae7b00286a810386a02095b19692ab80afe7b5d9d"
+
+["SpinHalfNearestNeighbor/periodic/isingTransverse/GeneralizedReshetikhinCondition/summary"]
+en = "c60050198ac6c955dbe76300964563b11f07c505faea3b0f5af538248ebce27d"
+zh = "71b8653a8a2c24bb6b5243ed41e69741ffcbc669f616daeceaa1d90259c493af"
+
+["SpinHalfNearestNeighbor/periodic/isingMixed/GeneralizedReshetikhinCondition/summary"]
+en = "b07b4358b24e4b2c28df2d5d1e17d7917a60e7c50a61778b83dd9d6a7a0e0fe1"
+zh = "96199e3d59176080a97e0a8562f6f1f569172f701ae3d5e6dd1ac9b093ad9137"
