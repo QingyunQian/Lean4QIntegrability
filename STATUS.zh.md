@@ -13,7 +13,7 @@
 | 模型 | 3 | 3 | 2 |  |  |
 | 判据 | 7 | 7 | 7 |  |  |
 | 预期结果 | 39 | 39 | 39 | 28 | 28 |
-| 模型之间的特化 | 3 | 3 | 1 | 1 | 1 |
+| 模型之间的特化 | 3 | 3 | 3 | 3 | 3 |
 | 判据之间的关系 | 12 | 12 | 5 | 2 | 2 |
 
 预期结果的「表述完整」指已定稿：引用的模型和判据都有完整的自然语言表述，边界和子域已在模型文档中定义，依据齐全。「已形式化」指模型和判据在所登记的边界上都已有 Lean 声明，参数域已有 Lean 谓词，命题已自动生成。
@@ -139,8 +139,8 @@
 | 特例一端 | 一般一端 | 边界 | 参数映射 | 进度 |
 | --- | --- | --- | --- | --- |
 | [XXZ 链](catalog/models/xxz.zh.md) `zeroFieldEasyPlane` | [XXZ 链](catalog/models/xxz.zh.md) `zeroField` | `periodic` | 恒等 | [已验收](catalog/results/XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField.json) `XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField` |
-| [XXZ 链](catalog/models/xxz.zh.md) `xxx` | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) `xxx` | `openFree` | $J=\operatorname{diag}(1,1,\Delta),\ \mathbf b=0$ | 等待：参数映射待形式化，在登记中用 `map_lean` 给出 Lean 声明 |
-| [XXZ 链](catalog/models/xxz.zh.md) `zeroField` | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) `symmetricExchange` | `openFree` | $J=\operatorname{diag}(1,1,\Delta),\ \mathbf b=0$ | 等待：参数映射待形式化，在登记中用 `map_lean` 给出 Lean 声明 |
+| [XXZ 链](catalog/models/xxz.zh.md) `xxx` | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) `xxx` | `openFree` | $J=\operatorname{diag}(1,1,\Delta),\ \mathbf b=0$（`XXZ.toSpinHalfNearestNeighbor`） | [已验收](catalog/results/XXZ_openFree_xxx_specializes_SpinHalfNearestNeighbor_xxx.json) `XXZ_openFree_xxx_specializes_SpinHalfNearestNeighbor_xxx` |
+| [XXZ 链](catalog/models/xxz.zh.md) `zeroField` | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) `symmetricExchange` | `openFree` | $J=\operatorname{diag}(1,1,\Delta),\ \mathbf b=0$（`XXZ.toSpinHalfNearestNeighbor`） | [已验收](catalog/results/XXZ_openFree_zeroField_specializes_SpinHalfNearestNeighbor_symmetricExchange.json) `XXZ_openFree_zeroField_specializes_SpinHalfNearestNeighbor_symmetricExchange` |
 
 ### 判据之间的关系
 
