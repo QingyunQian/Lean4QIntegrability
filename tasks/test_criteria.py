@@ -1235,13 +1235,13 @@ class OverviewTests(unittest.TestCase):
             "## Standard forms\n\nA reading aid.\n\n"
             "| Subdomain ID | Name | Standard form | Parameter values |\n| --- | --- | --- | --- |\n"
             "| `all` | Any chain | None | None |\n"
-            "| `gapped` | Gapped chain | $H_N=\\sum_jJZ_jZ_{j+1}$ | $J>1$ |\n\n"
+            "| ↳ `gapped` | Gapped chain | $H_N=\\sum_jJZ_jZ_{j+1}$ | $J>1$ |\n\n"
         )
         chinese = (
             "## 标准形\n\n只帮助阅读。\n\n"
             "| 子域 ID | 名称 | 标准形 | 参数取值 |\n| --- | --- | --- | --- |\n"
             "| `all` | 任意链 | 无 | 无 |\n"
-            "| `gapped` | 有能隙的链 | $H_N=\\sum_jJZ_jZ_{j+1}$ | $J>1$ |\n\n"
+            "| ↳ `gapped` | 有能隙的链 | $H_N=\\sum_jJZ_jZ_{j+1}$ | $J>1$ |\n\n"
         )
         (self.models / "m.md").write_text(OVERVIEW_MODEL.replace("## Test cases", english + "## Test cases"))
         # The definitions of the subdomains are read from their own table.
@@ -1255,10 +1255,17 @@ class OverviewTests(unittest.TestCase):
                 "gapped": ("Gapped chain", "$H_N=\\sum_jJZ_jZ_{j+1}$", "$J>1$"),
             },
         )
+        # A row marked ↳ belongs to the family of the unmarked row above it.
+        self.assertEqual(model["families"], {"gapped": "all"})
         with self.assertRaisesRegex(ValueError, "standard-form IDs differ"):
+            status.collect("zh")
+        flat = chinese.replace("↳ ", "")
+        (self.models / "m.zh.md").write_text(OVERVIEW_MODEL_ZH.replace("## 测试用例", flat + "## 测试用例"))
+        with self.assertRaisesRegex(ValueError, "nest other subdomains"):
             status.collect("zh")
         (self.models / "m.zh.md").write_text(OVERVIEW_MODEL_ZH.replace("## 测试用例", chinese + "## 测试用例"))
         [model] = status.collect("zh")["models"]
+        self.assertEqual(model["families"], {"gapped": "all"})
         self.assertEqual(model["standard_forms"]["all"], ("任意链", "", ""))
         self.assertEqual(model["standard_forms"]["gapped"][0], "有能隙的链")
         # The overview keeps listing subdomains by ID.

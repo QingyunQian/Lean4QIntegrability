@@ -89,9 +89,9 @@ $N=3$ 时的键是格点 $0,1$ 上的 $b_0$ 和格点 $1,2$ 上的 $b_1$。作�
 | 子域 ID | 名称 | 标准形 | 参数取值 |
 | --- | --- | --- | --- |
 | `zeroField` | 零场 XXZ 链 | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+\Delta Z_jZ_{j+1}\bigr)$ | $\Delta$ 任取实数 |
-| `xx` | XX 链 | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}\bigr)$ | 无 |
-| `xxx` | XXX 链 | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+Z_jZ_{j+1}\bigr)$ | 无 |
-| `zeroFieldEasyPlane` | 零场 XXZ 链，易平面区 | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+\cos\gamma\,Z_jZ_{j+1}\bigr)$ | $0<\gamma<\pi$，即 $-1<\Delta<1$ |
+| ↳ `xx` | XX 链 | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}\bigr)$ | 无 |
+| ↳ `xxx` | XXX 链 | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+Z_jZ_{j+1}\bigr)$ | 无 |
+| ↳ `zeroFieldEasyPlane` | 零场 XXZ 链，易平面区 | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+\cos\gamma\,Z_jZ_{j+1}\bigr)$ | $0<\gamma<\pi$，即 $-1<\Delta<1$ |
 | `staggeredField` | 交错纵场 XXZ 链 | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+\Delta Z_jZ_{j+1}+(-1)^jh_\mathrm{s}Z_j\bigr)$ | $\Delta\ne0$，$h_\mathrm{s}\ne0$，$N$ 为偶数 |
 
 ## 已知对称性与守恒量

@@ -68,7 +68,7 @@ $$
 
 This section is a reading aid. Nothing in Lean corresponds to it and neither review reads it. The exact conditions in “Parameters and subdomains” define the subdomains.
 
-[Recommended: the results site names each row of the model’s table by this section. State how the standard forms are reached from the general formula, for example by a global rotation of the spin axes or by substituting the condition. Give every subdomain of the subdomain table one row, and write its name as plain text. For a subdomain without one familiar form, give its name and write “None” in the last two cells.]
+[Recommended: the results site names each row of the model’s table by this section. State how the standard forms are reached from the general formula, for example by a global rotation of the spin axes or by substituting the condition. Give every subdomain of the subdomain table one row, and write its name as plain text. For a subdomain without one familiar form, give its name and write “None” in the last two cells. The site lists the rows in this order. Start the ID cell of a subdomain with “↳” when it is a special case of the nearest row above it without the mark, and the site indents it under that row.]
 
 | Subdomain ID | Name | Standard form | Parameter values |
 | --- | --- | --- | --- |

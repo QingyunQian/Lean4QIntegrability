@@ -92,12 +92,12 @@ A common rotation of the spin axes at all sites acts on $H_N$ as a unitary trans
 | `nonsymmetricExchange` | Coupling that changes under bond reversal | None | None |
 | `symmetricMultipolar` | Reflection-symmetric coupling with a quadrupole term | None | None |
 | `symmetricBilinear` | Dipole exchange with a single-site potential | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+V_j\bigr)$ | Any real $J_x,J_y,J_z$ |
-| `freeSpins` | Independent sites | $H_N=\sum_jV_j$ | Any $V$ |
-| `rankOneCommonProjector` | Ising-type exchange with a conserved local sector | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+V_j\bigr)$ | $J\ne0$, and one of $\lvert0\rangle,\lvert1\rangle,\lvert2\rangle$ is an eigenvector of $V$ |
-| `rankOneNoCommonProjector` | Ising-type exchange without a conserved local sector | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+V_j\bigr)$ | $J\ne0$, and none of $\lvert0\rangle,\lvert1\rangle,\lvert2\rangle$ is an eigenvector of $V$ |
-| `rankTwoEqualMagnitude` | XY-type exchange of equal magnitudes | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+V_j\bigr)$ | $J_x\ne0$, $J_y=\pm J_x$ |
-| `rankTwoUnequalMagnitude` | XY-type exchange of unequal magnitudes | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+V_j\bigr)$ | $J_x\ne0$, $J_y\ne0$, $J_x^2\ne J_y^2$ |
-| `rankThree` | Full-rank dipole exchange | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+V_j\bigr)$ | $J_x,J_y,J_z$ all nonzero |
+| ↳ `freeSpins` | Independent sites | $H_N=\sum_jV_j$ | Any $V$ |
+| ↳ `rankOneCommonProjector` | Ising-type exchange with a conserved local sector | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+V_j\bigr)$ | $J\ne0$, and one of $\lvert0\rangle,\lvert1\rangle,\lvert2\rangle$ is an eigenvector of $V$ |
+| ↳ `rankOneNoCommonProjector` | Ising-type exchange without a conserved local sector | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+V_j\bigr)$ | $J\ne0$, and none of $\lvert0\rangle,\lvert1\rangle,\lvert2\rangle$ is an eigenvector of $V$ |
+| ↳ `rankTwoEqualMagnitude` | XY-type exchange of equal magnitudes | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+V_j\bigr)$ | $J_x\ne0$, $J_y=\pm J_x$ |
+| ↳ `rankTwoUnequalMagnitude` | XY-type exchange of unequal magnitudes | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+V_j\bigr)$ | $J_x\ne0$, $J_y\ne0$, $J_x^2\ne J_y^2$ |
+| ↳ `rankThree` | Full-rank dipole exchange | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+V_j\bigr)$ | $J_x,J_y,J_z$ all nonzero |
 
 ## Equivalences and related models
 

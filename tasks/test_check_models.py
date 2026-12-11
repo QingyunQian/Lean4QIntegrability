@@ -240,6 +240,13 @@ class ModelFormatTests(unittest.TestCase):
             with self.subTest(rows=rows):
                 [message] = errors(rows + bare)
                 self.assertIn(expected, message)
+        # A row marked ↳ is a special case of the nearest row above it without the mark.
+        nested = "| ↳ `nothing` | Empty family | None | None |\n"
+        self.assertEqual(errors(row + nested), [])
+        [message] = errors(nested + row)
+        self.assertIn("`nothing` 标了 ↳，但上方没有不带 ↳ 的行", message)
+        [message] = errors(row + nested.replace("↳ `nothing`", "`nothing` ↳"))
+        self.assertIn("把 ↳ 写在 ID 前", message)
         renamed = header.replace("Parameter values", "Range")
         self.assertIn("表的列应为", errors(row + bare, renamed)[0])
         self.assertIn("缺少以「Subdomain ID」开头的表格", errors("", "")[0])
