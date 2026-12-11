@@ -107,7 +107,7 @@ An entry with `draft = true` is a draft. A draft is merged into the repository a
 
 A final entry says what is to be proved, on which range, and on what evidence. It says nothing about whether a proof exists. Only final entries generate Lean propositions. The status page shows the registration status, the kind of evidence and the progress in three separate columns.
 
-**A subdomain and a boundary are each defined in one place.** The exact condition is written only in the subdomain table of the model specification. The status page reads the formula from there, and an entry does not repeat it. An entry whose subdomain the model already defines must not write `domain`. Adding a subdomain to a model that is already final changes the model, which must pass the model review again.
+**A subdomain and a boundary are each defined in one place.** The exact condition is written only in the subdomain table of the model specification. The status page reads the formula from there, and an entry does not repeat it. An entry whose subdomain the model already defines must not write `domain`. Adding a subdomain to a model that is already final changes the model, which must pass the model review again. If the model has a “Standard forms” section, the new subdomain also gets its row there, see the [model guide](../../catalog/models/README.md).
 
 If a model or a criterion later returns to draft, or a boundary or subdomain that an entry cites is removed, the final entries that cite it make the checks fail. This shows which results need to be examined again. A model, a criterion and an expected result can be completed and made final one after another in the same PR.
 

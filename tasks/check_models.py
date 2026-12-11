@@ -11,6 +11,7 @@ from expected_results import read_file, registry_files
 from status import (
     CODE,
     DRAFT,
+    NO_FORM,
     REQUIRED,
     ROOT,
     RULE,
@@ -391,6 +392,16 @@ def check_catalog(
         for name in REQUIRED["models"]:
             if name not in present:
                 yield path, 1, f"缺少必填二级标题「## {name}」。"
+        if named and not forms and warnings is not None:
+            # The section is optional and recommended: the results site names its rows by it.
+            warnings.append(
+                (
+                    path,
+                    1,
+                    f"建议写「{STANDARD_FORMS}」一节，给每个子域一个名称和常用记号下的 Hamiltonian。"
+                    "结果站用它给模型表格的每一行命名，没有这一节时只显示子域 ID。",
+                )
+            )
         for heading_line, _ in forms[1:]:
             yield path, heading_line, f"选填章节「{STANDARD_FORMS}」重复。"
         for heading_line, body in forms[:1]:
@@ -421,6 +432,16 @@ def check_catalog(
                 elif keys[0] in shown:
                     yield path, row, f"子域 `{keys[0]}` 在标准形表中重复。"
                 shown.update(keys)
+            # A subdomain added later must not drop out of the section unnoticed.
+            for key in dict.fromkeys(named):
+                if key not in shown:
+                    yield (
+                        path,
+                        heading_line,
+                        f"子域 `{key}` 在标准形表中没有一行。写了「{STANDARD_FORMS}」时，"
+                        "子域表中的每个子域都占一行；没有单一常用形式的子域写出名称，"
+                        f"「Standard form」和「Parameter values」两格填 {NO_FORM[False]}。",
+                    )
 
 
 def main():
