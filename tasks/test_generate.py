@@ -1,11 +1,12 @@
-"""Regression tests for the propositions generated on a subdomain with a size set."""
+"""Regression tests for the propositions generated on a subdomain with a size set
+and for what a registration may say of a generated target."""
 
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import generate
-from catalog_paths import SIZE_RESTRICTION, model_term, size_sets
+from catalog_paths import SIZE_RESTRICTION, TARGETS, model_term, size_sets
 from relations import specialization_proposition
 
 MODEL = """id = "Demo"
@@ -108,6 +109,56 @@ class SizeSetTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "invalid Lean identifier"):
             generate.catalog("models", self.root)
+
+
+class RegistrationTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(TemporaryDirectory()))
+        for folder in ("catalog/models", "catalog/criteria", "tasks/registry", TARGETS):
+            (self.root / folder).mkdir(parents=True)
+        (self.root / "catalog/models/demo.toml").write_text(MODEL)
+        (self.root / "catalog/criteria/charges.toml").write_text(CRITERION)
+        (self.root / "tasks/registry/demo.toml").write_text(
+            TASK.format(condition="generic", expectation="holds")
+        )
+        (self.target,) = generate.targets(self.root)
+
+    def register(self, target, *lines):
+        (self.root / TARGETS / f"{target}.toml").write_text("\n".join(lines))
+
+    def test_a_generated_target_registers_a_proof_and_nothing_else(self):
+        proof = ('proof = "Results.Demo.generic"', 'proof_module = "Results.Demo"')
+        self.register(self.target, *proof)
+        self.assertEqual(list(generate.targets(self.root)), [self.target])
+        # Each of these would change what the challenge of the verifier states, or
+        # the modules it imports. The last is a field that nothing reads.
+        for field, value in (
+            ("statement", '"True"'),
+            ("module", '"Results.Demo"'),
+            ("additional_import", '"Results.Demo"'),
+            ("open", '["Results"]'),
+            ("proof_modules", '["Results.Demo"]'),
+        ):
+            with self.subTest(field=field):
+                # Without a proof too: no replay would ever read this registration.
+                for kept in (proof, ()):
+                    self.register(self.target, *kept, f"{field} = {value}")
+                    with self.assertRaisesRegex(
+                        ValueError, rf"{self.target}\.toml.*remove {field}$"
+                    ):
+                        generate.targets(self.root)
+
+    def test_a_target_that_states_its_own_proposition_keeps_its_fields(self):
+        self.register(
+            "Explicit",
+            'module = "Lean4QIntegrability.Core.E"',
+            'statement = "E.prop"',
+            'additional_import = "Lean4QIntegrability.Knowledge.K"',
+            'open = ["Extra"]',
+            'proof = "explicit"',
+            'proof_module = "Lean4QIntegrability.Results.E"',
+        )
+        self.assertEqual(list(generate.targets(self.root)), [self.target])
 
 
 if __name__ == "__main__":

@@ -85,10 +85,12 @@ All coefficients omitted in a row are zero. The same choice in the first two row
 
 This section is a reading aid. Nothing in Lean corresponds to it and neither review reads it. The exact conditions in “Parameters and subdomains” define the subdomains.
 
-A common rotation of the spin axes at all sites acts on $H_N$ as a unitary transformation. Inside `symmetricBilinear` it replaces $J$ by $RJR^{\mathsf T}$ for a rotation matrix $R$ and $V$ by another traceless Hermitian single-site operator, and the conditions of the rows below are invariant under it. A parameter choice lies in a subdomain exactly when some rotation carries it to the form in the row of that subdomain, at values the last column allows. The rotation makes $J$ diagonal. In every row $X,Y,Z$ are the spin-1 operators and $V_j$ is one traceless Hermitian operator $V$ acting at site $j$, arbitrary unless the last column restricts it. The basis vectors $\lvert0\rangle,\lvert1\rangle,\lvert2\rangle$ are those of the on-site catalog. The subdomains `nonsymmetricExchange` and `symmetricMultipolar` have no single familiar form and no row.
+A common rotation of the spin axes at all sites acts on $H_N$ as a unitary transformation. Inside `symmetricBilinear` it replaces $J$ by $RJR^{\mathsf T}$ for a rotation matrix $R$ and $V$ by another traceless Hermitian single-site operator, and the conditions of the rows below are invariant under it. When the row of a subdomain gives a form, a parameter choice lies in that subdomain exactly when some rotation carries it to the form, at values the last column allows. The rotation makes $J$ diagonal. In every row $X,Y,Z$ are the spin-1 operators and $V_j$ is one traceless Hermitian operator $V$ acting at site $j$, arbitrary unless the last column restricts it. The basis vectors $\lvert0\rangle,\lvert1\rangle,\lvert2\rangle$ are those of the on-site catalog. The subdomains `nonsymmetricExchange` and `symmetricMultipolar` have no single familiar form, and their rows give a name only.
 
 | Subdomain ID | Name | Standard form | Parameter values |
 | --- | --- | --- | --- |
+| `nonsymmetricExchange` | Coupling that changes under bond reversal | None | None |
+| `symmetricMultipolar` | Reflection-symmetric coupling with a quadrupole term | None | None |
 | `symmetricBilinear` | Dipole exchange with a single-site potential | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+V_j\bigr)$ | Any real $J_x,J_y,J_z$ |
 | `freeSpins` | Independent sites | $H_N=\sum_jV_j$ | Any $V$ |
 | `rankOneCommonProjector` | Ising-type exchange with a conserved local sector | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+V_j\bigr)$ | $J\ne0$, and one of $\lvert0\rangle,\lvert1\rangle,\lvert2\rangle$ is an eigenvector of $V$ |

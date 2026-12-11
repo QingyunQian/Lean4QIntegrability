@@ -45,7 +45,7 @@ For a conclusion that a relation derives from a final expected result and that n
 - Search scripts or certificate generators go in `solving/`, with instructions to reproduce them.
 - The PR states the task, the entry theorem, the idea of the proof and how the work was divided among the participants. If you used an agent, you can note the part it was responsible for.
 - `lake build` compiles every Lean file in this directory, so a new file needs no import in the root module `Lean4QIntegrability.lean`.
-- For a complete registered task or relation, create `verifier/targets/<target>.toml`, named after the target, with the two lines `proof_module` and `proof` as below. Each target has its own file, so two submissions never edit the same file. The target proposition comes from the generator and is not restated here. The same PR attaches the `catalog/results/<target>.json` written by the verifier. If a `proof` is registered without a verification record, the `core` job in CI fails. It also fails for a record with no registered proof behind it, and it replays every record that the PR adds or edits.
+- For a complete registered task or relation, create `verifier/targets/<target>.toml`, named after the target, with the two lines `proof_module` and `proof` as below. Each target has its own file, so two submissions never edit the same file. The target proposition comes from the generator and is not restated here. The file holds these two lines and nothing else: `python3 tasks/generate.py --check` and the verifier both reject any other field. The same PR attaches the `catalog/results/<target>.json` written by the verifier. If a `proof` is registered without a verification record, the `core` job in CI fails. It also fails for a record with no registered proof behind it, and it replays every record that the PR adds or edits.
 
 ```toml
 proof_module = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.XXX"
@@ -63,7 +63,7 @@ python3 verifier/check.py TARGET --self-test --receipt catalog/results/TARGET.js
 python3 tasks/status.py
 ```
 
-The verifier compares against an independently generated target proposition, checks the axioms and replays the proof in a separate process. With `--self-test` it also confirms that it rejects a placeholder proof, an unapproved axiom and a replaced proposition, and writes these three controls into the verification record. CI replays with the same option, and a record without the three controls must be generated again. [Verifier](../../verifier/check.py)
+The verifier compares against an independently generated target proposition, checks the axioms and replays the proof in a separate process. It first confirms that the comparison target states the generated declaration itself, so that no imported module can change what the name refers to. With `--self-test` it also confirms that it rejects a placeholder proof, an unapproved axiom and a replaced proposition, and writes these three controls into the verification record. CI replays with the same option, and a record without the three controls must be generated again. [Verifier](../../verifier/check.py)
 
 A contributor can also submit only an export of the Lean environment, without going through the repository source. Suppose `Submission.lean` contains a theorem named `submission` whose type is the generated declaration. The commands below compile it, export the theorem and the definitions it uses as NDJSON with `leanexport`, and hand the export to the same target.
 

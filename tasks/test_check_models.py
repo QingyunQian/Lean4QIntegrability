@@ -216,38 +216,55 @@ class ModelFormatTests(unittest.TestCase):
         listed = SPEC.replace("No free parameters.", table)
         header = "| Subdomain ID | Name | Standard form | Parameter values |\n| --- | --- | --- | --- |\n"
         row = "| `everything` | Zero chain | $H_N=0$ | None |\n"
+        # A subdomain without one familiar form gives its name alone.
+        bare = "| `nothing` | Empty family | None | None |\n"
 
         def errors(rows, header=header):
             section = f"## Standard forms\n\nA reading aid.\n\n{header}{rows}\n"
             source = listed.replace("## Sources and rationale", section + "## Sources and rationale")
             return [message for _, _, message in self.errors(example=source)]
 
-        # A subdomain may go without a row.
-        self.assertEqual(errors(row), [])
+        self.assertEqual(errors(row + bare), [])
+        # Once the section is written, every subdomain has a row, so one added later is not left out.
+        [message] = errors(row)
+        self.assertIn("子域 `nothing` 在标准形表中没有一行", message)
+        self.assertIn("两格填 None", message)
+        self.assertIn("至少需要一行数据", errors("")[0])
         for rows, expected in [
-            ("", "至少需要一行数据"),
             ("| `everything` | Zero chain | $H_N=0$ |\n", "每行应填满 4 列"),
             ("| `everything` | Zero chain | $H_N=0$ |  |\n", "每行应填满 4 列"),
-            ("| Everything | Zero chain | $H_N=0$ | None |\n", "填写一个子域 ID"),
-            ("| `elsewhere` | Zero chain | $H_N=0$ | None |\n", "`elsewhere` 未出现在子域表中"),
+            (row + "| Everything | Zero chain | $H_N=0$ | None |\n", "填写一个子域 ID"),
+            (row + "| `elsewhere` | Zero chain | $H_N=0$ | None |\n", "`elsewhere` 未出现在子域表中"),
             (row + row, "`everything` 在标准形表中重复"),
         ]:
             with self.subTest(rows=rows):
-                [message] = errors(rows)
+                [message] = errors(rows + bare)
                 self.assertIn(expected, message)
         renamed = header.replace("Parameter values", "Range")
-        self.assertIn("表的列应为", errors(row, renamed)[0])
+        self.assertIn("表的列应为", errors(row + bare, renamed)[0])
         self.assertIn("缺少以「Subdomain ID」开头的表格", errors("", "")[0])
-        twice = listed + f"\n## Standard forms\n\n{header}{row}" * 2
+        twice = listed + f"\n## Standard forms\n\n{header}{row}{bare}" * 2
         [(_, _, message)] = self.errors(example=twice)
         self.assertIn("选填章节「Standard forms」重复", message)
         # The definitions stay in the subdomain table, so its checks read that table alone.
         only_shown = SPEC + f"\n## Standard forms\n\n{header}{row}"
         self.assertIn("未出现在子域表中", self.errors(example=only_shown)[0][2])
         # The receipt of the model review binds the line of the test table.
-        early = listed.replace("## Test cases", f"## Standard forms\n\n{header}{row}\n## Test cases")
+        early = listed.replace("## Test cases", f"## Standard forms\n\n{header}{row}{bare}\n## Test cases")
         [(_, _, message)] = self.errors(example=early)
         self.assertIn("放在「Test cases」之后", message)
+        # The section is optional and recommended: without it a model with subdomains passes with a warning.
+        advised = []
+        self.assertEqual(self.errors(example=listed, warnings=advised), [])
+        [(path, line, message)] = advised
+        self.assertEqual((path.name, line), ("example.md", 1))
+        self.assertIn("建议写「Standard forms」一节", message)
+        shown = []
+        complete = listed.replace(
+            "## Sources and rationale", f"## Standard forms\n\n{header}{row}{bare}\n## Sources and rationale"
+        )
+        self.assertEqual(self.errors(example=complete, warnings=shown), [])
+        self.assertEqual(shown, [])
 
     def test_model_may_define_its_own_boundary_and_is_warned(self):
         row = "| `periodic` | 1 | None | $H_1$ | $0$ |"
