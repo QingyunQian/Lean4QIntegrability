@@ -11,6 +11,7 @@ from expected_results import read_file, registry_files
 from status import (
     CODE,
     DRAFT,
+    NESTED,
     NO_FORM,
     REQUIRED,
     ROOT,
@@ -35,6 +36,8 @@ CHECKS = ("Boundary", "$N$", "Parameters", "Input", "Result")
 LOCAL = ("Boundary ID", "Base", "Correction", "Boundary parameters", "Allowed sizes and short-chain conventions")
 PLACEHOLDER = re.compile(r"\[[^\[\]\n]+\](?!\()")
 OPTION_ID = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
+# The ID cell of a standard form: one subdomain ID, marked when it specializes the row above.
+FORM_ID = re.compile(rf"(?:{NESTED}\s*)?`[^`]+`")
 # Sample IDs of the template. A finished spec replaces every one of them.
 SAMPLES = ("siteId", "boundaryId", "localBoundaryId", "conditionId")
 # Format checks read the English specifications and shared catalogs.
@@ -418,9 +421,26 @@ def check_catalog(
             ):
                 yield path, number, message
             shown = set()
+            # A row marked ↳ is a special case of the nearest row above it without the mark.
+            heads = 0
             for index, cell in first_column(body, STANDARD_FORM[0]):
                 row = heading_line + index + 1
                 keys = CODE.findall(cell)
+                if cell.startswith(NESTED) and keys and not heads:
+                    yield (
+                        path,
+                        row,
+                        f"标准形表的 `{keys[0]}` 标了 {NESTED}，但上方没有不带 {NESTED} 的行。"
+                        f"{NESTED} 表示这个子域是上方最近一个不带 {NESTED} 的行的特例。",
+                    )
+                heads += not cell.startswith(NESTED)
+                if len(keys) == 1 and not FORM_ID.fullmatch(cell):
+                    yield (
+                        path,
+                        row,
+                        "标准形表的「Subdomain ID」一栏只写子域 ID；子域是上方最近一个不带 "
+                        f"{NESTED} 的行的特例时，把 {NESTED} 写在 ID 前，例如 {NESTED} `{keys[0]}`。",
+                    )
                 if len(keys) != 1:
                     yield path, row, "标准形表的「Subdomain ID」一栏填写一个子域 ID。"
                 elif keys[0] not in named:

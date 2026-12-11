@@ -92,12 +92,12 @@ $$
 | `nonsymmetricExchange` | 随键方向反转而改变的耦合 | 无 | 无 |
 | `symmetricMultipolar` | 含四极项的反射对称耦合 | 无 | 无 |
 | `symmetricBilinear` | 偶极交换加单点势 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+V_j\bigr)$ | $J_x,J_y,J_z$ 任取实数 |
-| `freeSpins` | 相互独立的格点 | $H_N=\sum_jV_j$ | $V$ 任取 |
-| `rankOneCommonProjector` | Ising 型交换，有守恒的局域扇区 | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+V_j\bigr)$ | $J\ne0$，且 $\lvert0\rangle,\lvert1\rangle,\lvert2\rangle$ 中有一个是 $V$ 的本征矢 |
-| `rankOneNoCommonProjector` | Ising 型交换，没有守恒的局域扇区 | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+V_j\bigr)$ | $J\ne0$，且 $\lvert0\rangle,\lvert1\rangle,\lvert2\rangle$ 都不是 $V$ 的本征矢 |
-| `rankTwoEqualMagnitude` | XY 型交换，两个强度大小相等 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+V_j\bigr)$ | $J_x\ne0$，$J_y=\pm J_x$ |
-| `rankTwoUnequalMagnitude` | XY 型交换，两个强度大小不等 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+V_j\bigr)$ | $J_x\ne0$，$J_y\ne0$，$J_x^2\ne J_y^2$ |
-| `rankThree` | 满秩偶极交换 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+V_j\bigr)$ | $J_x,J_y,J_z$ 都不为零 |
+| ↳ `freeSpins` | 相互独立的格点 | $H_N=\sum_jV_j$ | $V$ 任取 |
+| ↳ `rankOneCommonProjector` | Ising 型交换，有守恒的局域扇区 | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+V_j\bigr)$ | $J\ne0$，且 $\lvert0\rangle,\lvert1\rangle,\lvert2\rangle$ 中有一个是 $V$ 的本征矢 |
+| ↳ `rankOneNoCommonProjector` | Ising 型交换，没有守恒的局域扇区 | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+V_j\bigr)$ | $J\ne0$，且 $\lvert0\rangle,\lvert1\rangle,\lvert2\rangle$ 都不是 $V$ 的本征矢 |
+| ↳ `rankTwoEqualMagnitude` | XY 型交换，两个强度大小相等 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+V_j\bigr)$ | $J_x\ne0$，$J_y=\pm J_x$ |
+| ↳ `rankTwoUnequalMagnitude` | XY 型交换，两个强度大小不等 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+V_j\bigr)$ | $J_x\ne0$，$J_y\ne0$，$J_x^2\ne J_y^2$ |
+| ↳ `rankThree` | 满秩偶极交换 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+V_j\bigr)$ | $J_x,J_y,J_z$ 都不为零 |
 
 ## 等价关系与相关模型
 

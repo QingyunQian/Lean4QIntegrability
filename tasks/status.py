@@ -121,6 +121,9 @@ STANDARD_FORM = ("Subdomain ID", "Name", "Standard form", "Parameter values")
 # The last two cells of a row whose subdomain has no single familiar form.  The key
 # says whether the page is Chinese.
 NO_FORM = {False: "None", True: "无"}
+# Marks a row of the standard-form table as a member of the family of the nearest
+# unmarked row above it.  The results site groups its rows by these families.
+NESTED = "↳"
 # What an overview quotes from a specification.  The key says whether the page is Chinese.
 SUMMARY = {
     False: re.compile(
@@ -325,16 +328,9 @@ def definitions(lines, *, chinese=False):
     return boundaries, subdomains
 
 
-def standard_forms(lines, *, chinese=False):
-    """How a model spec shows its subdomains to a reader.
-
-    Return {subdomain ID: (name, standard form, parameter values)}.  A row that
-    writes `NO_FORM` in place of a form gives the name alone, with the form and the
-    values empty.  A spec without the section gives no rows.  The exact condition
-    of the subdomain table defines the subdomain.
-    """
+def standard_form_rows(lines, *, chinese=False):
+    """The rows of the standard-form table of a model spec, each as its list of cells."""
     title = SECTION_ZH[STANDARD_FORMS] if chinese else STANDARD_FORMS
-    found = {}
     for _, name, body in sections(lines):
         if name != title:
             continue
@@ -342,15 +338,45 @@ def standard_forms(lines, *, chinese=False):
             if table_cells(line)[:1] != ["子域 ID" if chinese else STANDARD_FORM[0]]:
                 continue
             for _, cells in table_rows(body, i + 1):
-                if RULE.fullmatch(cells[0]) or len(cells) != len(STANDARD_FORM):
-                    continue
-                label, form, values = (cell.replace("\\|", "|") for cell in cells[1:])
-                if form == NO_FORM[chinese]:
-                    form = values = ""
-                for key in CODE.findall(cells[0]):
-                    found.setdefault(key, (label, form, values))
-            break
-        break
+                if not RULE.fullmatch(cells[0]) and len(cells) == len(STANDARD_FORM):
+                    yield cells
+            return
+        return
+
+
+def standard_forms(lines, *, chinese=False):
+    """How a model spec shows its subdomains to a reader.
+
+    Return {subdomain ID: (name, standard form, parameter values)}, in the order of
+    the table.  A row that writes `NO_FORM` in place of a form gives the name alone,
+    with the form and the values empty.  A spec without the section gives no rows.
+    The exact condition of the subdomain table defines the subdomain.
+    """
+    found = {}
+    for cells in standard_form_rows(lines, chinese=chinese):
+        label, form, values = (cell.replace("\\|", "|") for cell in cells[1:])
+        if form == NO_FORM[chinese]:
+            form = values = ""
+        for key in CODE.findall(cells[0]):
+            found.setdefault(key, (label, form, values))
+    return found
+
+
+def standard_form_families(lines, *, chinese=False):
+    """The family that the standard-form table puts each nested subdomain in.
+
+    A row whose first cell starts with `NESTED` belongs to the family of the
+    nearest row above it that does not.  Return {subdomain ID: family ID} for
+    the nested rows.
+    """
+    found, family = {}, None
+    for cells in standard_form_rows(lines, chinese=chinese):
+        keys = CODE.findall(cells[0])
+        if not cells[0].startswith(NESTED):
+            family = keys[0] if keys else None
+        elif family:
+            for key in keys:
+                found.setdefault(key, family)
     return found
 
 
@@ -444,6 +470,7 @@ def catalog(kind, problems, language="zh"):
         else:
             boundaries, domains = definitions(lines)
             forms = standard_forms(lines)
+            families = standard_form_families(lines)
             if display_path != path:
                 translated = definitions(display_lines, chinese=True)[1]
                 if translated.keys() != domains.keys():
@@ -457,8 +484,13 @@ def catalog(kind, problems, language="zh"):
                         f"{display_path}: standard-form IDs differ from {path}"
                     )
                 forms = translated
+                if standard_form_families(display_lines, chinese=True) != families:
+                    raise ValueError(
+                        f"{display_path}: the standard forms nest other subdomains than {path}"
+                    )
             entries[key]["boundaries"], entries[key]["subdomains"] = boundaries, domains
             entries[key]["standard_forms"] = forms
+            entries[key]["families"] = families
     for path in mappings(folder):
         data = read(path)
         key = data["id"]

@@ -109,6 +109,17 @@ $$
 | 子域 ID | 名称 | 标准形 | 参数取值 |
 | --- | --- | --- | --- |
 | `symmetricExchange` | 对称交换，任意磁场 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+h_xX_j+h_yY_j+h_zZ_j\bigr)$ | 六个系数任取实数 |
+| ↳ `freeSpins` | 自由自旋 | $H_N=\sum_jh\,Z_j$ | $h$ 任取实数 |
+| ↳ `isingLongitudinal` | 纵场 Ising 链 | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+h\,Z_j\bigr)$ | $J\ne0$，$h$ 任取实数 |
+| ↳ `isingTransverse` | 横场 Ising 链 | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+h\,X_j\bigr)$ | $J\ne0$，$h\ne0$ |
+| ↳ `isingMixed` | 混合场 Ising 链 | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+h_xX_j+h_zZ_j\bigr)$ | $J\ne0$，$h_x\ne0$，$h_z\ne0$ |
+| ↳ `xyNormalField` | XY 链，磁场垂直于交换平面 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+h\,Z_j\bigr)$ | $J_x\ne0$，$J_y\ne0$，$h$ 任取实数 |
+| ↳ `xyInPlaneComponent` | XY 链，磁场有面内分量 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+h_xX_j+h_yY_j+h_zZ_j\bigr)$ | $J_x\ne0$，$J_y\ne0$，$(h_x,h_y)\ne(0,0)$，$h_z$ 任取实数 |
+| ↳ `xxx` | XXX 链，任意磁场 | $H_N=\sum_j\bigl(J(X_jX_{j+1}+Y_jY_{j+1}+Z_jZ_{j+1})+h\,Z_j\bigr)$ | $J\ne0$，$h$ 任取实数 |
+| ↳ `xxzAxialField` | XXZ 链，磁场沿对称轴 | $H_N=\sum_j\bigl(J(X_jX_{j+1}+Y_jY_{j+1})+J_zZ_jZ_{j+1}+h\,Z_j\bigr)$ | $J\ne0$，$J_z\ne0$，$J_z\ne J$，$h$ 任取实数 |
+| ↳ `xxzOffAxisField` | XXZ 链，磁场偏离对称轴 | $H_N=\sum_j\bigl(J(X_jX_{j+1}+Y_jY_{j+1})+J_zZ_jZ_{j+1}+h_xX_j+h_zZ_j\bigr)$ | $J\ne0$，$J_z\ne0$，$J_z\ne J$，$h_x\ne0$，$h_z$ 任取实数 |
+| ↳ `xyzZeroField` | XYZ 链，零场 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}\bigr)$ | $J_x,J_y,J_z$ 都不为零且互不相等 |
+| ↳ `xyzNonzeroField` | XYZ 链，非零磁场 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+h_xX_j+h_yY_j+h_zZ_j\bigr)$ | $J_x,J_y,J_z$ 都不为零且互不相等，$(h_x,h_y,h_z)\ne(0,0,0)$ |
 | `nonsymmetricExchange` | 含 Dzyaloshinskii–Moriya 项的交换 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+\mathbf D\cdot(\boldsymbol\sigma_j\times\boldsymbol\sigma_{j+1})+h_xX_j+h_yY_j+h_zZ_j\bigr)$ | $\mathbf D\ne0$ |
 | ↳ `chiralFullRankAxial` | 含轴向 Dzyaloshinskii–Moriya 项的 XXZ 型链，磁场沿该轴 | $H_N=\sum_j\bigl(J(X_jX_{j+1}+Y_jY_{j+1})+J_zZ_jZ_{j+1}+D(X_jY_{j+1}-Y_jX_{j+1})+h\,Z_j\bigr)$ | $D\ne0$，$J_z\ne0$，$J$ 和 $h$ 任取实数 |
 | ↳ `chiralFullRankNonaxial` | 含 Dzyaloshinskii–Moriya 项的满秩交换，非正规或磁场偏离其轴 | 无 | 无 |
@@ -116,17 +127,6 @@ $$
 | ↳ `rankTwoDifferentKernels` | 左右零空间不同的秩二交换，任意磁场 | 无 | 无 |
 | ↳ `chiralRankOneInPlaneField` | 两个不同方向之间的秩一交换，磁场在二者张成的平面内有分量 | $H_N=\sum_j\bigl(J_{xx}X_jX_{j+1}+J_{xz}X_jZ_{j+1}+h_xX_j+h_yY_j+h_zZ_j\bigr)$ | $J_{xz}\ne0$，$(h_x,h_z)\ne(0,0)$，$J_{xx}$ 和 $h_y$ 任取实数 |
 | ↳ `chiralRankTwoInPlaneField` | 含法向 Dzyaloshinskii–Moriya 项的平面交换，磁场有面内分量 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+D(X_jY_{j+1}-Y_jX_{j+1})+h_xX_j+h_yY_j+h_zZ_j\bigr)$ | $D\ne0$，$J_xJ_y+D^2\ne0$，$(h_x,h_y)\ne(0,0)$，$h_z$ 任取实数 |
-| `freeSpins` | 自由自旋 | $H_N=\sum_jh\,Z_j$ | $h$ 任取实数 |
-| `isingLongitudinal` | 纵场 Ising 链 | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+h\,Z_j\bigr)$ | $J\ne0$，$h$ 任取实数 |
-| `isingTransverse` | 横场 Ising 链 | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+h\,X_j\bigr)$ | $J\ne0$，$h\ne0$ |
-| `isingMixed` | 混合场 Ising 链 | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+h_xX_j+h_zZ_j\bigr)$ | $J\ne0$，$h_x\ne0$，$h_z\ne0$ |
-| `xyNormalField` | XY 链，磁场垂直于交换平面 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+h\,Z_j\bigr)$ | $J_x\ne0$，$J_y\ne0$，$h$ 任取实数 |
-| `xyInPlaneComponent` | XY 链，磁场有面内分量 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+h_xX_j+h_yY_j+h_zZ_j\bigr)$ | $J_x\ne0$，$J_y\ne0$，$(h_x,h_y)\ne(0,0)$，$h_z$ 任取实数 |
-| `xxx` | XXX 链，任意磁场 | $H_N=\sum_j\bigl(J(X_jX_{j+1}+Y_jY_{j+1}+Z_jZ_{j+1})+h\,Z_j\bigr)$ | $J\ne0$，$h$ 任取实数 |
-| `xxzAxialField` | XXZ 链，磁场沿对称轴 | $H_N=\sum_j\bigl(J(X_jX_{j+1}+Y_jY_{j+1})+J_zZ_jZ_{j+1}+h\,Z_j\bigr)$ | $J\ne0$，$J_z\ne0$，$J_z\ne J$，$h$ 任取实数 |
-| `xxzOffAxisField` | XXZ 链，磁场偏离对称轴 | $H_N=\sum_j\bigl(J(X_jX_{j+1}+Y_jY_{j+1})+J_zZ_jZ_{j+1}+h_xX_j+h_zZ_j\bigr)$ | $J\ne0$，$J_z\ne0$，$J_z\ne J$，$h_x\ne0$，$h_z$ 任取实数 |
-| `xyzZeroField` | XYZ 链，零场 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}\bigr)$ | $J_x,J_y,J_z$ 都不为零且互不相等 |
-| `xyzNonzeroField` | XYZ 链，非零磁场 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+h_xX_j+h_yY_j+h_zZ_j\bigr)$ | $J_x,J_y,J_z$ 都不为零且互不相等，$(h_x,h_y,h_z)\ne(0,0,0)$ |
 
 ## 来源与依据
 
