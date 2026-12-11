@@ -115,8 +115,12 @@ RULE = re.compile(r":?-+:?")
 SUBDOMAIN = ("Subdomain ID", "Exact condition", "Motivation")
 # An optional section of a model spec that shows subdomains in familiar notation.
 # It is read by people only: no review binds it and nothing in Lean corresponds to it.
+# Once a spec has it, every subdomain has a row there.
 STANDARD_FORMS = "Standard forms"
 STANDARD_FORM = ("Subdomain ID", "Name", "Standard form", "Parameter values")
+# The last two cells of a row whose subdomain has no single familiar form.  The key
+# says whether the page is Chinese.
+NO_FORM = {False: "None", True: "无"}
 # What an overview quotes from a specification.  The key says whether the page is Chinese.
 SUMMARY = {
     False: re.compile(
@@ -324,8 +328,10 @@ def definitions(lines, *, chinese=False):
 def standard_forms(lines, *, chinese=False):
     """How a model spec shows its subdomains to a reader.
 
-    Return {subdomain ID: (name, standard form, parameter values)}.  A subdomain
-    may have no row.  The exact condition of the subdomain table defines it.
+    Return {subdomain ID: (name, standard form, parameter values)}.  A row that
+    writes `NO_FORM` in place of a form gives the name alone, with the form and the
+    values empty.  A spec without the section gives no rows.  The exact condition
+    of the subdomain table defines the subdomain.
     """
     title = SECTION_ZH[STANDARD_FORMS] if chinese else STANDARD_FORMS
     found = {}
@@ -338,10 +344,11 @@ def standard_forms(lines, *, chinese=False):
             for _, cells in table_rows(body, i + 1):
                 if RULE.fullmatch(cells[0]) or len(cells) != len(STANDARD_FORM):
                     continue
+                label, form, values = (cell.replace("\\|", "|") for cell in cells[1:])
+                if form == NO_FORM[chinese]:
+                    form = values = ""
                 for key in CODE.findall(cells[0]):
-                    found.setdefault(
-                        key, tuple(cell.replace("\\|", "|") for cell in cells[1:])
-                    )
+                    found.setdefault(key, (label, form, values))
             break
         break
     return found
