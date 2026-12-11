@@ -53,7 +53,7 @@ private theorem first_tail_entry {n : ℕ} (G : OpSeries 2) (M : OpSeries (n + 1
   ext k
   simp only [coeff_entry, coeff_mul, Matrix.sum_apply, first, tail, coeff_place, map_sum]
   have localEntry (A : Op Spin (Fin 2)) (F : Op Spin (Fin (n + 1))) :=
-    XXZAxialField.first_mul_tail (XXZAxialField.checkedGate A) F a b c s t
+    XXZAxialField.first_mul_tail_apply (XXZAxialField.checkedGate A) F a b c s t
   simp only [check_check] at localEntry
   simp_rw [localEntry]
   exact Finset.sum_comm
@@ -89,7 +89,7 @@ private theorem tail_mul_entry {n : ℕ} (Q : Op Spin (Fin n)) (F : Op Spin (Fin
     (Op.embed (Fin.succEmb n) Q * F) (scons a s) (ssnoc t a) =
       ∑ u, Q s u * F (scons a u) (ssnoc t a) := by
   rw [Matrix.mul_apply, ← (Fin.consEquiv (fun _ : Fin (n + 1) => Spin)).sum_comp]
-  simp [Fintype.sum_prod_type, Fin.consEquiv_apply, XXZAxialField.tail_embed, ite_mul]
+  simp [Fintype.sum_prod_type, Fin.consEquiv_apply, XXZAxialField.tail_embed_apply, ite_mul]
 
 theorem close_tail_mul {n : ℕ} (Q : OpSeries n) (F : OpSeries (n + 1)) :
     close (tail Q * F) = Q * close F := by

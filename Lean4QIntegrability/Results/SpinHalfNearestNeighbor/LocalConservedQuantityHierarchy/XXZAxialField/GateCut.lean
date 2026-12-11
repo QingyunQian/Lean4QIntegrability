@@ -59,7 +59,7 @@ private theorem cutGateProduct_succ {n : ℕ} (V : Fin (n + 1) → PhysicalGate)
   intro x
   fin_cases x <;> rfl
 
-theorem tail_embed {n : ℕ} (M : Op Spin (Fin n)) (a b : Spin) (s t : Fin n → Spin) :
+private theorem tail_embed {n : ℕ} (M : Op Spin (Fin n)) (a b : Spin) (s t : Fin n → Spin) :
     Op.embed (Fin.succEmb _) M (scons a s) (scons b t) = if a = b then M s t else 0 := by
   rw [Op.embed_apply]
   have off : (∀ i, (∀ j, Fin.succEmb _ j ≠ i) → scons a s i = scons b t i) ↔ a = b := by
@@ -92,7 +92,7 @@ private theorem first_embed {n : ℕ} (M : PhysicalGate) (a b c d : Spin) (s t :
     refine Fin.cases (fun h => (h 0 rfl).elim) (fun j => ?_) i
     exact Fin.cases (fun h => (h 1 rfl).elim) (fun _ _ => rfl) j
 
-theorem first_mul_tail {n : ℕ} (V : PhysicalGate) (M : Op Spin (Fin (n + 1)))
+private theorem first_mul_tail {n : ℕ} (V : PhysicalGate) (M : Op Spin (Fin (n + 1)))
     (a b c : Spin) (s : Fin n → Spin) (t : Fin (n + 1) → Spin) :
     (Op.embed (cutBond (0 : Fin (n + 1))) (checkedGate V) * Op.embed (Fin.succEmb _) M)
       (scons a (scons b s)) (scons c t) = ∑ x : Spin, V ![a,b] ![x,c] * M (scons x s) t := by
@@ -207,5 +207,13 @@ theorem sixVertex_regular_cut {n : ℕ} (q : ℂ) (z : Fin (n + 1) → ℂ) (reg
     simp [regularSite, regular]
   rw [cut, gateTransfer_head_smul, Matrix.smul_mul, gateTransfer_cut]
 
+
+theorem tail_embed_apply {n : ℕ} (M : Op Spin (Fin n)) (a b : Spin) (s t : Fin n → Spin) :
+    Op.embed (Fin.succEmb _) M (scons a s) (scons b t) = if a = b then M s t else 0 := tail_embed M a b s t
+
+theorem first_mul_tail_apply {n : ℕ} (V : PhysicalGate) (M : Op Spin (Fin (n + 1)))
+    (a b c : Spin) (s : Fin n → Spin) (t : Fin (n + 1) → Spin) :
+    (Op.embed (cutBond (0 : Fin (n + 1))) (checkedGate V) * Op.embed (Fin.succEmb _) M)
+      (scons a (scons b s)) (scons c t) = ∑ x : Spin, V ![a,b] ![x,c] * M (scons x s) t := first_mul_tail V M a b c s t
 
 end Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.XXZAxialField
