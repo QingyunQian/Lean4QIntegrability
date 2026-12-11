@@ -2,8 +2,8 @@
 
 from model_review.evaluate import require
 
-from ...checks import prove
-from ...discrepancy import exact
+from ...checks import basis_string, prove, site_basis
+from ...discrepancy import exact, upstream_integer
 from ...evidence import matrices
 from ...registry import settings
 from .hooks import entry_source
@@ -56,11 +56,11 @@ def model_probes(
     )
     settings(name, boundary).parameters(req)
     entry = prediction(candidate)
-    row, col, expected = str(entry["row"]), str(entry["column"]), entry["value"]
+    row, col, expected = entry["row"], entry["column"], entry["value"]
+    dim, _ = site_basis(name)
     integers = expected if isinstance(expected, list) else [expected]
     require(
-        len(row) == len(col) == req["n"]
-        and set(row + col) <= {"0", "1"}
+        basis_string(row, req["n"], dim) and basis_string(col, req["n"], dim)
         and len(integers) in (1, 2)
         and all(type(part) is int for part in integers),
         "Invalid matrix entry in candidate",
@@ -69,8 +69,9 @@ def model_probes(
     source = entry_source(name, req, row, col, expected)
     axioms = prove(name, source, boundary=boundary)
     observed = observe(original, req)
+    agreed, _ = upstream_integer(observed["outputs"][:2], row, col, allow_roundoff=True)
     require(
-        all(exact(out, row, col) == number(expected) for out in observed["outputs"][:2]),
+        agreed == number(expected),
         "Upstream programs disagree with the candidate's checked matrix entry",
     )
     return {

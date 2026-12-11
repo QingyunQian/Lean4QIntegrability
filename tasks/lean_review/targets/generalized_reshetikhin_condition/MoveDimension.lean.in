@@ -1,0 +1,4 @@
+theorem emptyPropertyFails : ¬ criterion.property emptyFamily :=
+  fun h => (by decide : ¬ 2 ≤ 1) h.1
+
+end ReviewChecks

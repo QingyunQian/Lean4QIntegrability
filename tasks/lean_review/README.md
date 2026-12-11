@@ -14,7 +14,7 @@ CI 的 `lean-review` 任务按登记对象与边界重放签名报告。推送�
 
 自旋 1/2 链的每个签发目标各用四个独立的 Codex CLI 会话编写一格点参照式、盲读原版、揭题复核及盲读变异版。程序在固定的 Docker 镜像中逐元比较一至三格点的重建矩阵。每条变异的补丁，以及揭题会话所提的每条变异对应到哪条补丁，记在各目标的[对象目录](targets/spin_half/)中。
 
-在仓库根目录可运行与 CI 相同的检查。PR 的基线取目标分支提交，以下命令使用本地的 `origin/main`。需要 Git 历史来验证上游旧格式回执和变更前的判据声明。CI 只使用配置的可信公钥，重放过程中不调用模型。同一组公钥记在 [`tasks/trusted_keys.toml`](../trusted_keys.toml)，下面第一条命令把它们载入当前 shell，不需要仓库的任何权限。
+在仓库根目录可运行与 CI 相同的检查。PR 的基线取目标分支提交，以下命令使用本地的 `origin/main`。需要 Git 历史来验证上游旧格式回执和变更前的判据声明。CI 只使用 [`tasks/trusted_keys.toml`](../trusted_keys.toml) 中的可信公钥，PR 读目标分支上的这份文件，重放过程中不调用模型。下面第一条命令把这些公钥载入当前 shell，不需要仓库的任何权限。
 
 ```sh
 eval "$(python3 tasks/trusted_keys.py)"
@@ -175,12 +175,12 @@ python3 tasks/review_lean.py plan --target mixed_field_ising --boundary openFree
 | --- | --- | --- |
 | `expand_entry` | 策略宏，写在 `namespace ReviewChecks` 之前，证出登记声明在给定输入上的一个矩阵元 | 作者写。运行者生成的用例引理、探测和变异检查都以 `by expand_entry` 为证明，并把文件中 `namespace ReviewChecks` 之前的部分用作这些引理的开头 |
 | `allowed_size` | 可选的策略宏，位置同上，见「模型用例」 | 作者写。只有允许尺寸不是全体正整数的模型需要 |
-| `refOneSite` | `noncomputable def refOneSite : Parameters → (Fin 1 → Fin 2) → (Fin 1 → Fin 2) → ℂ :=` | `reference --write` 写入，工具逐字节核对。测试用例表在这种边界上有一行以符号形式给出整个一格点矩阵时使用，判定规则见「模型用例」 |
+| `refOneSite` | `noncomputable def refOneSite : Parameters → (Fin 1 → Fin d) → (Fin 1 → Fin d) → ℂ :=` | `reference --write` 写入，工具逐字节核对。测试用例表在这种边界上有一行以符号形式给出整个一格点矩阵时使用，判定规则见「模型用例」 |
 | `refOneSiteHypothesis` | `def refOneSiteHypothesis : Parameters → Prop :=` | 同上，与 `refOneSite` 同时使用。它是那一行对参数的前提，没有前提时是 `fun (p : Parameters) => True` |
 | `refEntry` | `noncomputable def refEntry : Parameters → ℂ :=` | 同上。没有那样一行时使用，与 `refOneSite` 二者取一 |
 | `refSizes` | `def refSizes : ℕ → Prop :=` | 同上，每种边界都有 |
 | `sizes` | `theorem sizes (p : Parameters) (N : ℕ) : N ∈ (<边界>.family p).sizes ↔ refSizes N` | 作者证明。工具按文字核对陈述，内核检查证明 |
-| `oneSite` | `theorem oneSite (p : Parameters) (h : refOneSiteHypothesis p) (s t : Fin 1 → Fin 2) : (<边界>.family p).hamiltonian 1 <尺寸证明> s t = refOneSite p s t` | 作者证明，使用 `refOneSite` 时需要。名称和参数顺序固定。运行者在文件末尾追加一条陈述在登记声明全名上的 `example`，以 `ReviewChecks.oneSite p h s t` 证出 |
+| `oneSite` | `theorem oneSite (p : Parameters) (h : refOneSiteHypothesis p) (s t : Fin 1 → Fin d) : (<边界>.family p).hamiltonian 1 <尺寸证明> s t = refOneSite p s t` | 作者证明，使用 `refOneSite` 时需要。名称和参数顺序固定。运行者在文件末尾追加一条陈述在登记声明全名上的 `example`，以 `ReviewChecks.oneSite p h s t` 证出 |
 | `referenceEntry` | `theorem referenceEntry (p : Parameters) : <矩阵元> = refEntry p`，见「模型用例」 | 作者证明，使用 `refEntry` 时需要。运行者同样追加一条 `example`，以 `ReviewChecks.referenceEntry p` 证出 |
 
 子域的检查文件 `conditions/<子域>.lean` 含 `def reference : Parameters → Prop :=` 和 `theorem equivalent (p : Parameters) : <谓词> p ↔ reference p`。子域登记了尺寸集合而参照会话也写出了链长条件时，另含 `def referenceSizes : ℕ → Prop :=` 和 `theorem sizesEquivalent (N : ℕ) : 0 < N → (N ∈ <尺寸集合> ↔ referenceSizes N)`。见「参数域用例」。判据的检查文件用自己取的名字陈述两个参照命题，工具只要求每个签名的参照式各占一行、缩进两格。
@@ -330,7 +330,7 @@ python3 tasks/review_lean.py sections --base HEAD
 
 ### 模型用例
 
-命题陈述在登记的声明上，不陈述在辅助定义上，这样从参数到 Hamiltonian 的整个过程，连同允许尺寸集合和单点维数，都在检查范围内。`spinHalf` 的编码固定为：基矢是函数 `Fin N → Fin 2`，基矢字符串的第 $i$ 个字符是它在第 $i$ 个格点上的取值，`0` 为自旋向上，`1` 为自旋向下；矩阵第 $r$ 行第 $c$ 列对应以第 $r$、第 $c$ 个基矢为行、列指标的矩阵元。
+命题陈述在登记的声明上，不陈述在辅助定义上，这样从参数到 Hamiltonian 的整个过程，连同允许尺寸集合和单点维数，都在检查范围内。运行者从英文模型表述 Hamiltonian 设置中选择格点目录条目，读取条目给出的固定单点维数 $d$。基矢是函数 `Fin N → Fin d`，字符串从左至右逐格记录十进制标签，保留前导零；每个标签须小于 $d$。例如 `spinHalf` 的标签为 0、1；`spinOne` 的标签为 0、1、2，对应磁量子数 $+1,0,-1$。矩阵的行、列分别对应输出与输入基矢。
 
 下例对应混合场 Ising 文档测试用例表中周期边界 $N=1$ 的一行，该行对任意 $(J,g,h)$ 给出 $H_1=-JI-gX-hZ$。两条命题分别断言 $\langle1\rvert H_1\lvert0\rangle=-g$ 和 $\langle0\rvert H_1\lvert0\rangle=-J-h$，均已编译通过。
 
@@ -385,7 +385,7 @@ theorem referenceEntry (p : Parameters) :
 
 尺寸属于允许集合的证明默认是 `0 < N`。允许尺寸不是全体正整数的模型，在检查文件 `namespace ReviewChecks` 之前声明一条名为 `allowed_size` 的策略，用例引理、探测和变异检查都用它证明尺寸合法，例如 `macro "allowed_size" : tactic => `(tactic| (change 2 ≤ _; decide))`。探测的尺寸不在允许集合内时，这条策略证不出，探测作废。矩阵元不是实数时写成实部和虚部两个整数，例如 `[0, -2]`，分歧候选和变异的取值同样如此。
 
-基矢字面量要写出类型 `Fin N → Fin 2`，因为单点维数是链族的一个字段，不标注时数字字面量无法确定类型。取定参数的矩阵元在混合场 Ising 的两种边界上对 $N\le3$ 试过，一条 `simp` 再加 `norm_num` 即可证出。$N=2,3$ 时需要 `Mathlib.Algebra.BigOperators.Fin` 中的 `Fin.sum_univ_two`、`Fin.prod_univ_three` 等引理展开求和与乘积。
+基矢字面量要写出类型 `Fin N → Fin d`（生成时把 `d` 替换为维数），因为单点维数是链族的一个字段，不标注时数字字面量无法确定类型。取定参数的矩阵元在混合场 Ising 的两种边界上对 $N\le3$ 试过，一条 `simp` 再加 `norm_num` 即可证出。$N=2,3$ 时需要 `Mathlib.Algebra.BigOperators.Fin` 中的 `Fin.sum_univ_two`、`Fin.prod_univ_three` 等引理展开求和与乘积。
 
 ### 允许尺寸
 
@@ -588,7 +588,7 @@ Lean 回执随 PR 提交，由复核运行者签名。回执引用盲读前已�
 
 ### CI 重放哪些报告
 
-重放不调用模型，结果只取决于它读取的文件。一份报告读取的文件相对于一个全部通过的提交没有变化时，重放的结果也不变。[`replay_changed_reviews.py`](../replay_changed_reviews.py) 据此从 PR 的基线量出改动，只重放改动涉及的报告。基线是目标分支的提交，那里的每份报告都已重放过：推送到默认分支和手动启动的运行用 `--all`，即 `review_lean.py check`。
+重放不调用模型，结果只取决于它读取的文件。一份报告读取的文件相对于一个全部通过的提交没有变化时，重放的结果也不变。[`replay_changed_reviews.py`](../replay_changed_reviews.py) 据此从 PR 的基线量出改动，只重放改动涉及的报告。基线是目标分支的提交，那里的每份报告都已重放过。推送到默认分支时用 `--since` 从该分支上 `lean-review` 作业通过的最新提交量起，由 [`last_verified.py`](../last_verified.py) 从 GitHub 的运行记录中查出；不从推送前的那个提交量起，因为那里没有通过的报告之后就不会再被重放。`--since` 只改变量出改动的起点，判据声明仍与 `--base`（推送前的提交）比较，因为判据的对照记录是针对它签发的。查不到这样的提交时用 `--all`，即 `review_lean.py check`。每晚的定时运行和手动启动的运行也用 `--all`。
 
 | 改动的文件 | 重放的报告 |
 | --- | --- |

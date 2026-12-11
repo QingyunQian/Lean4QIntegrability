@@ -1,0 +1,4 @@
+/-- Even the cofinally exceptional families of case 35 pass with a size-dependent threshold. -/
+theorem sizewisePassesEveryFamily (H : ChainFamily .periodic) : criterion.property H := by
+  intro N _
+  exact ⟨max 6 (N + 1), le_max_left _ _, fun large => by omega⟩

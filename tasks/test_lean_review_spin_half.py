@@ -1,14 +1,51 @@
 """Regression cases for site profiles and the two formats returned by independent reviewers."""
 
+import math
 import unittest
 
 from lean_review.checks import exact_cases
+from lean_review.discrepancy import upstream_integer
 from lean_review.pipeline import audit_fields
 from lean_review.registry import settings
 from registered import needs
 
 
 class SpinHalfReviewTests(unittest.TestCase):
+    def test_frozen_mutation_baselines_and_roundoff_bounds(self):
+        def compare(a, b):
+            outputs = [{"basis": ["0"], "matrix": [[v]]} for v in (a, b)]
+            return upstream_integer(outputs, "0", "0", allow_roundoff=True)
+
+        for approx, expected in ((1.9999999999999996, 2), (1.9999999999999991, 2),
+                                 (0.9999999999999996, 1)):
+            self.assertEqual(compare(approx, expected), (expected, False))
+        large = 2 ** 53
+        self.assertEqual(compare(large, float(large)), (large, True))
+        for a, b in ((math.nextafter(1.9999999999999991, 0), 2), (3.25, 3),
+                     (10**15 + 1, 10**15), (float(large + 1), large + 1),
+                     (math.nextafter(10**6, 0), 10**6)):
+            self.assertEqual(compare(a, b), (None, False))
+        for invalid in (math.inf, math.nan, True):
+            with self.assertRaises(ValueError):
+                compare(invalid, 0)
+
+    @needs("spin_half_nearest_neighbor")
+    def test_exact_case_accepts_integer_matrix_parameters(self):
+        params = {"J": [[1, 0, 0], [0, 0, 0], [0, 0, 0]], "b": [0, 0, 0]}
+        case = {
+            "kind": "exact",
+            "line": 2,
+            "input": {"n": 2, "boundary": "periodic", "parameters": params},
+            "basis": ["00", "01", "10", "11"],
+            "select": ["11", "00"],
+            "expected": 2,
+        }
+        source, evidence = exact_cases("spin_half_nearest_neighbor", [case])
+        self.assertIn("J := !![1, 0, 0; 0, 0, 0; 0, 0, 0]", source[0])
+        self.assertEqual(evidence[0]["expected"], 2)
+        params["J"][0][0] = 1.5
+        self.assertEqual(exact_cases("spin_half_nearest_neighbor", [case]), ([], []))
+
     @needs("xxz")
     def test_exact_xxz_case_requires_a_complete_integral_profile(self):
         case = {

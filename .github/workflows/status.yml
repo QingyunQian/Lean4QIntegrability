@@ -1,25 +1,40 @@
 name: status
-# A branch is checked through its pull request, once for each commit. A push to the
-# default branch and a run started by hand check everything.
+# A branch is checked through its pull request, once for each commit. A run started
+# by hand checks everything. So does a push to the default branch, except that it
+# replays only the verification receipts and the Lean reviews that the change reaches
+# since the newest commit where they passed. Each night everything is checked once
+# more if anything that the Lean jobs read has changed since the last run that
+# checked everything.
+# The event of a night may name no repository. Its run is on the default branch, so
+# the checks then take the name of that branch from the run.
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "0 2 * * *"
 # A pull request runs on GitHub's test merge. Its first parent, HEAD^1, is the commit of
 # the target branch that the merge was built on, and a change is measured from there.
 # pull_request.base.sha can be older, for instance the merge just before the commit in
 # which publish-status regenerated the pages, and would count those pages as changed.
+#
+# The public keys that verify a signature are read from tasks/trusted_keys.toml. A
+# pull request reads the file from HEAD^1, so a change that it makes to the file does
+# not let it sign for itself. Every other run reads the file of the commit it checks.
 jobs:
   # What a pull request needs of the jobs that install Lean. They are skipped when it
   # changes nothing they read, lean-review replays only the reviews it reaches, see
   # tasks/replay_changed_reviews.py, and core only the receipts it reaches, see
-  # tasks/check_core.py. Every other run needs all of them. A job is skipped only on
-  # the word of this one, so it runs when this job fails.
+  # tasks/check_core.py. The run of a night is measured from the last run that checked
+  # everything, see tasks/last_verified.py: it needs all of them or, if nothing they
+  # read has changed, none. Every other run needs all of them. A job is skipped only
+  # on the word of this one, so it runs when this job fails.
   scope:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
     outputs:
       lean: ${{ steps.measure.outputs.lean }}
       lean_review: ${{ steps.measure.outputs.lean_review }}
@@ -35,23 +50,52 @@ jobs:
         id: measure
         env:
           EVENT: ${{ github.event_name }}
-          LEAN_REVIEW_PUBLIC_KEY: ${{ vars.LEAN_REVIEW_PUBLIC_KEY }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [[ "$EVENT" != "pull_request" ]]; then
+          everything() {
             echo "lean=true" >> "$GITHUB_OUTPUT"
             echo "lean_review=true" >> "$GITHUB_OUTPUT"
             exit 0
+          }
+          # Whether lean-review has a review to replay since a commit, written to a file.
+          plan() {
+            keys=$(python3 tasks/trusted_keys.py --event "$EVENT")
+            eval "$keys"
+            python3 tasks/replay_changed_reviews.py --base "$1" --plan --output "$2"
+          }
+          # Everything that lean, core and knowledge can read.
+          read_by_lean=(Lean4QIntegrability Lean4QIntegrability.lean lakefile.toml
+            lake-manifest.json lean-toolchain catalog tasks verifier .github/workflows)
+          if [[ "$EVENT" == "schedule" ]]; then
+            # A run of a night or by hand in which all four jobs passed checked everything.
+            base=$(python3 tasks/last_verified.py --event schedule --event workflow_dispatch --job lean --job lean-review --job core --job knowledge)
+            if [[ -z "$base" ]]; then
+              echo "No earlier run checked everything, so this one does."
+              everything
+            fi
+            # The four jobs run together or not at all, so that the next night is
+            # measured from this one only if it checked everything.
+            plan "$base" "$RUNNER_TEMP/plan"
+            if git diff --quiet "$base" HEAD -- "${read_by_lean[@]}" && grep -qx "lean_review=false" "$RUNNER_TEMP/plan"
+            then
+              echo "Nothing that the Lean jobs read has changed since $base, where everything was checked." | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "lean=false" >> "$GITHUB_OUTPUT"
+              echo "lean_review=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            everything
+          fi
+          if [[ "$EVENT" != "pull_request" ]]; then
+            everything
           fi
           base=$(git rev-parse HEAD^1)
-          # Everything that lean, core and knowledge can read.
-          if git diff --quiet "$base" HEAD -- Lean4QIntegrability Lean4QIntegrability.lean \
-            lakefile.toml lake-manifest.json lean-toolchain catalog tasks verifier .github/workflows
-          then
+          if git diff --quiet "$base" HEAD -- "${read_by_lean[@]}"; then
             echo "lean=false" >> "$GITHUB_OUTPUT"
           else
             echo "lean=true" >> "$GITHUB_OUTPUT"
           fi
-          python3 tasks/replay_changed_reviews.py --base "$base" --plan --output "$GITHUB_OUTPUT"
+          plan "$base" "$GITHUB_OUTPUT"
   bilingual-docs:
     runs-on: ubuntu-latest
     steps:
@@ -97,9 +141,7 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          MODEL_REVIEW_PUBLIC_KEY: ${{ vars.MODEL_REVIEW_PUBLIC_KEY }}
-          MODEL_HUMAN_PUBLIC_KEY: ${{ vars.MODEL_HUMAN_PUBLIC_KEY }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
         run: |
           if [[ "$EVENT" == "pull_request" ]]; then
             base=$(git rev-parse HEAD^1)
@@ -108,6 +150,8 @@ jobs:
           else
             base="$BEFORE"
           fi
+          keys=$(python3 tasks/trusted_keys.py --event "$EVENT")
+          eval "$keys"
           python3 tasks/review_models.py check --base "$base"
   criterion-review:
     runs-on: ubuntu-latest
@@ -128,9 +172,9 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
-          CRITERION_REVIEW_PUBLIC_KEY: ${{ vars.CRITERION_REVIEW_PUBLIC_KEY }}
-          CRITERION_HUMAN_PUBLIC_KEY: ${{ vars.CRITERION_HUMAN_PUBLIC_KEY }}
         run: |
+          keys=$(python3 tasks/trusted_keys.py --event "$EVENT")
+          eval "$keys"
           if [[ "$EVENT" == "pull_request" ]]; then
             python3 tasks/review_criteria.py check --base "$(git rev-parse HEAD^1)"
           elif [[ -z "$BEFORE" || "$BEFORE" =~ ^0+$ ]]; then
@@ -154,6 +198,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -167,16 +212,12 @@ jobs:
           build-args: "--wfail"
       - run: python3 -m unittest discover -s tasks -p 'test_lean_review*.py'
       - name: Replay signed English formalization reviews
+        id: replay
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          LEAN_REVIEW_PUBLIC_KEY: ${{ vars.LEAN_REVIEW_PUBLIC_KEY }}
-          LEAN_HUMAN_PUBLIC_KEY: ${{ vars.CRITERION_HUMAN_PUBLIC_KEY }}
-          MODEL_REVIEW_PUBLIC_KEY: ${{ vars.MODEL_REVIEW_PUBLIC_KEY }}
-          MODEL_HUMAN_PUBLIC_KEY: ${{ vars.MODEL_HUMAN_PUBLIC_KEY }}
-          CRITERION_REVIEW_PUBLIC_KEY: ${{ vars.CRITERION_REVIEW_PUBLIC_KEY }}
-          CRITERION_HUMAN_PUBLIC_KEY: ${{ vars.CRITERION_HUMAN_PUBLIC_KEY }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$EVENT" == "pull_request" ]]; then
             base=$(git rev-parse HEAD^1)
@@ -185,25 +226,47 @@ jobs:
           else
             base="$BEFORE"
           fi
+          keys=$(python3 tasks/trusted_keys.py --event "$EVENT")
+          eval "$keys"
           # A pull request replays the reviews that its change reaches. They passed on
-          # the commit it is measured from, where every review was replayed.
+          # the commit it is measured from. A push to the default branch is measured
+          # from the newest commit where this job passed, see tasks/last_verified.py,
+          # and not from the commit before it: a review that failed there would be left
+          # out from then on. The declaration of a criterion is still compared with
+          # the commit before the push, which its crosswalk was issued against. A run
+          # of a night or by hand replays every review, and so does a push that finds
+          # no such commit.
           if [[ "$EVENT" == "pull_request" ]]; then
             python3 tasks/replay_changed_reviews.py --base "$base"
+            exit 0
+          fi
+          verified=""
+          if [[ "$EVENT" == "push" ]]; then
+            verified=$(python3 tasks/last_verified.py --event push --event schedule --event workflow_dispatch --job lean-review)
+          fi
+          echo "verified=$verified" >> "$GITHUB_OUTPUT"
+          if [[ -n "$verified" ]]; then
+            echo "The reviews passed at $verified; replaying what has changed since."
+            python3 tasks/replay_changed_reviews.py --base "$base" --since "$verified"
           else
             python3 tasks/replay_changed_reviews.py --base "$base" --all
           fi
       # Issue the receipts of one model again in a copy, with throwaway keys. A change
       # under tasks/ counts unless it lies in the own directory of a review target, which
       # is what a submission adds, or is a unit test, a guide or a row of the task
-      # registry. The rehearsal fails while its model has no receipts.
+      # registry. The rehearsal fails while its model has no receipts. A push to the
+      # default branch is measured from the commit that its replay was measured from.
       - name: Rehearse a submission when the review tools changed
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
+          VERIFIED: ${{ steps.replay.outputs.verified }}
         run: |
           if [[ "$EVENT" == "pull_request" ]]; then
             base=$(git rev-parse HEAD^1)
+          elif [[ -n "$VERIFIED" ]]; then
+            base="$VERIFIED"
           elif [[ -z "$BEFORE" || "$BEFORE" =~ ^0+$ ]]; then
             base=$(git merge-base HEAD "origin/$DEFAULT_BRANCH")
           else
@@ -216,6 +279,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -234,7 +298,8 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$EVENT" == "pull_request" ]]; then
             base=$(git rev-parse HEAD^1)
@@ -246,9 +311,22 @@ jobs:
           python3 tasks/check_core.py --report "$base" >> "$GITHUB_STEP_SUMMARY"
           # A pull request replays the receipts that its change reaches, among them
           # each receipt it adds or edits. They matched on the commit it is measured
-          # from, where every receipt was replayed.
+          # from. A push to the default branch is measured from the newest commit where
+          # this job passed, see tasks/last_verified.py, and not from the commit before
+          # it: a receipt that failed there would be left out from then on. A run of a
+          # night or by hand replays every receipt, and so does a push that finds no
+          # such commit.
           if [[ "$EVENT" == "pull_request" ]]; then
             python3 tasks/check_core.py --receipts --base "$base"
+            exit 0
+          fi
+          verified=""
+          if [[ "$EVENT" == "push" ]]; then
+            verified=$(python3 tasks/last_verified.py --event push --event schedule --event workflow_dispatch --job core)
+          fi
+          if [[ -n "$verified" ]]; then
+            echo "The receipts matched at $verified; replaying what has changed since."
+            python3 tasks/check_core.py --receipts --base "$verified"
           else
             python3 tasks/check_core.py --receipts
           fi
@@ -259,8 +337,10 @@ jobs:
     permissions:
       contents: read
     steps:
+      # Two commits: the keys of a pull request are read from the parent of the test merge.
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -272,15 +352,20 @@ jobs:
       # The snapshot is current and every shared declaration has a signed approval.
       - name: Check additions to Knowledge
         env:
-          KNOWLEDGE_HUMAN_PUBLIC_KEY: ${{ vars.CRITERION_HUMAN_PUBLIC_KEY }}
-        run: python3 tasks/check_knowledge.py --check
+          EVENT: ${{ github.event_name }}
+        run: |
+          keys=$(python3 tasks/trusted_keys.py --event "$EVENT")
+          eval "$keys"
+          python3 tasks/check_knowledge.py --check
   relations:
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
+      # Two commits: the keys of a pull request are read from the parent of the test merge.
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -289,8 +374,11 @@ jobs:
       # Each definition and hypothesis predicate behind a relation proposition has a signed approval.
       - name: Check the approvals behind relation propositions
         env:
-          RELATION_HUMAN_PUBLIC_KEY: ${{ vars.CRITERION_HUMAN_PUBLIC_KEY }}
-        run: python3 tasks/check_relations.py --check
+          EVENT: ${{ github.event_name }}
+        run: |
+          keys=$(python3 tasks/trusted_keys.py --event "$EVENT")
+          eval "$keys"
+          python3 tasks/check_relations.py --check
   status:
     runs-on: ubuntu-latest
     permissions:
@@ -310,7 +398,7 @@ jobs:
       - name: Build the status pages and keep the change free of them
         env:
           EVENT: ${{ github.event_name }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
           ON_DEFAULT: ${{ github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
         run: |
           if [[ "$ON_DEFAULT" == "true" ]]; then
@@ -360,6 +448,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 -m unittest discover -s tasks -p test_merge_gate.py
+      - run: python3 -m unittest discover -s tasks -p test_last_verified.py
       - name: Require every other check
         env:
           NEEDS: ${{ toJSON(needs) }}

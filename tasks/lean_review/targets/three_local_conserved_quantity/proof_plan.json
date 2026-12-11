@@ -1,0 +1,15 @@
+{
+  "three_local_conserved_quantity/periodic": {
+    "mutations": {
+      "53baace788c50f0f8451c03bd1771dbdf5e90bfc51fb110bcfdea6f8c51559ff": "fixed_threshold",
+      "cca462d814a03d27f98e076c128612d0b86d46eed5703d7d6e9be9f148aa8e1b": "sizewise_threshold",
+      "b0e9be924315f9a54b95e9b8b6b1e45af48a68c6d7a8e31983fcb80dfc52abd5": "move_unbounded"
+    },
+    "candidate": {
+      "sha256": "15a1cbd39b846f8af0878b78df8eb78edbe159afd7ac6083607d9ebaf23736dd",
+      "theorems": [
+        "zzCandidate"
+      ]
+    }
+  }
+}

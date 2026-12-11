@@ -20,7 +20,7 @@ from model_review.signatures import authenticated, canonical
 from model_review.storage import read, save
 
 from . import registry, sessions
-from .checks import prove
+from .checks import basis_string, prove, site_basis
 from .controls import each, patches
 from .discrepancy import REFUTED, finding, settle
 from .packet import ROOT
@@ -53,7 +53,7 @@ def number(value):
     return None
 
 
-def entry_fault(found, boundary):
+def entry_fault(name, found, boundary):
     """Why an object names no matrix entry on this boundary, or None when it names one.
 
     The input is a request of the probe protocol: n, boundary and parameters, at one
@@ -69,10 +69,10 @@ def entry_fault(found, boundary):
         return f"the input is on the boundary {boundary} under review"
     if not isinstance(request["parameters"], dict):
         return "parameters is an object"
+    dim, _ = site_basis(name)
     for key in ("row", "column"):
-        bits = found.get(key)
-        if not isinstance(bits, str) or len(bits) != n or set(bits) - {"0", "1"}:
-            return f"{key} is a string of {n} characters 0 and 1"
+        if not basis_string(found.get(key), n, dim):
+            return f"{key} is a string of {n} digits from 0 to {dim - 1}"
     return None
 
 
@@ -97,7 +97,7 @@ def validate(name, boundary, mutations):
                 isinstance(row[key], str) and row[key].strip(),
                 label + f"{key} is a sentence",
             )
-        fault = entry_fault(row, boundary)
+        fault = entry_fault(name, row, boundary)
         require(fault is None, label + str(fault))
         for key in ("original", "mutated"):
             require(
@@ -112,7 +112,7 @@ def validate(name, boundary, mutations):
     require(len(set(marks)) == len(marks), "The audit proposes the same mutation twice")
 
 
-def assignment(value, boundary, label):
+def assignment(name, value, boundary, label):
     """What the proof plan says of one proposal: None, or the mutation and what is restated.
 
     An empty entry assigns nothing. A name assigns a mutation and accepts the numbers
@@ -142,15 +142,15 @@ def assignment(value, boundary, label):
         label + "an entry is restated with input, row and column together",
     )
     if given:
-        fault = entry_fault(value, boundary)
+        fault = entry_fault(name, value, boundary)
         require(fault is None, label + str(fault))
     return value
 
 
-def assignments(plan, boundary):
+def assignments(name, plan, boundary):
     """The proof plan of a model boundary, each entry checked and read."""
     return {
-        mark: assignment(value, boundary, mark) for mark, value in plan["mutations"].items()
+        mark: assignment(name, value, boundary, mark) for mark, value in plan["mutations"].items()
     }
 
 
@@ -172,8 +172,9 @@ def specified(name, boundary, natural, blind, aliases, where, registered=None):
     has the value read by the reviewer instead.
     """
     return settle(
-        name, boundary, natural, blind, aliases, {"discrepancy": {**where, "registered": registered}}
-    )  # fmt: skip
+        name, boundary, natural, blind, aliases, {"discrepancy": {**where, "registered": registered}},
+        mutation_baseline=True,
+    )
 
 
 def patched(name, boundary, variant, where, claimed, value):
@@ -196,7 +197,7 @@ def settle_all(name, boundary, natural, blind, aliases, mutations, plan):
     proofs. Equal entries are evaluated once.
     """
     known = registry.hooks(name).mutations(name, boundary)
-    chosen = assignments(plan, boundary)
+    chosen = assignments(name, plan, boundary)
     rows = [
         {
             "fingerprint": fingerprint(proposal),
@@ -381,7 +382,7 @@ def show(name, boundary, work, write):
     mutations = frozen(name, boundary, work)
     path = registry.boundary_file(name, boundary, "proof_plan.json")
     plan = proof_plan(name, boundary)
-    chosen = assignments(plan, boundary)
+    chosen = assignments(name, plan, boundary)
     known = set(registry.hooks(name).mutations(name, boundary))
     print(f"{name}/{boundary}: {len(mutations)} proposed mutations")
     for row in mutations:

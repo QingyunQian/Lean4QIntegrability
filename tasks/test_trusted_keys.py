@@ -2,8 +2,9 @@
 
 A contributor without access to the settings of the repository could not replay a
 signed receipt: the trusted keys were kept only in its Actions variables. They are
-now in `tasks/trusted_keys.toml`. These cases hold that the file gives every name
-the workflow gives, and that a pull request cannot replace a key it is checked with.
+now in `tasks/trusted_keys.toml`, and CI reads them from there. These cases hold
+that the file gives every name a check reads, that a pull request cannot replace a
+key it is checked with, and that every job of the workflow loads the keys that way.
 """
 
 import re
@@ -13,11 +14,23 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from trusted_keys import FILE, ROOT, SHARED, load, parse
+import check_knowledge  # noqa: F401, registers the role of its approvals
+import check_relations  # noqa: F401, registers the role of its approvals
+from model_review.signatures import ROLES
+from trusted_keys import FILE, ROOT, SHARED, load, parse, target
 
 WORKFLOW = ROOT / ".github/workflows/status.yml"
 KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI" + "A" * 43
 OTHER = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI" + "B" * 43
+# The jobs of the workflow that verify a signature.
+VERIFYING = {
+    "scope",
+    "model-review",
+    "criterion-review",
+    "lean-review",
+    "knowledge",
+    "relations",
+}
 
 
 def text(key=KEY, **more):
@@ -26,18 +39,11 @@ def text(key=KEY, **more):
 
 
 class FileTests(unittest.TestCase):
-    def test_gives_every_key_the_workflow_reads(self):
-        # NAME: ${{ vars.SOURCE }}, as the jobs of the workflow set them.
-        read = dict(
-            re.findall(
-                r"(\w+_PUBLIC_KEY): \$\{\{ vars\.(\w+) \}\}", WORKFLOW.read_text()
-            )
-        )
+    def test_gives_every_key_a_check_reads(self):
         keys = load()
-        self.assertEqual(set(keys), set(read))
-        for name, source in read.items():
+        self.assertEqual(set(keys), {variable for variable, _ in ROLES.values()})
+        for name, source in SHARED.items():
             self.assertEqual(keys[name], keys[source], name)
-            self.assertEqual(SHARED.get(name, name), source, name)
 
     def test_shell_receives_the_keys(self):
         script = ROOT / "tasks/trusted_keys.py"
@@ -108,6 +114,20 @@ class BaseTests(unittest.TestCase):
         self.assertEqual(load(self.root)["CRITERION_HUMAN_PUBLIC_KEY"], OTHER)
         self.assertEqual(load(self.root, "HEAD")["CRITERION_HUMAN_PUBLIC_KEY"], KEY)
 
+    def test_a_pull_request_is_checked_with_the_keys_of_its_target(self):
+        # The test merge of a pull request that replaces the key: its first parent
+        # is the commit of the target branch.
+        self.file.write_text(text(OTHER))
+        self.git(
+            "-c", "user.name=Test", "-c", "user.email=test@example.org",
+            "commit", "-q", "-a", "-m", "Trust another key",
+        )  # fmt: skip
+        key = "CRITERION_HUMAN_PUBLIC_KEY"
+        self.assertEqual(load(self.root, target("pull_request"))[key], KEY)
+        for event in ("push", "workflow_dispatch", None):
+            with self.subTest(event=event):
+                self.assertEqual(load(self.root, target(event))[key], OTHER)
+
     def test_a_commit_without_the_file_is_an_error(self):
         self.git("rm", "-q", "--cached", FILE)
         self.git(
@@ -116,6 +136,40 @@ class BaseTests(unittest.TestCase):
         )  # fmt: skip
         with self.assertRaisesRegex(ValueError, "cannot be read from HEAD"):
             load(self.root, "HEAD")
+
+
+class WorkflowTests(unittest.TestCase):
+    def setUp(self):
+        self.text = WORKFLOW.read_text()
+        body = self.text[self.text.index("\njobs:\n") :]
+        names = re.findall(r"^  ([\w-]+):\n", body, re.MULTILINE)
+        blocks = re.split(r"^  [\w-]+:\n", body, flags=re.MULTILINE)[1:]
+        self.jobs = dict(zip(names, blocks, strict=True))
+
+    def test_no_key_reaches_a_job_from_the_settings_of_the_repository(self):
+        # A pull request from a fork may not receive them, and nobody outside can read them.
+        self.assertNotIn("_PUBLIC_KEY", self.text)
+        self.assertNotIn("vars.", self.text)
+
+    def test_every_job_that_verifies_a_signature_loads_the_keys_by_the_event(self):
+        loading = {
+            name
+            for name, block in self.jobs.items()
+            if "tasks/trusted_keys.py" in block
+        }
+        self.assertEqual(loading, VERIFYING)
+        for name in loading:
+            block = self.jobs[name]
+            with self.subTest(job=name):
+                calls = re.findall(r"^.*tasks/trusted_keys\.py.*$", block, re.MULTILINE)
+                for call in calls:
+                    self.assertEqual(
+                        call.strip(),
+                        'keys=$(python3 tasks/trusted_keys.py --event "$EVENT")',
+                    )
+                self.assertIn("EVENT: ${{ github.event_name }}", block)
+                # HEAD^1 exists only when the checkout holds more than one commit.
+                self.assertRegex(block, r"fetch-depth: [02]\n")
 
 
 if __name__ == "__main__":
