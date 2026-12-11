@@ -424,6 +424,16 @@ summary_zh = "对易层级要求在所有充分大的尺寸上均存在固定确
 
 [[task]]
 model = "SpinHalfNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "rankTwoDifferentKernels"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For this subdomain, the distinct row and column planes force adjacent two-site solutions of Hokkyo’s condition to be the same scalar multiple of the exchange bond density, and the gap matrix $-4[S,\operatorname{cof}J]$ with $S=(J+J^{\mathsf T})/2$ cannot vanish for distinct null lines. On every ring of length $N\ge8$, any range-three operator whose commutator with the Hamiltonian has range at most two therefore already has range at most two, for every uniform field.'
+summary_zh = '在该子域上，不同的行空间与列空间平面迫使 Hokkyo 条件的相邻两格点解为同一交换键密度的相同标量倍，且当左右零空间不同时，间隙矩阵 $-4[S,\operatorname{cof}J]$（其中 $S=(J+J^{\mathsf T})/2$）非零。因此对任意均匀场，在每条链长 $N\ge8$ 的周期环上，只要一个范围至多为三的算符与哈密顿量的对易子范围至多为二，该算符本身的范围即至多为二。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
 criterion = "GeneralizedReshetikhinCondition"
 condition = "freeSpins"
 boundary = "periodic"

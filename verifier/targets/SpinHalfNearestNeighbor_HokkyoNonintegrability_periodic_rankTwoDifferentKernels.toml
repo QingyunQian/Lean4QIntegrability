@@ -1,0 +1,2 @@
+proof_module = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.HokkyoNonintegrability.RankTwoDifferentKernels"
+proof = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.HokkyoNonintegrability.periodicRankTwoDifferentKernels"

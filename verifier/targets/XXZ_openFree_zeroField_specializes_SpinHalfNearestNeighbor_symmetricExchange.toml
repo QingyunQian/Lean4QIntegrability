@@ -1,0 +1,2 @@
+proof_module = "Lean4QIntegrability.Results.XXZ.Specializations"
+proof = "Lean4QIntegrability.Results.XXZ.Specializations.openFreeZeroFieldToSpinHalfSymmetricExchange"

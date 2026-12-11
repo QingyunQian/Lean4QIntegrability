@@ -60,6 +60,7 @@ condition = "xxx"
 boundary = "openFree"
 general = "SpinHalfNearestNeighbor.xxx"
 map = '$J=\operatorname{diag}(1,1,\Delta),\ \mathbf b=0$'
+map_lean = { module = "Lean4QIntegrability.Models.XXZ.ParameterMap", declaration = "XXZ.toSpinHalfNearestNeighbor" }
 
 [[specialization]]
 model = "XXZ"
@@ -67,3 +68,4 @@ condition = "zeroField"
 boundary = "openFree"
 general = "SpinHalfNearestNeighbor.symmetricExchange"
 map = '$J=\operatorname{diag}(1,1,\Delta),\ \mathbf b=0$'
+map_lean = { module = "Lean4QIntegrability.Models.XXZ.ParameterMap", declaration = "XXZ.toSpinHalfNearestNeighbor" }

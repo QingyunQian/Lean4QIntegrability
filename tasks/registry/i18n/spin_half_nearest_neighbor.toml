@@ -218,6 +218,10 @@ zh = "29e9a9e6a3df52bd0fa899feb11a9cca0902bbc61dfa19881dff51fe6a6527c2"
 en = "995c666883af30c7bf4a9f745e2b20a5bd06ef5a556bfaefeee95de17c16beb8"
 zh = "f980d960ca357c28ff9b067c091b922b5885921b6c164200a30aa28eb2069aca"
 
+["SpinHalfNearestNeighbor/periodic/rankTwoDifferentKernels/HokkyoNonintegrability/summary"]
+en = "228c83d6f3ba99efc645022deb526b04ed523caf184b8d3e70e154457e2e7465"
+zh = "4da4f6284afc28db208c869d381ed625448fc5555ac32baccf7f12dbde9ee6eb"
+
 ["SpinHalfNearestNeighbor/periodic/freeSpins/GeneralizedReshetikhinCondition/summary"]
 en = "a7f3bae8cfd063a50cd68c33fee03b5f9db2182cd947f21489149d7e4beedde2"
 zh = "878b8241bde7a52b3c23a0e7844c5b6325159532d1797d91cee1a549b44e37ab"

@@ -1,0 +1,8 @@
+id = "GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity"
+description = "On periodic rings, the generalized Reshetikhin condition implies the existence of a Hermitian local conserved quantity of exact range three at every sufficiently large allowed length, with no extra hypotheses."
+
+[relation]
+kind = "implies"
+from = "GeneralizedReshetikhinCondition"
+to = "ThreeLocalConservedQuantity"
+extra_hypotheses = false
