@@ -27,21 +27,15 @@ public theorem cross_entry (A B : Matrix (Fin 3) (Fin 3) ℂ) (i e j : Fin 3) :
     (A * crossTable (axis e) * B) i j = triple A B i e j := by
   fin_cases e <;> simp [crossTable, axis, triple, cross, Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
-/-- On every ring with at least six sites the leading equation couples just the
-two adjacent coefficient tables. The start s can be the closing bond. -/
-public theorem pair_equation {N} (hN : 6 ≤ N) (p : Parameters) {Q : Op (Fin 2) (Fin N)}
-    (rangeQ : Q ∈ Chain.rangeLE (Fin 2) .periodic N 2)
-    (rangeC : ⁅hamiltonian .periodic p N, Q⁆ ∈ Chain.rangeLE (Fin 2) .periodic N 2)
-    (s : Fin N) (i e j : Fin 3) :
-    triple (endpointTable Q s []) (couplings p) i e j =
-      triple (couplings p) (endpointTable Q (offset s 1) []) i e j := by
+/-- The full three-letter coefficient is the difference of the two neighboring
+two-site corrections, also when a three-site source is present. -/
+public theorem pair_coefficient {N} (hN : 6 ≤ N) (p : Parameters) {Q : Op (Fin 2) (Fin N)}
+    (rangeQ : Q ∈ Chain.rangeLE (Fin 2) .periodic N 2) (s : Fin N) (i e j : Fin 3) :
+    (placed s (![axis i, axis e, axis j] : PauliWord 3)).coeff ⁅hamiltonian .periodic p N, Q⁆ =
+      (2 * Complex.I) * (triple (couplings p) (endpointTable Q (offset s 1) []) i e j -
+        triple (endpointTable Q s []) (couplings p) i e j) := by
   let v : PauliWord 3 := ![axis i, axis e, axis j]
-  have farWord : ¬ OpenWithin v 2 := by
-    intro near
-    have := near 0 2 (axis_ne_I i) (axis_ne_I j)
-    omega
-  have eq := (leading_coefficient hN p rangeQ s v (axis_ne_I i) (axis_ne_I j)).symm.trans
-    (coeff_placed_zero rangeC s v (by omega) farWord)
+  have eq := leading_coefficient hN p rangeQ s v (axis_ne_I i) (axis_ne_I j)
   have wordEq : placed s v = placedList s [axis i, axis e, axis j] := by
     rw [placedList_eq]
     apply congrArg (placed s)
@@ -57,9 +51,26 @@ public theorem pair_equation {N} (hN : 6 ≤ N) (p : Parameters) {Q : Op (Fin 2)
       (∑ b, if i = a then f b else 0) = if i = a then ∑ b, f b else 0 := by
     by_cases h : i = a <;> simp [h]
   simp only [filterRow, Finset.sum_ite_eq, Finset.mem_univ, ite_true] at eq
-  rw [← cross_entry, ← cross_entry]
-  apply mul_left_cancel₀ (mul_ne_zero (by norm_num : (2 : ℂ) ≠ 0) Complex.I_ne_zero)
+  change (placed s v).coeff _ = _
+  rw [wordEq, ← cross_entry, ← cross_entry]
   simp only [couplings, Matrix.mul_apply, Matrix.map_apply, Fin.sum_univ_three] at eq ⊢
-  linear_combination -eq
+  linear_combination eq
+
+/-- On every ring with at least six sites the leading equation couples just the
+two adjacent coefficient tables. The start s can be the closing bond. -/
+public theorem pair_equation {N} (hN : 6 ≤ N) (p : Parameters) {Q : Op (Fin 2) (Fin N)}
+    (rangeQ : Q ∈ Chain.rangeLE (Fin 2) .periodic N 2)
+    (rangeC : ⁅hamiltonian .periodic p N, Q⁆ ∈ Chain.rangeLE (Fin 2) .periodic N 2)
+    (s : Fin N) (i e j : Fin 3) :
+    triple (endpointTable Q s []) (couplings p) i e j =
+      triple (couplings p) (endpointTable Q (offset s 1) []) i e j := by
+  let v : PauliWord 3 := ![axis i, axis e, axis j]
+  have farWord : ¬ OpenWithin v 2 := by
+    intro near
+    have := near 0 2 (axis_ne_I i) (axis_ne_I j)
+    omega
+  have zero := coeff_placed_zero rangeC s v (by omega) farWord
+  rw [show (placed s v).coeff _ = _ from pair_coefficient hN p rangeQ s i e j] at zero
+  exact (sub_eq_zero.mp ((mul_eq_zero.mp zero).resolve_left (by norm_num))).symm
 
 end Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.RankTwoDifferentKernels

@@ -20,7 +20,7 @@ open Chain (shift offset)
 attribute [local instance] LieRing.ofAssociativeRing
 
 /-- Only the two sites of a bond contribute to its commutator with the total field. -/
-private theorem field_lie_bond {N : ℕ} (h₂ : 2 ≤ N) (j : Fin N)
+public theorem field_lie_bond {N : ℕ} (h₂ : 2 ≤ N) (j : Fin N)
     (f : Op (Fin 2) (Fin 1)) (h : Op (Fin 2) (Fin 2)) :
     ⁅Chain.translationSum .periodic (show 1 ≤ N by omega) f, Op.embed (shift j h₂) h⁆ =
       Op.embed (shift j h₂) ⁅firstSite f + secondSite f, h⁆ := by

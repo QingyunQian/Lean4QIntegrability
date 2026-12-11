@@ -491,3 +491,33 @@ expectation = "not_applicable"
 summary = 'For symmetric rank-one exchange $J=c\mathbf u\mathbf u^{\mathsf T}$ ($c\ne0$, $\mathbf u\ne0$), independent of the uniform mixed field, the unique strict two-site projection of every generating bond density $h$ (read off at $N=3$) is $c(S\otimes S)$ with $S=\mathbf u\cdot\boldsymbol\sigma$. Since $S$ is nonzero, traceless, and commutes with $c(S\otimes S)$ on site $0$, endpoint injectivity fails throughout this subdomain.'
 summary_zh = '对对称秩一交换 $J=c\mathbf u\mathbf u^{\mathsf T}$ （ $c\ne0$ ， $\mathbf u\ne0$ ），无论均匀混合场如何，由 $N=3$ 处周期平移和唯一确定的任意生成键密度 $h$ 的严格两格点投影均为 $c(S\otimes S)$ ，其中 $S=\mathbf u\cdot\boldsymbol\sigma$ 。由于 $S$ 非零、无迹且在格点 $0$ 上与 $c(S\otimes S)$ 对易，该子域处处不满足端点单射性。'
 scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "chiralFullRankNonaxial"
+boundary = "periodic"
+expectation = "holds"
+scientific_status = "explicit_witness"
+summary = 'On each ring of length $N\ge8$, the strict three-site part is a multiple of the adjacent exchange-bond commutator sum. For nonnormal exchange a nonzero cofactor commutator obstructs this multiple. For normal exchange an off-axis field rotates the bond by a nonzero torque. The two-site correction would then have a constant nonzero increment around the ring, forcing the boost multiple to vanish.'
+summary_zh = '在每条链长 $N\ge8$ 的环上，严格三格点部分是相邻交换键对易子之和的倍数。交换矩阵非正规时，与余因子矩阵的非零对易子排除了非零倍数。交换矩阵正规时，偏轴场使交换键产生非零转矩。若上述倍数非零，二格点修正在环上每一步都有同一非零增量，与周期性矛盾。'
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "xxzOffAxisField"
+boundary = "periodic"
+expectation = "holds"
+scientific_status = "explicit_witness"
+summary = 'On a periodic ring with at least eight sites, the off-axis field rotates the simple exchange axis into its perpendicular plane. The two exchange eigenvalues are distinct, so the resulting torque is nonzero. The full-rank field obstruction then forces every three-local candidate whose commutator with the Hamiltonian is at most two-local to be at most two-local itself.'
+summary_zh = '在至少八个格点的周期环上，偏轴场使交换矩阵单重特征值对应的轴产生垂直于该轴的变化。由于两个交换本征值不同，转矩非零。由满秩交换的磁场阻碍定理，若一个范围至多为三的算符与哈密顿量的对易子范围至多为二，则该算符本身的范围也至多为二。'
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "xyzNonzeroField"
+boundary = "periodic"
+expectation = "holds"
+scientific_status = "explicit_witness"
+summary = 'A symmetric exchange with three distinct eigenvalues has three real eigenlines. A skew-symmetric generator preserving all three eigenlines vanishes, so every nonzero uniform field produces nonzero torque. The full-rank obstruction on rings of length at least eight forces every three-local candidate whose commutator with the Hamiltonian has range at most two to have range at most two itself.'
+summary_zh = '具有三个互异本征值的对称交换矩阵有三条实本征轴。若反对称生成元保持每条本征轴，则它必为零，所以任何非零均匀场都会产生非零转矩。在至少八个格点的周期环上，由满秩交换的磁场阻碍定理，若范围至多为三的算符与哈密顿量的对易子范围至多为二，则该算符本身的范围也至多为二。'
