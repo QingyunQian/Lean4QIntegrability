@@ -1,0 +1,37 @@
+{
+  "target": "XXZ_ParametrizedReshetikhinCondition_periodic_xxx",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "71640b838f710f831fb1dc8881964830c62615da0bf3140e37e2ca28a9dc93cd",
+  "proof_sha256": "7c9bbcf20acad608e350d3833f384419f607b1849bf807e554245b232596e1a4",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 199.01,
+  "boundary": "periodic",
+  "condition": "xxx",
+  "criterion": "ParametrizedReshetikhinCondition",
+  "derived": {
+    "from": "XXZ_ReshetikhinCondition_periodic_xxx",
+    "relation": "ReshetikhinConditionImpliesParametrizedReshetikhinCondition_periodic"
+  },
+  "expectation": "holds",
+  "model": "XXZ",
+  "module": "Lean4QIntegrability.Tasks.XXZ.ParametrizedReshetikhinCondition",
+  "scientific_status": null,
+  "statement": "Tasks.XXZ.ParametrizedReshetikhinCondition.periodic.xxx",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.Relations.ReshetikhinConditionImpliesParametrizedReshetikhinCondition.Periodic",
+    "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.XXX"
+  ],
+  "proof": "Claim.imply (Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.periodicXXX) (Lean4QIntegrability.Results.Relations.ReshetikhinConditionImpliesParametrizedReshetikhinCondition.periodic) (fun _ _ => trivial)",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
