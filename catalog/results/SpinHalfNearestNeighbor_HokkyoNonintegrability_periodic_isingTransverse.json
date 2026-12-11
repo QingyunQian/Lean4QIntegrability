@@ -1,0 +1,29 @@
+{
+  "target": "SpinHalfNearestNeighbor_HokkyoNonintegrability_periodic_isingTransverse",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "aac83e5e7e05f12fb84e0b1ce0f32fec4c27c88295f600bf577cc82075c3f178",
+  "proof_sha256": "5af31d59dbc3116df23f360bd55756f5127631d53be903c1c29c48ced6948e7f",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 299.9,
+  "boundary": "periodic",
+  "condition": "isingTransverse",
+  "criterion": "HokkyoNonintegrability",
+  "expectation": "not_applicable",
+  "model": "SpinHalfNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.HokkyoNonintegrability",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.SpinHalfNearestNeighbor.HokkyoNonintegrability.periodic.isingTransverse",
+  "proof_module": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NotApplicable.IsingHokkyo",
+  "proof": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NotApplicable.periodicIsingTransverseHokkyo",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

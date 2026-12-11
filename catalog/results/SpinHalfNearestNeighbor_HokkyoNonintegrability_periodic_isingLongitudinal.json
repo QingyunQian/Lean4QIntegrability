@@ -1,0 +1,29 @@
+{
+  "target": "SpinHalfNearestNeighbor_HokkyoNonintegrability_periodic_isingLongitudinal",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "1b88acafbf0ed4dac794a868b6c3fa9dd589c2c5c57c143ed6a0e5af193a9d9b",
+  "proof_sha256": "8177278e43f11d995b24248c600871f5b93f4fdf265df402f1191dcc0bc0f537",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 304.69,
+  "boundary": "periodic",
+  "condition": "isingLongitudinal",
+  "criterion": "HokkyoNonintegrability",
+  "expectation": "not_applicable",
+  "model": "SpinHalfNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.HokkyoNonintegrability",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.SpinHalfNearestNeighbor.HokkyoNonintegrability.periodic.isingLongitudinal",
+  "proof_module": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NotApplicable.IsingHokkyo",
+  "proof": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NotApplicable.periodicIsingLongitudinalHokkyo",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
