@@ -13,11 +13,11 @@ open Results.XXZ.NoHigherLocalCharges.ZeroField (commute_embed_of_disjoint embed
 variable {d m n N k : ℕ}
 
 /-- Embed a subinterval starting p sites into an interval of length n. -/
-private def within (p : ℕ) (fits : p + m ≤ n) : Fin m ↪ Fin n where
+@[expose] public def within (p : ℕ) (fits : p + m ≤ n) : Fin m ↪ Fin n where
   toFun i := ⟨p + i.val, by omega⟩
   inj' i j eq := Fin.ext (Nat.add_left_cancel (congrArg Fin.val eq))
 
-private theorem embed_within (j : Fin N) (hn : n ≤ N) (p : ℕ) (fits : p + m ≤ n)
+public theorem embed_within (j : Fin N) (hn : n ≤ N) (p : ℕ) (fits : p + m ≤ n)
     (A : Op (Fin d) (Fin m)) :
     Op.embed (shift j hn) (Op.embed (within p fits) A) =
       Op.embed (shift (offset j p) (by omega : m ≤ N)) A := by
