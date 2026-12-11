@@ -511,3 +511,13 @@ expectation = "holds"
 scientific_status = "explicit_witness"
 summary = 'On a periodic ring with at least eight sites, the off-axis field rotates the simple exchange axis into its perpendicular plane. The two exchange eigenvalues are distinct, so the resulting torque is nonzero. The full-rank field obstruction then forces every three-local candidate whose commutator with the Hamiltonian is at most two-local to be at most two-local itself.'
 summary_zh = '在至少八个格点的周期环上，偏轴场使交换矩阵单重特征值对应的轴产生垂直于该轴的变化。由于两个交换本征值不同，转矩非零。由满秩交换的磁场阻碍定理，若一个范围至多为三的算符与哈密顿量的对易子范围至多为二，则该算符本身的范围也至多为二。'
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "xyzNonzeroField"
+boundary = "periodic"
+expectation = "holds"
+scientific_status = "explicit_witness"
+summary = 'A symmetric exchange with three distinct eigenvalues has three real eigenlines. A skew-symmetric generator preserving all three eigenlines vanishes, so every nonzero uniform field produces nonzero torque. The full-rank obstruction on rings of length at least eight forces every three-local candidate whose commutator with the Hamiltonian has range at most two to have range at most two itself.'
+summary_zh = '具有三个互异本征值的对称交换矩阵有三条实本征轴。若反对称生成元保持每条本征轴，则它必为零，所以任何非零均匀场都会产生非零转矩。在至少八个格点的周期环上，由满秩交换的磁场阻碍定理，若范围至多为三的算符与哈密顿量的对易子范围至多为二，则该算符本身的范围也至多为二。'
