@@ -13,11 +13,11 @@ open Results.XXZ.NoHigherLocalCharges.ZeroField (commute_embed_of_disjoint embed
 variable {d m n N k : ℕ}
 
 /-- Embed a subinterval starting p sites into an interval of length n. -/
-@[expose] public def within (p : ℕ) (fits : p + m ≤ n) : Fin m ↪ Fin n where
+private def within (p : ℕ) (fits : p + m ≤ n) : Fin m ↪ Fin n where
   toFun i := ⟨p + i.val, by omega⟩
   inj' i j eq := Fin.ext (Nat.add_left_cancel (congrArg Fin.val eq))
 
-public theorem embed_within (j : Fin N) (hn : n ≤ N) (p : ℕ) (fits : p + m ≤ n)
+private theorem embed_within (j : Fin N) (hn : n ≤ N) (p : ℕ) (fits : p + m ≤ n)
     (A : Op (Fin d) (Fin m)) :
     Op.embed (shift j hn) (Op.embed (within p fits) A) =
       Op.embed (shift (offset j p) (by omega : m ≤ N)) A := by
@@ -108,5 +108,17 @@ public theorem lie_add_lower_iff {H : ChainFamily .periodic} {h : Op (Fin H.dim)
       ⁅H.hamiltonian N allowed, Q⁆ ∈ Chain.rangeLE (Fin H.dim) .periodic N (k + 1) := by
   rw [← density.2 N allowed two, lie_add]
   exact Submodule.add_mem_iff_left _ (bond_sum_lie_mem two h low)
+
+/-- The subinterval starting at a prescribed offset inside a larger window. -/
+@[expose] public def Subwindow.within (p : ℕ) (fits : p + m ≤ n) : Fin m ↪ Fin n :=
+  (Fin.natAddEmb p).trans (Fin.castLEEmb fits)
+
+/-- A subinterval embedding followed by a periodic placement is a placement
+whose start is displaced by the same offset. -/
+public theorem Subwindow.embed_within (j : Fin N) (hn : n ≤ N) (p : ℕ) (fits : p + m ≤ n)
+    (A : Op (Fin d) (Fin m)) :
+    Op.embed (shift j hn) (Op.embed (Subwindow.within p fits) A) =
+      Op.embed (shift (offset j p) (by omega : m ≤ N)) A :=
+  Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges.embed_within j hn p fits A
 
 end Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges

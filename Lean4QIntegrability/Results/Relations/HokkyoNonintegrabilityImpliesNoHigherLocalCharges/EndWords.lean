@@ -11,6 +11,7 @@ the coefficients of the spectator word. -/
 
 namespace Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges
 
+open Subwindow (within embed_within)
 open LocalCoordinates
 attribute [local instance] LieRing.ofAssociativeRing
 namespace EndWords

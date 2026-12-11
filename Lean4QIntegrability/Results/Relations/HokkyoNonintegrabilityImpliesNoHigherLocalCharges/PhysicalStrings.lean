@@ -13,6 +13,7 @@ insertions. -/
 
 namespace Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges
 
+open Subwindow (within embed_within)
 open Results.XXZ.NoHigherLocalCharges.ZeroField (embed_lie commute_embed_of_disjoint)
 open NestedBonds
 attribute [local instance] LieRing.ofAssociativeRing
@@ -70,7 +71,7 @@ private theorem embed_inside (p n s : ℕ) (fit : p + (n + 2) ≤ k) (hs : s ≤
 @[simp] theorem string_zero : string h 0 = h := by
   rw [string, chain, bond, dite_eq_left (by decide : 0 + 2 ≤ 2)]
   exact Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.IsingTransverse.embed_eq_self _
-    (fun j => Fin.ext (by simp [within])) h
+    (fun j => Fin.ext (by change 0 + j.val = j.val; omega)) h
 
 theorem string_right (n : ℕ) : growRight h (string h n) = string h (n + 1) := by
   rw [growRight, embed_string, string, chain]

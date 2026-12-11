@@ -11,6 +11,7 @@ end extensions and the internal bonds of each density. -/
 
 namespace Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges
 
+open Subwindow (within embed_within)
 open Chain (shift offset)
 open Results.XXZ.NoHigherLocalCharges.ZeroField (embed_lie commute_embed_of_disjoint)
 attribute [local instance] LieRing.ofAssociativeRing

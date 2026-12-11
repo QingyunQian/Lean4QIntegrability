@@ -1,21 +1,17 @@
 module
 
 public import Lean4QIntegrability.Criteria.HokkyoNonintegrability.Basic
-public import Mathlib.LinearAlgebra.TensorProduct.Map
 public import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.Tactic.FinCases
 
-/-! The two commutator maps at a strict bond have linear left inverses on traceless
-one-site operators. For each interior coefficient of a local density, an equality
-of the left and right extensions determines a unique common shorter coefficient. -/
+/-! The two commutator maps of a strict bond are injective on the
+traceless one-site operators. -/
 
 @[expose] public section
 
 namespace Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges
 
 open HokkyoNonintegrability
-open scoped TensorProduct
 attribute [local instance] LieRing.ofAssociativeRing
 
 abbrev Traceless (d : ℕ) := LinearMap.ker (Matrix.traceLinearMap (Fin d) ℂ ℂ)
@@ -52,47 +48,5 @@ theorem endpointMap_injective {d : ℕ} {u : Op (Fin d) (Fin 2)}
   fin_cases i
   · exact (inj X.val X.property).1 comm
   · exact (inj X.val X.property).2 comm
-
-private theorem tensor_commute {A B C D : Type*} [AddCommGroup A] [AddCommGroup B] [AddCommGroup C] [AddCommGroup D]
-      [Module ℂ A] [Module ℂ B] [Module ℂ C] [Module ℂ D]
-      (f : A →ₗ[ℂ] B) (g : C →ₗ[ℂ] D) (Z : A ⊗[ℂ] C) :
-      f.rTensor D (g.lTensor A Z) = g.lTensor B (f.rTensor C Z) := by
-    change (f.rTensor D ∘ₗ g.lTensor A) Z = (g.lTensor B ∘ₗ f.rTensor C) Z
-    simp
-
-/-- Two injective endpoint maps act on separate factors of the same coefficient
-tensor. Their extensions agree exactly when the two original coefficients are
-obtained by extending one common tensor. -/
-theorem factor_endpoint_tensor
-    {E F G : Type*} [AddCommGroup E] [AddCommGroup F] [AddCommGroup G]
-    [Module ℂ E] [Module ℂ F] [Module ℂ G]
-    (left : E →ₗ[ℂ] F) (right : E →ₗ[ℂ] G)
-    (hl : Function.Injective left) (hr : Function.Injective right)
-    {X : F ⊗[ℂ] E} {Y : E ⊗[ℂ] G}
-    (eq : right.lTensor F X = left.rTensor G Y) :
-    ∃! C : E ⊗[ℂ] E, left.rTensor E C = X ∧ right.lTensor E C = Y := by
-  obtain ⟨l, linv⟩ := left.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.mpr hl)
-  obtain ⟨r, rinv⟩ := right.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.mpr hr)
-  have first := congrArg (r.lTensor F) eq
-  rw [← LinearMap.lTensor_comp_apply, rinv, LinearMap.lTensor_id_apply, ← tensor_commute] at first
-  have second := congrArg (l.rTensor G) eq
-  rw [← LinearMap.rTensor_comp_apply, linv, LinearMap.rTensor_id_apply, tensor_commute] at second
-  refine ⟨l.rTensor E X, ⟨?_, second⟩, ?_⟩
-  · have equal := congrArg (l.rTensor E) first
-    rw [← LinearMap.rTensor_comp_apply, linv, LinearMap.rTensor_id_apply] at equal
-    rw [equal, ← first]
-  · intro Z hZ
-    rw [← hZ.1, ← LinearMap.rTensor_comp_apply, linv, LinearMap.rTensor_id_apply]
-
-/-- The factorization for the bond itself, with an independent pair of coefficients
-for each interior word and each position. The sign of either extension can be
-absorbed in its input coefficient. -/
-theorem factor_bond_endpoints {d : ℕ} {u : Op (Fin d) (Fin 2)} (inj : InjectiveInteraction u)
-    {X : Op (Fin d) (Fin 2) ⊗[ℂ] Traceless d}
-    {Y : Traceless d ⊗[ℂ] Op (Fin d) (Fin 2)}
-    (eq : (endpointMap u 0).lTensor _ X = (endpointMap u 1).rTensor _ Y) :
-    ∃! C : Traceless d ⊗[ℂ] Traceless d,
-      (endpointMap u 1).rTensor _ C = X ∧ (endpointMap u 0).lTensor _ C = Y :=
-  factor_endpoint_tensor _ _ (endpointMap_injective inj 1) (endpointMap_injective inj 0) eq
 
 end Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges

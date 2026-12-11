@@ -12,6 +12,7 @@ nearest-neighbor Hamiltonian is the difference of the two end extensions. -/
 
 namespace Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges
 
+open Subwindow (within embed_within)
 open Chain (shift offset)
 open Results.XXZ.NoHigherLocalCharges.ZeroField (embed_lie commute_embed_of_disjoint)
 attribute [local instance] LieRing.ofAssociativeRing
