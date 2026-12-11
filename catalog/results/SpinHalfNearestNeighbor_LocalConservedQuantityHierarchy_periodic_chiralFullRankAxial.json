@@ -1,0 +1,29 @@
+{
+  "target": "SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_chiralFullRankAxial",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "859b0819005d5ca48bcf7100590ee500e9d5cbdebd89cd5e89cbf736d1bdcf79",
+  "proof_sha256": "164c50b03e4ee58edc0f80d912322067f4b61163e89a9e00edc4c285702703f8",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 211.25,
+  "boundary": "periodic",
+  "condition": "chiralFullRankAxial",
+  "criterion": "LocalConservedQuantityHierarchy",
+  "expectation": "holds",
+  "model": "SpinHalfNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy",
+  "scientific_status": "literature_to_adapt",
+  "statement": "Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodic.chiralFullRankAxial",
+  "proof_module": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.ChiralFullRankAxial",
+  "proof": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodicChiralFullRankAxial",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
