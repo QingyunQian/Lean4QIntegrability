@@ -245,3 +245,15 @@ zh = "f927f97a9e14845d8c72af8291f80f0bf2ca3ea638db8c7cd6a186f4447550c3"
 ["SpinHalfNearestNeighbor/periodic/isingMixed/HokkyoNonintegrability/summary"]
 en = "f5016627d4b0131b8d6a753fbf0882751f9a754712966eb6cde0146e4d05e2eb"
 zh = "2667e800e812a6247ec987ced43528b211f4975655800d47ff62abb740886bfc"
+
+["SpinHalfNearestNeighbor/periodic/chiralFullRankNonaxial/HokkyoNonintegrability/summary"]
+en = "02051652acbf4a312e1a5acd675248e749e72ccd002213d767639984ceb49288"
+zh = "bdfc28a320ba9e0fbfc1b64c17bca717a6278169b18d76cd42502f0680094f76"
+
+["SpinHalfNearestNeighbor/periodic/xxzOffAxisField/HokkyoNonintegrability/summary"]
+en = "ceacb9d0bdaf8888787cbe91de4452e031a8ed639a564e3a3e3a0c9638d2bd27"
+zh = "905022ddf6a72052e16a72f5d6b88292c031c6d7aeec1240f44fc336248da52c"
+
+["SpinHalfNearestNeighbor/periodic/xyzNonzeroField/HokkyoNonintegrability/summary"]
+en = "8afecf9898ff65a5fcc8eddd9233d01b9eba7ee73895ff94a188b909a8a5bf87"
+zh = "e324334697bd54b5aeba54a07232dfe223a3dbd05f6b53767e340065322ffccd"

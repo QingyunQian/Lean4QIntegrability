@@ -11,6 +11,9 @@ namespace Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.HokkyoNonintegrabili
 
 namespace periodic
 
+nonrec abbrev chiralFullRankNonaxial : Prop :=
+  Claim SpinHalfNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinHalfNearestNeighbor.chiralFullRankNonaxial
+
 nonrec abbrev freeSpins : Prop :=
   NotApplicableClaim SpinHalfNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinHalfNearestNeighbor.freeSpins
 
@@ -25,6 +28,12 @@ nonrec abbrev isingTransverse : Prop :=
 
 nonrec abbrev rankTwoDifferentKernels : Prop :=
   Claim SpinHalfNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinHalfNearestNeighbor.rankTwoDifferentKernels
+
+nonrec abbrev xxzOffAxisField : Prop :=
+  Claim SpinHalfNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinHalfNearestNeighbor.xxzOffAxisField
+
+nonrec abbrev xyzNonzeroField : Prop :=
+  Claim SpinHalfNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinHalfNearestNeighbor.xyzNonzeroField
 
 end periodic
 
