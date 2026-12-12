@@ -203,8 +203,8 @@ def derive(tasks, specializations, relations, allowed_boundaries=None):
     Each derivation records the conclusion it starts from, the relation it uses
     and what else must be shown (`needs`).  A derivation that needs nothing is a
     corollary and is carried further; one that needs something is only reported.
-    The result lists every derivation, in a fixed order, registered conclusions
-    excluded.
+    The result lists every derivation, including comparisons with registered
+    conclusions. Visit specializations before implications at each source.
     """
     known = {
         task.key: task["expectation"]
@@ -213,11 +213,15 @@ def derive(tasks, specializations, relations, allowed_boundaries=None):
     }
     settled = dict(known)
     found, seen = [], set()
+    specializations = sorted(
+        (entry for entry in specializations if entry.valid), key=lambda entry: entry.target
+    )
+    relations = sorted(relations, key=lambda relation: relation["id"])
 
     def steps(key, expectation):
         model, criterion, condition, boundary = key
         for entry in specializations:
-            if entry.valid and (*entry.general, entry["boundary"]) == (
+            if (*entry.general, entry["boundary"]) == (
                 model,
                 condition,
                 boundary,
@@ -285,12 +289,22 @@ def derive(tasks, specializations, relations, allowed_boundaries=None):
 
 
 def corollaries(derivations):
-    """The first derivation that needs nothing, for each proposition without a registered result."""
-    chosen = {}
+    """Group unconditional routes to each unregistered target before stating it."""
+    routes = {}
     for item in derivations:
-        if not item["needs"] and item["registered"] is None:
-            chosen.setdefault(item["key"], item)
-    return chosen
+        if item["needs"] or item["registered"] is not None:
+            continue
+        key = item["key"]
+        group = routes.setdefault(key, [])
+        if group and group[0]["expectation"] != item["expectation"]:
+            first = group[0]
+            raise ValueError(
+                f"conflicting corollaries for {key}: "
+                f"{first['expectation']} via {first['via']['target']} from {first['source']} "
+                f"and {item['expectation']} via {item['via']['target']} from {item['source']}"
+            )
+        group.append(item)
+    return routes
 
 
 def transfer(item):

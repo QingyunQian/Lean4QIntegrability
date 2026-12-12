@@ -177,6 +177,50 @@ def derivations(root=None):
     )
 
 
+def compose(routes, names, index, registered_proofs):
+    """Attach proofs to stated corollaries, following only complete proof paths."""
+
+    def proof_of(target):
+        entry = registered_proofs.get(target, {})
+        if "proof" in entry:
+            return entry["proof"], [entry["proof_module"]]
+        entry = index.get(target, {})
+        if "proof" in entry:
+            return entry["proof"], entry["proof_modules"]
+        return None
+
+    def origin(item):
+        return {"from": names[item["source"]], "relation": item["via"]["target"]}
+
+    pending = {}
+    for target, choices in routes.items():
+        # Keep a deterministic explanation even for a statement awaiting proof.
+        index[target]["derived"] = origin(choices[0])
+        if "proof" not in registered_proofs.get(target, {}):
+            pending[target] = choices
+
+    # An alternative premise may itself be a later corollary. Each successful
+    # pass removes at least one target. A cycle alone can never supply a proof.
+    while pending:
+        before = len(pending)
+        for target, choices in list(pending.items()):
+            for item in choices:
+                via = origin(item)
+                parts = proof_of(via["from"]), proof_of(via["relation"])
+                if None in parts:
+                    continue
+                (first, first_modules), (second, second_modules) = parts
+                index[target] |= {
+                    "derived": via,
+                    "proof": transfer(item).format(source=first, relation=second),
+                    "proof_modules": sorted({GRAMMAR, *first_modules, *second_modules}),
+                }
+                del pending[target]
+                break
+        if len(pending) == before:
+            break
+
+
 def render(root=None):
     """The propositions of the expected results: the registered ones and their corollaries."""
     root = root or ROOT
@@ -229,45 +273,25 @@ def render(root=None):
             index[task.target] = stated | {
                 "scientific_status": task.get("scientific_status")
             }
-    # A corollary is stated like a registered result. Its proof is the transfer
-    # theorem applied to the proofs of its two premises, once both are registered.
-    registered_proofs = proofs(root)
-
-    def proof_of(target):
-        entry = registered_proofs.get(target, {})
-        if "proof" in entry:
-            return entry["proof"], [entry["proof_module"]]
-        entry = index.get(target, {})
-        if "proof" in entry:
-            return entry["proof"], entry["proof_modules"]
-        return None
-
+    # Give every stated corollary a name before resolving its possible proofs.
+    routes = {}
     found = derive(
         entries,
         specializations,
         criterion_relations(root / "catalog" / "knowledge"),
         criterion_boundaries(root / "catalog" / "criteria"),
     )
-    for key, item in corollaries(found).items():
+    for key, choices in corollaries(found).items():
         model, criterion, condition, boundary = key
         target = names[key] = default_target(model, criterion, boundary, condition)
-        stated = state(key, item["expectation"])
+        stated = state(key, choices[0]["expectation"])
         if stated is None:
             continue
         if target in index:
             raise ValueError(f"the corollary {target} shares its target with a registered result")
-        premise = names[item["source"]]
-        index[target] = stated | {
-            "scientific_status": None,
-            "derived": {"from": premise, "relation": item["via"]["target"]},
-        }
-        parts = proof_of(premise), proof_of(item["via"]["target"])
-        if None not in parts and "proof" not in registered_proofs.get(target, {}):
-            (first, first_modules), (second, second_modules) = parts
-            index[target] |= {
-                "proof": transfer(item).format(source=first, relation=second),
-                "proof_modules": sorted({GRAMMAR, *first_modules, *second_modules}),
-            }
+        index[target] = stated | {"scientific_status": None}
+        routes[target] = choices
+    compose(routes, names, index, proofs(root))
     files = {}
     for (model, criterion), targets in grouped.items():
         imports = [

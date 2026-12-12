@@ -1108,6 +1108,90 @@ class RelationTests(unittest.TestCase):
         [row] = status.collect()["derived"]
         self.assertEqual(row["proof"], "P.direct")
 
+    def test_conflicting_corollaries_are_rejected_before_generation_or_reporting(self):
+        self.formalize(conditions=("all", "other", "gapped"))
+        model = self.root / "catalog/models/m.md"
+        model.write_text(MODEL.replace("| `all`", "| `other` | $J>0$ | 正 |\n| `all`"))
+        other = ENTRY.replace('"all"', '"other"')
+        routes = SPECIALIZATION + SPECIALIZATION.replace("M.all", "M.other")
+        for outcome in ("fails", "not_applicable"):
+            self.register(ENTRY + other.replace("holds", outcome) + routes)
+            for check in (generate.targets, status.collect):
+                with self.subTest(outcome=outcome, check=check.__name__):
+                    with self.assertRaisesRegex(
+                        ValueError, f"conflicting corollaries.*gapped.*holds.*M_all.*{outcome}.*M_other"
+                    ):
+                        check()
+
+    def test_an_unproved_source_falls_back_to_a_proved_specialization(self):
+        self.relate()
+        self.register(ENTRY + ENTRY.replace('"all"', '"gapped"') + SPECIALIZATION)
+        self.prove(M_C_periodic_all="all", link_periodic="link", M_periodic_gapped_specializes_M_all="spec")
+        result = generate.render()[1]["M_D_periodic_gapped"]
+        self.assertEqual(result["derived"]["from"], "M_D_periodic_all")
+        self.assertEqual(
+            result["proof"],
+            "Claim.specialize (Claim.imply (@P.all) (@P.link) (fun _ _ => trivial)) (@P.spec)",
+        )
+        [row] = [r for r in status.collect()["derived"] if r["target"] == "M_D_periodic_gapped"]
+        self.assertEqual((row["stage"], len(row["routes"])), ("proved", 2))
+
+    def test_an_unproved_route_can_be_replaced_by_a_later_composed_proof(self):
+        self.formalize(conditions=("all", "gapped", "other"))
+        other = SPECIALIZATION.replace("gapped", "other")
+        via_other = SPECIALIZATION.replace("M.all", "M.other")
+        reverse = other.replace("M.all", "M.gapped")
+        self.register(ENTRY + SPECIALIZATION + other + via_other + reverse)
+        self.prove(
+            M_C_periodic_all="all",
+            M_periodic_gapped_specializes_M_other="forward",
+            M_periodic_other_specializes_M_gapped="reverse",
+        )
+        # Neither direction of a cycle can be its own evidence.
+        index = generate.render()[1]
+        for key in ("M_C_periodic_gapped", "M_C_periodic_other"):
+            self.assertNotIn("proof", index[key])
+        self.prove(M_periodic_other_specializes_M_all="step")
+        result = generate.render()[1]["M_C_periodic_gapped"]
+        self.assertEqual(
+            result["derived"],
+            {"from": "M_C_periodic_other", "relation": "M_periodic_gapped_specializes_M_other"},
+        )
+        self.assertEqual(
+            result["proof"], "Claim.specialize (Claim.specialize (@P.all) (@P.step)) (@P.forward)"
+        )
+        self.assertIn("Lib.Proofs.step", result["proof_modules"])
+        self.assertNotIn("Lib.Proofs.reverse", result["proof_modules"])
+
+    def test_multiple_complete_routes_are_independent_of_registry_order(self):
+        self.formalize(conditions=("all", "left", "right", "gapped"))
+        routes = [
+            SPECIALIZATION.replace("gapped", side) + SPECIALIZATION.replace("M.all", f"M.{side}")
+            for side in ("left", "right")
+        ]
+        self.prove(
+            M_C_periodic_all="all",
+            M_periodic_left_specializes_M_all="left",
+            M_periodic_right_specializes_M_all="right",
+            M_periodic_gapped_specializes_M_left="viaLeft",
+            M_periodic_gapped_specializes_M_right="viaRight",
+        )
+        self.register(ENTRY + "".join(routes))
+        result = generate.render()[1]["M_C_periodic_gapped"]
+        self.assertIn("@P.viaLeft", result["proof"])
+        self.register(ENTRY + "".join(reversed(routes)))
+        self.assertEqual(generate.render()[1]["M_C_periodic_gapped"], result)
+
+    def test_a_conditional_route_does_not_conflict_with_a_corollary(self):
+        self.relate(extra="true")
+        other = ENTRY.replace('"C"', '"D"').replace('"holds"', '"fails"')
+        self.register(ENTRY + other + SPECIALIZATION)
+        rows = status.collect()["derived"]
+        self.assertEqual(
+            {r["expectation"]: r["verdict"] for r in rows if r["target"] == "M_D_periodic_gapped"},
+            {"holds": "conditional", "fails": "corollary"},
+        )
+
     def test_other_expectations_use_their_own_transfer_theorem(self):
         self.register(ENTRY.replace('"holds"', '"not_applicable"') + SPECIALIZATION)
         self.prove(M_C_periodic_all="all", M_periodic_gapped_specializes_M_all="spec")
