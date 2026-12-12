@@ -1,0 +1,1488 @@
+{
+  "payload": {
+    "stage": "spin_one_nearest_neighbor-audit",
+    "parent": "1146b0dc18720bdc7a5dc565d24a11ffa213bb8e28e65114f956a175a6f9add5",
+    "prompt_sha256": "7b2bd25e6249f8a44b58a7703e4212135a144c19686e07a8f0a199a40336bfb1",
+    "model": "gpt-6.2-astra",
+    "session": "01a26add-beae-78e3-ba35-3fe2e67d7f02",
+    "answer": {
+      "checks": {
+        "basis": {
+          "status": "match",
+          "location": "family, Spin.Level, Spin.sz, Op",
+          "evidence": "The family has dimension 3. At spin argument 2, sz assigns label s the eigenvalue 1−s. Op indexes its complex matrix by output and input configurations in that order.",
+          "left_to_right": "Map a published string to the function taking site j to its jth digit, starting on the left.",
+          "right_to_left": "Reading a function Fin N → Fin 3 at sites 0 through N−1 recovers exactly one published string, including leading zeros."
+        },
+        "operator_terms": {
+          "status": "match",
+          "location": "Spin.raising/lowering/sx/sy/sz, generator, bondDensity, potential, hamiltonian",
+          "evidence": "The two nonzero raising entries are √2. Taking the adjoint gives lowering, hence the catalog X and Y with the stated phases. Generator slots 3–5 contain the displayed T4,T5,T6 matrices, and slots 6–7 contain YZ+ZY and ZX+XZ.",
+          "left_to_right": "Published K_ab multiplies tensor factors at slots a−1 and b−1 in that order. Each v_a multiplies generator slot a−1.",
+          "right_to_left": "Expanding both finite sums gives all 64 oriented bond products and eight fields with unit prefactors and zero additive scalar. Each generator is Hermitian, so real coefficients preserve Hermiticity."
+        },
+        "boundaries": {
+          "status": "match",
+          "location": "openFree, hamiltonian, Boundary.starts, Chain.translationSum/shift/offset",
+          "evidence": "The field runs over every Fin N. At N=1 the bond guard returns zero and the sole field survives. At N=2 only bond start 0 survives and both fields contribute.",
+          "left_to_right": "Every published bond start 0≤j≤N−2 passes j+2≤N. Its two offsets are less than N, so the modulo operation leaves both sites unchanged.",
+          "right_to_left": "Every admitted start satisfies j+1<N and yields exactly the directed bond (j,j+1). Every field index names exactly one site, including each end."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "minimumSize, family, ChainFamily.positive/hamiltonian",
+          "evidence": "minimumSize openFree reduces to 1. The helper hamiltonian is total on ℕ, including 0, while the registered projection requires size membership.",
+          "left_to_right": "Every published N≥1 satisfies the family's membership predicate.",
+          "right_to_left": "Membership unfolds to 1≤N, and ChainFamily.positive also gives 0<N."
+        },
+        "parameters": {
+          "status": "match",
+          "location": "Parameters.mk/K/v, family",
+          "evidence": "The constructor accepts an unrestricted real 8×8 matrix and real eight-vector. The same record supplies every site, bond and size.",
+          "left_to_right": "Store the 72 published coordinates in the constructor in generator order, including arbitrary asymmetric K.",
+          "right_to_left": "Reading the two projections returns exactly those 72 real coordinates. The published subdomains impose no restriction on the full entry."
+        },
+        "constraints": {
+          "status": "match",
+          "location": "family, ChainFamily.mk, Op",
+          "evidence": "The Hamiltonian acts on all configurations Fin N → Fin 3 without a projector or a configuration predicate.",
+          "left_to_right": "Every tensor-product basis ket indexes the matrix.",
+          "right_to_left": "Each index is a string of N allowed local labels and thus belongs to the physical basis."
+        },
+        "core": {
+          "status": "match",
+          "location": "Op.tensor/site/embed, Chain.translationSum",
+          "evidence": "tensor multiplies local row-column entries. site updates an identity assignment at one position. embed restricts both indices along the ordered injection and requires equality everywhere outside its image.",
+          "left_to_right": "The catalog's spectator identities give precisely embed's equality condition. On the active pair, tensor multiplies the left and right generator entries.",
+          "right_to_left": "A spectator disagreement gives zero. Otherwise embed returns the local entry on the shifted sites. Summing embeddings adds overlapping contributions once per start."
+        },
+        "blind_findings": {
+          "status": "match",
+          "location": "blind.reading, blind.code, aliases, machine",
+          "evidence": "The blind reconstruction uses D4=K and D6=v. Both sampled columns and the exact-input singleton column agree with their published results. All five additional hidden probes report null differences, at sizes 1, 2, 3, 4 and 3 respectively.",
+          "left_to_right": "After alias translation, each specified field or valid bond is accumulated by the corresponding reconstruction loop.",
+          "right_to_left": "Each loop update changes only the chosen site or adjacent pair, with the input ket as column. The numerical comparisons concern the reconstruction; they supply no counterexample to the registered declaration."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "openFree → family openFree → hamiltonian; reference_theorem",
+          "evidence": "The kernel-checked statement gives H[202,000]=0 at N=3 for every Parameters record, with no restriction on its coefficients.",
+          "left_to_right": "The strings differ at sites 0 and 2. Every field and each open bond leaves at least one of these sites untouched, forcing a zero spectator overlap.",
+          "right_to_left": "The theorem evaluates precisely that row and column of the registered family at admitted size 3. Its conclusion covers this entry for all parameters."
+        }
+      },
+      "candidate": {
+        "input": {
+          "n": 3,
+          "boundary": "openFree",
+          "parameters": {
+            "K": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                3,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "v": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0
+            ]
+          }
+        },
+        "predicted": {
+          "row": "120",
+          "column": "100",
+          "value": [
+            0,
+            -4
+          ]
+        },
+        "derivation": "Only site 1 changes. The first bond supplies 3·T5[1,1]·T6[2,0]=−6i and the middle field supplies 2i. The second bond has diagonal T5 on the changing site, so its contribution vanishes."
+      },
+      "mutations": [
+        {
+          "change": "Reverse the sign of the bond sum.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                0,
+                3,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "00",
+          "column": "00",
+          "original": 8,
+          "mutated": 4,
+          "reason": "The two fields supply 6 and the single bond changes from +2 to −2."
+        },
+        {
+          "change": "Double the coefficient of the bond sum.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "00",
+          "column": "00",
+          "original": 2,
+          "mutated": 4,
+          "reason": "Both Z eigenvalues are +1, so the entry reads the bond coefficient directly."
+        },
+        {
+          "change": "Reverse the sign of the potential sum.",
+          "input": {
+            "n": 1,
+            "boundary": "openFree",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                2,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "2",
+          "column": "0",
+          "original": [
+            0,
+            2
+          ],
+          "mutated": [
+            0,
+            -2
+          ],
+          "reason": "The only active generator has T6[2,0]=i."
+        },
+        {
+          "change": "Double the coefficient of the potential sum.",
+          "input": {
+            "n": 1,
+            "boundary": "openFree",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                0,
+                3,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "1",
+          "column": "1",
+          "original": -6,
+          "mutated": -12,
+          "reason": "The sole field contributes 3 times the middle eigenvalue −2."
+        },
+        {
+          "change": "Exchange the left and right generator factors in each bond product.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "02",
+          "column": "00",
+          "original": [
+            0,
+            2
+          ],
+          "mutated": 0,
+          "reason": "The transition requires T6 on the right. Putting Z there kills it."
+        },
+        {
+          "change": "Add the directed last-to-first bond at every size, multiplying its two generators in order when the sites coincide.",
+          "input": {
+            "n": 1,
+            "boundary": "openFree",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "0",
+          "column": "0",
+          "original": 0,
+          "mutated": 2,
+          "reason": "The added self-bond contributes 2Z² on the singleton."
+        },
+        {
+          "change": "Add the directed last-to-first bond for N≥2.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "00",
+          "column": "00",
+          "original": 2,
+          "mutated": 4,
+          "reason": "Both orientations contribute 2 on this ket."
+        },
+        {
+          "change": "Add the directed last-to-first bond for N≥2.",
+          "input": {
+            "n": 3,
+            "boundary": "openFree",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "202",
+          "column": "000",
+          "original": 0,
+          "mutated": 2,
+          "reason": "Only the closing bond can flip both endpoints with T4."
+        },
+        {
+          "change": "Drop the bond starting at site 0.",
+          "input": {
+            "n": 3,
+            "boundary": "openFree",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "220",
+          "column": "000",
+          "original": 2,
+          "mutated": 0,
+          "reason": "Only the left end bond flips sites 0 and 1 together."
+        },
+        {
+          "change": "Omit the potential at the rightmost site.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                3,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "02",
+          "column": "00",
+          "original": 3,
+          "mutated": 0,
+          "reason": "Only the right field connects these two strings."
+        },
+        {
+          "change": "Count the leftmost site's potential twice.",
+          "input": {
+            "n": 2,
+            "boundary": "openFree",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                3,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "20",
+          "column": "00",
+          "original": 3,
+          "mutated": 6,
+          "reason": "Only the left field connects these two strings."
+        },
+        {
+          "change": "Add the full-chain identity to the Hamiltonian.",
+          "input": {
+            "n": 1,
+            "boundary": "openFree",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "1",
+          "column": "1",
+          "original": 0,
+          "mutated": 1,
+          "reason": "At zero parameters a diagonal entry isolates the additive scalar."
+        }
+      ],
+      "coverage": [
+        {
+          "row": "openFree N=2, K34=t, v3=1, input 00",
+          "numerical_probes": "The sampled outputs agree with 2|00⟩+0.7|02⟩ and 2|00⟩−1.3|02⟩ respectively.",
+          "mathematical_obligation": "For every real t, each end field returns |00⟩ and the sole bond sends |00⟩ to t|02⟩ because Z|0⟩=|0⟩ and T4|0⟩=|2⟩. These actions exhaust the column.",
+          "lean_theorem": "No supplied theorem states this row."
+        },
+        {
+          "row": "openFree N=1, v3=2, v5=1, input 2",
+          "numerical_probes": "The exact-input reconstruction probe agrees with −|2⟩.",
+          "mathematical_obligation": "The guard removes the bond. Both field generators are diagonal and their eigenvalues give 2(−1)+1=−1.",
+          "lean_theorem": "No supplied theorem states this row."
+        },
+        {
+          "row": "Additional reference entry, openFree N=3, row 202, column 000",
+          "lean_theorem": "Kernel-checked zero for every parameter record.",
+          "mathematical_obligation": "Each allowed support misses at least one changed endpoint. This proves the reference entry independently of either published test column."
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAoFelp7zbYOG7w3Gi3x2yUvaioVTC8B+zQS3\nSxVwoHFe94LgPOag4rDpeOBLnziufyNG4HAU5YhsuzL+q3f3ML\n-----END SSH SIGNATURE-----\n"
+}

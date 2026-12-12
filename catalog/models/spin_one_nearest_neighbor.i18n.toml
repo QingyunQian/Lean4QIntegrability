@@ -46,6 +46,10 @@ zh = "30d30d7bd98dab58ed75de2ac232074a63ea055bba577a1c2f716c888ad9f84b"
 en = "fa9f61c29e237e0f840eb46f48b1d48bbb7a48d8c5a78acefc872f20c21fb398"
 zh = "64fbb77bea5289e23fa13be2ec60d2d768e94e9b179c48854241fb7cf1cb83b9"
 
+["/uniform-nearest-neighbor-spin-1-chain/lean-correspondence/boundary-openfree"]
+en = "0a4b72d4c0ae443882e604e34df7183abbc4183195b6766626366d69a663af3c"
+zh = "8f3204229cfde7d074f9f4e1912f164bad03617ba3412d7bc93b65e461e68950"
+
 ["/uniform-nearest-neighbor-spin-1-chain/lean-correspondence/boundary-periodic"]
 en = "5985526a4d1f5258d1841e228208b5c2727d1773debed10d6bcbc5808236fa36"
 zh = "42c751d33141ebff7b9a5bb7f0b0d3461c059bd103b7723e6ffff54e94ac03a4"
