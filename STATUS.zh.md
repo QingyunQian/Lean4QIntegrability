@@ -10,7 +10,7 @@
 
 | 对象 | 已登记 | 表述完整 | 已形式化 | 已有证明 | 已验收 |
 | --- | --- | --- | --- | --- | --- |
-| 模型 | 3 | 3 | 2 |  |  |
+| 模型 | 3 | 3 | 3 |  |  |
 | 判据 | 7 | 7 | 7 |  |  |
 | 预期结果 | 68 | 68 | 64 | 64 | 64 |
 | 模型之间的特化 | 3 | 3 | 3 | 3 | 3 |
@@ -22,18 +22,25 @@
 
 ## 下一步可以做什么
 
-### 待形式化的模型
+### 待形式化的参数域
 
-这些模型的自然语言表述已完整，还没有 Lean 表述。写法见[提交模型的 Lean 表述](Lean4QIntegrability/Models/README.zh.md)。
+模型已有 Lean 表述，但预期结果用到的参数域还没有 Lean 谓词。写出谓词并登记到模型 TOML 的 `[conditions]` 后，相应命题会自动生成。写法见[提交模型的 Lean 表述](Lean4QIntegrability/Models/README.zh.md)。
 
-- [均匀最近邻自旋 1 链](catalog/models/spin_one_nearest_neighbor.zh.md)（`SpinOneNearestNeighbor`），4 条预期结果在等它
+- `SpinOneNearestNeighbor` 的 `freeSpins`：$B,\ r=0$，登记到[模型 TOML](catalog/models/spin_one_nearest_neighbor.toml)，2 条预期结果在等它
+- `SpinOneNearestNeighbor` 的 `rankOneCommonProjector`：$B,\ r=1,\ C$，登记到[模型 TOML](catalog/models/spin_one_nearest_neighbor.toml)，2 条预期结果在等它
+
+### 待形式化的边界
+
+模型或判据已有 Lean 表述，但只覆盖了一部分边界。为所列边界写出 Lean 声明，并登记到 TOML 的 `[boundaries]`，该边界上的命题就会自动生成。新增一种边界不改变其他边界上已有的声明、命题和验收记录。写法见[提交模型的 Lean 表述](Lean4QIntegrability/Models/README.zh.md)和[提交判据的 Lean 表述](Lean4QIntegrability/Criteria/README.zh.md)。
+
+- 模型 `SpinOneNearestNeighbor` 的 `openFree`，登记到[模型 TOML](catalog/models/spin_one_nearest_neighbor.toml)
 
 ## 模型
 
 | 模型 | ID | 各边界的 Lean 声明 |
 | --- | --- | --- |
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `SpinHalfNearestNeighbor` | `periodic` [`SpinHalfNearestNeighbor.periodic`](Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean)；`openFree` [`SpinHalfNearestNeighbor.openFree`](Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean) |
-| [均匀最近邻自旋 1 链](catalog/models/spin_one_nearest_neighbor.zh.md) | `SpinOneNearestNeighbor` | 待形式化 |
+| [均匀最近邻自旋 1 链](catalog/models/spin_one_nearest_neighbor.zh.md) | `SpinOneNearestNeighbor` | `periodic` [`SpinOneNearestNeighbor.periodic`](Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean)；`openFree` 待形式化 |
 | [XXZ 链](catalog/models/xxz.zh.md) | `XXZ` | `periodic` [`XXZ.periodic`](Lean4QIntegrability/Models/XXZ/Basic.lean)；`openFree` [`XXZ.openFree`](Lean4QIntegrability/Models/XXZ/Basic.lean) |
 
 ## 判据
@@ -120,10 +127,10 @@
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $J\ne J^{\mathsf T},\quad\det J\ne0,\quad(JJ^{\mathsf T}\ne J^{\mathsf T}J\ \lor\ (J-J^{\mathsf T})\mathbf b\ne0)$（`chiralFullRankNonaxial`） | [Hokkyo 不可积性判据](catalog/criteria/hokkyo_nonintegrability.zh.md)（不可积） | `holds` | 在每条链长 $N\ge8$ 的环上，严格三格点部分是相邻交换键对易子之和的倍数。交换矩阵非正规时，与余因子矩阵的非零对易子排除了非零倍数。交换矩阵正规时，偏轴场使交换键产生非零转矩。若上述倍数非零，二格点修正在环上每一步都有同一非零增量，与周期性矛盾。 | 定稿 | 显式见证，可直接验算 | [已验收](catalog/results/SpinHalfNearestNeighbor_HokkyoNonintegrability_periodic_chiralFullRankNonaxial.json) `SpinHalfNearestNeighbor_HokkyoNonintegrability_periodic_chiralFullRankNonaxial` |
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=3,\ d=2,\ \mathbf b\notin L$（`xxzOffAxisField`） | [Hokkyo 不可积性判据](catalog/criteria/hokkyo_nonintegrability.zh.md)（不可积） | `holds` | 在至少八个格点的周期环上，偏轴场使交换矩阵单重特征值对应的轴产生垂直于该轴的变化。由于两个交换本征值不同，转矩非零。由满秩交换的磁场阻碍定理，若一个范围至多为三的算符与哈密顿量的对易子范围至多为二，则该算符本身的范围也至多为二。 | 定稿 | 显式见证，可直接验算 | [已验收](catalog/results/SpinHalfNearestNeighbor_HokkyoNonintegrability_periodic_xxzOffAxisField.json) `SpinHalfNearestNeighbor_HokkyoNonintegrability_periodic_xxzOffAxisField` |
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `periodic` | $S,\ r=3,\ d=3,\ \mathbf b\ne0$（`xyzNonzeroField`） | [Hokkyo 不可积性判据](catalog/criteria/hokkyo_nonintegrability.zh.md)（不可积） | `holds` | 具有三个互异本征值的对称交换矩阵有三条实本征轴。若反对称生成元保持每条本征轴，则它必为零，所以任何非零均匀场都会产生非零转矩。在至少八个格点的周期环上，由满秩交换的磁场阻碍定理，若范围至多为三的算符与哈密顿量的对易子范围至多为二，则该算符本身的范围也至多为二。 | 定稿 | 显式见证，可直接验算 | [已验收](catalog/results/SpinHalfNearestNeighbor_HokkyoNonintegrability_periodic_xyzNonzeroField.json) `SpinHalfNearestNeighbor_HokkyoNonintegrability_periodic_xyzNonzeroField` |
-| [均匀最近邻自旋 1 链](catalog/models/spin_one_nearest_neighbor.zh.md) | `periodic` | $B,\ r=0$（`freeSpins`） | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `holds` | 在 $\mathbb C^3$ 上自伴算符 $V$ 的标准正交本征基下令 $D=\operatorname{diag}(1,-1,0)$。则 $D$ 非零、自伴、无迹且与 $V$ 对易。对 $k\ge3$ 和 $N\ge2k$，算符串 $Q_k=D_0\cdots D_{k-1}$ 自伴，与 $H_N$ 对易且两两对易，并与 $\mathcal L_{N,k-1}$ 正交，故确切范围为 $k>r$（$r\le1$）。 | 定稿 | 显式见证，可直接验算 | 等待：模型 `SpinOneNearestNeighbor` 待形式化 |
-| [均匀最近邻自旋 1 链](catalog/models/spin_one_nearest_neighbor.zh.md) | `periodic` | $B,\ r=0$（`freeSpins`） | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `fails` | 在自伴算符 $V$ 的标准正交本征基下令 $D=\operatorname{diag}(1,-1,0)$。则 $D$ 非零、自伴、无迹且与 $V$ 对易。在每个 $N\ge6$ 的环上，$Q=D_0D_1D_2$ 与 $H_N$ 对易并与 $\mathcal L_{N,2}$ 正交，确切范围为 $3>r$（$r\le1$），在 $k=3$ 处否定判别条件。 | 定稿 | 显式见证，可直接验算 | 等待：模型 `SpinOneNearestNeighbor` 待形式化 |
-| [均匀最近邻自旋 1 链](catalog/models/spin_one_nearest_neighbor.zh.md) | `periodic` | $B,\ r=1,\ C$（`rankOneCommonProjector`） | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `holds` | 取 $\mathbb C^3$ 上与 $S^n$ 和 $V$ 对易、满足 $0<\operatorname{rank}P<3$ 的正交投影 $P$，令 $E=P-(\operatorname{tr}P/3)I_3$。则 $E$ 非零、自伴、无迹，且与每条秩一键及 $V$ 对易。对 $k\ge3$ 和 $N\ge2k$，$Q_k=E_0\cdots E_{k-1}$ 自伴，与 $H_N$ 对易且两两对易，并与 $\mathcal L_{N,k-1}$ 正交，确切范围为 $k>2=r$。 | 定稿 | 显式见证，可直接验算 | 等待：模型 `SpinOneNearestNeighbor` 待形式化 |
-| [均匀最近邻自旋 1 链](catalog/models/spin_one_nearest_neighbor.zh.md) | `periodic` | $B,\ r=1,\ C$（`rankOneCommonProjector`） | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `fails` | 取 $\mathbb C^3$ 上与 $S^n$ 和 $V$ 对易、满足 $0<\operatorname{rank}P<3$ 的正交投影 $P$，令 $E=P-(\operatorname{tr}P/3)I_3$。则 $E$ 非零、自伴、无迹，且与每条键及 $V$ 对易。在每个 $N\ge6$ 的环上，$Q=E_0E_1E_2$ 与 $H_N$ 对易并与 $\mathcal L_{N,2}$ 正交，确切范围为 $3>2=r$，在 $k=3$ 处否定判别条件。 | 定稿 | 显式见证，可直接验算 | 等待：模型 `SpinOneNearestNeighbor` 待形式化 |
+| [均匀最近邻自旋 1 链](catalog/models/spin_one_nearest_neighbor.zh.md) | `periodic` | $B,\ r=0$（`freeSpins`） | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `holds` | 在 $\mathbb C^3$ 上自伴算符 $V$ 的标准正交本征基下令 $D=\operatorname{diag}(1,-1,0)$。则 $D$ 非零、自伴、无迹且与 $V$ 对易。对 $k\ge3$ 和 $N\ge2k$，算符串 $Q_k=D_0\cdots D_{k-1}$ 自伴，与 $H_N$ 对易且两两对易，并与 $\mathcal L_{N,k-1}$ 正交，故确切范围为 $k>r$（$r\le1$）。 | 定稿 | 显式见证，可直接验算 | 等待：参数域 `freeSpins` 待形式化 |
+| [均匀最近邻自旋 1 链](catalog/models/spin_one_nearest_neighbor.zh.md) | `periodic` | $B,\ r=0$（`freeSpins`） | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `fails` | 在自伴算符 $V$ 的标准正交本征基下令 $D=\operatorname{diag}(1,-1,0)$。则 $D$ 非零、自伴、无迹且与 $V$ 对易。在每个 $N\ge6$ 的环上，$Q=D_0D_1D_2$ 与 $H_N$ 对易并与 $\mathcal L_{N,2}$ 正交，确切范围为 $3>r$（$r\le1$），在 $k=3$ 处否定判别条件。 | 定稿 | 显式见证，可直接验算 | 等待：参数域 `freeSpins` 待形式化 |
+| [均匀最近邻自旋 1 链](catalog/models/spin_one_nearest_neighbor.zh.md) | `periodic` | $B,\ r=1,\ C$（`rankOneCommonProjector`） | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `holds` | 取 $\mathbb C^3$ 上与 $S^n$ 和 $V$ 对易、满足 $0<\operatorname{rank}P<3$ 的正交投影 $P$，令 $E=P-(\operatorname{tr}P/3)I_3$。则 $E$ 非零、自伴、无迹，且与每条秩一键及 $V$ 对易。对 $k\ge3$ 和 $N\ge2k$，$Q_k=E_0\cdots E_{k-1}$ 自伴，与 $H_N$ 对易且两两对易，并与 $\mathcal L_{N,k-1}$ 正交，确切范围为 $k>2=r$。 | 定稿 | 显式见证，可直接验算 | 等待：参数域 `rankOneCommonProjector` 待形式化 |
+| [均匀最近邻自旋 1 链](catalog/models/spin_one_nearest_neighbor.zh.md) | `periodic` | $B,\ r=1,\ C$（`rankOneCommonProjector`） | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md)（不可积） | `fails` | 取 $\mathbb C^3$ 上与 $S^n$ 和 $V$ 对易、满足 $0<\operatorname{rank}P<3$ 的正交投影 $P$，令 $E=P-(\operatorname{tr}P/3)I_3$。则 $E$ 非零、自伴、无迹，且与每条键及 $V$ 对易。在每个 $N\ge6$ 的环上，$Q=E_0E_1E_2$ 与 $H_N$ 对易并与 $\mathcal L_{N,2}$ 正交，确切范围为 $3>2=r$，在 $k=3$ 处否定判别条件。 | 定稿 | 显式见证，可直接验算 | 等待：参数域 `rankOneCommonProjector` 待形式化 |
 | [XXZ 链](catalog/models/xxz.zh.md) | `periodic` | 零场，$\Delta=0$（`xx`） | [Reshetikhin 条件](catalog/criteria/reshetikhin_condition.zh.md)（可积） | `holds` | 自伴密度 $h=X\otimes X+Y\otimes Y$ 在每个 $N\ge2$ 的周期链上生成 $H_N$，其中 $N=2$ 时两条有向键都计入。由 Pauli 矩阵乘法得 $[h_{12}+h_{23},[h_{12},h_{23}]]=4(h_{23}-h_{12})$，故可取 $K=4h$。 | 定稿 | 显式见证，可直接验算 | [已验收](catalog/results/XXZ_ReshetikhinCondition_periodic_xx.json) `XXZ_ReshetikhinCondition_periodic_xx` |
 | [XXZ 链](catalog/models/xxz.zh.md) | `periodic` | 零场，$\Delta=1$（`xxx`） | [Reshetikhin 条件](catalog/criteria/reshetikhin_condition.zh.md)（可积） | `holds` | 令 $P$ 为交换两个自旋的算符。自伴密度 $h=X\otimes X+Y\otimes Y+Z\otimes Z=2P-I$ 在每个 $N\ge2$ 的周期链上生成 $H_N$，其中 $H_2=2h$。相邻格点的交换算符平方为恒等算符，且满足辫子关系，故 $[h_{12}+h_{23},[h_{12},h_{23}]]=16(P_{23}-P_{12})$，可取 $K=16P$。 | 定稿 | 显式见证，可直接验算 | [已验收](catalog/results/XXZ_ReshetikhinCondition_periodic_xxx.json) `XXZ_ReshetikhinCondition_periodic_xxx` |
 | [XXZ 链](catalog/models/xxz.zh.md) | `periodic` | 只取偶数链长。存在一个实数 $h_\mathrm{s}$，满足 $h_\mathrm{s}\Delta\ne0$，且对每个正偶数 $N$ 和每个格点 $0\le j<N$ 都有 $h_{N,j}=(-1)^j h_\mathrm{s}$。参数 $h=(h_N)_{N\ge1}$ 沿用全模型定义。奇数链长的场分量可任取，不参与子域判定。相应的奇数链不属于该子域。（`staggeredField`） | [Reshetikhin 条件](catalog/criteria/reshetikhin_condition.zh.md)（可积） | `not_applicable` | 在允许的 $N=2$ 周期链上，单格平移 $P$ 交换两个格点，任意键密度的平移和 $Q_2[b]=b+PbP$ 在此变换下均不变。交换项也保持不变，但非零场项 $h_\mathrm{s}(Z_0-Z_1)$ 变号，因此不存在表示该链族的键密度。 | 定稿 | 显式见证，可直接验算 | [已验收](catalog/results/XXZ_ReshetikhinCondition_periodic_staggeredField.json) `XXZ_ReshetikhinCondition_periodic_staggeredField` |
