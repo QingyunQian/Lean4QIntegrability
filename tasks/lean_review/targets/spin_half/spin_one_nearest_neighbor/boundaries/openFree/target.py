@@ -4,8 +4,19 @@ from ...target import BONDS
 
 BLIND_CONTROL = "closingBond"
 SITES = "∑ j : Fin N, Op.site (potential p) j"
+PERIODIC_BONDS = BONDS.replace(" bc ", " Boundary.periodic ")
+# When both ends coincide, the two ordered factors act on the same site.
+SHORT_RING = (
+    "∑ j : Fin N, Op.site (∑ a, ∑ b, (p.K a b : ℂ) • (generator a * generator b)) j"
+)
 VARIANTS = {
-    "closingBond": (BONDS, BONDS.replace(" bc ", " Boundary.periodic ")),
+    "bondSign": (BONDS, f"-({BONDS})"),
+    "bondDouble": (BONDS, f"(2 : ℂ) • ({BONDS})"),
+    "potentialSign": (SITES, f"-({SITES})"),
+    "potentialDouble": (SITES, f"(2 : ℂ) • ({SITES})"),
+    "identityShift": (SITES, f"({SITES}) + 1"),
+    "closingBond": (BONDS, PERIODIC_BONDS),
+    "coincidentClosingBond": (BONDS + " else 0", PERIODIC_BONDS + " else " + SHORT_RING),
     "firstBondDropped": (
         BONDS,
         "∑ j ∈ (bc.starts N 2).filter (fun j => j.val ≠ 0), "
@@ -19,6 +30,12 @@ VARIANTS = {
     "reversedExchange": ("bondDensity p", "bondDensity { p with K := p.K.transpose }"),
     "firstPotentialDropped": (
         SITES, "∑ j ∈ Finset.univ.filter (fun j : Fin N => j.val ≠ 0), Op.site (potential p) j",
+    ),
+    "lastPotentialDropped": (
+        SITES, "∑ j ∈ Finset.univ.filter (fun j : Fin N => j.val + 1 ≠ N), Op.site (potential p) j",
+    ),
+    "firstPotentialDouble": (
+        SITES, "∑ j : Fin N, (if j.val = 0 then (2 : ℂ) else 1) • Op.site (potential p) j",
     ),
     "lastPotentialDouble": (
         SITES, "∑ j : Fin N, (if j.val + 1 = N then (2 : ℂ) else 1) • Op.site (potential p) j",
