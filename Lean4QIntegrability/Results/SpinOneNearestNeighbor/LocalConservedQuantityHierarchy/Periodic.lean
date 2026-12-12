@@ -49,8 +49,8 @@ private theorem embed_tensor (e : Fin m ↪ Fin N) (v : Fin m → Site) :
     rw [Function.extend_apply' _ _ _ hi]
     simp [different]
 
-private theorem string_mem (h : k ≤ N) (hN : 0 < N) :
-    stringOp D N k ∈ Chain.rangeLE (Fin 3) .periodic N k := by
+private theorem string_mem (bc : Boundary) (h : k ≤ N) (hN : 0 < N) :
+    stringOp D N k ∈ Chain.rangeLE (Fin 3) bc N k := by
   let j : Fin N := ⟨0, hN⟩
   let e := Chain.shift j h
   have val (i : Fin k) : (e i).val = i.val := by
@@ -68,7 +68,20 @@ private theorem string_mem (h : k ≤ N) (hN : 0 < N) :
       rw [Function.extend_apply' _ _ _ off]
       simp [factor, hi]
   rw [stringOp, eq, ← embed_tensor]
-  exact Chain.embed_shift_mem_rangeLE h le_rfl (Finset.mem_univ j) _
+  have start : j ∈ bc.starts N k := by
+    cases bc
+    · exact Finset.mem_univ _
+    · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simpa [j] using h⟩
+  exact Chain.embed_shift_mem_rangeLE h le_rfl start _
+
+/-- Every allowed window is also a periodic window, so a lower bound on
+the ring remains valid when the closing bond is removed. -/
+private theorem range_le_periodic (bc : Boundary) :
+    Chain.rangeLE (Fin 3) bc N k ≤ Chain.rangeLE (Fin 3) .periodic N k := by
+  apply Submodule.span_mono
+  rintro Q (hQ | ⟨m, h, hk, j, -, A, rfl⟩)
+  · exact Or.inl hQ
+  · exact Or.inr ⟨m, h, hk, j, Finset.mem_univ j, A, rfl⟩
 
 private theorem string_exact (hd : nonscalar D) (hk : 0 < k) (h : k ≤ N) :
     stringOp D N k ∉ Chain.rangeLE (Fin 3) .periodic N (k - 1) := by
@@ -135,9 +148,9 @@ private theorem pair_commute (S : Site) (hs : Commute S D) (e : Fin 2 ↪ Fin N)
   · rw [Function.extend_apply' _ _ _ hi]
     exact Commute.one_left _
 
-private theorem conserved (p : Parameters) (hv : Commute (potential p) D)
+private theorem conserved (bc : Boundary) (p : Parameters) (hv : Commute (potential p) D)
     (hb : ∀ e : Fin 2 ↪ Fin N, Commute (Op.embed e (bondDensity p)) (stringOp D N k)) :
-    Commute (hamiltonian .periodic p N) (stringOp D N k) := by
+    Commute (hamiltonian bc p N) (stringOp D N k) := by
   unfold hamiltonian
   apply Commute.add_left
   · split
@@ -153,18 +166,18 @@ private theorem conserved (p : Parameters) (hv : Commute (potential p) D)
     · rw [Function.update_of_ne hi]
       exact Commute.one_left _
 
-private theorem applicable (p : Parameters) : Applicable (family .periodic p) :=
-  ⟨show 2 ≤ 3 by decide, fun m => ⟨max 2 m, le_max_left 2 m, le_max_right 2 m⟩,
-    fun N _ => hamiltonian_isHermitian .periodic p N,
-    2, 0, fun N _ _ => periodic_range_two p N⟩
+private theorem applicable (bc : Boundary) (p : Parameters) : Applicable (family bc p) :=
+  ⟨show 2 ≤ 3 by decide, fun m => ⟨max (minimumSize bc) m, le_max_left (minimumSize bc) m, le_max_right (minimumSize bc) m⟩,
+    fun N _ => hamiltonian_isHermitian bc p N,
+    2, 0, fun N _ _ => hamiltonian_mem_rangeLE bc p N⟩
 
-private theorem hierarchy (p : Parameters) (hD : D.IsHermitian) (hd : nonscalar D)
-    (comm : ∀ N k, Commute (hamiltonian .periodic p N) (stringOp D N k)) :
-    Satisfies (family .periodic p) := by
+private theorem hierarchy (bc : Boundary) (p : Parameters) (hD : D.IsHermitian) (hd : nonscalar D)
+    (comm : ∀ N k, Commute (hamiltonian bc p N) (stringOp D N k)) :
+    Satisfies (family bc p) := by
   classical
-  have bound : EventualRangeBound (family .periodic p) 2 :=
-    ⟨0, fun N _ _ => periodic_range_two p N⟩
-  have ex := (applicable p).2.2.2
+  have bound : EventualRangeBound (family bc p) 2 :=
+    ⟨0, fun N _ _ => hamiltonian_mem_rangeLE bc p N⟩
+  have ex := (applicable bc p).2.2.2
   have le := Nat.find_min' ex bound
   refine ⟨Nat.find ex, ⟨Nat.find_spec ex, fun _ h => Nat.find_min ex h⟩,
     fun a => a + 2, fun a => 2 * (a + 2), show Nat.find ex < 3 by omega,
@@ -172,7 +185,8 @@ private theorem hierarchy (p : Parameters) (hD : D.IsHermitian) (hd : nonscalar 
   refine ⟨fun a => stringOp D N (a.val + 2), fun a => ?_, fun a b => ?_⟩
   · have reached : 2 * (a.val + 2) ≤ N := a.property.2
     have fits : a.val + 2 ≤ N := by omega
-    refine ⟨?_, ⟨string_mem fits (by omega), comm N _⟩, string_exact hd (show 0 < a.val + 2 by omega) fits⟩
+    refine ⟨?_, ⟨string_mem bc fits (by omega), comm N _⟩,
+      fun low => string_exact hd (show 0 < a.val + 2 by omega) fits (range_le_periodic bc low)⟩
     change (stringOp D N (a.val + 2)).IsHermitian
     rw [Matrix.IsHermitian, stringOp, Op.tensor_conjTranspose]
     congr 1
@@ -256,9 +270,10 @@ private theorem sector_example : ∃ p, rankOneCommonProjector p := by
 
 /-- The potential itself supplies a local observable unless it is scalar.
 For a scalar potential a fixed one-dimensional sector suffices. -/
-public theorem periodicFreeSpins :
-    Tasks.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.periodic.freeSpins := by
-  refine ⟨⟨⟨0, 0⟩, rfl⟩, fun p _ => applicable p, fun p hp => ?_⟩
+public theorem hierarchyFreeSpins (bc : Boundary) :
+    Claim (⟨Parameters, family bc⟩ : Model (ChainFamily bc))
+      (LocalConservedQuantityHierarchy.criterion bc) freeSpins := by
+  refine ⟨⟨⟨0, 0⟩, rfl⟩, fun p _ => applicable bc p, fun p hp => ?_⟩
   obtain ⟨D, herm, ns, comm⟩ :
       ∃ D : Site, D.IsHermitian ∧ nonscalar D ∧ Commute (potential p) D := by
     by_cases h : nonscalar (potential p)
@@ -270,18 +285,27 @@ public theorem periodicFreeSpins :
         nonscalar_projector sector_idempotent sector_nonzero sector_ne_one,
         hc.symm ▸ (Commute.one_left sector).smul_left c⟩
   have zero : bondDensity p = 0 := by simp [bondDensity, show p.K = 0 from hp]
-  refine hierarchy p herm ns fun N k => conserved p comm fun e => ?_
+  refine hierarchy bc p herm ns fun N k => conserved bc p comm fun e => ?_
   rw [zero, Op.embed_zero]
   exact Commute.zero_left _
 
 /-- The common projector commutes sitewise with the interaction and the potential. -/
-public theorem periodicRankOneCommonProjector :
-    Tasks.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.periodic.rankOneCommonProjector := by
-  refine ⟨sector_example, fun p _ => applicable p, fun p hp => ?_⟩
+public theorem hierarchyRankOneCommonProjector (bc : Boundary) :
+    Claim (⟨Parameters, family bc⟩ : Model (ChainFamily bc))
+      (LocalConservedQuantityHierarchy.criterion bc) rankOneCommonProjector := by
+  refine ⟨sector_example, fun p _ => applicable bc p, fun p hp => ?_⟩
   obtain ⟨c, n, -, -, -, eq, P, herm, idem, nz, ne, ax, pot⟩ := hp
-  refine hierarchy p herm (nonscalar_projector idem nz ne) fun N k =>
-    conserved p pot.symm fun e => ?_
+  refine hierarchy bc p herm (nonscalar_projector idem nz ne) fun N k =>
+    conserved bc p pot.symm fun e => ?_
   rw [bond_eq p c n eq, Op.embed_smul]
   exact (pair_commute _ ax.symm e).smul_left _
+
+public theorem periodicFreeSpins :
+    Tasks.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.periodic.freeSpins :=
+  hierarchyFreeSpins .periodic
+
+public theorem periodicRankOneCommonProjector :
+    Tasks.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.periodic.rankOneCommonProjector :=
+  hierarchyRankOneCommonProjector .periodic
 
 end Lean4QIntegrability.Results.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy
