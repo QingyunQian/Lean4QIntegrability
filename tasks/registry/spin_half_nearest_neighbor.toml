@@ -544,6 +544,86 @@ scientific_status = "explicit_witness"
 
 [[task]]
 model = "SpinHalfNearestNeighbor"
+criterion = "ThreeLocalConservedQuantity"
+condition = "isingMixed"
+boundary = "periodic"
+expectation = "fails"
+summary = 'The bond density with the field on the first site has nonzero strict exchange. Otherwise the family would be a free-spin family, contradicting the absence of higher charges. The verified range bound on this subdomain forces every conserved operator of range at most three to have range at most two on all sufficiently long rings.'
+summary_zh = '把磁场项放在有向键首端，所得键密度的严格交换部分非零。否则链族将等同于自由自旋链，与无高阶守恒量矛盾。该子域已验证的范围上界保证，在所有充分长的周期链上，范围至多为三的守恒算符的范围都至多为二。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "ThreeLocalConservedQuantity"
+condition = "xyInPlaneComponent"
+boundary = "periodic"
+expectation = "fails"
+summary = 'The bond density with the field on the first site has nonzero strict exchange. Otherwise the family would be a free-spin family, contradicting the absence of higher charges. The verified range bound on this subdomain forces every conserved operator of range at most three to have range at most two on all sufficiently long rings.'
+summary_zh = '把磁场项放在有向键首端，所得键密度的严格交换部分非零。否则链族将等同于自由自旋链，与无高阶守恒量矛盾。该子域已验证的范围上界保证，在所有充分长的周期链上，范围至多为三的守恒算符的范围都至多为二。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "ThreeLocalConservedQuantity"
+condition = "xxzOffAxisField"
+boundary = "periodic"
+expectation = "fails"
+summary = 'The bond density with the field on the first site has nonzero strict exchange. Otherwise the family would be a free-spin family, contradicting the absence of higher charges. The verified range bound on this subdomain forces every conserved operator of range at most three to have range at most two on all sufficiently long rings.'
+summary_zh = '把磁场项放在有向键首端，所得键密度的严格交换部分非零。否则链族将等同于自由自旋链，与无高阶守恒量矛盾。该子域已验证的范围上界保证，在所有充分长的周期链上，范围至多为三的守恒算符的范围都至多为二。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "ThreeLocalConservedQuantity"
+condition = "xyzNonzeroField"
+boundary = "periodic"
+expectation = "fails"
+summary = 'The bond density with the field on the first site has nonzero strict exchange. Otherwise the family would be a free-spin family, contradicting the absence of higher charges. The verified range bound on this subdomain forces every conserved operator of range at most three to have range at most two on all sufficiently long rings.'
+summary_zh = '把磁场项放在有向键首端，所得键密度的严格交换部分非零。否则链族将等同于自由自旋链，与无高阶守恒量矛盾。该子域已验证的范围上界保证，在所有充分长的周期链上，范围至多为三的守恒算符的范围都至多为二。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "ThreeLocalConservedQuantity"
+condition = "chiralRankOneInPlaneField"
+boundary = "periodic"
+expectation = "fails"
+summary = 'The bond density with the field on the first site has nonzero strict exchange. Otherwise the family would be a free-spin family, contradicting the absence of higher charges. The verified range bound on this subdomain forces every conserved operator of range at most three to have range at most two on all sufficiently long rings.'
+summary_zh = '把磁场项放在有向键首端，所得键密度的严格交换部分非零。否则链族将等同于自由自旋链，与无高阶守恒量矛盾。该子域已验证的范围上界保证，在所有充分长的周期链上，范围至多为三的守恒算符的范围都至多为二。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "ThreeLocalConservedQuantity"
+condition = "rankTwoDifferentKernels"
+boundary = "periodic"
+expectation = "fails"
+summary = 'The bond density with the field on the first site has nonzero strict exchange. Otherwise the family would be a free-spin family, contradicting the absence of higher charges. The verified range bound on this subdomain forces every conserved operator of range at most three to have range at most two on all sufficiently long rings.'
+summary_zh = '把磁场项放在有向键首端，所得键密度的严格交换部分非零。否则链族将等同于自由自旋链，与无高阶守恒量矛盾。该子域已验证的范围上界保证，在所有充分长的周期链上，范围至多为三的守恒算符的范围都至多为二。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "ThreeLocalConservedQuantity"
+condition = "chiralRankTwoInPlaneField"
+boundary = "periodic"
+expectation = "fails"
+summary = 'The bond density with the field on the first site has nonzero strict exchange. Otherwise the family would be a free-spin family, contradicting the absence of higher charges. The verified range bound on this subdomain forces every conserved operator of range at most three to have range at most two on all sufficiently long rings.'
+summary_zh = '把磁场项放在有向键首端，所得键密度的严格交换部分非零。否则链族将等同于自由自旋链，与无高阶守恒量矛盾。该子域已验证的范围上界保证，在所有充分长的周期链上，范围至多为三的守恒算符的范围都至多为二。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "ThreeLocalConservedQuantity"
+condition = "chiralFullRankNonaxial"
+boundary = "periodic"
+expectation = "fails"
+summary = 'The bond density with the field on the first site has nonzero strict exchange. Otherwise the family would be a free-spin family, contradicting the absence of higher charges. The verified range bound on this subdomain forces every conserved operator of range at most three to have range at most two on all sufficiently long rings.'
+summary_zh = '把磁场项放在有向键首端，所得键密度的严格交换部分非零。否则链族将等同于自由自旋链，与无高阶守恒量矛盾。该子域已验证的范围上界保证，在所有充分长的周期链上，范围至多为三的守恒算符的范围都至多为二。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
 criterion = "HokkyoNonintegrability"
 condition = "freeSpins"
 boundary = "periodic"

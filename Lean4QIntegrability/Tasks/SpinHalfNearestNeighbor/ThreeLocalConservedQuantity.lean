@@ -11,8 +11,32 @@ namespace Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.ThreeLocalConservedQ
 
 namespace periodic
 
+nonrec abbrev chiralFullRankNonaxial : Prop :=
+  FailsClaim SpinHalfNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinHalfNearestNeighbor.chiralFullRankNonaxial
+
+nonrec abbrev chiralRankOneInPlaneField : Prop :=
+  FailsClaim SpinHalfNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinHalfNearestNeighbor.chiralRankOneInPlaneField
+
+nonrec abbrev chiralRankTwoInPlaneField : Prop :=
+  FailsClaim SpinHalfNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinHalfNearestNeighbor.chiralRankTwoInPlaneField
+
 nonrec abbrev freeSpins : Prop :=
   NotApplicableClaim SpinHalfNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinHalfNearestNeighbor.freeSpins
+
+nonrec abbrev isingMixed : Prop :=
+  FailsClaim SpinHalfNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinHalfNearestNeighbor.isingMixed
+
+nonrec abbrev rankTwoDifferentKernels : Prop :=
+  FailsClaim SpinHalfNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinHalfNearestNeighbor.rankTwoDifferentKernels
+
+nonrec abbrev xxzOffAxisField : Prop :=
+  FailsClaim SpinHalfNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinHalfNearestNeighbor.xxzOffAxisField
+
+nonrec abbrev xyInPlaneComponent : Prop :=
+  FailsClaim SpinHalfNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinHalfNearestNeighbor.xyInPlaneComponent
+
+nonrec abbrev xyzNonzeroField : Prop :=
+  FailsClaim SpinHalfNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinHalfNearestNeighbor.xyzNonzeroField
 
 end periodic
 
