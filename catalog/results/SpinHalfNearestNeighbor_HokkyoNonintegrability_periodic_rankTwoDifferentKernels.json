@@ -1,0 +1,29 @@
+{
+  "target": "SpinHalfNearestNeighbor_HokkyoNonintegrability_periodic_rankTwoDifferentKernels",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "07f64586a9279cc98b65fcf508f37929cdbbb88d92a58b4607a0511298c40c57",
+  "proof_sha256": "6e8c6cbc018c8fd0a698f0288b9e04433f2ad690d8c1696f5f6b08d15d6057d4",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 112.82,
+  "boundary": "periodic",
+  "condition": "rankTwoDifferentKernels",
+  "criterion": "HokkyoNonintegrability",
+  "expectation": "holds",
+  "model": "SpinHalfNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.HokkyoNonintegrability",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.SpinHalfNearestNeighbor.HokkyoNonintegrability.periodic.rankTwoDifferentKernels",
+  "proof_module": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.HokkyoNonintegrability.RankTwoDifferentKernels",
+  "proof": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.HokkyoNonintegrability.periodicRankTwoDifferentKernels",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

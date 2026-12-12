@@ -25,8 +25,10 @@ from pathlib import Path
 import tomllib
 
 from catalog_paths import (
+    REGISTERED_FIELDS,
     RESTRICT,
     SIZE_RESTRICTION,
+    TARGETS,
     declarations,
     mappings,
     model_term,
@@ -400,6 +402,15 @@ def targets(root=None):
         if key in index:
             raise ValueError(f"a relation and an expected result share the target {key}")
         index[key] = entry
+    # verifier/check.py refuses the same registrations. Here the refusal needs no Lean,
+    # and it also meets a registration that has no proof yet.
+    for key, registration in proofs(root or ROOT).items():
+        refused = sorted(set(registration) - set(REGISTERED_FIELDS))
+        if key in index and refused:
+            raise ValueError(
+                f"{TARGETS}/{key}.toml may hold only {' and '.join(REGISTERED_FIELDS)}, "
+                f"because the proposition of {key} is generated: remove {', '.join(refused)}"
+            )
     return index
 
 

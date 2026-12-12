@@ -8,7 +8,7 @@ Lean4QIntegrability formalizes the models and criteria studied in quantum integr
 
 We hope to turn the conclusions in the literature about integrability and nonintegrability into verified theorems, one at a time, and to let people and AI reach new conclusions faster on these precise propositions.
 
-**To see the results so far, open the [results site](https://rainshed.github.io/Lean4QIntegrability/).** It has one table per model. A row is a familiar chain with its Hamiltonian, a column is a criterion, and a cell says whether the criterion holds there and whether the proof is verified.
+**To see the results so far, open the [results site](https://rainshed.github.io/Lean4QIntegrability/).** For each model it first lists which familiar chains are integrable and which are nonintegrable, then gives a table. A row is a familiar chain with its Hamiltonian, a column is a criterion, and a cell says whether the criterion holds there and whether the proof is verified.
 
 ## Taking part
 

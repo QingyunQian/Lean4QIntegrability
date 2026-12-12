@@ -421,3 +421,103 @@ expectation = "fails"
 scientific_status = "conjecture"
 summary = "A hierarchy would need a first charge of fixed exact range k > 2 at every sufficiently large size. The proposed endpoint-matrix elimination forbids such a charge on rings with N ≥ 2k + 2."
 summary_zh = "对易层级要求在所有充分大的尺寸上均存在固定确切范围 k > 2 的首项。预期的端点矩阵消元将对所有 N ≥ 2k + 2 的环排除该首项。"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "rankTwoDifferentKernels"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For this subdomain, the distinct row and column planes force adjacent two-site solutions of Hokkyo’s condition to be the same scalar multiple of the exchange bond density, and the gap matrix $-4[S,\operatorname{cof}J]$ with $S=(J+J^{\mathsf T})/2$ cannot vanish for distinct null lines. On every ring of length $N\ge8$, any range-three operator whose commutator with the Hamiltonian has range at most two therefore already has range at most two, for every uniform field.'
+summary_zh = '在该子域上，不同的行空间与列空间平面迫使 Hokkyo 条件的相邻两格点解为同一交换键密度的相同标量倍，且当左右零空间不同时，间隙矩阵 $-4[S,\operatorname{cof}J]$（其中 $S=(J+J^{\mathsf T})/2$）非零。因此对任意均匀场，在每条链长 $N\ge8$ 的周期环上，只要一个范围至多为三的算符与哈密顿量的对易子范围至多为二，该算符本身的范围即至多为二。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "freeSpins"
+boundary = "periodic"
+expectation = "not_applicable"
+summary = 'When $J=0$ the exchange bond density vanishes, so reading off the full two-site Pauli coefficients of the periodic sum at $N=3$ forces every generating bond density $h$ to have zero strict two-site projection. The scope requirement that the strict part be nonzero fails at every parameter choice.'
+summary_zh = '当 $J=0$ 时交换键密度为零；在 $N=3$ 处读取周期平移和的全部完整两格点 Pauli 系数可知，任意生成键密度 $h$ 的严格两格点投影都为零，因此在每组参数下均不满足严格部分非零的适用范围要求。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "ThreeLocalConservedQuantity"
+condition = "freeSpins"
+boundary = "periodic"
+expectation = "not_applicable"
+summary = 'When $J=0$, reading off the full two-site Pauli coefficients of the periodic sum at $N=3$ together with uniqueness of the Hilbert–Schmidt strict two-site projection forces $u=0$ for every generating bond density $h$. The scope requirement $u\ne0$ fails at every parameter choice.'
+summary_zh = '当 $J=0$ 时，结合 $N=3$ 处周期平移和的全部完整两格点 Pauli 系数以及 Hilbert–Schmidt 严格两格点投影的唯一性，任意生成键密度 $h$ 都迫使 $u=0$ ，从而在每组参数下均违反 $u\ne0$ 的适用范围要求。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "freeSpins"
+boundary = "periodic"
+expectation = "not_applicable"
+summary = 'When $J=0$, the unique strict two-site projection of every generating bond density $h$ is $u=0$ (determined from the periodic sum at $N=3$). Every traceless single-site operator commutes with $u=0$, so endpoint injectivity fails at every parameter choice.'
+summary_zh = '当 $J=0$ 时，任意生成键密度 $h$ 的唯一严格两格点投影为 $u=0$ （由 $N=3$ 处的周期平移和唯一确定）。所有无迹单格点算符都与 $u=0$ 对易，因此在每组参数下均不满足端点单射性要求。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "isingLongitudinal"
+boundary = "periodic"
+expectation = "not_applicable"
+summary = 'For symmetric rank-one exchange $J=c\mathbf u\mathbf u^{\mathsf T}$ ($c\ne0$, $\mathbf u\ne0$), the unique strict two-site projection of every generating bond density $h$ (read off at $N=3$) is $c(S\otimes S)$ with $S=\mathbf u\cdot\boldsymbol\sigma$. Since $S$ is nonzero, traceless, and commutes with $c(S\otimes S)$ on site $0$, endpoint injectivity fails throughout this subdomain.'
+summary_zh = '对对称秩一交换 $J=c\mathbf u\mathbf u^{\mathsf T}$ （ $c\ne0$ ， $\mathbf u\ne0$ ），由 $N=3$ 处周期平移和唯一确定的任意生成键密度 $h$ 的严格两格点投影均为 $c(S\otimes S)$ ，其中 $S=\mathbf u\cdot\boldsymbol\sigma$ 。由于 $S$ 非零、无迹且在格点 $0$ 上与 $c(S\otimes S)$ 对易，该子域处处不满足端点单射性。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "isingTransverse"
+boundary = "periodic"
+expectation = "not_applicable"
+summary = 'For symmetric rank-one exchange $J=c\mathbf u\mathbf u^{\mathsf T}$ ($c\ne0$, $\mathbf u\ne0$), independent of the uniform transverse field, the unique strict two-site projection of every generating bond density $h$ (read off at $N=3$) is $c(S\otimes S)$ with $S=\mathbf u\cdot\boldsymbol\sigma$. Since $S$ is nonzero, traceless, and commutes with $c(S\otimes S)$ on site $0$, endpoint injectivity fails throughout this subdomain.'
+summary_zh = '对对称秩一交换 $J=c\mathbf u\mathbf u^{\mathsf T}$ （ $c\ne0$ ， $\mathbf u\ne0$ ），无论均匀横场如何，由 $N=3$ 处周期平移和唯一确定的任意生成键密度 $h$ 的严格两格点投影均为 $c(S\otimes S)$ ，其中 $S=\mathbf u\cdot\boldsymbol\sigma$ 。由于 $S$ 非零、无迹且在格点 $0$ 上与 $c(S\otimes S)$ 对易，该子域处处不满足端点单射性。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "isingMixed"
+boundary = "periodic"
+expectation = "not_applicable"
+summary = 'For symmetric rank-one exchange $J=c\mathbf u\mathbf u^{\mathsf T}$ ($c\ne0$, $\mathbf u\ne0$), independent of the uniform mixed field, the unique strict two-site projection of every generating bond density $h$ (read off at $N=3$) is $c(S\otimes S)$ with $S=\mathbf u\cdot\boldsymbol\sigma$. Since $S$ is nonzero, traceless, and commutes with $c(S\otimes S)$ on site $0$, endpoint injectivity fails throughout this subdomain.'
+summary_zh = '对对称秩一交换 $J=c\mathbf u\mathbf u^{\mathsf T}$ （ $c\ne0$ ， $\mathbf u\ne0$ ），无论均匀混合场如何，由 $N=3$ 处周期平移和唯一确定的任意生成键密度 $h$ 的严格两格点投影均为 $c(S\otimes S)$ ，其中 $S=\mathbf u\cdot\boldsymbol\sigma$ 。由于 $S$ 非零、无迹且在格点 $0$ 上与 $c(S\otimes S)$ 对易，该子域处处不满足端点单射性。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "chiralFullRankNonaxial"
+boundary = "periodic"
+expectation = "holds"
+scientific_status = "explicit_witness"
+summary = 'On each ring of length $N\ge8$, the strict three-site part is a multiple of the adjacent exchange-bond commutator sum. For nonnormal exchange a nonzero cofactor commutator obstructs this multiple. For normal exchange an off-axis field rotates the bond by a nonzero torque. The two-site correction would then have a constant nonzero increment around the ring, forcing the boost multiple to vanish.'
+summary_zh = '在每条链长 $N\ge8$ 的环上，严格三格点部分是相邻交换键对易子之和的倍数。交换矩阵非正规时，与余因子矩阵的非零对易子排除了非零倍数。交换矩阵正规时，偏轴场使交换键产生非零转矩。若上述倍数非零，二格点修正在环上每一步都有同一非零增量，与周期性矛盾。'
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "xxzOffAxisField"
+boundary = "periodic"
+expectation = "holds"
+scientific_status = "explicit_witness"
+summary = 'On a periodic ring with at least eight sites, the off-axis field rotates the simple exchange axis into its perpendicular plane. The two exchange eigenvalues are distinct, so the resulting torque is nonzero. The full-rank field obstruction then forces every three-local candidate whose commutator with the Hamiltonian is at most two-local to be at most two-local itself.'
+summary_zh = '在至少八个格点的周期环上，偏轴场使交换矩阵单重特征值对应的轴产生垂直于该轴的变化。由于两个交换本征值不同，转矩非零。由满秩交换的磁场阻碍定理，若一个范围至多为三的算符与哈密顿量的对易子范围至多为二，则该算符本身的范围也至多为二。'
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "xyzNonzeroField"
+boundary = "periodic"
+expectation = "holds"
+scientific_status = "explicit_witness"
+summary = 'A symmetric exchange with three distinct eigenvalues has three real eigenlines. A skew-symmetric generator preserving all three eigenlines vanishes, so every nonzero uniform field produces nonzero torque. The full-rank obstruction on rings of length at least eight forces every three-local candidate whose commutator with the Hamiltonian has range at most two to have range at most two itself.'
+summary_zh = '具有三个互异本征值的对称交换矩阵有三条实本征轴。若反对称生成元保持每条本征轴，则它必为零，所以任何非零均匀场都会产生非零转矩。在至少八个格点的周期环上，由满秩交换的磁场阻碍定理，若范围至多为三的算符与哈密顿量的对易子范围至多为二，则该算符本身的范围也至多为二。'

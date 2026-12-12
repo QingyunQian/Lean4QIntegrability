@@ -55,6 +55,25 @@ def condition_text(entry, chinese):
     return ""
 
 
+def domains(entry):
+    """The subdomains of a model as the page lists them.
+
+    They come in the order of the standard-form table, which a reader sees, and
+    then any that it does not show, in the order of the subdomain table.  Each
+    carries the family that the standard-form table nests it in, or "".
+    """
+    subdomains = entry.get("subdomains", {})
+    forms = entry.get("standard_forms", {})
+    families = entry.get("families", {})
+    order = [key for key in forms if key in subdomains]
+    order += [key for key in subdomains if key not in forms]
+    return [
+        {"id": key, "condition": subdomains[key], "family": families.get(key, "")}
+        | dict(zip(("name", "form", "values"), forms.get(key, ("", "", ""))))
+        for key in order
+    ]
+
+
 def page_data(state, kinds, language):
     """What the page shows in one language.
 
@@ -68,16 +87,7 @@ def page_data(state, kinds, language):
             "summary": entry.get("summary", ""),
             "formula": entry.get("formula"),
             "spec": entry["spec"],
-            "domains": [
-                {"id": key, "condition": condition}
-                | dict(
-                    zip(
-                        ("name", "form", "values"),
-                        entry.get("standard_forms", {}).get(key, ("", "", "")),
-                    )
-                )
-                for key, condition in entry.get("subdomains", {}).items()
-            ],
+            "domains": domains(entry),
         }
         for entry in state["models"]
     ]
