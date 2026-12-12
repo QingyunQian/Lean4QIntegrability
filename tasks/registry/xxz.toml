@@ -68,6 +68,16 @@ summary = 'On the allowed ring $N=2$, the one-site translation $P$ swaps the sit
 summary_zh = '在允许的 $N=2$ 周期链上，单格平移 $P$ 交换两个格点，任意周期键密度和 $Q_2[a]=a+PaP$ 均保持不变。交换项不变，而非零交错场 $h_\mathrm{s}(Z_0-Z_1)$ 变号。因此 $\mathcal D(H)=\varnothing$，链族不在适用范围内。'
 scientific_status = "explicit_witness"
 
+[[task]]
+model = "XXZ"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "zeroField"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For every real $\Delta$, use the spin-half hierarchy at $J=\operatorname{diag}(1,1,\Delta)$ and zero field. The Hamiltonians agree for $N\ge2$. The conserved charge of exact range three rules out the no-higher-charges branch of the classification. No hierarchy index is active at $N=1$.'
+summary_zh = '对任意实数 $\Delta$，取 $J=\operatorname{diag}(1,1,\Delta)$、零场的自旋 1/2 链的守恒量层级。两模型的哈密顿量在 $N\ge2$ 时相等。确切范围为三的守恒量排除了分类中无高阶守恒量的分支。$N=1$ 时没有达到阈值的层级指标。'
+scientific_status = "explicit_witness"
+
 [[specialization]]
 model = "XXZ"
 condition = "zeroFieldEasyPlane"

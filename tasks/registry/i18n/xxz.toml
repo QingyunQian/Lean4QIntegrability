@@ -25,3 +25,7 @@ zh = "87ebad315f849e9f96f83c7f676ac9f88a72032c5ac198ea0280d331aca8aaad"
 ["XXZ/periodic/staggeredField/ParametrizedReshetikhinCondition/summary"]
 en = "99c2c586d091057a9b7d67bfdd3b81bd0e35f52d03a42ef065eab78080dfe10f"
 zh = "4b57c5cdfc740a931d140c782a59c6ee6e06d20fd0480a385590d664ec8473a0"
+
+["XXZ/periodic/zeroField/LocalConservedQuantityHierarchy/summary"]
+en = "776b603fd871de77058467ec3d85b44f5684b7e393bc8d6df6f1bd0d5f83bb9c"
+zh = "a4dd5e9e71e538e6337b072bd014a01a723f81c03b7a3b19b1d5cf2dabb54670"
