@@ -318,9 +318,9 @@ private theorem firstSites_eq_block {N k : ℕ} (hN : 0 < N) (h : k ≤ N) :
   · rintro ⟨a, rfl⟩
     simp [Nat.mod_eq_of_lt (a.isLt.trans_le h)]
 
-/-- Free spins in a uniform field on a ring have a hierarchy of commuting local conserved
-quantities: the products of the field-axis component over the first `k` sites, for every
-`k ≥ 3`. At zero field any axis serves. -/
+/-- Free spins in a uniform field on an open chain with free ends have a hierarchy of commuting
+local conserved quantities. For each `k ≥ 3`, take the product of the field-axis component over
+the first `k` sites. At zero field any axis serves. -/
 public theorem openFreeFreeSpins :
     Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.openFree.freeSpins := by
   refine ⟨⟨⟨0, 0⟩, rfl⟩, fun p _ => ?_, fun p hp => ?_⟩

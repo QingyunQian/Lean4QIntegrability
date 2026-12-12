@@ -322,9 +322,9 @@ private theorem stratum_nonempty : ∃ p : Parameters, isingLongitudinal p := by
     fin_cases i <;>
       simp [Matrix.mulVec, Matrix.vecMulVec_apply, dotProduct, Fin.sum_univ_three]
 
-/-- The Ising chain in a longitudinal field on a ring has a hierarchy of commuting local
-conserved quantities: the products of the exchange-axis component over the first `k`
-sites, for every `k ≥ 3`. -/
+/-- The Ising chain in a longitudinal field with free ends has a hierarchy of commuting local
+conserved quantities. For each `k ≥ 3`, take the product of the exchange-axis component over
+the first `k` sites of the open chain. -/
 public theorem openFreeIsingLongitudinal :
     Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.openFree.isingLongitudinal := by
   have bound (p : Parameters) : EventualRangeBound (family .openFree p) 2 :=
