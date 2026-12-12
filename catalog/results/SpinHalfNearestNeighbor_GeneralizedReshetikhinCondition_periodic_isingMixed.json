@@ -1,0 +1,29 @@
+{
+  "target": "SpinHalfNearestNeighbor_GeneralizedReshetikhinCondition_periodic_isingMixed",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "8e94cdca7b7157e593474f8aa50853388c3ba86afa6b80f7c3a3ece5bbaec740",
+  "proof_sha256": "170c745c00f905ef8cd3c757f3a9d566a1a83c7e83fe2090f24812dff0808088",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 245.49,
+  "boundary": "periodic",
+  "condition": "isingMixed",
+  "criterion": "GeneralizedReshetikhinCondition",
+  "expectation": "fails",
+  "model": "SpinHalfNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.GeneralizedReshetikhinCondition",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.SpinHalfNearestNeighbor.GeneralizedReshetikhinCondition.periodic.isingMixed",
+  "proof_module": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.ReshetikhinFamily.IsingGeneralized",
+  "proof": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.ReshetikhinFamily.periodicIsingMixedGeneralizedReshetikhin",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

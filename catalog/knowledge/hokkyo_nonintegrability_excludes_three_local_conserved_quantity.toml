@@ -1,0 +1,8 @@
+id = "HokkyoNonintegrabilityExcludesThreeLocalConservedQuantity"
+description = "No periodic chain family in the common scope both satisfies the Hokkyo nonintegrability criterion and admits a self-adjoint local conserved quantity of exact range three beyond a uniform threshold."
+
+[relation]
+kind = "excludes"
+from = "HokkyoNonintegrability"
+to = "ThreeLocalConservedQuantity"
+extra_hypotheses = false

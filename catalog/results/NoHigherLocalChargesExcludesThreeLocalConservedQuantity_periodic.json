@@ -1,0 +1,30 @@
+{
+  "target": "NoHigherLocalChargesExcludesThreeLocalConservedQuantity_periodic",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "f99685f64fc7b62c99fa96b274cd841cedd3851ff4102ef0f50e31c3a675d75f",
+  "proof_sha256": "a33f8b87366e30bb93d6474f894fa3a42c71c7066de2710d91ca1f38d0fb02d1",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 149.11,
+  "boundary": "periodic",
+  "extra_hypotheses": false,
+  "from": "NoHigherLocalCharges",
+  "hypothesis": null,
+  "kind": "excludes",
+  "module": "Lean4QIntegrability.Tasks.Relations.NoHigherLocalChargesExcludesThreeLocalConservedQuantity",
+  "relation": "NoHigherLocalChargesExcludesThreeLocalConservedQuantity",
+  "statement": "Tasks.Relations.NoHigherLocalChargesExcludesThreeLocalConservedQuantity.periodic",
+  "to": "ThreeLocalConservedQuantity",
+  "proof_module": "Lean4QIntegrability.Results.Relations.NoHigherLocalChargesExcludesThreeLocalConservedQuantity.Basic",
+  "proof": "Lean4QIntegrability.Results.Relations.NoHigherLocalChargesExcludesThreeLocalConservedQuantity.periodic",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

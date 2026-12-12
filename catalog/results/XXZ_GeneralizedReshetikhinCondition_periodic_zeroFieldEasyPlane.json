@@ -1,0 +1,37 @@
+{
+  "target": "XXZ_GeneralizedReshetikhinCondition_periodic_zeroFieldEasyPlane",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "ed486229704abaf6e25de1ab4fb424e39592fc8b17b0cb3cffb6612686c0954c",
+  "proof_sha256": "cf0cef5e173bcc4785886820372fccb5bec151b3e4f700b771e75b6a6472271d",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 403.44,
+  "boundary": "periodic",
+  "condition": "zeroFieldEasyPlane",
+  "criterion": "GeneralizedReshetikhinCondition",
+  "derived": {
+    "from": "XXZ_GeneralizedReshetikhinCondition_periodic_zeroField",
+    "relation": "XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField"
+  },
+  "expectation": "holds",
+  "model": "XXZ",
+  "module": "Lean4QIntegrability.Tasks.XXZ.GeneralizedReshetikhinCondition",
+  "scientific_status": null,
+  "statement": "Tasks.XXZ.GeneralizedReshetikhinCondition.periodic.zeroFieldEasyPlane",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.XXZ.GeneralizedReshetikhinCondition.ZeroField",
+    "Lean4QIntegrability.Results.XXZ.Specializations"
+  ],
+  "proof": "Claim.specialize (Lean4QIntegrability.Results.XXZ.GeneralizedReshetikhinCondition.periodicZeroField) (Lean4QIntegrability.Results.XXZ.Specializations.periodicZeroFieldEasyPlaneToZeroField)",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
