@@ -1,0 +1,2 @@
+proof_module = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.ThreeLocalConservedQuantity.Periodic"
+proof = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.ThreeLocalConservedQuantity.periodicChiralRankTwoInPlaneField"

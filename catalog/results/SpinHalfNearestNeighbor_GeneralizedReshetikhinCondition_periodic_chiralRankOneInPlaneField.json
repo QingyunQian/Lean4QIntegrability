@@ -1,0 +1,29 @@
+{
+  "target": "SpinHalfNearestNeighbor_GeneralizedReshetikhinCondition_periodic_chiralRankOneInPlaneField",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "41da4960e13a29049ae734a140d9e25d8b909db2101dc9eaf09f89da1c2aca1a",
+  "proof_sha256": "92a64b386a093958b20b18de26fa4d02382c65dafe1f42a6985a602c532710a6",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 293.7,
+  "boundary": "periodic",
+  "condition": "chiralRankOneInPlaneField",
+  "criterion": "GeneralizedReshetikhinCondition",
+  "expectation": "fails",
+  "model": "SpinHalfNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.GeneralizedReshetikhinCondition",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.SpinHalfNearestNeighbor.GeneralizedReshetikhinCondition.periodic.chiralRankOneInPlaneField",
+  "proof_module": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.GeneralizedReshetikhinCondition.Exclusions",
+  "proof": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.GeneralizedReshetikhinCondition.periodicChiralRankOneInPlaneField",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

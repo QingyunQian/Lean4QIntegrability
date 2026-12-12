@@ -1,0 +1,29 @@
+{
+  "target": "SpinHalfNearestNeighbor_ThreeLocalConservedQuantity_periodic_xyInPlaneComponent",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "f432101c4a23a8d6d09111884831ab01832dfd5fb04cac92325aad3cf8b838a6",
+  "proof_sha256": "b6bf05cf94041f7a5ac591e4a8de93b81dec4e95dd5ba5dfcde5a8be79e65aff",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 286.03,
+  "boundary": "periodic",
+  "condition": "xyInPlaneComponent",
+  "criterion": "ThreeLocalConservedQuantity",
+  "expectation": "fails",
+  "model": "SpinHalfNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.ThreeLocalConservedQuantity",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.SpinHalfNearestNeighbor.ThreeLocalConservedQuantity.periodic.xyInPlaneComponent",
+  "proof_module": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.ThreeLocalConservedQuantity.Periodic",
+  "proof": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.ThreeLocalConservedQuantity.periodicXYInPlaneComponent",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

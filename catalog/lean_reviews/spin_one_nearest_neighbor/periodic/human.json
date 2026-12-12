@@ -1,0 +1,23 @@
+{
+  "payload": {
+    "target": "spin_one_nearest_neighbor",
+    "boundary": "periodic",
+    "declaration": "SpinOneNearestNeighbor.periodic",
+    "report_sha256": "5a68703b721ceb75f3100ac07a5373a24fd7887d8ed568167a441643570a83c7",
+    "reviewer": "Yupeng Wang (maintainer confirmation, recorded by Codex)",
+    "reason": "I accept the spin-1 convention in catalog/sites.md#spinOne and its implementation in Lean4QIntegrability/Core/Spin/Basic.lean. In the ordered basis m = +1, 0, -1, the raising matrix has entries √2 at (0,1) and (1,2), and lowering is its adjoint. The resulting Sx, Sy and Sz have the stated signs and normalization, satisfy [Sx,Sy] = i Sz and its cyclic permutations, and have Casimir 2I. This resolves the two pending units in the periodic review.",
+    "units": {
+      "Lean4QIntegrability/Core/Catalog/Basic.lean": "946b8fefc44e2e81a511afab6869ec2937202e5f921031d9816435d977b7158e",
+      "Lean4QIntegrability/Core/Lattice/Chain.lean": "0a5270382bd6eaa7ee895b37cd307e61677ad4f3948bc5e3d04d42e7dff1d37d",
+      "Lean4QIntegrability/Core/Lattice/Family.lean": "a6d235a1df8b7ac3c282ab1a030a623b24d63f133870d8f997117d0f1b151941",
+      "Lean4QIntegrability/Core/Lattice/Operator.lean": "b5470db509591ede149536e5223e3d8527dbb3a1f6538af8d657b38735807499",
+      "Lean4QIntegrability/Core/Spin/Basic.lean": "e13b42644c19f0be4e6da2df9a00be86596ee1b995a0b1d82b0969541ffbf881",
+      "catalog/sites.md#General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1",
+      "catalog/sites.md#spinOne": "801c9865717ff4345b99f56c8f0c5cf71af97c430d297dbbb5be220e237b5c94",
+      "catalog/boundaries.md#General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+      "catalog/boundaries.md#periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc",
+      "catalog/boundaries.md#openFree": "e0a4dd6e9bb4b32838bcd7e90ddcc16044d8cee6bf2727059f5c2d840b9a085f"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAAYbGVhbi1mb3JtYWxpemF0aW9uLWh1bWFuAAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQP+/i/yfTSuJH3J3jFMLqnEDkBrWrJp7Tq4+JM\nH7nO8eKcYv05wZDV+FqmGSDd9BYZa380QmzqRJA/9FWzYjjQ4=\n-----END SSH SIGNATURE-----\n"
+}

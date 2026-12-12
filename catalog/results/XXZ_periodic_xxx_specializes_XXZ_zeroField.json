@@ -1,0 +1,29 @@
+{
+  "target": "XXZ_periodic_xxx_specializes_XXZ_zeroField",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "42973986f5fe82c77c1a9e01c2d1e17ac783b52feab7244cafad68113da4fd3e",
+  "proof_sha256": "80b63fcac330c8dd5d01011bf113c26d54ea32840bb0411872ef3b501a0050ce",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 144.86,
+  "boundary": "periodic",
+  "condition": "xxx",
+  "general_condition": "zeroField",
+  "general_model": "XXZ",
+  "kind": "specialization",
+  "model": "XXZ",
+  "module": "Lean4QIntegrability.Tasks.Specializations.XXZ",
+  "statement": "Tasks.Specializations.XXZ.periodic.xxx_to_XXZ_zeroField",
+  "proof_module": "Lean4QIntegrability.Results.XXZ.Specializations.Periodic",
+  "proof": "Lean4QIntegrability.Results.XXZ.Specializations.periodicXXXToZeroField",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

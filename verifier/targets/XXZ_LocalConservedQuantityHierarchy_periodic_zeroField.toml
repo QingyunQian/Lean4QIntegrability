@@ -1,0 +1,2 @@
+proof_module = "Lean4QIntegrability.Results.XXZ.LocalConservedQuantityHierarchy.ZeroField"
+proof = "Lean4QIntegrability.Results.XXZ.LocalConservedQuantityHierarchy.periodicZeroField"
