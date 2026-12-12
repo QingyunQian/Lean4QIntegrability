@@ -119,6 +119,10 @@ Akihiro Hokkyo 在 `Hokkyo2025` 第 II.1 节式 (2)–(3) 中将具有无迹因�
 
 [模型声明](../../Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean)。`Parameters.K` 和 `Parameters.v` 分别以实数存储 64 个键系数和八个势系数。`generator` 从零开始编号，按上文八个偶极和四极算符的顺序排列。`bondDensity` 的行指标作用于张量积的第一个格点，列指标作用于第二个格点。每个格点上加一次 `potential`。
 
+### 边界 `openFree`
+
+`SpinOneNearestNeighbor.openFree` 的允许尺寸恰为 $N\ge1$。有向键的起点 $j$ 必须满足 $j+2\le N$。两端都保留完整的单点势。$N=1$ 时仅有的格点上计入一次单点势，没有键。
+
 ### 边界 `periodic`
 
 `SpinOneNearestNeighbor.periodic` 的允许尺寸恰为 $N\ge2$，单点维数为三。周期平移求和在两格点时包括两个取向，在每个允许链长上均包括闭合键。
