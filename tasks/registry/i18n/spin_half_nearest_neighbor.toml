@@ -14,6 +14,22 @@ zh = "625cab90e5dee0198b293fe38f5320127cbfdace8fce56b0228e06f0377438a0"
 en = "aa3856b5eb51ab5e4f9389d00aff22232b635d2fd625f0387eca785bd6d4ac68"
 zh = "263d74015504282c548304ac41da9e45ea0c490baf3570f629fe572bb0d91afc"
 
+["SpinHalfNearestNeighbor/openFree/freeSpins/LocalConservedQuantityHierarchy/summary"]
+en = "86f6243238db05531e8e58ff57550eec64f6dbd7ce586aa6fcd8a3d986fcfde0"
+zh = "542a4e32807d37764472e9d238b0c1c821e033045c940df9f6e5069e4a5c3913"
+
+["SpinHalfNearestNeighbor/openFree/freeSpins/NoHigherLocalCharges/summary"]
+en = "0613a6eed97311ac8359e93e09129328960887ee3d526ace375f6eb9c91ca462"
+zh = "ea5be5dea98537662f5b3ea1b15e3c086316f00eeb042e03379a47f4e19b5368"
+
+["SpinHalfNearestNeighbor/openFree/isingLongitudinal/LocalConservedQuantityHierarchy/summary"]
+en = "cd6218e94dcb972a7485be8ab1bd2c2a7176c6a032c6e2bd2d695722bd4d07a6"
+zh = "90bd4db7467e332e06b5404a74ff6d67e70db83a7944aba02e2eddaa17a66648"
+
+["SpinHalfNearestNeighbor/openFree/isingLongitudinal/NoHigherLocalCharges/summary"]
+en = "cb2f97ec445c981f2135018ab9a8da5af25cc49f50c21b5cb8e7abf9b17f9c05"
+zh = "c256394d4c97bbe4583f4b79dbc6595360a92d2f80daa5277b064fc6263c21c2"
+
 ["SpinHalfNearestNeighbor/periodic/isingTransverse/LocalConservedQuantityHierarchy/summary"]
 en = "e93a0a205eedfa087d33769f56f3d89b50919cd1cf2b4f5a4dacbc311f0d0413"
 zh = "b900d6c093cc41e4f006ee6c7b6534014450256e2b44ae601d60cb76a3ab3f03"
