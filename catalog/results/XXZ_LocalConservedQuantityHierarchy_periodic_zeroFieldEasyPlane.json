@@ -1,0 +1,37 @@
+{
+  "target": "XXZ_LocalConservedQuantityHierarchy_periodic_zeroFieldEasyPlane",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "40c737a33fc116a26d3c445946f081253852ebc3c5f69a1856e1c341e2017639",
+  "proof_sha256": "4379f199900dae19c9fad3a4485c3a9384d5af8c42f103b2a32602f5760baf54",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 975.21,
+  "boundary": "periodic",
+  "condition": "zeroFieldEasyPlane",
+  "criterion": "LocalConservedQuantityHierarchy",
+  "derived": {
+    "from": "XXZ_LocalConservedQuantityHierarchy_periodic_zeroField",
+    "relation": "XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField"
+  },
+  "expectation": "holds",
+  "model": "XXZ",
+  "module": "Lean4QIntegrability.Tasks.XXZ.LocalConservedQuantityHierarchy",
+  "scientific_status": null,
+  "statement": "Tasks.XXZ.LocalConservedQuantityHierarchy.periodic.zeroFieldEasyPlane",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.XXZ.LocalConservedQuantityHierarchy.ZeroField",
+    "Lean4QIntegrability.Results.XXZ.Specializations"
+  ],
+  "proof": "Claim.specialize (Lean4QIntegrability.Results.XXZ.LocalConservedQuantityHierarchy.periodicZeroField) (Lean4QIntegrability.Results.XXZ.Specializations.periodicZeroFieldEasyPlaneToZeroField)",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
