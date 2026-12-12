@@ -18,6 +18,9 @@ nonrec abbrev staggeredField : Prop :=
 nonrec abbrev xx : Prop :=
   NotApplicableClaim XXZ.periodic HokkyoNonintegrability.criterion XXZ.xx
 
+nonrec abbrev xxx : Prop :=
+  FailsClaim XXZ.periodic HokkyoNonintegrability.criterion XXZ.xxx
+
 end periodic
 
 end Lean4QIntegrability.Tasks.XXZ.HokkyoNonintegrability
