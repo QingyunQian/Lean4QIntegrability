@@ -242,6 +242,26 @@ zh = "4da4f6284afc28db208c869d381ed625448fc5555ac32baccf7f12dbde9ee6eb"
 en = "a7f3bae8cfd063a50cd68c33fee03b5f9db2182cd947f21489149d7e4beedde2"
 zh = "878b8241bde7a52b3c23a0e7844c5b6325159532d1797d91cee1a549b44e37ab"
 
+["SpinHalfNearestNeighbor/periodic/freeSpins/ReshetikhinCondition/summary"]
+en = "fdc3963863d02785ebe16707563e44335000d584488bdf510cbbcc53382ecaa5"
+zh = "eaed83ba88a49e93d9afc31b3476a1a0cd12cae90569cd7366885fd2163ee185"
+
+["SpinHalfNearestNeighbor/periodic/isingLongitudinal/ReshetikhinCondition/summary"]
+en = "c75a408a077459ab7692b697be547f5137b5f6e16df6211a73030b6e77ebb12e"
+zh = "06366995de679c715085c7eeea651206211f14aadcfa5de59a91e2c9891c1864"
+
+["SpinHalfNearestNeighbor/periodic/isingLongitudinal/GeneralizedReshetikhinCondition/summary"]
+en = "d5ab8ca28559f3ebd98997b86944a6466af901e32ca0a84d5e74160594c9bf50"
+zh = "e7e3abccddfae9dfe16228eae7b00286a810386a02095b19692ab80afe7b5d9d"
+
+["SpinHalfNearestNeighbor/periodic/isingTransverse/GeneralizedReshetikhinCondition/summary"]
+en = "0fae59ddcc7ca7cb4fe88b04870edec4a7777a98f048d7fcc4be3e2e0d2675cb"
+zh = "bc3648630b7e33a166c15d4e71672ba2956cb09d5b062253f0c16d213c293a84"
+
+["SpinHalfNearestNeighbor/periodic/isingMixed/GeneralizedReshetikhinCondition/summary"]
+en = "b07b4358b24e4b2c28df2d5d1e17d7917a60e7c50a61778b83dd9d6a7a0e0fe1"
+zh = "96199e3d59176080a97e0a8562f6f1f569172f701ae3d5e6dd1ac9b093ad9137"
+
 ["SpinHalfNearestNeighbor/periodic/freeSpins/ThreeLocalConservedQuantity/summary"]
 en = "fdaa0941ebae077a073601dd69afad7c689640d025e5b6edde55752cefcc6bc9"
 zh = "9588e7b51bd99c837850fd0213d03cc8b726780440e943bd59d917099a1d4a90"
