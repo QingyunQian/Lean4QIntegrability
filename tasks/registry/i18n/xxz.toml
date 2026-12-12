@@ -10,6 +10,18 @@ zh = "0c4233b27b292ab9f56f08b17375c01cab18090552f2a34050b71f9685dc3d71"
 en = "a2491a02497ca164873c4a28f93e79b8bd035e0d45c1ef071860607fd2bd0924"
 zh = "3c8ca730a9c54badbc0317a5d5a6dcf3000678cff3b271d9f8027fff235c6bb7"
 
+["XXZ/periodic/staggeredField/GeneralizedReshetikhinCondition/summary"]
+en = "82ebe34c9075997bcac322aa497540e4a85cac8d8bd37ac9e581cfc6a1c2f7c3"
+zh = "76a60096bd220684c6d367b8bebe21ca71b77244f8d9bb128e87e4ffb7992a38"
+
+["XXZ/periodic/staggeredField/HokkyoNonintegrability/summary"]
+en = "82ebe34c9075997bcac322aa497540e4a85cac8d8bd37ac9e581cfc6a1c2f7c3"
+zh = "76a60096bd220684c6d367b8bebe21ca71b77244f8d9bb128e87e4ffb7992a38"
+
+["XXZ/periodic/staggeredField/ThreeLocalConservedQuantity/summary"]
+en = "82ebe34c9075997bcac322aa497540e4a85cac8d8bd37ac9e581cfc6a1c2f7c3"
+zh = "76a60096bd220684c6d367b8bebe21ca71b77244f8d9bb128e87e4ffb7992a38"
+
 ["XXZ/periodic/zeroField/ReshetikhinCondition/summary"]
 en = "45b1d781ab8146ce10c8cfed53eff2ef20af3dfca400924ec0816668dfaa27dc"
 zh = "d88c6bfec9c8002143d7d647d0c44053732829592ef6448745a30572743ef49c"
