@@ -30,6 +30,36 @@ scientific_status = "explicit_witness"
 
 [[task]]
 model = "XXZ"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "staggeredField"
+boundary = "periodic"
+expectation = "not_applicable"
+summary = 'On the allowed even ring $N=2$, swapping sites preserves the sum of the two directed translates of any bond density. The nonzero staggered term $h_s(Z_0-Z_1)$ changes sign. The bond density required by the criterion therefore cannot exist.'
+summary_zh = '在允许的偶数长度 $N=2$ 上，交换两个格点保持任意键密度的两个有向平移项之和不变，非零交错场项 $h_s(Z_0-Z_1)$ 却变号。因此不存在判据要求的键密度。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "XXZ"
+criterion = "HokkyoNonintegrability"
+condition = "staggeredField"
+boundary = "periodic"
+expectation = "not_applicable"
+summary = 'On the allowed even ring $N=2$, swapping sites preserves the sum of the two directed translates of any bond density. The nonzero staggered term $h_s(Z_0-Z_1)$ changes sign. The bond density required by the criterion therefore cannot exist.'
+summary_zh = '在允许的偶数长度 $N=2$ 上，交换两个格点保持任意键密度的两个有向平移项之和不变，非零交错场项 $h_s(Z_0-Z_1)$ 却变号。因此不存在判据要求的键密度。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "XXZ"
+criterion = "ThreeLocalConservedQuantity"
+condition = "staggeredField"
+boundary = "periodic"
+expectation = "not_applicable"
+summary = 'On the allowed even ring $N=2$, swapping sites preserves the sum of the two directed translates of any bond density. The nonzero staggered term $h_s(Z_0-Z_1)$ changes sign. The bond density required by the criterion therefore cannot exist.'
+summary_zh = '在允许的偶数长度 $N=2$ 上，交换两个格点保持任意键密度的两个有向平移项之和不变，非零交错场项 $h_s(Z_0-Z_1)$ 却变号。因此不存在判据要求的键密度。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "XXZ"
 criterion = "ReshetikhinCondition"
 condition = "zeroField"
 boundary = "periodic"
