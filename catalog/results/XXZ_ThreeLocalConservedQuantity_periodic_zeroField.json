@@ -1,0 +1,37 @@
+{
+  "target": "XXZ_ThreeLocalConservedQuantity_periodic_zeroField",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "3ef6d220c09e732d5161f6115b790c8fd476f2fe6d1139e486a2068c34198c39",
+  "proof_sha256": "0dfb68a53722a7a08a6afc7274b417109b43375db76d244c54e09a5b0756269b",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 226.54,
+  "boundary": "periodic",
+  "condition": "zeroField",
+  "criterion": "ThreeLocalConservedQuantity",
+  "derived": {
+    "from": "XXZ_GeneralizedReshetikhinCondition_periodic_zeroField",
+    "relation": "GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity_periodic"
+  },
+  "expectation": "holds",
+  "model": "XXZ",
+  "module": "Lean4QIntegrability.Tasks.XXZ.ThreeLocalConservedQuantity",
+  "scientific_status": null,
+  "statement": "Tasks.XXZ.ThreeLocalConservedQuantity.periodic.zeroField",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.Relations.GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity.Basic",
+    "Lean4QIntegrability.Results.XXZ.GeneralizedReshetikhinCondition.ZeroField"
+  ],
+  "proof": "Claim.imply (Lean4QIntegrability.Results.XXZ.GeneralizedReshetikhinCondition.periodicZeroField) (Lean4QIntegrability.Results.Relations.GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity.periodic) (fun _ _ => trivial)",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
