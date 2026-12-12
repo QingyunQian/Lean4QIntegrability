@@ -1,0 +1,15 @@
+{
+  "mutations": {
+    "1c34231c90740fc5a053585a1fadd459d01d35c49da57d3258d8af4dbe1e4509": "closingBondDouble",
+    "2402df9aeb1f51548d9758c2528f1d962482fa149faa834ebdcca083f25357e2": "closingBondDouble",
+    "37d31f79bcfa42454c3d46752e943b5278d67c5b67aaa47a9c9010f4eeafa21b": "identityShift",
+    "39d344ee855580192ca97a8b85e6034bad8a81b4b0911ac0ef378d281a608347": "closingBond",
+    "4c0734a54d28dd3575b786552b7b275c80230e49e5259c9163bf93567f9318c2": "potentialOmitted",
+    "a535d008029ae1b88b7eddf3ced552dc1a495fcf0cac9d0943783f37fbf0a9f1": "reversedExchange",
+    "b1773e01922e6ced926252be7777ac70e07ae300628151e98ddaa305fe4680d9": "potentialDouble",
+    "bddbd9fe51ef479e190816156cd47f9da4450d2ba39ca31ad2e46f94a789943f": "bondDouble",
+    "d1ca84ac6254e96304897fe9cf8915f1704e05a12acde50864730af2bb24fcd7": "bondSign",
+    "e42e94cbae0fadf8e362a104ea3422de14ba8475c6ec47af10629c06f16cff2a": "potentialSign",
+    "ef71d13d97b849337492aab8578db9c6ec5a2a207989a001ed8e04e605e46831": "closingBond"
+  }
+}

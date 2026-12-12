@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "f077bc4289524512249eeecd91167e577142a186c0699fbd3dce2452d7072d4a",
+    "model": "gpt-6.2-astra",
+    "session": "01a26202-931e-72a1-97b7-91f8552d3456",
+    "answer": {
+      "model_entry": "fun (p : Parameters) => (p.K 3 3 : ℂ) - (p.K 5 5 : ℂ) + Complex.I * ((p.K 3 5 : ℂ) + (p.K 5 3 : ℂ))",
+      "allowed_sizes": "fun (N : ℕ) => 2 ≤ N",
+      "rationale": "Only the closing bond from site 2 to site 0 acts on both sites that change from |0⟩ to |2⟩. On each, the only nonzero transition amplitudes are ⟨2|T₄|0⟩ = 1 and ⟨2|T₆|0⟩ = i, corresponding to Lean indices 3 and 5. Their products give 1 for the T₄ pair, i for each mixed pair, and −1 for the T₆ pair. The periodic setting allows every N ≥ 2."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAiYZh0EVqJIZI+mvqjepyJiBLi2E0/xf0Fd3\nr9vJb1q2cfo/SghtTKA5PLWGhn1AKp4QHMyXdR/u/e8xCCL1YP\n-----END SSH SIGNATURE-----\n"
+}

@@ -1,0 +1,1368 @@
+{
+  "payload": {
+    "stage": "spin_one_nearest_neighbor-audit",
+    "parent": "e2c0d474aa8fccfafda8d231f9e038b064dc878aa2e357b0a57b0cbe5f72e7ea",
+    "prompt_sha256": "cb41ecd40a6cd91f35963140866e17a7665f8fa0a92aa77de404f24c0bcbff32",
+    "model": "gpt-6.2-astra",
+    "session": "01a26203-eac5-7e73-beb5-7dda876a2969",
+    "answer": {
+      "checks": {
+        "basis": {
+          "status": "match",
+          "location": "spinOne catalog; family, Spin.Level, Spin.sz, Op",
+          "evidence": "The local dimension is 3. Spin.sz 2 assigns eigenvalues +1, 0, −1 to labels 0, 1, 2. Op indexes matrix rows and columns by site configurations.",
+          "left_to_right": "Map a published string s to the function j ↦ s[j], starting at site 0 and retaining leading zeros.",
+          "right_to_left": "Reading a Fin N → Fin 3 function at sites 0 through N−1 recovers exactly one published string. The first matrix argument gives the output string."
+        },
+        "operator_terms": {
+          "status": "match",
+          "location": "generator, Spin.raising/lowering/sx/sy/sz, bondDensity, potential, hamiltonian",
+          "evidence": "Spin.raising 2 has both superdiagonal entries √2. Its adjoint and the factors 1/2 and −i/2 give the catalog X and Y. Generator slots 3–5 are the displayed T4, T5, T6 matrices, including T6[2,0]=i. Slots 6 and 7 are YZ+ZY and ZX+XZ.",
+          "left_to_right": "Published K_ab multiplies the tensor with generator a−1 first and b−1 second. Published v_a multiplies generator a−1 at one site.",
+          "right_to_left": "Expanding both Fin 8 sums yields all 64 ordered bond terms and eight field terms, with unit prefactors and zero additive scalar."
+        },
+        "boundaries": {
+          "status": "match",
+          "location": "periodic; Boundary.starts, Chain.translationSum/shift/offset, Op.embed; hamiltonian",
+          "evidence": "Periodic starts are Finset.univ. Offset maps local index k to (j+k) mod N. The field sum independently visits every site once.",
+          "left_to_right": "Each published bond occurs at its start j, including (N−1,0). At N=2 the starts 0 and 1 supply the two orientations.",
+          "right_to_left": "Each embedded bond uses exactly the ordered pair (j,(j+1) mod N). Its endpoints are distinct at every registered size. At N=2 reordering the second bond onto sites (0,1) transposes K, giving K+Kᵀ."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "minimumSize, family, ChainFamily.positive/hamiltonian",
+          "evidence": "minimumSize periodic is 2. The helper hamiltonian is total on ℕ and uses zero bond contribution below 2. Registered evaluation requires a size-membership proof, and ChainFamily.positive ensures every registered size is positive.",
+          "left_to_right": "Any published periodic N≥2 satisfies the defining membership inequality.",
+          "right_to_left": "Registered membership reduces to 2≤N, excluding both 0 and 1."
+        },
+        "parameters": {
+          "status": "match",
+          "location": "Parameters.mk/K/v, Model.Param, bondDensity, potential",
+          "evidence": "Parameters.mk takes an unrestricted real Fin 8 by Fin 8 matrix and an unrestricted real Fin 8 vector. The same record supplies every site and size.",
+          "left_to_right": "Store the 72 published real coefficients in K and v in generator order, including arbitrary asymmetric K.",
+          "right_to_left": "Reading the two fields recovers precisely one published parameter point. Subdomain conditions impose no restriction on the full entry."
+        },
+        "constraints": {
+          "status": "match",
+          "location": "Hamiltonian settings; family, ChainFamily.mk, Op",
+          "evidence": "The physical space uses the full configuration index Fin N → Fin 3, with no predicate or projector.",
+          "left_to_right": "Every product basis state labels a registered row and column.",
+          "right_to_left": "Every registered index specifies one of the 3^N unconstrained states."
+        },
+        "core": {
+          "status": "match",
+          "location": "Op.tensor/site/embed; Boundary.starts; Chain.translationSum/shift/offset",
+          "evidence": "Op.tensor multiplies local row-column entries. Op.site updates one identity factor. Op.embed reads both configurations in embedding order and requires agreement off the image.",
+          "left_to_right": "The catalog identity factors give Kronecker deltas at spectators, exactly the agreement condition in embed.",
+          "right_to_left": "On agreeing spectators, embed returns the local entry with factors in shift order. On differing spectators it returns zero. Thus translationSum implements the catalog placement entry by entry."
+        },
+        "blind_findings": {
+          "status": "match",
+          "location": "blind.reading, blind.code, aliases, machine",
+          "evidence": "D4 and D6 alias K and v. The reconstruction uses catalog spin matrices, ordered successor bonds and one field per site. All four sampled and three hidden comparisons report null differences.",
+          "left_to_right": "At t=0.7 and −1.3 the published N=2 column has amplitudes (2,t,t) on (00,02,20) and zero elsewhere. The published N=3 entry is respectively 0.7i and −1.3i. Both reconstructions agree at both samples.",
+          "right_to_left": "The hidden dense inputs at N=2,3,4 also agree numerically. These comparisons concern reconstructed matrices. The supplied kernel theorem independently identifies one entry of the original declaration."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "periodic → family periodic → hamiltonian; reference_theorem",
+          "evidence": "The registered root fixes the periodic boundary. The theorem quantifies over every Parameters record and proves the N=3 entry (202,000) equals K44−K66+i(K46+K64), in published one-based notation.",
+          "left_to_right": "Only the closing bond changes both endpoints. At each endpoint T4 and T6 contribute amplitudes 1 and i, giving exactly the four coefficients in the theorem.",
+          "right_to_left": "Setting K64=t and all remaining coefficients to zero in the kernel-checked identity yields the full published N=3 claim for arbitrary real t."
+        }
+      },
+      "candidate": {
+        "input": {
+          "n": 2,
+          "boundary": "periodic",
+          "parameters": {
+            "K": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                3
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "v": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "predicted_matrix_entry": {
+          "row": "11",
+          "column": "00",
+          "value": [
+            0,
+            3
+          ]
+        },
+        "derivation": "For 0→1 the Z eigenvalue sum is 1, so T7[1,0]=i/√2 and T8[1,0]=1/√2. Each orientation contributes 3i/2. Their sum tests both anticommutators omitted from the published rows."
+      },
+      "mutations": [
+        {
+          "change": "Reverse the sign of the bond sum.",
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "11",
+          "column": "11",
+          "original": 16,
+          "mutated": -16,
+          "reason": "Each orientation contributes 2(−2)²=8."
+        },
+        {
+          "change": "Double the bond density.",
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "11",
+          "column": "11",
+          "original": 16,
+          "mutated": 32,
+          "reason": "Doubling the coefficient doubles both contributions of 8."
+        },
+        {
+          "change": "Reverse the sign of the on-site potential.",
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                0,
+                3,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "11",
+          "column": "11",
+          "original": -12,
+          "mutated": 12,
+          "reason": "Each site has T5 eigenvalue −2 and contributes −6 before reversal."
+        },
+        {
+          "change": "Double the on-site potential.",
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                0,
+                3,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "11",
+          "column": "11",
+          "original": -12,
+          "mutated": -24,
+          "reason": "The two field contributions each change from −6 to −12."
+        },
+        {
+          "change": "Exchange the first and second tensor factors in the bond density.",
+          "input": {
+            "n": 3,
+            "boundary": "periodic",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "220",
+          "column": "020",
+          "original": 2,
+          "mutated": -2,
+          "reason": "Flipping site 0 with T4 reads Z on predecessor site 2, labeled 0. Exchanging factors reads Z on successor site 1, labeled 2."
+        },
+        {
+          "change": "Omit the on-site potential.",
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                0,
+                3,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "11",
+          "column": "11",
+          "original": -12,
+          "mutated": 0,
+          "reason": "The field supplies the entire diagonal entry."
+        },
+        {
+          "change": "Add the full-chain identity once.",
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "01",
+          "column": "01",
+          "original": 0,
+          "mutated": 1,
+          "reason": "Zero parameters isolate the specified zero additive scalar."
+        },
+        {
+          "change": "Drop the closing bond at N=2.",
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "22",
+          "column": "00",
+          "original": 2,
+          "mutated": 1,
+          "reason": "Both directed starts flip both sites with amplitude 1."
+        },
+        {
+          "change": "Count the closing bond twice at N=2.",
+          "input": {
+            "n": 2,
+            "boundary": "periodic",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "22",
+          "column": "00",
+          "original": 2,
+          "mutated": 3,
+          "reason": "The extra closing bond adds a third unit amplitude."
+        },
+        {
+          "change": "Drop the closing bond at N=3.",
+          "input": {
+            "n": 3,
+            "boundary": "periodic",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "202",
+          "column": "000",
+          "original": 1,
+          "mutated": 0,
+          "reason": "Only the closing bond flips sites 2 and 0 together."
+        },
+        {
+          "change": "Count the closing bond twice at N=3.",
+          "input": {
+            "n": 3,
+            "boundary": "periodic",
+            "parameters": {
+              "K": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "v": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "row": "202",
+          "column": "000",
+          "original": 1,
+          "mutated": 2,
+          "reason": "Each copy of the closing bond contributes 1, and all other starts contribute zero."
+        }
+      ],
+      "coverage": [
+        {
+          "row": "Periodic N=2, K34=t, v3=1, input 00",
+          "lean_theorem": "No supplied theorem states this column identity.",
+          "numerical_probes": "At t=0.7 and −1.3 the sampled columns agree with amplitudes 2 on 00 and t on each of 02 and 20, zero elsewhere.",
+          "mathematical_obligation": "For every real t, Z|0⟩=|0⟩ gives one diagonal unit per field. T4|0⟩=|2⟩ gives exactly one flipped output per directed bond. This accounts for the complete column."
+        },
+        {
+          "row": "Periodic N=3, K64=t, entry (202,000)",
+          "lean_theorem": "The kernel-checked theorem for arbitrary p specializes to it for every real t, with no additional parameter hypothesis.",
+          "numerical_probes": "At t=0.7 and −1.3 the respective expected entries 0.7i and −1.3i agree with the samples.",
+          "mathematical_obligation": "The closing bond applies T6 at site 2 and T4 at site 0. Their amplitudes i and 1 give it. Every other bond leaves a changed site untouched."
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECKwRb0LuSOIdQmo03yisaWgLFH5qa7fcIUyk\nDyDECJz8Eje4zEy7aDETDBssGVGYZsAElgCJUL+byViwZFbyUK\n-----END SSH SIGNATURE-----\n"
+}
