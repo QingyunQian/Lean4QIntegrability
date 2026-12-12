@@ -6,3 +6,5 @@ description = "Spin-1 chain with a real oriented coupling of eight traceless Her
 periodic = "SpinOneNearestNeighbor.periodic"
 
 [conditions]
+freeSpins = "SpinOneNearestNeighbor.freeSpins"
+rankOneCommonProjector = "SpinOneNearestNeighbor.rankOneCommonProjector"
