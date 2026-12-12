@@ -6,18 +6,14 @@ Lean proposition of its own, `Model.Specializes`, `Criterion.Implies` or
 `Criterion.Excludes`, which is proved and verified like the proposition of an
 expected result.  This module names those propositions, says what each still
 waits for, and carries the registered expected results along the relations.
-It reads no catalogue itself: the generator passes in what the mappings declare.
+The generator supplies the mappings and the boundary scopes of the criteria.
 """
 
-import re
 import tomllib
 
+from catalog_markdown import SPEC_ID, scope_boundaries, visible_lines
 from catalog_paths import SIZE_RESTRICTION, mappings, model_term, specs
 from expected_results import IDENT
-
-STABLE_ID = re.compile(r"^Stable ID:\s*`([A-Za-z_][A-Za-z0-9_]*)`", re.MULTILINE)
-HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
-BACKTICK_ID = re.compile(r"`([^`]+)`")
 
 KINDS = {"implies": "Criterion.Implies", "excludes": "Criterion.Excludes"}
 GRAMMAR = "Lean4QIntegrability.Core.Catalog.Relation"
@@ -134,37 +130,16 @@ def specialization_proposition(entry, models):
     return "Model.Specializes " + " ".join(terms), imports, []
 
 
-def scope_boundaries(path):
-    """Allowed boundary IDs from the `Boundary` row of a criterion's `Scope` table, or None."""
-    text = HTML_COMMENT.sub("", path.read_text(encoding="utf-8"))
-    in_scope = False
-    for line in text.splitlines():
-        if line.startswith("## "):
-            in_scope = line.strip() == "## Scope"
-            continue
-        if in_scope and line.startswith("|"):
-            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-            if len(cells) >= 2 and cells[0] == "Boundary":
-                if cells[1] in ("Any", "TBD"):
-                    return None
-                found = BACKTICK_ID.findall(cells[1])
-                return tuple(found) if found else None
-    return None
-
-
 def criterion_boundaries(folder):
-    """{criterion ID: allowed boundary tuple or None}, read from catalog/criteria/."""
-    if not folder.is_dir():
-        return {}
+    """Allowed boundaries by criterion ID, including specifications without a Lean mapping."""
     found = {}
     for path in specs(folder):
-        try:
-            text = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeError):
+        if not path.is_file():
             continue
-        match = STABLE_ID.search(HTML_COMMENT.sub("", text))
+        lines = list(visible_lines(path.read_text(encoding="utf-8")))
+        match = SPEC_ID.search("\n".join(lines))
         if match:
-            found[match.group(1)] = scope_boundaries(path)
+            found[match.group(1)] = tuple(scope_boundaries(lines)) or None
     return found
 
 

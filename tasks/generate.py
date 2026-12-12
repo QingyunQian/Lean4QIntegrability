@@ -53,7 +53,6 @@ from relations import (
     derive,
     relation_propositions,
     relation_target,
-    scope_boundaries,
     specialization_proposition,
     transfer,
 )
@@ -98,7 +97,9 @@ def statement(model, criterion, boundary, condition):
 def catalog(kind, root=None):
     root = root or ROOT
     entries = {}
-    for path in mappings(root / "catalog" / kind):
+    folder = root / "catalog" / kind
+    allowed = criterion_boundaries(folder) if kind == "criteria" else {}
+    for path in mappings(folder):
         entry = read(path)
         key = identifier(entry["id"])
         if key in entries:
@@ -121,10 +122,7 @@ def catalog(kind, root=None):
                 ).items()
             }
         if kind == "criteria":
-            spec = path.with_suffix(".md")
-            entry["allowed_boundaries"] = (
-                scope_boundaries(spec) if spec.is_file() else None
-            )
+            entry["allowed_boundaries"] = allowed.get(key)
         entries[key] = entry
     return entries
 

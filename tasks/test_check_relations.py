@@ -219,3 +219,41 @@ class RelationBoundaryTests(unittest.TestCase):
                 criterion_boundaries(root),
                 {"RingOnly": ("periodic",), "AnyChain": None},
             )
+
+    def check_periodic_scope(self, *, indent="", example=""):
+        import generate
+        from relations import criterion_boundaries
+
+        root = Path(self.enterContext(TemporaryDirectory()))
+        criteria = root / "catalog/criteria"
+        knowledge = root / "catalog/knowledge"
+        criteria.mkdir(parents=True)
+        knowledge.mkdir()
+        (criteria / "ring.md").write_text(
+            "# Ring\n\nStable ID: `RingOnly`. Label: integrable.\n\n## Scope\n\n"
+            f"{example}| Setting | Value |\n| --- | --- |\n"
+            "| Input | `chainFamily` |\n| On-site degrees of freedom | Any |\n"
+            f"{indent}| Boundary | `periodic` |\n"
+            "| Physical constraint | None |\n| Interaction range | At most 2 consecutive sites |\n"
+        )
+        (criteria / "ring.toml").write_text(
+            'id = "RingOnly"\nmodule = "M.RingOnly"\n[boundaries]\nperiodic = "RingOnly.criterion"\n'
+        )
+        (criteria / "both.toml").write_text(
+            'id = "Both"\nmodule = "M.Both"\n[boundaries]\n'
+            'periodic = "Both.periodic"\nopenFree = "Both.openFree"\n'
+        )
+        (knowledge / "relation.toml").write_text(
+            'id = "RingImpliesBoth"\n[relation]\nkind = "implies"\n'
+            'from = "RingOnly"\nto = "Both"\nextra_hypotheses = false\n'
+        )
+        _, index, rows = generate.relations(root)
+        self.assertEqual([row["boundary"] for row in rows], ["periodic"])
+        self.assertEqual(list(index), ["RingImpliesBoth_periodic"])
+        self.assertEqual(criterion_boundaries(criteria)["RingOnly"], ("periodic",))
+
+    def test_indented_boundary_row_limits_relation_to_periodic(self):
+        self.check_periodic_scope(indent="  ")
+
+    def test_fenced_boundary_example_does_not_override_periodic(self):
+        self.check_periodic_scope(example="```markdown\n| Boundary | `openFree` |\n```\n\n")
