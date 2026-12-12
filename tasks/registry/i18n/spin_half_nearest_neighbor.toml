@@ -353,3 +353,11 @@ zh = "905022ddf6a72052e16a72f5d6b88292c031c6d7aeec1240f44fc336248da52c"
 ["SpinHalfNearestNeighbor/periodic/xyzNonzeroField/HokkyoNonintegrability/summary"]
 en = "8afecf9898ff65a5fcc8eddd9233d01b9eba7ee73895ff94a188b909a8a5bf87"
 zh = "e324334697bd54b5aeba54a07232dfe223a3dbd05f6b53767e340065322ffccd"
+
+["SpinHalfNearestNeighbor/periodic/isingLongitudinal/ThreeLocalConservedQuantity/summary"]
+en = "be05f51617fff15c6b1dbf2991b6f393d82c652ffa7c7eb5f185e3ad0bb48f73"
+zh = "3396a2ec773653758ad9211e8b3d229a78436e865b4bdfc00693045965ac6e90"
+
+["SpinHalfNearestNeighbor/periodic/isingTransverse/ThreeLocalConservedQuantity/summary"]
+en = "bcc8163303f59cf92dc68231a64d273df1c69fea73076d98aa45af0a9827eb26"
+zh = "fa922a9ea125859a949b0a1a84c8bb765ddd30ea268d9a355bb7e450fdc340bd"
