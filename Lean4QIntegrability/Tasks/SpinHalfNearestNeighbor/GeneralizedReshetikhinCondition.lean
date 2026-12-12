@@ -11,8 +11,29 @@ namespace Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.GeneralizedReshetikh
 
 namespace periodic
 
+nonrec abbrev chiralFullRankNonaxial : Prop :=
+  FailsClaim SpinHalfNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinHalfNearestNeighbor.chiralFullRankNonaxial
+
+nonrec abbrev chiralRankOneInPlaneField : Prop :=
+  FailsClaim SpinHalfNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinHalfNearestNeighbor.chiralRankOneInPlaneField
+
+nonrec abbrev chiralRankTwoInPlaneField : Prop :=
+  FailsClaim SpinHalfNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinHalfNearestNeighbor.chiralRankTwoInPlaneField
+
 nonrec abbrev freeSpins : Prop :=
   NotApplicableClaim SpinHalfNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinHalfNearestNeighbor.freeSpins
+
+nonrec abbrev rankTwoDifferentKernels : Prop :=
+  FailsClaim SpinHalfNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinHalfNearestNeighbor.rankTwoDifferentKernels
+
+nonrec abbrev xxzOffAxisField : Prop :=
+  FailsClaim SpinHalfNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinHalfNearestNeighbor.xxzOffAxisField
+
+nonrec abbrev xyInPlaneComponent : Prop :=
+  FailsClaim SpinHalfNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinHalfNearestNeighbor.xyInPlaneComponent
+
+nonrec abbrev xyzNonzeroField : Prop :=
+  FailsClaim SpinHalfNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinHalfNearestNeighbor.xyzNonzeroField
 
 end periodic
 

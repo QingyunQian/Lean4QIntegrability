@@ -435,6 +435,76 @@ scientific_status = "explicit_witness"
 [[task]]
 model = "SpinHalfNearestNeighbor"
 criterion = "GeneralizedReshetikhinCondition"
+condition = "xyInPlaneComponent"
+boundary = "periodic"
+expectation = "fails"
+summary = 'Take the generating bond density $h$ from the range-three exclusion on this subdomain. Its explicit strict projection equals the same nonzero exchange $u$ as its Hilbert–Schmidt projection. The generalized condition therefore applies. If it held, the corrected charge would be Hermitian, conserved and of exact range three on every sufficiently long ring, contradicting that exclusion.'
+summary_zh = '取该子域排除确切范围为三的守恒量时所用的生成键密度 $h$。它的显式严格投影与 Hilbert–Schmidt 投影都等于同一个非零交换项 $u$，因此广义条件适用。若该条件成立，修正后的算符将在每个充分长的周期环上自伴、守恒且确切范围为三，与上述排除结论矛盾。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "xxzOffAxisField"
+boundary = "periodic"
+expectation = "fails"
+summary = 'Take the generating bond density $h$ from the range-three exclusion on this subdomain. Its explicit strict projection equals the same nonzero exchange $u$ as its Hilbert–Schmidt projection. The generalized condition therefore applies. If it held, the corrected charge would be Hermitian, conserved and of exact range three on every sufficiently long ring, contradicting that exclusion.'
+summary_zh = '取该子域排除确切范围为三的守恒量时所用的生成键密度 $h$。它的显式严格投影与 Hilbert–Schmidt 投影都等于同一个非零交换项 $u$，因此广义条件适用。若该条件成立，修正后的算符将在每个充分长的周期环上自伴、守恒且确切范围为三，与上述排除结论矛盾。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "xyzNonzeroField"
+boundary = "periodic"
+expectation = "fails"
+summary = 'Take the generating bond density $h$ from the range-three exclusion on this subdomain. Its explicit strict projection equals the same nonzero exchange $u$ as its Hilbert–Schmidt projection. The generalized condition therefore applies. If it held, the corrected charge would be Hermitian, conserved and of exact range three on every sufficiently long ring, contradicting that exclusion.'
+summary_zh = '取该子域排除确切范围为三的守恒量时所用的生成键密度 $h$。它的显式严格投影与 Hilbert–Schmidt 投影都等于同一个非零交换项 $u$，因此广义条件适用。若该条件成立，修正后的算符将在每个充分长的周期环上自伴、守恒且确切范围为三，与上述排除结论矛盾。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "chiralRankOneInPlaneField"
+boundary = "periodic"
+expectation = "fails"
+summary = 'Take the generating bond density $h$ from the range-three exclusion on this subdomain. Its explicit strict projection equals the same nonzero exchange $u$ as its Hilbert–Schmidt projection. The generalized condition therefore applies. If it held, the corrected charge would be Hermitian, conserved and of exact range three on every sufficiently long ring, contradicting that exclusion.'
+summary_zh = '取该子域排除确切范围为三的守恒量时所用的生成键密度 $h$。它的显式严格投影与 Hilbert–Schmidt 投影都等于同一个非零交换项 $u$，因此广义条件适用。若该条件成立，修正后的算符将在每个充分长的周期环上自伴、守恒且确切范围为三，与上述排除结论矛盾。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "rankTwoDifferentKernels"
+boundary = "periodic"
+expectation = "fails"
+summary = 'Take the generating bond density $h$ from the range-three exclusion on this subdomain. Its explicit strict projection equals the same nonzero exchange $u$ as its Hilbert–Schmidt projection. The generalized condition therefore applies. If it held, the corrected charge would be Hermitian, conserved and of exact range three on every sufficiently long ring, contradicting that exclusion.'
+summary_zh = '取该子域排除确切范围为三的守恒量时所用的生成键密度 $h$。它的显式严格投影与 Hilbert–Schmidt 投影都等于同一个非零交换项 $u$，因此广义条件适用。若该条件成立，修正后的算符将在每个充分长的周期环上自伴、守恒且确切范围为三，与上述排除结论矛盾。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "chiralRankTwoInPlaneField"
+boundary = "periodic"
+expectation = "fails"
+summary = 'Take the generating bond density $h$ from the range-three exclusion on this subdomain. Its explicit strict projection equals the same nonzero exchange $u$ as its Hilbert–Schmidt projection. The generalized condition therefore applies. If it held, the corrected charge would be Hermitian, conserved and of exact range three on every sufficiently long ring, contradicting that exclusion.'
+summary_zh = '取该子域排除确切范围为三的守恒量时所用的生成键密度 $h$。它的显式严格投影与 Hilbert–Schmidt 投影都等于同一个非零交换项 $u$，因此广义条件适用。若该条件成立，修正后的算符将在每个充分长的周期环上自伴、守恒且确切范围为三，与上述排除结论矛盾。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "chiralFullRankNonaxial"
+boundary = "periodic"
+expectation = "fails"
+summary = 'Take the generating bond density $h$ from the range-three exclusion on this subdomain. Its explicit strict projection equals the same nonzero exchange $u$ as its Hilbert–Schmidt projection. The generalized condition therefore applies. If it held, the corrected charge would be Hermitian, conserved and of exact range three on every sufficiently long ring, contradicting that exclusion.'
+summary_zh = '取该子域排除确切范围为三的守恒量时所用的生成键密度 $h$。它的显式严格投影与 Hilbert–Schmidt 投影都等于同一个非零交换项 $u$，因此广义条件适用。若该条件成立，修正后的算符将在每个充分长的周期环上自伴、守恒且确切范围为三，与上述排除结论矛盾。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
 condition = "freeSpins"
 boundary = "periodic"
 expectation = "not_applicable"
