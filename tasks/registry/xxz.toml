@@ -108,6 +108,16 @@ summary = 'For every real $\Delta$, use the spin-half hierarchy at $J=\operatorn
 summary_zh = '对任意实数 $\Delta$，取 $J=\operatorname{diag}(1,1,\Delta)$、零场的自旋 1/2 链的守恒量层级。两模型的哈密顿量在 $N\ge2$ 时相等。确切范围为三的守恒量排除了分类中无高阶守恒量的分支。$N=1$ 时没有达到阈值的层级指标。'
 scientific_status = "explicit_witness"
 
+[[task]]
+model = "XXZ"
+criterion = "HokkyoNonintegrability"
+condition = "xx"
+boundary = "periodic"
+expectation = "not_applicable"
+summary = 'For $N\ge2$ the periodic XX ring agrees with the spin-half chain at $J=\mathrm{diag}(1,1,0)$ and $\mathbf{b}=0$, whose common null vector $\mathbf{e}_z$ gives the skew-symmetric matrix $V=[\mathbf{e}_z]_\times$ linearly independent of $J$. Its periodic sum $X=\sum_j(X_jY_{j+1}-Y_jX_{j+1})$ is strict two-local and satisfies $[H_N,X]\in\mathcal{L}_{N,2}$ for all $N\ge6$, refuting two-local uniqueness.'
+summary_zh = '对 $N\ge2$ ，周期 XX 环与 $J=\mathrm{diag}(1,1,0)$ 、 $\mathbf{b}=0$ 的自旋 1/2 链一致，其公共零向量 $\mathbf{e}_z$ 给出与 $J$ 线性无关的反对称矩阵 $V=[\mathbf{e}_z]_\times$ 。周期和 $X=\sum_j(X_jY_{j+1}-Y_jX_{j+1})$ 为严格两局域算符且对所有 $N\ge6$ 满足 $[H_N,X]\in\mathcal{L}_{N,2}$ ，从而否定两局域唯一性。'
+scientific_status = "explicit_witness"
+
 [[specialization]]
 model = "XXZ"
 condition = "zeroFieldEasyPlane"
