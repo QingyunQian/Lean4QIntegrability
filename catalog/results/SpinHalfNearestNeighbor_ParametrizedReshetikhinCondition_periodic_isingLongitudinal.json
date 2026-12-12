@@ -1,0 +1,37 @@
+{
+  "target": "SpinHalfNearestNeighbor_ParametrizedReshetikhinCondition_periodic_isingLongitudinal",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "5567ad82e444bd6761b6d8c5d98dcf7a1e5d54fc6b811713676dbfa648f36a50",
+  "proof_sha256": "dc14e1ed6d6b3b6fc647714a3e71d33a92f9691f4598fc21caab27c33e3b101f",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 462.43,
+  "boundary": "periodic",
+  "condition": "isingLongitudinal",
+  "criterion": "ParametrizedReshetikhinCondition",
+  "derived": {
+    "from": "SpinHalfNearestNeighbor_ReshetikhinCondition_periodic_isingLongitudinal",
+    "relation": "ReshetikhinConditionImpliesParametrizedReshetikhinCondition_periodic"
+  },
+  "expectation": "holds",
+  "model": "SpinHalfNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.ParametrizedReshetikhinCondition",
+  "scientific_status": null,
+  "statement": "Tasks.SpinHalfNearestNeighbor.ParametrizedReshetikhinCondition.periodic.isingLongitudinal",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.Relations.ReshetikhinConditionImpliesParametrizedReshetikhinCondition.Periodic",
+    "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.ReshetikhinFamily.Reshetikhin"
+  ],
+  "proof": "Claim.imply (Lean4QIntegrability.Results.SpinHalfNearestNeighbor.ReshetikhinFamily.periodicIsingLongitudinalReshetikhin) (Lean4QIntegrability.Results.Relations.ReshetikhinConditionImpliesParametrizedReshetikhinCondition.periodic) (fun _ _ => trivial)",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

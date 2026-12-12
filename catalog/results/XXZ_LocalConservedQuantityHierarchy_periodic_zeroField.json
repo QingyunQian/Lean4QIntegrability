@@ -1,0 +1,29 @@
+{
+  "target": "XXZ_LocalConservedQuantityHierarchy_periodic_zeroField",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "476ea8d870ede5e05b0884271a941beb1aae39764afecae14f172f2e85a2e7c1",
+  "proof_sha256": "0590365a67494f4e8735360878a713c0ecae780b3fdc07cdd738bb19b0f0e631",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 759.1,
+  "boundary": "periodic",
+  "condition": "zeroField",
+  "criterion": "LocalConservedQuantityHierarchy",
+  "expectation": "holds",
+  "model": "XXZ",
+  "module": "Lean4QIntegrability.Tasks.XXZ.LocalConservedQuantityHierarchy",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.XXZ.LocalConservedQuantityHierarchy.periodic.zeroField",
+  "proof_module": "Lean4QIntegrability.Results.XXZ.LocalConservedQuantityHierarchy.ZeroField",
+  "proof": "Lean4QIntegrability.Results.XXZ.LocalConservedQuantityHierarchy.periodicZeroField",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

@@ -25,7 +25,7 @@ $$
 
 ## [均匀最近邻自旋 1 链](spin_one_nearest_neighbor.zh.md)
 
-`SpinOneNearestNeighbor` · 待形式化
+`SpinOneNearestNeighbor` · Lean 声明：`periodic` [`SpinOneNearestNeighbor.periodic`](../../Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean)；`openFree` 待形式化
 
 自旋 1 链，相邻格点的八个无迹厄米算符之间具有一般实耦合，各格点具有相同的单点势。
 

@@ -1,0 +1,37 @@
+{
+  "target": "XXZ_GeneralizedReshetikhinCondition_periodic_xx",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "a56ad215497c562be64f68e8c1cbbd687228c2ee7aeae594629ccccdebd29d2f",
+  "proof_sha256": "138f56f3af559a56895cd6eea73746d6d2ffa3cec22104561166e8000c0c6aca",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 222.74,
+  "boundary": "periodic",
+  "condition": "xx",
+  "criterion": "GeneralizedReshetikhinCondition",
+  "derived": {
+    "from": "XXZ_GeneralizedReshetikhinCondition_periodic_zeroField",
+    "relation": "XXZ_periodic_xx_specializes_XXZ_zeroField"
+  },
+  "expectation": "holds",
+  "model": "XXZ",
+  "module": "Lean4QIntegrability.Tasks.XXZ.GeneralizedReshetikhinCondition",
+  "scientific_status": null,
+  "statement": "Tasks.XXZ.GeneralizedReshetikhinCondition.periodic.xx",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.XXZ.GeneralizedReshetikhinCondition.ZeroField",
+    "Lean4QIntegrability.Results.XXZ.Specializations.Periodic"
+  ],
+  "proof": "Claim.specialize (Lean4QIntegrability.Results.XXZ.GeneralizedReshetikhinCondition.periodicZeroField) (Lean4QIntegrability.Results.XXZ.Specializations.periodicXXToZeroField)",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
