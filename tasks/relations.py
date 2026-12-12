@@ -6,12 +6,13 @@ Lean proposition of its own, `Model.Specializes`, `Criterion.Implies` or
 `Criterion.Excludes`, which is proved and verified like the proposition of an
 expected result.  This module names those propositions, says what each still
 waits for, and carries the registered expected results along the relations.
-It reads no catalogue itself: the generator passes in what the mappings declare.
+The generator supplies the mappings and the boundary scopes of the criteria.
 """
 
 import tomllib
 
-from catalog_paths import SIZE_RESTRICTION, mappings, model_term
+from catalog_markdown import SPEC_ID, scope_boundaries, visible_lines
+from catalog_paths import SIZE_RESTRICTION, mappings, model_term, specs
 from expected_results import IDENT
 
 KINDS = {"implies": "Criterion.Implies", "excludes": "Criterion.Excludes"}
@@ -129,8 +130,25 @@ def specialization_proposition(entry, models):
     return "Model.Specializes " + " ".join(terms), imports, []
 
 
+def criterion_boundaries(folder):
+    """Allowed boundaries by criterion ID, including specifications without a Lean mapping."""
+    found = {}
+    for path in specs(folder):
+        if not path.is_file():
+            continue
+        lines = list(visible_lines(path.read_text(encoding="utf-8")))
+        match = SPEC_ID.search("\n".join(lines))
+        if match:
+            found[match.group(1)] = tuple(scope_boundaries(lines)) or None
+    return found
+
+
+def _allowed_on(allowed, boundary):
+    return allowed is None or boundary in allowed
+
+
 def relation_propositions(relation, criteria):
-    """One criterion relation on each boundary that both criteria list or formalize.
+    """One criterion relation on each shared allowed boundary formalized by either endpoint.
 
     Yields `(boundary, proposition, imports, missing)` with `missing` as above.
     """
@@ -143,9 +161,15 @@ def relation_propositions(relation, criteria):
         ]
         yield None, None, [], missing
         return
-    boundaries = dict.fromkeys(
+    candidates = dict.fromkeys(
         [*ends[0]["boundaries"], *ends[1]["boundaries"], *relation["hypotheses"]]
     )
+    boundaries = [
+        boundary
+        for boundary in candidates
+        if boundary in relation["hypotheses"]
+        or all(_allowed_on(end.get("allowed_boundaries"), boundary) for end in ends)
+    ]
     for boundary in boundaries:
         missing = [
             ("boundary", end["id"], boundary)
@@ -172,7 +196,7 @@ def relation_propositions(relation, criteria):
 # --- What the relations yield ---------------------------------------------------
 
 
-def derive(tasks, specializations, relations):
+def derive(tasks, specializations, relations, allowed_boundaries=None):
     """Carry the final expected results along the registered relations.
 
     A conclusion is `(model, criterion, condition, boundary) -> expectation`.
@@ -212,6 +236,10 @@ def derive(tasks, specializations, relations):
             }
             hypotheses = ["hypotheses"] if relation["extra_hypotheses"] else []
             a, b = relation["from"], relation["to"]
+            if allowed_boundaries is not None and not all(
+                _allowed_on(allowed_boundaries.get(end), boundary) for end in (a, b)
+            ):
+                continue
             if relation["kind"] == "implies":
                 if criterion == a and expectation == "holds":
                     yield (model, b, condition, boundary), "holds", via, hypotheses
