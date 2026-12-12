@@ -1,0 +1,30 @@
+{
+  "target": "HokkyoNonintegrabilityExcludesThreeLocalConservedQuantity_periodic",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "ac81dc1fb346af822b64adb0ef7bb2b369412c3a7412b051b06a7572be69985f",
+  "proof_sha256": "bfa848f9cf73ae732280b595106c61b94ef6ad716ad78e3b0e89521c2c224f73",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 137.82,
+  "boundary": "periodic",
+  "extra_hypotheses": false,
+  "from": "HokkyoNonintegrability",
+  "hypothesis": null,
+  "kind": "excludes",
+  "module": "Lean4QIntegrability.Tasks.Relations.HokkyoNonintegrabilityExcludesThreeLocalConservedQuantity",
+  "relation": "HokkyoNonintegrabilityExcludesThreeLocalConservedQuantity",
+  "statement": "Tasks.Relations.HokkyoNonintegrabilityExcludesThreeLocalConservedQuantity.periodic",
+  "to": "ThreeLocalConservedQuantity",
+  "proof_module": "Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityExcludesThreeLocalConservedQuantity.Basic",
+  "proof": "Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityExcludesThreeLocalConservedQuantity.periodic",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
