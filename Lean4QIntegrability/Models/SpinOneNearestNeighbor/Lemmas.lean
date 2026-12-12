@@ -84,8 +84,8 @@ theorem hamiltonian_isHermitian (bc : Boundary) (p : Parameters) (N : ℕ) :
     funext k
     by_cases h : k = j <;> simp [Function.update, h, (potential_isHermitian p).eq]
 
-private theorem site_mem_range {N : ℕ} (j : Fin N) (A : Spin.Mat 2) :
-    Op.site A j ∈ Chain.rangeLE (Fin 3) .periodic N 2 := by
+private theorem site_mem_range (bc : Boundary) {N : ℕ} (j : Fin N) (A : Spin.Mat 2) :
+    Op.site A j ∈ Chain.rangeLE (Fin 3) bc N 2 := by
   let e := Chain.shift j (show 1 ≤ N from j.pos)
   have shifts (i : Fin 1) : e i = j := by
     obtain rfl : i = 0 := Subsingleton.elim _ _
@@ -106,15 +106,23 @@ private theorem site_mem_range {N : ℕ} (j : Fin N) (A : Spin.Mat 2) :
       have ne : i ≠ j := by simpa [shifts] using (off 0).symm
       rw [Finset.prod_eq_zero (Finset.mem_univ i) (by rw [Function.update_of_ne ne, Matrix.one_apply_ne different])]
   rw [← entry]
-  exact Chain.embed_shift_mem_rangeLE j.pos (by decide) (Finset.mem_univ _) _
+  have start : j ∈ bc.starts N 1 := by
+    cases bc
+    · exact Finset.mem_univ _
+    · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, j.isLt⟩
+  exact Chain.embed_shift_mem_rangeLE j.pos (by decide) start _
 
-theorem periodic_range_two (p : Parameters) (N : ℕ) :
-    hamiltonian .periodic p N ∈ Chain.rangeLE (Fin 3) .periodic N 2 := by
+theorem hamiltonian_mem_rangeLE (bc : Boundary) (p : Parameters) (N : ℕ) :
+    hamiltonian bc p N ∈ Chain.rangeLE (Fin 3) bc N 2 := by
   unfold hamiltonian
   apply Submodule.add_mem
   · split
     · exact Chain.translationSum_mem_rangeLE _ le_rfl _
     · exact Submodule.zero_mem _
-  · exact Submodule.sum_mem _ fun j _ => site_mem_range j _
+  · exact Submodule.sum_mem _ fun j _ => site_mem_range bc j _
+
+theorem periodic_range_two (p : Parameters) (N : ℕ) :
+    hamiltonian .periodic p N ∈ Chain.rangeLE (Fin 3) .periodic N 2 :=
+  hamiltonian_mem_rangeLE .periodic p N
 
 end Lean4QIntegrability.SpinOneNearestNeighbor

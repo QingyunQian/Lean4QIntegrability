@@ -29,18 +29,12 @@ The model has a Lean declaration, but the parameter subdomain still needs a Lean
 - `SpinOneNearestNeighbor` / `freeSpins`: $B,\ r=0$, register in [model TOML](catalog/models/spin_one_nearest_neighbor.toml), blocking 2 expected results
 - `SpinOneNearestNeighbor` / `rankOneCommonProjector`: $B,\ r=1,\ C$, register in [model TOML](catalog/models/spin_one_nearest_neighbor.toml), blocking 2 expected results
 
-### Boundaries awaiting formalization
-
-The model or criterion has a Lean formalization that covers only some of its boundaries. Write a Lean declaration for a listed boundary and register it under `[boundaries]` in the TOML so the propositions on that boundary can be generated. Adding a boundary leaves the declarations, propositions and receipts of the other boundaries unchanged. [Submit a Lean model](Lean4QIntegrability/Models/README.md) · [Submit a Lean criterion](Lean4QIntegrability/Criteria/README.md)
-
-- Model `SpinOneNearestNeighbor` / `openFree`, register in [model TOML](catalog/models/spin_one_nearest_neighbor.toml)
-
 ## Models
 
 | Model | ID | Lean declaration by boundary |
 | --- | --- | --- |
 | [Uniform nearest-neighbor spin-1/2 chain](catalog/models/spin_half_nearest_neighbor.md) | `SpinHalfNearestNeighbor` | `periodic` [`SpinHalfNearestNeighbor.periodic`](Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean); `openFree` [`SpinHalfNearestNeighbor.openFree`](Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean) |
-| [Uniform nearest-neighbor spin-1 chain](catalog/models/spin_one_nearest_neighbor.md) | `SpinOneNearestNeighbor` | `periodic` [`SpinOneNearestNeighbor.periodic`](Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean); `openFree` awaiting formalization |
+| [Uniform nearest-neighbor spin-1 chain](catalog/models/spin_one_nearest_neighbor.md) | `SpinOneNearestNeighbor` | `openFree` [`SpinOneNearestNeighbor.openFree`](Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean); `periodic` [`SpinOneNearestNeighbor.periodic`](Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean) |
 | [XXZ chain](catalog/models/xxz.md) | `XXZ` | `periodic` [`XXZ.periodic`](Lean4QIntegrability/Models/XXZ/Basic.lean); `openFree` [`XXZ.openFree`](Lean4QIntegrability/Models/XXZ/Basic.lean) |
 
 ## Criteria
