@@ -1,0 +1,29 @@
+{
+  "target": "SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_chiralFullRankNonaxial",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "8b632477d25de9bf9df29a46e88a3ab56a73157c7daad87588cd0e1477d2dfec",
+  "proof_sha256": "271130ee85d472a1524a85d3f1f1aadc9ec55403c832e586949c8070c353cf23",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 167.6,
+  "boundary": "periodic",
+  "condition": "chiralFullRankNonaxial",
+  "criterion": "NoHigherLocalCharges",
+  "expectation": "holds",
+  "model": "SpinHalfNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges",
+  "scientific_status": "literature_to_adapt",
+  "statement": "Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodic.chiralFullRankNonaxial",
+  "proof_module": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.ChiralFullRankNonaxial",
+  "proof": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodicChiralFullRankNonaxial",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

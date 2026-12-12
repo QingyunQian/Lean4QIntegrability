@@ -1,0 +1,39 @@
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "freeSpins"
+boundary = "periodic"
+expectation = "holds"
+summary = 'In an orthonormal eigenbasis of the Hermitian operator $V$ on $\mathbb C^3$, set $D=\operatorname{diag}(1,-1,0)$. Then $D$ is nonzero, Hermitian, traceless, and commutes with $V$. For $k\ge3$ and $N\ge2k$, the strings $Q_k=D_0\cdots D_{k-1}$ are Hermitian, commute with $H_N$ and pairwise, and are Hilbert–Schmidt orthogonal to $\mathcal L_{N,k-1}$, giving exact range $k>r$ ($r\le1$).'
+summary_zh = '在 $\mathbb C^3$ 上自伴算符 $V$ 的标准正交本征基下令 $D=\operatorname{diag}(1,-1,0)$。则 $D$ 非零、自伴、无迹且与 $V$ 对易。对 $k\ge3$ 和 $N\ge2k$，算符串 $Q_k=D_0\cdots D_{k-1}$ 自伴，与 $H_N$ 对易且两两对易，并与 $\mathcal L_{N,k-1}$ 正交，故确切范围为 $k>r$（$r\le1$）。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "NoHigherLocalCharges"
+condition = "freeSpins"
+boundary = "periodic"
+expectation = "fails"
+summary = 'In an orthonormal eigenbasis of the Hermitian operator $V$, set $D=\operatorname{diag}(1,-1,0)$. Then $D$ is nonzero, Hermitian, traceless, and commutes with $V$. On every ring with $N\ge6$, $Q=D_0D_1D_2$ commutes with $H_N$ and is Hilbert–Schmidt orthogonal to $\mathcal L_{N,2}$, so it has exact range $3>r$ ($r\le1$), refuting the condition at $k=3$.'
+summary_zh = '在自伴算符 $V$ 的标准正交本征基下令 $D=\operatorname{diag}(1,-1,0)$。则 $D$ 非零、自伴、无迹且与 $V$ 对易。在每个 $N\ge6$ 的环上，$Q=D_0D_1D_2$ 与 $H_N$ 对易并与 $\mathcal L_{N,2}$ 正交，确切范围为 $3>r$（$r\le1$），在 $k=3$ 处否定判别条件。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "rankOneCommonProjector"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Let $P$ be an orthogonal projector on $\mathbb C^3$ with $0<\operatorname{rank}P<3$ commuting with $S^n$ and $V$, and put $E=P-(\operatorname{tr}P/3)I_3$. Then $E$ is nonzero, Hermitian, traceless, and commutes with every rank-one bond and with $V$. For $k\ge3$ and $N\ge2k$, $Q_k=E_0\cdots E_{k-1}$ is Hermitian, commutes with $H_N$ and pairwise, and is orthogonal to $\mathcal L_{N,k-1}$, giving exact range $k>2=r$.'
+summary_zh = '取 $\mathbb C^3$ 上与 $S^n$ 和 $V$ 对易、满足 $0<\operatorname{rank}P<3$ 的正交投影 $P$，令 $E=P-(\operatorname{tr}P/3)I_3$。则 $E$ 非零、自伴、无迹，且与每条秩一键及 $V$ 对易。对 $k\ge3$ 和 $N\ge2k$，$Q_k=E_0\cdots E_{k-1}$ 自伴，与 $H_N$ 对易且两两对易，并与 $\mathcal L_{N,k-1}$ 正交，确切范围为 $k>2=r$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "NoHigherLocalCharges"
+condition = "rankOneCommonProjector"
+boundary = "periodic"
+expectation = "fails"
+summary = 'Let $P$ be an orthogonal projector on $\mathbb C^3$ with $0<\operatorname{rank}P<3$ commuting with $S^n$ and $V$, and set $E=P-(\operatorname{tr}P/3)I_3$. Then $E$ is nonzero, Hermitian, traceless, and commutes with every bond and with $V$. On every ring with $N\ge6$, $Q=E_0E_1E_2$ commutes with $H_N$ and is orthogonal to $\mathcal L_{N,2}$, so its exact range is $3>2=r$, refuting the condition at $k=3$.'
+summary_zh = '取 $\mathbb C^3$ 上与 $S^n$ 和 $V$ 对易、满足 $0<\operatorname{rank}P<3$ 的正交投影 $P$，令 $E=P-(\operatorname{tr}P/3)I_3$。则 $E$ 非零、自伴、无迹，且与每条键及 $V$ 对易。在每个 $N\ge6$ 的环上，$Q=E_0E_1E_2$ 与 $H_N$ 对易并与 $\mathcal L_{N,2}$ 正交，确切范围为 $3>2=r$，在 $k=3$ 处否定判别条件。'
+scientific_status = "explicit_witness"

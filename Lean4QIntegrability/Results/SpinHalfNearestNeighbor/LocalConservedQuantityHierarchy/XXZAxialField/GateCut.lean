@@ -208,4 +208,12 @@ theorem sixVertex_regular_cut {n : ℕ} (q : ℂ) (z : Fin (n + 1) → ℂ) (reg
   rw [cut, gateTransfer_head_smul, Matrix.smul_mul, gateTransfer_cut]
 
 
+theorem tail_embed_apply {n : ℕ} (M : Op Spin (Fin n)) (a b : Spin) (s t : Fin n → Spin) :
+    Op.embed (Fin.succEmb _) M (scons a s) (scons b t) = if a = b then M s t else 0 := tail_embed M a b s t
+
+theorem first_mul_tail_apply {n : ℕ} (V : PhysicalGate) (M : Op Spin (Fin (n + 1)))
+    (a b c : Spin) (s : Fin n → Spin) (t : Fin (n + 1) → Spin) :
+    (Op.embed (cutBond (0 : Fin (n + 1))) (checkedGate V) * Op.embed (Fin.succEmb _) M)
+      (scons a (scons b s)) (scons c t) = ∑ x : Spin, V ![a,b] ![x,c] * M (scons x s) t := first_mul_tail V M a b c s t
+
 end Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.XXZAxialField

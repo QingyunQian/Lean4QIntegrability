@@ -1,0 +1,29 @@
+{
+  "target": "XXZ_openFree_zeroField_specializes_SpinHalfNearestNeighbor_symmetricExchange",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "afb476ab980aeeed942716b66357fa178f84e6d5a3b2d82c042cec40e2a49e54",
+  "proof_sha256": "16ae94fba3ac18e5b4058c933b7f97cb0aebfdd74111149ad6d77d9bb0a44957",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 224.03,
+  "boundary": "openFree",
+  "condition": "zeroField",
+  "general_condition": "symmetricExchange",
+  "general_model": "SpinHalfNearestNeighbor",
+  "kind": "specialization",
+  "model": "XXZ",
+  "module": "Lean4QIntegrability.Tasks.Specializations.XXZ",
+  "statement": "Tasks.Specializations.XXZ.openFree.zeroField_to_SpinHalfNearestNeighbor_symmetricExchange",
+  "proof_module": "Lean4QIntegrability.Results.XXZ.Specializations",
+  "proof": "Lean4QIntegrability.Results.XXZ.Specializations.openFreeZeroFieldToSpinHalfSymmetricExchange",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

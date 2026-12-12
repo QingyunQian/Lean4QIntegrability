@@ -270,7 +270,14 @@ class ReceiptTests(unittest.TestCase):
             "both": {
                 "proof": "@b",
                 "proof_module": [P + "Results.B", P + "Results.B2"],
+            },
+            # States its own proposition, so it can import another module beside it.
+            "explicit": {
+                "module": P + "Core.E",
+                "statement": "E.prop",
                 "additional_import": P + "Knowledge.K",
+                "proof": "@e",
+                "proof_module": P + "Results.E",
             },
         }
         generated = {
@@ -292,13 +299,9 @@ class ReceiptTests(unittest.TestCase):
         self.assertEqual(
             proofs(targets, generated),
             {
-                "both": [
-                    P + "Tasks.B",
-                    P + "Knowledge.K",
-                    P + "Results.B",
-                    P + "Results.B2",
-                ],
+                "both": [P + "Tasks.B", P + "Results.B", P + "Results.B2"],
                 "corollary": [P + "Tasks.C", P + "Results.A", P + "Results.B"],
+                "explicit": [P + "Core.E", P + "Knowledge.K", P + "Results.E"],
                 "hand": [P + "Tasks.A", P + "Results.A"],
             },
         )
@@ -572,6 +575,7 @@ class VerifierTargetTests(unittest.TestCase):
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         cls.merge_targets = staticmethod(module.merge_targets)
+        cls.solution_imports = staticmethod(module.solution_imports)
 
     def test_generated_targets_reject_statement_context_overrides(self):
         generated = {"T": {"module": P + "Tasks.T", "statement": "Tasks.T.prop"}}
@@ -580,6 +584,8 @@ class VerifierTargetTests(unittest.TestCase):
             ("module", P + "Results.Fake"),
             ("additional_import", P + "Results.Shadow"),
             ("open", ["FakeNamespace"]),
+            # A field that nothing reads: only the two fields of a proof are admitted.
+            ("proof_modules", [P + "Results.P"]),
         ):
             with self.subTest(field=field):
                 targets = {"T": {"proof": "p", "proof_module": P + "Results.P", field: value}}
@@ -614,6 +620,46 @@ class VerifierTargetTests(unittest.TestCase):
         self.assertEqual(merged["C"]["proof_module"], [P + "Results.A"])
         self.assertEqual(merged["E"]["additional_import"], P + "Knowledge.K")
         self.assertEqual(merged["E"]["open"], ["Extra"])
+
+    def test_a_composed_proof_is_exported_with_the_module_of_its_statement(self):
+        # A corollary under another criterion: its premises are a result under the first
+        # criterion and the relation, and neither imports the module that states it.
+        generated = {
+            "M_D_periodic_all": {
+                "module": P + "Tasks.M.D",
+                "statement": "Tasks.M.D.periodic.all",
+                "proof": "Claim.transfer (P.all) (P.relation)",
+                "proof_modules": [
+                    P + "Core.Catalog.Relation",
+                    P + "Results.M.C",
+                    P + "Results.Relations.CImpliesD",
+                ],
+            }
+        }
+        [target] = self.merge_targets({}, generated).values()
+        self.assertEqual(
+            self.solution_imports(target),
+            [P + "Tasks.M.D", *generated["M_D_periodic_all"]["proof_modules"]],
+        )
+
+    def test_a_registered_proof_is_exported_with_the_imports_of_its_statement(self):
+        target = {
+            "module": P + "Core.E",
+            "statement": "E.prop",
+            "additional_import": P + "Knowledge.K",
+            "proof": "explicit",
+            "proof_module": P + "Results.E",
+        }
+        self.assertEqual(
+            self.solution_imports(target),
+            [P + "Core.E", P + "Knowledge.K", P + "Results.E"],
+        )
+        # A module named on both sides is imported once.
+        target["proof_module"] = [P + "Core.E", P + "Results.E"]
+        self.assertEqual(
+            self.solution_imports(target),
+            [P + "Core.E", P + "Knowledge.K", P + "Results.E"],
+        )
 
 
 if __name__ == "__main__":
