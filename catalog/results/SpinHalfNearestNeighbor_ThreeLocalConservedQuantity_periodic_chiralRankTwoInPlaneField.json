@@ -1,0 +1,29 @@
+{
+  "target": "SpinHalfNearestNeighbor_ThreeLocalConservedQuantity_periodic_chiralRankTwoInPlaneField",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "2e0555837ae29d034161577a8f0704aa692f63e9f62678dc0fb4fcbac624f13a",
+  "proof_sha256": "aed98f9e4d6276cac5e9f098aedbd37bbef5d10a54940e872e506b164a02827c",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 331.66,
+  "boundary": "periodic",
+  "condition": "chiralRankTwoInPlaneField",
+  "criterion": "ThreeLocalConservedQuantity",
+  "expectation": "fails",
+  "model": "SpinHalfNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.ThreeLocalConservedQuantity",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.SpinHalfNearestNeighbor.ThreeLocalConservedQuantity.periodic.chiralRankTwoInPlaneField",
+  "proof_module": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.ThreeLocalConservedQuantity.Periodic",
+  "proof": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.ThreeLocalConservedQuantity.periodicChiralRankTwoInPlaneField",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
