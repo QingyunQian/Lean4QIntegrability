@@ -29,18 +29,12 @@
 - `SpinOneNearestNeighbor` 的 `freeSpins`：$B,\ r=0$，登记到[模型 TOML](catalog/models/spin_one_nearest_neighbor.toml)，2 条预期结果在等它
 - `SpinOneNearestNeighbor` 的 `rankOneCommonProjector`：$B,\ r=1,\ C$，登记到[模型 TOML](catalog/models/spin_one_nearest_neighbor.toml)，2 条预期结果在等它
 
-### 待形式化的边界
-
-模型或判据已有 Lean 表述，但只覆盖了一部分边界。为所列边界写出 Lean 声明，并登记到 TOML 的 `[boundaries]`，该边界上的命题就会自动生成。新增一种边界不改变其他边界上已有的声明、命题和验收记录。写法见[提交模型的 Lean 表述](Lean4QIntegrability/Models/README.zh.md)和[提交判据的 Lean 表述](Lean4QIntegrability/Criteria/README.zh.md)。
-
-- 模型 `SpinOneNearestNeighbor` 的 `openFree`，登记到[模型 TOML](catalog/models/spin_one_nearest_neighbor.toml)
-
 ## 模型
 
 | 模型 | ID | 各边界的 Lean 声明 |
 | --- | --- | --- |
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `SpinHalfNearestNeighbor` | `periodic` [`SpinHalfNearestNeighbor.periodic`](Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean)；`openFree` [`SpinHalfNearestNeighbor.openFree`](Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean) |
-| [均匀最近邻自旋 1 链](catalog/models/spin_one_nearest_neighbor.zh.md) | `SpinOneNearestNeighbor` | `periodic` [`SpinOneNearestNeighbor.periodic`](Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean)；`openFree` 待形式化 |
+| [均匀最近邻自旋 1 链](catalog/models/spin_one_nearest_neighbor.zh.md) | `SpinOneNearestNeighbor` | `openFree` [`SpinOneNearestNeighbor.openFree`](Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean)；`periodic` [`SpinOneNearestNeighbor.periodic`](Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean) |
 | [XXZ 链](catalog/models/xxz.zh.md) | `XXZ` | `periodic` [`XXZ.periodic`](Lean4QIntegrability/Models/XXZ/Basic.lean)；`openFree` [`XXZ.openFree`](Lean4QIntegrability/Models/XXZ/Basic.lean) |
 
 ## 判据

@@ -49,4 +49,9 @@ noncomputable def periodic : Model (ChainFamily .periodic) where
   Param := Parameters
   family := family .periodic
 
+/-- The open chain keeps a single potential even when no bond fits. -/
+noncomputable def openFree : Model (ChainFamily .openFree) where
+  Param := Parameters
+  family := family .openFree
+
 end Lean4QIntegrability.SpinOneNearestNeighbor

@@ -25,7 +25,7 @@ Subdomains: `symmetricExchange`, `nonsymmetricExchange`, `chiralFullRankAxial`, 
 
 ## [Uniform nearest-neighbor spin-1 chain](spin_one_nearest_neighbor.md)
 
-`SpinOneNearestNeighbor` · Lean declaration: `periodic` [`SpinOneNearestNeighbor.periodic`](../../Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean); `openFree` awaiting formalization
+`SpinOneNearestNeighbor` · Lean declaration: `openFree` [`SpinOneNearestNeighbor.openFree`](../../Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean); `periodic` [`SpinOneNearestNeighbor.periodic`](../../Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean)
 
 A spin-1 chain with a general real coupling between eight traceless Hermitian operators on adjacent sites and a uniform single-site potential.
 
