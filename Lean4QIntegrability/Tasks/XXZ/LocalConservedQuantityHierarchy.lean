@@ -10,6 +10,12 @@ namespace Lean4QIntegrability.Tasks.XXZ.LocalConservedQuantityHierarchy
 
 namespace periodic
 
+nonrec abbrev xx : Prop :=
+  Claim XXZ.periodic LocalConservedQuantityHierarchy.periodic XXZ.xx
+
+nonrec abbrev xxx : Prop :=
+  Claim XXZ.periodic LocalConservedQuantityHierarchy.periodic XXZ.xxx
+
 nonrec abbrev zeroField : Prop :=
   Claim XXZ.periodic LocalConservedQuantityHierarchy.periodic XXZ.zeroField
 

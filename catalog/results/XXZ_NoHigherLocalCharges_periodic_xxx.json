@@ -1,0 +1,37 @@
+{
+  "target": "XXZ_NoHigherLocalCharges_periodic_xxx",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "d1ff03a99ad45f516889ab322dccb435de6f6b6826f7ba5b8a625ab84cf32cdb",
+  "proof_sha256": "0a07fb968b4cc8bd626d2faeb7d24292db059dc3580140ad20ee98967dce80ad",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 223.42,
+  "boundary": "periodic",
+  "condition": "xxx",
+  "criterion": "NoHigherLocalCharges",
+  "derived": {
+    "from": "XXZ_NoHigherLocalCharges_periodic_zeroField",
+    "relation": "XXZ_periodic_xxx_specializes_XXZ_zeroField"
+  },
+  "expectation": "fails",
+  "model": "XXZ",
+  "module": "Lean4QIntegrability.Tasks.XXZ.NoHigherLocalCharges",
+  "scientific_status": null,
+  "statement": "Tasks.XXZ.NoHigherLocalCharges.periodic.xxx",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.XXZ.NoHigherLocalCharges.ZeroField",
+    "Lean4QIntegrability.Results.XXZ.Specializations.Periodic"
+  ],
+  "proof": "Claim.specialize (Lean4QIntegrability.Results.XXZ.NoHigherLocalCharges.periodicZeroField) (Lean4QIntegrability.Results.XXZ.Specializations.periodicXXXToZeroField)",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

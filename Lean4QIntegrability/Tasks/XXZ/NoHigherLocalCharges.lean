@@ -10,6 +10,12 @@ namespace Lean4QIntegrability.Tasks.XXZ.NoHigherLocalCharges
 
 namespace periodic
 
+nonrec abbrev xx : Prop :=
+  FailsClaim XXZ.periodic NoHigherLocalCharges.periodic XXZ.xx
+
+nonrec abbrev xxx : Prop :=
+  FailsClaim XXZ.periodic NoHigherLocalCharges.periodic XXZ.xxx
+
 nonrec abbrev zeroField : Prop :=
   FailsClaim XXZ.periodic NoHigherLocalCharges.periodic XXZ.zeroField
 
