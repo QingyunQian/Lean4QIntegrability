@@ -22,6 +22,12 @@ end openFree
 
 namespace periodic
 
+nonrec abbrev xx_to_XXZ_zeroField : Prop :=
+  Model.Specializes XXZ.periodic XXZ.periodic XXZ.xx XXZ.zeroField id
+
+nonrec abbrev xxx_to_XXZ_zeroField : Prop :=
+  Model.Specializes XXZ.periodic XXZ.periodic XXZ.xxx XXZ.zeroField id
+
 nonrec abbrev zeroFieldEasyPlane_to_XXZ_zeroField : Prop :=
   Model.Specializes XXZ.periodic XXZ.periodic XXZ.zeroFieldEasyPlane XXZ.zeroField id
 

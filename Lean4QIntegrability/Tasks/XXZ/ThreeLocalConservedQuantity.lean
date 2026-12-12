@@ -15,6 +15,12 @@ namespace periodic
 nonrec abbrev staggeredField : Prop :=
   NotApplicableClaim (Model.restrictSizes XXZ.periodic XXZ.staggeredFieldSizes) ThreeLocalConservedQuantity.criterion XXZ.staggeredField
 
+nonrec abbrev xx : Prop :=
+  Claim XXZ.periodic ThreeLocalConservedQuantity.criterion XXZ.xx
+
+nonrec abbrev xxx : Prop :=
+  Claim XXZ.periodic ThreeLocalConservedQuantity.criterion XXZ.xxx
+
 nonrec abbrev zeroField : Prop :=
   Claim XXZ.periodic ThreeLocalConservedQuantity.criterion XXZ.zeroField
 
