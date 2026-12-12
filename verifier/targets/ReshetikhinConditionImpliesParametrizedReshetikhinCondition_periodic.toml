@@ -1,0 +1,2 @@
+proof_module = "Lean4QIntegrability.Results.Relations.ReshetikhinConditionImpliesParametrizedReshetikhinCondition.Periodic"
+proof = "Lean4QIntegrability.Results.Relations.ReshetikhinConditionImpliesParametrizedReshetikhinCondition.periodic"

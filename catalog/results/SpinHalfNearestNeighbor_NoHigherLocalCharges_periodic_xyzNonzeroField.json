@@ -1,0 +1,29 @@
+{
+  "target": "SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_xyzNonzeroField",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "242dc1235dbf2f78b1f2e2c5176c5459a25470f7e1503fe4b0ed6cf6107029ce",
+  "proof_sha256": "8e0d78c5219e9a7812ff1e4ed9469fe44b5518fddb77f0b44803783e6a669138",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 264.03,
+  "boundary": "periodic",
+  "condition": "xyzNonzeroField",
+  "criterion": "NoHigherLocalCharges",
+  "expectation": "holds",
+  "model": "SpinHalfNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges",
+  "scientific_status": "known_theorem",
+  "statement": "Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodic.xyzNonzeroField",
+  "proof_module": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.XYZNonzeroField",
+  "proof": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodicXYZNonzeroField",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

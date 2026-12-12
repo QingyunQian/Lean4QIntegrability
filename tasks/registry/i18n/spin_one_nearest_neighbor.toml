@@ -1,0 +1,15 @@
+["SpinOneNearestNeighbor/periodic/freeSpins/LocalConservedQuantityHierarchy/summary"]
+en = "7341a416ae28bd310119901a05fea243c4cdfcccb845c155209089c8ad07cfbd"
+zh = "619db9cb30a8e9b58f63f2dd465a83481cabf31ae1713c597fe3a3dd12b8988f"
+
+["SpinOneNearestNeighbor/periodic/freeSpins/NoHigherLocalCharges/summary"]
+en = "20323b2976c28b488cb0960f8851e0d16e9f7d71aff390f1edfba2c5e93412b8"
+zh = "0cabce2c131e67401c0cecc7aab3b9fb44070da6bd9e205528832bed2af0a297"
+
+["SpinOneNearestNeighbor/periodic/rankOneCommonProjector/LocalConservedQuantityHierarchy/summary"]
+en = "6ec6d37f990fd37aa0f2640096d180aab32d71be86a27e775881be53b8d98012"
+zh = "02105e91533321d77234abfe8c13f4c02fee349ce1819446ba028b96e2d5bb29"
+
+["SpinOneNearestNeighbor/periodic/rankOneCommonProjector/NoHigherLocalCharges/summary"]
+en = "40c9414d64a4fab8369599d4228cf79d5470af79c26a4c3959f71f69700baf95"
+zh = "c9b460049d492eeb9b87945a5fed5f40e883e4d318e379579ea596704ad64e39"

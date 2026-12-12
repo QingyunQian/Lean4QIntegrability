@@ -89,9 +89,9 @@ Each standard form is the Hamiltonian of this model with the exact condition of 
 | Subdomain ID | Name | Standard form | Parameter values |
 | --- | --- | --- | --- |
 | `zeroField` | Zero-field XXZ chain | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+\Delta Z_jZ_{j+1}\bigr)$ | Any real $\Delta$ |
-| `xx` | XX chain | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}\bigr)$ | None |
-| `xxx` | XXX chain | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+Z_jZ_{j+1}\bigr)$ | None |
-| `zeroFieldEasyPlane` | Zero-field XXZ chain in the easy-plane regime | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+\cos\gamma\,Z_jZ_{j+1}\bigr)$ | $0<\gamma<\pi$, that is $-1<\Delta<1$ |
+| ↳ `xx` | XX chain | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}\bigr)$ | None |
+| ↳ `xxx` | XXX chain | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+Z_jZ_{j+1}\bigr)$ | None |
+| ↳ `zeroFieldEasyPlane` | Zero-field XXZ chain in the easy-plane regime | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+\cos\gamma\,Z_jZ_{j+1}\bigr)$ | $0<\gamma<\pi$, that is $-1<\Delta<1$ |
 | `staggeredField` | XXZ chain in a staggered longitudinal field | $H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+\Delta Z_jZ_{j+1}+(-1)^jh_\mathrm{s}Z_j\bigr)$ | $\Delta\ne0$, $h_\mathrm{s}\ne0$, even $N$ |
 
 ## Known symmetries and conserved quantities

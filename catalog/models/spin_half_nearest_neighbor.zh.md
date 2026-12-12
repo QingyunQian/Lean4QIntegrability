@@ -104,23 +104,29 @@ $$
 
 本节只帮助阅读。它在 Lean 中没有对应物，两种复核都不读它。子域由「参数与子域」中的精确条件定义。
 
-所有格点共同旋转自旋坐标轴是 $H_N$ 的一个幺正变换。它把 $J$ 换成 $RJR^{\mathsf T}$，把 $\mathbf b$ 换成 $R\mathbf b$，其中 $R$ 是旋转矩阵，各子域的条件在这个变换下不变。在下表的每一行，一组参数属于该行的子域，当且仅当存在一个旋转把它化为所列的标准形，且取值在最后一列允许的范围内。最后一列没有限制的系数任取实数。$J$ 对称时，旋转把交换矩阵化为对角形。在 `nonsymmetricExchange` 一行，旋转把 $J$ 的对称部分化为对角形，$\boldsymbol\sigma_j=(X_j,Y_j,Z_j)$，向量 $\mathbf D\in\mathbb R^3$ 记录旋转后矩阵的反对称部分，$D_z=(J_{xy}-J_{yx})/2$，其余分量由下标轮换得到。
+所有格点共同旋转自旋坐标轴是 $H_N$ 的一个幺正变换。它把 $J$ 换成 $RJR^{\mathsf T}$，把 $\mathbf b$ 换成 $R\mathbf b$，其中 $R$ 是旋转矩阵，各子域的条件在这个变换下不变。在下表给出标准形的每一行，一组参数属于该行的子域，当且仅当存在一个旋转把它化为所列的标准形，且取值在最后一列允许的范围内。最后一列没有限制的系数任取实数。$J$ 对称时，旋转把交换矩阵化为对角形。在 `nonsymmetricExchange` 一行，旋转把 $J$ 的对称部分化为对角形，$\boldsymbol\sigma_j=(X_j,Y_j,Z_j)$，向量 $\mathbf D\in\mathbb R^3$ 记录旋转后矩阵的反对称部分，$D_z=(J_{xy}-J_{yx})/2$，其余分量由下标轮换得到。在 `chiralFullRankAxial`、`chiralPlanarNormalField` 和 `chiralRankTwoInPlaneField` 三行，$\mathbf D$ 是 $J$ 的对称部分的特征向量，所以旋转还可以把它转到 $z$ 轴上，得到 $\mathbf D=(0,0,D)$。在 `chiralRankOneInPlaneField` 一行，旋转把 $J$ 的像转到 $x$ 轴上，把 $J^{\mathsf T}$ 的像转进 $xz$ 平面，于是除 $J_{xx}$ 和 $J_{xz}$ 外的矩阵元都为零。`chiralFullRankNonaxial` 和 `rankTwoDifferentKernels` 两个子域没有单一的常用形式，它们的行只给出名称。
 
 | 子域 ID | 名称 | 标准形 | 参数取值 |
 | --- | --- | --- | --- |
 | `symmetricExchange` | 对称交换，任意磁场 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+h_xX_j+h_yY_j+h_zZ_j\bigr)$ | 六个系数任取实数 |
+| ↳ `freeSpins` | 自由自旋 | $H_N=\sum_jh\,Z_j$ | $h$ 任取实数 |
+| ↳ `isingLongitudinal` | 纵场 Ising 链 | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+h\,Z_j\bigr)$ | $J\ne0$，$h$ 任取实数 |
+| ↳ `isingTransverse` | 横场 Ising 链 | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+h\,X_j\bigr)$ | $J\ne0$，$h\ne0$ |
+| ↳ `isingMixed` | 混合场 Ising 链 | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+h_xX_j+h_zZ_j\bigr)$ | $J\ne0$，$h_x\ne0$，$h_z\ne0$ |
+| ↳ `xyNormalField` | XY 链，磁场垂直于交换平面 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+h\,Z_j\bigr)$ | $J_x\ne0$，$J_y\ne0$，$h$ 任取实数 |
+| ↳ `xyInPlaneComponent` | XY 链，磁场有面内分量 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+h_xX_j+h_yY_j+h_zZ_j\bigr)$ | $J_x\ne0$，$J_y\ne0$，$(h_x,h_y)\ne(0,0)$，$h_z$ 任取实数 |
+| ↳ `xxx` | XXX 链，任意磁场 | $H_N=\sum_j\bigl(J(X_jX_{j+1}+Y_jY_{j+1}+Z_jZ_{j+1})+h\,Z_j\bigr)$ | $J\ne0$，$h$ 任取实数 |
+| ↳ `xxzAxialField` | XXZ 链，磁场沿对称轴 | $H_N=\sum_j\bigl(J(X_jX_{j+1}+Y_jY_{j+1})+J_zZ_jZ_{j+1}+h\,Z_j\bigr)$ | $J\ne0$，$J_z\ne0$，$J_z\ne J$，$h$ 任取实数 |
+| ↳ `xxzOffAxisField` | XXZ 链，磁场偏离对称轴 | $H_N=\sum_j\bigl(J(X_jX_{j+1}+Y_jY_{j+1})+J_zZ_jZ_{j+1}+h_xX_j+h_zZ_j\bigr)$ | $J\ne0$，$J_z\ne0$，$J_z\ne J$，$h_x\ne0$，$h_z$ 任取实数 |
+| ↳ `xyzZeroField` | XYZ 链，零场 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}\bigr)$ | $J_x,J_y,J_z$ 都不为零且互不相等 |
+| ↳ `xyzNonzeroField` | XYZ 链，非零磁场 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+h_xX_j+h_yY_j+h_zZ_j\bigr)$ | $J_x,J_y,J_z$ 都不为零且互不相等，$(h_x,h_y,h_z)\ne(0,0,0)$ |
 | `nonsymmetricExchange` | 含 Dzyaloshinskii–Moriya 项的交换 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+\mathbf D\cdot(\boldsymbol\sigma_j\times\boldsymbol\sigma_{j+1})+h_xX_j+h_yY_j+h_zZ_j\bigr)$ | $\mathbf D\ne0$ |
-| `freeSpins` | 自由自旋 | $H_N=\sum_jh\,Z_j$ | $h$ 任取实数 |
-| `isingLongitudinal` | 纵场 Ising 链 | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+h\,Z_j\bigr)$ | $J\ne0$，$h$ 任取实数 |
-| `isingTransverse` | 横场 Ising 链 | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+h\,X_j\bigr)$ | $J\ne0$，$h\ne0$ |
-| `isingMixed` | 混合场 Ising 链 | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+h_xX_j+h_zZ_j\bigr)$ | $J\ne0$，$h_x\ne0$，$h_z\ne0$ |
-| `xyNormalField` | XY 链，磁场垂直于交换平面 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+h\,Z_j\bigr)$ | $J_x\ne0$，$J_y\ne0$，$h$ 任取实数 |
-| `xyInPlaneComponent` | XY 链，磁场有面内分量 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+h_xX_j+h_yY_j+h_zZ_j\bigr)$ | $J_x\ne0$，$J_y\ne0$，$(h_x,h_y)\ne(0,0)$，$h_z$ 任取实数 |
-| `xxx` | XXX 链，任意磁场 | $H_N=\sum_j\bigl(J(X_jX_{j+1}+Y_jY_{j+1}+Z_jZ_{j+1})+h\,Z_j\bigr)$ | $J\ne0$，$h$ 任取实数 |
-| `xxzAxialField` | XXZ 链，磁场沿对称轴 | $H_N=\sum_j\bigl(J(X_jX_{j+1}+Y_jY_{j+1})+J_zZ_jZ_{j+1}+h\,Z_j\bigr)$ | $J\ne0$，$J_z\ne0$，$J_z\ne J$，$h$ 任取实数 |
-| `xxzOffAxisField` | XXZ 链，磁场偏离对称轴 | $H_N=\sum_j\bigl(J(X_jX_{j+1}+Y_jY_{j+1})+J_zZ_jZ_{j+1}+h_xX_j+h_zZ_j\bigr)$ | $J\ne0$，$J_z\ne0$，$J_z\ne J$，$h_x\ne0$，$h_z$ 任取实数 |
-| `xyzZeroField` | XYZ 链，零场 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}\bigr)$ | $J_x,J_y,J_z$ 都不为零且互不相等 |
-| `xyzNonzeroField` | XYZ 链，非零磁场 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+h_xX_j+h_yY_j+h_zZ_j\bigr)$ | $J_x,J_y,J_z$ 都不为零且互不相等，$(h_x,h_y,h_z)\ne(0,0,0)$ |
+| ↳ `chiralFullRankAxial` | 含轴向 Dzyaloshinskii–Moriya 项的 XXZ 型链，磁场沿该轴 | $H_N=\sum_j\bigl(J(X_jX_{j+1}+Y_jY_{j+1})+J_zZ_jZ_{j+1}+D(X_jY_{j+1}-Y_jX_{j+1})+h\,Z_j\bigr)$ | $D\ne0$，$J_z\ne0$，$J$ 和 $h$ 任取实数 |
+| ↳ `chiralFullRankNonaxial` | 含 Dzyaloshinskii–Moriya 项的满秩交换，非正规或磁场偏离其轴 | 无 | 无 |
+| ↳ `chiralPlanarNormalField` | 含法向 Dzyaloshinskii–Moriya 项的平面交换，磁场垂直于交换平面 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+D(X_jY_{j+1}-Y_jX_{j+1})+h\,Z_j\bigr)$ | $D\ne0$，$J_x$、$J_y$ 和 $h$ 任取实数 |
+| ↳ `rankTwoDifferentKernels` | 左右零空间不同的秩二交换，任意磁场 | 无 | 无 |
+| ↳ `chiralRankOneInPlaneField` | 两个不同方向之间的秩一交换，磁场在二者张成的平面内有分量 | $H_N=\sum_j\bigl(J_{xx}X_jX_{j+1}+J_{xz}X_jZ_{j+1}+h_xX_j+h_yY_j+h_zZ_j\bigr)$ | $J_{xz}\ne0$，$(h_x,h_z)\ne(0,0)$，$J_{xx}$ 和 $h_y$ 任取实数 |
+| ↳ `chiralRankTwoInPlaneField` | 含法向 Dzyaloshinskii–Moriya 项的平面交换，磁场有面内分量 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+D(X_jY_{j+1}-Y_jX_{j+1})+h_xX_j+h_yY_j+h_zZ_j\bigr)$ | $D\ne0$，$J_xJ_y+D^2\ne0$，$(h_x,h_y)\ne(0,0)$，$h_z$ 任取实数 |
 
 ## 来源与依据
 

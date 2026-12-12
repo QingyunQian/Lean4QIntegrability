@@ -85,17 +85,19 @@ $$
 
 本节只帮助阅读。它在 Lean 中没有对应物，两种复核都不读它。子域由「参数与子域」中的精确条件定义。
 
-所有格点共同旋转自旋坐标轴是 $H_N$ 的一个幺正变换。在 `symmetricBilinear` 内，它把 $J$ 换成 $RJR^{\mathsf T}$，其中 $R$ 是旋转矩阵，把 $V$ 换成另一个无迹厄米的单点算符，下面各行的条件在这个变换下不变。一组参数属于某个子域，当且仅当存在一个旋转把它化为该子域一行的标准形，且取值在最后一列允许的范围内。旋转把 $J$ 化为对角形。各行中 $X,Y,Z$ 是自旋 1 算符，$V_j$ 是同一个无迹厄米算符 $V$ 作用在格点 $j$ 上，最后一列没有限制时任取。基矢 $\lvert0\rangle,\lvert1\rangle,\lvert2\rangle$ 取自单点自由度目录。子域 `nonsymmetricExchange` 和 `symmetricMultipolar` 没有单一的常用形式，表中不列。
+所有格点共同旋转自旋坐标轴是 $H_N$ 的一个幺正变换。在 `symmetricBilinear` 内，它把 $J$ 换成 $RJR^{\mathsf T}$，其中 $R$ 是旋转矩阵，把 $V$ 换成另一个无迹厄米的单点算符，下面各行的条件在这个变换下不变。若某个子域的一行给出标准形，一组参数属于该子域，当且仅当存在一个旋转把它化为这个标准形，且取值在最后一列允许的范围内。旋转把 $J$ 化为对角形。各行中 $X,Y,Z$ 是自旋 1 算符，$V_j$ 是同一个无迹厄米算符 $V$ 作用在格点 $j$ 上，最后一列没有限制时任取。基矢 $\lvert0\rangle,\lvert1\rangle,\lvert2\rangle$ 取自单点自由度目录。子域 `nonsymmetricExchange` 和 `symmetricMultipolar` 没有单一的常用形式，它们的行只给出名称。
 
 | 子域 ID | 名称 | 标准形 | 参数取值 |
 | --- | --- | --- | --- |
+| `nonsymmetricExchange` | 随键方向反转而改变的耦合 | 无 | 无 |
+| `symmetricMultipolar` | 含四极项的反射对称耦合 | 无 | 无 |
 | `symmetricBilinear` | 偶极交换加单点势 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+V_j\bigr)$ | $J_x,J_y,J_z$ 任取实数 |
-| `freeSpins` | 相互独立的格点 | $H_N=\sum_jV_j$ | $V$ 任取 |
-| `rankOneCommonProjector` | Ising 型交换，有守恒的局域扇区 | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+V_j\bigr)$ | $J\ne0$，且 $\lvert0\rangle,\lvert1\rangle,\lvert2\rangle$ 中有一个是 $V$ 的本征矢 |
-| `rankOneNoCommonProjector` | Ising 型交换，没有守恒的局域扇区 | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+V_j\bigr)$ | $J\ne0$，且 $\lvert0\rangle,\lvert1\rangle,\lvert2\rangle$ 都不是 $V$ 的本征矢 |
-| `rankTwoEqualMagnitude` | XY 型交换，两个强度大小相等 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+V_j\bigr)$ | $J_x\ne0$，$J_y=\pm J_x$ |
-| `rankTwoUnequalMagnitude` | XY 型交换，两个强度大小不等 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+V_j\bigr)$ | $J_x\ne0$，$J_y\ne0$，$J_x^2\ne J_y^2$ |
-| `rankThree` | 满秩偶极交换 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+V_j\bigr)$ | $J_x,J_y,J_z$ 都不为零 |
+| ↳ `freeSpins` | 相互独立的格点 | $H_N=\sum_jV_j$ | $V$ 任取 |
+| ↳ `rankOneCommonProjector` | Ising 型交换，有守恒的局域扇区 | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+V_j\bigr)$ | $J\ne0$，且 $\lvert0\rangle,\lvert1\rangle,\lvert2\rangle$ 中有一个是 $V$ 的本征矢 |
+| ↳ `rankOneNoCommonProjector` | Ising 型交换，没有守恒的局域扇区 | $H_N=\sum_j\bigl(J\,Z_jZ_{j+1}+V_j\bigr)$ | $J\ne0$，且 $\lvert0\rangle,\lvert1\rangle,\lvert2\rangle$ 都不是 $V$ 的本征矢 |
+| ↳ `rankTwoEqualMagnitude` | XY 型交换，两个强度大小相等 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+V_j\bigr)$ | $J_x\ne0$，$J_y=\pm J_x$ |
+| ↳ `rankTwoUnequalMagnitude` | XY 型交换，两个强度大小不等 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+V_j\bigr)$ | $J_x\ne0$，$J_y\ne0$，$J_x^2\ne J_y^2$ |
+| ↳ `rankThree` | 满秩偶极交换 | $H_N=\sum_j\bigl(J_xX_jX_{j+1}+J_yY_jY_{j+1}+J_zZ_jZ_{j+1}+V_j\bigr)$ | $J_x,J_y,J_z$ 都不为零 |
 
 ## 等价关系与相关模型
 

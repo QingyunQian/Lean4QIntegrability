@@ -109,4 +109,16 @@ public theorem lie_add_lower_iff {H : ChainFamily .periodic} {h : Op (Fin H.dim)
   rw [← density.2 N allowed two, lie_add]
   exact Submodule.add_mem_iff_left _ (bond_sum_lie_mem two h low)
 
+/-- The subinterval starting at a prescribed offset inside a larger window. -/
+@[expose] public def Subwindow.within (p : ℕ) (fits : p + m ≤ n) : Fin m ↪ Fin n :=
+  (Fin.natAddEmb p).trans (Fin.castLEEmb fits)
+
+/-- A subinterval embedding followed by a periodic placement is a placement
+whose start is displaced by the same offset. -/
+public theorem Subwindow.embed_within (j : Fin N) (hn : n ≤ N) (p : ℕ) (fits : p + m ≤ n)
+    (A : Op (Fin d) (Fin m)) :
+    Op.embed (shift j hn) (Op.embed (Subwindow.within p fits) A) =
+      Op.embed (shift (offset j p) (by omega : m ≤ N)) A :=
+  Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges.embed_within j hn p fits A
+
 end Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges
