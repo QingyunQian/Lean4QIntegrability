@@ -165,8 +165,8 @@ condition = "chiralPlanarNormalField"
 boundary = "openFree"
 expectation = "holds"
 scientific_status = "explicit_witness"
-summary = 'Rotate the common null vector to $Z$, leaving a nonsymmetric planar block $J_{XY}$ and field $h_zZ$. In open Majorana form $H_N=\frac{i}{2}\sum_{a,b}A_{ab}c_ac_b$, the superdiagonal block $T$ has $\mathrm{tr}(T)\ne0$, so $T^{2k+1}\ne0$ for all $k\ge1$; thus $Q_k=\frac{i}{2}\sum_{a,b}(A^{2k+1})_{ab}c_ac_b$ give a commuting Hermitian hierarchy of exact ranges $2k+2>r=2$ at $N\ge2(2k+2)$.'
-summary_zh = '将共同零向量旋至 $Z$，余下非对称平面块 $J_{XY}$ 与磁场 $h_zZ$。在开放链 Majorana 形式 $H_N=\frac{i}{2}\sum_{a,b}A_{ab}c_ac_b$ 中，超对角块 $T$ 有 $\mathrm{tr}(T)\ne0$，故对所有 $k\ge1$ 有 $T^{2k+1}\ne0$；$Q_k=\frac{i}{2}\sum_{a,b}(A^{2k+1})_{ab}c_ac_b$ 在 $N\ge2(2k+2)$ 时确切范围为 $2k+2>r=2$。'
+summary = 'Rotate the common null vector to $Z$, leaving a nonsymmetric planar block $J_{XY}$ and field $h_zZ$. In open Majorana form $H_N=\frac{i}{2}\sum_{a,b}A_{ab}c_ac_b$, the superdiagonal block $T$ has $\mathrm{tr}(T)\ne0$, so $T^{2k+1}\ne0$ for all $k\ge1$; thus $Q_k=\frac{i}{2}\sum_{a,b}(A^{2k+1})_{ab}c_ac_b$ form a commuting hierarchy of Hermitian conserved charges with exact ranges $2k+2>r=2$ at $N\ge2(2k+2)$.'
+summary_zh = '将共同零向量旋至 $Z$，余下非对称平面块 $J_{XY}$ 与磁场 $h_zZ$。在开放链 Majorana 形式 $H_N=\frac{i}{2}\sum_{a,b}A_{ab}c_ac_b$ 中，超对角块 $T$ 有 $\mathrm{tr}(T)\ne0$，故对所有 $k\ge1$ 有 $T^{2k+1}\ne0$；从而 $Q_k=\frac{i}{2}\sum_{a,b}(A^{2k+1})_{ab}c_ac_b$ 构成两两对易的自伴守恒量层级，在 $N\ge2(2k+2)$ 时确切范围为 $2k+2>r=2$。'
 
 [[task]]
 model = "SpinHalfNearestNeighbor"
