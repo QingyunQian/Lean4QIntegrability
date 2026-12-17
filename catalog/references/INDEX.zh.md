@@ -103,6 +103,9 @@
 
 引用它的表述：[XXZ 链](../models/xxz.zh.md)
 
+引用它的预期结果：
+- [`XXZ` × `zeroField` × `RegularTwoParameterRMatrix`（`periodic`），体相六顶点权重与 Yang–Baxter 方程，式 (2.2)–(2.4)](https://arxiv.org/html/0707.1995#S2.E2)
+
 ## Kulish & Sklyanin 1982
 
 `Kulish1982` · P. P. Kulish、E. K. Sklyanin. *Quantum spectral transform method. Recent developments*. Integrable Quantum Field Theories (1982). · [doi:10.1007/3-540-11190-5_8](https://doi.org/10.1007/3-540-11190-5_8)

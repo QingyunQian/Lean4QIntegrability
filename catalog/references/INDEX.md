@@ -103,6 +103,9 @@ Formulas and theorems are numbered as in: arXiv v1.
 
 Cited by: [XXZ chain](../models/xxz.md)
 
+Expected results:
+- [`XXZ` × `zeroField` × `RegularTwoParameterRMatrix` (`periodic`), Bulk six-vertex weights and Yang–Baxter equation, Eqs. (2.2)–(2.4)](https://arxiv.org/html/0707.1995#S2.E2)
+
 ## Kulish & Sklyanin 1982
 
 `Kulish1982` · P. P. Kulish and E. K. Sklyanin. *Quantum spectral transform method. Recent developments*. Integrable Quantum Field Theories (1982). · [doi:10.1007/3-540-11190-5_8](https://doi.org/10.1007/3-540-11190-5_8)
