@@ -2,7 +2,7 @@
 
 [English](no_higher_local_charges.md) | 中文
 
-稳定 ID 为 `NoHigherLocalCharges`，标签为不可积。对于有限程链族，如果固定任意局域范围后，在所有足够长的链上，该范围内的每个守恒量都可以写成若干项之和，且每一项都落在 Hamiltonian 的相互作用范围内，则称该链族满足本判据。
+稳定 ID 为 `NoHigherLocalCharges`，标签为不可积。对于有限程链族，如果固定任意局域范围后，在所有足够长的链上，该范围内的每个守恒量都可以写成若干项之和，且每一项都落在哈密顿量的相互作用范围内，则称该链族满足本判据。
 
 ## 判别条件
 
@@ -18,7 +18,7 @@ $$
 [H_N,Q]=0\ \Longrightarrow\ Q\in\mathcal L_{N,r}.
 $$
 
-固定范围上界 $k>r$。链长达到某个可依赖于链族和 $k$ 的阈值后，每个 $k$ 局域守恒量（`localCharge`）都必须能分解为每项至多跨越 $r$ 个连续格点的和。在每个这样的链长上，同一阈值适用于所有候选算符 $Q$，包括系数随位置变化的算符和支撑位于链端附近的算符。判据允许确切范围至多为 $r$ 的守恒量，其中也可以有独立于恒等算符和 Hamiltonian 的守恒量。
+固定范围上界 $k>r$。链长达到某个可依赖于链族和 $k$ 的阈值后，每个 $k$ 局域守恒量（`localCharge`）都必须能分解为每项至多跨越 $r$ 个连续格点的和。在每个这样的链长上，同一阈值适用于所有候选算符 $Q$，包括系数随位置变化的算符和支撑位于链端附近的算符。判据允许确切范围至多为 $r$ 的守恒量，其中也可以有独立于恒等算符和哈密顿量的守恒量。
 
 ## 适用范围
 
@@ -32,7 +32,7 @@ $$
 
 1. 允许的正链长集合 $\Lambda$ 无上界。所有格点和链长共用单点空间 $V=\mathbb C^d$，其维数固定且有限，满足 $d\ge2$。每个 $H_N$ 都是完整张量积空间 $V^{\otimes N}$ 上的自伴算符。这涵盖任意固定的正整数或半整数自旋 $s$，此时 $d=2s+1$。
 2. 存在有限整数 $t\ge0$，使得对所有足够大的允许链长都有 $H_N\in\mathcal L_{N,t}$。耦合可以随位置变化。$H_N$ 和 $Q$ 都可以不具备平移对称性。
-3. 定义区间和计算对易子中的完整 $H_N$ 时使用同一种边界条件。周期链上的区间可以跨过首尾相连的键，开链上的区间必须位于链的两端之内。首尾键的扭转或端点上的外场都通过修正后的 Hamiltonian 进入对易子。每种边界分别给出一个链族。
+3. 定义区间和计算对易子中的完整 $H_N$ 时使用同一种边界条件。周期链上的区间可以跨过首尾相连的键，开链上的区间必须位于链的两端之内。首尾键的扭转或端点上的外场都通过修正后的哈密顿量进入对易子。每种边界分别给出一个链族。
 
 ## 测试用例
 
@@ -48,15 +48,15 @@ Mizuki Sanatani、Yuuya Chiba 和 Naoto Shiraishi 用「不存在确切范围为
 
 对于任意自旋的均匀各向同性最近邻链，Naoto Shiraishi 和 Mizuki Sanatani 的二分定理在不可积分支上排除了确切范围满足 $3\le\ell\le N/2-1$ 的守恒量，因此给出 $B=2k+2$。[`Shiraishi2026`，式 (2) 后的主定理](https://arxiv.org/html/2504.14315v4#S0.E2)
 
-对于交换耦合、纵场和横场均非零的自旋 1/2 混合场 Ising 链，Yuuya Chiba 分别在周期边界和开边界下证明了相应的排除结论。将判据用于其他 Hamiltonian 或边界时，需要对相应链族证明判别条件。[`Chiba2024`，第 III、V 节，式 (11)、(132)](https://arxiv.org/pdf/2307.16703v3)
+对于交换耦合、纵场和横场均非零的自旋 1/2 混合场 Ising 链，Yuuya Chiba 分别在周期边界和开边界下证明了相应的排除结论。将判据用于其他哈密顿量或边界时，需要对相应链族证明判别条件。[`Chiba2024`，第 III、V 节，式 (11)、(132)](https://arxiv.org/pdf/2307.16703v3)
 
 ## Lean 对照
 
 | 表述 | Lean 声明 |
 | --- | --- |
-| 适用范围 | `Applicable` 要求单点维数至少为二、允许链长无上界、每个允许链长上的 Hamiltonian 自伴，且在足够长的链上存在统一的有限作用范围上界。`ChainFamily` 给出正链长和完整张量积上的算符空间。 |
-| 相互作用范围 | `EventualRange H t` 表示在所有足够大的允许链长上，完整 Hamiltonian 都属于上界为 $t$ 的 `Chain.rangeLE` 空间。`IsInteractionRange H r` 要求 $r$ 为这样的最小上界。 |
-| 判别条件 | `Satisfies` 使用这个最小上界，然后依次量化每个 $k>r$、阈值 $B$、满足 $N\ge B$ 的允许链长以及所有算符 $Q$。`Chain.IsLocalCharge` 检查算符是否属于所选边界的局域空间并与 Hamiltonian 对易。结论要求 $Q$ 属于上界为 $r$ 的局域空间。 |
-| 测试用例 | `of_half_size_window` 取 $B=2k$。`not_of_cofinal_range_three` 使用任意大链长上的确切三程守恒量。`zero_interaction_range` 和 `zero_fails` 分别给出零 Hamiltonian 的作用范围和单格点反例。 |
+| 适用范围 | `Applicable` 要求单点维数至少为二、允许链长无上界、每个允许链长上的哈密顿量自伴，且在足够长的链上存在统一的有限作用范围上界。`ChainFamily` 给出正链长和完整张量积上的算符空间。 |
+| 相互作用范围 | `EventualRange H t` 表示在所有足够大的允许链长上，完整哈密顿量都属于上界为 $t$ 的 `Chain.rangeLE` 空间。`IsInteractionRange H r` 要求 $r$ 为这样的最小上界。 |
+| 判别条件 | `Satisfies` 使用这个最小上界，然后依次量化每个 $k>r$、阈值 $B$、满足 $N\ge B$ 的允许链长以及所有算符 $Q$。`Chain.IsLocalCharge` 检查算符是否属于所选边界的局域空间并与哈密顿量对易。结论要求 $Q$ 属于上界为 $r$ 的局域空间。 |
+| 测试用例 | `of_half_size_window` 取 $B=2k$。`not_of_cofinal_range_three` 使用任意大链长上的确切三程守恒量。`zero_interaction_range` 和 `zero_fails` 分别给出零哈密顿量的作用范围和单格点反例。 |
 
 登记的两个声明为 `NoHigherLocalCharges.periodic` 和 `NoHigherLocalCharges.openFree`。二者将同一谓词分别用于链族指定的边界。[判据定义](../../Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean) · [测试用例证明](../../Lean4QIntegrability/Criteria/NoHigherLocalCharges/Examples.lean) · [登记文件](no_higher_local_charges.toml)

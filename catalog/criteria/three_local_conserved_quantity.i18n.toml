@@ -8,7 +8,7 @@ zh = "5904cf407ede5e2c139c9ecc7ec615d24bb92fe7119f90f70a3fe0150b86b304"
 
 ["/conserved-quantity-of-exact-range-three/scope"]
 en = "c5c4a1e0d32a97b1e8bdddcb65bde1863849d070cb194e48c18684d401f5e8e7"
-zh = "ea845d7e0688b5a323f237ff0d3f32de4c93c2ab4ecfbed5067edf867fdb836e"
+zh = "dd582126f9b46a47dc021ea8237ca807351d97405a951d4ae2c0df95834731a4"
 
 ["/conserved-quantity-of-exact-range-three/test-cases"]
 en = "b542cf12245a42b74fbaf70c59ee332faacf92a613168aca3ec167b6c8511292"
@@ -20,4 +20,4 @@ zh = "aa837fce6afa40f342277d6d8e0931da5967d4dfac2346bf9d71cb854045b586"
 
 ["/conserved-quantity-of-exact-range-three/lean-correspondence"]
 en = "de1dac9c5feaeca30883270c4c59cdfd11e0daf915d3b13ddcb69928cae9a623"
-zh = "457b108807f324789b95d777353c18ea8d6b040263e2a8ad446aba6640f7b1eb"
+zh = "0117c96ab2a31ab8b15bfd4824590925531914dd68229bcf82e38cde5c14ffba"

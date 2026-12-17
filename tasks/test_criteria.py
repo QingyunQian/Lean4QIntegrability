@@ -825,7 +825,7 @@ OVERVIEW_MODEL_ZH = """# 示例链
 
 稳定 ID 为 `M`。最近邻耦合加外场。
 
-## Hamiltonian
+## 哈密顿量
 
 $$
 H_N=\\sum_j\\bigl(JZ_jZ_{j+1}+hX_j\\bigr)

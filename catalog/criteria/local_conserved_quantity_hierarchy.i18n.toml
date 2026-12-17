@@ -8,7 +8,7 @@ zh = "0655ed177e6b304d7352435fb02e75cd95b328e1fd7c6569d3d0a214d65d06a7"
 
 ["/hierarchy-of-commuting-local-conserved-quantities/scope"]
 en = "bc869111a35a987be7a98a810206792612c231a9ec02c20cf1b25c7e879cbf3e"
-zh = "29001356559a7c454ed489e496ca63a93c809b9db6d5ed29ccbeb4268b9da92e"
+zh = "c19f8f20471cfb6d787cae5a5b6cbec05627703aeeaf8502658858d66e1d652f"
 
 ["/hierarchy-of-commuting-local-conserved-quantities/test-cases"]
 en = "72e9e8e3cb97fabaabe21d9bae54500080ab0ae2a30c402ff79b7f806f2046f4"
@@ -16,8 +16,8 @@ zh = "201c9fa3890b5f68e08d62f857d1780814f21b84232d74944ec17893bc1220e8"
 
 ["/hierarchy-of-commuting-local-conserved-quantities/sources-and-rationale"]
 en = "9ad360a92e76a4c6b089adf6eafa8ea47ea4379b7ee5a46c4be4f239d1dc26ad"
-zh = "fed187122a4043e9e4732ba24326551b5860db8139598e00d1ec0b4123164246"
+zh = "30c5dc87b88eec4ff9bf2ed8574518670297f72fd2bb0af74c0a63174064933e"
 
 ["/hierarchy-of-commuting-local-conserved-quantities/lean-correspondence"]
 en = "acedb8df946a3b66ac477b799c5382a5b0f583f300d786f15366422153ccf0ee"
-zh = "e0a3d4676fede74ea49365befce20892aaf291b8e41ccb95228170d9128cf771"
+zh = "c33859cf88a2c3115436ef3ca11540d6c2519b630c3b46603ecb08151598d0c4"
