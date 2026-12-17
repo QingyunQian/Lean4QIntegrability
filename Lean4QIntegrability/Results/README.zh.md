@@ -2,7 +2,7 @@
 
 [English](README.md) | 中文
 
-交付物是一条已生成命题或其中一个引理的 Lean 证明，放在 `Lean4QIntegrability/Results/<Model>/<Criterion>/`，人工或 Agent 均可。从[当前状态](../../STATUS.zh.md)的「待证明的命题」中选一个目标。
+交付物是一条已生成命题的 Lean 证明，放在 `Lean4QIntegrability/Results/<Model>/<Criterion>/`，人工或 Agent 均可。从[当前状态](../../STATUS.zh.md)的「待证明的命题」中选一个目标。
 
 ## 认领
 
@@ -42,7 +42,7 @@
 
 ## 怎么提交
 
-- 提交可审阅的 Lean 源码。一个可独立表述的引理也可以单独提 PR，它同样放在本目录。
+- 提交可审阅的 Lean 源码。引理随用到它的证明在同一个 PR 中提交。只增加引理的 PR 不予收录，除非这条引理被很多证明引用。这样的 PR 要列出这些证明，引理同样放在本目录。
 - 搜索脚本或证书生成程序放在 `solving/`，并说明如何复现。
 - PR 写明任务、入口定理、证明思路及参与者分工。使用 Agent 时可注明其负责的部分。
 - `lake build` 编译本目录下的每个 Lean 文件，新文件不必在根模块 `Lean4QIntegrability.lean` 中导入。

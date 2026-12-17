@@ -2,7 +2,7 @@
 
 English | [中文](README.zh.md)
 
-The deliverable is a Lean proof of a generated proposition or of one of its lemmas, placed in `Lean4QIntegrability/Results/<Model>/<Criterion>/`. People and agents can both submit. Pick a target from “Propositions awaiting proof” on the [status page](../../STATUS.md).
+The deliverable is a Lean proof of a generated proposition, placed in `Lean4QIntegrability/Results/<Model>/<Criterion>/`. People and agents can both submit. Pick a target from “Propositions awaiting proof” on the [status page](../../STATUS.md).
 
 ## Claiming
 
@@ -42,7 +42,7 @@ For a conclusion that a relation derives from a final expected result and that n
 
 ## How to submit
 
-- Submit Lean source that can be reviewed. A lemma that can be stated on its own can also have its own PR, and it also goes in this directory.
+- Submit Lean source that can be reviewed. A lemma is submitted in the same PR as a proof that uses it. A PR that adds only lemmas is not accepted, unless many proofs use the lemma. Such a PR names these proofs, and the lemma also goes in this directory.
 - Search scripts or certificate generators go in `solving/`, with instructions to reproduce them.
 - The PR states the task, the entry theorem, the idea of the proof and how the work was divided among the participants. If you used an agent, you can note the part it was responsible for.
 - `lake build` compiles every Lean file in this directory, so a new file needs no import in the root module `Lean4QIntegrability.lean`.
