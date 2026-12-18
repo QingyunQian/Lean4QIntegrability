@@ -61,3 +61,7 @@ zh = "e1152250163f250aa53a872c354795a7f9951946bd1654153e000dae773f3bef"
 ["SpinOneNearestNeighbor/periodic/rankOneCommonProjector/GeneralizedReshetikhinCondition/summary"]
 en = "82be096c3d88c9be0d9d690eb7c0c3b2b102f7bde3fa475ad50f26157834ab33"
 zh = "708a8820cb476bf271296349c33c3be7f22074545f06f85c4a78e4d077391c9a"
+
+["SpinOneNearestNeighbor/periodic/rankOneNoCommonProjector/HokkyoNonintegrability/summary"]
+en = "daf39952309637cc9d34ffb1f9bdc2dbb5ac9a015f8788487715ca4e867a3b24"
+zh = "3bada247f8505fb0e3e3ae2c859eb71ca8e6c3b49cde3d36ef54b538aac28217"
