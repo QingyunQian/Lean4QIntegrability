@@ -58,6 +58,12 @@
 
 {boundaries}
 
+### 待形式化的关系
+
+补齐每条关系所缺的 Lean 声明或登记信息后，生成器就能写出相应的命题。写法见[提交模型之间的特化](tasks/registry/specializations.zh.md)和[判据之间的关系](catalog/knowledge/README.zh.md#判据之间的关系)。
+
+{waiting_relations}
+
 ### 待证明的命题
 
 模型和判据在所登记的边界上都已有 Lean 表述，参数域已有 Lean 谓词，命题已自动生成，还没有证明。关系的命题和推论的命题也列在这里。写法见[提交证明](Lean4QIntegrability/Results/README.zh.md)。

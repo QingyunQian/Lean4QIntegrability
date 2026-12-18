@@ -58,6 +58,12 @@ The model or criterion has a Lean formalization that covers only some of its bou
 
 {boundaries}
 
+### Relations awaiting formalization
+
+Supply the missing Lean declarations or registration details so the generator can state each relation as a proposition. [Model specialization guide](tasks/registry/specializations.md) · [Criterion relations](catalog/knowledge/README.md#relations-between-criteria)
+
+{waiting_relations}
+
 ### Propositions awaiting proof
 
 These Lean propositions have been generated and await proofs. They include the propositions of relations and of corollaries. [Submit a proof](Lean4QIntegrability/Results/README.md)
