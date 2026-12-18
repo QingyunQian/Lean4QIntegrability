@@ -165,5 +165,5 @@ condition = "rankOneNoCommonProjector"
 boundary = "periodic"
 expectation = "not_applicable"
 summary = 'Witness: $K_{33}=v_1=1$, all else zero (Lean `K 2 2`, `v 0`), so the bond is $Z\otimes Z$ and $V=X$. A projector commuting with $Z$ is diagonal, and $X$ links all three basis states, so no nontrivial projector commutes with both $Z$ and $X$. On the subdomain every periodic bond density has strict two-site part $u=c S^n\otimes S^n$ ($c\ne0$), and $u$ commutes with $S^n\otimes I$, where $S^n\ne0$ is traceless. So `InjectiveInteraction u` fails and the family lies outside the scope.'
-summary_zh = '见证：$K_{33}=v_1=1$，其余为零（Lean 中 `K 2 2`、`v 0`），即键为 $Z\otimes Z$ 且 $V=X$。与 $Z$ 对易的投影是对角的，而 $X$ 连通全部三个基矢，故没有非平凡投影同时与 $Z$ 和 $X$ 对易。在该子域上，任一周期键密度的严格两格点分量均为 $u=c S^n\otimes S^n$ （ $c\ne0$ ），且 $u$ 与 $S^n\otimes I$ 对易，其中 $S^n\ne0$ 无迹。故不满足 `InjectiveInteraction u` ，链族不在适用范围内。'
+summary_zh = '非空见证取 $K_{33}=v_1=1$、其余为零（Lean 中对应 `K 2 2`、`v 0`），此时键耦合为 $Z\otimes Z$、单点势 $V=X$。与 $Z$ 对易的投影必为对角阵，而 $X$ 将三个基矢耦合为一体，故不存在同时与 $Z$ 和 $X$ 对易的非平凡投影。在该子域上，任一周期键密度的严格两格点分量均为 $u=c S^n\otimes S^n$（$c\ne0$），其中 $S^n\ne0$ 无迹；由于 $u$ 与 $S^n\otimes I$ 对易，不满足 `InjectiveInteraction u`，链族不在适用范围内。'
 scientific_status = "explicit_witness"
