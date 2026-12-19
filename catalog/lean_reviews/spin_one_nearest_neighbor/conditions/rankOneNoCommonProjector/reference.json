@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "8c85b3425f8148500a94dfa1e2aba7b69d8b28ed294505607ffbcef82b205ab5",
+    "model": "gpt-6.2-astra",
+    "session": "01a28e43-1574-7680-85f8-f6dcfbe59b68",
+    "answer": {
+      "reference": "fun (p : Parameters) => let X := Spin.sx 2; let Y := Spin.sy 2; let Z := Spin.sz 2; let V : Spin.Mat 2 := (p.v 0 : ℂ) • X + (p.v 1 : ℂ) • Y + (p.v 2 : ℂ) • Z + (p.v 3 : ℂ) • (X^2 - Y^2) + (p.v 4 : ℂ) • ((3 : ℂ) • (Z^2) - (2 : ℂ) • (1 : Spin.Mat 2)) + (p.v 5 : ℂ) • (X*Y + Y*X) + (p.v 6 : ℂ) • (Y*Z + Z*Y) + (p.v 7 : ℂ) • (Z*X + X*Z); (∀ i j : Fin 8, p.K i j = p.K j i) ∧ (∀ i j : Fin 8, (3 ≤ i.val ∨ 3 ≤ j.val) → p.K i j = 0) ∧ (∃ c : Fin 8, (∃ i : Fin 8, p.K i c ≠ 0) ∧ (∀ j : Fin 8, ∃ t : ℝ, ∀ i : Fin 8, p.K i j = t * p.K i c) ∧ ¬ (∃ P : Spin.Mat 2, Matrix.IsHermitian P ∧ P * P = P ∧ P ≠ 0 ∧ P ≠ 1 ∧ Commute P ((p.K 0 c : ℂ) • X + (p.K 1 c : ℂ) • Y + (p.K 2 c : ℂ) • Z) ∧ Commute P V))",
+      "sizes": null,
+      "rationale": "Symmetry and vanishing outside the first three rows and columns give B. A nonzero column spanning every column gives rank one and determines the exchange axis. Normalizing that column leaves commutation unchanged. A Hermitian idempotent distinct from zero and identity is precisely an orthogonal projector of rank one or two, so excluding one that commutes with both operators gives ¬C. The phrase “every allowed size of both boundaries” gives sizes null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAmijzJjyCd89ADuR/GnbiZT83J1u8oD/Imwr\n4FahC+P6j7vgkPADG7iEr9LThPgFgfTwlq7fEi+7MIELBZ7hAJ\n-----END SSH SIGNATURE-----\n"
+}
