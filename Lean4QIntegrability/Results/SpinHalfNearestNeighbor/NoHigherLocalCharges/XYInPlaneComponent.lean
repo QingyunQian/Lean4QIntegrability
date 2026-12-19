@@ -1,6 +1,6 @@
 module
 
-public import Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges
+public import Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges.Periodic
 import Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Lemmas
 import Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Rank
 import Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.ChiralRankTwoInPlaneField

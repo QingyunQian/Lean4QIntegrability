@@ -1,6 +1,6 @@
 module
 
-public import Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges
+public import Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges.OpenFree
 import Lean4QIntegrability.Criteria.NoHigherLocalCharges.Examples
 import Lean4QIntegrability.Knowledge.Pauli.Locality
 import Lean4QIntegrability.Knowledge.Pauli.Window

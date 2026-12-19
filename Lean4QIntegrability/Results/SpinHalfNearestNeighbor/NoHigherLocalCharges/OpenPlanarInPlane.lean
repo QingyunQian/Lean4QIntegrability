@@ -1,6 +1,6 @@
 module
 
-public import Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges
+public import Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges.OpenFree
 import Lean4QIntegrability.Knowledge.Pauli.PauliAlgebra
 import Lean4QIntegrability.Knowledge.Pauli.RangeReduction
 import Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Lemmas
