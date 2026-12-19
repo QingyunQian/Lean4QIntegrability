@@ -1,8 +1,8 @@
 name: status
 # A branch is checked through its pull request, once for each commit. A run started
-# by hand checks everything. So does a push to the default branch, except that it
-# replays only the verification receipts and the Lean reviews that the change reaches
-# since the newest commit where they passed. Each night everything is checked once
+# by hand checks everything. Pushes to the default branch can share a replay.
+# The newest push replays the verification receipts and Lean reviews reached
+# since their respective successful ancestors. Each night everything is checked once
 # more if anything that the Lean jobs read has changed since the last run that
 # checked everything.
 # The event of a night may name no repository. Its run is on the default branch, so
@@ -203,7 +203,15 @@ jobs:
   lean-review:
     needs: [scope, bilingual-docs, model-format, references, model-review, criterion-review, relations, status]
     if: ${{ success() && needs.scope.outputs.lean_review != 'false' }}
+    # Keep every waiting ticket until it can check commit order. Replacing
+    # the pending job by arrival time could lose the newest push. A rerun
+    # uses its own group even if it was originally a push to main.
+    concurrency:
+      group: status-lean-review-${{ github.event_name == 'push' && github.run_attempt == '1' && github.ref || github.run_id }}
+      queue: max
     runs-on: ubuntu-latest
+    outputs:
+      deferred_to: ${{ steps.batch.outputs.by }}
     permissions:
       contents: read
       actions: read
@@ -215,12 +223,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Check for a newer push before starting Lean
+        id: batch
+        if: github.event_name == 'push' && github.run_attempt == '1'
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          next=$(python3 tasks/last_verified.py --defer-to lean-review)
+          if [[ -n "$next" ]]; then
+            echo "by=$next" >> "$GITHUB_OUTPUT"
+            echo "lean-review was deferred to $next. This job did not verify $GITHUB_SHA." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: leanprover/lean-action@v1
+        if: steps.batch.outputs.by == ''
         with:
           build-args: "--wfail"
       - run: python3 -m unittest discover -s tasks -p 'test_lean_review*.py'
+        if: steps.batch.outputs.by == ''
       - name: Replay signed English formalization reviews
         id: replay
+        if: steps.batch.outputs.by == ''
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
@@ -265,6 +289,7 @@ jobs:
       # registry. The rehearsal fails while its model has no receipts. A push to the
       # default branch is measured from the commit that its replay was measured from.
       - name: Rehearse a submission when the review tools changed
+        if: steps.batch.outputs.by == ''
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
@@ -284,7 +309,12 @@ jobs:
   core:
     needs: [scope, bilingual-docs, model-format, references, model-review, criterion-review, relations, status]
     if: ${{ success() && needs.scope.outputs.lean != 'false' }}
+    concurrency:
+      group: status-core-${{ github.event_name == 'push' && github.run_attempt == '1' && github.ref || github.run_id }}
+      queue: max
     runs-on: ubuntu-latest
+    outputs:
+      deferred_to: ${{ steps.batch.outputs.by }}
     permissions:
       contents: read
       actions: read
@@ -296,13 +326,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Check for a newer push before starting Lean
+        id: batch
+        if: github.event_name == 'push' && github.run_attempt == '1'
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          next=$(python3 tasks/last_verified.py --defer-to core)
+          if [[ -n "$next" ]]; then
+            echo "by=$next" >> "$GITHUB_OUTPUT"
+            echo "core was deferred to $next. This job did not verify $GITHUB_SHA." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: leanprover/lean-action@v1
+        if: steps.batch.outputs.by == ''
         with:
           build-args: "--wfail"
       # The interface snapshot is current and the documentation cites existing Lean names.
       - run: python3 tasks/check_core.py --check
+        if: steps.batch.outputs.by == ''
       - name: Report Core changes and replay affected verification receipts
         id: receipts
+        if: steps.batch.outputs.by == ''
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}

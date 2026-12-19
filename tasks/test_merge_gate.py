@@ -5,11 +5,13 @@ counts a job that was skipped because another one failed as passed. These cases 
 the rule of the gate and compare it with the workflow file.
 """
 
+import json
 import re
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from merge_gate import SCOPED, refusals
+from merge_gate import SCOPED, main, refusals
 
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/status.yml"
 GATE = "merge-gate"
@@ -88,6 +90,28 @@ class RuleTests(unittest.TestCase):
                         [f"{job}: {outcome}"],
                     )
                     self.assertIn(f"{job}: {outcome}", refusals(needs(results)))
+
+    def test_a_superseded_push_does_not_announce_verification_or_hide_failures(self):
+        states = needs()
+        states["core"]["outputs"] = {"deferred_to": "later"}
+        with mock.patch.dict(
+            "os.environ", NEEDS=json.dumps(states), GITHUB_EVENT_NAME="push"
+        ):
+            with mock.patch("builtins.print") as printed:
+                main()
+                self.assertIn("Superseded push", printed.call_args.args[0])
+            with (
+                mock.patch.dict("os.environ", GITHUB_EVENT_NAME="pull_request"),
+                self.assertRaisesRegex(SystemExit, "Only a push"),
+            ):
+                main()
+            states["lean-review"]["result"] = "failure"
+            with (
+                mock.patch.dict("os.environ", NEEDS=json.dumps(states)),
+                mock.patch("builtins.print"),
+                self.assertRaisesRegex(SystemExit, "may not merge"),
+            ):
+                main()
 
     def test_failed_and_cancelled_jobs_are_refused(self):
         self.assertEqual(

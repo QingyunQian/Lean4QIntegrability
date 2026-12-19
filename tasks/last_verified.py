@@ -16,6 +16,10 @@ or a start by hand began on the default branch counts: each of them runs the wor
 of that branch, and a pull request cannot begin one.  The commit must be an ancestor
 of HEAD.
 
+At the front of a push queue, --defer-to instead prints a newer push that can
+take this job's work. It does not change HEAD or the baseline. If nothing is
+printed, run the job on its event commit.
+
 Nothing is printed if there is no such commit or the runs cannot be read.  The caller
 then checks everything.
 """
@@ -31,8 +35,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOW = "status.yml"
-# The completed runs read for each event, newest first.
-RECENT = 20
+# One page can include a long burst of pushes that deferred their replays.
+RECENT = 100
+# A job that left its work to a newer push can itself have conclusion success.
+# Require the replay step too. These names are also present before batching.
+REPLAY = {
+    "core": "Report Core changes and replay affected verification receipts",
+    "lean-review": "Replay signed English formalization reviews",
+}
 
 
 def fetch(path, **query):
@@ -83,11 +93,108 @@ def runs(repository, branch, events, fetch=fetch):
     return sorted(found, key=lambda run: run["created_at"], reverse=True)
 
 
-def passed(repository, run, jobs, fetch=fetch):
-    """Whether each of the jobs succeeded in the run, in its latest attempt."""
+def results(repository, run, fetch):
+    """Jobs of this commit in the latest attempt."""
     page = fetch(f"/repos/{repository}/actions/runs/{run['id']}/jobs", per_page=100)
-    results = {job["name"]: job["conclusion"] for job in page["jobs"]}
-    return all(results.get(job) == "success" for job in jobs)
+    return {
+        job["name"]: job for job in page["jobs"] if job["head_sha"] == run["head_sha"]
+    }
+
+
+def succeeded(job):
+    if job is None or job["status"] != "completed" or job["conclusion"] != "success":
+        return False
+    replay = REPLAY.get(job["name"])
+    return replay is None or any(
+        step["name"] == replay and step["conclusion"] == "success"
+        for step in job.get("steps", [])
+    )
+
+
+def passed(repository, run, jobs, fetch=fetch):
+    """Whether each of the jobs actually ran and passed in the latest attempt."""
+    found = results(repository, run, fetch)
+    return all(succeeded(found.get(name)) for name in jobs)
+
+
+def later_commits(tip):
+    """First-parent descendants of this checkout on the live branch, newest first."""
+    commits = subprocess.check_output(
+        ["git", "rev-list", "--first-parent", "--max-count=200", tip],
+        cwd=ROOT,
+        text=True,
+    ).splitlines()
+    head = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+    ).strip()
+    return commits[: commits.index(head)] if head in commits else []
+
+
+def results_only(before):
+    """Keep each declaration change's own --base for the signed crosswalk."""
+    if not before or not before.strip("0"):
+        return False
+    paths = subprocess.check_output(
+        ["git", "diff", "--name-only", "--no-renames", "-z", before, "HEAD"],
+        cwd=ROOT,
+        text=True,
+    ).split("\0")
+    return all(
+        path.startswith(
+            (
+                "Lean4QIntegrability/Results/",
+                "Lean4QIntegrability/Tasks/",
+                "catalog/results/",
+                "tasks/registry/",
+                "verifier/targets/",
+            )
+        )
+        for path in paths
+        if path
+    )
+
+
+def defer_to(repository, branch, name, fetch=fetch, later=later_commits):
+    """Return a newer push whose same job can take the queued work, if any.
+
+    Neither arrival order nor run numbers give commit order. The live branch
+    can end in a generated-pages commit which has no push run of its own.
+    """
+    tip = fetch(f"/repos/{repository}/branches/{urllib.parse.quote(branch, safe='')}")[
+        "commit"
+    ]["sha"]
+    newer = later(tip)
+    if not newer:
+        return None
+    page = fetch(
+        f"/repos/{repository}/actions/workflows/{WORKFLOW}/runs",
+        branch=branch,
+        event="push",
+        per_page=RECENT,
+    )
+    pushes = {
+        run["head_sha"]: run
+        for run in page["workflow_runs"]
+        if run["event"] == "push"
+        and run["head_branch"] == branch
+        and run["run_attempt"] == 1
+    }
+    for commit in newer:
+        run = pushes.get(commit)
+        if run is None:
+            continue
+        job = results(repository, run, fetch).get(name)
+        if job and (
+            (
+                job["status"] in ("queued", "pending", "in_progress")
+                and job["conclusion"] is None
+            )
+            or succeeded(job)
+        ):
+            return commit
+        # A failed or cancelled newer push is no reason to drop this one.
+        return None
+    return None
 
 
 def last_verified(
@@ -105,24 +212,46 @@ def main():
     parser.add_argument(
         "--event",
         action="append",
-        required=True,
         choices=("push", "schedule", "workflow_dispatch"),
         help="an event that began the run; repeat for several",
     )
     parser.add_argument(
         "--job",
         action="append",
-        required=True,
         help="a job that must have succeeded; repeat for several",
+    )
+    parser.add_argument(
+        "--defer-to",
+        choices=REPLAY,
+        metavar="JOB",
+        help="print a newer push able to take this queued job's work",
     )
     parser.add_argument("--repository", default=os.environ.get("GITHUB_REPOSITORY"))
     parser.add_argument("--branch", default=os.environ.get("DEFAULT_BRANCH") or "main")
     args = parser.parse_args()
     if not args.repository:
         parser.error("name the repository with --repository or GITHUB_REPOSITORY")
+    if args.defer_to:
+        if args.event or args.job:
+            parser.error("--defer-to cannot be combined with --event or --job")
+    elif not args.event or not args.job:
+        parser.error("--event and --job are required to find a verified commit")
     try:
-        commit = last_verified(args.repository, args.branch, args.event, args.job)
-    except (OSError, ValueError, KeyError, TypeError) as error:
+        if args.defer_to:
+            if args.defer_to == "lean-review" and not results_only(
+                os.environ.get("BEFORE")
+            ):
+                return 0
+            commit = defer_to(args.repository, args.branch, args.defer_to)
+        else:
+            commit = last_verified(args.repository, args.branch, args.event, args.job)
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        subprocess.CalledProcessError,
+    ) as error:
         print(f"The runs cannot be read: {error}", file=sys.stderr)
         return 0
     if commit:
