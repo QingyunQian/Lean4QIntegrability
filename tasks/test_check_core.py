@@ -1,8 +1,10 @@
 """Regression tests for the Core interface snapshot, cited Lean names and receipt replay."""
 
 import contextlib
+import hashlib
 import importlib.util
 import io
+import json
 import subprocess
 import tempfile
 import unittest
@@ -321,6 +323,114 @@ PROVED = {
     "A": [P + "Tasks.A", P + "Results.A"],
     "B": [P + "Tasks.B", P + "Results.B"],
 }
+
+
+class ReceiptMetadataTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.results = self.root / check_core.RESULTS
+        self.results.mkdir(parents=True)
+        (self.root / "lean-toolchain").write_text("lean\n")
+        (self.root / "lake-manifest.json").write_bytes(b"{}\n")
+        self.targets = {}
+        self.generated = {
+            "T": {
+                "statement": "Tasks.T",
+                "module": P + "Tasks.T",
+                "proof": "imply (@a) (@r)",
+                "proof_modules": ["A", "R"],
+                "derived": {"from": "A", "relation": "R"},
+            }
+        }
+        self.receipt = {
+            "target": "T",
+            "status": "verified",
+            "statement": "Tasks.T",
+            "proof": "imply (@a) (@r)",
+            "proof_module": ["A", "R"],
+            "toolchain": "lean",
+            "manifest_sha256": hashlib.sha256(b"{}\n").hexdigest(),
+            "challenge_sha256": "a" * 64,
+            "proof_sha256": "b" * 64,
+            "rejected_controls": [
+                "sorryAx",
+                "unreviewedAssumption",
+                "changed_statement",
+            ],
+        }
+        self.path = self.results / "T.json"
+        self.enterContext(mock.patch.object(check_core, "ROOT", self.root))
+        self.enterContext(
+            mock.patch.object(check_core, "proof_targets", return_value=self.targets)
+        )
+        self.enterContext(
+            mock.patch.object(
+                check_core, "generated_targets", return_value=self.generated
+            )
+        )
+
+    def check(self, **changes):
+        self.path.write_text(json.dumps(dict(self.receipt, **changes)))
+        return list(check_core.receipt_metadata_problems())
+
+    def test_a_new_premise_changes_the_proof_of_an_existing_corollary(self):
+        # As in PRs 239 and 241, an unedited receipt names yesterday's proof.
+        (problem,) = self.check(
+            proof="imply (@old) (@oldRelation)", proof_module=["Old"]
+        )
+        self.assertIn("T.json: check proof, proof_module", problem)
+        self.assertIn("from A via R", problem)
+
+    def test_a_registered_proof_takes_precedence_and_keeps_its_at_sign(self):
+        self.targets["T"] = {"proof": "@hand", "proof_module": "Hand"}
+        self.assertEqual(self.check(proof="@hand", proof_module="Hand"), [])
+        (problem,) = self.check(proof="hand", proof_module="Hand")
+        self.assertIn("verifier/targets/T.toml", problem)
+        self.generated.clear()
+        del self.receipt["statement"]  # Explicit targets have no generated fields.
+        self.assertEqual(self.check(proof="@hand", proof_module="Hand"), [])
+
+    def test_each_field_and_malformed_digests_are_reported(self):
+        for key in self.receipt:
+            with self.subTest(field=key):
+                (problem,) = self.check(**{key: None})
+                self.assertIn(f"check {key} (", problem)
+        (problem,) = self.check(challenge_sha256="a" * 63, proof_sha256="z" * 64)
+        self.assertIn("challenge_sha256, proof_sha256", problem)
+
+    def test_only_replay_can_check_the_value_of_a_proof_digest(self):
+        changed = dict(self.receipt, seconds=1, proof_sha256="c" * 64)
+        self.assertEqual(self.check(**changed), [])
+        self.assertEqual(receipt_differences(self.receipt, changed), ["proof_sha256"])
+
+    def test_report_all_missing_orphan_and_broken_files(self):
+        (self.results / "Orphan.json").write_text("{}")
+        self.generated["Missing"] = self.generated["T"]
+        for text in ("{", "[]"):
+            with self.subTest(text=text):
+                self.path.write_text(text)
+                problems = sorted(check_core.receipt_metadata_problems())
+                self.assertEqual(
+                    [p.split(":")[0] for p in problems],
+                    [
+                        "catalog/results/" + name + ".json"
+                        for name in ("Missing", "Orphan", "T")
+                    ],
+                )
+
+    def test_cli_never_starts_lean_or_rewrites_receipts(self):
+        for proof, status in ((self.receipt["proof"], 0), ("old", 1)):
+            self.check(proof=proof)
+            before = self.path.read_bytes()
+            with (
+                mock.patch("sys.argv", ["check_core.py", "--check-receipt-metadata"]),
+                mock.patch.object(check_core.subprocess, "run") as run,
+                contextlib.redirect_stdout(io.StringIO()),
+                contextlib.redirect_stderr(io.StringIO()),
+            ):
+                self.assertEqual(check_core.main(), status)
+                run.assert_not_called()
+                self.assertEqual(self.path.read_bytes(), before)
 
 
 class ReachedReceiptTests(unittest.TestCase):

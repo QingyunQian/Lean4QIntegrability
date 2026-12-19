@@ -21,7 +21,9 @@ statement.  This tool answers three questions about such a change.
    generated index, which is compared with the one at that revision.  Receipts
    are replayed side by side, `--jobs` at a time.  CI names the revision: see
    the `core` job of .github/workflows/status.yml.  `--check` also resolves the
-   Lean names that the catalog pages and guides cite.
+   Lean names that the catalog pages and guides cite. Before installing Lean,
+   CI uses `--check-receipt-metadata` to catch stale registrations and changes
+   in the proof chosen for a corollary. Only replay checks the exports.
 3. Does Core still hold only what models and criteria share?  `--report` lists
    the changed declarations, the registered entries they reach and how many
    entries use each Core definition.  This part only informs.
@@ -425,6 +427,64 @@ def orphan_receipts(targets, results, generated=None):
     )
 
 
+def receipt_metadata_problems():
+    """Check every receipt against the current proof choice without running Lean.
+
+    As in verifier/check.py, a registered proof takes precedence over a composed
+    one. A new premise can change that choice even for an unedited receipt.
+    """
+    results = ROOT / RESULTS
+    targets = proof_targets(ROOT)
+    generated = generated_targets()
+    common = {
+        "status": "verified",
+        "toolchain": (ROOT / "lean-toolchain").read_text().strip(),
+        "manifest_sha256": hashlib.sha256(
+            (ROOT / "lake-manifest.json").read_bytes()
+        ).hexdigest(),
+        "rejected_controls": ["sorryAx", "unreviewedAssumption", "changed_statement"],
+    }
+    for name in orphan_receipts(targets, results, generated):
+        yield f"{RESULTS}{name}.json: no registered or composed proof"
+    for name in proofs(targets, generated):
+        path = f"{RESULTS}{name}.json"
+        try:
+            stored = json.loads((ROOT / path).read_text())
+        except FileNotFoundError:
+            yield f"{path}: missing receipt"
+            continue
+        except (OSError, ValueError) as error:
+            yield f"{path}: unreadable receipt ({error})"
+            continue
+        if not isinstance(stored, dict):
+            yield f"{path}: expected a JSON object"
+            continue
+        registration = targets.get(name, {})
+        entry = generated.get(name, {})
+        # Only generated targets have a statement field in their receipt.
+        expected = dict(common, target=name, statement=entry.get("statement"))
+        if "proof" in registration:
+            source = f"{TARGETS}{name}.toml"
+            if not registration.get("proof_module"):
+                yield f"{source}: missing proof_module"
+                continue
+            expected.update(
+                proof=registration["proof"], proof_module=registration["proof_module"]
+            )
+        else:
+            expected.update(proof=entry["proof"], proof_module=entry["proof_modules"])
+            via = entry["derived"]
+            source = f"composed proof from {via['from']} via {via['relation']}"
+        fields = [key for key, value in expected.items() if stored.get(key) != value]
+        # Only the shape of these fields is known before exporting the proof.
+        for key in ("challenge_sha256", "proof_sha256"):
+            digest = stored.get(key)
+            if not isinstance(digest, str) or not re.fullmatch("[a-f0-9]{64}", digest):
+                fields.append(key)
+        if fields:
+            yield f"{path}: check {', '.join(fields)} ({source})"
+
+
 def imported(modules, root=None):
     """The modules of this library that the given ones import, themselves included."""
     root = ROOT if root is None else root
@@ -688,6 +748,11 @@ def main():
         help="print the declarations changed since a Git revision, the entries they reach and the use of each Core definition",
     )
     mode.add_argument(
+        "--check-receipt-metadata",
+        action="store_true",
+        help="check all receipt metadata without Lean, including the current proof of each corollary",
+    )
+    mode.add_argument(
         "--receipts",
         action="store_true",
         help="require a receipt for every registered proof and a proof for every receipt, replay the verifier and compare with the stored receipts",
@@ -703,6 +768,20 @@ def main():
         f"(default: one for each core, {JOBS} at most)",
     )
     args = parser.parse_args()
+    if args.check_receipt_metadata:
+        problems = sorted(receipt_metadata_problems())
+        if problems:
+            print(*problems, sep="\n", file=sys.stderr)
+            print(
+                "Check the registrations and renew stale receipts with "
+                f"python3 verifier/check.py TARGET --self-test --receipt {RESULTS}TARGET.json",
+                file=sys.stderr,
+            )
+            return 1
+        print(
+            "Receipt metadata matches the registrations. Export digests require replay."
+        )
+        return 0
     if args.report:
         print(report(args.report), end="")
         return 0
