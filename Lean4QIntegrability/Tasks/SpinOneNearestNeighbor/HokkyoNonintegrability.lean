@@ -17,6 +17,9 @@ nonrec abbrev freeSpins : Prop :=
 nonrec abbrev rankOneCommonProjector : Prop :=
   NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.rankOneCommonProjector
 
+nonrec abbrev rankOneNoCommonProjector : Prop :=
+  NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.rankOneNoCommonProjector
+
 end periodic
 
 end Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability
