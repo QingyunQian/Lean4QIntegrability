@@ -107,6 +107,7 @@ OPEN_WORK = (
     "drafts",
     "domains",
     "boundaries",
+    "waiting_relations",
     "statements",
     "proofs",
 )
@@ -1102,6 +1103,17 @@ def render(state, language="zh"):
         label = parentheses(entry["label"]) if "label" in entry else ""
         return link(entry["title"], entry["spec"]) + label
 
+    def localized(page):
+        """The Chinese version of a knowledge page on the Chinese status page, when there is one."""
+        chinese = Path(page).with_suffix(".zh.md")
+        return chinese.as_posix() if language == "zh" and (ROOT / chinese).is_file() else page
+
+    def relation_link(r):
+        if r["kind"] == "specialization":
+            sides = f"`{r['model']}.{r['condition']}` → `{r['general_model']}.{r['general_condition']}`"
+            return link(sides, r["registry"])
+        return link(f"`{r['relation']}`", localized(r["document"]))
+
     blocks = {}
     stages = Counter(c["stage"] for c in claims)
     final = len(claims) - stages["draft"]
@@ -1211,6 +1223,14 @@ def render(state, language="zh"):
         + waiting(b["waiting"])
         for b in state["pending_boundaries"]
     )
+    blocks["waiting_relations"] = bullets(
+        relation_link(r)
+        + (parentheses(f"`{r['boundary']}`") if r["boundary"] else "")
+        + colon
+        + sep.join(r["blockers"])
+        for r in relations
+        if r["stage"] == "waiting"
+    )
     blocks["statements"] = bullets(
         f"`{c['target']}`" + colon + link(c["statement"], c["statement_file"])
         for c in (*claims, *relations, *corollaries)
@@ -1303,11 +1323,6 @@ def render(state, language="zh"):
     def subdomain(model, condition):
         return f"{named(model)} `{condition}`"
 
-    def localized(page):
-        """The Chinese version of a knowledge page on the Chinese status page, when there is one."""
-        chinese = Path(page).with_suffix(".zh.md")
-        return chinese.as_posix() if language == "zh" and (ROOT / chinese).is_file() else page
-
     blocks["specializations"] = table(
         t(
             ["Special side", "General side", "Boundary", "Parameter map", "Progress"],
@@ -1343,7 +1358,7 @@ def render(state, language="zh"):
         ),
         (
             [
-                link(f"`{r['relation']}`", localized(r["document"])),
+                relation_link(r),
                 stated(r),
                 f"`{r['boundary']}`" if r["boundary"] else "",
                 t("yes", "有") if r["extra_hypotheses"] else t("none", "无"),
