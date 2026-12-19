@@ -75,7 +75,8 @@ Anyone can verify the existing signatures locally. The public keys that CI trust
 - A PR keeps to one lane. Its title opens with a verb of that lane and names what the change is about by its registered name. The two rules are in the subsections below, and the `pr-format` check of CI enforces them.
 - Write the description in English or in Chinese. Keep the three headings of the [PR template](.github/pull_request_template.md) and write under each of them: what the PR contributes, what reviewers should check, and the commands you ran with their results.
 - Name the branch after the change, in lowercase English with hyphens, for example `register-xxz-zerofield-reshetikhin`. The branch name is a convention that CI does not check.
-- CI runs on every PR. `pr-format` runs on each commit and whenever the title, the description or a label changes. The `merge-gate` check passes once every other check has passed. A check that the change does not reach is skipped, and `merge-gate` counts it as passed.
+- CI runs on every PR. `pr-format` runs on each commit and whenever the title, the description or a label changes. The `merge-gate` check requires all affected checks to pass, including the full set of receipts the change reaches. Checks outside that scope may be skipped.
+- By default, draft PRs run the same checks. If maintainers set the repository variable `CI_DRAFT_RECEIPTS` to `true`, a draft proof submission can defer replays reached only because new propositions share a generated module with existing ones. Changed proofs, receipts and corollaries still run. If the report says `partial`, `merge-gate` stays red. Mark the PR ready for review to run the full selection, even on the same commit.
 - A maintainer merges the PR after `pr-format` and `merge-gate` pass, with a merge commit. GitHub then deletes the branch, and CI regenerates the status pages.
 
 ### One lane for each PR

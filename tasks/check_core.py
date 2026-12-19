@@ -22,7 +22,9 @@ statement.  This tool answers three questions about such a change.
    are replayed side by side, `--jobs` at a time.  `--plan-receipts` prints
    the same selection and its reasons as JSON without building or replaying.
    `--receipts --receipt-report FILE` adds actual outcomes and timings.  These
-   reports never serve as evidence of verification.  CI names the revision: see
+   reports never serve as evidence of verification. A draft PR may defer
+   downstream replays with --draft-receipts. Such a run cannot pass the gate.
+   CI names the revision: see
    the `core` job of .github/workflows/status.yml.  `--check` also resolves the
    Lean names that the catalog pages and guides cite. Before installing Lean,
    CI uses `--check-receipt-metadata` to catch stale registrations and changes
@@ -281,7 +283,7 @@ def changed_paths(base):
     ).stdout.splitlines()
     return sorted(
         {
-            *run("diff", "--name-only", base),
+            *run("diff", "--name-only", "--no-renames", base),
             *run("ls-files", "--others", "--exclude-standard"),
         }
     )
@@ -557,13 +559,47 @@ def reached_receipts(paths, proved, restated, root=None):
     return None if full else set(reasons)
 
 
-def receipt_plan(base, targets, generated, proved):
+# Only ordinary proof submissions can postpone any replays. In particular, a
+# tool, policy or workflow change must count even when affects_proofs omits it.
+DRAFT_PATH = re.compile(
+    r"Lean4QIntegrability/(?:Tasks|Results)/.+\.lean"
+    r"|catalog/results/[^/]+\.json"
+    r"|verifier/targets/[^/]+\.toml"
+    r"|tasks/registry/(?:i18n/)?[^/]+\.toml"
+)
+
+
+def draft_deferrals(paths, old, generated, changed, reasons):
+    """Postpone only targets reached solely through newly extended task modules.
+
+    A new proved statement in a shared module reaches older proofs there. Keep
+    all targets with other reasons, including any change in the generated index
+    (notably a different corollary proof) or in an imported proof module.
+    """
+    if not all(DRAFT_PATH.fullmatch(path) for path in paths):
+        return []
+    extended = {
+        generated[name]["module"]
+        for name in reasons.keys() - old.keys()
+        if generated.get(name, {}).get("module", "").startswith(PREFIX + "Tasks.")
+    }
+    # An edited or removed entry is more than an addition to this module.
+    extended.difference_update(old[name].get("module") for name in changed & old.keys())
+    return sorted(
+        name for name, reason in reasons.items()
+        if set(reason) == {"modules"} and set(reason["modules"]) <= extended
+    )
+
+
+def receipt_plan(base, targets, generated, proved, *, draft=False):
     """Select once, before either previewing the plan or executing it."""
     if base is None:
-        return {}, "No verification base supplied"
-    paths = affects_proofs(changed_paths(base))
+        return {}, "No verification base supplied", []
+    changes = changed_paths(base)
+    paths = affects_proofs(changes)
     old = None if any(reaches_every_proof(path) for path in paths) else index_at(base)
-    reasons, full = receipt_reasons(paths, proved, restated(old, generated))
+    changed = restated(old, generated)
+    reasons, full = receipt_reasons(paths, proved, changed)
     for name, reason in reasons.items():
         entry = generated.get(name, {})
         if "index" not in reason or "proof" not in entry or "proof" in targets.get(name, {}):
@@ -571,7 +607,8 @@ def receipt_plan(base, targets, generated, proved):
         previous = old.get(name, {})
         if any(entry.get(key) != previous.get(key) for key in ("proof", "proof_modules")):
             reason["derived"] = True
-    return reasons, full
+    deferred = draft_deferrals(changes, old, generated, changed, reasons) if draft and not full else []
+    return reasons, full, deferred
 
 
 def receipt_differences(stored, fresh):
@@ -611,7 +648,7 @@ def replay(target, stored):
         return receipt_differences(receipt, json.loads(fresh.read_text()))
 
 
-def check_receipts(base, jobs=None, *, plan_only=False, record=None):
+def check_receipts(base, jobs=None, *, plan_only=False, record=None, draft=False):
     """(receipts to renew, receipts without a proof), each with what was found."""
     results = ROOT / RESULTS
     targets = proof_targets(ROOT)
@@ -621,8 +658,10 @@ def check_receipts(base, jobs=None, *, plan_only=False, record=None):
     missing = missing_receipts(targets, results, generated)
     stale = [(name, [f"no receipt in {RESULTS}{name}.json"]) for name in missing]
     orphans = orphan_receipts(targets, results, generated)
-    reasons, full = receipt_plan(base, targets, generated, proved)
-    waiting = [
+    reasons, full, deferred = receipt_plan(
+        base, targets, generated, proved, draft=draft and not missing and not orphans
+    )
+    selected = [
         name for name in proved if name not in missing and (full or name in reasons)
     ]
     if record is not None:
@@ -630,16 +669,20 @@ def check_receipts(base, jobs=None, *, plan_only=False, record=None):
             proved=len(proved),
             missing=missing,
             orphans=orphans,
-            selected=waiting,
+            selected=selected,
+            deferred=deferred,
             reasons=reasons,
             full_reason=full,
             boundaries=Counter(
-                generated.get(name, {}).get("boundary") or "unspecified" for name in waiting
+                generated.get(name, {}).get("boundary") or "unspecified" for name in selected
             ),
             results={},
         )
     if plan_only:
         return stale, orphans
+    waiting = [name for name in selected if name not in deferred]
+    if deferred:
+        print(f"Draft: deferred {len(deferred)} downstream receipts until ready for review.")
     if full:
         print(f"{full}. Replaying every available receipt.", flush=True)
     elif not reasons:
@@ -798,6 +841,11 @@ def receipt_summary(record):
             ),
             "",
         ]
+        if record["deferred"]:
+            lines.append(
+                f"Deferred {len(record['deferred'])} downstream receipts for this draft. "
+                "Mark the PR ready for review to run the full selection."
+            )
         if record["full_reason"]:
             lines.append(record["full_reason"] + ". All available receipts selected.")
         elif record["selected"]:
@@ -817,7 +865,7 @@ def receipt_summary(record):
     return "\n".join(lines) + "\n"
 
 
-def run_receipts(base, jobs, plan_only, report_path):
+def run_receipts(base, jobs, plan_only, report_path, *, draft=False):
     """Write diagnostics even when the build or a replay fails."""
     if not plan_only and report_path is None:
         return check_receipts(base, jobs)
@@ -838,9 +886,13 @@ def run_receipts(base, jobs, plan_only, report_path):
     }
     started = perf_counter()
     try:
-        stale, orphans = check_receipts(base, jobs, plan_only=plan_only, record=record)
+        stale, orphans = check_receipts(
+            base, jobs, plan_only=plan_only, record=record, draft=draft
+        )
         if stale or orphans:
             record["status"] = "failed"
+        elif not plan_only and record["deferred"]:
+            record["status"] = "partial"
         else:
             record["status"] = "planned" if plan_only else "passed"
         return stale, orphans
@@ -889,6 +941,11 @@ def main():
         help="print the receipt selection and reasons as JSON without running Lean",
     )
     parser.add_argument(
+        "--draft-receipts",
+        action="store_true",
+        help="for draft PRs, defer downstream receipts reached only by additions to generated modules",
+    )
+    parser.add_argument(
         "--receipt-report",
         type=Path,
         metavar="FILE",
@@ -907,6 +964,8 @@ def main():
     args = parser.parse_args()
     if args.receipt_report and not args.receipts:
         parser.error("--receipt-report requires --receipts")
+    if args.draft_receipts and not (args.base and (args.plan_receipts or args.receipt_report)):
+        parser.error("--draft-receipts requires --base and either --plan-receipts or --receipts --receipt-report FILE")
     if args.check_receipt_metadata:
         problems = sorted(receipt_metadata_problems())
         if problems:
@@ -930,7 +989,7 @@ def main():
             print(problem, file=sys.stderr)
             return 1
         stale, orphans = run_receipts(
-            args.base, args.jobs, args.plan_receipts, args.receipt_report
+            args.base, args.jobs, args.plan_receipts, args.receipt_report, draft=args.draft_receipts
         )
         for target, keys in stale:
             print(

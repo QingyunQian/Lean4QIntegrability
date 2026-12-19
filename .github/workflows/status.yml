@@ -1,6 +1,7 @@
 name: status
-# A branch is checked through its pull request, once for each commit. A run started
-# by hand checks everything. Pushes to the default branch can share a replay.
+# Check each PR commit and run again when marked ready, even if draft
+# deferral has since been disabled. A run started by hand checks everything.
+# Pushes to the default branch can share a replay.
 # The newest push replays the verification receipts and Lean reviews reached
 # since their respective successful ancestors. Each night everything is checked once
 # more if anything that the Lean jobs read has changed since the last run that
@@ -11,6 +12,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
   schedule:
     - cron: "0 2 * * *"
@@ -315,6 +317,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       deferred_to: ${{ steps.batch.outputs.by }}
+      receipt_status: ${{ steps.receipts.outputs.receipt_status }}
     permissions:
       contents: read
       actions: read
@@ -350,6 +353,12 @@ jobs:
         if: steps.batch.outputs.by == ''
         env:
           EVENT: ${{ github.event_name }}
+          # A manual rerun always executes the full selection, even if the
+          # original event described a draft that is now ready for review.
+          DRAFT_RECEIPTS: >-
+            ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == true &&
+                github.event.action != 'ready_for_review' && github.run_attempt == '1' &&
+                vars.CI_DRAFT_RECEIPTS == 'true' }}
           BEFORE: ${{ github.event.before }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
           GH_TOKEN: ${{ github.token }}
@@ -380,7 +389,13 @@ jobs:
             echo "The receipts matched at $verified; replaying what has changed since."
             replay+=(--base "$verified")
           fi
+          if [[ "$DRAFT_RECEIPTS" == "true" ]]; then
+            replay+=(--draft-receipts)
+          fi
           "${replay[@]}"
+          if [[ "$EVENT" == "pull_request" ]]; then
+            jq -er '"receipt_status=" + .status' "$RUNNER_TEMP/receipt-replay.json" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && steps.receipts.outcome != 'skipped' }}
         # Upload failures do not change the outcome of the verification step.

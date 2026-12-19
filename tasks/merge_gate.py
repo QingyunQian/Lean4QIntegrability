@@ -22,7 +22,7 @@ SCOPED = {
 }
 
 
-def refusals(needs):
+def refusals(needs, *, pull_request=False):
     """One line for each job that neither succeeded nor was skipped by `scope`."""
     scope = needs.get("scope") or {}
     outputs = scope.get("outputs") or {}
@@ -31,6 +31,14 @@ def refusals(needs):
     for job, state in sorted(needs.items()):
         result = (state or {}).get("result")
         if result == "success":
+            # Require positive evidence from this run. Re-running just the
+            # gate after a repository variable changes cannot promote a draft.
+            if pull_request and job == "core":
+                status = (state.get("outputs") or {}).get("receipt_status")
+                if status == "partial":
+                    found.append("core: draft receipts deferred. Mark the PR ready for review.")
+                elif status != "passed":
+                    found.append("core: missing or incomplete receipt replay result")
             continue
         if result == "skipped" and measured and outputs.get(SCOPED.get(job)) == "false":
             continue
@@ -42,7 +50,7 @@ def main():
     needs = json.loads(os.environ["NEEDS"])
     if not isinstance(needs, dict) or "scope" not in needs:
         sys.exit("NEEDS does not hold the results of the jobs this check waits for")
-    found = refusals(needs)
+    found = refusals(needs, pull_request=os.environ.get("GITHUB_EVENT_NAME") == "pull_request")
     for line in found:
         print(line, file=sys.stderr)
     if found:

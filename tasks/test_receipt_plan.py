@@ -160,6 +160,87 @@ class ReceiptPlanTests(unittest.TestCase):
         self.lake.assert_not_called()
         self.replay.assert_not_called()
 
+    def extend_module(self):
+        # A and B predate the addition of C to their shared statement module.
+        module = "Lean4QIntegrability.Tasks.Demo"
+        path = self.root / "Lean4QIntegrability/Tasks/Demo.lean"
+        path.parent.mkdir(parents=True)
+        path.write_text("module\n")
+        for entry in self.generated.values():
+            entry["module"] = module
+        self.old.return_value = {k: v.copy() for k, v in self.generated.items()}
+        self.generated["C"] = {"module": module, "proof": "new", "proof_modules": []}
+        (self.results / "C.json").write_text("{}")
+
+    def test_draft_retains_plan_and_ready_replays_all_on_same_commit(self):
+        self.extend_module()
+        self.git("add", ".")
+        self.git("-c", "user.name=test", "-c", "user.email=test@example.org", "commit", "-qm", "C")
+        args = ("--base", "HEAD^", "--draft-receipts")
+        plan = self.plan(*args)
+        self.assertEqual(plan["selected"], ["A", "B", "C"])
+        self.assertEqual(plan["deferred"], ["A", "B"])
+        draft = self.execute(*args)
+        self.assertEqual(draft["status"], "partial")
+        self.assertEqual(draft["not_run"], draft["deferred"])
+        self.assertEqual(list(draft["results"]), ["C"])
+        self.assertIn("Mark the PR ready", self.summary.read_text())
+
+        ready = self.execute("--base", "HEAD^")
+        self.assertEqual(ready["commit"], draft["commit"])
+        self.assertEqual(ready["status"], "passed")
+        self.assertEqual(ready["selected"], draft["selected"])
+        self.assertEqual(ready["deferred"], [])
+        self.assertEqual(sorted(ready["results"]), ["A", "B", "C"])
+
+    def test_draft_keeps_edited_receipts_proofs_and_changed_corollaries(self):
+        self.extend_module()
+        args = ("--base", "HEAD", "--draft-receipts")
+        (self.results / "A.json").write_text('{"seconds": 42}')
+        self.assertEqual(self.plan(*args)["deferred"], ["B"])
+        (self.results / "A.json").write_text("{}")
+        self.source.write_text("module\n-- proof changed\n")
+        self.assertEqual(self.plan(*args)["deferred"], [])
+        self.source.write_text("module\n")
+        self.old.return_value["B"]["proof"] = "previous composition"
+        plan = self.plan(*args)
+        self.assertTrue(plan["reasons"]["B"]["derived"])
+        self.assertEqual(plan["deferred"], [])
+
+    def test_draft_falls_back_on_shared_inputs_or_unknown_scope(self):
+        self.extend_module()
+        args = ("--base", "HEAD", "--draft-receipts")
+        for path in (
+            ".github/workflows/status.yml", "tasks/merge_gate.py", "lean-toolchain",
+            "verifier/check.py", "Lean4QIntegrability/Core/Shared.lean", "other",
+        ):
+            with self.subTest(path=path):
+                new = self.root / path
+                new.parent.mkdir(parents=True, exist_ok=True)
+                new.write_text("changed")
+                self.assertEqual(self.plan(*args)["deferred"], [])
+                new.unlink()
+        self.old.return_value = None
+        plan = self.plan(*args)
+        self.assertEqual(plan["deferred"], [])
+        self.assertIn("index", plan["full_reason"])
+
+    def test_draft_failure_is_not_a_successful_partial_run(self):
+        self.extend_module()
+        self.replay.return_value = ["proof"]
+        run = self.execute("--base", "HEAD", "--draft-receipts", code=1)
+        self.assertEqual(run["status"], "failed")
+        self.assertEqual(run["failed"], ["C"])
+        self.assertEqual(run["deferred"], ["A", "B"])
+
+    def test_draft_requires_base_and_report(self):
+        for args in (["--plan-receipts"], ["--receipts", "--base", "HEAD"]):
+            with self.assertRaises(SystemExit) as exc:
+                self.invoke("--draft-receipts", *args)
+            self.assertEqual(exc.exception.code, 2)
+        self.lake.assert_not_called()
+        self.replay.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

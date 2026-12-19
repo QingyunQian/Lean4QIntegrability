@@ -44,6 +44,17 @@ def needs(results=None, scope="success", lean="true", lean_review="true"):
 
 
 class RuleTests(unittest.TestCase):
+    def test_pr_core_requires_complete_replay_even_if_core_succeeded(self):
+        states = needs()
+        for output in ({}, {"receipt_status": ""}, {"receipt_status": "partial"},
+                       {"receipt_status": "incomplete"}, {"receipt_status": "planned"}):
+            with self.subTest(output=output):
+                states["core"]["outputs"] = output
+                self.assertTrue(refusals(states, pull_request=True))
+        states["core"]["outputs"] = {"receipt_status": "passed"}
+        self.assertEqual(refusals(states, pull_request=True), [])
+        self.assertEqual(refusals(needs({"core": "skipped"}, lean="false"), pull_request=True), [])
+
     def test_every_job_passed(self):
         self.assertEqual(refusals(needs()), [])
 
@@ -100,11 +111,16 @@ class RuleTests(unittest.TestCase):
             with mock.patch("builtins.print") as printed:
                 main()
                 self.assertIn("Superseded push", printed.call_args.args[0])
+            # Isolate the push-only rule from the PR receipt requirement.
+            states["core"]["outputs"]["receipt_status"] = "passed"
             with (
-                mock.patch.dict("os.environ", GITHUB_EVENT_NAME="pull_request"),
+                mock.patch.dict(
+                    "os.environ", NEEDS=json.dumps(states), GITHUB_EVENT_NAME="pull_request"
+                ),
                 self.assertRaisesRegex(SystemExit, "Only a push"),
             ):
                 main()
+            del states["core"]["outputs"]["receipt_status"]
             states["lean-review"]["result"] = "failure"
             with (
                 mock.patch.dict("os.environ", NEEDS=json.dumps(states)),
@@ -155,6 +171,22 @@ class WorkflowTests(unittest.TestCase):
                     + " != 'false' }}\n",
                     self.jobs[job],
                 )
+
+    def test_only_opted_in_draft_prs_can_defer_receipts(self):
+        self.assertIn(
+            "  pull_request:\n    types: [opened, synchronize, reopened, ready_for_review]",
+            self.trigger,
+        )
+        block = " ".join(self.jobs["core"].split())
+        self.assertIn(
+            "DRAFT_RECEIPTS: >- ${{ github.event_name == 'pull_request' && "
+            "github.event.pull_request.draft == true && github.event.action != 'ready_for_review' && "
+            "github.run_attempt == '1' && vars.CI_DRAFT_RECEIPTS == 'true' }}",
+            block,
+        )
+        self.assertIn('if [[ "$DRAFT_RECEIPTS" == "true" ]]; then replay+=(--draft-receipts) fi', block)
+        self.assertIn("receipt_status: ${{ steps.receipts.outputs.receipt_status }}", block)
+        self.assertIn('"receipt_status=" + .status', block)
 
     def test_metadata_before_lean_and_site_upload_outside_preflight(self):
         checks = self.jobs["status"]
