@@ -235,13 +235,20 @@ SPLIT_BOUNDARIES = {
 }
 
 
+def statement_module(model, criterion, boundary):
+    """The module to import or link to for a registered or derived statement."""
+    namespace = f"Lean4QIntegrability.Tasks.{model}.{criterion}"
+    if (model, criterion) in SPLIT_BOUNDARIES:
+        return namespace + "." + boundary[0].upper() + boundary[1:]
+    return namespace
+
+
 def render(root=None):
     """The propositions of the expected results: the registered ones and their corollaries."""
     root = root or ROOT
     models, criteria = catalog("models", root), catalog("criteria", root)
     entries, specializations = registered(root)
     grouped = defaultdict(lambda: defaultdict(dict))
-    exports = defaultdict(set)
     index = {}
     # The verification target of each proposition, registered or derived.
     names = {task.key: task.target for task in entries if task.valid}
@@ -259,11 +266,7 @@ def render(root=None):
         # is never substituted.
         if boundary not in m["boundaries"] or boundary not in c["boundaries"]:
             return None
-        namespace = f"Lean4QIntegrability.Tasks.{model}.{criterion}"
-        module = namespace
-        if (model, criterion) in SPLIT_BOUNDARIES:
-            module += "." + boundary[0].upper() + boundary[1:]
-            exports[namespace].add(module)
+        module = statement_module(model, criterion, boundary)
         # A subdomain that admits some chain lengths only reads the model at those.
         grouped[model, criterion, module][boundary][condition] = " ".join(
             (
@@ -313,6 +316,7 @@ def render(root=None):
         routes[target] = choices
     compose(routes, names, index, proofs(root))
     files = {}
+    exports = defaultdict(list)
     for (model, criterion, module), targets in grouped.items():
         imports = [
             identifier(entry["module"], True)
@@ -327,6 +331,8 @@ def render(root=None):
         if any(RESTRICT in proposition for proposition in stated):
             imports.append(SIZE_RESTRICTION)
         namespace = f"Lean4QIntegrability.Tasks.{model}.{criterion}"
+        if namespace != module:
+            exports[namespace].append(module)
         files[module_file(root, module)] = source(namespace, imports, targets)
     # Old imports still expose all boundaries. The verifier always uses the leaf.
     for namespace, modules in exports.items():

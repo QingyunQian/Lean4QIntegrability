@@ -911,8 +911,8 @@ def collect(language="zh"):
         )
         if not draft and not blockers:
             claim["statement"] = statement
-            claim["statement_file"] = (
-                f"Lean4QIntegrability/Tasks/{model}/{criterion}.lean"
+            claim["statement_file"] = lean_path(
+                generate.statement_module(model, criterion, boundary)
             )
         claim["stage"] = (
             "draft"

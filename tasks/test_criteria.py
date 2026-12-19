@@ -723,6 +723,15 @@ class ExpectedResultTests(unittest.TestCase):
         claim = self.claim(other)
         self.assertEqual((claim["stage"], claim["statement"]), ("stated", "Tasks.M.C.openFree.all"))
 
+    def test_a_split_statement_links_to_its_boundary_module(self):
+        self.formalize({"periodic": "M.model"}, {"periodic": "C.criterion"})
+        with patch.object(generate, "SPLIT_BOUNDARIES", {("M", "C")}):
+            claim = self.claim(ENTRY)
+            files, index = generate.render()
+        self.assertEqual(claim["statement_file"], "Lean4QIntegrability/Tasks/M/C/Periodic.lean")
+        self.assertIn(self.root / claim["statement_file"], files)
+        self.assertEqual(claim["statement"], index[claim["target"]]["statement"])
+
     def test_one_subdomain_on_two_boundaries_gives_two_propositions(self):
         self.formalize(
             {"periodic": "M.model", "openFree": "M.open"},
