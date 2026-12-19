@@ -19,7 +19,10 @@ statement.  This tool answers three questions about such a change.
    receipt through what is generated from it: the Lean file of the statement,
    which is committed and must be current, and the entry of the target in the
    generated index, which is compared with the one at that revision.  Receipts
-   are replayed side by side, `--jobs` at a time.  CI names the revision: see
+   are replayed side by side, `--jobs` at a time.  `--plan-receipts` prints
+   the same selection and its reasons as JSON without building or replaying.
+   `--receipts --receipt-report FILE` adds actual outcomes and timings.  These
+   reports never serve as evidence of verification.  CI names the revision: see
    the `core` job of .github/workflows/status.yml.  `--check` also resolves the
    Lean names that the catalog pages and guides cite. Before installing Lean,
    CI uses `--check-receipt-metadata` to catch stale registrations and changes
@@ -40,8 +43,10 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from time import perf_counter
 
 import tomllib
 from catalog_paths import (
@@ -502,8 +507,8 @@ def imported(modules, root=None):
     return found
 
 
-def reached_receipts(paths, proved, restated, root=None):
-    """The proved targets whose receipts a change reaches, or None for all of them.
+def receipt_reasons(paths, proved, restated, root=None):
+    """All reasons for each reached proof, or a reason to replay everything.
 
     - The toolchain, the dependencies, the generator or the verifier reaches every
       receipt.
@@ -520,28 +525,53 @@ def reached_receipts(paths, proved, restated, root=None):
     newest commit of it where the receipts matched, see tasks/last_verified.py, and a
     run of a night or by hand replays every receipt.
     """
-    if restated is None or any(reaches_every_proof(path) for path in paths):
-        return None
-    reached = set(restated)
+    if any(reaches_every_proof(path) for path in paths):
+        return {}, "A shared verification input changed"
+    if restated is None:
+        return {}, "The generated index at the base could not be listed"
+    reasons = defaultdict(dict)
+    for name in restated:
+        reasons[name]["index"] = True
     modules = set()
     for path in paths:
-        if registered_target(path):
-            reached.add(registered_target(path))
+        if target := registered_target(path):
+            reasons[target]["registration"] = True
         elif path.startswith(RESULTS) and path.endswith(".json"):
-            reached.add(path[len(RESULTS) : -len(".json")])
+            reasons[path[len(RESULTS) : -len(".json")]]["receipt"] = True
         elif path.startswith("Lean4QIntegrability/") and path.endswith(".lean"):
             modules.add(path[: -len(".lean")].replace("/", "."))
     if modules:
         try:
-            reached |= {
-                name
-                for name, behind in proved.items()
-                if modules & imported(behind, root)
-            }
+            for name, behind in proved.items():
+                changed = modules & imported(behind, root)
+                if changed:
+                    reasons[name]["modules"] = sorted(changed)
         except (OSError, ValueError):
-            # An import graph that cannot be read measures nothing.
-            return None
-    return reached & set(proved)
+            return {}, "The Lean import graph could not be read"
+    return {name: reasons[name] for name in proved if name in reasons}, None
+
+
+def reached_receipts(paths, proved, restated, root=None):
+    """The reached proof names, or None when all proofs must be replayed."""
+    reasons, full = receipt_reasons(paths, proved, restated, root)
+    return None if full else set(reasons)
+
+
+def receipt_plan(base, targets, generated, proved):
+    """Select once, before either previewing the plan or executing it."""
+    if base is None:
+        return {}, "No verification base supplied"
+    paths = affects_proofs(changed_paths(base))
+    old = None if any(reaches_every_proof(path) for path in paths) else index_at(base)
+    reasons, full = receipt_reasons(paths, proved, restated(old, generated))
+    for name, reason in reasons.items():
+        entry = generated.get(name, {})
+        if "index" not in reason or "proof" not in entry or "proof" in targets.get(name, {}):
+            continue
+        previous = old.get(name, {})
+        if any(entry.get(key) != previous.get(key) for key in ("proof", "proof_modules")):
+            reason["derived"] = True
+    return reasons, full
 
 
 def receipt_differences(stored, fresh):
@@ -581,42 +611,43 @@ def replay(target, stored):
         return receipt_differences(receipt, json.loads(fresh.read_text()))
 
 
-def check_receipts(base, jobs=None):
+def check_receipts(base, jobs=None, *, plan_only=False, record=None):
     """(receipts to renew, receipts without a proof), each with what was found."""
     results = ROOT / RESULTS
     targets = proof_targets(ROOT)
     generated = generated_targets()
     proved = proofs(targets, generated)
     # Both are checked before the base filter: neither touches a replay input.
-    stale = [
-        (target, [f"no receipt in {RESULTS}{target}.json"])
-        for target in missing_receipts(targets, results, generated)
-    ]
+    missing = missing_receipts(targets, results, generated)
+    stale = [(name, [f"no receipt in {RESULTS}{name}.json"]) for name in missing]
     orphans = orphan_receipts(targets, results, generated)
-    chosen = None
-    if base is not None:
-        paths = affects_proofs(changed_paths(base))
-        index = None
-        if not any(reaches_every_proof(path) for path in paths):
-            index = index_at(base)
-            if index is None:
-                print(
-                    f"The generated index at {base} cannot be listed; "
-                    "every receipt is replayed.",
-                    flush=True,
-                )
-        chosen = reached_receipts(paths, proved, restated(index, generated))
-        if chosen is not None and not chosen:
-            print("No change reaches a statement, a proof or a receipt; none replayed.")
-            return stale, orphans
-    waiting = []
-    for target in proved:
-        if not (results / f"{target}.json").exists():
-            continue
-        if chosen is not None and target not in chosen:
-            print(f"{target}: unchanged since {base}, not replayed")
-            continue
-        waiting.append(target)
+    reasons, full = receipt_plan(base, targets, generated, proved)
+    waiting = [
+        name for name in proved if name not in missing and (full or name in reasons)
+    ]
+    if record is not None:
+        record.update(
+            proved=len(proved),
+            missing=missing,
+            orphans=orphans,
+            selected=waiting,
+            reasons=reasons,
+            full_reason=full,
+            boundaries=Counter(
+                generated.get(name, {}).get("boundary") or "unspecified" for name in waiting
+            ),
+            results={},
+        )
+    if plan_only:
+        return stale, orphans
+    if full:
+        print(f"{full}. Replaying every available receipt.", flush=True)
+    elif not reasons:
+        print("No change reaches a statement, a proof or a receipt; none replayed.")
+    else:
+        for target in proved:
+            if target not in reasons and target not in missing:
+                print(f"{target}: unchanged since {base}, not replayed")
     if not waiting:
         return stale, orphans
     # One build for all of them. Each replay then only reads what was built, so the
@@ -627,7 +658,15 @@ def check_receipts(base, jobs=None):
     )
 
     def found(target):
+        started = perf_counter()
         keys = replay(target, results / f"{target}.json")
+        if record is not None:
+            # Each worker writes a different target. The report is read only
+            # after the executor has joined all workers, including on failure.
+            record["results"][target] = {
+                "matched": not keys,
+                "seconds": round(perf_counter() - started, 3),
+            }
         if not keys:
             verdict = "matches its receipt"
         elif keys[0].startswith("verification failed"):
@@ -734,6 +773,93 @@ def report(base):
     )
 
 
+def receipt_summary(record):
+    """A bounded summary. Target names and changed modules stay in the JSON."""
+    lines = [
+        "## Verification receipts",
+        "",
+        f"Base `{record['base'] or 'none'}` · HEAD `{record['commit']}` · tree `{record['tree']}`",
+        "",
+        f"**{record['status']}** in {record['seconds']} s.",
+    ]
+    if record["dirty"]:
+        lines.append("The working tree differs from HEAD.")
+    if "selected" not in record:
+        lines.append("Selection did not finish.")
+    else:
+        lines += [
+            "",
+            "| Proved | Selected | Completed | Failed replays | Not run | Missing | Orphan |",
+            "|---:|---:|---:|---:|---:|---:|---:|",
+            (
+                f"| {record['proved']} | {len(record['selected'])} | {len(record['results'])} "
+                f"| {len(record['failed'])} | {len(record['not_run'])} "
+                f"| {len(record['missing'])} | {len(record['orphans'])} |"
+            ),
+            "",
+        ]
+        if record["full_reason"]:
+            lines.append(record["full_reason"] + ". All available receipts selected.")
+        elif record["selected"]:
+            counts = Counter(
+                reason for name in record["selected"] for reason in record["reasons"][name]
+            )
+            counts["modules only"] = sum(
+                set(record["reasons"][name]) == {"modules"} for name in record["selected"]
+            )
+            lines.append("Targets per reason (counts overlap)")
+            lines += [f"- {key} · {count}" for key, count in sorted(counts.items())]
+        if record["boundaries"]:
+            lines += ["", "Targets per boundary"]
+            lines += [
+                f"- `{key}` · {count}" for key, count in sorted(record["boundaries"].items())
+            ]
+    return "\n".join(lines) + "\n"
+
+
+def run_receipts(base, jobs, plan_only, report_path):
+    """Write diagnostics even when the build or a replay fails."""
+    if not plan_only and report_path is None:
+        return check_receipts(base, jobs)
+
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
+
+    if base is not None:
+        base = git("rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}")
+    commit, tree = git("rev-parse", "HEAD", "HEAD^{tree}").splitlines()
+    record = {
+        "base": base,
+        "commit": commit,
+        "tree": tree,
+        "dirty": bool(git("status", "--porcelain")),
+        "mode": "plan" if plan_only else "replay",
+        "status": "incomplete",
+    }
+    started = perf_counter()
+    try:
+        stale, orphans = check_receipts(base, jobs, plan_only=plan_only, record=record)
+        if stale or orphans:
+            record["status"] = "failed"
+        else:
+            record["status"] = "planned" if plan_only else "passed"
+        return stale, orphans
+    finally:
+        record["seconds"] = round(perf_counter() - started, 3)
+        if "selected" in record:
+            results = record["results"]
+            record["failed"] = sorted(n for n, r in results.items() if not r["matched"])
+            record["not_run"] = sorted(set(record["selected"]) - results.keys())
+        output = json.dumps(record, indent=2, sort_keys=True) + "\n"
+        if plan_only:
+            print(output, end="")
+        else:
+            report_path.write_text(output)
+            if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+                with Path(summary).open("a") as stream:
+                    stream.write(receipt_summary(record))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     mode = parser.add_mutually_exclusive_group()
@@ -757,9 +883,20 @@ def main():
         action="store_true",
         help="require a receipt for every registered proof and a proof for every receipt, replay the verifier and compare with the stored receipts",
     )
+    mode.add_argument(
+        "--plan-receipts",
+        action="store_true",
+        help="print the receipt selection and reasons as JSON without running Lean",
+    )
+    parser.add_argument(
+        "--receipt-report",
+        type=Path,
+        metavar="FILE",
+        help="with --receipts: write the selection, outcomes and durations as JSON",
+    )
     parser.add_argument(
         "--base",
-        help="with --receipts: replay only the receipts that the change since this revision reaches",
+        help="with --receipts or --plan-receipts: select only receipts reached since this revision",
     )
     parser.add_argument(
         "--jobs",
@@ -768,6 +905,8 @@ def main():
         f"(default: one for each core, {JOBS} at most)",
     )
     args = parser.parse_args()
+    if args.receipt_report and not args.receipts:
+        parser.error("--receipt-report requires --receipts")
     if args.check_receipt_metadata:
         problems = sorted(receipt_metadata_problems())
         if problems:
@@ -785,12 +924,14 @@ def main():
     if args.report:
         print(report(args.report), end="")
         return 0
-    if args.receipts:
+    if args.receipts or args.plan_receipts:
         problem = generated_files_problem()
         if problem:
             print(problem, file=sys.stderr)
             return 1
-        stale, orphans = check_receipts(args.base, args.jobs)
+        stale, orphans = run_receipts(
+            args.base, args.jobs, args.plan_receipts, args.receipt_report
+        )
         for target, keys in stale:
             print(
                 f"Receipt for {target} must be renewed: {', '.join(keys)}\n"
