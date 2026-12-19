@@ -10,9 +10,9 @@ This page contains both languages and has no separate Chinese version.
 
 ## Kept verbatim · 原样保留
 
-Stable IDs, inline code, formulas and fenced code blocks are identical in both versions. Names of people and of the objects named after them stay in Latin letters: Ising, Pauli, Yang–Baxter, Jordan–Wigner, Reshetikhin, Hokkyo, Chiba. “Hamiltonian” and “Lean” are also left untranslated in Chinese.
+Stable IDs, inline code, formulas and fenced code blocks are identical in both versions. Names of people and of the objects named after them stay in Latin letters: Ising, Pauli, Yang–Baxter, Jordan–Wigner, Reshetikhin, Hokkyo, Chiba. “Lean” is also left untranslated in Chinese, while “Hamiltonian” is written 哈密顿量.
 
-稳定 ID、行内代码、公式和围栏代码块在两版中完全相同。人名和以人名命名的对象保留拉丁字母：Ising、Pauli、Yang–Baxter、Jordan–Wigner、Reshetikhin、Hokkyo、Chiba。中文版中的 Hamiltonian 和 Lean 也不翻译。
+稳定 ID、行内代码、公式和围栏代码块在两版中完全相同。人名和以人名命名的对象保留拉丁字母：Ising、Pauli、Yang–Baxter、Jordan–Wigner、Reshetikhin、Hokkyo、Chiba。中文版中的 Lean 也不翻译，Hamiltonian 则写作「哈密顿量」。
 
 ## Fixed opening lines · 固定的开头句式
 
@@ -86,6 +86,7 @@ The format checks read these lines, so they must have exactly this form.
 | blockade; blockaded space | 阻塞；阻塞空间 | |
 | constrained | 受限 | As in “constrained XXZ chain”, 受限 XXZ 链. |
 | projector | 投影 | |
+| Hamiltonian | 哈密顿量 | Also as a section title. A reference to a section of the English specification keeps its English title. 章节标题也写作「哈密顿量」；引用英文表述的章节时保留英文标题。 |
 | interaction | 相互作用 | |
 | nearest-neighbor | 最近邻 | |
 | transverse field; longitudinal field | 横场；纵场 | |

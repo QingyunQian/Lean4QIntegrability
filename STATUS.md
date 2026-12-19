@@ -22,7 +22,13 @@ Models and criteria are formalized one boundary at a time. A model counts as for
 
 ## Open work
 
-Nothing is open at the moment.
+### Relations awaiting formalization
+
+Supply the missing Lean declarations or registration details so the generator can state each relation as a proposition. [Model specialization guide](tasks/registry/specializations.md) · [Criterion relations](catalog/knowledge/README.md#relations-between-criteria)
+
+- [`GeneralizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/generalized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.md) (`periodic`): register the hypothesis predicate for `periodic` in `[relation.hypotheses]`
+- [`ParametrizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/parametrized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.md) (`periodic`): register the hypothesis predicate for `periodic` in `[relation.hypotheses]`
+- [`ReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/reshetikhin_condition_implies_local_conserved_quantity_hierarchy.md) (`periodic`): register the hypothesis predicate for `periodic` in `[relation.hypotheses]`
 
 ## Models
 

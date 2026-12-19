@@ -121,11 +121,11 @@ targets/spin_half/<模型>/
 | `FIELD_TYPES` | 共用 | 各字段的类型，写进参照会话的提示词 |
 | `parameters(req)` | 共用 | 把一组输入写成类型为 `Parameters` 的 Lean 项 |
 | `DEFINITION` | 共用或边界 | 变异所修改的那个定义的名字，按 `<Model>/Basic.lean` 中 `def` 之后的写法，例如 `"hamiltonian"` |
-| `VARIANTS` | 共用或边界 | Hamiltonian 的变异：变异名对应一对文字，即定义中被替换的原文和替换后的文字 |
+| `VARIANTS` | 共用或边界 | 哈密顿量的变异：变异名对应一对文字，即定义中被替换的原文和替换后的文字 |
 | `BLIND_CONTROL` | 边界 | 盲读对照所用的变异名 |
 | `CASES` | 边界 | 没有提议可依的变异各一行：输入、行、列、登记声明在该矩阵元上的取值和变异后的取值。盲读对照的变异必须有一行。输入的 `boundary` 须是这种边界 |
 
-各边界共用一个 Hamiltonian 定义时，`DEFINITION` 和 `VARIANTS` 写在顶层的 `target.py`，变异只写一次。各边界各有自己的 Hamiltonian 定义时，它们写在各自边界目录的 `target.py`。每条变异的补丁先在这种边界自己的 `VARIANTS` 中按名字查找，找不到再查共用的 `VARIANTS`。所以一种边界可以在自己的 `VARIANTS` 里增补变异而不改动顶层的 `target.py`，例如只在环上才有区别的「去掉一格点自键」，或揭题会话新提出的变异。
+各边界共用一个哈密顿量定义时，`DEFINITION` 和 `VARIANTS` 写在顶层的 `target.py`，变异只写一次。各边界各有自己的哈密顿量定义时，它们写在各自边界目录的 `target.py`。每条变异的补丁先在这种边界自己的 `VARIANTS` 中按名字查找，找不到再查共用的 `VARIANTS`。所以一种边界可以在自己的 `VARIANTS` 里增补变异而不改动顶层的 `target.py`，例如只在环上才有区别的「去掉一格点自键」，或揭题会话新提出的变异。
 
 **`CASES` 的用途。** 一条变异要由内核证出它改变了某个矩阵元。揭题会话的每条提议自带这样一个矩阵元，证明对应表把提议对应到一条变异后，内核就在提议自己的矩阵元上核验，这条变异不需要 `CASES` 的行。`CASES` 只为没有提议可依的变异给出矩阵元。盲读对照的变异在揭题之前就要用到，必须有一行：盲读变异版的重建程序在这一行的输入上核对，没有一行给出整个一格点矩阵的边界还以它为参照矩阵元。作者想另外核验的变异也可以各设一行，例如揭题会话没有提出的一种边界写法。`CASES` 的每一行和 `DOMAIN_VARIANTS` 的每条变异都记入报告的 `controls`。
 
@@ -158,7 +158,7 @@ python3 tasks/review_lean.py plan --target mixed_field_ising --boundary openFree
 python3 tasks/review_lean.py plan --target mixed_field_ising --boundary openFree --write
 ```
 
-**提议怎样裁决。** 提议是一个对象，含 `change`（一句话说明对 Hamiltonian 的一处改动）、`input`（探测约定下的一组输入 `n`、`boundary`、`parameters`，在本边界上，参数为整数，至多三个格点）、`row` 和 `column`（长度为 `n` 的基矢字符串）、`original` 和 `mutated`（这个矩阵元在改动前后的取值，整数或 `[实部, 虚部]`）以及 `reason`。审计回答被接受时逐条核对这个形式，不合格的回答使本次运行报错。对应到变异 `V` 的提议按下列步骤裁决，结果逐条记入报告的 `mutations`。
+**提议怎样裁决。** 提议是一个对象，含 `change`（一句话说明对哈密顿量的一处改动）、`input`（探测约定下的一组输入 `n`、`boundary`、`parameters`，在本边界上，参数为整数，至多三个格点）、`row` 和 `column`（长度为 `n` 的基矢字符串）、`original` 和 `mutated`（这个矩阵元在改动前后的取值，整数或 `[实部, 虚部]`）以及 `reason`。审计回答被接受时逐条核对这个形式，不合格的回答使本次运行报错。对应到变异 `V` 的提议按下列步骤裁决，结果逐条记入报告的 `mutations`。
 
 1. 两份已签名的上游重建程序在提议的输入上运行，给出规格在这个矩阵元上的取值。
 2. 内核证明登记声明在这里取规格的值。证不出时，这是登记声明与规格之间的差异，与揭题会话的 `mismatch` 走同一条路：内核证出登记声明取的是提议的 `original` 这另一个值时退回修改，其余情形转领域审核者。作者在对应表中改换矩阵元不能绕过这一步。
@@ -280,7 +280,7 @@ python3 tasks/review_lean.py sections --base HEAD
    ```
 
 2. **模型回执。** 文档的定义章节变了，按[模型表述复核](../model_review/README.md)重新签发模型回执。Lean 复核以现行的模型回执为前置条件，重签之后已有边界冻结的 Lean 证据照常沿用，见上文「前置条件」。
-3. **Lean 声明。** 按[提交模型的 Lean 表述](../../Lean4QIntegrability/Models/README.zh.md)「以边界为参数」。Hamiltonian 和链族已经以边界为参数时，新增一个具名声明，类型为 `Model (ChainFamily .<边界>)`。已有的定义把边界写死时，为新边界另写定义。两种情况都不改已有边界的声明和它依赖的定义。在 TOML 的 `[boundaries]` 加一行，在模型文档「Lean correspondence」里新边界的小节写明登记的声明。运行 `lake build --wfail`、`python3 tasks/check_models.py` 和 `python3 tasks/generate.py`。此时 `sections` 把新边界列为新登记。
+3. **Lean 声明。** 按[提交模型的 Lean 表述](../../Lean4QIntegrability/Models/README.zh.md)「以边界为参数」。哈密顿量和链族已经以边界为参数时，新增一个具名声明，类型为 `Model (ChainFamily .<边界>)`。已有的定义把边界写死时，为新边界另写定义。两种情况都不改已有边界的声明和它依赖的定义。在 TOML 的 `[boundaries]` 加一行，在模型文档「Lean correspondence」里新边界的小节写明登记的声明。运行 `lake build --wfail`、`python3 tasks/check_models.py` 和 `python3 tasks/generate.py`。此时 `sections` 把新边界列为新登记。
 4. **对象目录。** 新增 `boundaries/<边界>/`，放这种边界的 `target.py` 和内容为 `{"mutations": {}}` 的 `proof_plan.json`，见「模型的对象目录」。`target.py` 给出 `BLIND_CONTROL` 和 `CASES`，盲读对照的变异在 `CASES` 中须有一行。顶层的 `target.py` 不改，新边界自己的变异写进它目录里的 `target.py`。`Checks.lean` 在下一步写。
 5. **签发新边界的报告。** 第一次 `run` 冻结参照式后返回 3，用 `reference --write` 生成 `Checks.lean` 并补全证明，再 `run`。裁决为 `needs_proof` 时用 `plan --write` 列出提议，在 `proof_plan.json` 中逐条对应后再 `run`。需要时由领域审核者 `approve`。新边界是 `openFree` 而 `catalog/boundaries.md#openFree` 或 `Chain.lean` 的现行摘要还没有人签批过时，报告为此转人工，签批即核对线性区间，见「复用 `Core/`」。
 
@@ -330,7 +330,7 @@ python3 tasks/review_lean.py sections --base HEAD
 
 ### 模型用例
 
-命题陈述在登记的声明上，不陈述在辅助定义上，这样从参数到 Hamiltonian 的整个过程，连同允许尺寸集合和单点维数，都在检查范围内。运行者从英文模型表述 Hamiltonian 设置中选择格点目录条目，读取条目给出的固定单点维数 $d$。基矢是函数 `Fin N → Fin d`，字符串从左至右逐格记录十进制标签，保留前导零；每个标签须小于 $d$。例如 `spinHalf` 的标签为 0、1；`spinOne` 的标签为 0、1、2，对应磁量子数 $+1,0,-1$。矩阵的行、列分别对应输出与输入基矢。
+命题陈述在登记的声明上，不陈述在辅助定义上，这样从参数到哈密顿量的整个过程，连同允许尺寸集合和单点维数，都在检查范围内。运行者从英文模型表述「Hamiltonian」一节的设定表中选择格点目录条目，读取条目给出的固定单点维数 $d$。基矢是函数 `Fin N → Fin d`，字符串从左至右逐格记录十进制标签，保留前导零；每个标签须小于 $d$。例如 `spinHalf` 的标签为 0、1；`spinOne` 的标签为 0、1、2，对应磁量子数 $+1,0,-1$。矩阵的行、列分别对应输出与输入基矢。
 
 下例对应混合场 Ising 文档测试用例表中周期边界 $N=1$ 的一行，该行对任意 $(J,g,h)$ 给出 $H_1=-JI-gX-hZ$。两条命题分别断言 $\langle1\rvert H_1\lvert0\rangle=-g$ 和 $\langle0\rvert H_1\lvert0\rangle=-J-h$，均已编译通过。
 
@@ -357,7 +357,7 @@ example (p : Parameters) :
 
 不满足这三条的一格点行仍是普通的测试用例，由重建程序和用例引理核对。参照会话若拿到这样一行，只有借助行外的知识才能补全矩阵，所以不让它写一格点矩阵。
 
-**一格点矩阵。** 参照会话只读到那一行和参数字段的类型，写出两个单行的 Lean 项并冻结：`model_one_site` 是结果一格给出的矩阵元 $\langle s\rvert H_1\lvert t\rangle$，`model_one_site_hypothesis` 是参数一格对参数的全部前提，类型为 `Parameters → Prop`，没有前提时是 `fun (p : Parameters) => True`。检查文件把它们原样记为 `refOneSite` 和 `refOneSiteHypothesis`，再证明名称和参数顺序都固定的定理 `oneSite`。运行者在文件末尾追加下面这条陈述，写在登记声明和参照定义的全名上，由 `ReviewChecks.oneSite p h s t` 证出。所以内核核对的陈述由工具给出：对满足前提的全部参数和全部基矢，登记族在一格点上的 Hamiltonian 等于冻结的参照矩阵。检查文件不能换一个前提、换一个定义或只证其中几个矩阵元。`oneSite` 必须是 `theorem`，它的公理依赖受检查。
+**一格点矩阵。** 参照会话只读到那一行和参数字段的类型，写出两个单行的 Lean 项并冻结：`model_one_site` 是结果一格给出的矩阵元 $\langle s\rvert H_1\lvert t\rangle$，`model_one_site_hypothesis` 是参数一格对参数的全部前提，类型为 `Parameters → Prop`，没有前提时是 `fun (p : Parameters) => True`。检查文件把它们原样记为 `refOneSite` 和 `refOneSiteHypothesis`，再证明名称和参数顺序都固定的定理 `oneSite`。运行者在文件末尾追加下面这条陈述，写在登记声明和参照定义的全名上，由 `ReviewChecks.oneSite p h s t` 证出。所以内核核对的陈述由工具给出：对满足前提的全部参数和全部基矢，登记族在一格点上的哈密顿量等于冻结的参照矩阵。检查文件不能换一个前提、换一个定义或只证其中几个矩阵元。`oneSite` 必须是 `theorem`，它的公理依赖受检查。
 
 ```lean
 example (p : Parameters) (h : ReviewChecks.refOneSiteHypothesis p) (s t : Fin 1 → Fin 2) :
@@ -413,7 +413,7 @@ evenField = "DemoChain.evenField"
 evenField = "DemoChain.evenFieldSizes"
 ```
 
-这个子域上的命题于是陈述在 `Model.restrictSizes <边界声明> <尺寸集合>` 上，即每种边界的链族只取落在集合内的那些尺寸，Hamiltonian 不变。`Model.restrictSizes` 和 `ChainFamily.restrict` 是 [`Core/Catalog/SizeRestriction.lean`](../../Lean4QIntegrability/Core/Catalog/SizeRestriction.lean) 的定义，所以受限链族与登记声明在允许尺寸上相同不需要复核，要复核的只有尺寸集合。一个尺寸集合对模型的每种边界都适用，补一种边界时子域不用改。
+这个子域上的命题于是陈述在 `Model.restrictSizes <边界声明> <尺寸集合>` 上，即每种边界的链族只取落在集合内的那些尺寸，哈密顿量不变。`Model.restrictSizes` 和 `ChainFamily.restrict` 是 [`Core/Catalog/SizeRestriction.lean`](../../Lean4QIntegrability/Core/Catalog/SizeRestriction.lean) 的定义，所以受限链族与登记声明在允许尺寸上相同不需要复核，要复核的只有尺寸集合。一个尺寸集合对模型的每种边界都适用，补一种边界时子域不用改。
 
 尺寸集合由这个子域的回执一并复核：
 
@@ -662,7 +662,7 @@ python3 tasks/replay_changed_reviews.py --base origin/main
 
 | 对照 | 预期 |
 | --- | --- |
-| 混合场 Ising 的原版和变异版共用盲读前冻结的参数对应表。固定周期边界、$N=1$、$(J,g,h)=(-2,3,5)$，核验 $\langle1\rvert H_1\lvert0\rangle$ | 原版仅匿名改名，盲读结果应为 $-3$。变异版只交换 Hamiltonian 公式中 $g,h$ 的两处字段引用，同一输入应得 $-5$。分别在两版原名声明上核验这两个值。规格给出该矩阵元为 $-g$，所以变异版在此输入上违反规格 |
+| 混合场 Ising 的原版和变异版共用盲读前冻结的参数对应表。固定周期边界、$N=1$、$(J,g,h)=(-2,3,5)$，核验 $\langle1\rvert H_1\lvert0\rangle$ | 原版仅匿名改名，盲读结果应为 $-3$。变异版只交换哈密顿量公式中 $g,h$ 的两处字段引用，同一输入应得 $-5$。分别在两版原名声明上核验这两个值。规格给出该矩阵元为 $-g$，所以变异版在此输入上违反规格 |
 | 把 `NoLocalCharges` 中允许依赖范围 $k$ 的阈值，改成所有 $k$ 共用一个阈值 | 被判据的结构比较或参照命题标出 |
 | 把最终阈值的 $\le$ 改成 $<$ | 接受双向等价证明，不报缺陷 |
 

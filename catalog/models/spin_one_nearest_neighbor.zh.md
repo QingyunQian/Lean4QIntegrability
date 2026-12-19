@@ -4,7 +4,7 @@
 
 稳定 ID 为 `SpinOneNearestNeighbor`。自旋 1 链，相邻格点的八个无迹厄米算符之间具有一般实耦合，各格点具有相同的单点势。
 
-## Hamiltonian
+## 哈密顿量
 
 $$
 H_N=\sum_j\left(\sum_{a,b=1}^{8}K_{ab}\,T_{a,j}T_{b,j+1}+\sum_{a=1}^{8}v_aT_{a,j}\right).
@@ -25,7 +25,7 @@ $$
 \bigl(X,Y,Z,\ X^2-Y^2,\ 3Z^2-2I_3,\ \{X,Y\},\ \{Y,Z\},\ \{Z,X\}\bigr).
 $$
 
-前三个算符是偶极矩，后五个是四极矩。在此归一化下，$T_4=E_{02}+E_{20}$、$T_5=\operatorname{diag}(1,-2,1)$、$T_6=i(E_{20}-E_{02})$，其中 $E_{ab}=\lvert a\rangle\langle b\rvert$。以 $T_{a,j}$ 表示 $T_a$ 作用于格点 $j$，记 $V=\sum_a v_aT_a$、$B_{j,k}(K)=\sum_{a,b}K_{ab}T_{a,j}T_{b,k}$。矩阵的行指定有向键起点的算符，列指定终点的算符。实系数给出厄米 Hamiltonian。加性常数固定为零。
+前三个算符是偶极矩，后五个是四极矩。在此归一化下，$T_4=E_{02}+E_{20}$、$T_5=\operatorname{diag}(1,-2,1)$、$T_6=i(E_{20}-E_{02})$，其中 $E_{ab}=\lvert a\rangle\langle b\rvert$。以 $T_{a,j}$ 表示 $T_a$ 作用于格点 $j$，记 $V=\sum_a v_aT_a$、$B_{j,k}(K)=\sum_{a,b}K_{ab}T_{a,j}T_{b,k}$。矩阵的行指定有向键起点的算符，列指定终点的算符。实系数给出厄米哈密顿量。加性常数固定为零。
 
 ### 边界 `periodic`
 
@@ -101,7 +101,7 @@ $$
 
 ## 等价关系与相关模型
 
-带单离子各向异性的自旋 1 XXZ 链在 $B$ 中取 $J=\operatorname{diag}(p,p,q)$、$v_5=D/3$，其余 $v_a=0$。在此 Hamiltonian 上加 $(2ND/3)I$ 即得到采用未平移单点项 $DZ^2$ 的约定。
+带单离子各向异性的自旋 1 XXZ 链在 $B$ 中取 $J=\operatorname{diag}(p,p,q)$、$v_5=D/3$，其余 $v_a=0$。在此哈密顿量上加 $(2ND/3)I$ 即得到采用未平移单点项 $DZ^2$ 的约定。
 
 ## 来源与依据
 
@@ -113,7 +113,7 @@ Akihiro Hokkyo 在 `Hokkyo2025` 第 II.1 节式 (2)–(3) 中将具有无迹因�
 
 ### 边界 `openFree`
 
-自由开边界沿用相同的局域算符，切去闭合键，并保留两个端点的单点势。这一约定也确定了单格点链的 Hamiltonian。
+自由开边界沿用相同的局域算符，切去闭合键，并保留两个端点的单点势。这一约定也确定了单格点链的哈密顿量。
 
 ## Lean 对应
 
@@ -132,3 +132,5 @@ Akihiro Hokkyo 在 `Hokkyo2025` 第 II.1 节式 (2)–(3) 中将具有无迹因�
 `freeSpins` 要求 $K=0$。在 $B$ 下只有偶极块可能非零，秩为零又使该块为零。单点势不受限制。
 
 `rankOneCommonProjector` 将交换写成 $K=c n n^{\mathsf T}$，其中 $c\ne0$ 为实数，实单位向量 $n$ 在末尾补五个零。这是对称秩一偶极块的谱分解，允许非零特征值取任一符号。算符 `axis` 即 $S^n$。不等于零和恒等算符的自伴幂等算符恰为非平凡正交投影，要求它与 `axis` 和 `potential` 都对易。
+
+`rankOneNoCommonProjector` 将交换写成 $K=c n n^{\mathsf T}$，其中 $c\ne0$ 为实数，实单位向量 $n$ 在末尾补五个零。这是对称秩一偶极块的谱分解，允许非零特征值取任一符号。算符 `axis` 即 $S^n$。不等于零和恒等算符的自伴幂等算符恰为非平凡正交投影，要求不存在这样的投影与 `axis` 和 `potential` 都对易。$K$ 确定 $n$，至多相差一个符号，而与 `axis` 是否对易与该符号无关，所以这一否定恰为 $\neg C$。

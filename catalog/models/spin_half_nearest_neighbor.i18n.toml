@@ -4,7 +4,7 @@ zh = "a4e2fdee1592f7243940dc6eaef3d5756867eac4cec970c4fd69eae5508e41f7"
 
 ["/uniform-nearest-neighbor-spin-12-chain/hamiltonian"]
 en = "84b4918afb998c935d7ce77aaa10864a403dd53bb47f838cb9c25f967b75b716"
-zh = "e16251ad73cf3bae2dcfbeaa1bfe14c6dd01c3b0695f377e4c04e6525707aaa8"
+zh = "98188f9d1f9fc1cbfc0087e2784a52580322dc3cd54e6285603c992d55d7aa8b"
 
 ["/uniform-nearest-neighbor-spin-12-chain/hamiltonian/boundary-periodic"]
 en = "773e0c8c225b417b105a14ffa72be53cf43c9173baa4d4b202400678e17502ce"
@@ -32,11 +32,11 @@ zh = "ee6482bc37a155b94cb4e451606dd174827c3dd7e27f5ab2d6e2d58eabc99023"
 
 ["/uniform-nearest-neighbor-spin-12-chain/sources-and-rationale/boundary-periodic"]
 en = "8ecffdcd285b456c1d93a01e1c2dfcaf7c63301a7f809163d53b9995ab28b9cc"
-zh = "e865bbda29c4f6457745f384d574fd68f13094aa3e7c74aca692408eb1e57977"
+zh = "73278991469e90af808a2492b55608866542b8ac1e435a26a7e67c127de818c8"
 
 ["/uniform-nearest-neighbor-spin-12-chain/sources-and-rationale/boundary-openfree"]
 en = "59bcf3642634b50ebb50d49f05a61a23da7251638b4c3921d30b0a99c9fc5385"
-zh = "22f20a9e49112ae6b8c425f0e3d3bdf8aeb962dc7a6b2713d934b5ea385e03b4"
+zh = "a6999b82ee128d23d1710e47eb2f8e1751b0ebdfa6e5bcf8b50fda7a9c803e39"
 
 ["/uniform-nearest-neighbor-spin-12-chain/lean-correspondence"]
 en = "44d14481e958cb6de4145e1ce6aaa9a444e73f64b3043edfa2788e1a5ab26528"

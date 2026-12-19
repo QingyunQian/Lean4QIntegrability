@@ -8,7 +8,7 @@
 
 固定[广义 Reshetikhin 条件](../criteria/generalized_reshetikhin_condition.zh.md)适用范围内的链族 $H=(H_N)_{N\in S}$。允许的正链长集合 $S$ 无上界。每个 $H_N$ 都是完整周期链空间 $V^{\otimes N}$ 上的自伴算符，所有格点和链长共用单点空间 $V=\mathbb C^d$，其中 $d\ge2$ 有限。链族在单格点平移下不变。同一个自伴密度 $h$ 在每个允许的 $N\ge2$ 上给出 $H_N=\sum_{j=1}^N h_{j,j+1}$，在 $N=2$ 时两条有向键都计入。允许均匀的单格点项和常数项。
 
-记 $\mathcal L_{N,k}$ 为恒等算符与支撑落在环上至多 $k$ 个连续格点内的算符张成的复线性空间。严格两格点相互作用 $h^{(2)}\ne0$ 是 $h$ 到 $\operatorname{End}_0(V)\otimes\operatorname{End}_0(V)$ 上的 Hilbert–Schmidt 正交投影，其中 $\operatorname{End}_0(V)$ 为无迹算符空间。在任一允许的 $N\ge3$ 上，选一条有向键，对 $H_N$ 取键外格点的归一化偏迹，再作此投影，即可恢复 $h^{(2)}$。因此下述两个前提都只依赖于链族。Hamiltonian 在充分长的环上的确切范围为 $r=2$，故该族属于[对易局域守恒量层级](../criteria/local_conserved_quantity_hierarchy.zh.md)的周期边界适用范围。
+记 $\mathcal L_{N,k}$ 为恒等算符与支撑落在环上至多 $k$ 个连续格点内的算符张成的复线性空间。严格两格点相互作用 $h^{(2)}\ne0$ 是 $h$ 到 $\operatorname{End}_0(V)\otimes\operatorname{End}_0(V)$ 上的 Hilbert–Schmidt 正交投影，其中 $\operatorname{End}_0(V)$ 为无迹算符空间。在任一允许的 $N\ge3$ 上，选一条有向键，对 $H_N$ 取键外格点的归一化偏迹，再作此投影，即可恢复 $h^{(2)}$。因此下述两个前提都只依赖于链族。哈密顿量在充分长的环上的确切范围为 $r=2$，故该族属于[对易局域守恒量层级](../criteria/local_conserved_quantity_hierarchy.zh.md)的周期边界适用范围。
 
 ## 前提
 
@@ -87,4 +87,4 @@ $$
 - Grabowski 和 Mathieu 的猜想 1 将三格点守恒量的存在作为可积性的必要条件。猜想 2 提出的充分条件还要求存在能生成非平凡守恒对易子的阶梯算符。[`Grabowski1995`，第 2.1、2.3 节与式 (2.15)](https://arxiv.org/html/hep-th/9412039v1)
 - Fan 等在式 (14) 中给出相邻对易子之和加上两格点修正的候选形式。定理 2 前的文字明确引用了由 boost 生成的守恒量。源判据采用上述候选形式和本目录的自伴归一化。[`Fan2026`，第 II.2–II.3 节、式 (14) 和定理 2](https://arxiv.org/html/2602.07867v2#S2.SS3)
 - Hokkyo 的定理 1 说明，若标准 boost 生成的 $[B_H,H]$ 守恒，其迭代给出两两对易的守恒量。单射性保证式 (3) 的最高阶分量非零。定理 11 在式 (31)–(32) 下，从一个范围至多为二、与 $H$ 的对易子非零且守恒的自伴 boost 出发。命题 10 另有假设 (A)。依此假设，若某个修正能将对易子的范围降到至多二，就存在某个 boost 产生守恒的对易子。给定 $A$ 所满足的守恒方程只给出了这条蕴含的低阶前件。[`Hokkyo2026`，式 (2)–(5) 和定理 1](https://arxiv.org/html/2508.20713v5#S2)、[命题 10](https://arxiv.org/html/2508.20713v5#S5) 与[定理 11](https://arxiv.org/html/2508.20713v5#S6.SS1)
-- 定理 13 使用开集 $U$ 上的光滑族 $H(\lambda)$ 和光滑向量场 $v$。递推包含 $v\cdot\nabla$，且三阶量须对每个 $\lambda\in U$ 守恒。在单个 Hamiltonian 上给出修正后，仍须说明这样的族存在且守恒方程在整个 $U$ 上成立。[`Hokkyo2026`，式 (38)–(41) 和定理 13](https://arxiv.org/html/2508.20713v5#S6.SS2)
+- 定理 13 使用开集 $U$ 上的光滑族 $H(\lambda)$ 和光滑向量场 $v$。递推包含 $v\cdot\nabla$，且三阶量须对每个 $\lambda\in U$ 守恒。在单个哈密顿量上给出修正后，仍须说明这样的族存在且守恒方程在整个 $U$ 上成立。[`Hokkyo2026`，式 (38)–(41) 和定理 13](https://arxiv.org/html/2508.20713v5#S6.SS2)

@@ -401,7 +401,7 @@ def check_catalog(
                 (
                     path,
                     1,
-                    f"建议写「{STANDARD_FORMS}」一节，给每个子域一个名称和常用记号下的 Hamiltonian。"
+                    f"建议写「{STANDARD_FORMS}」一节，给每个子域一个名称和常用记号下的哈密顿量。"
                     "结果站用它给模型表格的每一行命名，没有这一节时只显示子域 ID。",
                 )
             )

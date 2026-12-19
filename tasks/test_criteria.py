@@ -15,6 +15,14 @@ MODEL_MODULE = "Lean4QIntegrability.Models.M.Conditions"
 MODEL_FILES = "Lean4QIntegrability/Models/M"
 
 
+def status_and_open_work(language):
+    """Keep the tables below Open work from satisfying checks on its lists."""
+    page = status.render(status.collect(language), language)
+    title = "## 下一步可以做什么" if language == "zh" else "## Open work"
+    start = page.index(title)
+    return page, page[start : page.index("\n## ", start)].strip()
+
+
 def write_model(root, basic, conditions, imports=True):
     """Write the two Lean files of model M; `None` leaves a file out."""
     folder = root / MODEL_FILES
@@ -98,16 +106,11 @@ class CriterionCatalogTests(unittest.TestCase):
             with self.subTest(language=language):
                 title = "## 下一步可以做什么" if language == "zh" else "## Open work"
 
-                def section():
-                    page = status.render(status.collect(language), language)
-                    start = page.index(title)
-                    return page, page[start : page.index("\n## ", start)].strip()
-
                 (self.criteria / "A.md").unlink(missing_ok=True)
-                self.assertEqual(section()[1], f"{title}\n\n{nothing}")
+                self.assertEqual(status_and_open_work(language)[1], f"{title}\n\n{nothing}")
                 # One draft opens its own list and no other.
                 self.write_spec("A", ". Label: integrable. An example.")
-                page, section = section()
+                page, section = status_and_open_work(language)
                 self.assertEqual(section.count("\n### "), 1)
                 self.assertIn(heading, section)
                 self.assertIn("- [A](catalog/criteria/A.md)", section)
@@ -825,7 +828,7 @@ OVERVIEW_MODEL_ZH = """# 示例链
 
 稳定 ID 为 `M`。最近邻耦合加外场。
 
-## Hamiltonian
+## 哈密顿量
 
 $$
 H_N=\\sum_j\\bigl(JZ_jZ_{j+1}+hX_j\\bigr)
@@ -1023,6 +1026,10 @@ class RelationTests(unittest.TestCase):
         self.register(across)
         _, index, [row] = generate.relations()
         self.assertEqual((index, row["missing"]), ({}, [("map", "M", "Other")]))
+        for language in ("en", "zh"):
+            _, work = status_and_open_work(language)
+            [item] = [line for line in work.splitlines() if "`M.gapped` → `Other.all`" in line]
+            self.assertIn("`map_lean`", item)
         self.register(across + 'map_lean = { module = "Lib.Maps", declaration = "M.toOther" }\n')
         files, index, _ = generate.relations()
         self.assertEqual(list(index), ["M_periodic_gapped_specializes_Other_all"])
@@ -1080,6 +1087,103 @@ class RelationTests(unittest.TestCase):
 
     def cover(self, source=COVER):
         (self.root / "catalog/knowledge/cover.toml").write_text(source)
+
+    def formalize_both_boundaries(self, conditions):
+        """Keep unrelated boundaries and missing module warnings out of Open work."""
+        self.formalize(conditions=conditions, boundaries=("periodic", "openFree"))
+        predicates = "".join(f"def {name} := True\n" for name in conditions)
+        write_model(self.root, "def periodic := 0\ndef openFree := 0\n", predicates)
+        (self.root / "Lib").mkdir()
+        for key in "CD":
+            (self.root / f"Lib/{key}.lean").touch()
+
+    def test_waiting_relations_can_be_the_only_open_work(self):
+        # Only the specialization uses gapped, so no expected result asks for its predicate.
+        self.formalize_both_boundaries(conditions=("all",))
+        self.register(SPECIALIZATION)
+        self.relate(extra="true")
+        (self.root / "catalog/knowledge/link.zh.md").touch()
+        for language, heading, nothing, domain, hypothesis, guide in (
+            ("en", "Relations awaiting formalization", "Nothing is open at the moment.",
+             "formalize subdomain `M.gapped`",
+             "register the hypothesis predicate for `periodic` in `[relation.hypotheses]`",
+             "catalog/knowledge/README.md#relations-between-criteria"),
+            ("zh", "待形式化的关系", "目前没有待做的工作。", "参数域 `M.gapped` 待形式化",
+             "边界 `periodic` 的前提谓词待形式化，登记到 `[relation.hypotheses]`",
+             "catalog/knowledge/README.zh.md#判据之间的关系"),
+        ):
+            with self.subTest(language=language):
+                _, work = status_and_open_work(language)
+                suffix = ".zh.md" if language == "zh" else ".md"
+                self.assertNotIn(nothing, work)
+                self.assertEqual(work.count("\n### "), 1)
+                self.assertEqual(work.count("\n- "), 2)
+                self.assertIn(f"### {heading}\n", work)
+                self.assertIn(f"({guide})", work)
+                self.assertIn(f"(tasks/registry/specializations{suffix})", work)
+                self.assertIn("[`M.gapped` → `M.all`](tasks/registry/example.toml)", work)
+                self.assertIn(domain, work)
+                self.assertIn(f"[`link`](catalog/knowledge/link{suffix})", work)
+                self.assertIn(hypothesis, work)
+
+    def test_open_work_lists_each_cover_boundary_and_a_relation_without_a_target(self):
+        self.formalize(criteria="C")
+        self.cover(COVER.replace('["periodic"]', '["periodic", "openFree"]'))
+        (self.root / "catalog/knowledge/cover.zh.md").touch()
+        self.relate("excludes")
+        for language, suffix, criterion, boundary in (
+            ("en", ".md", "formalize criterion `D`", "formalize boundary `openFree` of model `M`"),
+            ("zh", ".zh.md", "判据 `D` 待形式化", "模型 `M` 的边界 `openFree` 待形式化"),
+        ):
+            with self.subTest(language=language):
+                _, work = status_and_open_work(language)
+                cover = f"[`cover`](catalog/knowledge/cover{suffix})"
+                periodic, opened = [line for line in work.splitlines() if cover in line]
+                self.assertIn("`periodic`", periodic)
+                self.assertIn(criterion, periodic)
+                self.assertIn(criterion, opened)
+                self.assertIn(boundary, opened)
+                [link] = [line for line in work.splitlines() if "[`link`](catalog/knowledge/link.md)" in line]
+                self.assertIn(criterion, link)
+                self.assertNotIn("None", work)
+
+    def test_open_work_names_a_missing_module_and_a_subdomain_that_only_a_cover_uses(self):
+        # No expected result asks for gapped, and no page of the two relations is in Chinese.
+        self.formalize_both_boundaries(conditions=("all",))
+        self.cover()
+        self.relate(extra="true", more='\n[relation.hypotheses]\nperiodic = "C.linkHypotheses"\n')
+        for language, cover, link in (
+            ("en", " (`periodic`): formalize subdomain `M.gapped`",
+             " (`periodic`): name the Lean module of the hypothesis predicates as `module`"),
+            ("zh", "（`periodic`）：参数域 `M.gapped` 待形式化",
+             "（`periodic`）：用 `module` 指明前提谓词所在的 Lean 模块"),
+        ):
+            with self.subTest(language=language):
+                _, work = status_and_open_work(language)
+                self.assertEqual(work.count("\n### "), 1)
+                self.assertIn(f"\n- [`cover`](catalog/knowledge/cover.md){cover}\n", work)
+                self.assertTrue(work.endswith(f"\n- [`link`](catalog/knowledge/link.md){link}"))
+
+    def test_formalized_relations_leave_only_the_proof_lists_open(self):
+        self.formalize_both_boundaries(conditions=("all", "gapped"))
+        self.register(SPECIALIZATION)
+        self.relate()
+        self.cover()
+        self.prove(link_periodic="link", cover_periodic="cover")
+        (self.root / "catalog/results").mkdir()
+        (self.root / "catalog/results/link_periodic.json").write_text(json.dumps({
+            "target": "link_periodic", "status": "verified", "proof": "@P.link",
+            "statement": "Tasks.Relations.link.periodic", "boundary": "periodic",
+        }))
+        for language, heading in (("en", "Relations awaiting formalization"), ("zh", "待形式化的关系")):
+            with self.subTest(language=language):
+                _, work = status_and_open_work(language)
+                self.assertNotIn(heading, work)
+                self.assertEqual(work.count("\n### "), 2)
+                self.assertEqual(work.count("\n- "), 2)
+                self.assertEqual(work.count("- `M_periodic_gapped_specializes_M_all`"), 1)
+                self.assertEqual(work.count("python3 verifier/check.py cover_periodic "), 1)
+                self.assertNotIn("link_periodic", work)
 
     def test_a_cover_states_one_proposition_on_each_boundary_of_its_domain(self):
         self.cover()

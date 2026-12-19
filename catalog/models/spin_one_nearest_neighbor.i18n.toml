@@ -4,7 +4,7 @@ zh = "8ca02fadcb5622ee95e4c063f65fcfb58ba0b4c677db7d93adcd86e00330f748"
 
 ["/uniform-nearest-neighbor-spin-1-chain/hamiltonian"]
 en = "23e69a4201ab3a825c4a6ec15431ab97e455126191e23c7d9224be4843977af6"
-zh = "a242e7606aa724422b5a684d98c223398df37bfdbf11ebd791a644a78420a186"
+zh = "bdb6e14893613b4025b08493e85a5dc58edcb3fcd57b94cf74c14a7d04bda7bb"
 
 ["/uniform-nearest-neighbor-spin-1-chain/hamiltonian/boundary-periodic"]
 en = "3abab014310e60ac683885d612b58c00c7721d32964eb7e4abfc4176b1ee206e"
@@ -28,7 +28,7 @@ zh = "91b561e7e3e58e45199b624b68693c9ca70690f86680118704692731118271dd"
 
 ["/uniform-nearest-neighbor-spin-1-chain/equivalences-and-related-models"]
 en = "2e7bcbbd7b71708e7de3d1db0dff2690c17f1ab52ed0213069733d850b3386a5"
-zh = "8c05192efda46dbadf938dee81bcecbbc46aae01e10b6a229e7efc9bc3972fa5"
+zh = "135b8d5054ae0690fab5b198a63c353b40f2835f050452402512031add8bc50c"
 
 ["/uniform-nearest-neighbor-spin-1-chain/sources-and-rationale"]
 en = "fd8993c098762031ab3f20a5d25a82e9457fe88a1aad849c9c169802b73e3576"
@@ -40,7 +40,7 @@ zh = "e4d6beef249e17e6b66e3d9e6b99feb5142625e6bc184de755ac19b39fd054b5"
 
 ["/uniform-nearest-neighbor-spin-1-chain/sources-and-rationale/boundary-openfree"]
 en = "af6a5244b257664ce7d343bbbdfed7dfd2638325b892d66bd7284f7a3dccff37"
-zh = "30d30d7bd98dab58ed75de2ac232074a63ea055bba577a1c2f716c888ad9f84b"
+zh = "fde3ee72e87df84c33a1fe0da092d0e50e5dd8f3a50a78e32b5de7cb4c464f37"
 
 ["/uniform-nearest-neighbor-spin-1-chain/lean-correspondence"]
 en = "fa9f61c29e237e0f840eb46f48b1d48bbb7a48d8c5a78acefc872f20c21fb398"
@@ -55,5 +55,5 @@ en = "5985526a4d1f5258d1841e228208b5c2727d1773debed10d6bcbc5808236fa36"
 zh = "42c751d33141ebff7b9a5bb7f0b0d3461c059bd103b7723e6ffff54e94ac03a4"
 
 ["/uniform-nearest-neighbor-spin-1-chain/lean-correspondence/parameter-subdomains"]
-en = "2e2c8a8cda9b17bfcd974240b5d718563d8cd733d7dfe5414761ccf490c6e5c7"
-zh = "78406cece42b03b2cda97f0eb64f09c3d48028d69d91d5060c3c6ac70e96e0c3"
+en = "b8bd7c05f2d63fd76b0c7ff17e2b8541a536e1b8f3b8197f33352a14804a5481"
+zh = "3019ad9273cd7b5f9da9b980af3f724ea57ad10601bc5fbd9ae843899d526958"

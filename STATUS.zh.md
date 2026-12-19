@@ -22,7 +22,13 @@
 
 ## 下一步可以做什么
 
-目前没有待做的工作。
+### 待形式化的关系
+
+补齐每条关系所缺的 Lean 声明或登记信息后，生成器就能写出相应的命题。写法见[提交模型之间的特化](tasks/registry/specializations.zh.md)和[判据之间的关系](catalog/knowledge/README.zh.md#判据之间的关系)。
+
+- [`GeneralizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/generalized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.zh.md)（`periodic`）：边界 `periodic` 的前提谓词待形式化，登记到 `[relation.hypotheses]`
+- [`ParametrizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/parametrized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.zh.md)（`periodic`）：边界 `periodic` 的前提谓词待形式化，登记到 `[relation.hypotheses]`
+- [`ReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/reshetikhin_condition_implies_local_conserved_quantity_hierarchy.zh.md)（`periodic`）：边界 `periodic` 的前提谓词待形式化，登记到 `[relation.hypotheses]`
 
 ## 模型
 
