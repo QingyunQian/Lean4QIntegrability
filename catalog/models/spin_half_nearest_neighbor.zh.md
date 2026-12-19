@@ -4,7 +4,7 @@
 
 稳定 ID 为 `SpinHalfNearestNeighbor`。自旋 1/2 链，每条有向最近邻键采用同一个任意实交换矩阵，所有格点受同一个均匀磁场作用。
 
-## Hamiltonian
+## 哈密顿量
 
 $$
 H_N=\sum_j\left(
@@ -134,9 +134,9 @@ $$
 
 ### 边界 `periodic`
 
-Mizuki Sanatani（预印本署名 Mizuki Yamaguchi）、Yuuya Chiba 和 Naoto Shiraishi 在 `Sanatani2026a` 式 (1) 中采用 Pauli 矩阵、均匀系数、对称交换和周期格点编号 $1,\ldots,N$。本文格点编号从零开始，符号与归一化相同。允许任意实矩阵 $J$ 将该 Hamiltonian 扩展到了文献分类的假设之外。[式 (1) 与表 1](https://arxiv.org/html/2411.02162v1#T1)
+Mizuki Sanatani（预印本署名 Mizuki Yamaguchi）、Yuuya Chiba 和 Naoto Shiraishi 在 `Sanatani2026a` 式 (1) 中采用 Pauli 矩阵、均匀系数、对称交换和周期格点编号 $1,\ldots,N$。本文格点编号从零开始，符号与归一化相同。允许任意实矩阵 $J$ 将该哈密顿量扩展到了文献分类的假设之外。[式 (1) 与表 1](https://arxiv.org/html/2411.02162v1#T1)
 
-`nonsymmetricExchange` 下方缩进的六行是本项目定义的子域。一般周期 Hamiltonian 是 `Hokkyo2025` 的 “Models” 小节式 (3) 在 $d=2$、厄米且各格点取相同系数时的特例。在 Pauli 矩阵张积基底中展开两格各因子无迹的键密度，得到 $J$ 的九个实矩阵元。展开无迹单格点密度，则得到 $\mathbf b$。非对称秩一交换可写成 $J=uv^{\mathsf T}$，其中 $u,v$ 线性无关。共同零空间是两者张成平面的法线。对秩二交换，先看左右零轴是否相同。零轴相同时，再按磁场是否在轴上划分。这给出了四个奇异交换子域，加上前两个满秩子域便穷尽均匀非对称交换的参数。[式 (3)](https://arxiv.org/html/2501.18400v3#S2.E3)
+`nonsymmetricExchange` 下方缩进的六行是本项目定义的子域。一般周期哈密顿量是 `Hokkyo2025` 的 “Models” 小节式 (3) 在 $d=2$、厄米且各格点取相同系数时的特例。在 Pauli 矩阵张积基底中展开两格各因子无迹的键密度，得到 $J$ 的九个实矩阵元。展开无迹单格点密度，则得到 $\mathbf b$。非对称秩一交换可写成 $J=uv^{\mathsf T}$，其中 $u,v$ 线性无关。共同零空间是两者张成平面的法线。对秩二交换，先看左右零轴是否相同。零轴相同时，再按磁场是否在轴上划分。这给出了四个奇异交换子域，加上前两个满秩子域便穷尽均匀非对称交换的参数。[式 (3)](https://arxiv.org/html/2501.18400v3#S2.E3)
 
 `Sanatani2026a` 表 1 将 `freeSpins`、`isingLongitudinal`、`isingTransverse`、`xyNormalField`、`xxx`、`xxzAxialField` 和 `xyzZeroField` 列为可积。全局自旋旋转把对称交换矩阵化为对角形，并将磁场变换到同一组坐标轴。上表的子域条件把文献分类写在原始坐标系中。
 
@@ -146,7 +146,7 @@ Mizuki Sanatani（预印本署名 Mizuki Yamaguchi）、Yuuya Chiba 和 Naoto Sh
 
 对任意 $J$，切去首尾键并保留两个端点处的磁场即得到这里的自由端开链。当 $N\ge2$ 时，在 `Hokkyo2025` 允许系数随格点变化的式 (3) 中，将从格点 $N-1$ 指向格点 $0$ 的键置零，并保留每个格点的场项，就得到同一个开链算符。当 $N=1$ 时只留下单格点场项。同一组参数子域也适用于自由端开链。`Sanatani2026a` 表 1 的整族分类采用周期边界条件。
 
-对 `isingMixed`，取交换轴为 $z$ 轴，取垂直场分量沿 $x$ 轴。Yuuya Chiba 在 `Chiba2024` 第 V.A 节式 (130) 中给出开链 Hamiltonian，相同耦合下比本文多一个整体负号。由式 (132)，当 $2k\le N$ 时，这条开链上范围至多为 $k$ 的每一个守恒量都是 $I$ 和 $H_N$ 的线性组合。整体负号保持此结论。[式 (130)–(132)](https://arxiv.org/pdf/2307.16703v3#page=10)
+对 `isingMixed`，取交换轴为 $z$ 轴，取垂直场分量沿 $x$ 轴。Yuuya Chiba 在 `Chiba2024` 第 V.A 节式 (130) 中给出开链哈密顿量，相同耦合下比本文多一个整体负号。由式 (132)，当 $2k\le N$ 时，这条开链上范围至多为 $k$ 的每一个守恒量都是 $I$ 和 $H_N$ 的线性组合。整体负号保持此结论。[式 (130)–(132)](https://arxiv.org/pdf/2307.16703v3#page=10)
 
 ## Lean 对照
 

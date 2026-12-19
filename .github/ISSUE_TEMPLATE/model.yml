@@ -15,7 +15,7 @@ body:
   - type: textarea
     id: hamiltonian
     attributes:
-      label: Hamiltonian
+      label: 哈密顿量
       description: 写成不带上下限的求和，格点下标写成 j 加固定偏移，系数和正负号写全。可使用 LaTeX。目录以外的算符在这里定义。
       placeholder: "$$H_N=-\\sum_j(JZ_jZ_{j+1}+gX_j+hZ_j)$$"
     validations:
@@ -24,7 +24,7 @@ body:
     id: site
     attributes:
       label: 单点自由度
-      description: 目录中没有时选「其他」，并在 Hamiltonian 一栏写出维数、有序基和标准算符的矩阵。
+      description: 目录中没有时选「其他」，并在哈密顿量一栏写出维数、有序基和标准算符的矩阵。
       options:
         - spinHalf（自旋 1/2）
         - spinOne（自旋 1）
@@ -47,7 +47,7 @@ body:
     id: local_boundary
     attributes:
       label: 特殊边界
-      description: 只在选了「本模型自定义」时填写。给出边界的名字、作基底的公用边界、加在基底 Hamiltonian 上的修正项（写具体格点位置）、边界参数及取值、允许尺寸和短链上的合并约定。
+      description: 只在选了「本模型自定义」时填写。给出边界的名字、作基底的公用边界、加在基底哈密顿量上的修正项（写具体格点位置）、边界参数及取值、允许尺寸和短链上的合并约定。
   - type: input
     id: sizes
     attributes:

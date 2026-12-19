@@ -1,5 +1,5 @@
 name: 提交模型特化
-description: 登记同一边界下两个模型子域之间的精确特化：把特例的参数代入一般模型，两端给出相同的 Hamiltonian。
+description: 登记同一边界下两个模型子域之间的精确特化：把特例的参数代入一般模型，两端给出相同的哈密顿量。
 title: "[特化] "
 body:
   - type: markdown

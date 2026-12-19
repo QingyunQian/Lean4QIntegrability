@@ -50,9 +50,9 @@ $$
 
 ## 来源与依据
 
-P. P. Kulish 和 E. K. Sklyanin 在 `Kulish1982` 第 101 页式 (3.20) 中将这一局域条件归于 N. Yu. Reshetikhin。两位作者对指定的 Hamiltonian 密度展开 Yang–Baxter 方程，得到右端的差 $X_{12}-X_{23}$。取 $K=-X$ 即得到本文的符号。本目录以链族为输入，因此在该族的自伴密度表示中寻找见证，并在每个允许的 $N\ge2$ 上按周期边界对有向键求和。[出版版本的式 (3.20)](https://www.mat.uc.pt/~jmcosta/3/KS82a.pdf#page=41)
+P. P. Kulish 和 E. K. Sklyanin 在 `Kulish1982` 第 101 页式 (3.20) 中将这一局域条件归于 N. Yu. Reshetikhin。两位作者对指定的哈密顿量密度展开 Yang–Baxter 方程，得到右端的差 $X_{12}-X_{23}$。取 $K=-X$ 即得到本文的符号。本目录以链族为输入，因此在该族的自伴密度表示中寻找见证，并在每个允许的 $N\ge2$ 上按周期边界对有向键求和。[出版版本的式 (3.20)](https://www.mat.uc.pt/~jmcosta/3/KS82a.pdf#page=41)
 
-「可积」指正则差分型 Yang–Baxter 可积性。Mizuki Sanatani、Naoto Shiraishi 和 Fuga Ishii 在 `Sanatani2026` 式 (4) 中采用本文的符号。在所有充分长的环上 Hamiltonian 均可对角化的假设下，其定理 1 构造出正则 $R$ 矩阵，相应转移矩阵在正则点的对数导数给出 Hamiltonian。自伴的 $h$ 在每个长度至少为二的环上都定义了自伴的 $Q_N[h]$，其中也包括 $S$ 以外的尺寸。因此该密度生成的完整序列满足文献的假设，并在每个允许的 $N\ge2$ 上与输入链族一致。[预印本的式 (4) 和定理 1](https://arxiv.org/html/2607.29660v2#Sx2.E4)
+「可积」指正则差分型 Yang–Baxter 可积性。Mizuki Sanatani、Naoto Shiraishi 和 Fuga Ishii 在 `Sanatani2026` 式 (4) 中采用本文的符号。在所有充分长的环上哈密顿量均可对角化的假设下，其定理 1 构造出正则 $R$ 矩阵，相应转移矩阵在正则点的对数导数给出哈密顿量。自伴的 $h$ 在每个长度至少为二的环上都定义了自伴的 $Q_N[h]$，其中也包括 $S$ 以外的尺寸。因此该密度生成的完整序列满足文献的假设，并在每个允许的 $N\ge2$ 上与输入链族一致。[预印本的式 (4) 和定理 1](https://arxiv.org/html/2607.29660v2#Sx2.E4)
 
 ## Lean 对照
 

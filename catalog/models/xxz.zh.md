@@ -4,7 +4,7 @@
 
 稳定 ID 为 `XXZ`。自旋 1/2 链，含最近邻 XXZ 交换和可随格点变化的纵场，零场 XX 链、零场 XXX 链和交错纵场链都属于这一模型族。
 
-## Hamiltonian
+## 哈密顿量
 
 $$
 H_N=\sum_j\bigl(X_jX_{j+1}+Y_jY_{j+1}+\Delta Z_jZ_{j+1}+h_{N,j}Z_j\bigr)
@@ -84,7 +84,7 @@ $N=3$ 时的键是格点 $0,1$ 上的 $b_0$ 和格点 $1,2$ 上的 $b_1$。作�
 
 本节只帮助阅读。它在 Lean 中没有对应物，两种复核都不读它。子域由「参数与子域」中的精确条件定义。
 
-各标准形由本模型的 Hamiltonian 代入子域的精确条件得到。
+各标准形由本模型的哈密顿量代入子域的精确条件得到。
 
 | 子域 ID | 名称 | 标准形 | 参数取值 |
 | --- | --- | --- | --- |
@@ -106,8 +106,8 @@ $N=3$ 时的键是格点 $0,1$ 上的 $b_0$ 和格点 $1,2$ 上的 $b_1$。作�
 - 原文假设 $J_x=J_y\ne0$ 且 $J_z\ne0$。将 $H_N$ 除以 $J_x$ 即得 $J_x=J_y=1$，同时 $J_z$ 和纵场按比例缩放，所以在 $J_x\ne0$ 时这一归一化不损失一般性。本模型族还允许 $\Delta=0$，即子域 `xx` 的零场 XX 链，它不在上述假设之内。$\Delta=0$ 时的公式仍是式 (14) 的同一特例。
 - 原文只考虑一条 $N$ 格点的周期链。这里每个尺寸可以分别选取纵场，所以参数 $h$ 是场分布 $h_N$ 构成的族。
 - 零场族也可由 Yuji Nozawa 与 Kouhei Fukai `Nozawa2020` 的周期 XYZ 链式 (1) 取 $J_X=J_Y=1$，$J_Z=\Delta$ 得到。其式 (1) 同样使用 Pauli 矩阵，没有整体因子，格点编号为 $1,\ldots,L$。文献给出局域守恒量的显式构造。文献假设三个耦合常数都不为零，并指出部分耦合为零时构造仍然适用，所以 $\Delta=0$ 同样不在其声明的假设之内。
-- 以上四条说的是 `periodic`。在 `openFree` 上，模型取 Marko Žnidarič、Tomaž Prosen 与 Peter Prelovšek `Znidaric2008` 第 II 节式 (2) 的开链，格点数 $n=N$。原文对键的求和取 $j=1,\ldots,n-1$，对场的求和取 $j=1,\ldots,n$，所以没有首尾相接的键，两端也不添加任何项。原文用正则自旋 1/2 变量 $s^\alpha_j$ 写出 Hamiltonian，这里把它读作 Pauli 矩阵的一半。于是原文 Hamiltonian 的四倍就是这里的 $H_N$，$\Delta$ 相同，$h_{N,j-1}=2h_j$。原文格点编号为 $1,\ldots,n$，场在一个关于零对称的区间内随机选取。这里场分布是任意实向量，每个尺寸可以分别选取。一格点链按 `openFree` 的求和规则给定，即 $H_1=h_{1,0}Z_0$。
-- 只在两个端点加场时，开链也是 N. Kitanine、K. K. Kozlowski、J. M. Maillet、G. Niccoli、N. A. Slavnov 与 V. Terras `Kitanine2007` 第 2 节式 (2.1) 的链，其中格点数 $M=N\ge2$，$\Delta$ 相同，$h_-=h_{N,0}$，$h_+=h_{N,N-1}$，且 $0<j<N-1$ 时 $h_{N,j}=0$。原文使用 Pauli 矩阵，没有整体因子，格点编号为 $1,\ldots,M$，所以原文的格点 $m$ 是这里的格点 $m-1$。原文把 $ZZ$ 项写成 $\Delta(\sigma^z_m\sigma^z_{m+1}-1)$，所以它的 Hamiltonian 等于这里的 $H_N-(N-1)\Delta I$。完全无场的链对应 $h_-=h_+=0$。$N=1$ 时原文的两个端点场会作用在同一个格点上，这里不使用这一对应。原文随后取参数化 $\Delta=\cosh\eta$ 和 $h_\pm=\sinh\eta\coth\xi_\pm$，这里 $\Delta$ 和场是任意实数。
+- 以上四条说的是 `periodic`。在 `openFree` 上，模型取 Marko Žnidarič、Tomaž Prosen 与 Peter Prelovšek `Znidaric2008` 第 II 节式 (2) 的开链，格点数 $n=N$。原文对键的求和取 $j=1,\ldots,n-1$，对场的求和取 $j=1,\ldots,n$，所以没有首尾相接的键，两端也不添加任何项。原文用正则自旋 1/2 变量 $s^\alpha_j$ 写出哈密顿量，这里把它读作 Pauli 矩阵的一半。于是原文哈密顿量的四倍就是这里的 $H_N$，$\Delta$ 相同，$h_{N,j-1}=2h_j$。原文格点编号为 $1,\ldots,n$，场在一个关于零对称的区间内随机选取。这里场分布是任意实向量，每个尺寸可以分别选取。一格点链按 `openFree` 的求和规则给定，即 $H_1=h_{1,0}Z_0$。
+- 只在两个端点加场时，开链也是 N. Kitanine、K. K. Kozlowski、J. M. Maillet、G. Niccoli、N. A. Slavnov 与 V. Terras `Kitanine2007` 第 2 节式 (2.1) 的链，其中格点数 $M=N\ge2$，$\Delta$ 相同，$h_-=h_{N,0}$，$h_+=h_{N,N-1}$，且 $0<j<N-1$ 时 $h_{N,j}=0$。原文使用 Pauli 矩阵，没有整体因子，格点编号为 $1,\ldots,M$，所以原文的格点 $m$ 是这里的格点 $m-1$。原文把 $ZZ$ 项写成 $\Delta(\sigma^z_m\sigma^z_{m+1}-1)$，所以它的哈密顿量等于这里的 $H_N-(N-1)\Delta I$。完全无场的链对应 $h_-=h_+=0$。$N=1$ 时原文的两个端点场会作用在同一个格点上，这里不使用这一对应。原文随后取参数化 $\Delta=\cosh\eta$ 和 $h_\pm=\sinh\eta\coth\xi_\pm$，这里 $\Delta$ 和场是任意实数。
 
 ## Lean 对照
 
@@ -115,8 +115,8 @@ Lean 表述在 [Basic.lean](../../Lean4QIntegrability/Models/XXZ/Basic.lean) 和
 
 - **参数。** `Parameters` 是一个结构，字段为 `Δ : ℝ` 和 `h : (N : ℕ) → Fin N → ℝ`。`p.Δ` 即 $\Delta$，`p.h N j` 即 $h_{N,j}$。
 - **基与算符。** $N$ 格点链的一个基矢是函数 `Fin N → Fin 2`，它在 `j` 处的取值是格点 $j$ 的态。`Pauli.matrix .X`、`Pauli.matrix .Y` 和 `Pauli.matrix .Z` 是 `spinHalf` 的矩阵 $X,Y,Z$，`Op.site A j` 是格点算符 $A_j$。
-- **Hamiltonian。** `hamiltonian b p N` 以边界 `b` 为参数，是四项之和。`Chain.productSum b N ![Pauli.matrix .X, Pauli.matrix .X]` 是 $\sum_jX_jX_{j+1}$，`Chain.productSum b N ![Pauli.matrix .Y, Pauli.matrix .Y]` 是 $\sum_jY_jY_{j+1}$。`(p.Δ : ℂ) • Chain.productSum b N ![Pauli.matrix .Z, Pauli.matrix .Z]` 是 $\Delta\sum_jZ_jZ_{j+1}$。`∑ j ∈ b.starts N 1, (p.h N j : ℂ) • Op.site (Pauli.matrix .Z) j` 是 $\sum_jh_{N,j}Z_j$，其中 `b.starts N 1` 是边界 `b` 放置一格点项的位置的集合。
-- **链族。** `family b p` 是一个 `ChainFamily b`，其中 `dim := 2`，`sizes := {N | 1 ≤ N}`，在每个允许的尺寸 $N$ 上 Hamiltonian 为 `hamiltonian b p N`。
+- **哈密顿量。** `hamiltonian b p N` 以边界 `b` 为参数，是四项之和。`Chain.productSum b N ![Pauli.matrix .X, Pauli.matrix .X]` 是 $\sum_jX_jX_{j+1}$，`Chain.productSum b N ![Pauli.matrix .Y, Pauli.matrix .Y]` 是 $\sum_jY_jY_{j+1}$。`(p.Δ : ℂ) • Chain.productSum b N ![Pauli.matrix .Z, Pauli.matrix .Z]` 是 $\Delta\sum_jZ_jZ_{j+1}$。`∑ j ∈ b.starts N 1, (p.h N j : ℂ) • Op.site (Pauli.matrix .Z) j` 是 $\sum_jh_{N,j}Z_j$，其中 `b.starts N 1` 是边界 `b` 放置一格点项的位置的集合。
+- **链族。** `family b p` 是一个 `ChainFamily b`，其中 `dim := 2`，`sizes := {N | 1 ≤ N}`，在每个允许的尺寸 $N$ 上哈密顿量为 `hamiltonian b p N`。
 - **子域谓词。** 每个谓词的类型都是 `Parameters → Prop`。本节末尾的表在参数 `p` 处写出各个谓词。
 
 ### 边界 `periodic`

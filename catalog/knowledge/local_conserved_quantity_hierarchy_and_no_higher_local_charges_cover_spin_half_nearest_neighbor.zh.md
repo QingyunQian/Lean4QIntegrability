@@ -6,7 +6,7 @@
 
 ## 适用范围
 
-模型为 `SpinHalfNearestNeighbor`，子域为 `all`，边界为 `periodic`。命题所谈的是模型对实交换矩阵 $J\in\mathbb R^{3\times3}$ 和实均匀磁场 $\mathbf b\in\mathbb R^3$ 给出的链族 $H(J,\mathbf b)=(H_N)_{N\ge2}$，Hamiltonian 取模型表述中的周期形式。
+模型为 `SpinHalfNearestNeighbor`，子域为 `all`，边界为 `periodic`。命题所谈的是模型对实交换矩阵 $J\in\mathbb R^{3\times3}$ 和实均匀磁场 $\mathbf b\in\mathbb R^3$ 给出的链族 $H(J,\mathbf b)=(H_N)_{N\ge2}$，哈密顿量取模型表述中的周期形式。
 
 命题不涉及边界 `openFree`，也不涉及这个模型之外的链，例如复系数、随格点变化的耦合，或超出最近邻的相互作用。
 

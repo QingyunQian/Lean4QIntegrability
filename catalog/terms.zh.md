@@ -44,7 +44,7 @@ $$
 \mathcal L^{\mathrm{phys}}_{N,k}=\bigl\{\,\Pi_NA\Pi_N\big|_{\mathcal H_N^{\mathrm{phys}}}:A\in\mathcal L_{N,k}\bigr\}.
 $$
 
-- 物理 $k$ 局域守恒量指 $Q\in\mathcal L^{\mathrm{phys}}_{N,k}$ 且在 $\mathcal H_N^{\mathrm{phys}}$ 上 $[H_N,Q]=0$，其中 $H_N$ 是物理 Hamiltonian。
+- 物理 $k$ 局域守恒量指 $Q\in\mathcal L^{\mathrm{phys}}_{N,k}$ 且在 $\mathcal H_N^{\mathrm{phys}}$ 上 $[H_N,Q]=0$，其中 $H_N$ 是物理哈密顿量。
 - 平凡指 $Q=aI_{\mathrm{phys}}+bH_N$，$I_{\mathrm{phys}}$ 是物理空间上的恒等算符。
 - 只要求压缩后的算符在物理空间上对易。全空间上的 $A$ 不必与任何算符对易，不同的 $A$ 可以给出同一个压缩算符。
 

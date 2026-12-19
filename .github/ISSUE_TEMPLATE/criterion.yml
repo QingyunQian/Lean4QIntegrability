@@ -75,7 +75,7 @@ body:
     id: applicable
     attributes:
       label: 适用范围
-      description: 除上面几项之外，系统还须满足、需要逐条证明的前提，逐项编号，例如每个 Hamiltonian 自伴。
+      description: 除上面几项之外，系统还须满足、需要逐条证明的前提，逐项编号，例如每个哈密顿量自伴。
     validations:
       required: true
   - type: textarea

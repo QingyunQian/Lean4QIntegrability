@@ -88,6 +88,7 @@ REQUIRED = {
     "criteria": ("Criterion condition", "Scope", "Sources and rationale"),
 }
 SECTION_ZH = {
+    "Hamiltonian": "哈密顿量",
     "Sources and rationale": "来源与依据",
     "Criterion condition": "判别条件",
     "Scope": "适用范围",
@@ -147,7 +148,7 @@ DRAFT_NOTE = {
 }
 # The section whose first displayed formula states the Hamiltonian or the condition.
 FORMULA_SECTION = {
-    "models": {False: "Hamiltonian", True: "Hamiltonian"},
+    "models": {False: "Hamiltonian", True: "哈密顿量"},
     "criteria": {False: "Criterion condition", True: "判别条件"},
 }
 DISPLAY = re.compile(r"^[ \t]*\$\$(.+?)\$\$[ \t]*$", re.DOTALL | re.MULTILINE)
@@ -219,7 +220,7 @@ def model_layout(key, data, where):
     if not files[0].exists():
         yield (
             f"缺少 `{rel(files[0])}`。"
-            "参数类型、Hamiltonian 和各边界的 `Model` 声明写在这个文件里。"
+            "参数类型、哈密顿量和各边界的 `Model` 声明写在这个文件里。"
         )
         return
     texts = [path.read_text() for path in files]
@@ -250,7 +251,7 @@ def definitions(lines, *, chinese=False):
     """
     boundaries, subdomains = [], {}
     for _, name, body in sections(lines):
-        if name == "Hamiltonian":
+        if name == ("哈密顿量" if chinese else "Hamiltonian"):
             for _, row, value in settings(body) or []:
                 if row == "Boundary":
                     boundaries = CODE.findall(value)
@@ -326,7 +327,10 @@ def quotes(kind, lines, chinese):
     note = DRAFT_NOTE[chinese].search(text)
     formula = None
     rows = []
-    setting_section = "Hamiltonian" if kind == "models" else ("适用范围" if chinese else "Scope")
+    if kind == "models":
+        setting_section = "哈密顿量" if chinese else "Hamiltonian"
+    else:
+        setting_section = "适用范围" if chinese else "Scope"
     for _, name, body in sections(lines):
         if name == setting_section:
             rows = [(key, value) for _, key, value in settings(body, chinese=chinese) or []]

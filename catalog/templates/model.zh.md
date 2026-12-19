@@ -8,7 +8,7 @@
 
 <!-- 复制到 catalog/models/英文短名.zh.md。填写要求见 catalog/models/README.zh.md。选填小节不用时整节删除，使用时删去标题中的「（选填）」。写完后删去「表述状态」一行和本注释。 -->
 
-## Hamiltonian
+## 哈密顿量
 
 $$
 H_N=\sum_j\bigl(【各局域项，下标写成 j 加固定偏移】\bigr)
