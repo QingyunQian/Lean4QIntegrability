@@ -21,4 +21,12 @@ def rankOneCommonProjector (p : Parameters) : Prop :=
     ∃ P : Spin.Mat 2, P.IsHermitian ∧ P * P = P ∧ P ≠ 0 ∧ P ≠ 1 ∧
       Commute P (axis n) ∧ Commute P (potential p)
 
+/-- A signed rank-one exchange such that no nontrivial orthogonal projector commutes with
+both its spin component and the one-site potential. -/
+def rankOneNoCommonProjector (p : Parameters) : Prop :=
+  ∃ (c : ℝ) (n : Fin 8 → ℝ), c ≠ 0 ∧ (∀ a, 3 ≤ a.val → n a = 0) ∧
+    (∑ a, n a ^ 2) = 1 ∧ (∀ a b, p.K a b = c * n a * n b) ∧
+    ¬∃ P : Spin.Mat 2, P.IsHermitian ∧ P * P = P ∧ P ≠ 0 ∧ P ≠ 1 ∧
+      Commute P (axis n) ∧ Commute P (potential p)
+
 end Lean4QIntegrability.SpinOneNearestNeighbor

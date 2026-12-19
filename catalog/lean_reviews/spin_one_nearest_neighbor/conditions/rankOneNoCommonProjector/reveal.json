@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "36a80e2f91a1e0b596636c6cb37193b2cca19c6b60d39006f580c66a4a72afd8",
+    "prompt_sha256": "183650d68a7893bb9ac6489f83b19b29bfb60ba46143afb3547d9f2c788f618e",
+    "model": "gpt-6.2-astra",
+    "session": "01a28e43-1574-7680-85f8-f6dcfbe59b68",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "rankOneNoCommonProjector row, kernel equivalence, and Parameters.mk",
+          "evidence": "The reference enforces B and rank one by requiring a nonzero column spanning all columns. That column is a nonzero multiple of the unit exchange axis, so its commutation test gives exactly ¬C. The kernel proved equivalence at every parameter, and Parameters.mk accepts all 72 real coefficients."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, registered_sizes",
+          "evidence": "The specification admits “every allowed size of both boundaries.” The null registered size set admits every model length."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes, rankOneNoCommonProjector, axis, generator, and potential",
+          "evidence": "K = c n nᵀ with real c ≠ 0 and unit n supported on the first three coordinates describes exactly a symmetric rank-one dipole block of either eigenvalue sign. Its image fixes n up to sign. The generator sums give axis = Sⁿ and potential = V. Changing the sign of Sⁿ preserves commutation. The negated existential excludes exactly the rank-one or rank-two orthogonal projectors commuting with both operators."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAXc/G2r3BOvalbApmSe/ZyOtjmjqHkEkvpSf\nkF5HH0kYiCkmVN0ESjhAT9sVEb/ZmsHzaMsz7vUUCcC/rVB1sD\n-----END SSH SIGNATURE-----\n"
+}
