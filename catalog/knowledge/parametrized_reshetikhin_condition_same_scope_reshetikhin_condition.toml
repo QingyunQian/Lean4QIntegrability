@@ -1,0 +1,12 @@
+id = "ParametrizedReshetikhinConditionSameScopeReshetikhinCondition"
+description = "ParametrizedReshetikhinCondition and ReshetikhinCondition have the same scope on periodic chains."
+
+[relation]
+kind = "same_scope"
+from = "ParametrizedReshetikhinCondition"
+to = "ReshetikhinCondition"
+extra_hypotheses = false
+
+[relation.domain]
+kind = "universal"
+boundaries = ["periodic"]

@@ -1,0 +1,40 @@
+{
+  "target": "ParametrizedReshetikhinConditionSameScopeReshetikhinCondition_periodic",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "eb10d80fe07ffdcf53bcb651d5c7a13f787438d64758cb86b451faf5e51be5a5",
+  "proof_sha256": "6e6ef5dbc119ecf52f7bd45e80242abf6cde638ceecd98dee8fb7d409809e47f",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 138.91,
+  "boundary": "periodic",
+  "criteria": [
+    "ParametrizedReshetikhinCondition",
+    "ReshetikhinCondition"
+  ],
+  "domain": {
+    "boundaries": [
+      "periodic"
+    ],
+    "kind": "universal"
+  },
+  "extra_hypotheses": false,
+  "from": "ParametrizedReshetikhinCondition",
+  "hypothesis": null,
+  "kind": "same_scope",
+  "module": "Lean4QIntegrability.Tasks.Relations.ParametrizedReshetikhinConditionSameScopeReshetikhinCondition",
+  "relation": "ParametrizedReshetikhinConditionSameScopeReshetikhinCondition",
+  "statement": "Tasks.Relations.ParametrizedReshetikhinConditionSameScopeReshetikhinCondition.periodic",
+  "to": "ReshetikhinCondition",
+  "proof_module": "Lean4QIntegrability.Results.Relations.ParametrizedReshetikhinConditionSameScopeReshetikhinCondition.Basic",
+  "proof": "Lean4QIntegrability.Results.Relations.ParametrizedReshetikhinConditionSameScopeReshetikhinCondition.periodic",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
