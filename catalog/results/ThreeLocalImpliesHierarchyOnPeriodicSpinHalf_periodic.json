@@ -1,0 +1,42 @@
+{
+  "target": "ThreeLocalImpliesHierarchyOnPeriodicSpinHalf_periodic",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "da89b868b2e2a5b777168cead463b763046192c43069a754dd18d9f6f8b14ba9",
+  "proof_sha256": "2b12760c47c2e3a06a65df4d1fb3d3f7a45523ee803c4299440b752fca04544f",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 228.08,
+  "boundary": "periodic",
+  "criteria": [
+    "ThreeLocalConservedQuantity",
+    "LocalConservedQuantityHierarchy"
+  ],
+  "domain": {
+    "boundaries": [
+      "periodic"
+    ],
+    "condition": "all",
+    "kind": "model",
+    "model": "SpinHalfNearestNeighbor"
+  },
+  "extra_hypotheses": false,
+  "from": "ThreeLocalConservedQuantity",
+  "hypothesis": null,
+  "kind": "implies",
+  "module": "Lean4QIntegrability.Tasks.Relations.ThreeLocalImpliesHierarchyOnPeriodicSpinHalf",
+  "relation": "ThreeLocalImpliesHierarchyOnPeriodicSpinHalf",
+  "statement": "Tasks.Relations.ThreeLocalImpliesHierarchyOnPeriodicSpinHalf.periodic",
+  "to": "LocalConservedQuantityHierarchy",
+  "proof_module": "Lean4QIntegrability.Results.Relations.ThreeLocalImpliesHierarchyOnPeriodicSpinHalf.Basic",
+  "proof": "Lean4QIntegrability.Results.Relations.ThreeLocalImpliesHierarchyOnPeriodicSpinHalf.periodic",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
