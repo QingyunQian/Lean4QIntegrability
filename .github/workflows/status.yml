@@ -302,6 +302,7 @@ jobs:
       # The interface snapshot is current and the documentation cites existing Lean names.
       - run: python3 tasks/check_core.py --check
       - name: Report Core changes and replay affected verification receipts
+        id: receipts
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
@@ -323,20 +324,25 @@ jobs:
           # it: a receipt that failed there would be left out from then on. A run of a
           # night or by hand replays every receipt, and so does a push that finds no
           # such commit.
-          if [[ "$EVENT" == "pull_request" ]]; then
-            python3 tasks/check_core.py --receipts --base "$base"
-            exit 0
-          fi
           verified=""
-          if [[ "$EVENT" == "push" ]]; then
+          if [[ "$EVENT" == "pull_request" ]]; then
+            verified="$base"
+          elif [[ "$EVENT" == "push" ]]; then
             verified=$(python3 tasks/last_verified.py --event push --event schedule --event workflow_dispatch --job core)
           fi
+          replay=(python3 tasks/check_core.py --receipts --receipt-report "$RUNNER_TEMP/receipt-replay.json")
           if [[ -n "$verified" ]]; then
             echo "The receipts matched at $verified; replaying what has changed since."
-            python3 tasks/check_core.py --receipts --base "$verified"
-          else
-            python3 tasks/check_core.py --receipts
+            replay+=(--base "$verified")
           fi
+          "${replay[@]}"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.receipts.outcome != 'skipped' }}
+        # Upload failures do not change the outcome of the verification step.
+        continue-on-error: true
+        with:
+          name: receipt-replay-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/receipt-replay.json
   knowledge:
     needs: [scope, bilingual-docs, model-format, references, model-review, criterion-review, relations, status]
     if: ${{ success() && needs.scope.outputs.lean != 'false' }}
@@ -401,6 +407,7 @@ jobs:
       - run: python3 -m unittest discover -s tasks -p test_generate.py
       - run: python3 tasks/generate.py --check
       - run: python3 -m unittest discover -s tasks -p test_check_core.py
+      - run: python3 -m unittest discover -s tasks -p test_receipt_plan.py
       - run: python3 tasks/check_core.py --check-receipt-metadata
       # The pages are built here and written only by publish-status after the merge.
       # A contribution leaves them unchanged, so two contributions never conflict over them.
