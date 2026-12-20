@@ -1,0 +1,41 @@
+{
+  "target": "LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges_periodic",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "8a45dbb4ec9acd033723ef3dc3df244bf8b880752b4f09850c90cb73b7fb2672",
+  "proof_sha256": "93833b23951f1e468f5a495eb6226d85cb483f0d2f757cbde45a2c122525cad5",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 67.66,
+  "boundary": "periodic",
+  "criteria": [
+    "LocalConservedQuantityHierarchy",
+    "NoHigherLocalCharges"
+  ],
+  "domain": {
+    "boundaries": [
+      "periodic",
+      "openFree"
+    ],
+    "kind": "universal"
+  },
+  "extra_hypotheses": false,
+  "from": "LocalConservedQuantityHierarchy",
+  "hypothesis": null,
+  "kind": "same_scope",
+  "module": "Lean4QIntegrability.Tasks.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges",
+  "relation": "LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges",
+  "statement": "Tasks.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.periodic",
+  "to": "NoHigherLocalCharges",
+  "proof_module": "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.Basic",
+  "proof": "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.periodic",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

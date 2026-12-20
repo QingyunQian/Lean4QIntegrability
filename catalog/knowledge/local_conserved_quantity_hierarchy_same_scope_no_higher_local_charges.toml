@@ -1,0 +1,12 @@
+id = "LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges"
+description = "LocalConservedQuantityHierarchy and NoHigherLocalCharges have the same scope on periodic chains and on open chains with free ends."
+
+[relation]
+kind = "same_scope"
+from = "LocalConservedQuantityHierarchy"
+to = "NoHigherLocalCharges"
+extra_hypotheses = false
+
+[relation.domain]
+kind = "universal"
+boundaries = ["periodic", "openFree"]
