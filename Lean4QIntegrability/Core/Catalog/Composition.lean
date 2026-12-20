@@ -36,6 +36,18 @@ theorem NotApplicableClaim.of_scopeLE (result : NotApplicableClaim M B P)
 
 namespace Criterion
 
+theorem ImpliesOn.refl : ImpliesOn D A A :=
+  fun _ _ ha pa => ⟨ha, pa⟩
+
+theorem ScopeLEOn.refl : ScopeLEOn D A A :=
+  fun _ _ ha => ha
+
+theorem SameScopeOn.refl : SameScopeOn D A A :=
+  ⟨ScopeLEOn.refl, ScopeLEOn.refl⟩
+
+theorem SameScopeOn.symm (ab : SameScopeOn D A B) : SameScopeOn D B A :=
+  ⟨ab.2, ab.1⟩
+
 theorem ImpliesOn.restrict (ab : ImpliesOn D A B) (sub : Set.ofPred E ⊆ Set.ofPred D) :
     ImpliesOn E A B :=
   fun H he => ab H (sub he)
