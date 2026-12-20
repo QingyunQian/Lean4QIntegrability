@@ -10,7 +10,7 @@ statement.  This tool answers three questions about such a change.
    stale one.  A pull request then shows a new lemma as an added line and a
    changed definition as a changed digest.
 2. Is everything downstream confirmed again?  `--receipts` requires a receipt
-   for every target with a registered proof and a registered proof for every
+   for every target with a selected proof and a selected proof for every
    receipt, replays the verifier and compares the statement and proof digests
    with the stored ones.  The propositions of relations and of their
    corollaries are among them.  With `--base` it replays the receipts that the
@@ -28,7 +28,7 @@ statement.  This tool answers three questions about such a change.
    the `core` job of .github/workflows/status.yml.  `--check` also resolves the
    Lean names that the catalog pages and guides cite. Before installing Lean,
    CI uses `--check-receipt-metadata` to catch stale registrations and changes
-   in the proof chosen for a corollary. Only replay checks the exports.
+   in a composed proof. Only replay checks the exports.
 3. Does Core still hold only what models and criteria share?  `--report` lists
    the changed declarations, the registered entries they reach and how many
    entries use each Core definition.  This part only informs.
@@ -59,6 +59,7 @@ from catalog_paths import (
     generated_modules,
     mappings,
     proof_targets,
+    selected_proof,
 )
 from generate import catalog, sync
 from generate import targets as generated_targets
@@ -77,6 +78,8 @@ PROOF_FILES = (
     "lakefile.toml",
     "tasks/generate.py",
     "tasks/proof_graph.py",
+    "tasks/scoped.py",
+    "tasks/relations.py",
     "tasks/catalog_paths.py",
 )
 # A runner of GitHub has four cores; a replay holds two proof exports in memory.
@@ -95,6 +98,8 @@ RECEIPT_KEYS = (
     "manifest_sha256",
     "statement",
     "proof",
+    "proof_module",
+    "derived",
     "challenge_sha256",
     "proof_sha256",
     # Written by `--self-test` alone: a receipt issued without it is refused.
@@ -312,7 +317,7 @@ def index_at(revision):
     """The generated index at a Git revision, listed by the generator of that revision.
 
     None if it cannot be listed.  The index names, for each target, the module and the
-    statement that are verified and the proof composed for a corollary.
+    statement that are verified and any composed proof.
     """
     try:
         with tempfile.TemporaryDirectory(prefix="core-base-") as folder:
@@ -384,20 +389,16 @@ def affects_proofs(paths):
 def proofs(targets, generated=None):
     """{target: the Lean modules behind its statement and its proof}, for each proved target.
 
-    A proof is one registered under verifier/targets/ or one the generator composed for a
-    corollary of a relation.  The second kind appears when the last of its two
-    premises is proved.  A proof registered by hand takes precedence, as in
-    verifier/check.py.
+    Include the modules of every premise of a composed proof, for a registered
+    result or a corollary. Keep those imports separate from the statement.
     """
     found = {}
     for name in sorted({*targets, *(generated or {})}):
         target, composed = targets.get(name, {}), (generated or {}).get(name, {})
-        if "proof" in target:
-            modules = target.get("proof_module", [])
-        elif "proof" in composed:
-            modules = composed.get("proof_modules", [])
-        else:
+        choice = selected_proof(target, composed)
+        if not choice:
             continue
+        modules = choice["proof_module"] or []
         modules = [modules] if isinstance(modules, str) else list(modules)
         # A generated proposition is stated by its own module alone. Only a target
         # that states its own proposition can import another module beside it.
@@ -470,19 +471,16 @@ def receipt_metadata_problems():
         registration = targets.get(name, {})
         entry = generated.get(name, {})
         # Only generated targets have a statement field in their receipt.
-        expected = dict(common, target=name, statement=entry.get("statement"))
-        if "proof" in registration:
-            source = f"{TARGETS}{name}.toml"
-            if not registration.get("proof_module"):
-                yield f"{source}: missing proof_module"
-                continue
-            expected.update(
-                proof=registration["proof"], proof_module=registration["proof_module"]
-            )
-        else:
-            expected.update(proof=entry["proof"], proof_module=entry["proof_modules"])
-            via = entry["derived"]
+        expected = dict(common, target=name, statement=entry.get("statement"), derived=None)
+        choice = selected_proof(registration, entry)
+        if via := choice.get("derived"):
             source = f"composed proof from {via['from']} via {via['relation']}"
+        else:
+            source = f"{TARGETS}{name}.toml"
+        if not choice["proof_module"]:
+            yield f"{source}: missing proof_module"
+            continue
+        expected.update(choice)
         fields = [key for key, value in expected.items() if stored.get(key) != value]
         # Only the shape of these fields is known before exporting the proof.
         for key in ("challenge_sha256", "proof_sha256"):
@@ -929,12 +927,12 @@ def main():
     mode.add_argument(
         "--check-receipt-metadata",
         action="store_true",
-        help="check all receipt metadata without Lean, including the current proof of each corollary",
+        help="check all receipt metadata without Lean, including all composed proofs",
     )
     mode.add_argument(
         "--receipts",
         action="store_true",
-        help="require a receipt for every registered proof and a proof for every receipt, replay the verifier and compare with the stored receipts",
+        help="require a receipt for every selected proof and a proof for every receipt, replay the verifier and compare with the stored receipts",
     )
     mode.add_argument(
         "--plan-receipts",
@@ -1000,8 +998,8 @@ def main():
             )
         for target in orphans:
             print(
-                f"{RESULTS}{target}.json has no registered proof behind it. Register "
-                f"the proof of {target} in {TARGETS}{target}.toml, or remove the receipt.",
+                f"{RESULTS}{target}.json has no registered or composed proof. Supply "
+                f"a proof of {target} or remove the receipt.",
                 file=sys.stderr,
             )
         return 1 if stale or orphans else 0

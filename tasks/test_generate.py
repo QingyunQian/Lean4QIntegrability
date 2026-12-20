@@ -15,7 +15,7 @@ import generate
 import relation_baseline
 from catalog_paths import SIZE_RESTRICTION, TARGETS, model_term, size_sets
 from proof_graph import Candidate, select
-from relations import specialization_proposition
+from relations import specialization_proposition, transfer
 
 MODEL = """id = "Demo"
 module = "Lean4QIntegrability.Models.Demo.Conditions"
@@ -379,7 +379,17 @@ class ScopeTrialTests(unittest.TestCase):
         [path] = self.paths(goal)
         self.assertTrue(path["complete"])
         self.assertEqual(path["expectation"], "fails")
+        self.assertNotIn(goal, generate.targets(self.root))
+        self.register(self.result("A"), self.result("B", "fails"))
+        composed = generate.targets(self.root)[goal]
+        self.assertEqual(composed["derived"]["dependencies"], [
+            source, "BA_periodic", "CA_periodic", "CB_periodic",
+        ])
+        self.assertIn("Criterion.Excludes.symm (P.BA_periodic)", composed["proof"])
+        self.assertIn("(P.CB_periodic) _", composed["proof"])
+        self.assertIn("(P.CA_periodic).2 _ (⟨θ, h, rfl⟩)", composed["proof"])
         self.relation("BA", "excludes", "B", "A", extra=True)
+        self.assertNotIn("proof", generate.targets(self.root)[goal])
         self.assertFalse(self.paths(goal)[0]["complete"])
 
     def test_contraposition_checks_both_specializations_of_restricted_families(self):
@@ -409,6 +419,21 @@ class ScopeTrialTests(unittest.TestCase):
         self.assertEqual((path["direction"], path["expectation"]), ("reverse", "fails"))
         self.assertEqual(path["domain"]["chain"], (first_id, second_id))
         self.assertEqual(path["applicability"][0]["domain"]["chain"], (first_id,))
+        self.register(result, self.result("A", "fails", "staggered"), SPECIALIZATION, second)
+        files, index = generate.render(self.root)
+        self.assertIn(f"FailsClaim {RESTRICTED} A.periodic Demo.staggered", "\n".join(files.values()))
+        self.assertEqual(index[goal]["derived"]["dependencies"], [
+            source, "AB_periodic", first_id, second_id, "scope_periodic", first_id,
+        ])
+        proof = index[goal]["proof"]
+        self.assertIn("FailsClaim.of_implies", proof)
+        self.assertIn(
+            f"Model.Specializes.pullback (P.{first_id}) (Model.Specializes.pullback (P.{second_id})",
+            proof,
+        )
+        self.assertEqual(proof.count("Model.Specializes.pullback"), 3)
+        (self.root / TARGETS / f"{second_id}.toml").unlink()
+        self.assertNotIn("proof", generate.targets(self.root)[goal])
 
     def test_membership_in_all_requires_the_specific_predicate_and_same_sizes(self):
         self.register(self.result("A"))
@@ -429,6 +454,21 @@ class ScopeTrialTests(unittest.TestCase):
         self.assertFalse(self.paths(goal)[0]["complete"])
         self.model.write_text(mapping.replace("SpinHalfNearestNeighbor.all", "Demo.other"))
         self.assertFalse(self.paths(goal)[0]["complete"])
+
+    def test_a_guard_on_the_scope_can_use_only_the_matching_size_restricted_model(self):
+        self.register(self.result("A"), self.result("B", "fails"))
+        self.relation("AB", "excludes", "A", "B")
+        self.relation("scope", "scope_le", "A", "B", "all")
+        for folder in ("catalog/models", "catalog/knowledge", "tasks/registry"):
+            for path in (self.root / folder).glob("*.toml"):
+                path.write_text(path.read_text().replace("Demo", "SpinHalfNearestNeighbor"))
+        self.prove("SpinHalfNearestNeighbor_A_periodic_generic", "AB_periodic", "scope_periodic")
+        goal = "SpinHalfNearestNeighbor_B_periodic_generic"
+        proof = generate.targets(self.root)[goal]["proof"]
+        self.assertIn("Claim.excludeOn result (P.AB_periodic)", proof)
+        self.assertIn("(P.scope_periodic) _ (⟨θ, (show SpinHalfNearestNeighbor.all θ", proof)
+        self.model.write_text(self.model.read_text() + 'generic = "Demo.even"\n')
+        self.assertNotIn("proof", generate.targets(self.root)[goal])
 
     def test_a_generated_source_shows_its_evidence_and_each_scope_path_is_distinct(self):
         source, goal = "Demo_A_periodic_generic", "Demo_B_periodic_staggered"
@@ -473,6 +513,53 @@ class ScopeTrialTests(unittest.TestCase):
         self.assertEqual(self.paths(a), [])
         self.assertEqual(self.paths(b), [])
 
+    def test_inapplicability_composes_against_an_inclusion_or_either_way_on_equal_scope(self):
+        a, b = "Demo_A_periodic_generic", "Demo_B_periodic_generic"
+        self.register(self.result("A", "not_applicable"), self.result("B", "not_applicable"))
+        self.relation("AB", "scope_le", "A", "B")
+        self.prove(a, "AB_periodic")
+        self.assertNotIn("proof", generate.targets(self.root)[b])
+        self.relation("AB", "same_scope", "A", "B")
+        self.assertIn("(P.AB_periodic).2", generate.targets(self.root)[b]["proof"])
+        (self.root / TARGETS / f"{a}.toml").unlink()
+        for name in (a, b):
+            self.assertNotIn("proof", generate.targets(self.root)[name])
+        self.prove(b)
+        self.assertIn("(P.AB_periodic).1", generate.targets(self.root)[a]["proof"])
+        self.relation("AB", "scope_le", "A", "B")
+        self.assertEqual(
+            generate.targets(self.root)[a]["proof"],
+            f"NotApplicableClaim.of_scopeLE (P.{b}) (P.AB_periodic) (fun _ _ => trivial)",
+        )
+
+    def test_a_registered_local_implication_ignores_prose_and_old_receipts(self):
+        source, goal = "Demo_A_periodic_generic", "Demo_B_periodic_generic"
+        self.register(self.result("A"), self.result("B"))
+        self.relation("AB", "implies", "A", "B", "generic")
+        self.prove(source, "AB_periodic")
+        index = generate.targets(self.root)
+        self.assertEqual(
+            index[goal]["proof"],
+            f"Claim.imply (P.{source}) (P.AB_periodic) (fun θ h => ⟨θ, h, rfl⟩)",
+        )
+        revised = self.result("B").replace("A summary.", "New summary.").replace("一句概述。", "新概述。")
+        self.register(self.result("A"), revised)
+        (self.root / f"catalog/results/{goal}.json").write_text("unreadable")
+        self.assertEqual(generate.targets(self.root), index)
+        self.relation("AB", "implies", "A", "B", "generic", boundary="openFree")
+        self.assertNotIn("proof", generate.targets(self.root)[goal])
+
+    def test_transfer_rejects_incomplete_and_unknown_rules(self):
+        self.register(self.result("A"), self.result("B"))
+        self.relation("AB", "implies", "A", "B", "generic")
+        trial, = explain.Survey(self.root).choices["Demo_B_periodic_generic"]
+        for changes in ({"rule": "unknown"}, {"direction": "reverse"}):
+            wrong = replace(trial, step=replace(trial.step, **changes))
+            with self.assertRaisesRegex(ValueError, "unsupported transfer"):
+                transfer(wrong, ["p", "r"])
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            transfer(replace(trial, applicability=None), ["p", "r"])
+
     def test_complete_contrary_comparison_is_never_a_premise_or_an_exit_from_a_cycle(self):
         a, b, c = (f"Demo_{k}_periodic_generic" for k in "ABC")
         self.register(self.result("A"), self.result("B", "fails"), self.result("C", "fails"))
@@ -484,6 +571,8 @@ class ScopeTrialTests(unittest.TestCase):
         self.assertTrue(path["complete"])
         self.assertFalse(path["matches_expectation"])
         self.assertEqual(self.paths(c)[0]["gaps"], [{"proof": b}])
+        for goal in (b, c):
+            self.assertNotIn("proof", generate.targets(self.root)[goal])
         self.register(self.result("A"), self.result("B"))
         self.relation("BA", "implies", "B", "A")
         self.assertTrue(self.paths(b)[0]["complete"])

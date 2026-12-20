@@ -10,6 +10,7 @@ import generate
 import proof_graph
 import references
 import relation_baseline
+import results_site
 import status
 from catalog_paths import specs
 
@@ -1308,6 +1309,7 @@ class RelationTests(unittest.TestCase):
         (self.root / "catalog/results").mkdir()
         (self.root / "catalog/results/link_periodic.json").write_text(json.dumps({
             "target": "link_periodic", "status": "verified", "proof": "@P.link",
+            "proof_module": "Lib.Proofs.link",
             "statement": "Tasks.Relations.link.periodic", "boundary": "periodic",
         }))
         for language, heading in (("en", "Relations awaiting formalization"), ("zh", "待形式化的关系")):
@@ -1597,6 +1599,71 @@ class RelationTests(unittest.TestCase):
         )
         [body] = files.values()
         self.assertIn("  NotApplicableClaim M.periodic C.criterion M.gapped\n", body)
+
+    def test_registered_proof_selection_keeps_the_claim_and_its_evidence(self):
+        source, target = "M_C_periodic_all", "custom"
+        goal = ENTRY.replace('"C"', '"D"').replace('"holds"', '"fails"')
+        self.register(ENTRY + goal + 'verification_target = "custom"\n')
+        self.relate("excludes")
+        (self.root / "catalog/knowledge/scope.toml").write_text(
+            RELATION.format(kind="same_scope", extra="false").replace("link", "scope")
+            + UNIVERSAL
+        )
+        self.prove(M_C_periodic_all="all", link_periodic="exclude", scope_periodic="scope",
+                   custom="hand")
+        hand = self.root / "verifier/targets/custom.toml"
+        scope = self.root / "verifier/targets/scope_periodic.toml"
+        before, original = generate.render()
+        self.assertNotIn("proof", original[target])
+
+        def check(stage, proof, dependencies):
+            state = status.collect("en")
+            [claim] = [row for row in state["claims"] if row["target"] == target]
+            self.assertEqual(claim["scientific_status"], "explicit_witness")
+            self.assertEqual(claim["summary"], "Explicit witness Q")
+            page = results_site.page_data(state, {"C": "integrable", "D": "integrable"}, "en")
+            self.assertEqual(len(page["results"]), 2)
+            [shown] = [row for row in page["results"] if row["target"] == target]
+            self.assertFalse(shown["derived"])
+            for row in (claim, shown):
+                self.assertEqual((row["stage"], row["proof"]), (stage, proof))
+                self.assertEqual(row["dependencies"], dependencies)
+                self.assertEqual(row["statement"], original[target]["statement"])
+            self.assertEqual(generate.render()[0], before)
+
+        check("proved", "P.hand", [])
+        hand.unlink()
+        index = generate.targets()
+        selected = index[target]
+        deps = [source, "link_periodic", "scope_periodic"]
+        self.assertEqual(selected["derived"], {
+            "from": source, "relation": "link_periodic", "dependencies": deps,
+        })
+        self.assertEqual(selected["proof_modules"], [
+            "Lean4QIntegrability.Core.Catalog.Relation",
+            "Lib.Proofs.all", "Lib.Proofs.exclude", "Lib.Proofs.scope",
+        ])
+        self.assertIn("Claim.excludeOn", selected["proof"])
+        check("proved", selected["proof"], deps)
+        # The selected relation still needs both scope definitions approved.
+        definitions = {d for row in generate.relations()[2] for d in check_relations.definitions(row)}
+        self.assertEqual(definitions, {
+            f"Lean4QIntegrability.Criterion.{d}" for d in ("Excludes", "SameScopeOn", "ScopeLEOn")
+        })
+        record = self.root / "catalog/results/custom.json"
+        record.parent.mkdir()
+        data = dict(selected, target=target, proof_module=selected["proof_modules"], status="verified")
+        record.write_text(json.dumps(data))
+        check("verified", selected["proof"], deps)
+        record.write_text(json.dumps(data | {"proof_module": ["Lib.Stale"]}))
+        check("proved", selected["proof"], deps)
+        record.write_text(json.dumps(data))
+        scope.unlink()
+        check("stated", None, [])
+        self.assertEqual(generate.render()[1], original)
+        self.prove(custom="hand", scope_periodic="scope")
+        check("proved", "P.hand", [])
+        self.assertEqual(generate.render()[1], original)
 
     def test_a_registered_result_is_compared_with_the_carried_one(self):
         special = ENTRY.replace('"all"', '"gapped"')

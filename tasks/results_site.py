@@ -115,6 +115,7 @@ def page_data(state, kinds, language):
             {key: claim[key] for key in FIELDS}
             | {
                 "derived": False,
+                "dependencies": claim.get("dependencies", []),
                 "summary": claim["summary"],
                 "gaps": claim["gaps"],
                 "domain": claim["domain"],
@@ -136,6 +137,7 @@ def page_data(state, kinds, language):
             {key: row[key] for key in FIELDS}
             | {
                 "derived": True,
+                "dependencies": row.get("dependencies", []),
                 "domain": row["domain"],
                 "routes": [
                     {"source": route["source"], "via": route["via"]["target"]}

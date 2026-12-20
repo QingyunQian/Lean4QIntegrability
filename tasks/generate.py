@@ -12,8 +12,8 @@ A registered relation states a proposition of its own under the same rule: a
 `[relation]` table of catalog/knowledge/ states a criterion relation on each
 registered boundary. An expected result that a relation
 carries to another subdomain or criterion without any further obligation is a
-corollary: it is stated like a registered one, and once both of its premises
-have proofs its own proof is written here.
+corollary. For both registered results and corollaries, the generator can
+supply the proof of an existing proposition when all its premises have proofs.
 """
 
 import argparse
@@ -56,6 +56,7 @@ from relations import (
     specialization_proposition,
     transfer,
 )
+from scoped import trials
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = "Lean4QIntegrability/Tasks"
@@ -179,42 +180,39 @@ def derivations(root=None):
     )
 
 
-def compose(routes, names, index, registered_proofs):
-    """Attach proofs to stated corollaries, following only complete proof paths."""
-
+def compose(index, rows, models, registered_results, registered_proofs):
+    """Supply proofs only for stated results. A bare registration for an
+    unstated relation cannot provide evidence, even as a side condition.
+    """
+    stated = set(index) | {row["target"] for row in rows if row.get("statement")}
     paths = {
-        candidate(item, names): item
-        for choices in routes.values()
-        for item in choices
+        trial.candidate: trial
+        for trial in trials(index, rows, models, registered=registered_results)
+        if trial.target in index and trial.candidate.dependencies is not None
     }
+    selected = select(
+        paths,
+        {name: entry for name, entry in registered_proofs.items() if name in stated},
+        expectations={target: entry["expectation"] for target, entry in index.items()},
+        targets=index,
+    )
 
     def term(proof):
         if proof.term is not None:
             return proof.term
-        source, relation = proof.parts
-        return transfer(paths[proof.route]).format(
-            source=term(source), relation=term(relation)
-        )
+        trial = paths[proof.route]
+        return transfer(trial, [term(part) for part in proof.parts])
 
-    selected = select(
-        paths,
-        registered_proofs,
-        expectations={target: entry["expectation"] for target, entry in index.items()},
-        targets=routes,
-    )
-    for target, choices in routes.items():
+    for target, entry in index.items():
         proof = selected.get(target)
-        # Pending and hand-written results also need a stable explanation.
-        route = (
-            proof.route
-            if proof and proof.route
-            else min(candidate(item, names) for item in choices)
-        )
+        if not proof or not proof.route:
+            continue
+        route = proof.route
         source, relation = route.premises
-        index[target]["derived"] = {"from": source, "relation": relation}
-        if proof and proof.route:
-            index[target]["proof"] = term(proof)
-            index[target]["proof_modules"] = list(proof.modules)
+        via = {"from": source, "relation": relation}
+        if route.dependencies != route.premises:
+            via["dependencies"] = list(route.dependencies)
+        entry.update(derived=via, proof=term(proof), proof_modules=list(proof.modules))
 
 
 # Keep the Lean names stable while letting a proof import only the boundary it
@@ -233,7 +231,7 @@ def statement_module(model, criterion, boundary):
     return namespace
 
 
-def render(root=None):
+def render(root=None, *, rows=None):
     """The propositions of the expected results: the registered ones and their corollaries."""
     root = root or ROOT
     models, criteria = catalog("models", root), catalog("criteria", root)
@@ -286,8 +284,8 @@ def render(root=None):
             index[task.target] = stated | {
                 "scientific_status": task.get("scientific_status")
             }
+    registered_results = set(index)
     # Give every stated corollary a name before resolving its possible proofs.
-    routes = {}
     found = derive(
         entries,
         specializations,
@@ -302,9 +300,17 @@ def render(root=None):
             continue
         if target in index:
             raise ValueError(f"the corollary {target} shares its target with a registered result")
-        index[target] = stated | {"scientific_status": None}
-        routes[target] = choices
-    compose(routes, names, index, proofs(root))
+        # Even pending or hand-proved corollaries have an origin. Registered
+        # results get provenance only when we actually compose their proof.
+        route = min(candidate(item, names) for item in choices)
+        origin, relation = route.premises
+        index[target] = stated | {
+            "scientific_status": None,
+            "derived": {"from": origin, "relation": relation},
+        }
+    if rows is None:
+        rows = relations(root)[2]
+    compose(index, rows, models, registered_results, proofs(root))
     files = {}
     exports = defaultdict(list)
     for (model, criterion, module), targets in grouped.items():
@@ -451,8 +457,8 @@ def relations(root=None):
 
 def targets(root=None):
     """Every generated proposition by verification target: expected results, corollaries and relations."""
-    index = dict(render(root)[1])
     _, stated, rows = relations(root)
+    _, index = render(root, rows=rows)
     for row in rows:
         if row["target"] in index:
             raise ValueError(f"a relation and an expected result share the target {row['target']}")

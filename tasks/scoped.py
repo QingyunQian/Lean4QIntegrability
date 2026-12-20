@@ -15,6 +15,12 @@ from proof_graph import Candidate
 from relations import GRAMMAR
 
 COMPOSITION = "Lean4QIntegrability.Core.Catalog.Composition"
+# In a pointwise scope proof Lean needs the equality at the outer θ before
+# elaborating rfl. Keep both forms of each direct range witness together.
+SAME_MEMBER = "⟨θ, h, rfl⟩"
+ALL_MEMBER = "⟨θ, (show SpinHalfNearestNeighbor.all θ from trivial), rfl⟩"
+SAME_RANGE = f"fun θ h => {SAME_MEMBER}"
+ALL_RANGE = f"fun θ _ => {ALL_MEMBER}"
 
 
 @dataclass(frozen=True)
@@ -43,6 +49,17 @@ class Inclusion:
     chain: tuple[str, ...] = ()
     witness: str | None = None
 
+    @classmethod
+    def range(cls, required, chain, condition="h"):
+        witnesses = {"h": SAME_RANGE, "SpinHalfNearestNeighbor.all": ALL_RANGE}
+        return cls(required, chain, witnesses[condition])
+
+    @property
+    def direct_member(self):
+        if not self.chain:
+            return {SAME_RANGE: SAME_MEMBER, ALL_RANGE: ALL_MEMBER}.get(self.witness)
+        return None
+
 
 def _membership(region, required, models):
     # A condition called "all" need not be true. This proof is specific to
@@ -53,7 +70,7 @@ def _membership(region, required, models):
         and models.get(region.model, {}).get("conditions", {}).get(required.condition)
         == "SpinHalfNearestNeighbor.all"
     ):
-        return "fun θ _ => ⟨θ, (show SpinHalfNearestNeighbor.all θ from trivial), rfl⟩"
+        return "SpinHalfNearestNeighbor.all"
     return None
 
 
@@ -66,11 +83,11 @@ def inclusions(region, domain, models, specializations):
 
     def visit(current, chain, seen):
         if current == required:
-            yield Inclusion(required, chain, "fun θ h => ⟨θ, h, rfl⟩")
+            yield Inclusion.range(required, chain)
             return
-        witness = _membership(current, required, models)
-        if witness:
-            yield Inclusion(required, chain, witness)
+        condition = _membership(current, required, models)
+        if condition:
+            yield Inclusion.range(required, chain, condition)
         for target, general in specializations.get(current, ()):
             if general not in seen:
                 yield from visit(general, (*chain, target), seen | {general})
@@ -168,11 +185,13 @@ def _conclusions(row, criterion, expectation):
             yield b, "not_applicable", "forward"
 
 
-def trials(results, rows, models):
+def trials(results, rows, models, *, registered=()):
     """Enumerate comparisons from stated expectations, including pending ones.
 
     Only the declared result nodes can serve as starting points. In particular
     a candidate for an unstated conclusion never feeds the next rule.
+    A step proving a registered result is new even if its rule is old.
+    Only previously generated corollaries get legacy priority.
     """
     identities = {
         name: (Region.of(result, models), result["criterion"])
@@ -240,22 +259,25 @@ def trials(results, rows, models):
                 name, "specialization", "general_to_special",
                 Inclusion(region, witness="Model.Specializes.range_subset"), False,
             )
+            goal = target(special, criterion)
             yield Trial(
-                target(special, criterion), expectation, source, special, criterion,
-                step, legacy=True,
+                goal, expectation, source, special, criterion,
+                step, legacy=goal in results and goal not in registered,
             )
         for row in relations[region.boundary]:
             for other, value, direction in _conclusions(row, criterion, expectation):
+                goal = target(region, other)
                 paths = [()]
                 if value == "fails":
                     paths = list(applicable(region, criterion, other, {criterion})) or [None]
                 for step in steps(region, row, direction):
                     for path in paths:
                         yield Trial(
-                            target(region, other), value, source, region, other,
+                            goal, value, source, region, other,
                             step, path,
                             legacy=(
-                                "domain" not in row and not step.extra_hypotheses
+                                goal in results and goal not in registered
+                                and "domain" not in row and not step.extra_hypotheses
                                 and value == "holds"
                             ),
                         )

@@ -171,6 +171,26 @@ def proof_targets(root):
     }
 
 
+def selected_proof(registration, generated):
+    """Proof fields in verifier form. Hand-written terms take precedence.
+
+    A corollary can have an origin even when it has no composed proof.
+    Only a selected composition supplies proof dependencies.
+    """
+    if "proof" in registration:
+        return {
+            "proof": registration["proof"],
+            "proof_module": registration.get("proof_module"),
+        }
+    if "proof" in generated:
+        return {
+            "proof": generated["proof"],
+            "proof_module": generated.get("proof_modules"),
+            "derived": generated.get("derived"),
+        }
+    return {}
+
+
 def built_modules(root):
     """Every module of this library that `lake build` compiles.
 

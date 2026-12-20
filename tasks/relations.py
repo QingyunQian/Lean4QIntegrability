@@ -344,8 +344,8 @@ def derive(tasks, specializations, relations, allowed_boundaries=None):
                     [],
                 )
         for relation in relations:
-            # Only the old rules have transfer proofs here. An explicit domain
-            # must never be silently dropped, even on a matching boundary.
+            # Only the original rules discover new propositions. Scoped trials
+            # separately look for proofs of propositions already stated.
             if "domain" in relation or relation["kind"] not in LEGACY_BINARY:
                 continue
             via = {
@@ -422,10 +422,57 @@ def corollaries(derivations):
     return routes
 
 
-def transfer(item):
-    """The Lean term that turns the two proofs of a corollary into its proof."""
-    if item["via"]["kind"] == "specialization":
-        return SPECIALIZE[item["expectation"]] + " ({source}) ({relation})"
-    # `implies` without extra hypotheses: the trivial hypothesis holds on the whole region.
-    return "Claim.imply ({source}) ({relation}) (fun _ _ => trivial)"
+def transfer(trial, terms):
+    """Apply exactly one completed scoped trial to its ordered Lean proof terms."""
+    dependencies = trial.candidate.dependencies
+    if dependencies is None:
+        raise ValueError(f"incomplete proof of {trial.target}")
+    inputs = dict(zip(dependencies, terms, strict=True))
 
+    def guard(step):
+        holds = step.domain.witness
+        for edge in reversed(step.domain.chain):
+            holds = f"Model.Specializes.pullback ({inputs[edge]}) ({holds})"
+        return f"({holds})"
+
+    def inclusion(step, *, backwards=False):
+        # A not_applicable claim travels *against* scope inclusion.
+        if step.direction not in ("forward", "reverse"):
+            raise ValueError(f"unsupported direction {step.direction}")
+        forward = (step.direction == "forward") != backwards
+        relation = f"({inputs[step.relation]})"
+        if step.rule == "same_scope":
+            return relation + (".1" if forward else ".2")
+        if step.rule == "scope_le" and forward:
+            return relation
+        raise ValueError(f"unsupported scope inclusion {step.rule} {step.direction}")
+
+    step = trial.step
+    source = f"({inputs[trial.source]})"
+    relation = f"({inputs[step.relation]})"
+    match step.rule, step.direction, trial.expectation:
+        case "specialization", "general_to_special", value if value in SPECIALIZE:
+            return f"{SPECIALIZE[value]} {source} {relation}"
+        case "implies", "forward", "holds":
+            return f"Claim.imply {source} {relation} {guard(step)}"
+        case "scope_le" | "same_scope", "forward" | "reverse", "not_applicable":
+            scope = inclusion(step, backwards=True)
+            return f"NotApplicableClaim.of_scopeLE {source} {scope} {guard(step)}"
+        case "implies", "reverse", "fails":
+            theorem = "FailsClaim.of_implies"
+        case "excludes", "forward" | "reverse", "fails":
+            theorem = "Claim.excludeOn"
+            if step.direction == "reverse":
+                relation = f"(Criterion.Excludes.symm {relation})"
+        case _:
+            raise ValueError(f"unsupported transfer {step.rule} {step.direction} {trial.expectation}")
+
+    # Bind the source once, including when its proof is itself a composition.
+    applicable = "result.applicable θ h"
+    for edge in trial.applicability:
+        holds = edge.domain.direct_member or f"{guard(edge)} θ h"
+        applicable = f"{inclusion(edge)} _ ({holds}) ({applicable})"
+    return (
+        f"let result := {source}; {theorem} result {relation} {guard(step)} "
+        f"(fun θ h => {applicable})"
+    )

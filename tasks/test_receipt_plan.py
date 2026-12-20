@@ -104,6 +104,17 @@ class ReceiptPlanTests(unittest.TestCase):
         self.assertEqual(plan["selected"], ["B"])
         self.assertEqual(plan["reasons"]["B"], {"index": True, "derived": True})
 
+    def test_statement_and_proof_import_changes_select_the_registered_composition(self):
+        new = self.generated["B"] | {"module": "Lean4QIntegrability.Tasks.B",
+                                    "scientific_status": "conjecture"}
+        self.generated["B"] = new
+        for field, value in (("module", "Old.Statement"), ("proof_modules", ["Old.Scope"])):
+            self.old.return_value = self.generated | {"B": new | {field: value}}
+            plan = self.plan("--base", "HEAD")
+            self.assertEqual(plan["selected"], ["B"])
+            self.assertTrue(plan["reasons"]["B"]["index"])
+            self.assertEqual("derived" in plan["reasons"]["B"], field == "proof_modules")
+
     def test_only_index_metadata_changed(self):
         self.old.return_value = self.generated | {"B": self.entry}
         self.assertEqual(self.plan("--base", "HEAD")["reasons"], {"B": {"index": True}})

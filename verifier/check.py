@@ -64,11 +64,13 @@ def merge_targets(targets, generated):
                 f"is generated: remove {', '.join(refused)}"
             )
         target.update({k: metadata[k] for k in ("module", "statement")})
-        # A corollary of a registered relation: the generator composes its proof
-        # from the proofs of its premises. A proof registered by hand takes precedence.
+        # Mirror catalog_paths.selected_proof independently of the generator.
+        # A composed proof of either kind of result supplies solution imports only.
         if "proof" in metadata and "proof" not in target:
             target["proof"] = metadata["proof"]
             target["proof_module"] = metadata["proof_modules"]
+            if "derived" in metadata:
+                target["derived"] = metadata["derived"]
     return merged
 
 
@@ -92,9 +94,8 @@ def solution_imports(target):
     """The modules the exported proof imports: those of the statement, then its own.
 
     The export states the target, so it reads the statement's modules whatever the proof
-    imports. A proof registered by hand reaches them already. The proof composed for a
-    corollary names the modules of its two premises, and those state the premises: a
-    corollary under another criterion or another model is stated in a module neither imports.
+    imports. The proof of a registered result or a corollary can be composed
+    from several premises, none of whose modules need to import the target.
     """
     return list(dict.fromkeys([*statement_imports(target), *proof_imports(target)]))
 
@@ -129,7 +130,7 @@ def main():
     target = targets[options.target]
     if not options.submission_export and "proof" not in target:
         cli.error(
-            "this target has no registered proof; supply a Lean NDJSON submission"
+            "this target has no registered or composed proof; supply a Lean NDJSON submission"
         )
     lake = shutil.which("lake") or str(Path.home() / ".elan/bin/lake")
     run([*generator, "--check"])
@@ -244,12 +245,16 @@ def main():
                 {
                     key: value
                     for key, value in generated[options.target].items()
-                    if key not in ("proof", "proof_modules")
+                    if key not in ("proof", "proof_modules", "derived")
                 }
             )
         if not options.submission_export:
             receipt["proof_module"] = target["proof_module"]
             receipt["proof"] = target["proof"]
+            # A hand-written or external submission did not use a composition,
+            # even if the corollary has a suggested origin in the index.
+            if options.target in generated and "derived" in target:
+                receipt["derived"] = target["derived"]
         if options.self_test:
             receipt["rejected_controls"] = [
                 "sorryAx",
