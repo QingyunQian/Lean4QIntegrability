@@ -4,13 +4,13 @@
   "toolchain": "leanprover/lean4:v4.36.0",
   "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
   "challenge_sha256": "d9bb814984b999a710d13aa45c383c75329f0736cf9651b473b7bbc1d3c7fba3",
-  "proof_sha256": "ce35bc5214943c5bc64087e7028db0a2bbe50cbb845b161a6de5da361a370861",
+  "proof_sha256": "172250f6e2598134037eeab0947f4286e6a5b4b995325507ef395994c534ac34",
   "checks": [
     "compareAt",
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 285.06,
+  "seconds": 190.14,
   "boundary": "periodic",
   "condition": "freeSpins",
   "criterion": "NoHigherLocalCharges",
@@ -19,8 +19,22 @@
   "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.NoHigherLocalCharges",
   "scientific_status": "explicit_witness",
   "statement": "Tasks.SpinOneNearestNeighbor.NoHigherLocalCharges.periodic.freeSpins",
-  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.NoHigherLocalCharges.Periodic",
-  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.NoHigherLocalCharges.periodicFreeSpins",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.Basic",
+    "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.Basic",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.Periodic"
+  ],
+  "proof": "let result := (Lean4QIntegrability.Results.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.periodicFreeSpins); Claim.excludeOn result (Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.periodic) (fun _ _ => trivial) (fun \u03b8 h => (Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.periodic).1 _ ((fun _ _ => trivial) \u03b8 h) (result.applicable \u03b8 h))",
+  "derived": {
+    "dependencies": [
+      "SpinOneNearestNeighbor_LocalConservedQuantityHierarchy_periodic_freeSpins",
+      "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic",
+      "LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges_periodic"
+    ],
+    "from": "SpinOneNearestNeighbor_LocalConservedQuantityHierarchy_periodic_freeSpins",
+    "relation": "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic"
+  },
   "rejected_controls": [
     "sorryAx",
     "unreviewedAssumption",
