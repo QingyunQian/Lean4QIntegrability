@@ -12,6 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 import check_core
+import relation_baseline
 from check_core import (
     affects_proofs,
     cited_names,
@@ -372,6 +373,38 @@ class ReceiptMetadataTests(unittest.TestCase):
     def check(self, **changes):
         self.path.write_text(json.dumps(dict(self.receipt, **changes)))
         return list(check_core.receipt_metadata_problems())
+
+    def test_baseline_compares_selected_proof_and_stored_receipt_independently(self):
+        def snapshot():
+            return {
+                "proofs": relation_baseline.proofs(self.targets, self.generated),
+                "receipts": relation_baseline.receipts(self.root),
+            }
+
+        self.check(seconds=1)
+        before = snapshot()
+        proof = before["proofs"]["T"]
+        self.assertEqual(proof["source"], "composed")
+        self.assertEqual(proof["derived"], {"from": "A", "relation": "R"})
+        self.assertEqual(proof["imports"], [P + "Tasks.T", "A", "R"])
+        self.check(seconds=100)
+        self.assertEqual(relation_baseline.compare(before, snapshot()), {})
+
+        self.targets["T"] = {"proof": "@hand", "proof_module": "Hand"}
+        delta = relation_baseline.compare(before, snapshot())
+        self.assertEqual(set(delta), {"proofs"})
+        self.assertEqual(
+            delta["proofs"]["changed"]["T"]["after"],
+            {"source": "registered", "proof": "@hand", "imports": [P + "Tasks.T", "Hand"]},
+        )
+        self.check(proof_sha256="c" * 64)
+        changes = relation_baseline.compare(before, snapshot())["receipts"]["changed"]["T"]
+        self.assertEqual(changes["after"]["proof_sha256"], "c" * 64)
+        self.assertEqual(changes["after"]["challenge_sha256"], "a" * 64)
+        self.path.rename(self.results / "Orphan.json")
+        moved = relation_baseline.compare(before, snapshot())["receipts"]
+        self.assertEqual(list(moved["removed"]), ["T"])
+        self.assertEqual(list(moved["added"]), ["Orphan"])
 
     def test_a_new_premise_changes_the_proof_of_an_existing_corollary(self):
         # As in PRs 239 and 241, an unedited receipt names yesterday's proof.
