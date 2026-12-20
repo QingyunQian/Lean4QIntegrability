@@ -27,6 +27,19 @@
     "Lean4QIntegrability.Model.range": "def 199c06771929c422",
     "Lean4QIntegrability.NotApplicableClaim.specialize": "theorem 4f3b80c09e03e4ca"
   },
+  "Lean4QIntegrability.Core.Catalog.Semantics": {
+    "Lean4QIntegrability.Claim.iff_range_subset": "theorem 888f293587f54c77",
+    "Lean4QIntegrability.Criterion.disjoint_fails_notApplicable": "theorem 09944a5c79efc874",
+    "Lean4QIntegrability.Criterion.disjoint_holds_fails": "theorem 90e29bf9681893e2",
+    "Lean4QIntegrability.Criterion.disjoint_holds_notApplicable": "theorem c6aa3598fd9dc99c",
+    "Lean4QIntegrability.Criterion.failsSet": "def 09de1ccf2628f8d3",
+    "Lean4QIntegrability.Criterion.holdsSet": "def 3b9958a848d6bbdc",
+    "Lean4QIntegrability.Criterion.mem_holds_or_fails_or_notApplicable": "theorem 68a6cdc710519734",
+    "Lean4QIntegrability.Criterion.notApplicableSet": "def 320c48d939090f1e",
+    "Lean4QIntegrability.FailsClaim.iff_range_subset": "theorem 80389f9a42255948",
+    "Lean4QIntegrability.Model.Specializes.range_subset": "theorem 68ade5529b170007",
+    "Lean4QIntegrability.NotApplicableClaim.iff_range_subset": "theorem 3f7b927da75f4418"
+  },
   "Lean4QIntegrability.Core.Catalog.SizeRestriction": {
     "Lean4QIntegrability.ChainFamily.restrict": "def 63de9011050c70fc",
     "Lean4QIntegrability.Model.restrictSizes": "def a78dbf7ae034c2ca"
