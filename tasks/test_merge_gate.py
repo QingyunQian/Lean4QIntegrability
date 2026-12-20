@@ -16,7 +16,17 @@ GATE = "merge-gate"
 # The jobs that publish after a merge: one writes the status pages to the default
 # branch, the other deploys the results site. No pull request runs them.
 AFTER_MERGE = {"publish-status", "publish-site"}
-ALWAYS = ("status", "relations")
+PREFLIGHT = {
+    "scope",
+    "bilingual-docs",
+    "model-format",
+    "references",
+    "model-review",
+    "criterion-review",
+    "relations",
+    "status",
+}
+ALWAYS = (PREFLIGHT - {"scope"}) | {"results-site"}
 
 
 def needs(results=None, scope="success", lean="true", lean_review="true"):
@@ -67,6 +77,18 @@ class RuleTests(unittest.TestCase):
             ["status: skipped"],
         )
 
+    def test_no_failed_preflight_is_hidden_by_skipped_builds(self):
+        for job in ALWAYS:
+            for outcome in ("failure", "cancelled"):
+                with self.subTest(job=job, outcome=outcome):
+                    results = {name: "skipped" for name in SCOPED}
+                    results[job] = outcome
+                    self.assertEqual(
+                        refusals(needs(results, lean="false", lean_review="false")),
+                        [f"{job}: {outcome}"],
+                    )
+                    self.assertIn(f"{job}: {outcome}", refusals(needs(results)))
+
     def test_failed_and_cancelled_jobs_are_refused(self):
         self.assertEqual(
             refusals(needs({"status": "failure", "relations": "cancelled"})),
@@ -77,15 +99,51 @@ class RuleTests(unittest.TestCase):
 class WorkflowTests(unittest.TestCase):
     def setUp(self):
         text = WORKFLOW.read_text()
-        body = text[text.index("\njobs:\n") :]
+        self.trigger, body = text.split("\njobs:\n", 1)
         names = re.findall(r"^  ([\w-]+):\n", body, re.MULTILINE)
         blocks = re.split(r"^  [\w-]+:\n", body, flags=re.MULTILINE)[1:]
         self.jobs = dict(zip(names, blocks, strict=True))
 
+    def dependencies(self, job):
+        listed = re.search(r"^    needs: \[(.*)\]$", self.jobs[job], re.MULTILINE)
+        self.assertIsNotNone(listed)
+        return {name.strip() for name in listed.group(1).split(",")}
+
     def test_the_gate_waits_for_every_job_of_a_pull_request(self):
-        listed = re.search(r"^    needs: \[(.*)\]$", self.jobs[GATE], re.MULTILINE)
-        waited = {name.strip() for name in listed.group(1).split(",")}
-        self.assertEqual(waited, set(self.jobs) - {GATE} - AFTER_MERGE)
+        self.assertEqual(self.dependencies(GATE), set(self.jobs) - {GATE} - AFTER_MERGE)
+
+    def test_only_new_pr_runs_cancel_each_other(self):
+        self.assertIn(
+            "concurrency:\n"
+            "  group: status-${{ github.event_name }}-"
+            "${{ github.run_attempt == '1' && github.event.pull_request.number || github.run_id }}\n"
+            "  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == '1' }}\n",
+            self.trigger,
+        )
+
+    def test_all_lean_jobs_require_successful_preflight(self):
+        for job, flag in SCOPED.items():
+            with self.subTest(job=job):
+                self.assertEqual(self.dependencies(job), PREFLIGHT)
+                self.assertIn(
+                    "    if: ${{ success() && needs.scope.outputs."
+                    + flag
+                    + " != 'false' }}\n",
+                    self.jobs[job],
+                )
+
+    def test_metadata_before_lean_and_site_upload_outside_preflight(self):
+        checks = self.jobs["status"]
+        self.assertLess(
+            checks.index("tasks/generate.py --check"),
+            checks.index("tasks/check_core.py --check-receipt-metadata"),
+        )
+        self.assertIn("test_check_core.py", checks)
+        self.assertIn("actions/upload-artifact", self.jobs["results-site"])
+        for job in PREFLIGHT:
+            self.assertNotIn("leanprover/lean-action", self.jobs[job])
+            self.assertNotIn("actions/upload-artifact", self.jobs[job])
+        self.assertIn("tasks/check_core.py --receipts", self.jobs["core"])
 
     def test_the_gate_runs_whatever_became_of_the_others(self):
         self.assertIn("    if: ${{ always() }}\n", self.jobs[GATE])

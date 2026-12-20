@@ -14,6 +14,11 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "0 2 * * *"
+# Cancel superseded PR runs. Give other events and manual re-runs their own
+# group so that a re-run of an old commit cannot cancel the latest PR checks.
+concurrency:
+  group: status-${{ github.event_name }}-${{ github.run_attempt == '1' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == '1' }}
 # A pull request runs on GitHub's test merge. Its first parent, HEAD^1, is the commit of
 # the target branch that the merge was built on, and a change is measured from there.
 # pull_request.base.sha can be older, for instance the merge just before the commit in
@@ -28,8 +33,8 @@ jobs:
   # tasks/replay_changed_reviews.py, and core only the receipts it reaches, see
   # tasks/check_core.py. The run of a night is measured from the last run that checked
   # everything, see tasks/last_verified.py: it needs all of them or, if nothing they
-  # read has changed, none. Every other run needs all of them. A job is skipped only
-  # on the word of this one, so it runs when this job fails.
+  # read has changed, none. Every other run needs all of them. Only an explicit
+  # false from this job lets the gate accept a skipped Lean job.
   scope:
     runs-on: ubuntu-latest
     permissions:
@@ -183,9 +188,11 @@ jobs:
           else
             python3 tasks/review_criteria.py check --base "$BEFORE"
           fi
+  # Start Lean only after the Python checks succeed. The site preview can
+  # upload in parallel, and merge-gate still requires it.
   lean:
-    needs: scope
-    if: ${{ !cancelled() && needs.scope.outputs.lean != 'false' }}
+    needs: [scope, bilingual-docs, model-format, references, model-review, criterion-review, relations, status]
+    if: ${{ success() && needs.scope.outputs.lean != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -194,8 +201,8 @@ jobs:
         with:
           build-args: "--wfail"
   lean-review:
-    needs: scope
-    if: ${{ !cancelled() && needs.scope.outputs.lean_review != 'false' }}
+    needs: [scope, bilingual-docs, model-format, references, model-review, criterion-review, relations, status]
+    if: ${{ success() && needs.scope.outputs.lean_review != 'false' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -275,8 +282,8 @@ jobs:
           fi
           python3 tasks/rehearse_submission.py --base "$base"
   core:
-    needs: scope
-    if: ${{ !cancelled() && needs.scope.outputs.lean != 'false' }}
+    needs: [scope, bilingual-docs, model-format, references, model-review, criterion-review, relations, status]
+    if: ${{ success() && needs.scope.outputs.lean != 'false' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -292,7 +299,6 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build-args: "--wfail"
-      - run: python3 -m unittest discover -s tasks -p test_check_core.py
       # The interface snapshot is current and the documentation cites existing Lean names.
       - run: python3 tasks/check_core.py --check
       - name: Report Core changes and replay affected verification receipts
@@ -332,8 +338,8 @@ jobs:
             python3 tasks/check_core.py --receipts
           fi
   knowledge:
-    needs: scope
-    if: ${{ !cancelled() && needs.scope.outputs.lean != 'false' }}
+    needs: [scope, bilingual-docs, model-format, references, model-review, criterion-review, relations, status]
+    if: ${{ success() && needs.scope.outputs.lean != 'false' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -394,6 +400,8 @@ jobs:
           python-version: "3.12"
       - run: python3 -m unittest discover -s tasks -p test_generate.py
       - run: python3 tasks/generate.py --check
+      - run: python3 -m unittest discover -s tasks -p test_check_core.py
+      - run: python3 tasks/check_core.py --check-receipt-metadata
       # The pages are built here and written only by publish-status after the merge.
       # A contribution leaves them unchanged, so two contributions never conflict over them.
       - name: Build the status pages and keep the change free of them
@@ -419,8 +427,19 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           python3 tasks/status.py --check --base "$base"
       - run: python3 -m unittest discover -s tasks -p test_criteria.py
-      - run: python3 -m unittest discover -s tasks -p test_results_site.py
       - run: python3 -m unittest discover -s tasks -p test_trusted_keys.py
+  results-site:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m unittest discover -s tasks -p test_results_site.py
       # The results site is built here, which checks that it can be generated, and kept
       # with the run so that a reviewer can open it. publish-site publishes it after the merge.
       - name: Build the results site
@@ -437,7 +456,7 @@ jobs:
   # tells the two apart. A new job joins `needs` here, and a test fails until it does.
   merge-gate:
     if: ${{ always() }}
-    needs: [scope, bilingual-docs, model-format, references, model-review, criterion-review, lean, lean-review, core, knowledge, relations, status]
+    needs: [scope, bilingual-docs, model-format, references, model-review, criterion-review, lean, lean-review, core, knowledge, relations, status, results-site]
     runs-on: ubuntu-latest
     permissions:
       contents: read
