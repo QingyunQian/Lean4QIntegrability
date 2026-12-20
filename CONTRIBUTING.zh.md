@@ -12,10 +12,10 @@
 | 判据的 Lean 表述 | Lean 源码和判据文档旁的 TOML 映射 | [提交判据的 Lean 表述](Lean4QIntegrability/Criteria/README.zh.md) |
 | 预期结果 | 任务注册表中的一条 `[[task]]` | [提交预期结果](tasks/registry/README.zh.md) |
 | 模型之间的精确特化 | 任务注册表中的一条 `[[specialization]]` | [提交模型之间的特化](tasks/registry/specializations.zh.md) |
-| 判据之间的关系（`implies`、`excludes`、`covers`） | 知识库中的一份文档，和文档旁 TOML 中的 `[relation]` 表 | [判据之间的关系](catalog/knowledge/README.zh.md#判据之间的关系) |
+| 判据之间的关系（`implies`、`excludes`、`scope_le`、`same_scope`、`covers`） | 知识库中的一份文档，和文档旁 TOML 中的 `[relation]` 表 | [判据之间的关系](catalog/knowledge/README.zh.md#判据之间的关系) |
 | 证明 | 可编译的 Lean 源码和验收目标中的入口 | [提交证明](Lean4QIntegrability/Results/README.zh.md) |
 
-预期结果背后的见证或论证写在该条目的 `summary` 里。[知识库](catalog/knowledge/README.zh.md)收录独立成立的定理：引理、可复用的见证和不属于以上四种关系的定理。它只在维护者决定收录时增加条目，想提议收录时在 Issue 或 PR 中说明。
+预期结果背后的见证或论证写在该条目的 `summary` 里。[知识库](catalog/knowledge/README.zh.md)收录独立成立的定理：引理、可复用的见证和不属于上述关系的定理。它只在维护者决定收录时增加条目，想提议收录时在 Issue 或 PR 中说明。
 
 这些贡献前后相接，每一步都可以由不同的人完成。
 
@@ -57,8 +57,8 @@ python3 tasks/status.py --json
 | 贡献 | 等待签名的检查 | 谁签名 |
 | --- | --- | --- |
 | 预期结果，模型或判据表述的草稿，证明 | 无 | 无 |
-| 特化，不带额外前提的判据关系 | 通常没有。关系的定义 `Model.Specializes`、`Criterion.Implies`、`Criterion.Excludes` 或 `Criterion.Covers`（连同 `Model.range`）第一次被命题用到时，`relations` 等待 | 维护者签批该定义 |
-| 带额外前提的判据关系 | `relations` | 维护者签批前提谓词 |
+| 特化，不带额外前提的判据关系 | 通常没有。命题首次用到[关系或作用域定义](tasks/registry/relations/README.zh.md#定义和前提谓词的签批)或定义摘要变化时，`relations` 等待签批 | 维护者签批该定义 |
+| 带额外前提的判据关系 | `relations` | 维护者签批前提谓词及上述尚未签批的定义 |
 | 完整的模型表述 | `model-review` | 复核运行者签发回执。复核要求人工裁决时，另加领域审核者的签批 |
 | 完整的判据表述 | `criterion-review` | 同上 |
 | 模型或判据的 Lean 表述，含每种边界和每个参数子域 | `lean-review` | 同上 |
@@ -113,7 +113,7 @@ python3 tasks/status.py --json
 | 结果 | `Correct` / `更正` | 修正与文献或证明不符的登记 |
 
 - **动词后面有一个空格**，中文标题也一样。基建和共用 Lean 库的标题不限动词，但不以这六个动词加空格开头。
-- **对象用登记名**，写法与登记一致：模型和判据的 ID（如 `XXZ`、`NoHigherLocalCharges`）、边界 ID（如 `periodic`、`openFree`）、子域 ID（如 `zeroField`）。子域不超过两个时写出名字，更多时写个数。关系的两端都写登记名，中间用 `implies`、`excludes`、`covers` 或 `specializes`。`pr-format` 要求标题中至少出现一个改动涉及的登记名。
+- **对象用登记名**，写法与登记一致：模型和判据的 ID（如 `XXZ`、`NoHigherLocalCharges`）、边界 ID（如 `periodic`、`openFree`）、子域 ID（如 `zeroField`）。子域不超过两个时写出名字，更多时写个数。关系的两端都写登记名，中间用 `implies`、`excludes`、`scope_le`、`same_scope`、`covers` 或 `specializes`。`pr-format` 要求标题中至少出现一个改动涉及的登记名。
 - **证明写明登记的结论**：`holds` / `成立`、`fails` / `不成立`、`not applicable` / `不适用`。无论结论是哪一种，动词都是 `Prove`。`pr-format` 把标题与所证目标的登记对照。
 - **写法。** 不超过 110 个字符，句末不加句号，不写 Issue 或 PR 的编号。未完成的工作开成草稿 PR，标题不加 WIP。
 

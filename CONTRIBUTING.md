@@ -12,10 +12,10 @@ Each kind of contribution has its own guide, kept in the directory it applies to
 | A Lean formalization of a criterion | Lean source and a TOML mapping alongside the criterion specification | [Formalize a criterion in Lean](Lean4QIntegrability/Criteria/README.md) |
 | An expected result | A `[[task]]` entry in the task registry | [Submit an expected result](tasks/registry/README.md) |
 | An exact specialization between models | A `[[specialization]]` entry in the task registry | [Submit a specialization between models](tasks/registry/specializations.md) |
-| A relation between criteria (`implies`, `excludes`, `covers`) | A document in the knowledge base and a `[relation]` table in the TOML file beside it | [Relations between criteria](catalog/knowledge/README.md#relations-between-criteria) |
+| A relation between criteria (`implies`, `excludes`, `scope_le`, `same_scope`, `covers`) | A document in the knowledge base and a `[relation]` table in the TOML file beside it | [Relations between criteria](catalog/knowledge/README.md#relations-between-criteria) |
 | A proof | Lean source that compiles and an entry in the verification targets | [Submit a proof](Lean4QIntegrability/Results/README.md) |
 
-The witness or the argument behind an expected result is written in the `summary` of its entry. The [knowledge base](catalog/knowledge/README.md) collects theorems that stand on their own: lemmas, reusable witnesses and theorems outside these four kinds of relation. It gains an entry only when a maintainer decides to admit it, so propose one in an issue or in your PR.
+The witness or the argument behind an expected result is written in the `summary` of its entry. The [knowledge base](catalog/knowledge/README.md) collects theorems that stand on their own: lemmas, reusable witnesses and theorems outside these kinds of relation. It gains an entry only when a maintainer decides to admit it, so propose one in an issue or in your PR.
 
 The contributions form a pipeline, and a different person can take each step.
 
@@ -57,8 +57,8 @@ Some checks pass only once the PR holds a signed receipt or a signed approval. T
 | Contribution | Check that waits for a signature | Who signs |
 | --- | --- | --- |
 | An expected result, a draft of a model or criterion specification, a proof | None | No one |
-| A specialization, a criterion relation without extra hypotheses | Usually none. `relations` waits when a proposition uses the definition of the relation, `Model.Specializes`, `Criterion.Implies`, `Criterion.Excludes` or `Criterion.Covers` (together with `Model.range`), for the first time | A maintainer approves the definition |
-| A criterion relation with extra hypotheses | `relations` | A maintainer approves the hypothesis predicate |
+| A specialization, a criterion relation without extra hypotheses | Usually none. `relations` waits for approval on first use of a [relation or domain definition](tasks/registry/relations/README.md#approval-of-definitions-and-hypothesis-predicates) or after its digest changes | A maintainer approves the definition |
+| A criterion relation with extra hypotheses | `relations` | A maintainer approves the hypothesis predicate and any pending definitions above |
 | A complete model specification | `model-review` | The person running the review issues the receipt. A domain reviewer adds an approval when the review requires a human decision |
 | A complete criterion specification | `criterion-review` | The same |
 | The Lean formalization of a model or a criterion, with each boundary and each parameter subdomain | `lean-review` | The same |
@@ -113,7 +113,7 @@ The parts are the verb, the object, the verdict, the model, the boundary and the
 | Result | `Correct` / `更正` | The correction of a registration that disagrees with the literature or with a proof |
 
 - **A space follows the verb**, in a Chinese title too. A title for infrastructure or for the shared Lean library may open with any word, except one of these six verbs followed by a space.
-- **Name the object as it is registered**: the ID of the model and of the criterion (such as `XXZ`, `NoHigherLocalCharges`), the boundary ID (such as `periodic`, `openFree`) and the subdomain ID (such as `zeroField`). Name up to two subdomains and give the number of more. Name both ends of a relation, with `implies`, `excludes`, `covers` or `specializes` between them. `pr-format` requires the title to contain at least one registered name that the change is about.
+- **Name the object as it is registered**: the ID of the model and of the criterion (such as `XXZ`, `NoHigherLocalCharges`), the boundary ID (such as `periodic`, `openFree`) and the subdomain ID (such as `zeroField`). Name up to two subdomains and give the number of more. Name both ends of a relation, with `implies`, `excludes`, `scope_le`, `same_scope`, `covers` or `specializes` between them. `pr-format` requires the title to contain at least one registered name that the change is about.
 - **A proof states the registered verdict**: `holds` / `成立`, `fails` / `不成立`, `not applicable` / `不适用`. The verb is `Prove` whichever the verdict is. `pr-format` compares the title with the registration of the proved targets.
 - **Form.** At most 110 characters, no full stop at the end, and no issue or PR number. Open unfinished work as a draft PR and do not put WIP in the title.
 

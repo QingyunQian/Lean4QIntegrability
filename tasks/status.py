@@ -23,8 +23,8 @@ mark it is final, and then everything it refers to must be stated rigorously.
 Once the model and the criterion have Lean declarations for its boundary and
 the subdomain has a Lean predicate, a final entry
 becomes a generated Lean proposition, which is then proved and verified.  A
-registered relation, a specialization of models or an implication, exclusion
-or cover of criteria, states a proposition of its own and goes through the same stages.
+registered relation, a specialization of models or a relation between criteria,
+states a proposition of its own and goes through the same stages.
 The page also lists what each relation carries from the final expected results
 to another subdomain or criterion.  This
 script reads catalog/, tasks/registry/, verifier/targets/ and
@@ -535,7 +535,7 @@ def relation_state(t, proof_of):
             "name the Lean module of the hypothesis predicates as `module`",
             "用 `module` 指明前提谓词所在的 Lean 模块",
         ),
-        # A cover waits for its criteria and for the model of its domain, so the
+        # A model domain waits for its model as well as the criteria, so the
         # boundary of the model is named apart from the boundary of a criterion.
         "model_boundary": lambda owner, name: t(
             f"formalize boundary `{name}` of model `{owner}`",
@@ -1345,11 +1345,20 @@ def render(state, language="zh"):
         ),
     )
     def stated(r):
-        """A relation in one line: the criteria it joins and, for a cover, its domain."""
+        """The criteria and the domain of the assertion on the listed boundary."""
         if r["kind"] == "covers":
             listed = t(", ", "、").join(named(criterion) for criterion in r["criteria"])
             return f"{listed} `covers` {subdomain(r['model'], r['condition'])}"
-        return f"{named(r['from'])} `{r['kind']}` {named(r['to'])}"
+        text = f"{named(r['from'])} `{r['kind']}` {named(r['to'])}"
+        if "domain" in r:
+            domain = r["domain"]
+            scope = (
+                subdomain(domain["model"], domain["condition"])
+                if domain["kind"] == "model"
+                else t("all chain families", "全部链族")
+            )
+            text += parentheses(scope)
+        return text
 
     blocks["criterion_relations"] = table(
         t(

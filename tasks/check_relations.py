@@ -4,10 +4,8 @@ The proposition of a registered relation is put together by tasks/generate.py.
 The models, criteria and subdomains it names have Lean reviews of their own.
 Two kinds of Lean text in it have none, and a maintainer signs for them here.
 
-1. The definition of the relation itself: `Model.Specializes`,
-   `Criterion.Implies`, `Criterion.Excludes` or `Criterion.Covers` in
-   `Core/Catalog/Relation.lean`, and `Model.range`, which states the domain of
-   a cover.  An approval binds the digest that `Core/interface.json` records,
+1. The definition of the relation and any Core definitions used to express
+   its domain. An approval binds the digest that `Core/interface.json` records,
    so each definition is signed once and again only after its meaning changes.
 2. The predicate of the extra hypotheses of a criterion relation.  An approval
    binds the source file that declares it.
@@ -25,6 +23,8 @@ import sys
 from pathlib import Path
 
 import generate
+from catalog_paths import RESTRICT
+from relations import KINDS, RANGE, WITH_HYP
 from model_review import signatures
 from model_review.evaluate import require, words
 from model_review.signatures import authenticated, sign
@@ -40,13 +40,23 @@ signatures.ROLES.setdefault(ROLE, ("RELATION_HUMAN_PUBLIC_KEY", ROLE))
 # The definition that states each kind of relation.
 DEFINITIONS = {
     "specialization": PREFIX + "Model.Specializes",
-    "implies": PREFIX + "Criterion.Implies",
-    "excludes": PREFIX + "Criterion.Excludes",
-    "covers": PREFIX + "Criterion.Covers",
+    **{kind: PREFIX + name for kind, name in KINDS.items()},
 }
-# What else the proposition of a kind is stated with. The domain of a cover is the
-# range of a model on a subdomain; the model and the subdomain have Lean reviews.
-ALSO = {"covers": (PREFIX + "Model.range",)}
+# SameScopeOn is defined by two uses of ScopeLEOn. A cover always names a model.
+ALSO = {"same_scope": (DEFINITIONS["scope_le"],), "covers": (PREFIX + RANGE,)}
+
+
+def definitions(row):
+    kind = row["kind"]
+    yield DEFINITIONS[kind]
+    yield from ALSO.get(kind, ())
+    if "domain" in row:
+        if kind != "covers" and row["domain"]["kind"] == "model":
+            yield PREFIX + RANGE
+        if row.get("hypothesis"):
+            yield PREFIX + WITH_HYP
+    if row.get("restricted_sizes"):
+        yield PREFIX + RESTRICT
 
 
 def interface(path=None):
@@ -59,18 +69,22 @@ def units(rows, declarations, root=None):
     """What the stated relation propositions use that no Lean review covers, each with its digest."""
     root = root or ROOT
     found = {}
+
+    def add(name, digest):
+        require(found.setdefault(name, digest) == digest, f"Conflicting definitions of {name}")
+
     for row in rows:
         if not row.get("statement"):
             continue
-        for name in (DEFINITIONS[row["kind"]], *ALSO.get(row["kind"], ())):
+        for name in definitions(row):
             require(name in declarations, f"{name} is not in the Core interface snapshot")
-            found[name] = declarations[name]
+            add(name, declarations[name])
         predicate = row.get("hypothesis")
         if predicate:
             source = root / (predicate["module"].replace(".", "/") + ".lean")
             require(source.is_file(), f"No Lean source for {predicate['module']}")
             digest = hashlib.sha256(source.read_bytes()).hexdigest()[:16]
-            found[PREFIX + predicate["declaration"]] = f"source {digest}"
+            add(PREFIX + predicate["declaration"], f"source {digest}")
     return dict(sorted(found.items()))
 
 

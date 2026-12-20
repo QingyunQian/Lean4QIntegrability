@@ -2,11 +2,13 @@
 
 The TOML files beside the theorems of catalog/knowledge/ are checked here too,
 because they refer to the criteria: a theorem may belong to one criterion, and a
-`[relation]` table states an implication or an exclusion between two of them, or
-that several of them cover a subdomain of a model.
+`[relation]` table compares two criteria or covers a model subdomain.
+With --base REF, require explicit domains on new or changed relations.
 """
 
+import argparse
 import re
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -24,6 +26,16 @@ from check_models import (
 )
 from catalog_paths import english_path, mappings, unbuilt
 from expected_results import hint, read_file, registry_files
+from relations import (
+    COVER_FIELDS,
+    KINDS,
+    KNOWLEDGE_FIELDS,
+    MODEL_FIELDS,
+    RELATION_FIELDS,
+    SYMMETRIC,
+    UNIVERSAL_FIELDS,
+    lean_name,
+)
 from status import (
     DRAFT,
     LABEL,
@@ -56,12 +68,6 @@ TASKS = ROOT / "tasks/registry"
 KNOWLEDGE = ROOT / "catalog/knowledge"
 # The line of a knowledge document that carries its stable ID.
 KNOWLEDGE_ID = re.compile(r"(?:稳定 ID 为|Stable ID:)\s*`([A-Za-z][A-Za-z0-9_]*)`")
-KNOWLEDGE_FIELDS = ("id", "description", "parent", "module", "declaration", "relation")
-RELATION_FIELDS = ("kind", "from", "to", "extra_hypotheses", "hypotheses")
-RELATION_KINDS = ("implies", "excludes", "covers")
-# A cover joins any number of criteria on a subdomain of a model, so it has fields of its own.
-COVER_FIELDS = ("kind", "criteria", "domain")
-DOMAIN_FIELDS = ("model", "condition", "boundaries")
 RELATION_HEADER = re.compile(r"^\s*\[\s*relation\s*\]")
 KNOWLEDGE_GUIDE = "catalog/knowledge/README.zh.md"
 
@@ -244,46 +250,61 @@ def cover_problems(relation, criteria, models):
             + "、".join(f"`{criterion}`" for criterion in sorted(listed))
             + "。"
         )
+    yield from domain_problems(relation, listed, criteria, None, models)
+
+
+def domain_problems(relation, listed, criteria, boundaries, models):
+    """Check a universal domain against the shared catalog, a model domain against its spec."""
+    cover = relation.get("kind") == "covers"
     domain = relation.get("domain")
     if not isinstance(domain, dict):
-        # Without a domain the proposition would speak of every chain family.
-        yield (
-            "`covers` 须用 `[relation.domain]` 表写明覆盖哪个模型的哪个子域："
-            "`model`、`condition` 和 `boundaries` 三项都必填。"
-        )
-        return
-    for key in domain:
-        if key not in DOMAIN_FIELDS:
-            yield f"`[relation.domain]` 中有未知字段 `{key}`。" + (
-                hint(key, DOMAIN_FIELDS) or f"可用的字段见 {KNOWLEDGE_GUIDE}。"
+        if cover:
+            yield (
+                "`covers` 须用 `[relation.domain]` 表写明覆盖哪个模型的哪个子域："
+                "`model`、`condition` 和 `boundaries` 三项都必填。"
             )
-    model, condition, chosen = (domain.get(key) for key in DOMAIN_FIELDS)
-    for key, value in (("model", model), ("condition", condition)):
-        if not isinstance(value, str) or not value:
-            yield f"`[relation.domain]` 缺少 `{key}`。"
+        else:
+            yield "须用 `[relation.domain]` 表写明关系的作用域。"
+        return
+    kind = domain.get("kind", "model" if cover else None)
+    if cover and kind != "model":
+        yield '`covers` 的 `[relation.domain]` 只允许 `kind = "model"`。'
+        return
+    if kind not in ("universal", "model"):
+        yield "`[relation.domain]` 须指定 `kind` 为 `universal` 或 `model`。"
+        return
+    fields = UNIVERSAL_FIELDS if kind == "universal" else MODEL_FIELDS
+    for key in domain:
+        if key not in fields:
+            yield f"`[relation.domain]` 中有未知字段 `{key}`。" + (
+                hint(key, fields) or f"可用的字段见 {KNOWLEDGE_GUIDE}。"
+            )
+    chosen = domain.get("boundaries")
     if not strings(chosen) or not chosen:
         yield "`[relation.domain]` 须用 `boundaries` 列出至少一种边界的 ID。"
         chosen = []
     elif len(set(chosen)) != len(chosen):
         yield "`[relation.domain]` 的 `boundaries` 中有重复的边界。"
-    if not isinstance(model, str) or not model:
-        return
-    if model not in models:
-        yield f"`[relation.domain]` 的模型 `{model}` 不在模型目录中。" + hint(model, models)
-        return
-    boundaries, subdomains = models[model]
-    if isinstance(condition, str) and condition and condition not in subdomains:
-        yield f"子域 `{model}.{condition}` 未出现在模型文档的子域表中。" + hint(
-            condition, subdomains
-        )
+    if kind == "model":
+        model, condition = domain.get("model"), domain.get("condition")
+        for key, value in (("model", model), ("condition", condition)):
+            if not isinstance(value, str) or not value:
+                yield f"`[relation.domain]` 缺少 `{key}`。"
+        if not isinstance(model, str) or not model:
+            return
+        if model not in models:
+            yield f"`[relation.domain]` 的模型 `{model}` 不在模型目录中。" + hint(model, models)
+            return
+        boundaries, subdomains = models[model]
+        if isinstance(condition, str) and condition and condition not in subdomains:
+            yield f"子域 `{model}.{condition}` 未出现在模型文档的子域表中。" + hint(
+                condition, subdomains
+            )
     for boundary in dict.fromkeys(chosen):
         if boundary not in boundaries:
-            yield f"边界 `{boundary}` 不在模型 `{model}` 设定表的「边界」一行中。" + hint(
-                boundary, boundaries
-            )
+            where = f"模型 `{model}` 设定表的「边界」一行" if kind == "model" else "公用边界目录"
+            yield f"边界 `{boundary}` 不在{where}中。" + hint(boundary, boundaries)
             continue
-        # A criterion has no chain family type on a boundary outside its scope, so the
-        # model on that boundary could never be paired with it.
         for criterion in listed:
             allowed = (criteria.get(criterion) or {}).get("Boundary")
             if allowed and boundary not in allowed:
@@ -306,18 +327,21 @@ def relation_problems(relation, data, criteria, boundaries, models=None):
             yield f"`[relation]` 中有未知字段 `{key}`。" + (
                 hint(key, RELATION_FIELDS) or f"可用的字段见 {KNOWLEDGE_GUIDE}。"
             )
-    if kind not in RELATION_KINDS:
-        yield f"`kind` 须为 {'、'.join(RELATION_KINDS)} 之一。" + hint(kind, RELATION_KINDS)
+    if not isinstance(kind, str) or kind not in KINDS:
+        yield f"`kind` 须为 {'、'.join(KINDS)} 之一。" + hint(kind, KINDS)
     ends = [relation.get(key) for key in ("from", "to")]
     for key, value in zip(("from", "to"), ends):
         if value is None:
             yield f"`[relation]` 缺少 `{key}`。"
-        elif value not in criteria:
+        elif not isinstance(value, str) or value not in criteria:
             yield f"`{key}` 须为判据目录中的 ID。" + hint(value, criteria)
     if None not in ends and ends[0] == ends[1]:
         yield "`from` 和 `to` 是同一条判据。"
-    elif kind == "excludes" and all(isinstance(end, str) for end in ends) and ends[0] > ends[1]:
-        yield f"`excludes` 对称，两条判据按字母顺序填写：`from` 应为 `{ends[1]}`。"
+    elif kind in SYMMETRIC and all(isinstance(end, str) for end in ends) and ends[0] > ends[1]:
+        yield f"`{kind}` 对称，两条判据按字母顺序填写：`from` 应为 `{ends[1]}`。"
+    if "domain" in relation or kind in ("scope_le", "same_scope"):
+        listed = [end for end in ends if isinstance(end, str)]
+        yield from domain_problems(relation, listed, criteria, boundaries, models or {})
     # Whether the theorem has extra hypotheses is written out. A missing table
     # would otherwise read as "none", and the generated proposition would claim
     # more than the document while the predicates are still to be written.
@@ -336,24 +360,81 @@ def relation_problems(relation, data, criteria, boundaries, models=None):
     if (
         not isinstance(hypotheses, dict)
         or not hypotheses
-        or not all(isinstance(value, str) and value for value in hypotheses.values())
+        or not all(lean_name(value) for value in hypotheses.values())
     ):
         yield '`[relation.hypotheses]` 每行写成 `边界 ID = "Lean 声明"`，至少一行。'
         return
     for boundary in hypotheses:
-        if boundary not in boundaries:
+        domain = relation.get("domain")
+        if isinstance(domain, dict):
+            chosen = domain.get("boundaries")
+            if strings(chosen) and boundary not in chosen:
+                yield f"`[relation.hypotheses]` 的边界 `{boundary}` 不在关系的作用域中。"
+        elif boundary not in boundaries:
             yield f"`[relation.hypotheses]` 中的 `{boundary}` 不是公用边界目录中的 ID。" + hint(
                 boundary, boundaries
             )
-    if not isinstance(data.get("module"), str):
+        else:
+            for criterion in ends:
+                if isinstance(criterion, str):
+                    allowed = (criteria.get(criterion) or {}).get("Boundary")
+                    if allowed and boundary not in allowed:
+                        yield f"边界 `{boundary}` 不在判据 `{criterion}` 允许的范围内。"
+    if not lean_name(data.get("module")):
         yield "写了 `[relation.hypotheses]` 时，须用 `module` 指明这些声明所在的 Lean 模块。"
 
 
-def check_knowledge(folder, criteria, boundaries, models=None):
+def relation_logic(data):
+    """Compare statements by stable ID, ignoring comments, prose and field order."""
+    relation = data["relation"]
+    if "domain" in relation:
+        domain = relation["domain"]
+        relation = relation | {"domain": domain | {"boundaries": sorted(domain["boundaries"])}}
+    return relation, data.get("module") if relation.get("hypotheses") else None
+
+
+def baseline(base, root=ROOT):
+    """Read the registered statements of the target branch without checking it out."""
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=root).decode("utf-8")
+
+    folder = "catalog/knowledge"
+    found = {}
+    for name in git("ls-tree", "-z", "--name-only", f"{base}:{folder}").split("\0"):
+        if name.endswith(".toml") and not name.endswith(".i18n.toml"):
+            data = tomllib.loads(git("show", f"{base}:{folder}/{name}"))
+            if "relation" in data:
+                found[data["id"]] = relation_logic(data)
+    return found
+
+
+def relation_identities(relation, criteria, boundaries):
+    """Compare one assertion per boundary. An unwritten predicate cannot be compared."""
+    kind = relation["kind"]
+    ends = relation["criteria"] if kind == "covers" else [relation["from"], relation["to"]]
+    if kind in SYMMETRIC:
+        ends = sorted(ends)
+    domain = relation.get("domain", {})
+    chosen = domain.get("boundaries")
+    if chosen is None:
+        # The legacy assertion is universal on every common allowed boundary.
+        chosen = sorted(
+            boundary for boundary in boundaries
+            if all(boundary in (criteria[key].get("Boundary") or boundaries) for key in ends)
+        )
+    for boundary in chosen:
+        hypothesis = relation.get("hypotheses", {}).get(boundary)
+        if hypothesis is None and relation.get("extra_hypotheses"):
+            continue
+        identity = (kind, tuple(ends), domain.get("model"), domain.get("condition"), hypothesis)
+        yield boundary, identity
+
+
+def check_knowledge(folder, criteria, boundaries, models=None, previous=None):
     """Check the TOML file beside each knowledge theorem against its document and the criteria.
 
-    `models` holds what `read_domains` reads from the model specs. A cover names a
-    subdomain of one of them.
+    `models` holds what `read_domains` reads from the model specs. If supplied,
+    `previous` holds the relation statements read at the base of the change.
     """
     if folder is None or not folder.is_dir():
         return
@@ -391,7 +472,7 @@ def check_knowledge(folder, criteria, boundaries, models=None):
         if "declaration" in data and "module" not in data:
             yield path, 1, "写了 `declaration` 时，须用 `module` 指明它所在的 Lean 模块。"
         parent = data.get("parent")
-        if parent is not None and parent not in criteria:
+        if parent is not None and (not isinstance(parent, str) or parent not in criteria):
             yield path, 1, "`parent` 须为判据目录中的 ID。" + hint(parent, criteria)
         if "relation" not in data:
             continue
@@ -409,41 +490,18 @@ def check_knowledge(folder, criteria, boundaries, models=None):
             yield path, line, message
         if found:
             continue
-        if relation["kind"] == "covers":
-            # Its boundaries are not part of the identity: one table lists them all.
-            domain = relation["domain"]
-            identity = (
-                "covers",
-                tuple(relation["criteria"]),
-                domain["model"],
-                domain["condition"],
-            )
-            first = relations.setdefault(identity, path)
-            if first is not path:
-                yield (
-                    path,
-                    line,
-                    f"与 {first.name} 登记的是同一条覆盖关系。"
-                    "同一组判据在同一个子域上只登记一条，各种边界写进同一个 `boundaries` 列表。",
-                )
-            continue
-        # The same endpoints with other extra hypotheses are another relation.
-        # Hypotheses without predicates yet cannot be compared, so such a relation stands alone.
-        hypotheses = tuple(sorted(relation.get("hypotheses", {}).items()))
-        identity = (
-            relation["kind"],
-            relation["from"],
-            relation["to"],
-            hypotheses or (key if relation["extra_hypotheses"] else None),
-        )
-        first = relations.setdefault(identity, path)
-        if first is not path:
-            yield (
-                path,
-                line,
-                f"与 {first.name} 登记的是同一条判据关系。"
-                "同一对判据、同一 `kind` 和同一组前提只登记一条。",
-            )
+        if (
+            previous is not None
+            and isinstance(key, str)
+            and "kind" not in relation.get("domain", {})
+            and previous.get(key) != relation_logic(data)
+        ):
+            yield path, line, "新增或修改的关系须在 `[relation.domain]` 中写明 `kind` 和边界。"
+        for boundary, identity in relation_identities(relation, criteria, boundaries):
+            first = relations.setdefault((boundary, identity), path)
+            if first != path:
+                noun = "覆盖" if relation["kind"] == "covers" else "判据"
+                yield path, line, f"与 {first.name} 登记的是同一条{noun}关系（边界 `{boundary}`）。"
 
 
 def check_catalog(
@@ -457,6 +515,7 @@ def check_catalog(
     warnings=None,
     knowledge: Path | None = None,
     lean: Path | None = None,
+    previous=None,
 ):
     """Yield (path, line, message) diagnostics for the entire criterion catalogue.
 
@@ -646,11 +705,11 @@ def check_catalog(
                 yield path, 1, f"缺少必填二级标题「## {name}」。"
     yield from check_expected_results(tasks, criteria, read_models(models), warnings)
     yield from check_knowledge(
-        knowledge, criteria, catalogs["Boundary"][0], read_domains(models)
+        knowledge, criteria, catalogs["Boundary"][0], read_domains(models), previous
     )
 
 
-def main():
+def main(base=None):
     folder = ROOT / "catalog/criteria"
     warnings = []
     errors = list(
@@ -662,6 +721,7 @@ def main():
             warnings=warnings,
             knowledge=KNOWLEDGE,
             lean=ROOT,
+            previous=baseline(base) if base else None,
         )
     )
     for path, number, message in warnings:
@@ -675,4 +735,6 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--base", help="require explicit domains on new or changed relations")
+    sys.exit(main(parser.parse_args().base))

@@ -1,8 +1,9 @@
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
-from check_criteria import check_catalog
+from check_criteria import baseline, check_catalog, check_knowledge
 from status import ROOT
 
 SPEC = """# 示例判据
@@ -79,6 +80,12 @@ model = "M"
 condition = "gapped"
 boundaries = ["periodic"]
 """
+UNIVERSAL = """
+[relation.domain]
+kind = "universal"
+boundaries = ["periodic"]
+"""
+LOCAL = UNIVERSAL.replace('kind = "universal"', 'kind = "model"\nmodel = "M"\ncondition = "gapped"')
 TASK = """[[task]]
 model = "M"
 criterion = "Example"
@@ -158,7 +165,7 @@ class CriterionFormatTests(unittest.TestCase):
         self.assertEqual((name, line), ("link.toml", 3))
         self.assertEqual(message, "`to` 须为判据目录中的 ID。是否想写 `Other`？")
         [(_, _, message)] = self.knowledge(RELATION.replace("excludes", "exclude"))
-        self.assertEqual(message, "`kind` 须为 implies、excludes、covers 之一。是否想写 `excludes`？")
+        self.assertEqual(message, "`kind` 须为 implies、excludes、scope_le、same_scope、covers 之一。是否想写 `excludes`？")
         [(_, _, message)] = self.knowledge(RELATION.replace('"Other"', '"Example"'))
         self.assertEqual(message, "`from` 和 `to` 是同一条判据。")
         swapped = RELATION.replace('"Example"', '"X"').replace('"Other"', '"Example"').replace('"X"', '"Other"')
@@ -206,6 +213,100 @@ class CriterionFormatTests(unittest.TestCase):
         # Until its predicates are written, a relation with extra hypotheses matches no other.
         second["again_toml"] = RELATION.replace("Link", "Again").replace("= false", "= true")
         self.assertEqual(self.knowledge(RELATION.replace("= false", "= true"), **second), [])
+
+    def test_binary_relations_share_domain_syntax_and_boundary_checks(self):
+        for kind in ("implies", "excludes", "scope_le", "same_scope"):
+            relation = RELATION.replace("excludes", kind)
+            with self.subTest(kind=kind):
+                self.assertEqual(self.knowledge(relation + UNIVERSAL), [])
+                self.assertEqual(self.knowledge(relation + LOCAL), [])
+                if kind in ("scope_le", "same_scope"):
+                    self.assertIn("[relation.domain]", self.knowledge(relation)[0][2])
+        for domain in (
+            'domain = "model"\n', UNIVERSAL.replace("universal", "unknown"),
+            UNIVERSAL.replace('kind = "universal"', ""), UNIVERSAL + 'model = "M"\n',
+            UNIVERSAL.replace('["periodic"]', "[]"), UNIVERSAL.replace("periodic", "missing"),
+            LOCAL.replace('model = "M"', ""), LOCAL.replace('condition = "gapped"', ""),
+            LOCAL.replace("gapped", "missing"), LOCAL.replace("periodic", "openFree"),
+            LOCAL.replace('["periodic"]', '["periodic", "periodic"]'),
+            LOCAL + 'sizes = "arbitrary"\n',
+        ):
+            with self.subTest(domain=domain):
+                self.assertTrue(self.knowledge(RELATION + domain))
+        self.assertTrue(self.knowledge(COVER.split("[relation.domain]")[0] + UNIVERSAL))
+        hyp = 'module = "Lib.H"\n' + RELATION.replace("false", "true") + LOCAL
+        for row in ('openFree = "H.h"', 'periodic = "H.h X"', 'periodic = "(fun _ => True)"'):
+            self.assertTrue(self.knowledge(hyp + "\n[relation.hypotheses]\n" + row))
+
+    def test_duplicate_assertions_are_compared_on_each_shared_boundary(self):
+        both = UNIVERSAL.replace('["periodic"]', '["openFree", "periodic"]')
+        first = RELATION.replace("excludes", "same_scope")
+        swapped = first.replace('"Example"', '"X"').replace('"Other"', '"Example"').replace('"X"', '"Other"')
+        self.assertIn("对称", self.knowledge(swapped + UNIVERSAL)[0][2])
+
+        def errors(a, b):
+            any_boundary = SPEC.replace("| `periodic` |", "| Any |")
+            return self.errors(
+                example=any_boundary, other=any_boundary.replace("Example", "Other"),
+                model=MODEL + SUBDOMAINS,
+                knowledge={"a.md": THEOREM, "a.toml": a,
+                           "b.md": THEOREM.replace("Link", "Second"),
+                           "b.toml": b.replace("Link", "Second")},
+            )
+
+        for a, b in (
+            (first + both, first + UNIVERSAL),
+            (RELATION, RELATION + UNIVERSAL),
+            (COVER.replace('["periodic"]', '["openFree", "periodic"]'), COVER),
+        ):
+            [(_, _, message)] = errors(a, b)
+            self.assertIn("同一条", message)
+            self.assertIn("`periodic`", message)
+        self.assertEqual(errors(first + UNIVERSAL, first + LOCAL), [])
+        self.assertEqual(errors(first + LOCAL, first + LOCAL.replace("gapped", "all")), [])
+        self.assertEqual(errors(first + UNIVERSAL, first + UNIVERSAL.replace("periodic", "openFree")), [])
+        self.assertEqual(errors(RELATION + LOCAL, RELATION.replace("excludes", "implies") + LOCAL), [])
+        extra = 'module = "Lib.H"\n' + first.replace("false", "true")
+        hyp = '[relation.hypotheses]\nperiodic = "H.h"\n'
+        a = extra + both + hyp + 'openFree = "H.g"\n'
+        self.assertTrue(errors(a, extra + UNIVERSAL + hyp))
+        self.assertEqual(errors(a, extra + UNIVERSAL + hyp.replace("H.h", "H.k")), [])
+        self.assertEqual(errors(a, extra + UNIVERSAL), [])
+
+    def test_baseline_requires_domains_only_for_new_or_revised_assertions(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        folder = root / "catalog/knowledge"
+        folder.mkdir(parents=True)
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+        (folder / "link.md").write_text(THEOREM)
+        path = folder / "link.toml"
+
+        def snapshot(source):
+            path.write_text(source)
+            subprocess.run(["git", "add", "-f", "."], cwd=root, check=True)
+            tree = subprocess.check_output(["git", "write-tree"], cwd=root, text=True).strip()
+            return baseline(tree, root)
+
+        def errors(source, previous):
+            path.write_text(source)
+            return list(check_knowledge(
+                folder, {"Example": {}, "Other": {}}, {"periodic", "openFree"},
+                {"M": (["periodic", "openFree"], ["gapped", "all"])}, previous,
+            ))
+
+        old = snapshot(RELATION)
+        self.assertEqual(errors('# comment\ndescription = "New"\n' + RELATION, old), [])
+        for source, previous in (
+            (RELATION, {}), (RELATION.replace("excludes", "implies"), old),
+            (RELATION.replace("false", "true"), old), (COVER, {}),
+            (COVER.replace("gapped", "all"), snapshot(COVER)),
+        ):
+            self.assertIn("新增或修改", errors(source, previous)[0][2])
+        extra = ('module = "Lib.H"\n' + RELATION.replace("false", "true")
+                 + '[relation.hypotheses]\nperiodic = "H.h"\n')
+        self.assertTrue(errors(extra.replace("Lib.H", "Lib.G"), snapshot(extra)))
+        self.assertEqual(errors(RELATION + UNIVERSAL, {}), [])
+        self.assertEqual(errors(COVER.split("[relation.domain]")[0] + LOCAL, {}), [])
 
     def test_a_cover_lists_its_criteria_in_order(self):
         self.assertEqual(self.knowledge(COVER), [])

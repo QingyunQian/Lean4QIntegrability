@@ -2,7 +2,7 @@
 
 English | [中文](README.zh.md)
 
-This directory collects theorems about models and criteria: routes to proving the condition of a criterion, what else follows once a criterion is satisfied, implications or exclusions between two criteria, covers of a subdomain of a model by several criteria, explicit witnesses and results over a finite range. These theorems carry no “integrable” or “nonintegrable” label. Each theorem links the criteria it involves from its own document. A criterion document states only its condition and scope and does not list these theorems in return. A model document may cite them in its text.
+This directory collects theorems about models and criteria: routes to proving the condition of a criterion, what else follows once a criterion is satisfied, implications, exclusions or comparisons of scope between two criteria, covers of a subdomain of a model by several criteria, explicit witnesses and results over a finite range. These theorems carry no “integrable” or “nonintegrable” label. Each theorem links the criteria it involves from its own document. A criterion document states only its condition and scope and does not list these theorems in return. A model document may cite them in its text.
 
 An exact specialization between models on the same boundary needs no document. It is registered in the registry file of the model. A comparison across boundaries can also be written here as a theorem that states for which criteria the conclusion holds. [Submit a specialization between models](../../tasks/registry/specializations.md)
 
@@ -18,7 +18,7 @@ How much of a theorem a script can read depends on whether a TOML file of the sa
 | --- | --- | --- |
 | Free theorem | Only the document | Nothing. It is for people to read and cite |
 | Linked theorem | A TOML file beside the document names the criterion it belongs to and the corresponding Lean declaration | Check the ID and the parent criterion |
-| Criterion relation | The TOML file also has a `[relation]` table that declares an implication or an exclusion between two criteria, or a cover of a subdomain of a model by several criteria | Check the criteria and the subdomain it refers to, generate the Lean proposition, and carry expected results along implications and exclusions |
+| Criterion relation | The TOML file also has a `[relation]` table for an implication, exclusion, comparison of scope or cover | Check the criteria and domain, generate the Lean proposition and list progress on the status page |
 
 The TOML file has the same name as the document. For example, `my_theorem.toml` sits beside `my_theorem.md`.
 
@@ -32,7 +32,7 @@ The TOML file has the same name as the document. For example, `my_theorem.toml` 
 
 ## Relations between criteria
 
-A theorem whose statement is exactly “criterion A implies criterion B”, “criterion A excludes criterion B” or “several criteria cover a subdomain of a model” is a criterion relation. Its shape is fixed, so the requirements are stricter than for other theorems, and in return scripts can use it directly. Its statement, extra hypotheses, rationale and sources are still written in the document. The TOML file only marks the shape. You can also [submit a criterion relation](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=criterion_relation.yml) under **Issues → New issue** on GitHub. A maintainer or volunteer will write it up.
+A criterion relation compares the satisfaction or scope of two criteria, or asserts that several criteria cover a subdomain of a model. Its shape is fixed, so the requirements are stricter than for other theorems, and in return scripts can use it directly. Its statement, extra hypotheses, rationale and sources are still written in the document. The TOML file only marks the shape. You can also [submit a criterion relation](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=criterion_relation.yml) under **Issues → New issue** on GitHub. A maintainer or volunteer will write it up.
 
 1. Write a document as described under “How to write”. Number each extra hypothesis in the “Hypotheses” section, and write a “Sources and rationale” section. When there is no extra hypothesis, say so in the “Hypotheses” section.
 2. Add a `[relation]` table to the TOML file beside the document. Fill in the criteria with IDs from the [criterion catalog](../criteria/INDEX.md).
@@ -46,27 +46,44 @@ kind = "excludes"
 from = "<first criterion ID>"
 to = "<second criterion ID>"
 extra_hypotheses = false
+
+[relation.domain]
+kind = "universal"
+boundaries = ["periodic"]
 ```
 
 | Field | Meaning |
 | --- | --- |
-| `kind` | `implies`, `excludes` or `covers`. The other fields of `covers` differ, see “Covers” |
-| `from`, `to` | Stable IDs from the criterion catalog. `implies` reads “`from` implies `to`”. `excludes` is symmetric, and the two criteria are filled in alphabetical order |
+| `kind` | For a binary relation use `implies`, `excludes`, `scope_le` or `same_scope`. See “Covers” for the fields of `covers` |
+| `from`, `to` | Stable IDs from the criterion catalog. List the two criteria alphabetically for the symmetric relations `excludes` and `same_scope` |
 | `extra_hypotheses` | Required. `true` when the “Hypotheses” section of the document lists extra hypotheses, `false` when it lists none |
-| `[relation.hypotheses]` | Lean predicates for the extra hypotheses, one line `<boundary ID> = "<Lean declaration>"` per boundary. The declaration lives in the module named by `module`. Fill it in only when `extra_hypotheses = true`. It can be left out until the predicates are written |
+| `[relation.domain]` | Give the domain `kind` and list at least one boundary in `boundaries`. Both criteria must allow every listed boundary |
+| `[relation.hypotheses]` | Only for `extra_hypotheses = true`. Give one line `<boundary ID> = "<Lean declaration>"` per listed boundary and name the Lean module in `module`. Omit predicates still to be written |
 
-Criteria are formalized boundary by boundary, so the extra hypotheses are also written as one predicate per boundary, of type `System → Prop`, which combines all extra hypotheses. The predicate goes in the directory of the criterion at the `from` end, `Lean4QIntegrability/Criteria/<Criterion>/`, and not in `Knowledge/`. Register only one relation for the same pair of criteria, the same `kind` and the same set of hypotheses.
+**Domain.** `universal` includes all chain families on the listed shared boundaries. To restrict the assertion to a model subdomain, replace the domain table above with the following one. The model document must define the subdomain and list the chosen boundaries.
 
-`extra_hypotheses` has no default. Without it, a relation whose predicate is not yet written would be read as having no extra hypotheses, and the generated proposition would be stronger than what the document asserts.
+```toml
+[relation.domain]
+kind = "model"
+model = "SpinHalfNearestNeighbor"
+condition = "all"
+boundaries = ["periodic"]
+```
 
-**Meaning.** Write $A$ for `from`, $B$ for `to`, and $\mathrm{hyp}(H)$ for all extra hypotheses, which is always true when there are none.
+The model domain is the set of chain families given by `Model.range`. If the subdomain has a registered size set, first restrict the model with `Model.restrictSizes`. Even `condition = "all"` includes only families realized by this model. Relations on different domains can coexist under distinct stable IDs. On each boundary, register a given kind, pair of endpoints, domain and set of extra hypotheses only once.
 
-- `implies`: for every chain family $H$, if $\mathrm{hyp}(H)$ holds and $H$ is in the scope of $A$ and satisfies the condition of $A$, then $H$ is in the scope of $B$ and satisfies the condition of $B$.
-- `excludes`: for every chain family $H$, if $\mathrm{hyp}(H)$ holds, $H$ is in the scope of both $A$ and $B$ and satisfies the condition of $A$, then $H$ does not satisfy the condition of $B$.
+Give an explicit domain when adding a relation or changing its statement. Older `implies` and `excludes` entries without a domain still use the boundaries allowed by both endpoints. An older `covers` domain without a `kind` still denotes a model domain. Run `python3 tasks/check_criteria.py --base origin/main` to compare against the main branch.
 
-The conclusion of `implies` includes “in the scope of $B$”. Whatever the scope of $B$ requires beyond the scope of $A$ is written as an extra hypothesis. An equivalence is written as two `implies` in opposite directions, each with its own document.
+**Meaning.** Write $A$ for `from` and $B$ for `to`. The following assertions concern every chain family $H$ in the domain that satisfies all extra hypotheses.
 
-**Extra hypotheses constrain only the chain family itself.** Each one must be decidable as true or false for a given chain family, and it is written like the numbered hypotheses under “Scope” in a criterion document. An `implies` or `excludes` that needs further conditions on the parameters of a model or on another criterion is not a criterion relation. Write it as an ordinary theorem without `[relation]`. Only `covers` refers to a subdomain of a model.
+- `implies` requires that if $A$ applies and holds, then $B$ also applies and holds.
+- `excludes` requires that if both criteria apply, they cannot both hold.
+- `scope_le` requires that if $A$ applies, then $B$ also applies.
+- `same_scope` requires that $A$ applies if and only if $B$ applies. Their criterion conditions may differ.
+
+Two opposite `implies` statements identify only the sets where the criteria hold. A binary relation alone gives no guarantee of a nonempty domain. To draw a conclusion about a model, also prove the subdomain nonempty, show its image lies in the domain and check the extra hypotheses pointwise.
+
+**Extra hypotheses.** Each must have a truth value for a given chain family. Combine them into one predicate of type `System → Prop` per boundary in the directory `Lean4QIntegrability/Criteria/<Criterion>/` of the criterion at the `from` end. Enter only declaration names in the table. Put parameter restrictions in the model subdomain. If the statement also requires another criterion to hold, write it as an ordinary theorem and omit `[relation]`.
 
 **The rationale lives in the document.** The “Sources and rationale” section states which of the following kinds of rationale applies.
 
@@ -79,7 +96,7 @@ The conclusion of `implies` includes “in the scope of $B$”. Whatever the sco
 
 **Labels.** An `implies` between two criteria with opposite labels, or an `excludes` between two criteria with the same label, is a reason to review the meaning of the criteria.
 
-**The generated proposition.** Once both criteria have Lean declarations on a boundary, the generator writes the proposition `Tasks.Relations.<id>.<boundary>` for this relation on that boundary. For `implies` and `excludes` it is a `Criterion.Implies` or a `Criterion.Excludes`, and its verification target is `<id>_<boundary>`. A relation with `extra_hypotheses = true` also waits until the predicate of that boundary is registered in `[relation.hypotheses]`. Until then the [status page](../../STATUS.md#relations) shows it as waiting and names what is missing. The proof goes in `Lean4QIntegrability/Results/Relations/<id>/`, and it is registered and verified by the same steps as the proof of an expected result. A relation whose rationale is a conjecture can stay without a proof. Only a relation that has passed verification counts as verified. [Submit a proof](../../Lean4QIntegrability/Results/README.md)
+**The generated proposition.** The generator writes `Tasks.Relations.<id>.<boundary>` only for listed boundaries. Its verification target is `<id>_<boundary>`. Both criteria and any model and subdomain named in the relation need corresponding Lean declarations. A relation with `extra_hypotheses = true` also waits until the predicate of that boundary is registered in `[relation.hypotheses]`. Until then the [status page](../../STATUS.md#relations) shows it as waiting and names what is missing. The proof goes in `Lean4QIntegrability/Results/Relations/<id>/`, and it is registered and verified by the same steps as the proof of an expected result. A relation whose rationale is a conjecture can stay without a proof. Only a relation that has passed verification counts as verified. [Submit a proof](../../Lean4QIntegrability/Results/README.md)
 
 The definitions and hypothesis predicates that the proposition uses need a maintainer’s approval, and the `relations` job in CI fails until they have one. `python3 tasks/prepare.py` ends by listing what still waits for approval. That is not an error in the registration, and it is enough to say in the PR that an approval is pending. Contributors do not run the approval command. [Approval](../../tasks/registry/relations/README.md#approval-of-definitions-and-hypothesis-predicates)
 
@@ -87,7 +104,7 @@ The definitions and hypothesis predicates that the proposition uses need a maint
 
 ### Covers
 
-A theorem whose statement is “for every chain family that a subdomain of a model takes, at least one of these criteria applies and holds” is registered as `covers`. It says that the criteria leave out no system of that subdomain. There can be more than two criteria. When the two criteria of a cover also have an `excludes` without extra hypotheses, exactly one of them applies and holds on that subdomain.
+A theorem whose statement is “for every chain family that a subdomain of a model takes, at least one of these criteria applies and holds” is registered as `covers`. It says that the criteria leave out no system of that subdomain. There can be more than two criteria. When the two criteria of a cover also have an `excludes` on the whole subdomain without extra hypotheses, exactly one of them applies and holds on that subdomain.
 
 The “Scope” section of the document states the model, the subdomain and the boundaries, and the “Hypotheses” section says that there are no extra hypotheses.
 
@@ -99,6 +116,7 @@ kind = "covers"
 criteria = ["<criterion ID>", "<criterion ID>"]
 
 [relation.domain]
+kind = "model"
 model = "<model ID>"
 condition = "<subdomain ID>"
 boundaries = ["<boundary ID>"]
@@ -107,7 +125,7 @@ boundaries = ["<boundary ID>"]
 | Field | Meaning |
 | --- | --- |
 | `criteria` | The stable IDs of at least two criteria, without repetition. A cover has no direction, and the criteria are filled in alphabetical order |
-| `[relation.domain]` | Required. The domain that is covered. All three fields below are required |
+| `[relation.domain]` | Required. Give `kind = "model"` and the three fields below |
 | `model`, `condition` | The ID in the model catalog, and a subdomain ID from the subdomain table of that model document |
 | `boundaries` | The boundaries on which the statement is asserted, at least one. Each boundary must be in the “Boundary” row of the settings table of the model and within the boundaries that every criterion allows |
 
@@ -115,9 +133,9 @@ boundaries = ["<boundary ID>"]
 
 **Meaning.** Write $C_1,\dots,C_n$ for the criteria. The subdomain is nonempty, and for the chain family $H$ that the model gives at each parameter of the subdomain, there is some $i$ such that $H$ is in the scope of $C_i$ and satisfies the condition of $C_i$. A criterion that does not apply does not count, so a cover fails where no criterion applies. Like `holds` and `fails`, a cover does not hold on an empty subdomain.
 
-**The domain is a registered subdomain.** `[relation.domain]` has no default: a cover without a domain would assert that every chain family satisfies one of the criteria. The domain is not written as a hypothesis predicate. It only refers to a subdomain that the model document already has. When a new domain is needed, first add a row to the subdomain table of the model document. [Model guide](../models/README.md) The boundaries are listed one by one, and the generator writes no proposition on a boundary that is not listed. Register only one cover for the same criteria on the same subdomain, with all its boundaries in one list. Subdomains of different sizes can each have a cover.
+**The domain is a registered subdomain.** `[relation.domain]` has no default: a cover without a domain would assert that every chain family satisfies one of the criteria. The domain is not written as a hypothesis predicate. It only refers to a subdomain that the model document already has. When a new domain is needed, first add a row to the subdomain table of the model document. [Model guide](../models/README.md) The boundaries are listed one by one, and the generator writes no proposition on a boundary that is not listed. Register only one cover for the same criteria on the same subdomain per boundary. Subdomains of different sizes can each have a cover.
 
-**The generated proposition.** Once every criterion and the model have Lean declarations on a listed boundary and the subdomain has a Lean predicate, the generator writes `Tasks.Relations.<id>.<boundary>` on that boundary. It is a `Criterion.Covers [C₁, …, Cₙ] (Model.range M D)`. When the subdomain has a registered size set, $M$ is the model that `Model.restrictSizes` gives. The verification target, the place of the proof and the approval requirements are the same as above, and the definitions that need approval are `Criterion.Covers` and `Model.range`. Scripts do not carry expected results along a cover yet.
+**The generated proposition.** Once every criterion and the model have Lean declarations on a listed boundary and the subdomain has a Lean predicate, the generator writes `Tasks.Relations.<id>.<boundary>` on that boundary. It is a `Criterion.Covers [C₁, …, Cₙ] (Model.range M D)`. When the subdomain has a registered size set, $M$ is the model that `Model.restrictSizes` gives. The verification target, the place of the proof and the approval requirements are the same as above, and the definitions that need approval are `Criterion.Covers`, `Model.range` and, when used, `Model.restrictSizes`. Scripts do not carry expected results along a cover yet.
 
 ## Recorded theorems
 

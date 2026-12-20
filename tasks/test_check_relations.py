@@ -78,6 +78,28 @@ class RelationApprovalTests(unittest.TestCase):
             units([cover], INTERFACE | {COVERS: "def cccc"})
         self.assertEqual(units([cover | {"statement": None}], INTERFACE), {})
 
+    def test_scope_approval_includes_both_definitions_but_only_used_guards(self):
+        inclusion = DEFINITIONS["scope_le"]
+        same = DEFINITIONS["same_scope"]
+        conjunction = "Lean4QIntegrability.Criterion.withHyp"
+        interface = INTERFACE | {inclusion: "def a", same: "def b", RANGE: "def c", conjunction: "def d"}
+        row = {"kind": "same_scope", "statement": "Tasks.Relations.link.periodic",
+               "domain": {"kind": "universal"}}
+        self.assertEqual(units([row], interface), {inclusion: "def a", same: "def b"})
+        with self.assertRaisesRegex(ValueError, "ScopeLEOn is not in"):
+            units([row], {same: "def b"})
+        found = units([row | {"kind": "scope_le"}], interface)
+        self.assertEqual(found, {inclusion: "def a"})
+        self.assertEqual(unapproved(units([row], interface), set(found.items())), {same: "def b"})
+        local = row | {"kind": "implies", "domain": {"kind": "model"}}
+        self.assertCountEqual(units([local], interface), [IMPLIES, RANGE])
+        guarded = self.implication() | local
+        found = units([guarded], interface, self.root)
+        self.assertCountEqual(found, [IMPLIES, RANGE, conjunction, "Lean4QIntegrability.Link.hyp"])
+        self.assertEqual(units([guarded | {"statement": None}], {}, self.root), {})
+        changed = units([guarded], interface | {conjunction: "def e"}, self.root)
+        self.assertEqual(unapproved(changed, set(found.items())), {conjunction: "def e"})
+
     def test_a_hypothesis_predicate_is_bound_to_its_source_file(self):
         found = units([self.implication()], INTERFACE, self.root)
         self.sign(found)

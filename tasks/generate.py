@@ -9,9 +9,8 @@ has a Lean predicate. The boundary is part of the name of the proposition.
 
 A registered relation states a proposition of its own under the same rule: a
 `[[specialization]]` of the registry becomes `Model.Specializes`, and a
-`[relation]` table of catalog/knowledge/ becomes `Criterion.Implies` or
-`Criterion.Excludes` on each boundary, or `Criterion.Covers` on each boundary
-that its domain lists. An expected result that a relation
+`[relation]` table of catalog/knowledge/ states a criterion relation on each
+registered boundary. An expected result that a relation
 carries to another subdomain or criterion without any further obligation is a
 corollary: it is stated like a registered one, and once both of its premises
 have proofs its own proof is written here.
@@ -38,7 +37,6 @@ from catalog_paths import (
 )
 from expected_results import (
     EXPECTATIONS,
-    IDENT,
     RegistryError,
     default_target,
     load_all,
@@ -52,6 +50,7 @@ from relations import (
     criterion_boundaries,
     criterion_relations,
     derive,
+    identifier,
     relation_propositions,
     relation_target,
     specialization_proposition,
@@ -76,13 +75,6 @@ ANCHOR_BODY = (
 RETIRED = "Lean4QIntegrability/Tasks.lean"
 # Claims declared outside the module that every model and criterion already imports.
 CLAIM_MODULES = {"NotApplicableClaim": "Lean4QIntegrability.Core.Catalog.NotApplicable"}
-
-
-def identifier(value, qualified=False):
-    parts = value.split(".") if qualified else [value]
-    if not all(IDENT.fullmatch(part) for part in parts):
-        raise ValueError(f"invalid Lean identifier {value!r}")
-    return value
 
 
 def read(path):
@@ -116,6 +108,10 @@ def catalog(kind, root=None):
             ).items()
         }
         if kind == "models":
+            entry["conditions"] = {
+                identifier(condition): identifier(declaration, True)
+                for condition, declaration in entry.get("conditions", {}).items()
+            }
             entry["sizes"] = {
                 identifier(condition): identifier(declaration, True)
                 for condition, declaration in size_sets(
@@ -348,21 +344,26 @@ def relations(root=None):
     """
     root = root or ROOT
     models, criteria = catalog("models", root), catalog("criteria", root)
-    _, specializations = registered(root)
+    entries, specializations = registered(root)
+    expected = {entry.target for entry in entries if entry.valid}
+    reserved = set()
     files, index, rows = {}, {}, []
     grouped = defaultdict(lambda: {"imports": [], "groups": defaultdict(dict)})
 
     def state(row, module, group, name, proposition, imports):
         """Record one relation; state its proposition when nothing is missing."""
+        target = row["target"]
+        if target:
+            if target in expected:
+                raise ValueError(f"a relation and an expected result share the target {target}")
+            if target in reserved:
+                raise ValueError(f"two relations share the target {target}")
+            reserved.add(target)
         rows.append(row)
         if proposition is None:
             return
-        for part in proposition.split():
-            # A hypothesis-free relation carries the constant predicate verbatim. A
-            # subdomain with a size set carries its model in parentheses. A cover
-            # lists its criteria in brackets and carries its domain in parentheses.
-            if part not in ("(fun", "_", "=>", "True)"):
-                identifier(part.strip("()[],"), True)
+        if f"({RESTRICT} " in proposition:
+            row["restricted_sizes"] = True
         file = grouped[module]
         file["imports"] += [identifier(mod, True) for mod in imports]
         if name in file["groups"][group]:
@@ -371,12 +372,10 @@ def relations(root=None):
         relative = module.removeprefix("Lean4QIntegrability.")
         row["statement"] = ".".join(part for part in (relative, group, name) if part)
         row["module"] = module
-        if row["target"] in index:
-            raise ValueError(f"two relations share the target {row['target']}")
-        index[row["target"]] = {
+        index[target] = {
             key: value
             for key, value in row.items()
-            if key not in ("missing", "registry", "line", "map", "map_lean", "document")
+            if key not in ("missing", "registry", "line", "map", "map_lean", "document", "restricted_sizes")
         }
 
     for entry in specializations:
@@ -415,8 +414,8 @@ def relations(root=None):
                 "target": boundary and relation_target(relation["id"], boundary),
                 "relation": relation["id"],
                 "criteria": relation["criteria"],
-                # A directed relation names its two criteria; a cover names the
-                # subdomain that the criteria cover.
+                # Preserve the exact index of legacy entries, including covers.
+                **({"domain": relation["domain"]} if "kind" in relation.get("domain", {}) else {}),
                 **(
                     {
                         "model": relation["domain"]["model"],
@@ -459,10 +458,11 @@ def relations(root=None):
 def targets(root=None):
     """Every generated proposition by verification target: expected results, corollaries and relations."""
     index = dict(render(root)[1])
-    for key, entry in relations(root)[1].items():
-        if key in index:
-            raise ValueError(f"a relation and an expected result share the target {key}")
-        index[key] = entry
+    _, stated, rows = relations(root)
+    for row in rows:
+        if row["target"] in index:
+            raise ValueError(f"a relation and an expected result share the target {row['target']}")
+    index.update(stated)
     # verifier/check.py refuses the same registrations. Here the refusal needs no Lean,
     # and it also meets a registration that has no proof yet.
     for key, registration in proofs(root or ROOT).items():
