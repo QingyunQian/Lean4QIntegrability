@@ -149,7 +149,9 @@ class WorkflowTests(unittest.TestCase):
     def test_no_key_reaches_a_job_from_the_settings_of_the_repository(self):
         # A pull request from a fork may not receive them, and nobody outside can read them.
         self.assertNotIn("_PUBLIC_KEY", self.text)
-        self.assertNotIn("vars.", self.text)
+        # Draft scheduling is a boolean choice. No key or other value may
+        # flow into verification from repository variables.
+        self.assertNotIn("vars.", self.text.replace("vars.CI_DRAFT_RECEIPTS == 'true'", ""))
 
     def test_every_job_that_verifies_a_signature_loads_the_keys_by_the_event(self):
         loading = {

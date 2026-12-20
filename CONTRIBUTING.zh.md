@@ -75,7 +75,8 @@ python3 tasks/status.py --json
 - 一个 PR 只走一条通道，标题以该通道的动词开头，并用登记名写出改动的对象。两条规则见下面两小节，由 CI 的 `pr-format` 检查。
 - 描述用中文或英文均可，保留 [PR 模板](.github/pull_request_template.md)的三个标题并在每个标题下填写：贡献内容、请审核者核对、验证依据（实际运行的命令及结果）。
 - 分支按改动命名，用小写英文和连字符，例如 `register-xxz-zerofield-reshetikhin`。分支名只是约定，CI 不检查。
-- 每个 PR 都运行 CI。`pr-format` 在每次提交、修改标题或描述、增减标签后运行。其余检查全部通过后，`merge-gate` 检查通过。改动没有触及的检查会被跳过，`merge-gate` 把它算作通过。
+- 每个 PR 都运行 CI。`pr-format` 在每次提交、修改标题或描述、增减标签后运行。`merge-gate` 要求改动触及的检查全部通过，包括重放所有受影响的验收记录。改动没有触及的检查可以跳过。
+- 草稿 PR 默认运行同样的检查。维护者将仓库变量 `CI_DRAFT_RECEIPTS` 设为 `true` 后，提交证明的草稿 PR 可以暂缓重放仅因新增命题与已有命题共用生成模块而受影响的验收记录。有改动的证明、验收记录和推论仍会重放。如果报告显示 `partial`，`merge-gate` 保持未通过。将 PR 标为准备好审核，就会重跑全部受影响的检查，无需新提交。
 - `pr-format` 和 `merge-gate` 都通过后由维护者合并，使用合并提交（merge commit）。合并后 GitHub 删除该分支，CI 重新生成状态页。
 
 ### 一个 PR 只走一条通道
