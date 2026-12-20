@@ -7,6 +7,7 @@ from unittest.mock import patch
 import expected_results
 import generate
 import references
+import relation_baseline
 import status
 from catalog_paths import specs
 
@@ -1480,6 +1481,37 @@ class RelationTests(unittest.TestCase):
         self.register(ENTRY + ENTRY.replace('"C"', '"D"').replace('"holds"', '"fails"'))
         verdicts = {row["criterion"]: row["verdict"] for row in status.collect()["derived"]}
         self.assertEqual(verdicts, {"D": "premises", "C": "premises"})
+
+    def test_baseline_counts_routes_separately_from_scope_only_conclusions(self):
+        # Exclusion and contraposition both suggest D fails, with the same scope gap.
+        source = ENTRY + 'verification_target = "customSource"\n'
+        failed = ENTRY.replace('"C"', '"E"').replace('"holds"', '"fails"')
+        self.register(source + failed)
+        self.relate("excludes")
+        other = RELATION.replace('"link"', '"other"').replace('"D"', '"E"').replace('"C"', '"D"')
+        path = self.root / "catalog/knowledge/other.toml"
+        path.write_text(other.format(kind="implies", extra="false"))
+        before = relation_baseline.snapshot(self.root)
+        target = "M_D_periodic_all"
+        self.assertNotIn(target, before["targets"])
+        self.assertEqual(
+            {row["source"] for row in before["paths"][target]},
+            {"customSource", "M_E_periodic_all"},
+        )
+        counts = before["summary"]
+        self.assertEqual(
+            (counts["paths"], counts["scope_only_paths"], counts["scope_only_targets"]),
+            (2, 2, 1),
+        )
+        self.register(failed + source)
+        self.assertEqual(relation_baseline.snapshot(self.root), before)
+
+        # A route needing an extra hypothesis too stays in the report.
+        path.write_text(other.format(kind="implies", extra="true"))
+        after = relation_baseline.snapshot(self.root)
+        self.assertEqual(after["summary"]["scope_only_paths"], 1)
+        self.assertEqual(len(after["paths"][target]), 2)
+        self.assertIn(target, relation_baseline.compare(before, after)["paths"]["changed"])
 
     def test_a_model_cannot_take_the_name_of_a_relation_directory(self):
         (self.root / "catalog/models/m.toml").write_text(

@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import generate
+import relation_baseline
 from catalog_paths import SIZE_RESTRICTION, TARGETS, model_term, size_sets
 from relations import specialization_proposition
 
@@ -76,6 +77,30 @@ class SizeSetTests(unittest.TestCase):
         self.assertIn(f"public import {SIZE_RESTRICTION}\n", text)
         self.assertIn("public import Lean4QIntegrability.Core.Catalog.NotApplicable\n", text)
         self.assertEqual(len(index), 2)
+
+    def test_baseline_tracks_size_restrictions_even_when_the_index_is_unchanged(self):
+        self.register(TASK.format(condition="generic", expectation="holds"), SPECIALIZATION)
+        before = relation_baseline.snapshot(self.root)
+        generic = "Demo_Charges_periodic_generic"
+        special = "Demo_Charges_periodic_staggered"
+        via = "Demo_periodic_staggered_specializes_Demo_generic"
+        row = before["targets"][special]
+        self.assertEqual(row["category"], "corollary")
+        self.assertEqual(row["boundary"], "periodic")
+        self.assertEqual(row["proposition"], f"Claim {RESTRICTED} Charges.periodic Demo.staggered")
+        self.assertIn(SIZE_RESTRICTION, row["imports"])
+        self.assertEqual(before["targets"][via]["category"], "specialization")
+        index = generate.targets(self.root)
+        (self.root / "catalog/models/demo.toml").write_text(MODEL.replace("staggeredSizes", "evenSizes"))
+        self.assertEqual(generate.targets(self.root), index)
+        delta = relation_baseline.compare(before, relation_baseline.snapshot(self.root))
+        self.assertEqual(set(delta), {"targets"})
+        self.assertEqual(set(delta["targets"]["changed"]), {special, via})
+        # The choice of proof cannot turn a registered result into a corollary.
+        index[generic]["derived"] = {"from": "A", "relation": "R"}
+        with patch.object(generate, "targets", return_value=index):
+            report = relation_baseline.snapshot(self.root)
+        self.assertEqual(report["targets"][generic]["category"], "registered")
 
     def test_no_import_is_added_without_a_size_set(self):
         self.register(TASK.format(condition="generic", expectation="holds"))
