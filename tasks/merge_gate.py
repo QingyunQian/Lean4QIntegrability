@@ -47,7 +47,19 @@ def main():
         print(line, file=sys.stderr)
     if found:
         sys.exit("The change may not merge until these jobs pass")
-    print(f"All {len(needs)} jobs passed or had nothing to read")
+    deferred = [
+        name
+        for name in ("core", "lean-review")
+        if (needs.get(name, {}).get("outputs") or {}).get("deferred_to")
+    ]
+    if deferred:
+        if os.environ.get("GITHUB_EVENT_NAME") != "push":
+            sys.exit("Only a push may defer replay to a newer push")
+        print(
+            f"::notice::Superseded push. No verification of this commit by {', '.join(deferred)}."
+        )
+    else:
+        print(f"All {len(needs)} jobs passed or had nothing to read")
 
 
 if __name__ == "__main__":

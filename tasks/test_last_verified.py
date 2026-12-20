@@ -8,8 +8,17 @@ commit. These cases hold the choice of the commit and compare it with the workfl
 import re
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from last_verified import WORKFLOW, last_verified, runs
+from last_verified import (
+    REPLAY,
+    WORKFLOW,
+    defer_to,
+    last_verified,
+    later_commits,
+    results_only,
+    runs,
+)
 from merge_gate import SCOPED
 
 FILE = Path(__file__).resolve().parents[1] / ".github/workflows" / WORKFLOW
@@ -19,6 +28,7 @@ REPOSITORY = "owner/repository"
 def run(number, commit, event="push", branch="main"):
     return {
         "id": number,
+        "run_attempt": 1,
         "head_sha": commit,
         "event": event,
         "head_branch": branch,
@@ -42,9 +52,18 @@ class History:
                 ]
             }
         number = int(path.split("/")[-2])
+        sha = next(row["head_sha"] for row in self.listed if row["id"] == number)
         return {
             "jobs": [
-                {"name": name, "conclusion": conclusion}
+                {
+                    "name": name,
+                    "head_sha": sha,
+                    "status": "completed",
+                    "conclusion": conclusion,
+                    "steps": [
+                        {"name": REPLAY.get(name, name), "conclusion": conclusion}
+                    ],
+                }
                 for name, conclusion in self.jobs[number].items()
             ]
         }
@@ -148,6 +167,101 @@ class ChoiceTests(unittest.TestCase):
         )
 
 
+class BatchTests(unittest.TestCase):
+    """A queue keeps the latest main job even if an older one arrived later."""
+
+    def setUp(self):
+        self.pushes = [run(1, "a"), run(4, "b"), run(3, "c"), run(2, "d")]
+        self.history = History(
+            self.pushes, {n: {"core": "success"} for n in range(1, 5)}, set("abcd")
+        )
+        self.jobs = {
+            n: self.history.fetch(f"/{n}/jobs")["jobs"][0] for n in range(1, 5)
+        }
+
+    def fetch(self, path, **query):
+        if "/branches/" in path:
+            return {"commit": {"sha": "pages"}}
+        if path.endswith("/runs"):
+            return {"workflow_runs": self.pushes}
+        return {"jobs": [self.jobs[int(path.split("/")[-2])]]}
+
+    def defer(self, head, job="core"):
+        def later(tip):
+            self.assertEqual(tip, "pages")
+            return ["pages", *reversed("abcd".split(head)[1])]
+
+        return defer_to(REPOSITORY, "main", job, self.fetch, later)
+
+    def test_burst_out_of_order_and_generated_pages(self):
+        for status in ("queued", "pending", "in_progress"):
+            self.jobs[2].update(status=status, conclusion=None)
+            self.assertEqual(self.defer("b"), "d")
+            self.assertEqual(self.defer("c"), "d")
+        self.assertIsNone(self.defer("d"))
+        self.assertIsNone(self.defer("b", "lean-review"))
+        self.jobs[2].update(status="completed", conclusion="success")
+        self.assertEqual(self.defer("c"), "d")
+
+    def test_cancellation_and_deferred_success_are_not_coverage(self):
+        for result in ("failure", "cancelled", "skipped"):
+            self.jobs[2]["conclusion"] = result
+            self.assertIsNone(self.defer("c"))
+        self.jobs[2]["conclusion"] = "success"
+        self.jobs[2]["steps"][0]["conclusion"] = "skipped"
+        self.assertIsNone(self.defer("c"))
+        self.jobs[2]["steps"] = []
+        self.assertIsNone(self.defer("c"))
+
+    def test_other_events_reruns_and_wrong_sha_never_take_work(self):
+        for field, value in (
+            ("event", "pull_request"),
+            ("event", "workflow_dispatch"),
+            ("event", "schedule"),
+            ("run_attempt", 2),
+            ("head_branch", "feature"),
+        ):
+            with mock.patch.dict(self.pushes[-1], {field: value}):
+                self.assertIsNone(self.defer("c"))
+        self.jobs[2]["head_sha"] = "b"
+        self.assertIsNone(self.defer("c"))
+
+    def test_next_push_measures_from_the_last_actual_replay(self):
+        # d failed. b and c ran only the guard. Nothing advanced since a.
+        self.jobs[2]["conclusion"] = "failure"
+        self.jobs[3]["steps"][0]["conclusion"] = "skipped"
+        self.jobs[4]["steps"] = []
+        self.assertEqual(
+            last_verified(
+                REPOSITORY,
+                "main",
+                ["push"],
+                ["core"],
+                self.fetch,
+                set("abcd").__contains__,
+            ),
+            "a",
+        )
+
+    def test_keep_crosswalk_comparison_on_the_original_push(self):
+        self.assertFalse(results_only(None))
+        self.assertFalse(results_only("0" * 40))
+        with mock.patch("last_verified.subprocess.check_output") as diff:
+            diff.return_value = "tasks/registry/r.toml\0catalog/results/p.json\0"
+            self.assertTrue(results_only("before"))
+            diff.return_value += "catalog/criteria/c.toml\0"
+            self.assertFalse(results_only("before"))
+            self.assertIn("--no-renames", diff.call_args.args[0])
+
+    def test_commit_order_requires_first_parent_ancestry(self):
+        with mock.patch("last_verified.subprocess.check_output") as git:
+            git.side_effect = ["d\nc\nb\na\n", "b\n"]
+            self.assertEqual(later_commits("d"), ["d", "c"])
+            self.assertIn("--first-parent", git.call_args_list[0].args[0])
+            git.side_effect = ["d\nc\n", "unrelated\n"]
+            self.assertEqual(later_commits("d"), [])
+
+
 class WorkflowTests(unittest.TestCase):
     """What the workflow asks of this command."""
 
@@ -204,6 +318,33 @@ class WorkflowTests(unittest.TestCase):
                 self.assertIn("      actions: read\n", self.jobs[job])
                 self.assertIn("GH_TOKEN: ${{ github.token }}", self.jobs[job])
                 self.assertIn("fetch-depth: 0", self.jobs[job])
+
+    def test_only_initial_push_replays_share_a_queue(self):
+        for job, step in REPLAY.items():
+            text = self.jobs[job]
+            self.assertIn(
+                "group: status-" + job + "-"
+                "${{ github.event_name == 'push' && github.run_attempt == '1' && github.ref || github.run_id }}",
+                text,
+            )
+            self.assertIn("queue: max", text)
+            self.assertNotIn("cancel-in-progress:", text)
+            self.assertIn(
+                "id: batch\n        if: github.event_name == 'push' && github.run_attempt == '1'",
+                text,
+            )
+            self.assertIn("tasks/last_verified.py --defer-to " + job, text)
+            self.assertLess(
+                text.index("--defer-to"), text.index("leanprover/lean-action")
+            )
+            self.assertIn("- name: " + step + "\n", text)
+            for block in text.split("      - ")[1:]:
+                if "leanprover/lean-action" in block or step in block:
+                    self.assertIn("if: steps.batch.outputs.by == ''", block)
+        self.assertIn(
+            'replay_changed_reviews.py --base "$base" --since "$verified"',
+            self.jobs["lean-review"],
+        )
 
     def test_the_workflow_runs_every_night(self):
         self.assertRegex(
