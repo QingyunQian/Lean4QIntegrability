@@ -1,6 +1,6 @@
 module
 
-public import Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy
+public import Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.OpenFree
 import Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.Basic
 import Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.OpenFullRankAndDiffKernels
 

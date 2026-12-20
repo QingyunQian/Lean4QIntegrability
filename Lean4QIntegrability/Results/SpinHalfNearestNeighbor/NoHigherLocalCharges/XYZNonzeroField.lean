@@ -1,6 +1,6 @@
 module
 
-public import Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges
+public import Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges.Periodic
 import Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges.Periodic
 import Lean4QIntegrability.Results.SpinHalfNearestNeighbor.HokkyoNonintegrability.XYZNonzeroField
 

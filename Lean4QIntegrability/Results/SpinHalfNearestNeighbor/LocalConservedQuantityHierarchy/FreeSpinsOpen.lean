@@ -1,6 +1,6 @@
 module
 
-public import Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy
+public import Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.OpenFree
 import Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Lemmas
 import Lean4QIntegrability.Knowledge.Pauli.Locality
 import Mathlib.Tactic.FinCases
