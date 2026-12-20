@@ -39,5 +39,16 @@
       "reason": "核对了 Core/Catalog/Relation.lean 的 Criterion.Covers、Model.range 与 catalog/knowledge/README.md「Covers」一节的「Meaning」。Model.range M P 是 fun H => ∃ θ, P θ ∧ M.family θ = H，即模型在子域 P 的各组参数下给出的链族，没有多出或缺少条件。Criterion.Covers 有两项：nonempty 是 ∃ H, domain H，取 domain 为 Model.range M P 时等价于子域非空，与「子域非空」「空子域上的覆盖不成立」一致；covered 是对 domain 中的每个 H，存在列表中的某条判据 C，使 C.applicable H 且 C.property H，与「至少一条判据适用并满足其判别条件」逐项一致，适用范围写在存在量词之内，所以不适用的判据不算在内，判据都不适用时覆盖不成立。判据以列表给出，成员关系不依赖顺序和重复，与文档中覆盖不分先后一致。第一条覆盖命题 LocalConservedQuantityHierarchyAndNoHigherLocalChargesCoverSpinHalfNearestNeighbor_periodic 首次使用这两个定义，按规定签批。"
     },
     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAAOcmVsYXRpb24taHVtYW4AAAAAAAAABnNoYTUxMgAAAFMAAAAL\nc3NoLWVkMjU1MTkAAABAHZbMc5bBAM9ehh0Gu+SS4UMr/g0+j/S8Qm14UR3PIRBDWRZvn/\ny/tqjjRU9yyawHNMKJA0k7HcU57IFS7bAQCQ==\n-----END SSH SIGNATURE-----\n"
+  },
+  {
+    "payload": {
+      "approved": {
+        "Lean4QIntegrability.Criterion.SameScopeOn": "def 33eaaa9b3901835d",
+        "Lean4QIntegrability.Criterion.ScopeLEOn": "def b0428677373a3cb4"
+      },
+      "reviewer": "gpt 6.3 astra xhigh",
+      "reason": "Independent AI review at the user’s request. I checked both Lean definitions and their exported digests against the Core snapshot and the English and Chinese guides. ScopeLEOn transfers applicability within the given domain. SameScopeOn requires both directions and leaves the properties independent. For each of periodic and openFree, the generated universal proposition matches the bilingual entry because both criteria have definitionally equal applicability predicates, including the eventual range bound."
+    },
+    "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAAOcmVsYXRpb24taHVtYW4AAAAAAAAABnNoYTUxMgAAAFMAAAAL\nc3NoLWVkMjU1MTkAAABA5Kgyeieolyv3mhk1CqElKkXZEM0oeSNAwSV6iDebGsoGydNesU\nSwbuKOis5QPP2ovYa09wCw3YGkpilyZf8hBw==\n-----END SSH SIGNATURE-----\n"
   }
 ]
