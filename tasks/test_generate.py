@@ -4,6 +4,7 @@ and for what a registration may say of a generated target."""
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import generate
 from catalog_paths import SIZE_RESTRICTION, TARGETS, model_term, size_sets
@@ -80,6 +81,36 @@ class SizeSetTests(unittest.TestCase):
         self.register(TASK.format(condition="generic", expectation="holds"))
         ((_, text),) = generate.render(self.root)[0].items()
         self.assertNotIn(SIZE_RESTRICTION, text)
+
+    def test_boundary_modules_preserve_names_and_isolate_new_propositions(self):
+        (self.root / "catalog/criteria/charges.toml").write_text(
+            CRITERION + 'openFree = "Charges.openFree"\n'
+        )
+        self.enterContext(patch.object(generate, "SPLIT_BOUNDARIES", {("Demo", "Charges")}))
+        task = TASK.format(condition="generic", expectation="holds")
+        self.register(task, task.replace("periodic", "openFree"))
+        files, index = generate.render(self.root)
+        parent = "Lean4QIntegrability.Tasks.Demo.Charges"
+        umbrella = generate.module_file(self.root, parent)
+        periodic = generate.module_file(self.root, parent + ".Periodic")
+        opened = generate.module_file(self.root, parent + ".OpenFree")
+        self.assertEqual(set(files), {umbrella, periodic, opened})
+        for boundary, suffix in (("periodic", "Periodic"), ("openFree", "OpenFree")):
+            row = index[f"Demo_Charges_{boundary}_generic"]
+            self.assertEqual(row["statement"], f"Tasks.Demo.Charges.{boundary}.generic")
+            self.assertEqual(row["module"], f"{parent}.{suffix}")
+            self.assertIn(f"public import {parent}.{suffix}\n", files[umbrella])
+        self.assertNotIn("nonrec abbrev", files[umbrella])
+        self.assertNotIn("namespace openFree", files[periodic])
+        self.assertNotIn("namespace periodic", files[opened])
+
+        extra = TASK.format(condition="staggered", expectation="not_applicable")
+        self.register(task, task.replace("periodic", "openFree"), extra.replace("periodic", "openFree"))
+        updated, _ = generate.render(self.root)
+        self.assertEqual(updated[periodic], files[periodic])
+        self.assertEqual(updated[umbrella], files[umbrella])
+        self.assertIn(f"public import {SIZE_RESTRICTION}\n", updated[opened])
+        self.assertNotIn(SIZE_RESTRICTION, updated[periodic])
 
     def test_a_specialization_is_stated_on_the_model_each_side_reads(self):
         self.register(SPECIALIZATION)
