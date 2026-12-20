@@ -1,10 +1,10 @@
 name: 提交判据关系
-description: 登记两条判据之间的蕴含或互斥，或一组判据对一个模型子域的覆盖，并给出陈述和依据。
+description: 登记两条判据之间的蕴含、互斥或适用范围比较，或一组判据对一个模型子域的覆盖，并给出陈述和依据。
 title: "[判据关系] "
 body:
   - type: markdown
     attributes:
-      value: 一条判据关系是一条有名字的定理，陈述和依据写在 catalog/knowledge/ 的一份文档里，文档旁 TOML 中的 [relation] 表只标明它的形状。填写要求见 catalog/knowledge/README.zh.md 的「判据之间的关系」一节。蕴含和互斥若需要对模型的参数或对另一条判据再加条件，只写成知识库定理。覆盖的范围是一个已登记的模型子域。
+      value: 一条判据关系是一条有名字的定理，陈述和依据写在 catalog/knowledge/ 的一份文档里，文档旁 TOML 中的 [relation] 表只标明它的形状。填写要求见 catalog/knowledge/README.zh.md 的「判据之间的关系」一节。请选择关系的作用域和边界。模型域引用已登记的模型子域，覆盖只用模型域。
   - type: dropdown
     id: kind
     attributes:
@@ -12,6 +12,8 @@ body:
       options:
         - 蕴含（implies）
         - 互斥（excludes）
+        - 适用范围包含（scope_le）
+        - 相同适用范围（same_scope）
         - 覆盖（covers）
     validations:
       required: true
@@ -19,7 +21,7 @@ body:
     id: from
     attributes:
       label: 第一条判据
-      description: 判据目录中的 ID。蕴含填作为条件的判据，互斥和覆盖填其中任一条。
+      description: 判据目录中的 ID。蕴含填作为条件的判据，适用范围包含填范围较小的一端，其他关系填其中任一条。
       placeholder: NoLocalCharges
     validations:
       required: true
@@ -27,15 +29,25 @@ body:
     id: to
     attributes:
       label: 第二条判据
-      description: 蕴含填作为结论的判据，互斥填另一条判据。覆盖填其余各条判据，多于一条时用逗号分隔。
+      description: 蕴含填作为结论的判据，适用范围包含填范围较大的一端，互斥和相同适用范围填另一条判据。覆盖填其余各条判据，多于一条时用逗号分隔。
     validations:
       required: true
   - type: input
     id: domain
     attributes:
-      label: 覆盖的范围
-      description: 只在覆盖时填写。依次写模型 ID、模型文档子域表中的子域 ID，以及断言成立的边界 ID。
-      placeholder: XXZ，gapped，periodic
+      label: 作用域
+      description: 全域填 universal。模型域填 model、模型 ID 和模型文档中的子域 ID。覆盖须用非空的模型子域。
+      placeholder: model，XXZ，gapped
+    validations:
+      required: true
+  - type: input
+    id: boundaries
+    attributes:
+      label: 边界
+      description: 逐一列出断言成立的边界 ID，各判据和所选模型都须允许每种边界。
+      placeholder: periodic，openFree
+    validations:
+      required: true
   - type: textarea
     id: hypotheses
     attributes:

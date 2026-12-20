@@ -2,8 +2,7 @@
 
 A `[[specialization]]` of tasks/registry/ and a `[relation]` table beside a
 theorem of catalog/knowledge/ are both registered relations.  Each one states a
-Lean proposition of its own, `Model.Specializes`, `Criterion.Implies`,
-`Criterion.Excludes` or `Criterion.Covers`, which is proved and verified like the
+Lean proposition of its own, which is proved and verified like the
 proposition of an expected result.  This module names those propositions, says
 what each still waits for, and carries the registered expected results along the
 implications, exclusions and specializations.
@@ -19,9 +18,20 @@ from expected_results import IDENT
 KINDS = {
     "implies": "Criterion.Implies",
     "excludes": "Criterion.Excludes",
+    "scope_le": "Criterion.ScopeLEOn",
+    "same_scope": "Criterion.SameScopeOn",
     "covers": "Criterion.Covers",
 }
-# The systems of a model on one of its subdomains: the domain of a cover.
+LEGACY_BINARY = ("implies", "excludes")
+SYMMETRIC = ("excludes", "same_scope")
+KNOWLEDGE_FIELDS = ("id", "description", "parent", "module", "declaration", "relation")
+RELATION_FIELDS = ("kind", "from", "to", "extra_hypotheses", "hypotheses", "domain")
+COVER_FIELDS = ("kind", "criteria", "domain")
+UNIVERSAL_FIELDS = ("kind", "boundaries")
+MODEL_FIELDS = (*UNIVERSAL_FIELDS, "model", "condition")
+SCOPE = "Lean4QIntegrability.Core.Catalog.Scope"
+WITH_HYP = "Criterion.withHyp"
+# The systems of a model on one of its subdomains.
 RANGE = "Model.range"
 GRAMMAR = "Lean4QIntegrability.Core.Catalog.Relation"
 # No extra hypothesis: the predicate that every system satisfies.
@@ -37,96 +47,98 @@ SPECIALIZE = {
 }
 
 
-def criterion_relations(folder):
-    """The well-formed `[relation]` tables of a knowledge directory.
+def lean_name(value):
+    return isinstance(value, str) and all(IDENT.fullmatch(part) for part in value.split("."))
 
-    tasks/check_criteria.py reports a malformed table; here it is only left out,
-    so that nothing is generated from it.
-    """
-    found = []
-    if not folder.is_dir():
-        return found
-    for path in mappings(folder):
-        try:
-            data = tomllib.loads(path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeError, tomllib.TOMLDecodeError):
-            continue
-        relation = data.get("relation")
-        if not isinstance(relation, dict):
-            continue
-        key, kind = data.get("id"), relation.get("kind")
-        if kind == "covers":
-            cover = _cover(relation)
-            if cover is not None and isinstance(key, str) and IDENT.fullmatch(key):
-                found.append(
-                    cover | {"id": key, "kind": kind, "module": data.get("module"), "path": path}
-                )
-            continue
-        ends = [relation.get("from"), relation.get("to")]
-        hypotheses = relation.get("hypotheses", {})
-        extra = relation.get("extra_hypotheses")
-        if (
-            not isinstance(key, str)
-            or not IDENT.fullmatch(key)
-            or kind not in KINDS
-            or not all(isinstance(end, str) and IDENT.fullmatch(end) for end in ends)
-            or not isinstance(extra, bool)
-            or not isinstance(hypotheses, dict)
-            # Predicates may still be unwritten; a table against the field is malformed.
-            or (hypotheses and not extra)
-            or set(relation) & {"criteria", "domain"}
-        ):
-            continue
-        found.append(
-            {
-                "id": key,
-                "kind": kind,
-                # Every relation lists its criteria; `from` and `to` name the two of a directed one.
-                "criteria": ends,
-                "from": ends[0],
-                "to": ends[1],
-                "extra_hypotheses": extra,
-                "hypotheses": hypotheses,
-                "module": data.get("module"),
-                "path": path,
-            }
-        )
-    return found
+
+def identifier(value, qualified=False):
+    if not lean_name(value) or (not qualified and "." in value):
+        raise ValueError(f"invalid Lean identifier {value!r}")
+    return value
 
 
 def _identifiers(value, least):
     return (
         isinstance(value, list)
         and len(value) >= least
-        # Checked before the comparison below: a list or a table is not hashable.
         and all(isinstance(item, str) and IDENT.fullmatch(item) for item in value)
         and len(set(value)) == len(value)
     )
 
 
-def _cover(relation):
-    """The criteria and the domain of a well-formed `covers` table, or None."""
-    criteria, domain = relation.get("criteria"), relation.get("domain")
-    if (
-        set(relation) != {"kind", "criteria", "domain"}
-        or not _identifiers(criteria, 2)
-        or criteria != sorted(criteria)
-        or not isinstance(domain, dict)
-        or set(domain) != {"model", "condition", "boundaries"}
-        or not all(
-            isinstance(domain[key], str) and IDENT.fullmatch(domain[key])
-            for key in ("model", "condition")
+def _valid_domain(relation):
+    """Never let malformed domain fields fall back to the legacy universal case."""
+    if "domain" not in relation:
+        return relation["kind"] in LEGACY_BINARY
+    domain = relation["domain"]
+    if not isinstance(domain, dict) or not _identifiers(domain.get("boundaries"), 1):
+        return False
+    cover = relation["kind"] == "covers"
+    if domain.get("kind") == "universal":
+        return not cover and set(domain) == set(UNIVERSAL_FIELDS)
+    expected = set(MODEL_FIELDS)
+    if cover and "kind" not in domain:
+        expected.remove("kind")
+    elif domain.get("kind") != "model":
+        return False
+    return set(domain) == expected and all(
+        isinstance(domain[key], str) and IDENT.fullmatch(domain[key])
+        for key in ("model", "condition")
+    )
+
+
+def criterion_relations(folder):
+    """Read the relation tables, leaving malformed ones to tasks/check_criteria.py."""
+    found = []
+    for path in mappings(folder):
+        try:
+            data = tomllib.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, tomllib.TOMLDecodeError):
+            continue
+        relation, key = data.get("relation"), data.get("id")
+        if (
+            not isinstance(relation, dict)
+            or set(data).difference(KNOWLEDGE_FIELDS)
+            or not isinstance(key, str)
+            or not IDENT.fullmatch(key)
+            or not isinstance(relation.get("kind"), str)
+            or relation["kind"] not in KINDS
+            or not _valid_domain(relation)
+        ):
+            continue
+        if relation["kind"] == "covers":
+            ends = relation.get("criteria")
+            if (
+                set(relation) != set(COVER_FIELDS)
+                or not _identifiers(ends, 2)
+                or ends != sorted(ends)
+            ):
+                continue
+            relation = relation | {"extra_hypotheses": False}
+        else:
+            ends = [relation.get("from"), relation.get("to")]
+            extra = relation.get("extra_hypotheses")
+            hypotheses = relation.get("hypotheses", {})
+            if (
+                set(relation).difference(RELATION_FIELDS)
+                or not _identifiers(ends, 2)
+                or not isinstance(extra, bool)
+                or not isinstance(hypotheses, dict)
+                or ("hypotheses" in relation and (not extra or not hypotheses))
+                or not all(IDENT.fullmatch(b) and lean_name(h) for b, h in hypotheses.items())
+                or ("domain" in relation and hypotheses.keys() - set(relation["domain"]["boundaries"]))
+            ):
+                continue
+        found.append(
+            relation | {
+                "id": key,
+                "criteria": ends,
+                "hypotheses": relation.get("hypotheses", {}),
+                "module": data.get("module"),
+                "path": path,
+            }
         )
-        or not _identifiers(domain["boundaries"], 1)
-    ):
-        return None
-    return {
-        "criteria": criteria,
-        "domain": domain,
-        # A cover has a domain in place of extra hypotheses.
-        "extra_hypotheses": False,
-        "hypotheses": {},
-    }
+    return found
 
 
 def relation_target(key, boundary):
@@ -174,7 +186,7 @@ def specialization_proposition(entry, models):
         model_term(general["boundaries"][boundary], sizes[1]),
         special["conditions"][entry["condition"]],
         general["conditions"][general_condition],
-        "id" if same else entry["map_lean"]["declaration"],
+        "id" if same else identifier(entry["map_lean"]["declaration"], True),
     ]
     imports += [special["module"], general["module"]]
     if not same:
@@ -199,95 +211,97 @@ def _allowed_on(allowed, boundary):
     return allowed is None or boundary in allowed
 
 
-def cover_propositions(relation, criteria, models):
-    """A cover on each boundary that its domain lists.
-
-    The domain names the boundaries itself, so a cover is never stated on a boundary
-    that nobody registered. Yields like `relation_propositions`.
-    """
-    domain = relation["domain"]
-    model, condition = domain["model"], domain["condition"]
-    m = models.get(model)
-    ends = [criteria.get(key) for key in relation["criteria"]]
-    for boundary in domain["boundaries"]:
-        missing = [
-            ("criterion", key, key) for key, end in zip(relation["criteria"], ends) if end is None
-        ]
-        missing += [
-            ("boundary", end["id"], boundary)
-            for end in ends
-            if end is not None and boundary not in end["boundaries"]
-        ]
-        if m is None:
-            missing.append(("model", model, model))
-        else:
-            if boundary not in m["boundaries"]:
-                missing.append(("model_boundary", model, boundary))
-            if condition not in m.get("conditions", {}):
-                missing.append(("condition", model, condition))
-        if missing:
-            yield boundary, None, [], missing
-            continue
-        sizes = m.get("sizes", {}).get(condition)
-        imports = [GRAMMAR, m["module"], *(end["module"] for end in ends)]
-        if sizes:
-            imports.append(SIZE_RESTRICTION)
-        listed = ", ".join(end["boundaries"][boundary] for end in ends)
-        systems = " ".join(
-            (RANGE, model_term(m["boundaries"][boundary], sizes), m["conditions"][condition])
-        )
-        yield boundary, f"{KINDS['covers']} [{listed}] ({systems})", imports, []
-
-
-def relation_propositions(relation, criteria, models=None):
-    """One criterion relation on each shared allowed boundary formalized by either endpoint.
-
-    A cover is stated on the boundaries of its domain instead, and reads the model
-    of that domain from `models`.
-    Yields `(boundary, proposition, imports, missing)` with `missing` as above.
-    """
-    if relation["kind"] == "covers":
-        yield from cover_propositions(relation, criteria, models or {})
-        return
-    ends = [criteria.get(relation[key]) for key in ("from", "to")]
+def _boundaries(relation, ends):
+    """Explicit domains enumerate boundaries even when a Lean mapping is missing."""
+    if "domain" in relation:
+        return relation["domain"]["boundaries"]
     if None in ends:
-        missing = [
-            ("criterion", relation[key], relation[key])
-            for key, end in zip(("from", "to"), ends)
-            if end is None
-        ]
-        yield None, None, [], missing
-        return
+        return [None]
     candidates = dict.fromkeys(
         [*ends[0]["boundaries"], *ends[1]["boundaries"], *relation["hypotheses"]]
     )
-    boundaries = [
+    return [
         boundary
         for boundary in candidates
         if boundary in relation["hypotheses"]
         or all(_allowed_on(end.get("allowed_boundaries"), boundary) for end in ends)
     ]
-    for boundary in boundaries:
-        missing = [
+
+
+def _proposition(kind, criteria, guard):
+    """Only these constructors and argument orders can occur in the generated Lean."""
+    if kind == "covers":
+        return f"{KINDS[kind]} [{', '.join(criteria)}] {guard}"
+    if kind in LEGACY_BINARY:
+        return " ".join([KINDS[kind], *criteria, guard])
+    return " ".join([KINDS[kind], guard, *criteria])
+
+
+def cover_propositions(relation, criteria, models):
+    """State a cover using the same boundary and model checks as binary relations."""
+    cover = relation | {"kind": "covers", "extra_hypotheses": False, "hypotheses": {}}
+    yield from relation_propositions(cover, criteria, models)
+
+
+def relation_propositions(relation, criteria, models=None):
+    """Yield (boundary, proposition, imports, missing) for every registered boundary."""
+    kind = relation["kind"]
+    keys = relation.get("criteria") or [relation["from"], relation["to"]]
+    ends = [criteria.get(key) for key in keys]
+    domain = relation.get("domain", {})
+    model, condition = domain.get("model"), domain.get("condition")
+    mapping = (models or {}).get(model)
+    for boundary in _boundaries(relation, ends):
+        missing = [("criterion", key, key) for key, end in zip(keys, ends) if end is None]
+        if boundary is None:
+            yield None, None, [], missing
+            continue
+        missing += [
             ("boundary", end["id"], boundary)
             for end in ends
-            if boundary not in end["boundaries"]
+            if end is not None and (
+                boundary not in end["boundaries"]
+                or not _allowed_on(end.get("allowed_boundaries"), boundary)
+            )
         ]
-        hypothesis = NO_HYPOTHESES
-        imports = [GRAMMAR, *(end["module"] for end in ends)]
+        if model:
+            if mapping is None:
+                missing.append(("model", model, model))
+            else:
+                if boundary not in mapping["boundaries"]:
+                    missing.append(("model_boundary", model, boundary))
+                if condition not in mapping.get("conditions", {}):
+                    missing.append(("condition", model, condition))
+        hypothesis = relation["hypotheses"].get(boundary)
         if relation["extra_hypotheses"]:
-            hypothesis = relation["hypotheses"].get(boundary)
             if hypothesis is None:
                 missing.append(("hypotheses", relation["id"], boundary))
-            elif not isinstance(relation["module"], str):
+            elif not lean_name(relation["module"]):
                 missing.append(("module", relation["id"], boundary))
-            else:
-                imports.append(relation["module"])
         if missing:
             yield boundary, None, [], missing
             continue
-        terms = [end["boundaries"][boundary] for end in ends] + [hypothesis]
-        yield boundary, f"{KINDS[relation['kind']]} " + " ".join(terms), imports, []
+
+        imports = [GRAMMAR, *(end["module"] for end in ends)]
+        if kind in ("scope_le", "same_scope") or (domain and hypothesis):
+            imports.append(SCOPE)
+        guard = NO_HYPOTHESES
+        if model:
+            sizes = mapping.get("sizes", {}).get(condition)
+            imports.append(mapping["module"])
+            if sizes:
+                imports.append(SIZE_RESTRICTION)
+            term = model_term(mapping["boundaries"][boundary], sizes)
+            guard = f"({RANGE} {term} {mapping['conditions'][condition]})"
+        if hypothesis is not None:
+            identifier(hypothesis, True)
+            imports.append(relation["module"])
+            if domain:
+                guard = f"({WITH_HYP} {guard} {hypothesis})"
+            else:
+                guard = hypothesis
+        terms = [end["boundaries"][boundary] for end in ends]
+        yield boundary, _proposition(kind, terms, guard), imports, []
 
 
 # --- What the relations yield ---------------------------------------------------
@@ -330,9 +344,9 @@ def derive(tasks, specializations, relations, allowed_boundaries=None):
                     [],
                 )
         for relation in relations:
-            # A cover concludes from several results at once, on its domain alone.
-            # Nothing is carried along it yet.
-            if relation["kind"] not in ("implies", "excludes"):
+            # Only the old rules have transfer proofs here. An explicit domain
+            # must never be silently dropped, even on a matching boundary.
+            if "domain" in relation or relation["kind"] not in LEGACY_BINARY:
                 continue
             via = {
                 "kind": relation["kind"],

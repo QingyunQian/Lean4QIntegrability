@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import check_relations
 import expected_results
 import generate
 import references
@@ -931,6 +932,20 @@ boundaries = ["periodic"]
 """
 
 
+UNIVERSAL = """
+[relation.domain]
+kind = "universal"
+boundaries = ["periodic"]
+"""
+LOCAL = """
+[relation.domain]
+kind = "model"
+model = "M"
+condition = "gapped"
+boundaries = ["periodic"]
+"""
+
+
 class RelationTests(unittest.TestCase):
     """A registered relation states its own proposition and carries expected results."""
 
@@ -1063,6 +1078,115 @@ class RelationTests(unittest.TestCase):
             body,
         )
         self.assertIn("| 判据之间的关系 | 1 | 1 | 1 | 0 | 0 |", status.render(status.collect()))
+
+    def test_explicit_domains_state_only_listed_boundaries_and_carry_nothing_yet(self):
+        self.register(ENTRY)
+        self.formalize(boundaries=("periodic", "openFree"))
+        self.prove(M_C_periodic_all="all", link_periodic="link")
+        for key in "CD":
+            with (self.root / f"catalog/criteria/{key.lower()}.toml").open("a") as f:
+                f.write(f'openFree = "{key}.openFree"\n')
+        for kind, proposition in (
+            ("implies", "Criterion.Implies C.criterion D.criterion {guard}"),
+            ("excludes", "Criterion.Excludes C.criterion D.criterion {guard}"),
+            ("scope_le", "Criterion.ScopeLEOn {guard} C.criterion D.criterion"),
+            ("same_scope", "Criterion.SameScopeOn {guard} C.criterion D.criterion"),
+        ):
+            for domain, guard in (
+                (UNIVERSAL, "(fun _ => True)"),
+                (LOCAL, "(Model.range M.periodic M.gapped)"),
+            ):
+                with self.subTest(kind=kind, domain=domain):
+                    self.relate(kind, more=domain)
+                    files, index, [row] = generate.relations()
+                    self.assertEqual(list(index), ["link_periodic"])
+                    self.assertEqual(index["link_periodic"]["domain"], row["domain"])
+                    self.assertEqual(row["domain"]["boundaries"], ["periodic"])
+                    self.assertEqual(row["domain"]["kind"], "model" if domain == LOCAL else "universal")
+                    [source] = files.values()
+                    self.assertIn("  " + proposition.format(guard=guard) + "\n", source)
+                    self.assertEqual("Core.Catalog.Scope" in source, kind in ("scope_le", "same_scope"))
+                    self.assertEqual(generate.derivations(), [])
+                    self.assertEqual(list(generate.render()[1]), ["M_C_periodic_all"])
+        for domain, labels in ((UNIVERSAL, ("all chain families", "全部链族")), (LOCAL, ("`gapped`", "`gapped`"))):
+            self.relate(more=domain)
+            for language, label in zip(("en", "zh"), labels):
+                report = status.render(status.collect(language), language)
+                self.assertRegex(report, rf"`implies` .*{label}.* \| `periodic` \|")
+
+    def test_model_range_and_hypothesis_are_both_required_on_each_boundary(self):
+        self.formalize(boundaries=("periodic", "openFree"))
+        for key in "CD":
+            with (self.root / f"catalog/criteria/{key.lower()}.toml").open("a") as f:
+                f.write(f'openFree = "{key}.openFree"\n')
+        with (self.root / "catalog/models/m.toml").open("a") as f:
+            f.write('[sizes]\ngapped = "M.even"\n')
+        (self.root / "Lib").mkdir()
+        (self.root / "Lib/H.lean").write_text("def test := True\n")
+        hypotheses = '[relation.hypotheses]\nperiodic = "C.h"\n'
+        for domain, guard, names in (
+            (LOCAL, "(Model.range (Model.restrictSizes M.periodic M.even) M.gapped)",
+             {"Model.range", "Model.restrictSizes"}),
+            (UNIVERSAL, "(fun _ => True)", set()),
+        ):
+            self.relate(
+                "same_scope", "true", head='module = "Lib.H"\n',
+                more=domain.replace('["periodic"]', '["periodic", "openFree"]') + hypotheses,
+            )
+            files, index, [stated, waiting] = generate.relations()
+            self.assertEqual(list(index), ["link_periodic"])
+            self.assertEqual(waiting["missing"], [("hypotheses", "link", "openFree")])
+            [body] = files.values()
+            self.assertIn(
+                f"Criterion.SameScopeOn (Criterion.withHyp {guard} C.h) C.criterion D.criterion\n",
+                body,
+            )
+            self.assertIn("public import Lib.H\n", body)
+            self.assertEqual("Core.Catalog.SizeRestriction" in body, domain == LOCAL)
+            found = check_relations.units([stated, waiting], check_relations.interface(), self.root)
+            expected = names | {"Criterion.SameScopeOn", "Criterion.ScopeLEOn", "Criterion.withHyp", "C.h"}
+            self.assertEqual(set(found), {"Lean4QIntegrability." + name for name in expected})
+        self.relate(more=LOCAL)
+        self.formalize(conditions=("all",), boundaries=("openFree",), criteria="C")
+        files, index, [waiting] = generate.relations()
+        self.assertEqual((files, index), ({}, {}))
+        self.assertEqual(waiting["missing"], [
+            ("criterion", "D", "D"), ("model_boundary", "M", "periodic"), ("condition", "M", "gapped")
+        ])
+
+    def test_malformed_relations_never_become_unconditional(self):
+        self.register(ENTRY)
+        for more in (
+            'domian = "model"\n', 'domain = {}\n', LOCAL.replace('kind = "model"', ""),
+            LOCAL.replace('condition = "gapped"', ""), LOCAL.replace('["periodic"]', "[]"),
+            LOCAL + 'unknown = "field"\n', UNIVERSAL + 'model = "M"\n',
+            LOCAL.replace('"model"', '"other"'),
+        ):
+            self.relate(more=more)
+            self.assertEqual(generate.relations(), ({}, {}, []))
+            self.assertEqual(generate.derivations(), [])
+        for kind in ("scope_le", "same_scope"):
+            self.relate(kind)
+            self.assertEqual(generate.relations(), ({}, {}, []))
+        for row in ('periodic = "H.h extra"', 'openFree = "H.h"'):
+            self.relate(extra="true", head='module = "Lib.H"\n',
+                        more=UNIVERSAL + '[relation.hypotheses]\n' + row)
+            self.assertEqual(generate.relations(), ({}, {}, []))
+
+    def test_two_domains_and_an_explicit_cover_keep_independent_targets(self):
+        self.relate(more=LOCAL)
+        self.cover(COVER.split("[relation.domain]")[0] + LOCAL)
+        other = self.root / "catalog/knowledge/second.toml"
+        other.write_text(RELATION.format(kind="implies", extra="false").replace("link", "second") + UNIVERSAL)
+        files, index, _ = generate.relations()
+        self.assertEqual(len(files), 3)
+        self.assertEqual(set(index), {"link_periodic", "second_periodic", "cover_periodic"})
+        self.assertEqual(index["cover_periodic"]["domain"], index["link_periodic"]["domain"])
+        self.assertEqual(index["second_periodic"]["domain"]["kind"], "universal")
+        self.register(ENTRY + 'verification_target = "link_periodic"\n')
+        self.relate(extra="true", more=LOCAL)
+        with self.assertRaisesRegex(ValueError, "share the target link_periodic"):
+            generate.targets()
 
     def test_extra_hypotheses_are_never_read_as_none(self):
         self.relate(extra="true")

@@ -153,6 +153,21 @@ class SizeSetTests(unittest.TestCase):
         self.assertIn(f"public import {SIZE_RESTRICTION}\n", text)
         self.assertIn("  " + proposition + "\n", text)
 
+    def test_relation_arguments_are_declaration_names_not_lean_terms(self):
+        self.register(SPECIALIZATION)
+        model = self.root / "catalog/models/demo.toml"
+        model.write_text(MODEL.replace('generic = "Demo.generic"', 'generic = "Demo.generic X"'))
+        with self.assertRaisesRegex(ValueError, "invalid Lean identifier"):
+            generate.relations(self.root)
+        model.write_text(MODEL)
+        (model.parent / "other.toml").write_text(MODEL.replace("Demo", "Other"))
+        self.register(
+            SPECIALIZATION.replace("Demo.generic", "Other.generic")
+            + 'map = "f"\nmap_lean = {module = "Lib.Maps", declaration = "Demo.f x"}\n'
+        )
+        with self.assertRaisesRegex(ValueError, "invalid Lean identifier"):
+            generate.relations(self.root)
+
     def test_a_size_set_belongs_to_a_registered_predicate(self):
         self.assertEqual(model_term("Demo.periodic"), "Demo.periodic")
         self.assertEqual(size_sets({"conditions": {"a": "M.a"}}, "x"), {})

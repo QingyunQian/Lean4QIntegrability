@@ -2,7 +2,7 @@
 
 [English](README.md) | 中文
 
-这里收录关于模型和判据的定理：证明某条判据的判别条件的路线、满足判据后还能推出什么、两条判据之间的蕴含或不相容、一组判据对一个模型子域的覆盖，以及显式见证和有限范围结果。这些定理不带「可积」或「不可积」标签，每条定理在自己的文档里链接它涉及的判据；判据文档只写判别条件和适用范围，不反过来罗列这些定理。模型文档可以在正文中引用它们。
+这里收录关于模型和判据的定理：证明某条判据的判别条件的路线、满足判据后还能推出什么、两条判据之间的蕴含、互斥或适用范围比较、一组判据对一个模型子域的覆盖，以及显式见证和有限范围结果。这些定理不带「可积」或「不可积」标签，每条定理在自己的文档里链接它涉及的判据；判据文档只写判别条件和适用范围，不反过来罗列这些定理。模型文档可以在正文中引用它们。
 
 同一边界下模型之间的精确特化不需要文档，登记在模型的注册表文件里。跨边界比较也可以在本目录写成定理，并注明结论对哪些判据成立。[提交模型之间的特化](../../tasks/registry/specializations.zh.md)
 
@@ -18,7 +18,7 @@
 | --- | --- | --- |
 | 自由定理 | 只有文档 | 无，供人阅读和引用 |
 | 已链接的定理 | 文档旁的 TOML 写明它属于哪条判据、对应哪个 Lean 声明 | 核对 ID 和所属判据 |
-| 判据关系 | TOML 另有 `[relation]` 表，声明两条判据之间的蕴含或互斥，或一组判据对一个模型子域的覆盖 | 核对它引用的判据和子域，生成 Lean 命题，并沿蕴含和互斥传递预期结果 |
+| 判据关系 | TOML 另有 `[relation]` 表，登记蕴含、互斥、适用范围比较或覆盖 | 核对判据和作用域，生成 Lean 命题，在状态页列出进度 |
 
 TOML 与文档同名，例如 `my_theorem.md` 旁是 `my_theorem.toml`。
 
@@ -32,7 +32,7 @@ TOML 与文档同名，例如 `my_theorem.md` 旁是 `my_theorem.toml`。
 
 ## 判据之间的关系
 
-陈述恰好是「判据 A 蕴含判据 B」「判据 A 与判据 B 互斥」或「一组判据覆盖模型的一个子域」的定理是一条判据关系。它的形状固定，所以要求比其他定理严，换来的是脚本可以直接使用它。它的陈述、额外前提、理由和出处仍写在文档里，TOML 只标明形状。也可以在 GitHub 的 **Issues → New issue** 填写[提交判据关系](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=criterion_relation.yml)表单，由维护者或认领者整理。
+判据关系可以比较两条判据的成立条件或适用范围，也可以断言一组判据覆盖模型的一个子域。它的形状固定，所以要求比其他定理严，换来的是脚本可以直接使用它。它的陈述、额外前提、理由和出处仍写在文档里，TOML 只标明形状。也可以在 GitHub 的 **Issues → New issue** 填写[提交判据关系](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=criterion_relation.yml)表单，由维护者或认领者整理。
 
 1. 按「怎么写」写一份文档，在「前提」一节逐项编号列出额外前提，并写「来源与依据」一节。没有额外前提时，在「前提」一节写明没有。
 2. 在文档旁的 TOML 里加 `[relation]` 表，判据填[判据目录](../criteria/INDEX.zh.md)中的 ID。
@@ -46,27 +46,44 @@ kind = "excludes"
 from = "<first criterion ID>"
 to = "<second criterion ID>"
 extra_hypotheses = false
+
+[relation.domain]
+kind = "universal"
+boundaries = ["periodic"]
 ```
 
 | 字段 | 含义 |
 | --- | --- |
-| `kind` | `implies`、`excludes` 或 `covers`。`covers` 的其余字段不同，见「覆盖」 |
-| `from`、`to` | 判据目录中的稳定 ID。`implies` 读作“`from` 蕴含 `to`”。`excludes` 对称，两条判据按字母顺序填写 |
+| `kind` | 二元关系填 `implies`、`excludes`、`scope_le` 或 `same_scope`。`covers` 的字段见「覆盖」 |
+| `from`、`to` | 判据目录中的稳定 ID。`excludes` 和 `same_scope` 对称，两条判据按字母顺序填写 |
 | `extra_hypotheses` | 必填。文档的「前提」一节列有额外前提时为 `true`，没有时为 `false` |
-| `[relation.hypotheses]` | 额外前提的 Lean 谓词，每行写成 `<boundary ID> = "<Lean declaration>"`，声明位于 `module` 所指的模块。只在 `extra_hypotheses = true` 时填写，谓词写好之前可以暂缺 |
+| `[relation.domain]` | 写明作用域的 `kind`，用 `boundaries` 列出至少一种边界，两条判据都须允许每种边界 |
+| `[relation.hypotheses]` | 只在 `extra_hypotheses = true` 时填写。按列出的边界各写一行 `<boundary ID> = "<Lean declaration>"`，以 `module` 指明声明所在的 Lean 模块。未写好的谓词可暂缺 |
 
-判据按边界逐一形式化，所以额外前提也按边界各写一个谓词，类型为 `System → Prop`，把全部额外前提合成一个。谓词放在 `from` 一端判据的目录 `Lean4QIntegrability/Criteria/<Criterion>/` 下，不放进 `Knowledge/`。同一对判据、同一 `kind` 和同一组前提只登记一条。
+**作用域。** `universal` 包含所列公用边界上全部链族。要把断言限于某个模型子域，将上面的作用域表换成下表。模型文档须定义该子域并列出所选边界。
 
-`extra_hypotheses` 没有缺省值。缺了这一项，一条谓词还没写的关系会被读成没有额外前提，生成的命题就比文档断言的更强。
+```toml
+[relation.domain]
+kind = "model"
+model = "SpinHalfNearestNeighbor"
+condition = "all"
+boundaries = ["periodic"]
+```
 
-**含义。** 记 `from` 为 $A$，`to` 为 $B$，$\mathrm{hyp}(H)$ 为全部额外前提，没有前提时恒真。
+模型域是 `Model.range` 给出的链族集合。子域登记了尺寸集合时，先用 `Model.restrictSizes` 限制模型。即使 `condition = "all"`，也只包括该模型取到的链族。不同作用域上的关系可并存，各用独立稳定 ID。逐边界查重，同一关系种类、端点、作用域和额外前提只登记一次。
 
-- `implies`：对每个链族 $H$，若 $\mathrm{hyp}(H)$ 成立、$H$ 在 $A$ 的适用范围内并满足 $A$ 的判别条件，则 $H$ 在 $B$ 的适用范围内并满足 $B$ 的判别条件。
-- `excludes`：对每个链族 $H$，若 $\mathrm{hyp}(H)$ 成立、$H$ 同时在 $A$ 和 $B$ 的适用范围内，并满足 $A$ 的判别条件，则 $H$ 不满足 $B$ 的判别条件。
+新增关系或修改关系陈述时须显式写出作用域。旧的 `implies` 和 `excludes` 未写作用域时，仍按两端共同允许的边界读取，旧的 `covers` 作用域缺 `kind` 时按模型域读取。用 `python3 tasks/check_criteria.py --base origin/main` 对照主线检查。
 
-`implies` 的结论包含“在 $B$ 的适用范围内”。$B$ 的适用范围比 $A$ 多出的要求，写成额外前提。等价关系写成两条方向相反的 `implies`，各有一份文档。
+**含义。** 记 `from` 为 $A$，`to` 为 $B$。以下断言对作用域中满足全部额外前提的每个链族 $H$ 成立。
 
-**额外前提只约束链族本身。** 每一项都要能对一个给定的链族判断真假，写法与判据文档「适用范围」里的编号前提相同。`implies` 和 `excludes` 需要对模型的参数或对另一条判据再加条件时不是判据关系，写成普通定理，不加 `[relation]`。只有 `covers` 引用模型的子域。
+- `implies` 要求若 $A$ 适用且成立，则 $B$ 也适用且成立。
+- `excludes` 要求若两者都适用，则两者不能同时成立。
+- `scope_le` 要求若 $A$ 适用，则 $B$ 也适用。
+- `same_scope` 要求 $A$ 适用当且仅当 $B$ 适用。两条判据的判别条件可以不同。
+
+双向 `implies` 只保证成立集合相同。二元关系本身不保证作用域非空。用它得出模型结论时，还须证明子域非空、系统像包含在作用域中，并逐点核对额外前提。
+
+**额外前提。** 每一项都要能对给定的链族判断真假。按边界各用一个 `System → Prop` 谓词合并所有前提，放在 `from` 一端判据的目录 `Lean4QIntegrability/Criteria/<Criterion>/` 下。表中只填声明名。参数限制写入模型子域。另需其他判据成立的陈述写成普通定理，省略 `[relation]`。
 
 **依据写在文档里。** 「来源与依据」写明依据属于下面哪一种。
 
@@ -79,7 +96,7 @@ extra_hypotheses = false
 
 **标签。** 标签相反的两条判据之间出现 `implies`，或标签相同的两条判据之间出现 `excludes`，都值得复核判据的含义。
 
-**生成的命题。** 两条判据在某种边界上都有 Lean 声明之后，生成器为这条关系在该边界上写出命题 `Tasks.Relations.<id>.<boundary>`，`implies` 和 `excludes` 的内容是一条 `Criterion.Implies` 或 `Criterion.Excludes`，验收目标名为 `<id>_<boundary>`。`extra_hypotheses = true` 的关系还要等该边界的谓词登记到 `[relation.hypotheses]`。此前它在[当前状态](../../STATUS.zh.md#关系)中显示为等待，并注明缺哪一项。证明放在 `Lean4QIntegrability/Results/Relations/<id>/`，登记和验收的步骤与预期结果的证明相同。依据为猜想的关系可以一直没有证明，只有通过验收的关系才算已验收。[提交证明](../../Lean4QIntegrability/Results/README.zh.md)
+**生成的命题。** 生成器只在列出的边界上生成 `Tasks.Relations.<id>.<boundary>`，验收目标名为 `<id>_<boundary>`。两端判据及所引用的模型和子域都须有对应的 Lean 声明。`extra_hypotheses = true` 的关系还要等该边界的谓词登记到 `[relation.hypotheses]`。此前它在[当前状态](../../STATUS.zh.md#关系)中显示为等待，并注明缺哪一项。证明放在 `Lean4QIntegrability/Results/Relations/<id>/`，登记和验收的步骤与预期结果的证明相同。依据为猜想的关系可以一直没有证明，只有通过验收的关系才算已验收。[提交证明](../../Lean4QIntegrability/Results/README.zh.md)
 
 命题用到的定义和前提谓词须有维护者的签批，CI 的 `relations` 任务在签批前失败。`python3 tasks/prepare.py` 在结尾列出等待签批的项目。这不是登记的错误，在 PR 中写明等待签批即可。贡献者不运行签批命令。[签批](../../tasks/registry/relations/README.zh.md#定义和前提谓词的签批)
 
@@ -87,7 +104,7 @@ extra_hypotheses = false
 
 ### 覆盖
 
-陈述是「对模型某个子域取到的每个链族，这组判据中至少有一条适用并成立」的定理登记为 `covers`。它说明这组判据没有漏掉这个子域里的任何系统。判据可以多于两条。两条判据之间另有不带额外前提的 `excludes` 时，这个子域上恰好有一条适用并成立。
+陈述是「对模型某个子域取到的每个链族，这组判据中至少有一条适用并成立」的定理登记为 `covers`。它说明这组判据没有漏掉这个子域里的任何系统。判据可以多于两条。两条判据之间另有在整个子域上成立且不带额外前提的 `excludes` 时，这个子域上恰好有一条适用并成立。
 
 文档的「适用范围」一节写明模型、子域和边界，「前提」一节写明没有额外前提。
 
@@ -99,6 +116,7 @@ kind = "covers"
 criteria = ["<criterion ID>", "<criterion ID>"]
 
 [relation.domain]
+kind = "model"
 model = "<model ID>"
 condition = "<subdomain ID>"
 boundaries = ["<boundary ID>"]
@@ -107,7 +125,7 @@ boundaries = ["<boundary ID>"]
 | 字段 | 含义 |
 | --- | --- |
 | `criteria` | 至少两条判据的稳定 ID，不重复。覆盖不分先后，按字母顺序填写 |
-| `[relation.domain]` | 必填。被覆盖的范围，下面三项都必填 |
+| `[relation.domain]` | 必填。指定 `kind = "model"`，并填写以下三项 |
 | `model`、`condition` | 模型目录中的 ID，以及该模型文档子域表中的子域 ID |
 | `boundaries` | 断言成立的边界，至少一种。每种边界须在模型设定表的「边界」一行中，也在每条判据允许的范围内 |
 
@@ -115,9 +133,9 @@ boundaries = ["<boundary ID>"]
 
 **含义。** 记这组判据为 $C_1,\dots,C_n$。子域非空，并且对模型在子域的每组参数下给出的链族 $H$，存在某个 $i$，使 $H$ 在 $C_i$ 的适用范围内并满足 $C_i$ 的判别条件。不适用的判据不算在内，所以判据都不适用时覆盖不成立。与 `holds` 和 `fails` 一样，空子域上的覆盖不成立。
 
-**范围是一个登记的子域。** `[relation.domain]` 没有缺省值：没有范围的覆盖断言任意链族都满足其中一条判据。范围不写成前提谓词，只引用模型文档中已有的子域。需要新的范围时，先在模型文档的子域表中加一行。[模型指南](../models/README.zh.md) 边界逐一列出，生成器不在没有列出的边界上写命题。同一组判据在同一个子域上只登记一条，各种边界写进同一个列表。大小不同的子域可以各登记一条。
+**范围是一个登记的子域。** `[relation.domain]` 没有缺省值：没有范围的覆盖断言任意链族都满足其中一条判据。范围不写成前提谓词，只引用模型文档中已有的子域。需要新的范围时，先在模型文档的子域表中加一行。[模型指南](../models/README.zh.md) 边界逐一列出，生成器不在没有列出的边界上写命题。同一组判据在同一子域的每种边界上只登记一次覆盖。大小不同的子域可以各登记一条。
 
-**生成的命题。** 每条判据和模型在所列的某种边界上都有 Lean 声明、子域有 Lean 谓词之后，生成器在该边界上写出 `Tasks.Relations.<id>.<boundary>`，内容是 `Criterion.Covers [C₁, …, Cₙ] (Model.range M D)`。子域登记了尺寸集合时，$M$ 是 `Model.restrictSizes` 给出的模型。验收目标、证明的位置和签批的要求与上面相同，需要签批的定义是 `Criterion.Covers` 和 `Model.range`。脚本目前不沿覆盖传递预期结果。
+**生成的命题。** 每条判据和模型在所列的某种边界上都有 Lean 声明、子域有 Lean 谓词之后，生成器在该边界上写出 `Tasks.Relations.<id>.<boundary>`，内容是 `Criterion.Covers [C₁, …, Cₙ] (Model.range M D)`。子域登记了尺寸集合时，$M$ 是 `Model.restrictSizes` 给出的模型。验收目标、证明的位置和签批的要求与上面相同，需要签批的定义是 `Criterion.Covers`、`Model.range` 和实际用到的 `Model.restrictSizes`。脚本目前不沿覆盖传递预期结果。
 
 ## 已收录的定理
 
