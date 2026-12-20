@@ -6,6 +6,39 @@
     "Lean4QIntegrability.FailsClaim": "def a73e728c83077521",
     "Lean4QIntegrability.Model": "structure a7221e9f44ceba9f"
   },
+  "Lean4QIntegrability.Core.Catalog.Composition": {
+    "Lean4QIntegrability.Criterion.EquivalentOn": "def f0c4e0b8cfba5062",
+    "Lean4QIntegrability.Criterion.EquivalentOn.of_implies": "theorem 1f539d9eff7d1636",
+    "Lean4QIntegrability.Criterion.ExcludesOn.restrict": "theorem 07fd23f21559ee8e",
+    "Lean4QIntegrability.Criterion.ExcludesOn.union": "theorem 4c42607e598dc93b",
+    "Lean4QIntegrability.Criterion.ImpliesOn.excludes": "theorem 73c52f887b754163",
+    "Lean4QIntegrability.Criterion.ImpliesOn.refl": "theorem fabb9a368e5a5375",
+    "Lean4QIntegrability.Criterion.ImpliesOn.restrict": "theorem 792be4f5ccda38c2",
+    "Lean4QIntegrability.Criterion.ImpliesOn.trans": "theorem 344b8fd4bc2791a9",
+    "Lean4QIntegrability.Criterion.ImpliesOn.transWithHyp": "theorem 45f9a8318c76035e",
+    "Lean4QIntegrability.Criterion.ImpliesOn.union": "theorem fd4a192538094c0a",
+    "Lean4QIntegrability.Criterion.SameScopeOn.refl": "theorem 2af229e81d31a97b",
+    "Lean4QIntegrability.Criterion.SameScopeOn.restrict": "theorem 0d448ce0bf078e74",
+    "Lean4QIntegrability.Criterion.SameScopeOn.symm": "theorem a48680633e07e044",
+    "Lean4QIntegrability.Criterion.SameScopeOn.trans": "theorem 6dfadc72face59b8",
+    "Lean4QIntegrability.Criterion.SameScopeOn.union": "theorem 58a9a30a7f395249",
+    "Lean4QIntegrability.Criterion.ScopeLEOn.refl": "theorem ccf4fe89235a6b87",
+    "Lean4QIntegrability.Criterion.ScopeLEOn.restrict": "theorem 6b47c144a08030ca",
+    "Lean4QIntegrability.Criterion.ScopeLEOn.trans": "theorem 03f98b18d3c67d03",
+    "Lean4QIntegrability.Criterion.ScopeLEOn.union": "theorem 9665e637b8b65936",
+    "Lean4QIntegrability.Criterion.withHyp_union": "theorem 814dd2dfc20dc511",
+    "Lean4QIntegrability.Model.Specializes.pullback": "theorem 058b91d026d53825",
+    "Lean4QIntegrability.Model.Specializes.refl": "theorem eb133a61f117ed9b",
+    "Lean4QIntegrability.Model.Specializes.trans": "theorem 59731b4d0be8e4ff",
+    "Lean4QIntegrability.NotApplicableClaim.of_scopeLE": "theorem c74984d31c7dbbe5"
+  },
+  "Lean4QIntegrability.Core.Catalog.Cover": {
+    "Lean4QIntegrability.Criterion.ComplementaryOn": "def 224ed4fb96913142",
+    "Lean4QIntegrability.Criterion.ComplementaryOn.of_cover": "theorem f68410a40a50f7e1",
+    "Lean4QIntegrability.Criterion.Covers.claim": "theorem 4280c1d5ccb339dc",
+    "Lean4QIntegrability.Criterion.Covers.exactlyOne": "theorem 996464d1ea1a7504",
+    "Lean4QIntegrability.Criterion.Covers.restrict": "theorem dc1e06f5ff07278d"
+  },
   "Lean4QIntegrability.Core.Catalog.NotApplicable": {
     "Lean4QIntegrability.NotApplicableClaim": "structure e06266fa9e582209",
     "Lean4QIntegrability.NotApplicableClaim.not_fails": "theorem ccf3a30830e6b4b9",
@@ -26,6 +59,13 @@
     "Lean4QIntegrability.Model.Specializes.of_subset": "theorem 0ce3c4a21de365c3",
     "Lean4QIntegrability.Model.range": "def 199c06771929c422",
     "Lean4QIntegrability.NotApplicableClaim.specialize": "theorem 4f3b80c09e03e4ca"
+  },
+  "Lean4QIntegrability.Core.Catalog.Scope": {
+    "Lean4QIntegrability.Criterion.ExcludesOn": "def 6d03a8be0641f167",
+    "Lean4QIntegrability.Criterion.ImpliesOn": "def cad944d1ac6c1cbc",
+    "Lean4QIntegrability.Criterion.SameScopeOn": "def 33eaaa9b3901835d",
+    "Lean4QIntegrability.Criterion.ScopeLEOn": "def b0428677373a3cb4",
+    "Lean4QIntegrability.Criterion.withHyp": "def 617748b49dad46f7"
   },
   "Lean4QIntegrability.Core.Catalog.Semantics": {
     "Lean4QIntegrability.Claim.iff_range_subset": "theorem 888f293587f54c77",
