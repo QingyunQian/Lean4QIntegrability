@@ -1,2 +1,0 @@
-proof_module = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.OpenIsingMixed"
-proof = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.openIsingMixed"
