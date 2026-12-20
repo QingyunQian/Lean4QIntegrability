@@ -14,7 +14,7 @@
 | 判据 | 8 | 8 | 8 |  |  |
 | 预期结果 | 183 | 183 | 183 | 182 | 182 |
 | 模型之间的特化 | 8 | 8 | 8 | 8 | 8 |
-| 判据之间的关系 | 13 | 13 | 10 | 10 | 10 |
+| 判据之间的关系 | 14 | 14 | 11 | 11 | 11 |
 
 预期结果的「表述完整」指已定稿：引用的模型和判据都有完整的自然语言表述，边界和子域已在模型文档中定义，依据齐全。「已形式化」指模型和判据在所登记的边界上都已有 Lean 声明，参数域已有 Lean 谓词，命题已自动生成。
 
@@ -294,6 +294,7 @@
 | [`RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition`](catalog/knowledge/regular_two_parameter_r_matrix_implies_parametrized_reshetikhin_condition.zh.md) | [双参数正则 R 矩阵](catalog/criteria/regular_two_parameter_r_matrix.zh.md)（可积） `implies` [参数化 Reshetikhin 条件](catalog/criteria/parametrized_reshetikhin_condition.zh.md)（可积） | `periodic` | 无 | [已验收](catalog/results/RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition_periodic.json) `RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition_periodic` |
 | [`ReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/reshetikhin_condition_implies_local_conserved_quantity_hierarchy.zh.md) | [Reshetikhin 条件](catalog/criteria/reshetikhin_condition.zh.md)（可积） `implies` [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `periodic` | 有 | 等待：边界 `periodic` 的前提谓词待形式化，登记到 `[relation.hypotheses]` |
 | [`ReshetikhinConditionImpliesParametrizedReshetikhinCondition`](catalog/knowledge/reshetikhin_condition_implies_parametrized_reshetikhin_condition.zh.md) | [Reshetikhin 条件](catalog/criteria/reshetikhin_condition.zh.md)（可积） `implies` [参数化 Reshetikhin 条件](catalog/criteria/parametrized_reshetikhin_condition.zh.md)（可积） | `periodic` | 无 | [已验收](catalog/results/ReshetikhinConditionImpliesParametrizedReshetikhinCondition_periodic.json) `ReshetikhinConditionImpliesParametrizedReshetikhinCondition_periodic` |
+| [`ThreeLocalImpliesHierarchyOnPeriodicSpinHalf`](catalog/knowledge/three_local_implies_hierarchy_on_periodic_spin_half.zh.md) | [确切范围为三的局域守恒量](catalog/criteria/three_local_conserved_quantity.zh.md)（可积） `implies` [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积）（[均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) `all`） | `periodic` | 无 | [已验收](catalog/results/ThreeLocalImpliesHierarchyOnPeriodicSpinHalf_periodic.json) `ThreeLocalImpliesHierarchyOnPeriodicSpinHalf_periodic` |
 
 ### 由关系推出的结论
 

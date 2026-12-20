@@ -14,7 +14,7 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 | Criteria | 8 | 8 | 8 |  |  |
 | Expected results | 183 | 183 | 183 | 182 | 182 |
 | Model specializations | 8 | 8 | 8 | 8 | 8 |
-| Criterion relations | 13 | 13 | 10 | 10 | 10 |
+| Criterion relations | 14 | 14 | 11 | 11 | 11 |
 
 An expected result has a complete statement once its registration is final, its model and criterion have full specifications, its boundary and subdomain are defined, and its evidence is recorded. It is formalized once the model and the criterion have Lean declarations for its boundary, the subdomain has a Lean predicate, and the proposition has been generated.
 
@@ -296,6 +296,7 @@ Each registered relation has a Lean proposition of its own, proved and verified 
 | [`RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition`](catalog/knowledge/regular_two_parameter_r_matrix_implies_parametrized_reshetikhin_condition.md) | [Regular two-parameter R-matrix](catalog/criteria/regular_two_parameter_r_matrix.md) (integrable) `implies` [Parametrized Reshetikhin condition](catalog/criteria/parametrized_reshetikhin_condition.md) (integrable) | `periodic` | none | [Verified](catalog/results/RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition_periodic.json) `RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition_periodic` |
 | [`ReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/reshetikhin_condition_implies_local_conserved_quantity_hierarchy.md) | [Reshetikhin condition](catalog/criteria/reshetikhin_condition.md) (integrable) `implies` [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) (integrable) | `periodic` | yes | Waiting: register the hypothesis predicate for `periodic` in `[relation.hypotheses]` |
 | [`ReshetikhinConditionImpliesParametrizedReshetikhinCondition`](catalog/knowledge/reshetikhin_condition_implies_parametrized_reshetikhin_condition.md) | [Reshetikhin condition](catalog/criteria/reshetikhin_condition.md) (integrable) `implies` [Parametrized Reshetikhin condition](catalog/criteria/parametrized_reshetikhin_condition.md) (integrable) | `periodic` | none | [Verified](catalog/results/ReshetikhinConditionImpliesParametrizedReshetikhinCondition_periodic.json) `ReshetikhinConditionImpliesParametrizedReshetikhinCondition_periodic` |
+| [`ThreeLocalImpliesHierarchyOnPeriodicSpinHalf`](catalog/knowledge/three_local_implies_hierarchy_on_periodic_spin_half.md) | [Conserved quantity of exact range three](catalog/criteria/three_local_conserved_quantity.md) (integrable) `implies` [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) (integrable) ([Uniform nearest-neighbor spin-1/2 chain](catalog/models/spin_half_nearest_neighbor.md) `all`) | `periodic` | none | [Verified](catalog/results/ThreeLocalImpliesHierarchyOnPeriodicSpinHalf_periodic.json) `ThreeLocalImpliesHierarchyOnPeriodicSpinHalf_periodic` |
 
 ### Conclusions carried by relations
 
