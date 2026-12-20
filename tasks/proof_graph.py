@@ -6,7 +6,7 @@ from functools import cached_property
 from itertools import product
 
 from expected_results import default_target
-from relations import GRAMMAR
+from relations import COVER, GRAMMAR
 
 
 @dataclass(frozen=True, order=True)
@@ -44,9 +44,17 @@ def candidate(item, names, relations=None):
         return names.get(key) or default_target(model, criterion, boundary, condition)
 
     via, needs = item["via"], item["needs"]
-    if set(needs) - {"domain", "scope", "hypotheses"}:
-        raise ValueError(f"unsupported obligations {needs}")
     rule = via["kind"]
+    obligations = {"cover"} if rule == "covers" else {"domain", "scope", "hypotheses"}
+    if set(needs) - obligations:
+        raise ValueError(f"unsupported obligations {needs}")
+    if rule == "covers":
+        return Candidate(
+            name(item["key"]), item["expectation"], rule,
+            (*map(name, item["sources"]), via["target"]), "eliminate",
+            domain=None if needs else tuple(item["chain"]),
+            modules=tuple(item.get("modules", (COVER,))),
+        )
     if rule == "specialization":
         direction = "general_to_special"
     elif rule == "implies":
@@ -185,3 +193,12 @@ def select(candidates, registrations, *, expectations, targets=None):
         name: min(choices.values(), key=lambda proof: proof.rank)
         for name, choices in plans.items()
     }
+
+
+def independent_inputs(goal, inputs, candidates, roots, expectations):
+    """Resolve alternative proofs without using the goal, even at depth."""
+    return select(
+        (r for r in candidates if r.target != goal),
+        {k: v for k, v in roots.items() if k != goal},
+        expectations=expectations, targets=inputs,
+    )

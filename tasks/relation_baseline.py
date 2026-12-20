@@ -105,6 +105,8 @@ def paths(root, tasks):
     routes = defaultdict(list)
     for item in generate.derivations(root):
         row = dict(item, source=target(item["source"]))
+        if "sources" in row:
+            row["sources"] = [target(key) for key in item["sources"]]
         routes[target(row.pop("key"))].append(row)
     for choices in routes.values():
         choices.sort(key=lambda row: json.dumps(row, sort_keys=True))

@@ -15,7 +15,7 @@ from dataclasses import asdict
 import generate
 from catalog_paths import model_term, selected_proof
 from check_core import receipt_context, receipt_mismatches
-from proof_graph import select
+from proof_graph import independent_inputs, select
 from relations import GRAMMAR, SPECIALIZE
 from scoped import Region, trials
 
@@ -189,6 +189,10 @@ class Survey:
             if counterexample:
                 status = "blocked"
         return {
+            **({
+                "branches": [asdict(b) for b in trial.branches],
+                "nonempty": trial.source,
+            } if trial.branches else {}),
             "status": status,
             "counterexample": counterexample,
             "receipts": records,
@@ -224,12 +228,8 @@ class Survey:
 
         # Can each alternative stand on its own, even after removing the
         # original proof? Forbid reuse of the goal at *any* depth.
-        proofs = select(
-            (r for r in self.routes if r.target != target),
-            {k: v for k, v in self.roots.items() if k != target},
-            expectations=self.expectations,
-            targets={name for trial in choices for name in trial.inputs},
-        )
+        inputs = {name for trial in choices for name in trial.inputs}
+        proofs = independent_inputs(target, inputs, self.routes, self.roots, self.expectations)
         hand = self.selected.get(target)
         current = self._evidence(hand) if hand and hand.term else None
         if not current and "proof" in entry:

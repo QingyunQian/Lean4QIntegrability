@@ -118,7 +118,7 @@ Each registered relation has a Lean proposition of its own, proved and verified 
 
 ### Conclusions carried by relations
 
-Each row is a conclusion that a registered relation carries from a final expected result. A conclusion that needs nothing else is a corollary: when no expected result is registered for the same proposition, the proposition is generated, and once both premises have registered proofs the generator writes its proof, which needs a verification receipt like a registered proof. A conclusion that needs something else states no proposition. [How relations carry conclusions](tasks/registry/relations/README.md)
+Each row is a conclusion that a registered relation carries from a final expected result. When the conclusion is unregistered, a specialization or a forward implication without an explicit domain or extra hypotheses can generate a corollary. A cover requires proofs of containment and of the exclusions on the entire subdomain before it can generate a corollary. Every composed proof needs its own verification receipt. [How relations carry conclusions](tasks/registry/relations/README.md)
 
 {derived}
 

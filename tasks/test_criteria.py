@@ -1396,11 +1396,61 @@ class RelationTests(unittest.TestCase):
         self.relate("excludes", more='criteria = ["C", "D"]\n')
         self.assertEqual(generate.relations(), ({}, {}, []))
 
-    def test_nothing_is_carried_along_a_cover_yet(self):
+    def test_a_cover_discovers_a_corollary_only_with_independent_proofs(self):
+        source, goal = "M_C_periodic_gapped", "M_D_periodic_gapped"
         self.register(ENTRY.replace('"all"', '"gapped"').replace('"holds"', '"fails"'))
         self.cover()
-        self.assertEqual(generate.derivations(), [])
-        self.assertEqual(status.collect()["derived"], [])
+        self.prove(cover_periodic="cover")
+        [item] = generate.derivations()
+        self.assertEqual(item["needs"], ["cover"])
+        self.assertNotIn(goal, generate.targets())
+        [pending] = status.collect()["derived"]
+        self.assertEqual(pending["verdict"], "conditional")
+        self.prove(M_C_periodic_gapped="negative")
+        [item] = generate.derivations()
+        self.assertEqual((item["needs"], item["registered"]), ([], None))
+        route = proof_graph.candidate(item, {})
+        self.assertEqual(route.dependencies, (source, "cover_periodic"))
+        proof = generate.targets()[goal]
+        self.assertEqual(proof["derived"]["dependencies"], list(route.dependencies))
+        self.assertIn("Criterion.Covers.claim", proof["proof"])
+        snapshot = relation_baseline.snapshot(self.root)
+        self.assertEqual(relation_baseline.compare(json.loads(json.dumps(snapshot)), snapshot), {})
+        for lang in ("en", "zh"):
+            state = status.collect(lang)
+            [row] = state["derived"]
+            self.assertEqual((row["verdict"], row["stage"]), ("corollary", "proved"))
+            self.assertEqual(row["dependencies"], list(route.dependencies))
+            page = status.render(state, lang)
+            self.assertIn(f"`{source}` → `cover_periodic`", page)
+            data = results_site.page_data(state, {"C": "integrable", "D": "integrable"}, lang)
+            [corollary] = [r for r in data["results"] if r["derived"]]
+            self.assertEqual(corollary["routes"][0]["sources"], [source])
+            self.assertEqual(corollary["dependencies"], list(route.dependencies))
+            [path] = data["paths"]
+            self.assertEqual((path["target"], path["status"]), (goal, "ready"))
+            self.assertIn("Selected cover" if lang == "en" else "已选用此覆盖", path["note"])
+        (self.root / "verifier/targets/cover_periodic.toml").unlink()
+        self.assertNotIn(goal, generate.targets())
+
+    def test_all_branches_excluded_conflicts_with_a_specialized_corollary(self):
+        self.register(ENTRY.replace("holds", "fails") + SPECIALIZATION
+                      + ENTRY.replace('"C"', '"D"').replace("holds", "not_applicable").replace('"all"', '"gapped"'))
+        self.cover()
+        self.prove(M_C_periodic_all="negative", M_D_periodic_gapped="outside",
+                   cover_periodic="cover", M_periodic_gapped_specializes_M_all="edge")
+        state = status.collect("en")
+        rows = [r for r in state["derived"] if r["target"] == "M_C_periodic_gapped"]
+        self.assertEqual({r["expectation"]: r["verdict"] for r in rows},
+                         {"fails": "corollary", "holds": "conflict"})
+        page = status.render(state, "en")
+        self.assertIn("corollary `fails`", page)
+        self.assertIn("The stated values rule out every branch.", page)
+        site = results_site.page_data(state, {"C": "integrable", "D": "integrable"}, "en")
+        self.assertEqual(len({r["target"] for r in site["results"]}), len(site["results"]))
+
+    def test_a_positive_branch_does_not_eliminate_another_branch_of_a_cover(self):
+        self.cover()
         # The exclusion of the same criteria is still read from a holding result alone.
         self.register(ENTRY.replace('"all"', '"gapped"'))
         self.relate("excludes")

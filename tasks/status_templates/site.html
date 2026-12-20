@@ -473,7 +473,12 @@ function detail(x) {
 
   h += '<section><h4>' + esc(W.section_result) + '</h4>';
   if (x.summary) h += '<p>' + rich(x.summary) + '</p>';
-  for (const route of x.routes || []) h += '<p>' + fill(esc(W.route), {source: '<code>' + esc(route.source) + '</code>', via: '<code>' + esc(route.via) + '</code>'}) + '</p>';
+  for (const route of x.routes || []) {
+    const names = ids => ids.map(id => '<code>' + esc(id) + '</code>').join(W.separator);
+    h += '<p>' + fill(esc(W.route), {
+      source: names(route.sources || [route.source]), via: names([route.via, ...(route.chain || [])])
+    }) + '</p>';
+  }
   if (x.reference) h += '<p class="small">' + esc(W.reference) + (x.reference_url ? '<a href="' + esc(x.reference_url) + '">' + esc(x.reference) + '</a>' : esc(x.reference)) + '</p>';
   const open = [...(x.gaps || []), ...(x.blockers || [])];
   if (open.length) h += '<p class="small">' + esc(W.waiting_for) + open.map(rich).join(W.separator) + '</p>';
