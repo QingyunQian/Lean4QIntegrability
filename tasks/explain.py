@@ -1,9 +1,10 @@
-"""Inspect candidate proofs without writing targets or consulting verification records.
+"""Inspect candidate proofs and their evidence without writing targets.
 
     python3 tasks/explain.py XXZ_LocalConservedQuantityHierarchy_periodic_staggeredField --json
 
 "complete" means that proof terms and all side conditions are available to
-compose. It says nothing about Lean verification or admission to the registry.
+compose. Path status is a separate assessment. Only diagnostics consult
+receipts, and comparing export digests still requires a verifier replay.
 """
 
 import argparse
@@ -12,13 +13,17 @@ from collections import defaultdict
 from dataclasses import asdict
 
 import generate
+from catalog_paths import model_term, selected_proof
+from check_core import receipt_context, receipt_mismatches
 from proof_graph import select
+from relations import GRAMMAR, SPECIALIZE
 from scoped import Region, trials
 
 
 class Survey:
-    def __init__(self, root):
-        self.index = generate.targets(root)
+    def __init__(self, root, *, index=None):
+        self.root = root
+        self.index = generate.targets(root) if index is None else index
         self.registered = {
             task.target for task in generate.registered(root)[0] if not task.get("draft")
         }
@@ -27,8 +32,8 @@ class Survey:
         self.roots = {
             k: v for k, v in generate.proofs(root).items() if k in self.index
         }
-        self.hand = select([], self.roots, expectations={})
         self.models = generate.catalog("models", root)
+        self.criteria = generate.catalog("criteria", root)
         rows = generate.relations(root)[2]
         self.missing = {r["target"]: r["missing"] for r in rows if r["missing"]}
         results = {k: v for k, v in self.index.items() if "expectation" in v}
@@ -40,6 +45,96 @@ class Survey:
             self.choices[name].append(trial)
             if name in results and trial.candidate.dependencies is not None:
                 self.routes[trial.candidate] = trial
+
+        # A proof found with a goal removed might use a different route
+        # from the one verified for an intermediate result.
+        self.selected = select(self.routes, self.roots, expectations=self.expectations)
+        self.outside = {
+            (Region.of(row, self.models), row["criterion"]): name
+            for name, row in results.items() if row["expectation"] == "not_applicable"
+        }
+        self.specializations = defaultdict(list)
+        for name, row in sorted(self.index.items()):
+            if row.get("kind") == "specialization":
+                general = Region.of(row, self.models, "general_")
+                self.specializations[general].append((name, Region.of(row, self.models)))
+
+    def _receipt(self, name):
+        """Check the stated proposition and selected proof, including self-tests."""
+        entry = self.index[name]
+        choice = selected_proof(self.roots.get(name, {}), entry)
+        path = f"catalog/results/{name}.json"
+        try:
+            stored = json.loads((self.root / path).read_text())
+            common = receipt_context(self.root)
+        except (OSError, ValueError):
+            return None
+        if not isinstance(stored, dict) or not choice.get("proof_module"):
+            return None
+        expected = {
+            **common, "target": name, "derived": None, "domain": None,
+            "checks": ["compareAt", "checkAxioms", "leanchecker --from-export"],
+            **choice,
+        }
+        # Compare logical fields independently of the scientific rationale.
+        # Older binary receipts give the endpoints only as from and to.
+        for key, value in entry.items():
+            if key in ("scientific_status", "proof", "proof_modules", "derived"):
+                continue
+            if key == "criteria" and "from" in entry and key not in stored:
+                continue
+            expected[key] = value
+        return None if receipt_mismatches(stored, expected) else path
+
+    def _records(self, names, proofs):
+        """Walk the actual proof tree. A missing or mismatched record stays visible."""
+        records = {}
+
+        def visit(name, proof):
+            if not proof or proof != self.selected.get(name):
+                records[name] = None
+            elif name not in records:
+                records[name] = self._receipt(name)
+            if proof and proof.route:
+                for dep, part in zip(proof.route.dependencies, proof.parts, strict=True):
+                    visit(dep, part)
+
+        for name in names:
+            visit(name, proofs.get(name))
+        return records
+
+    def _counterexample(self, trial):
+        """Refute whole-domain failure using a verified, nonempty special case."""
+        region = trial.region
+        for edge, special in self.specializations.get(region, ()):
+            outside = self.outside.get((special, trial.criterion))
+            if not outside:
+                continue
+            records = self._records((outside, edge), self.selected)
+            if trial.target in records or not all(records.values()):
+                continue
+            model = self.models[region.model]
+            family = model_term(model["boundaries"][region.boundary], region.sizes)
+            condition = model["conditions"][region.condition]
+            criterion = self.criteria[trial.criterion]
+            predicate = criterion["boundaries"][region.boundary]
+            refutation = selected_proof(self.roots.get(outside, {}), self.index[outside])
+            specialization = self.selected[edge]
+            return {
+                "target": outside,
+                "expectation": "not_applicable",
+                "specialization": edge,
+                "receipts": records,
+                "modules": sorted({
+                    GRAMMAR, *self.selected[outside].modules, *specialization.modules,
+                }),
+                "type": f"¬ FailsClaim {family} {predicate} {condition}",
+                "term": (
+                    f"fun claim => NotApplicableClaim.not_fails ({refutation['proof']}) "
+                    f"({SPECIALIZE['fails']} claim ({specialization.term}))"
+                ),
+            }
+        return None
 
     def _evidence(self, proof):
         if proof.term:
@@ -76,7 +171,29 @@ class Survey:
             if step.extra_hypotheses:
                 gaps.append({"hypotheses": step.relation, "predicate": step.hypothesis})
         stated = self.expectations.get(trial.target)
+        complete = route.dependencies is not None and not gaps
+        status = "ready" if complete else "pending"
+        counterexample, records = None, {}
+        if complete and stated and route.expectation != stated:
+            status = "conflict"
+            records = self._records(
+                (*trial.inputs, trial.target),
+                {**proofs, trial.target: self.selected.get(trial.target)},
+            )
+        elif route.expectation == "fails" and (
+            route.applicability is None
+            or any(step.extra_hypotheses for step in trial.applicability)
+            or any(name not in proofs for name in trial.scope_inputs)
+        ):
+            counterexample = self._counterexample(trial)
+            if counterexample:
+                status = "blocked"
         return {
+            "status": status,
+            "counterexample": counterexample,
+            "receipts": records,
+            "proved_contradiction": status == "conflict" and all(records.values()),
+            "inputs": trial.inputs,
             "expectation": route.expectation,
             "matches_expectation": None if stated is None else route.expectation == stated,
             "rule": route.rule,
@@ -90,7 +207,7 @@ class Survey:
             ),
             "evidence": evidence,
             "gaps": gaps,
-            "complete": route.dependencies is not None and not gaps,
+            "complete": complete,
         }
 
     def explain(self, target):
@@ -113,8 +230,8 @@ class Survey:
             expectations=self.expectations,
             targets={name for trial in choices for name in trial.inputs},
         )
-        hand = self.hand.get(target)
-        current = self._evidence(hand) if hand else None
+        hand = self.selected.get(target)
+        current = self._evidence(hand) if hand and hand.term else None
         if not current and "proof" in entry:
             current = {
                 "term": entry["proof"],
@@ -123,7 +240,10 @@ class Survey:
             }
         return {
             "target": target,
-            "assessment": "Proof terms only. Lean verification and receipts are not checked.",
+            "assessment": (
+                "Completeness checks proof terms. Counterexamples and conflicts check "
+                "receipt metadata. Export digests require replay."
+            ),
             "category": category,
             **asdict(region),
             "criterion": criterion,
@@ -151,7 +271,11 @@ def main():
         print(report["assessment"])
         for path in report["candidates"]:
             print(path["rule"], path["direction"], *path["premises"], "=>", path["expectation"])
-            print("  complete" if path["complete"] else f"  missing {path['gaps']}")
+            print(" ", path["status"], path["gaps"] or "")
+            if block := path["counterexample"]:
+                print("  ", block["target"], block["specialization"], block["term"])
+            if path["proved_contradiction"]:
+                print("  proved contradiction", path["receipts"])
 
 
 if __name__ == "__main__":

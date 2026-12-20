@@ -122,6 +122,12 @@ Each row is a conclusion that a registered relation carries from a final expecte
 
 {derived}
 
+### Candidate proof paths
+
+Each row checks one route independently, including routes to unstated targets. A blocked route has a counterexample to a required premise. It gives no verdict for the whole subdomain. A path with all proof terms can still conflict with the stated value. A proved contradiction requires matching verification records for both sides and every premise. These diagnostics leave verification progress and result counts unchanged. Run `python3 tasks/explain.py TARGET --json` for the full chain. CI replays the records to check export digests.
+
+{paths}
+
 ## Auxiliary theorems
 
 These proof steps can be verified independently. The [knowledge catalog](catalog/knowledge/README.md) records lemma scopes, individual witnesses and model applications.

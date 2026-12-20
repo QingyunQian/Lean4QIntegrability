@@ -521,6 +521,7 @@ jobs:
         env:
           SOURCE: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}
         run: python3 tasks/results_site.py --output "$RUNNER_TEMP/site" --source "$SOURCE"
+      - run: node tasks/test_result_paths.js "$RUNNER_TEMP/site/index.html"
       - uses: actions/upload-artifact@v4
         with:
           name: results-site

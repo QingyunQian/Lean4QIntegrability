@@ -146,7 +146,10 @@ def page_data(state, kinds, language):
                 ],
             }
         )
-    return {"models": models, "criteria": criteria, "results": results}
+    return {
+        "models": models, "criteria": criteria, "results": results,
+        "paths": state.get("paths", []),
+    }
 
 
 def wording():

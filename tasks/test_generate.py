@@ -13,7 +13,8 @@ from unittest.mock import patch
 import explain
 import generate
 import relation_baseline
-from catalog_paths import SIZE_RESTRICTION, TARGETS, model_term, size_sets
+from catalog_paths import SIZE_RESTRICTION, TARGETS, model_term, selected_proof, size_sets
+from check_core import receipt_context
 from proof_graph import Candidate, select
 from relations import specialization_proposition, transfer
 
@@ -328,6 +329,116 @@ class ScopeTrialTests(unittest.TestCase):
 
     def paths(self, target):
         return explain.Survey(self.root).explain(target)["candidates"]
+
+    def record(self, *names):
+        """Verifier-shaped fixture data, confined to the temporary catalog."""
+        (self.root / "lean-toolchain").write_text("test")
+        (self.root / "lake-manifest.json").write_text("{}")
+        index = generate.targets(self.root)
+        proofs = generate.proofs(self.root)
+        for name in names:
+            row = index[name]
+            data = {
+                **receipt_context(self.root),
+                "target": name,
+                "checks": ["compareAt", "checkAxioms", "leanchecker --from-export"],
+                "challenge_sha256": "a" * 64,
+                "proof_sha256": "b" * 64,
+                **{k: v for k, v in row.items() if k not in ("proof", "proof_modules", "derived")},
+                **selected_proof(proofs.get(name, {}), row),
+            }
+            (self.root / f"catalog/results/{name}.json").write_text(json.dumps(data))
+
+    def test_only_the_path_needing_refuted_applicability_is_blocked(self):
+        goal = "Demo_B_periodic_generic"
+        edge = "Demo_periodic_staggered_specializes_Demo_generic"
+        outside = "Demo_B_periodic_staggered"
+        entries = [self.result("A"), self.result("B", "not_applicable", "staggered"), self.result("C")]
+        self.register(*entries, SPECIALIZATION)
+        self.relation("AB", "excludes", "A", "B")
+        self.relation("CB", "implies", "C", "B")
+        self.prove("Demo_A_periodic_generic", "Demo_C_periodic_generic",
+                   "AB_periodic", "CB_periodic", outside, edge)
+        original = generate.targets(self.root)
+        self.assertNotIn(goal, original)
+
+        def check(expected):
+            failed, holds = self.paths(goal)
+            self.assertEqual((failed["status"], holds["status"]), (expected, "ready"))
+            self.assertEqual((failed["complete"], holds["complete"]), (False, True))
+            self.assertFalse(failed["proved_contradiction"])
+            if expected == "pending":
+                self.assertIsNone(failed["counterexample"])
+                return
+            block = failed["counterexample"]
+            self.assertEqual(block["target"], outside)
+            self.assertEqual(block["specialization"], edge)
+            self.assertEqual(set(block["receipts"]), {outside, edge})
+            self.assertIn("NotApplicableClaim.not_fails", block["term"])
+            self.assertIn("Claim.specialize claim", block["term"])
+            self.assertEqual(block["type"], "¬ FailsClaim Demo.periodic B.periodic Demo.generic")
+
+        self.record(outside)
+        check("pending")
+        self.record(edge)
+        check("blocked")
+        self.assertEqual(generate.targets(self.root), original)
+        for name, field, value in (
+            (outside, "status", "pending"), (outside, "proof", "old"),
+            (outside, "model", "Other"), (outside, "condition", "generic"),
+            (outside, "expectation", "holds"), (outside, "criterion", "C"),
+            (outside, "proof_module", "Old"), (outside, "manifest_sha256", "c" * 64),
+            (edge, "general_condition", "all"), (edge, "boundary", "openFree"),
+            (edge, "statement", "Old"), (edge, "derived", {"from": "other"}),
+            (edge, "rejected_controls", []), (edge, "checks", []),
+            (edge, "proof_sha256", "bad"), (edge, "toolchain", "old"),
+        ):
+            with self.subTest(target=name, field=field):
+                path = self.root / f"catalog/results/{name}.json"
+                original_data = path.read_text()
+                path.write_text(json.dumps(json.loads(original_data) | {field: value}))
+                check("pending")
+                path.write_text(original_data)
+        (self.root / f"catalog/results/{outside}.json").write_text("malformed")
+        check("pending")
+        self.record(outside)
+        (self.root / TARGETS / f"{edge}.toml").unlink()
+        check("pending")
+        self.prove(edge)
+        self.register(*entries, SPECIALIZATION.replace("periodic", "openFree"))
+        check("pending")
+        self.register(*entries)
+        check("pending")
+
+    def test_conflict_needs_every_record_including_nested_proofs_and_scope(self):
+        goal = "Demo_B_periodic_staggered"
+        source, general = "Demo_A_periodic_staggered", "Demo_A_periodic_generic"
+        edge = "Demo_periodic_staggered_specializes_Demo_generic"
+        self.register(self.result("A"), self.result("B", "holds", "staggered"), SPECIALIZATION)
+        self.relation("AB", "excludes", "A", "B", "generic")
+        self.relation("scope", "scope_le", "A", "B")
+        self.prove(general, edge, "AB_periodic")
+        [pending] = self.paths(goal)
+        self.assertEqual(pending["status"], "pending")
+        self.prove("scope_periodic")
+        [path] = self.paths(goal)
+        self.assertEqual(path["status"], "conflict")
+        self.assertFalse(path["proved_contradiction"])
+        self.assertIsNone(path["receipts"][goal])
+        self.prove(goal)
+        names = [source, general, edge, "AB_periodic", "scope_periodic", goal]
+        self.record(*names)
+        [path] = self.paths(goal)
+        self.assertEqual(set(path["receipts"]), set(names))
+        self.assertTrue(path["proved_contradiction"])
+        for name in names:
+            with self.subTest(missing=name):
+                (self.root / f"catalog/results/{name}.json").unlink()
+                [path] = self.paths(goal)
+                self.assertEqual(path["status"], "conflict")
+                self.assertFalse(path["proved_contradiction"])
+                self.assertIsNone(path["receipts"][name])
+                self.record(name)
 
     def test_json_is_read_only_and_a_receipt_or_expectation_cannot_supply_a_proof(self):
         source, goal = "Demo_A_periodic_generic", "custom"

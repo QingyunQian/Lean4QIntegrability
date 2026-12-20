@@ -30,6 +30,19 @@ For both registered results and corollaries, a hand-written proof takes preceden
 
 Run `python3 tasks/explain.py TARGET --json` to compare the current proof with the alternatives. A complete candidate has all the required proof terms. Check its agreement with the expected value separately. The PR that supplies the last premise includes the verification record for each new or changed proof. CI checks and replays these records.
 
+The status page and the results site show each candidate path separately. Paths to unstated targets appear outside the results table. Paths leave result counts and verification stages unchanged.
+
+| Path status | Evidence |
+| --- | --- |
+| `pending` | A required proof or declaration is missing. |
+| `blocked` | A verified counterexample rules out a required premise. Other paths are assessed independently. |
+| `ready` | All proof terms are available and the path agrees with the stated value, if any. |
+| `conflict` | All proof terms are available but the path disagrees with the stated value. Only matching verification records for the opposing result and every premise, including intermediate proofs, allow `proved_contradiction` to be true. |
+
+For example, run `python3 tasks/explain.py XXZ_HokkyoNonintegrability_periodic_zeroFieldEasyPlane --json`. On the periodic `XXZ` chain, `HokkyoNonintegrability` is `not_applicable` on `xx`. Restricting a proposed `FailsClaim` on `zeroFieldEasyPlane` or `zeroField` with `Claim.specialize` would contradict `NotApplicableClaim.not_fails` on `xx`. This rules out applicability throughout either larger subdomain. It leaves open what happens at other parameters.
+
+For a gap in applicability the diagnostic looks for one direct exact specialization on the same boundary and a verified special case for the same criterion. Without a matching pair of records the path stays pending. Other proofs can still be composed separately. The explanation checks receipt metadata against the current proposition, proof, toolchain and manifest. Verifier replay checks the actual export digests.
+
 ## Approval of definitions and hypothesis predicates
 
 The generator assembles the proposition of a relation. The models, criteria and parameter domains it refers to each have their own Lean review. Two pieces of Lean text do not, and a maintainer approves them. [Checking script](../../check_relations.py)
@@ -115,4 +128,4 @@ The explicit domain `D` is `(fun _ => True)` for a universal domain and `Model.r
 - **In place.** “Conclusions derived from relations” on the status page compares expectations along the original rules. The progress of each registered result and corollary reflects the selected proof. In `python3 tasks/generate.py --list`, a composed proof records `derived.from` and `derived.relation`. With additional premises, `derived.dependencies` lists all inputs in order, including repeated uses.
 - **In place.** `python3 tasks/check_relations.py --check` requires a maintainer approval for the relation definitions and hypothesis predicates that the propositions use.
 - **Not in place.** Deriving conclusions along `covers`: when every other criterion fails or does not apply on a subdomain, the remaining one holds.
-- **Not in place.** “Hypotheses to be checked” is judged from the entries alone. The comparison table does not check whether the extra hypotheses or the scope already have Lean proofs. A “proved contradiction” is established by a person who checks the verification records against the table above.
+- **In place.** The candidate paths supplement the comparison of expectations with proof obligations, counterexamples and links to the relevant verification records.
