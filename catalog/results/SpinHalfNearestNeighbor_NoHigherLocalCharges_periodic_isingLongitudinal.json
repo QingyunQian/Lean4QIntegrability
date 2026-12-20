@@ -4,23 +4,37 @@
   "toolchain": "leanprover/lean4:v4.36.0",
   "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
   "challenge_sha256": "3d2b4caf37e18db4d59ec6e3dde207f41d37acbebc3b59c6fa53ba423c8ea613",
-  "proof_sha256": "f9510dded75ad823052dd4827aee5881af163cf5f2ac224a4d9d96ea1671f578",
+  "proof_sha256": "fa66350cf0d50a051b17284282d5e37cdbfb2461d3db84e148b6cfb7bea5c06a",
   "checks": [
     "compareAt",
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 65.69,
+  "seconds": 157.05,
   "boundary": "periodic",
   "condition": "isingLongitudinal",
   "criterion": "NoHigherLocalCharges",
   "expectation": "fails",
   "model": "SpinHalfNearestNeighbor",
-  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges",
+  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges.Periodic",
   "scientific_status": "explicit_witness",
   "statement": "Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodic.isingLongitudinal",
-  "proof_module": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.IsingLongitudinal",
-  "proof": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodicIsingLongitudinal",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.Basic",
+    "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.Basic",
+    "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.IsingLongitudinal"
+  ],
+  "proof": "let result := (Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodicIsingLongitudinal); Claim.excludeOn result (Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.periodic) (fun _ _ => trivial) (fun \u03b8 h => (Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.periodic).1 _ ((fun _ _ => trivial) \u03b8 h) (result.applicable \u03b8 h))",
+  "derived": {
+    "dependencies": [
+      "SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_isingLongitudinal",
+      "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic",
+      "LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges_periodic"
+    ],
+    "from": "SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_isingLongitudinal",
+    "relation": "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic"
+  },
   "rejected_controls": [
     "sorryAx",
     "unreviewedAssumption",

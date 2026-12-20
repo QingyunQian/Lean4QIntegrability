@@ -4,23 +4,37 @@
   "toolchain": "leanprover/lean4:v4.36.0",
   "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
   "challenge_sha256": "0190c47590b3591d5f57d2fe0df3c02d370986c83bad73a108f3dcaa8464a693",
-  "proof_sha256": "2a1645c839f0b35f44dbfa9b78f15d3ac7e2f5f21c8db546d17fdf91946ec9ef",
+  "proof_sha256": "d3a2513b333fc915a7ff29be6aede7c692c8aef79d98433bf04df5eff1b9db07",
   "checks": [
     "compareAt",
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 85.68,
+  "seconds": 160.96,
   "boundary": "periodic",
   "condition": "chiralPlanarNormalField",
   "criterion": "NoHigherLocalCharges",
   "expectation": "fails",
   "model": "SpinHalfNearestNeighbor",
-  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges",
+  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges.Periodic",
   "scientific_status": "explicit_witness",
   "statement": "Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodic.chiralPlanarNormalField",
-  "proof_module": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.ChiralPlanarNormalField",
-  "proof": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodicChiralPlanarNormalField",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.Basic",
+    "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.Basic",
+    "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.ChiralPlanarNormalField"
+  ],
+  "proof": "let result := (Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodicChiralPlanarNormalField); Claim.excludeOn result (Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.periodic) (fun _ _ => trivial) (fun \u03b8 h => (Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.periodic).1 _ ((fun _ _ => trivial) \u03b8 h) (result.applicable \u03b8 h))",
+  "derived": {
+    "dependencies": [
+      "SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_chiralPlanarNormalField",
+      "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic",
+      "LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges_periodic"
+    ],
+    "from": "SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_periodic_chiralPlanarNormalField",
+    "relation": "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic"
+  },
   "rejected_controls": [
     "sorryAx",
     "unreviewedAssumption",
