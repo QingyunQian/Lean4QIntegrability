@@ -41,8 +41,8 @@ from expected_results import (
     default_target,
     load_all,
 )
+from proof_graph import candidate, select
 from relations import (
-    GRAMMAR,
     RELATIONS,
     RESERVED,
     SPECIALIZATIONS,
@@ -182,45 +182,39 @@ def derivations(root=None):
 def compose(routes, names, index, registered_proofs):
     """Attach proofs to stated corollaries, following only complete proof paths."""
 
-    def proof_of(target):
-        entry = registered_proofs.get(target, {})
-        if "proof" in entry:
-            return entry["proof"], [entry["proof_module"]]
-        entry = index.get(target, {})
-        if "proof" in entry:
-            return entry["proof"], entry["proof_modules"]
-        return None
+    paths = {
+        candidate(item, names): item
+        for choices in routes.values()
+        for item in choices
+    }
 
-    def origin(item):
-        return {"from": names[item["source"]], "relation": item["via"]["target"]}
+    def term(proof):
+        if proof.term is not None:
+            return proof.term
+        source, relation = proof.parts
+        return transfer(paths[proof.route]).format(
+            source=term(source), relation=term(relation)
+        )
 
-    pending = {}
+    selected = select(
+        paths,
+        registered_proofs,
+        expectations={target: entry["expectation"] for target, entry in index.items()},
+        targets=routes,
+    )
     for target, choices in routes.items():
-        # Keep a deterministic explanation even for a statement awaiting proof.
-        index[target]["derived"] = origin(choices[0])
-        if "proof" not in registered_proofs.get(target, {}):
-            pending[target] = choices
-
-    # An alternative premise may itself be a later corollary. Each successful
-    # pass removes at least one target. A cycle alone can never supply a proof.
-    while pending:
-        before = len(pending)
-        for target, choices in list(pending.items()):
-            for item in choices:
-                via = origin(item)
-                parts = proof_of(via["from"]), proof_of(via["relation"])
-                if None in parts:
-                    continue
-                (first, first_modules), (second, second_modules) = parts
-                index[target] |= {
-                    "derived": via,
-                    "proof": transfer(item).format(source=first, relation=second),
-                    "proof_modules": sorted({GRAMMAR, *first_modules, *second_modules}),
-                }
-                del pending[target]
-                break
-        if len(pending) == before:
-            break
+        proof = selected.get(target)
+        # Pending and hand-written results also need a stable explanation.
+        route = (
+            proof.route
+            if proof and proof.route
+            else min(candidate(item, names) for item in choices)
+        )
+        source, relation = route.premises
+        index[target]["derived"] = {"from": source, "relation": relation}
+        if proof and proof.route:
+            index[target]["proof"] = term(proof)
+            index[target]["proof_modules"] = list(proof.modules)
 
 
 # Keep the Lean names stable while letting a proof import only the boundary it

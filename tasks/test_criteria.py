@@ -7,6 +7,7 @@ from unittest.mock import patch
 import check_relations
 import expected_results
 import generate
+import proof_graph
 import references
 import relation_baseline
 import status
@@ -1520,6 +1521,61 @@ class RelationTests(unittest.TestCase):
         self.assertIn("@P.viaLeft", result["proof"])
         self.register(ENTRY + "".join(reversed(routes)))
         self.assertEqual(generate.render()[1]["M_C_periodic_gapped"], result)
+
+    def test_pending_hand_and_composed_origins_are_stable_when_routes_are_reversed(self):
+        self.formalize(conditions=("all", "other", "gapped"))
+        other = ENTRY.replace('"all"', '"other"')
+        self.register(ENTRY + other + SPECIALIZATION + SPECIALIZATION.replace("M.all", "M.other"))
+        target = "M_C_periodic_gapped"
+        rows = generate.derivations()
+        for mode in ("pending", "composed", "hand"):
+            with self.subTest(mode=mode):
+                if mode == "composed":
+                    self.prove(
+                        M_C_periodic_all="all",
+                        M_C_periodic_other="other",
+                        M_periodic_gapped_specializes_M_all="viaAll",
+                        M_periodic_gapped_specializes_M_other="viaOther",
+                    )
+                elif mode == "hand":
+                    self.prove(M_C_periodic_gapped="direct")
+                result = generate.render()[1][target]
+                self.assertEqual("proof" in result, mode == "composed")
+                self.assertEqual(result["derived"]["from"], "M_C_periodic_all")
+                with patch.object(generate, "derive", return_value=rows[::-1]):
+                    self.assertEqual(generate.render()[1][target], result)
+
+    def test_a_receipt_cannot_supply_a_missing_proof_or_choose_a_path(self):
+        self.register(ENTRY + SPECIALIZATION)
+        target = "M_C_periodic_gapped"
+        self.prove(M_periodic_gapped_specializes_M_all="spec")
+        folder = self.root / "catalog/results"
+        folder.mkdir()
+        (folder / "M_C_periodic_all.json").write_text('{"proof": "stale", "proof_module": "Old"}')
+        (folder / f"{target}.json").write_text("unreadable receipt")
+        self.assertNotIn("proof", generate.render()[1][target])
+        self.prove(M_C_periodic_all="current")
+        result = generate.render()[1][target]
+        self.assertEqual(result["proof"], "Claim.specialize (@P.current) (@P.spec)")
+
+    def test_conditional_comparisons_keep_direction_and_gaps_in_the_graph(self):
+        for rule, source, expectation, direction in (
+            ("excludes", "C", "holds", "forward"),
+            ("excludes", "D", "holds", "reverse"),
+            ("implies", "D", "fails", "reverse"),
+        ):
+            with self.subTest(rule=rule, source=source):
+                self.register(ENTRY.replace('"C"', f'"{source}"').replace("holds", expectation))
+                self.relate(rule, extra="true")
+                [item] = generate.derivations()
+                [relation] = generate.criterion_relations(self.root / "catalog/knowledge")
+                route = proof_graph.candidate(item, {item["source"]: "custom"}, {"link": relation})
+                self.assertEqual(route.premises, ("custom", "link_periodic"))
+                self.assertEqual((route.rule, route.direction, route.expectation), (rule, direction, "fails"))
+                self.assertEqual(route.domain, ())
+                self.assertIsNone(route.hypotheses)
+                self.assertIsNone(route.applicability)
+                self.assertIsNone(route.dependencies)
 
     def test_a_conditional_route_does_not_conflict_with_a_corollary(self):
         self.relate(extra="true")

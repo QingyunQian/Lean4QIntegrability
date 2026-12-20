@@ -76,6 +76,7 @@ PROOF_FILES = (
     "lake-manifest.json",
     "lakefile.toml",
     "tasks/generate.py",
+    "tasks/proof_graph.py",
     "tasks/catalog_paths.py",
 )
 # A runner of GitHub has four cores; a replay holds two proof exports in memory.
