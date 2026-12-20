@@ -2,6 +2,8 @@
 and for what a registration may say of a generated target."""
 
 import unittest
+from dataclasses import replace
+from itertools import permutations
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -9,6 +11,7 @@ from unittest.mock import patch
 import generate
 import relation_baseline
 from catalog_paths import SIZE_RESTRICTION, TARGETS, model_term, size_sets
+from proof_graph import Candidate, select
 from relations import specialization_proposition
 
 MODEL = """id = "Demo"
@@ -180,6 +183,105 @@ class SizeSetTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "invalid Lean identifier"):
             generate.catalog("models", self.root)
+
+
+class ProofGraphTests(unittest.TestCase):
+    @staticmethod
+    def roots(*names):
+        return {name: {"proof": f"@{name}", "proof_module": f"Lib.{name}"} for name in names}
+
+    def test_side_evidence_is_ordered_and_required_even_when_the_claim_is_proved(self):
+        route = Candidate(
+            "B", "fails", "excludes", ("A", "R"), "reverse",
+            domain=("D1", "D2"), applicability=("S",), hypotheses=("H",), modules=("Lib.Rule",),
+        )
+        names = ("A", "R", "D1", "D2", "S", "H")
+        roots = self.roots(*names)
+        proof = select([route], roots, expectations={})["B"]
+        self.assertEqual([part.term for part in proof.parts], [f"@{name}" for name in names])
+        self.assertEqual(set(proof.modules), {"Lib.Rule", *(f"Lib.{name}" for name in names)})
+        for name in names:
+            with self.subTest(missing=name):
+                incomplete = {key: entry for key, entry in roots.items() if key != name}
+                self.assertNotIn("B", select([route], incomplete, expectations={}))
+        for condition in ("domain", "applicability", "hypotheses"):
+            with self.subTest(gap=condition):
+                blocked = replace(route, **{condition: None})
+                self.assertNotIn("B", select([blocked], roots, expectations={}))
+
+    def test_only_usable_terms_and_imports_are_roots(self):
+        step = Candidate("B", "holds", "implies", ("A", "R"))
+        roots = self.roots("A", "R")
+        for entry in ({"proof": "@A"}, {"proof_module": "Lib.A"}, {"proof": "", "proof_module": "Lib.A"}):
+            self.assertNotIn("B", select([step], roots | {"A": entry}, expectations={}))
+        roots["A"]["proof_module"] = ["Lib.A", "Lib.Common"]
+        self.assertIn("Lib.Common", select([step], roots, expectations={})["B"].modules)
+
+    def test_rank_prefers_hand_then_complete_legacy_then_fewer_steps_then_stable_ids(self):
+        roots = self.roots("base", "z", "a")
+        old = Candidate("goal", "holds", "implies", ("middle", "base"), legacy=True)
+        via = Candidate("middle", "holds", "specialization", ("z", "base"), legacy=True)
+        direct = Candidate("goal", "holds", "new", ("a",))
+        for order in permutations([old, via, direct]):
+            self.assertEqual(select(order, roots, expectations={})["goal"].route, old)
+            hand = roots | self.roots("goal")
+            self.assertEqual(select(order, hand, expectations={})["goal"].term, "@goal")
+        self.assertEqual(select([direct, old], roots, expectations={})["goal"].route, direct)
+        shorter = replace(via, target="goal")
+        tie = replace(shorter, premises=("a", "base"))
+        for order in permutations([old, via, shorter, tie]):
+            self.assertEqual(select(order, roots, expectations={})["goal"].route, tie)
+
+    def test_shared_steps_can_make_a_longer_subproof_the_best_joint_proof(self):
+        # Left alone is cheaper via X. Together with Right it can reuse both
+        # S and T. A search that keeps only the cheapest proof of Left misses this.
+        paths = [
+            Candidate("X", "holds", "step", ("base",)),
+            Candidate("S", "holds", "step", ("base",)),
+            Candidate("T", "holds", "step", ("S",)),
+            Candidate("Left", "holds", "step", ("X",)),
+            Candidate("Left", "holds", "step", ("T",)),
+            Candidate("Right", "holds", "step", ("T",)),
+            Candidate("Goal", "holds", "join", ("Right", "Left")),
+        ]
+        for order in (paths, reversed(paths)):
+            proofs = select(order, self.roots("base"), expectations={})
+            self.assertEqual(proofs["Left"].route.premises, ("X",))
+            joint = proofs["Goal"]
+            self.assertEqual(joint.parts[1].route.premises, ("T",))
+            self.assertEqual({s.target for s in joint.steps}, {"Goal", "Left", "Right", "S", "T"})
+
+    def test_a_multi_premise_cycle_must_have_an_independent_exit(self):
+        roots = self.roots("R")
+        loop = [
+            Candidate("A", "holds", "join", ("B", "R")),
+            Candidate("B", "holds", "step", ("A",)),
+            Candidate("B", "holds", "step", ("R",), domain=("B",)),
+        ]
+        self.assertEqual(set(select(loop, roots, expectations={})), {"R"})
+        exit_step = Candidate("B", "holds", "step", ("R",))
+        for order in permutations([*loop, exit_step]):
+            selected = select(order, roots, expectations={})
+            self.assertEqual(selected["B"].route, exit_step)
+            self.assertEqual(selected["A"].steps, {loop[0], exit_step})
+
+    def test_a_contrary_comparison_never_proves_a_downstream_target(self):
+        wrong = Candidate("X", "holds", "step", ("a",))
+        right = Candidate("X", "fails", "step", ("z",))
+        goal = Candidate("Y", "fails", "step", ("X",))
+        roots = self.roots("a", "z")
+        candidates = [wrong, right, goal]
+        with self.assertRaisesRegex(ValueError, "conflicting conclusions for X"):
+            select(candidates, roots, expectations={})
+        stated = {"X": "fails", "Y": "fails"}
+        result = select(candidates, roots, expectations=stated)
+        self.assertEqual(result["Y"].parts[0].route, right)
+        self.assertNotIn("Y", select([wrong, goal], roots, expectations=stated))
+        # A focused search need not enumerate unrelated branches.
+        other = replace(goal, target="Other", premises=("z",))
+        result = select([*candidates, other], roots, expectations={}, targets=["Other"])
+        self.assertEqual(result["Other"].route, other)
+        self.assertNotIn("X", result)
 
 
 class RegistrationTests(unittest.TestCase):

@@ -521,6 +521,7 @@ class ReachedReceiptTests(unittest.TestCase):
             "lean-toolchain",
             "lake-manifest.json",
             "tasks/generate.py",
+            "tasks/proof_graph.py",
             "verifier/check.py",
             "verifier/Compare.lean",
         ):
