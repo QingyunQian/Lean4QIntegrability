@@ -179,6 +179,12 @@ general = "XXZ.zeroField"
 
 [[specialization]]
 model = "XXZ"
+condition = "xx"
+boundary = "periodic"
+general = "XXZ.zeroFieldEasyPlane"
+
+[[specialization]]
+model = "XXZ"
 condition = "xxx"
 boundary = "periodic"
 general = "XXZ.zeroField"

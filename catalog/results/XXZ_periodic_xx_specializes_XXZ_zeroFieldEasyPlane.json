@@ -1,0 +1,29 @@
+{
+  "target": "XXZ_periodic_xx_specializes_XXZ_zeroFieldEasyPlane",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "a8344869d81368e72d515159e32786c22635c31a44529404c7b05407136cac64",
+  "proof_sha256": "4f03ffc3146223b7bc0ef2baf8b8f9193f6eb16d3172d27e735c367be2529ff7",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 165.85,
+  "boundary": "periodic",
+  "condition": "xx",
+  "general_condition": "zeroFieldEasyPlane",
+  "general_model": "XXZ",
+  "kind": "specialization",
+  "model": "XXZ",
+  "module": "Lean4QIntegrability.Tasks.Specializations.XXZ",
+  "statement": "Tasks.Specializations.XXZ.periodic.xx_to_XXZ_zeroFieldEasyPlane",
+  "proof_module": "Lean4QIntegrability.Results.XXZ.Specializations",
+  "proof": "Lean4QIntegrability.Results.XXZ.Specializations.periodicXXToZeroFieldEasyPlane",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
