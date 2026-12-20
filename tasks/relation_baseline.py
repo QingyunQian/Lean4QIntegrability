@@ -6,13 +6,18 @@ without this script, copy just this file into its tasks/ directory first.
     python3 tasks/relation_baseline.py > /tmp/before.json
     python3 tasks/relation_baseline.py --summary
     python3 tasks/relation_baseline.py --compare /tmp/before.json
+    python3 tasks/relation_baseline.py --reconcile /tmp/before.json --replay /tmp/full.json
 
 Comparison exits 1 on differences, 0 on equality. This read-only inventory
 does not check the files on disk against the generator or replay receipts.
+Reconcile lists each target and flags losses or changed claims. Without a
+replay report this is only an inventory. Supply the report of a full run
+of check_core.py --receipts at this clean HEAD to check every outcome.
 """
 
 import argparse
 import json
+import subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -168,6 +173,84 @@ def compare(before, after):
     return changes
 
 
+def replay_problems(report, proved, commit, tree):
+    """A plan, a draft, another revision or a subset cannot cover this checkout."""
+    expected = {
+        "mode": "replay", "status": "passed", "commit": commit, "tree": tree,
+        "dirty": False, "base": None, "proved": len(proved),
+        "deferred": [], "failed": [], "missing": [], "not_run": [], "orphans": [],
+    }
+    for field, value in expected.items():
+        if type(report.get(field)) is not type(value) or field not in report or report[field] != value:
+            yield field
+    selected = report.get("selected")
+    if not isinstance(selected, list) or sorted(selected) != sorted(proved):
+        yield "selected"
+    results = report.get("results", {})
+    if not isinstance(results, dict) or any(not isinstance(r, dict) for r in results.values()):
+        raise ValueError("expected replay results keyed by target")
+    if results.keys() != proved.keys():
+        yield "results"
+    for name, result in results.items():
+        if result.get("matched") is not True:
+            yield f"results.{name}.matched"
+
+
+def reconcile(before, after, replay=None, *, commit=None, tree=None):
+    """Account for each old and new target, including targets still awaiting proof."""
+    delta = compare(before, after)
+    old, new = before["targets"], after["targets"]
+    stored, current = before["receipts"], after["receipts"]
+    proved = after["proofs"]
+    added = new.keys() - old.keys()
+    problems = {
+        "lost_targets": sorted(old.keys() - new.keys()),
+        "lost_proofs": sorted(before["proofs"].keys() - proved.keys()),
+        "lost_receipts": sorted(stored.keys() - current.keys()),
+        "changed_targets": sorted(delta.get("targets", {}).get("changed", {})),
+        "changed_challenges": sorted(
+            name for name in stored.keys() & current.keys()
+            if stored[name]["challenge_sha256"] != current[name]["challenge_sha256"]
+        ),
+        "missing_receipts": sorted(proved.keys() - current.keys()),
+        "orphan_receipts": sorted(current.keys() - proved.keys()),
+        "wrong_receipt_target": sorted(k for k, r in current.items() if r.get("target") != k),
+    }
+    outcomes = {}
+    if replay is not None:
+        problems["replay"] = sorted(replay_problems(replay, proved, commit, tree))
+        outcomes = replay.get("results", {})
+    rows = {}
+    for name in old.keys() | new.keys() | stored.keys() | current.keys():
+        rows[name] = {
+            "category": new.get(name, old.get(name, {})).get("category"),
+            "before": before["proofs"].get(name, {}).get("source"),
+            "after": proved.get(name, {}).get("source"),
+            "changes": [
+                part for part in ("targets", "proofs", "receipts")
+                if before[part].get(name) != after[part].get(name)
+            ],
+            "challenge_before": stored.get(name, {}).get("challenge_sha256"),
+            "challenge_after": current.get(name, {}).get("challenge_sha256"),
+            "matched": outcomes.get(name, {}).get("matched"),
+        }
+    problems = {k: v for k, v in problems.items() if v}
+    status = "inventory" if replay is None else "reconciled"
+    return {
+        "status": "failed" if problems else status,
+        "commit": commit, "tree": tree,
+        "before": before["summary"], "after": after["summary"],
+        "added": sorted(added),
+        "new_corollaries": sorted(k for k in added if new[k]["category"] == "corollary"),
+        "migrations": sorted(
+            k for k, r in rows.items()
+            if r["category"] == "registered" and r["before"] == "registered" and r["after"] == "composed"
+        ),
+        "problems": problems,
+        "targets": rows,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -179,16 +262,40 @@ def main():
     mode.add_argument(
         "--compare", type=Path, metavar="FILE", help="compare with a saved snapshot"
     )
+    mode.add_argument(
+        "--reconcile", type=Path, metavar="FILE", help="account for a saved baseline target by target"
+    )
+    parser.add_argument(
+        "--replay", type=Path, metavar="FILE", help="with --reconcile, require a complete replay report"
+    )
     args = parser.parse_args()
+    if args.replay and not args.reconcile:
+        parser.error("--replay requires --reconcile")
     try:
         data = snapshot(generate.ROOT)
         if args.compare:
             data = compare(json.loads(args.compare.read_text(encoding="utf-8")), data)
+        elif args.reconcile:
+            before = json.loads(args.reconcile.read_text(encoding="utf-8"))
+            if args.replay:
+                report = json.loads(args.replay.read_text(encoding="utf-8"))
+                if not isinstance(report, dict):
+                    raise ValueError("expected a JSON replay report")
+                if subprocess.check_output(["git", "status", "--porcelain"], cwd=generate.ROOT):
+                    raise ValueError("replay reconciliation requires a clean checkout")
+                commit, tree = subprocess.check_output(
+                    ["git", "rev-parse", "HEAD", "HEAD^{tree}"], cwd=generate.ROOT, text=True
+                ).splitlines()
+                data = reconcile(before, data, report, commit=commit, tree=tree)
+            else:
+                data = reconcile(before, data)
         elif args.summary:
             data = data["summary"]
-    except (OSError, TypeError, ValueError) as error:
+    except (OSError, TypeError, ValueError, KeyError, subprocess.CalledProcessError) as error:
         parser.error(str(error))
     print(json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False))
+    if args.reconcile:
+        return int(data["status"] == "failed")
     return 1 if args.compare and data else 0
 
 

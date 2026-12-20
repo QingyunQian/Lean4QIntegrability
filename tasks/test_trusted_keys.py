@@ -27,6 +27,7 @@ VERIFYING = {
     "scope",
     "model-review",
     "criterion-review",
+    "lean",
     "lean-review",
     "knowledge",
     "relations",

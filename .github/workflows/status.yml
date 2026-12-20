@@ -206,12 +206,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       # Installs the pinned toolchain, fetches the mathlib cache, then builds.
       - uses: leanprover/lean-action@v1
         with:
           build-args: "--wfail"
-      - name: Check generated binary and ternary cover proofs in a fresh catalog
-        run: python3 tasks/test_cover_lean.py
+      - name: Verify binary and ternary covers from registration to the bilingual pages and site
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          keys=$(python3 tasks/trusted_keys.py --event "$EVENT")
+          eval "$keys"
+          python3 tasks/test_cover_lean.py
   lean-review:
     needs: [scope, bilingual-docs, model-format, references, model-review, criterion-review, relations, status]
     if: ${{ success() && needs.scope.outputs.lean_review != 'false' }}
