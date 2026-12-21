@@ -4,23 +4,37 @@
   "toolchain": "leanprover/lean4:v4.36.0",
   "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
   "challenge_sha256": "d5855aa76c01b86a30aa6f52924a854ee5c360edefaa5098c34e9455e67ddbac",
-  "proof_sha256": "a1c4032bc0fc548dd0f60a790f90c4a10cdde8def6d4346db4453ce4b58e9fa1",
+  "proof_sha256": "7c28c2436095c4dc30e8a5a33e0ff6ba4a02851de9acbf057733c20dee086413",
   "checks": [
     "compareAt",
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 371.42,
+  "seconds": 174.53,
   "boundary": "openFree",
   "condition": "rankTwoDifferentKernels",
   "criterion": "LocalConservedQuantityHierarchy",
   "expectation": "fails",
   "model": "SpinHalfNearestNeighbor",
-  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy",
+  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.OpenFree",
   "scientific_status": "explicit_witness",
   "statement": "Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.openFree.rankTwoDifferentKernels",
-  "proof_module": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.OpenFullRankAndDiffKernels",
-  "proof": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.openRankTwoDifferentKernels",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.Basic",
+    "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.Basic",
+    "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.OpenFullRankAndDiffKernels"
+  ],
+  "proof": "let result := (Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.openRankTwoDifferentKernels); Claim.excludeOn result (Criterion.Excludes.symm (Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.openFree)) (fun _ _ => trivial) (fun \u03b8 h => (Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.openFree).2 _ ((fun _ _ => trivial) \u03b8 h) (result.applicable \u03b8 h))",
+  "derived": {
+    "dependencies": [
+      "SpinHalfNearestNeighbor_NoHigherLocalCharges_openFree_rankTwoDifferentKernels",
+      "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree",
+      "LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges_openFree"
+    ],
+    "from": "SpinHalfNearestNeighbor_NoHigherLocalCharges_openFree_rankTwoDifferentKernels",
+    "relation": "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree"
+  },
   "rejected_controls": [
     "sorryAx",
     "unreviewedAssumption",
