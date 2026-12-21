@@ -1,0 +1,40 @@
+{
+  "target": "RegularTwoParameterRMatrixScopeLEReshetikhinCondition_periodic",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "6f00e761c0189d654218eaf565e6072d5427cce07123ff2aafda14b1cdcfbc1f",
+  "proof_sha256": "e5211f367e4a5d9b5f83fd46ed903937c56a8ab480a18de760950078a8560951",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 384.75,
+  "boundary": "periodic",
+  "criteria": [
+    "RegularTwoParameterRMatrix",
+    "ReshetikhinCondition"
+  ],
+  "domain": {
+    "boundaries": [
+      "periodic"
+    ],
+    "kind": "universal"
+  },
+  "extra_hypotheses": false,
+  "from": "RegularTwoParameterRMatrix",
+  "hypothesis": null,
+  "kind": "scope_le",
+  "module": "Lean4QIntegrability.Tasks.Relations.RegularTwoParameterRMatrixScopeLEReshetikhinCondition",
+  "relation": "RegularTwoParameterRMatrixScopeLEReshetikhinCondition",
+  "statement": "Tasks.Relations.RegularTwoParameterRMatrixScopeLEReshetikhinCondition.periodic",
+  "to": "ReshetikhinCondition",
+  "proof_module": "Lean4QIntegrability.Results.Relations.RegularTwoParameterRMatrixScopeLEReshetikhinCondition.Basic",
+  "proof": "Lean4QIntegrability.Results.Relations.RegularTwoParameterRMatrixScopeLEReshetikhinCondition.periodic",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
