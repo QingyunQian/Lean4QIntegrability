@@ -1,2 +1,0 @@
-proof_module = "Lean4QIntegrability.Results.SpinOneNearestNeighbor.NoHigherLocalCharges.OpenFree"
-proof = "Lean4QIntegrability.Results.SpinOneNearestNeighbor.NoHigherLocalCharges.openFreeFreeSpins"
