@@ -41,7 +41,7 @@ from expected_results import (
     default_target,
     load_all,
 )
-from proof_graph import candidate, select
+from proof_graph import candidate, independent_inputs, select
 from relations import (
     RELATIONS,
     RESERVED,
@@ -170,32 +170,28 @@ def proofs(root):
 
 def derivations(root=None):
     """Every conclusion that a registered relation carries from a final expected result."""
-    root = root or ROOT
-    entries, specializations = registered(root)
-    return derive(
-        entries,
-        specializations,
-        criterion_relations(root / "catalog" / "knowledge"),
-        criterion_boundaries(root / "catalog" / "criteria"),
-    )
+    _, _, _, _, found = _results(root or ROOT)
+    return found
 
 
 def compose(index, rows, models, registered_results, registered_proofs):
-    """Supply proofs only for stated results. A bare registration for an
-    unstated relation cannot provide evidence, even as a side condition.
+    """Supply proofs for stated results and return independent cover eliminations.
+
+    A bare registration for an unstated relation or result cannot provide
+    evidence, even as a side condition.
     """
     stated = set(index) | {row["target"] for row in rows if row.get("statement")}
-    paths = {
-        trial.candidate: trial
-        for trial in trials(index, rows, models, registered=registered_results)
-        if trial.target in index and trial.candidate.dependencies is not None
-    }
-    selected = select(
-        paths,
-        {name: entry for name, entry in registered_proofs.items() if name in stated},
-        expectations={target: entry["expectation"] for target, entry in index.items()},
-        targets=index,
-    )
+    paths, covers = {}, []
+    for trial in trials(index, rows, models, registered=registered_results):
+        if trial.candidate.dependencies is None:
+            continue
+        if trial.target in index:
+            paths[trial.candidate] = trial
+        if trial.branches:
+            covers.append(trial)
+    roots = {name: entry for name, entry in registered_proofs.items() if name in stated}
+    expectations = {target: entry["expectation"] for target, entry in index.items()}
+    selected = select(paths, roots, expectations=expectations, targets=index)
 
     def term(proof):
         if proof.term is not None:
@@ -208,11 +204,25 @@ def compose(index, rows, models, registered_results, registered_proofs):
         if not proof or not proof.route:
             continue
         route = proof.route
-        source, relation = route.premises
-        via = {"from": source, "relation": relation}
-        if route.dependencies != route.premises:
+        via = {"from": route.premises[0], "relation": route.premises[-1]}
+        if route.rule == "covers" or route.dependencies != route.premises:
             via["dependencies"] = list(route.dependencies)
         entry.update(derived=via, proof=term(proof), proof_modules=list(proof.modules))
+
+    # For discovery, every input must already have a proof without the
+    # proposed goal. Apply the same test to comparisons against existing
+    # results, where a hand-written goal might itself prove an exclusion.
+    complete = {}
+    for trial in covers:
+        goal = trial.target
+        inputs = (
+            independent_inputs(goal, trial.inputs, paths, roots, expectations)
+            if goal in index else selected
+        )
+        if all(name in inputs for name in trial.inputs):
+            key = (trial.region.model, trial.criterion, trial.region.condition, trial.region.boundary)
+            complete.setdefault((key, trial.step.relation), trial)
+    return complete
 
 
 # Keep the Lean names stable while letting a proof import only the boundary it
@@ -231,9 +241,8 @@ def statement_module(model, criterion, boundary):
     return namespace
 
 
-def render(root=None, *, rows=None):
-    """The propositions of the expected results: the registered ones and their corollaries."""
-    root = root or ROOT
+def _results(root, rows=None):
+    """Resolve expectation comparisons and statement discovery together."""
     models, criteria = catalog("models", root), catalog("criteria", root)
     entries, specializations = registered(root)
     grouped = defaultdict(lambda: defaultdict(dict))
@@ -310,7 +319,43 @@ def render(root=None, *, rows=None):
         }
     if rows is None:
         rows = relations(root)[2]
-    compose(index, rows, models, registered_results, proofs(root))
+    registrations = proofs(root)
+    # Unlike legacy corollaries, cover conclusions need independent proof
+    # terms before a new target can enter the graph. Only finitely many
+    # named regions and branches occur in the comparisons above.
+    while True:
+        complete = compose(index, rows, models, registered_results, registrations)
+        size = len(index)
+        for item in found:
+            if item["via"]["kind"] != "covers":
+                continue
+            key, relation = item["key"], item["via"]["target"]
+            trial = complete.get((key, relation))
+            if trial is None or (key in names and names[key] not in index):
+                # Keep a draft or an unformalized registration out of discovery.
+                continue
+            item["needs"] = []
+            item["chain"] = list(trial.step.domain.chain)
+            item["modules"] = list(trial.candidate.modules)
+            if trial.target in index:
+                continue
+            stated = state(key, "holds")
+            if stated:
+                index[trial.target] = stated | {
+                    "scientific_status": None,
+                    "derived": {
+                        "from": trial.source, "relation": relation,
+                        "dependencies": list(trial.inputs),
+                    },
+                }
+        if len(index) == size:
+            return models, criteria, grouped, index, found
+
+
+def render(root=None, *, rows=None):
+    """The propositions of the expected results: the registered ones and their corollaries."""
+    root = root or ROOT
+    models, criteria, grouped, index, _ = _results(root, rows)
     files = {}
     exports = defaultdict(list)
     for (model, criterion, module), targets in grouped.items():

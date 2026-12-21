@@ -599,13 +599,22 @@ def derived_state(t, tasks, models, criteria, proof_of, index):
                 "routes": [],
             },
         )
-        row["routes"].append(
-            {"source": name(item["source"]), "via": item["via"], "needs": item["needs"]}
-        )
+        route = {"source": name(item["source"]), "via": item["via"], "needs": item["needs"]}
+        if item.get("opposing"):
+            row["opposing"] = item["opposing"]
+        if "sources" in item:
+            route["sources"] = [name(k) for k in item["sources"]]
+            route["chain"] = item.get("chain", ())
+        row["routes"].append(route)
     for row in rows.values():
         # A route that needs nothing settles the conclusion; the others only suggest it.
         free = [route for route in row["routes"] if not route["needs"]]
         row["needs"] = [] if free else row["routes"][0]["needs"]
+        # A cover can disagree with a specialized corollary too. It
+        # never adds a second result to the site under that name.
+        if row.get("opposing"):
+            row["verdict"] = "conflict" if free else "conditional"
+            continue
         agrees = row["registered"] == row["expectation"]
         if row["registered"] is not None:
             row["verdict"] = (
@@ -698,6 +707,20 @@ def path_rows(t, index):
                     label = t("Proved contradiction", "已证矛盾")
             elif path["gaps"]:
                 note = t("Missing ", "待补 ") + t(", ", "、").join(map(gap_text, path["gaps"]))
+            if path.get("branches"):
+                details = t(", ", "、").join(
+                    f"`{b['criterion']}` `{b['expectation']}`" for b in path["branches"] if b["source"]
+                )
+                current = report.get("current_proof") or {}
+                selected = current.get("derived", {}).get("dependencies") == list(path["inputs"])
+                note = " ".join(filter(None, [
+                    t("Selected cover.", "已选用此覆盖。") if selected else "",
+                    t("The stated values rule out every branch.", "已有取值排除了全部分支。")
+                    if path["status"] == "conflict" else "",
+                    t(f"Cover exclusions on this subdomain ({details}).",
+                      f"覆盖在该子域上需排除的分支（{details}）。"),
+                    note,
+                ]))
             yield {
                 "model": report["model"],
                 "target": target,
@@ -1444,6 +1467,8 @@ def render(state, language="zh"):
         ),
     )
     needs = {
+        "cover": t("independent proofs of the cover, containment and all exclusions",
+                   "独立的覆盖、域包含及各分支排除证明"),
         "hypotheses": t(
             "the extra hypotheses hold on the whole subdomain", "额外前提在子域上处处成立"
         ),
@@ -1453,7 +1478,9 @@ def render(state, language="zh"):
     }
 
     def route(r):
-        text = f"`{r['source']}`" + t(" by ", " 经 ") + f"`{r['via']['target']}`"
+        sources = sep.join(f"`{name}`" for name in r.get("sources", [r["source"]]))
+        steps = (r["via"]["target"], *r.get("chain", ()))
+        text = sources + t(" by ", " 经 ") + sep.join(f"`{name}`" for name in steps)
         if r["needs"]:
             text += parentheses(
                 t("needs: ", "还需要：") + sep.join(needs[n] for n in r["needs"])
@@ -1467,6 +1494,9 @@ def render(state, language="zh"):
 
     def verdict(d):
         registered = f"`{d['registered']}`"
+        if d["verdict"] == "conflict" and (expected := d.get("opposing")):
+            return t(f"Conflicting expectations (corollary `{expected}`)",
+                     f"预期冲突（已有推论为 `{expected}`）")
         if d["verdict"] == "consistent":
             return t("Agrees with the registered ", "与登记一致：") + f"`{d['target']}`"
         if d["verdict"] == "conflict":
@@ -1480,6 +1510,8 @@ def render(state, language="zh"):
                 f"**前提待核对**：登记为 {registered}",
             )
         if d["verdict"] == "conditional":
+            if "cover" in d["needs"]:
+                return t("Awaiting independent proofs.", "待补独立证明。")
             if path_status.get((d["target"], d["expectation"])) == {"blocked"}:
                 return t("Not stated. See blocked paths below.", "未生成命题。见下方受阻路径。")
             return t(

@@ -141,6 +141,8 @@ def page_data(state, kinds, language):
                 "domain": row["domain"],
                 "routes": [
                     {"source": route["source"], "via": route["via"]["target"]}
+                    | ({"sources": route["sources"], "chain": route["chain"]}
+                       if "sources" in route else {})
                     for route in row["routes"]
                     if not route["needs"]
                 ],

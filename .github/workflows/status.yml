@@ -210,6 +210,8 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build-args: "--wfail"
+      - name: Check generated binary and ternary cover proofs in a fresh catalog
+        run: python3 tasks/test_cover_lean.py
   lean-review:
     needs: [scope, bilingual-docs, model-format, references, model-review, criterion-review, relations, status]
     if: ${{ success() && needs.scope.outputs.lean_review != 'false' }}

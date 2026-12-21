@@ -5,7 +5,7 @@ theorem of catalog/knowledge/ are both registered relations.  Each one states a
 Lean proposition of its own, which is proved and verified like the
 proposition of an expected result.  This module names those propositions, says
 what each still waits for, and carries the registered expected results along the
-implications, exclusions and specializations.
+implications, exclusions, specializations and covers.
 The generator supplies the mappings and the boundary scopes of the criteria.
 """
 
@@ -34,6 +34,7 @@ WITH_HYP = "Criterion.withHyp"
 # The systems of a model on one of its subdomains.
 RANGE = "Model.range"
 GRAMMAR = "Lean4QIntegrability.Core.Catalog.Relation"
+COVER = "Lean4QIntegrability.Core.Catalog.Cover"
 # No extra hypothesis: the predicate that every system satisfies.
 NO_HYPOTHESES = "(fun _ => True)"
 # Generated files of relations lie beside those of the models, so no model may use these IDs.
@@ -307,6 +308,25 @@ def relation_propositions(relation, criteria, models=None):
 # --- What the relations yield ---------------------------------------------------
 
 
+def eliminations(values, criteria, boundary):
+    """Group whole-region negative expectations, preserving the order of the cover.
+
+    With no survivors, compare each possible conclusion to its opposing value.
+    These comparisons never overwrite a negative expectation.
+    """
+    regions = sorted({
+        (model, condition)
+        for (model, criterion, condition, b), value in values.items()
+        if b == boundary and criterion in criteria and value in ("fails", "not_applicable")
+    })
+    for model, condition in regions:
+        keys = [(model, c, condition, boundary) for c in criteria]
+        remaining = [k for k in keys if values.get(k) not in ("fails", "not_applicable")]
+        if len(remaining) <= 1:
+            for goal in remaining or keys:
+                yield goal, tuple(k for k in keys if k != goal)
+
+
 def derive(tasks, specializations, relations, allowed_boundaries=None):
     """Carry the final expected results along the registered relations.
 
@@ -344,8 +364,8 @@ def derive(tasks, specializations, relations, allowed_boundaries=None):
                     [],
                 )
         for relation in relations:
-            # Only the original rules discover new propositions. Scoped trials
-            # separately look for proofs of propositions already stated.
+            # Only the original rules propagate bare expectations.
+            # Covers are handled separately after this queue settles.
             if "domain" in relation or relation["kind"] not in LEGACY_BINARY:
                 continue
             via = {
@@ -400,6 +420,34 @@ def derive(tasks, specializations, relations, allowed_boundaries=None):
             if not needs and key not in settled:
                 settled[key] = derived
                 queue.append((key, derived))
+    # No cover creates a negative premise. Compare only after all the
+    # specializations have landed. Even an exact domain needs nonemptiness:
+    # generate resolves this obligation from independent proofs, never receipts.
+    for relation in relations:
+        if relation["kind"] != "covers":
+            continue
+        criteria = relation["criteria"]
+        for boundary in relation["domain"]["boundaries"]:
+            if allowed_boundaries is not None and not all(
+                _allowed_on(allowed_boundaries.get(c), boundary) for c in criteria
+            ):
+                continue
+            for key, sources in eliminations(settled, criteria, boundary):
+                found.append({
+                    "key": key,
+                    "expectation": "holds",
+                    "source": sources[0],
+                    "sources": sources,
+                    "via": {
+                        "kind": "covers",
+                        "target": relation_target(relation["id"], boundary),
+                        "relation": relation["id"],
+                    },
+                    "needs": ["cover"],
+                    "registered": known.get(key),
+                    **({"opposing": settled[key]} if key not in known
+                       and settled.get(key) in ("fails", "not_applicable") else {}),
+                })
     return found
 
 
@@ -407,7 +455,7 @@ def corollaries(derivations):
     """Group unconditional routes to each unregistered target before stating it."""
     routes = {}
     for item in derivations:
-        if item["needs"] or item["registered"] is not None:
+        if item["needs"] or item["registered"] is not None or item.get("opposing"):
             continue
         key = item["key"]
         group = routes.setdefault(key, [])
@@ -451,6 +499,31 @@ def transfer(trial, terms):
     source = f"({inputs[trial.source]})"
     relation = f"({inputs[step.relation]})"
     match step.rule, step.direction, trial.expectation:
+        case "covers", "eliminate", "holds":
+            # The first excluded branch supplies nonemptiness. Keep the
+            # expected type explicit even inside another rule's let binding.
+            if not trial.statement:
+                raise ValueError(f"unstated cover conclusion {trial.target}")
+            member = step.domain.direct_member or f"{guard(step)} θ h"
+            cases = " | ".join("rfl" for _ in trial.branches)
+            proofs = []
+            for branch in trial.branches:
+                if branch.criterion == trial.criterion:
+                    proofs.append("exact .inl rfl")
+                    continue
+                term = "excluded" if branch.source == trial.source else f"({inputs[branch.source]})"
+                projection = {
+                    "fails": "satisfies θ hθ pos.2",
+                    "not_applicable": "outside θ hθ pos.1",
+                }[branch.expectation]
+                proofs.append(f"exact .inr fun θ hθ pos => {term}.{projection}")
+            return (
+                f"(let excluded := {source}; show {trial.statement} from "
+                f"Criterion.Covers.claim {relation} excluded.nonempty "
+                f"(by rintro _ ⟨θ, h, rfl⟩; exact {member}) "
+                "(by intro X hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx; "
+                f"rcases hx with {cases}; " + "; ".join(proofs) + "))"
+            )
         case "specialization", "general_to_special", value if value in SPECIALIZE:
             return f"{SPECIALIZE[value]} {source} {relation}"
         case "implies", "forward", "holds":

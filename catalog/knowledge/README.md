@@ -104,7 +104,7 @@ The definitions and hypothesis predicates that the proposition uses need a maint
 
 ### Covers
 
-A theorem whose statement is “for every chain family that a subdomain of a model takes, at least one of these criteria applies and holds” is registered as `covers`. It says that the criteria leave out no system of that subdomain. There can be more than two criteria. When the two criteria of a cover also have an `excludes` on the whole subdomain without extra hypotheses, exactly one of them applies and holds on that subdomain.
+A theorem whose statement is “for every chain family that a subdomain of a model takes, at least one of these criteria applies and holds” is registered as `covers`. It says that the criteria leave out no system of that subdomain. There can be more than two criteria. When the two criteria of a cover also have an `excludes` on the whole subdomain without extra hypotheses, exactly one of them applies and holds at each parameter choice. The choice of criterion can depend on the parameters.
 
 The “Scope” section of the document states the model, the subdomain and the boundaries, and the “Hypotheses” section says that there are no extra hypotheses.
 
@@ -135,7 +135,7 @@ boundaries = ["<boundary ID>"]
 
 **The domain is a registered subdomain.** `[relation.domain]` has no default: a cover without a domain would assert that every chain family satisfies one of the criteria. The domain is not written as a hypothesis predicate. It only refers to a subdomain that the model document already has. When a new domain is needed, first add a row to the subdomain table of the model document. [Model guide](../models/README.md) The boundaries are listed one by one, and the generator writes no proposition on a boundary that is not listed. Register only one cover for the same criteria on the same subdomain per boundary. Subdomains of different sizes can each have a cover.
 
-**The generated proposition.** Once every criterion and the model have Lean declarations on a listed boundary and the subdomain has a Lean predicate, the generator writes `Tasks.Relations.<id>.<boundary>` on that boundary. It is a `Criterion.Covers [C₁, …, Cₙ] (Model.range M D)`. When the subdomain has a registered size set, $M$ is the model that `Model.restrictSizes` gives. The verification target, the place of the proof and the approval requirements are the same as above, and the definitions that need approval are `Criterion.Covers`, `Model.range` and, when used, `Model.restrictSizes`. Scripts do not carry expected results along a cover yet.
+**The generated proposition.** Once every criterion and the model have Lean declarations on a listed boundary and the subdomain has a Lean predicate, the generator writes `Tasks.Relations.<id>.<boundary>` on that boundary. It is a `Criterion.Covers [C₁, …, Cₙ] (Model.range M D)`. When the subdomain has a registered size set, $M$ is the model that `Model.restrictSizes` gives. The verification target, the place of the proof and the approval requirements are the same as above, and the definitions that need approval are `Criterion.Covers`, `Model.range` and, when used, `Model.restrictSizes`. The generator can apply a cover to a named nonempty subdomain on the same boundary when it proves containment and excludes every other branch throughout that subdomain. See [How relations carry conclusions](../../tasks/registry/relations/README.md).
 
 ## Recorded theorems
 

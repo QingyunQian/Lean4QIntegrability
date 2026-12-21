@@ -34,5 +34,13 @@ for (const label of ['Blocked', '受阻']) {
       if (SITE.source && receipt) assert.ok(body.includes(SITE.source + '/' + receipt));
     }
   }
+  const route = {sources: ['negativeA', 'negativeC'], via: 'chosenCover', chain: ['containment']};
+  const proof = detail({...RES[0], routes: [route]});
+  let position = -1;
+  for (const name of [...route.sources, route.via, ...route.chain]) {
+    const next = proof.indexOf('<code>' + name + '</code>');
+    assert.ok(next > position);
+    position = next;
+  }
   elements.lang.onclick();
 }

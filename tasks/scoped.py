@@ -12,7 +12,7 @@ from functools import cached_property
 
 from expected_results import default_target
 from proof_graph import Candidate
-from relations import GRAMMAR
+from relations import COVER, GRAMMAR, eliminations
 
 COMPOSITION = "Lean4QIntegrability.Core.Catalog.Composition"
 # In a pointwise scope proof Lean needs the equality at the outer θ before
@@ -111,6 +111,13 @@ class Step:
 
 
 @dataclass(frozen=True)
+class Branch:
+    criterion: str
+    source: str | None
+    expectation: str | None
+
+
+@dataclass(frozen=True)
 class Trial:
     target: str
     expectation: str
@@ -120,6 +127,9 @@ class Trial:
     step: Step
     applicability: tuple[Step, ...] | None = ()
     legacy: bool = False
+    branches: tuple[Branch, ...] = ()
+    statement: str | None = None
+    module: str | None = None
 
     @property
     def steps(self):
@@ -134,9 +144,15 @@ class Trial:
         )
 
     @property
+    def premises(self):
+        if self.branches:
+            return (*(b.source for b in self.branches if b.source), self.step.relation)
+        return (self.source, self.step.relation)
+
+    @property
     def inputs(self):
         """Known premises, including those of an incomplete trial."""
-        return (self.source, self.step.relation, *self.step.domain.chain, *self.scope_inputs)
+        return (*self.premises, *self.step.domain.chain, *self.scope_inputs)
 
     @cached_property
     def candidate(self):
@@ -146,11 +162,18 @@ class Trial:
         needs_composition = step.rule in ("scope_le", "same_scope") or any(
             s.domain.chain for s in self.steps
         )
+        modules = (COMPOSITION,) if needs_composition else (GRAMMAR,)
+        if self.branches:
+            modules = (COVER,)
+            if needs_composition:
+                modules += (COMPOSITION,)
+            if self.module:
+                modules += (self.module,)
         return Candidate(
             self.target,
             self.expectation,
             step.rule,
-            (self.source, step.relation),
+            self.premises,
             step.direction,
             domain=step.domain.chain if step.domain.witness else None,
             applicability=(
@@ -159,7 +182,7 @@ class Trial:
                 else None
             ),
             hypotheses=None if any(s.extra_hypotheses for s in self.steps) else (),
-            modules=(COMPOSITION,) if needs_composition else (GRAMMAR,),
+            modules=modules,
             legacy=self.legacy,
         )
 
@@ -212,6 +235,7 @@ def trials(results, rows, models, *, registered=()):
 
     generalizations = defaultdict(list)
     specializations = defaultdict(list)
+    covers = []
     relations = defaultdict(list)
     scope = defaultdict(list)
     for row in sorted(rows, key=lambda r: r["target"] or ""):
@@ -219,6 +243,10 @@ def trials(results, rows, models, *, registered=()):
             continue
         identities[row["target"]] = None
         if row["kind"] == "covers":
+            # A legacy cover has no domain field in the index. Its model
+            # and condition remain mandatory: never read it as universal.
+            domain = {"kind": "model", "model": row["model"], "condition": row["condition"]}
+            covers.append(row | {"domain": domain})
             continue
         if row["kind"] == "specialization":
             special = Region.of(row, models)
@@ -249,6 +277,24 @@ def trials(results, rows, models, *, registered=()):
                 for step in steps(region, row, direction):
                     for tail in applicable(region, end, goal, seen | {end}):
                         yield (step, *tail)
+
+    values = {
+        (r["model"], r["criterion"], r["condition"], r["boundary"]): r["expectation"]
+        for r in results.values()
+    }
+    for row in covers:
+        for key, sources in eliminations(values, row["criteria"], row["boundary"]):
+            model, criterion, condition, boundary = key
+            region = Region.of({"model": model, "condition": condition, "boundary": boundary}, models)
+            goal = target(region, criterion)
+            result = results.get(goal, {})
+            excluded = {k[1]: Branch(k[1], names[region, k[1]], values[k]) for k in sources}
+            branches = tuple(excluded.get(c, Branch(c, None, None)) for c in row["criteria"])
+            for step in steps(region, row, "eliminate"):
+                yield Trial(
+                    goal, "holds", names[region, sources[0][1]], region, criterion, step,
+                    branches=branches, statement=result.get("statement"), module=result.get("module"),
+                )
 
     for source, result in sorted(results.items()):
         region = Region.of(result, models)
