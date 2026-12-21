@@ -150,6 +150,7 @@ boundaries = ["<boundary ID>"]
 | [单射性条件下参数化 Reshetikhin 条件蕴含对易局域守恒量层级](parametrized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.zh.md) | 若给定链族的严格两格点相互作用满足单射性，且 $1\in S$ 时 $H_1$ 自伴，则对每个 $n\ge3$，在每个允许链长 $N\ge2n$ 上可取确切范围为 $n$ 的局域守恒量，各阶在同一条周期链上两两对易。 |
 | [单射性条件下 Reshetikhin 条件蕴含对易局域守恒量层级](reshetikhin_condition_implies_local_conserved_quantity_hierarchy.zh.md) | 若严格两格点相互作用满足双侧单射性，且 $1\in S$ 时 $H_1$ 自伴，则 Reshetikhin 条件在每个允许的周期环上给出覆盖所有确切范围 $3\le n\le\lfloor N/2\rfloor$ 的一组彼此对易的自伴守恒量。 |
 | [双参数正则 R 矩阵蕴含参数化 Reshetikhin 条件](regular_two_parameter_r_matrix_implies_parametrized_reshetikhin_condition.zh.md) | 对于周期链，`RegularTwoParameterRMatrix` 蕴含 `ParametrizedReshetikhinCondition`，无额外前提。 |
+| [正则双参数 R 矩阵判据的适用范围包含于 Reshetikhin 条件的适用范围](regular_two_parameter_r_matrix_scope_le_reshetikhin_condition.zh.md) | 周期链上 `RegularTwoParameterRMatrix` 适用时，`ReshetikhinCondition` 也适用。 |
 | [Reshetikhin 条件蕴含参数化 Reshetikhin 条件](reshetikhin_condition_implies_parametrized_reshetikhin_condition.zh.md) | 对于周期链，`ReshetikhinCondition` 经由常密度曲线蕴含 `ParametrizedReshetikhinCondition`，无额外前提。 |
 | [参数化 Reshetikhin 条件与普通 Reshetikhin 条件的适用范围相同](parametrized_reshetikhin_condition_same_scope_reshetikhin_condition.zh.md) | 在周期边界下，`ParametrizedReshetikhinCondition` 与 `ReshetikhinCondition` 适用于完全相同的链族。 |
 | [广义 Reshetikhin 条件蕴含确切范围为三的局域守恒量](generalized_reshetikhin_condition_implies_three_local_conserved_quantity.zh.md) | 对于周期链，`GeneralizedReshetikhinCondition` 蕴含 `ThreeLocalConservedQuantity`，无额外前提。 |
