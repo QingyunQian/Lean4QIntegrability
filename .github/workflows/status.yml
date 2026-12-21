@@ -174,14 +174,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Check criterion format and relation domains
-        env:
-          EVENT: ${{ github.event_name }}
-        run: |
-          if [[ "$EVENT" == "pull_request" ]]; then
-            python3 tasks/check_criteria.py --base HEAD^1
-          else
-            python3 tasks/check_criteria.py
-          fi
+        run: python3 tasks/check_criteria.py
       - run: python3 -m unittest discover -s tasks -p test_check_criteria.py
       - run: python3 -m unittest discover -s tasks -p test_criterion_review.py
       - name: Verify signed criterion reviews

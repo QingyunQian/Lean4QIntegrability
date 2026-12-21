@@ -277,7 +277,10 @@ def main():
         run(root, "tasks/generate.py", "--check")
         index = generate.targets(root)
         assert "Demo_B_periodic_full" not in index and "Demo_C_periodic_full" not in index
-        assert "Demo_B_periodic_empty" not in index
+        # The registrations alone state the conclusion on the empty subdomain. No
+        # proof reaches it: its specialization would need a parameter there.
+        assert index["Demo_B_periodic_empty"]["expectation"] == "holds"
+        assert "proof" not in index["Demo_B_periodic_empty"]
         assert index["Demo_C_periodic_other"]["scientific_status"] == "conjecture"
         survey = explain.Survey(root, index=index)
         for name, dependencies in COVERS.items():

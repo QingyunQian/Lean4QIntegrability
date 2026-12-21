@@ -2,6 +2,9 @@ id = "SpinHalfNearestNeighbor"
 module = "Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Conditions"
 description = "Spin-1/2 chain with arbitrary uniform real oriented exchange and a uniform magnetic field."
 
+# The subdomain that holds at every parameter.
+whole = "all"
+
 [boundaries]
 periodic = "SpinHalfNearestNeighbor.periodic"
 openFree = "SpinHalfNearestNeighbor.openFree"

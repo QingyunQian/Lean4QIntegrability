@@ -22,7 +22,8 @@ KINDS = {
     "same_scope": "Criterion.SameScopeOn",
     "covers": "Criterion.Covers",
 }
-LEGACY_BINARY = ("implies", "excludes")
+# The two kinds whose definitions take the criteria before the guard.
+ENDS_FIRST = ("implies", "excludes")
 SYMMETRIC = ("excludes", "same_scope")
 KNOWLEDGE_FIELDS = ("id", "description", "parent", "module", "declaration", "relation")
 RELATION_FIELDS = ("kind", "from", "to", "extra_hypotheses", "hypotheses", "domain")
@@ -68,23 +69,19 @@ def _identifiers(value, least):
 
 
 def _valid_domain(relation):
-    """Never let malformed domain fields fall back to the legacy universal case."""
-    if "domain" not in relation:
-        return relation["kind"] in LEGACY_BINARY
-    domain = relation["domain"]
+    """Every relation writes its domain. A missing one is never read as universal."""
+    domain = relation.get("domain")
     if not isinstance(domain, dict) or not _identifiers(domain.get("boundaries"), 1):
         return False
-    cover = relation["kind"] == "covers"
     if domain.get("kind") == "universal":
-        return not cover and set(domain) == set(UNIVERSAL_FIELDS)
-    expected = set(MODEL_FIELDS)
-    if cover and "kind" not in domain:
-        expected.remove("kind")
-    elif domain.get("kind") != "model":
-        return False
-    return set(domain) == expected and all(
-        isinstance(domain[key], str) and IDENT.fullmatch(domain[key])
-        for key in ("model", "condition")
+        return relation["kind"] != "covers" and set(domain) == set(UNIVERSAL_FIELDS)
+    return (
+        domain.get("kind") == "model"
+        and set(domain) == set(MODEL_FIELDS)
+        and all(
+            isinstance(domain[key], str) and IDENT.fullmatch(domain[key])
+            for key in ("model", "condition")
+        )
     )
 
 
@@ -127,7 +124,7 @@ def criterion_relations(folder):
                 or not isinstance(hypotheses, dict)
                 or ("hypotheses" in relation and (not extra or not hypotheses))
                 or not all(IDENT.fullmatch(b) and lean_name(h) for b, h in hypotheses.items())
-                or ("domain" in relation and hypotheses.keys() - set(relation["domain"]["boundaries"]))
+                or hypotheses.keys() - set(relation["domain"]["boundaries"])
             ):
                 continue
         found.append(
@@ -212,28 +209,11 @@ def _allowed_on(allowed, boundary):
     return allowed is None or boundary in allowed
 
 
-def _boundaries(relation, ends):
-    """Explicit domains enumerate boundaries even when a Lean mapping is missing."""
-    if "domain" in relation:
-        return relation["domain"]["boundaries"]
-    if None in ends:
-        return [None]
-    candidates = dict.fromkeys(
-        [*ends[0]["boundaries"], *ends[1]["boundaries"], *relation["hypotheses"]]
-    )
-    return [
-        boundary
-        for boundary in candidates
-        if boundary in relation["hypotheses"]
-        or all(_allowed_on(end.get("allowed_boundaries"), boundary) for end in ends)
-    ]
-
-
 def _proposition(kind, criteria, guard):
     """Only these constructors and argument orders can occur in the generated Lean."""
     if kind == "covers":
         return f"{KINDS[kind]} [{', '.join(criteria)}] {guard}"
-    if kind in LEGACY_BINARY:
+    if kind in ENDS_FIRST:
         return " ".join([KINDS[kind], *criteria, guard])
     return " ".join([KINDS[kind], guard, *criteria])
 
@@ -245,18 +225,18 @@ def cover_propositions(relation, criteria, models):
 
 
 def relation_propositions(relation, criteria, models=None):
-    """Yield (boundary, proposition, imports, missing) for every registered boundary."""
+    """Yield (boundary, proposition, imports, missing) for every boundary of the domain.
+
+    The domain lists its boundaries, so each has a row even while a Lean mapping is missing.
+    """
     kind = relation["kind"]
     keys = relation.get("criteria") or [relation["from"], relation["to"]]
     ends = [criteria.get(key) for key in keys]
-    domain = relation.get("domain", {})
+    domain = relation["domain"]
     model, condition = domain.get("model"), domain.get("condition")
     mapping = (models or {}).get(model)
-    for boundary in _boundaries(relation, ends):
+    for boundary in domain["boundaries"]:
         missing = [("criterion", key, key) for key, end in zip(keys, ends) if end is None]
-        if boundary is None:
-            yield None, None, [], missing
-            continue
         missing += [
             ("boundary", end["id"], boundary)
             for end in ends
@@ -284,7 +264,7 @@ def relation_propositions(relation, criteria, models=None):
             continue
 
         imports = [GRAMMAR, *(end["module"] for end in ends)]
-        if kind in ("scope_le", "same_scope") or (domain and hypothesis):
+        if kind in ("scope_le", "same_scope") or (model and hypothesis):
             imports.append(SCOPE)
         guard = NO_HYPOTHESES
         if model:
@@ -297,10 +277,9 @@ def relation_propositions(relation, criteria, models=None):
         if hypothesis is not None:
             identifier(hypothesis, True)
             imports.append(relation["module"])
-            if domain:
-                guard = f"({WITH_HYP} {guard} {hypothesis})"
-            else:
-                guard = hypothesis
+            # On the universal domain the predicate stands alone, with the domain
+            # written or not. Only a model domain is joined with it.
+            guard = f"({WITH_HYP} {guard} {hypothesis})" if model else hypothesis
         terms = [end["boundaries"][boundary] for end in ends]
         yield boundary, _proposition(kind, terms, guard), imports, []
 
@@ -325,149 +304,6 @@ def eliminations(values, criteria, boundary):
         if len(remaining) <= 1:
             for goal in remaining or keys:
                 yield goal, tuple(k for k in keys if k != goal)
-
-
-def derive(tasks, specializations, relations, allowed_boundaries=None):
-    """Carry the final expected results along the registered relations.
-
-    A conclusion is `(model, criterion, condition, boundary) -> expectation`.
-    Each derivation records the conclusion it starts from, the relation it uses
-    and what else must be shown (`needs`).  A derivation that needs nothing is a
-    corollary and is carried further; one that needs something is only reported.
-    The result lists every derivation, including comparisons with registered
-    conclusions. Visit specializations before implications at each source.
-    """
-    known = {
-        task.key: task["expectation"]
-        for task in tasks
-        if task.valid and not task.get("draft", False)
-    }
-    settled = dict(known)
-    found, seen = [], set()
-    specializations = sorted(
-        (entry for entry in specializations if entry.valid), key=lambda entry: entry.target
-    )
-    relations = sorted(relations, key=lambda relation: relation["id"])
-
-    def steps(key, expectation):
-        model, criterion, condition, boundary = key
-        for entry in specializations:
-            if (*entry.general, entry["boundary"]) == (
-                model,
-                condition,
-                boundary,
-            ):
-                yield (
-                    (entry["model"], criterion, entry["condition"], boundary),
-                    expectation,
-                    {"kind": "specialization", "target": entry.target},
-                    [],
-                )
-        for relation in relations:
-            # Only the original rules propagate bare expectations.
-            # Covers are handled separately after this queue settles.
-            if "domain" in relation or relation["kind"] not in LEGACY_BINARY:
-                continue
-            via = {
-                "kind": relation["kind"],
-                "target": relation_target(relation["id"], boundary),
-                "relation": relation["id"],
-            }
-            hypotheses = ["hypotheses"] if relation["extra_hypotheses"] else []
-            a, b = relation["from"], relation["to"]
-            if allowed_boundaries is not None and not all(
-                _allowed_on(allowed_boundaries.get(end), boundary) for end in (a, b)
-            ):
-                continue
-            if relation["kind"] == "implies":
-                if criterion == a and expectation == "holds":
-                    yield (model, b, condition, boundary), "holds", via, hypotheses
-                if criterion == b and expectation == "fails":
-                    yield (
-                        (model, a, condition, boundary),
-                        "fails",
-                        via,
-                        [*hypotheses, "scope"],
-                    )
-            elif relation["kind"] == "excludes" and expectation == "holds" and criterion in (a, b):
-                other = b if criterion == a else a
-                yield (
-                    (model, other, condition, boundary),
-                    "fails",
-                    via,
-                    [*hypotheses, "scope"],
-                )
-
-    queue = sorted(known.items())
-    while queue:
-        source, expectation = queue.pop(0)
-        for key, derived, via, needs in steps(source, expectation):
-            identity = (key, derived, via["target"], source)
-            if identity in seen:
-                continue
-            seen.add(identity)
-            found.append(
-                {
-                    "key": key,
-                    "expectation": derived,
-                    "source": source,
-                    "via": via,
-                    "needs": needs,
-                    # What is registered for the same proposition, if anything.
-                    "registered": known.get(key),
-                }
-            )
-            if not needs and key not in settled:
-                settled[key] = derived
-                queue.append((key, derived))
-    # No cover creates a negative premise. Compare only after all the
-    # specializations have landed. Even an exact domain needs nonemptiness:
-    # generate resolves this obligation from independent proofs, never receipts.
-    for relation in relations:
-        if relation["kind"] != "covers":
-            continue
-        criteria = relation["criteria"]
-        for boundary in relation["domain"]["boundaries"]:
-            if allowed_boundaries is not None and not all(
-                _allowed_on(allowed_boundaries.get(c), boundary) for c in criteria
-            ):
-                continue
-            for key, sources in eliminations(settled, criteria, boundary):
-                found.append({
-                    "key": key,
-                    "expectation": "holds",
-                    "source": sources[0],
-                    "sources": sources,
-                    "via": {
-                        "kind": "covers",
-                        "target": relation_target(relation["id"], boundary),
-                        "relation": relation["id"],
-                    },
-                    "needs": ["cover"],
-                    "registered": known.get(key),
-                    **({"opposing": settled[key]} if key not in known
-                       and settled.get(key) in ("fails", "not_applicable") else {}),
-                })
-    return found
-
-
-def corollaries(derivations):
-    """Group unconditional routes to each unregistered target before stating it."""
-    routes = {}
-    for item in derivations:
-        if item["needs"] or item["registered"] is not None or item.get("opposing"):
-            continue
-        key = item["key"]
-        group = routes.setdefault(key, [])
-        if group and group[0]["expectation"] != item["expectation"]:
-            first = group[0]
-            raise ValueError(
-                f"conflicting corollaries for {key}: "
-                f"{first['expectation']} via {first['via']['target']} from {first['source']} "
-                f"and {item['expectation']} via {item['via']['target']} from {item['source']}"
-            )
-        group.append(item)
-    return routes
 
 
 def transfer(trial, terms):

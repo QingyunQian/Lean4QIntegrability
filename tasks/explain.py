@@ -40,7 +40,7 @@ class Survey:
         self.expectations = {k: v["expectation"] for k, v in results.items()}
         self.choices = defaultdict(list)
         self.routes = {}
-        for trial in trials(results, rows, self.models, registered=self.registered):
+        for trial in trials(results, rows, self.models):
             name = trial.target
             self.choices[name].append(trial)
             if name in results and trial.candidate.dependencies is not None:

@@ -1,9 +1,13 @@
-"""Enumerate proof obligations on one model subdomain, without choosing proofs.
+"""Enumerate what the registered relations carry, without choosing proofs.
 
-The inputs are the result index and the relation rows (including unstated
-relations) from generate. Keep the witnesses alongside proof_graph.Candidate:
-the graph needs target IDs, a Lean renderer also needs the ordered pullbacks
-and the direction and guard of *each* scope inclusion.
+This is the only place that applies a relation to a conclusion. The generator
+reads it to state corollaries and to compose proofs, the status page reads it
+to compare conclusions, and the survey reads it to explain proof paths.
+
+The inputs are the conclusions known so far and the relation rows (including
+unstated relations) from generate. Keep the witnesses alongside
+proof_graph.Candidate: the graph needs target IDs, a Lean renderer also needs
+the ordered pullbacks and the direction and guard of *each* scope inclusion.
 """
 
 from collections import defaultdict
@@ -18,9 +22,6 @@ COMPOSITION = "Lean4QIntegrability.Core.Catalog.Composition"
 # In a pointwise scope proof Lean needs the equality at the outer θ before
 # elaborating rfl. Keep both forms of each direct range witness together.
 SAME_MEMBER = "⟨θ, h, rfl⟩"
-ALL_MEMBER = "⟨θ, (show SpinHalfNearestNeighbor.all θ from trivial), rfl⟩"
-SAME_RANGE = f"fun θ h => {SAME_MEMBER}"
-ALL_RANGE = f"fun θ _ => {ALL_MEMBER}"
 
 
 @dataclass(frozen=True)
@@ -48,29 +49,40 @@ class Inclusion:
     required: Region | None
     chain: tuple[str, ...] = ()
     witness: str | None = None
+    # The witness at one parameter, when it is a range witness.
+    member: str | None = None
 
     @classmethod
-    def range(cls, required, chain, condition="h"):
-        witnesses = {"h": SAME_RANGE, "SpinHalfNearestNeighbor.all": ALL_RANGE}
-        return cls(required, chain, witnesses[condition])
+    def range(cls, required, chain, whole=None):
+        """Reach the required region itself, or the whole parameter space of its model.
+
+        `whole` is the Lean predicate of the subdomain that the model registers as
+        holding at every parameter. Lean checks that claim here: `trivial` proves
+        nothing else.
+        """
+        if whole is None:
+            return cls(required, chain, f"fun θ h => {SAME_MEMBER}", SAME_MEMBER)
+        member = f"⟨θ, (show {whole} θ from trivial), rfl⟩"
+        return cls(required, chain, f"fun θ _ => {member}", member)
 
     @property
     def direct_member(self):
-        if not self.chain:
-            return {SAME_RANGE: SAME_MEMBER, ALL_RANGE: ALL_MEMBER}.get(self.witness)
-        return None
+        return None if self.chain else self.member
 
 
 def _membership(region, required, models):
-    # A condition called "all" need not be true. This proof is specific to
-    # Models/SpinHalfNearestNeighbor/Conditions.lean and its Lean declaration.
+    """The predicate of the required subdomain if it is the whole parameter space.
+
+    The name of a subdomain says nothing: the model registers the one that holds at
+    every parameter as `whole`. A size set reads another model, so both must agree.
+    """
+    mapping = models.get(required.model, {})
     if (
-        region.model == required.model == "SpinHalfNearestNeighbor"
+        region.model == required.model
         and region.sizes == required.sizes
-        and models.get(region.model, {}).get("conditions", {}).get(required.condition)
-        == "SpinHalfNearestNeighbor.all"
+        and mapping.get("whole") == required.condition
     ):
-        return "SpinHalfNearestNeighbor.all"
+        return mapping.get("conditions", {}).get(required.condition)
     return None
 
 
@@ -85,9 +97,9 @@ def inclusions(region, domain, models, specializations):
         if current == required:
             yield Inclusion.range(required, chain)
             return
-        condition = _membership(current, required, models)
-        if condition:
-            yield Inclusion.range(required, chain, condition)
+        whole = _membership(current, required, models)
+        if whole:
+            yield Inclusion.range(required, chain, whole)
         for target, general in specializations.get(current, ()):
             if general not in seen:
                 yield from visit(general, (*chain, target), seen | {general})
@@ -126,7 +138,6 @@ class Trial:
     criterion: str
     step: Step
     applicability: tuple[Step, ...] | None = ()
-    legacy: bool = False
     branches: tuple[Branch, ...] = ()
     statement: str | None = None
     module: str | None = None
@@ -183,7 +194,6 @@ class Trial:
             ),
             hypotheses=None if any(s.extra_hypotheses for s in self.steps) else (),
             modules=modules,
-            legacy=self.legacy,
         )
 
 
@@ -208,13 +218,12 @@ def _conclusions(row, criterion, expectation):
             yield b, "not_applicable", "forward"
 
 
-def trials(results, rows, models, *, registered=()):
-    """Enumerate comparisons from stated expectations, including pending ones.
+def trials(results, rows, models):
+    """Apply every relation once to every known conclusion, including pending ones.
 
-    Only the declared result nodes can serve as starting points. In particular
-    a candidate for an unstated conclusion never feeds the next rule.
-    A step proving a registered result is new even if its rule is old.
-    Only previously generated corollaries get legacy priority.
+    Only the given conclusions can serve as starting points. In particular
+    a candidate for an unknown conclusion never feeds the next rule: the caller
+    adds a conclusion and asks again. No rule has priority over another.
     """
     identities = {
         name: (Region.of(result, models), result["criterion"])
@@ -239,14 +248,12 @@ def trials(results, rows, models, *, registered=()):
     relations = defaultdict(list)
     scope = defaultdict(list)
     for row in sorted(rows, key=lambda r: r["target"] or ""):
-        if not row["target"]:
+        # A boundary that a criterion does not allow carries nothing.
+        if not row["target"] or row.get("outside"):
             continue
         identities[row["target"]] = None
         if row["kind"] == "covers":
-            # A legacy cover has no domain field in the index. Its model
-            # and condition remain mandatory: never read it as universal.
-            domain = {"kind": "model", "model": row["model"], "condition": row["condition"]}
-            covers.append(row | {"domain": domain})
+            covers.append(row)
             continue
         if row["kind"] == "specialization":
             special = Region.of(row, models)
@@ -305,11 +312,7 @@ def trials(results, rows, models, *, registered=()):
                 name, "specialization", "general_to_special",
                 Inclusion(region, witness="Model.Specializes.range_subset"), False,
             )
-            goal = target(special, criterion)
-            yield Trial(
-                goal, expectation, source, special, criterion,
-                step, legacy=goal in results and goal not in registered,
-            )
+            yield Trial(target(special, criterion), expectation, source, special, criterion, step)
         for row in relations[region.boundary]:
             for other, value, direction in _conclusions(row, criterion, expectation):
                 goal = target(region, other)
@@ -318,12 +321,4 @@ def trials(results, rows, models, *, registered=()):
                     paths = list(applicable(region, criterion, other, {criterion})) or [None]
                 for step in steps(region, row, direction):
                     for path in paths:
-                        yield Trial(
-                            goal, value, source, region, other,
-                            step, path,
-                            legacy=(
-                                goal in results and goal not in registered
-                                and "domain" not in row and not step.extra_hypotheses
-                                and value == "holds"
-                            ),
-                        )
+                        yield Trial(goal, value, source, region, other, step, path)

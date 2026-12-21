@@ -1439,16 +1439,13 @@ def render(state, language="zh"):
         if r["kind"] == "covers":
             listed = t(", ", "、").join(named(criterion) for criterion in r["criteria"])
             return f"{listed} `covers` {subdomain(r['model'], r['condition'])}"
-        text = f"{named(r['from'])} `{r['kind']}` {named(r['to'])}"
-        if "domain" in r:
-            domain = r["domain"]
-            scope = (
-                subdomain(domain["model"], domain["condition"])
-                if domain["kind"] == "model"
-                else t("all chain families", "全部链族")
-            )
-            text += parentheses(scope)
-        return text
+        domain = r["domain"]
+        scope = (
+            subdomain(domain["model"], domain["condition"])
+            if domain["kind"] == "model"
+            else t("all chain families", "全部链族")
+        )
+        return f"{named(r['from'])} `{r['kind']}` {named(r['to'])}" + parentheses(scope)
 
     blocks["criterion_relations"] = table(
         t(
@@ -1467,8 +1464,6 @@ def render(state, language="zh"):
         ),
     )
     needs = {
-        "cover": t("independent proofs of the cover, containment and all exclusions",
-                   "独立的覆盖、域包含及各分支排除证明"),
         "hypotheses": t(
             "the extra hypotheses hold on the whole subdomain", "额外前提在子域上处处成立"
         ),
@@ -1510,8 +1505,6 @@ def render(state, language="zh"):
                 f"**前提待核对**：登记为 {registered}",
             )
         if d["verdict"] == "conditional":
-            if "cover" in d["needs"]:
-                return t("Awaiting independent proofs.", "待补独立证明。")
             if path_status.get((d["target"], d["expectation"])) == {"blocked"}:
                 return t("Not stated. See blocked paths below.", "未生成命题。见下方受阻路径。")
             return t(

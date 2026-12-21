@@ -7,10 +7,10 @@ from unittest.mock import patch
 import check_relations
 import expected_results
 import generate
-import proof_graph
 import references
 import relation_baseline
 import results_site
+import scoped
 import status
 from catalog_paths import specs
 
@@ -928,6 +928,7 @@ kind = "covers"
 criteria = ["C", "D"]
 
 [relation.domain]
+kind = "model"
 model = "M"
 condition = "gapped"
 boundaries = ["periodic"]
@@ -982,6 +983,9 @@ class RelationTests(unittest.TestCase):
         (self.root / "tasks/registry/example.toml").write_text(entry)
 
     def relate(self, kind="implies", extra="false", more="", head=""):
+        # Every relation writes its domain. Without one of its own, it is universal on the ring.
+        if "[relation.domain]" not in more:
+            more = UNIVERSAL + more
         (self.root / "catalog/knowledge/link.toml").write_text(
             head + RELATION.format(kind=kind, extra=extra) + more
         )
@@ -1081,7 +1085,7 @@ class RelationTests(unittest.TestCase):
         )
         self.assertIn("| 判据之间的关系 | 1 | 1 | 1 | 0 | 0 |", status.render(status.collect()))
 
-    def test_explicit_domains_state_only_listed_boundaries_and_carry_nothing_yet(self):
+    def test_domains_state_only_listed_boundaries_and_only_a_universal_one_carries(self):
         self.register(ENTRY)
         self.formalize(boundaries=("periodic", "openFree"))
         self.prove(M_C_periodic_all="all", link_periodic="link")
@@ -1108,13 +1112,56 @@ class RelationTests(unittest.TestCase):
                     [source] = files.values()
                     self.assertIn("  " + proposition.format(guard=guard) + "\n", source)
                     self.assertEqual("Core.Catalog.Scope" in source, kind in ("scope_le", "same_scope"))
-                    self.assertEqual(generate.derivations(), [])
-                    self.assertEqual(list(generate.render()[1]), ["M_C_periodic_all"])
+                    # Only a universal implication or exclusion carries the bare
+                    # expectation. A model domain needs a proof of containment.
+                    carries = domain == UNIVERSAL and kind in ("implies", "excludes")
+                    self.assertEqual(len(generate.derivations()), int(carries))
+                    results = generate.render()[1]
+                    stated = ["M_C_periodic_all"]
+                    if carries and kind == "implies":
+                        stated.append("M_D_periodic_all")
+                        self.assertEqual(
+                            results["M_D_periodic_all"]["proof"],
+                            "Claim.imply (@P.all) (@P.link) (fun _ _ => trivial)",
+                        )
+                    self.assertEqual(list(results), stated)
         for domain, labels in ((UNIVERSAL, ("all chain families", "全部链族")), (LOCAL, ("`gapped`", "`gapped`"))):
             self.relate(more=domain)
             for language, label in zip(("en", "zh"), labels):
                 report = status.render(status.collect(language), language)
                 self.assertRegex(report, rf"`implies` .*{label}.* \| `periodic` \|")
+
+    def test_a_universal_domain_carries_on_its_listed_boundaries_only(self):
+        self.register(ENTRY + ENTRY.replace('"periodic"', '"openFree"'))
+        self.formalize(boundaries=("periodic", "openFree"))
+        for key in "CD":
+            with (self.root / f"catalog/criteria/{key.lower()}.toml").open("a") as f:
+                f.write(f'openFree = "{key}.openFree"\n')
+        stated = lambda: sorted(t for t in generate.render()[1] if "_D_" in t)
+        self.relate(more=UNIVERSAL)
+        self.assertEqual(stated(), ["M_D_periodic_all"])
+        self.assertEqual([item["key"][3] for item in generate.derivations()], ["periodic"])
+        self.relate(more=UNIVERSAL.replace('["periodic"]', '["openFree", "periodic"]'))
+        self.assertEqual(stated(), ["M_D_openFree_all", "M_D_periodic_all"])
+
+    def test_two_one_step_proofs_are_chosen_between_by_stable_order(self):
+        # Two one-step proofs of D on `gapped`: from C there along the implication,
+        # and from D on `all` along the specialization.
+        self.register(
+            ENTRY.replace('"all"', '"gapped"')
+            + ENTRY.replace('criterion = "C"', 'criterion = "D"')
+            + SPECIALIZATION
+        )
+        self.formalize()
+        self.prove(
+            M_C_periodic_gapped="c", M_D_periodic_all="d", link_periodic="link",
+            M_periodic_gapped_specializes_M_all="edge",
+        )
+        self.relate()
+        self.assertEqual(
+            generate.render()[1]["M_D_periodic_gapped"]["proof"],
+            "Claim.imply (@P.c) (@P.link) (fun _ _ => trivial)",
+        )
 
     def test_model_range_and_hypothesis_are_both_required_on_each_boundary(self):
         self.formalize(boundaries=("periodic", "openFree"))
@@ -1127,9 +1174,11 @@ class RelationTests(unittest.TestCase):
         (self.root / "Lib/H.lean").write_text("def test := True\n")
         hypotheses = '[relation.hypotheses]\nperiodic = "C.h"\n'
         for domain, guard, names in (
-            (LOCAL, "(Model.range (Model.restrictSizes M.periodic M.even) M.gapped)",
-             {"Model.range", "Model.restrictSizes"}),
-            (UNIVERSAL, "(fun _ => True)", set()),
+            (LOCAL,
+             "(Criterion.withHyp (Model.range (Model.restrictSizes M.periodic M.even) M.gapped) C.h)",
+             {"Model.range", "Model.restrictSizes", "Criterion.withHyp"}),
+            # The universal domain adds no condition: the predicate stands alone.
+            (UNIVERSAL, "C.h", set()),
         ):
             self.relate(
                 "same_scope", "true", head='module = "Lib.H"\n',
@@ -1140,14 +1189,22 @@ class RelationTests(unittest.TestCase):
             self.assertEqual(waiting["missing"], [("hypotheses", "link", "openFree")])
             [body] = files.values()
             self.assertIn(
-                f"Criterion.SameScopeOn (Criterion.withHyp {guard} C.h) C.criterion D.criterion\n",
+                f"Criterion.SameScopeOn {guard} C.criterion D.criterion\n",
                 body,
             )
             self.assertIn("public import Lib.H\n", body)
             self.assertEqual("Core.Catalog.SizeRestriction" in body, domain == LOCAL)
             found = check_relations.units([stated, waiting], check_relations.interface(), self.root)
-            expected = names | {"Criterion.SameScopeOn", "Criterion.ScopeLEOn", "Criterion.withHyp", "C.h"}
+            expected = names | {"Criterion.SameScopeOn", "Criterion.ScopeLEOn", "C.h"}
             self.assertEqual(set(found), {"Lean4QIntegrability." + name for name in expected})
+        # With hypotheses, a universal implication is stated with the predicate alone.
+        self.relate("implies", "true", head='module = "Lib.H"\n', more=UNIVERSAL + hypotheses)
+        files, _, rows = generate.relations()
+        [body] = files.values()
+        self.assertIn("  Criterion.Implies C.criterion D.criterion C.h\n", body)
+        self.assertNotIn("Core.Catalog.Scope", body)
+        found = check_relations.units(rows, check_relations.interface(), self.root)
+        self.assertEqual(set(found), {"Lean4QIntegrability.Criterion.Implies", "Lean4QIntegrability.C.h"})
         self.relate(more=LOCAL)
         self.formalize(conditions=("all",), boundaries=("openFree",), criteria="C")
         files, index, [waiting] = generate.relations()
@@ -1167,8 +1224,15 @@ class RelationTests(unittest.TestCase):
             self.relate(more=more)
             self.assertEqual(generate.relations(), ({}, {}, []))
             self.assertEqual(generate.derivations(), [])
-        for kind in ("scope_le", "same_scope"):
-            self.relate(kind)
+        # A missing domain is never read as universal, for any kind of relation.
+        link = self.root / "catalog/knowledge/link.toml"
+        for kind in ("implies", "excludes", "scope_le", "same_scope"):
+            link.write_text(RELATION.format(kind=kind, extra="false"))
+            self.assertEqual(generate.relations(), ({}, {}, []))
+            self.assertEqual(generate.derivations(), [])
+        link.unlink()
+        for source in (COVER.split("[relation.domain]")[0], COVER.replace('kind = "model"\n', "")):
+            self.cover(source)
             self.assertEqual(generate.relations(), ({}, {}, []))
         for row in ('periodic = "H.h extra"', 'openFree = "H.h"'):
             self.relate(extra="true", head='module = "Lib.H"\n',
@@ -1218,7 +1282,8 @@ class RelationTests(unittest.TestCase):
         self.relate()
         self.formalize(criteria="C")
         [row] = status.collect()["relations"]
-        self.assertEqual((row["target"], row["blockers"]), (None, ["判据 `D` 待形式化"]))
+        # The domain lists the boundary, so the relation has its target while it waits.
+        self.assertEqual((row["target"], row["blockers"]), ("link_periodic", ["判据 `D` 待形式化"]))
         self.assertIn("等待：判据 `D` 待形式化", status.render(status.collect()))
 
     def cover(self, source=COVER):
@@ -1396,23 +1461,25 @@ class RelationTests(unittest.TestCase):
         self.relate("excludes", more='criteria = ["C", "D"]\n')
         self.assertEqual(generate.relations(), ({}, {}, []))
 
-    def test_a_cover_discovers_a_corollary_only_with_independent_proofs(self):
+    def test_a_cover_states_a_corollary_from_registrations_and_proves_it_from_proofs(self):
         source, goal = "M_C_periodic_gapped", "M_D_periodic_gapped"
+        dependencies = [source, "cover_periodic"]
         self.register(ENTRY.replace('"all"', '"gapped"').replace('"holds"', '"fails"'))
         self.cover()
-        self.prove(cover_periodic="cover")
-        [item] = generate.derivations()
-        self.assertEqual(item["needs"], ["cover"])
-        self.assertNotIn(goal, generate.targets())
-        [pending] = status.collect()["derived"]
-        self.assertEqual(pending["verdict"], "conditional")
-        self.prove(M_C_periodic_gapped="negative")
+        # The only other branch is expected to fail, so the cover concludes. Which
+        # propositions are stated never depends on which proofs exist.
         [item] = generate.derivations()
         self.assertEqual((item["needs"], item["registered"]), ([], None))
-        route = proof_graph.candidate(item, {})
-        self.assertEqual(route.dependencies, (source, "cover_periodic"))
+        stated = generate.targets()[goal]
+        self.assertEqual(stated["derived"]["dependencies"], dependencies)
+        [pending] = status.collect()["derived"]
+        self.assertEqual((pending["verdict"], pending["stage"]), ("corollary", "stated"))
+        for proofs in ({"cover_periodic": "cover"}, {"M_C_periodic_gapped": "negative"}):
+            self.assertEqual(generate.targets()[goal], stated)
+            self.prove(**proofs)
+        self.assertEqual(generate.derivations(), [item])
         proof = generate.targets()[goal]
-        self.assertEqual(proof["derived"]["dependencies"], list(route.dependencies))
+        self.assertEqual(proof["derived"]["dependencies"], dependencies)
         self.assertIn("Criterion.Covers.claim", proof["proof"])
         snapshot = relation_baseline.snapshot(self.root)
         self.assertEqual(relation_baseline.compare(json.loads(json.dumps(snapshot)), snapshot), {})
@@ -1420,18 +1487,18 @@ class RelationTests(unittest.TestCase):
             state = status.collect(lang)
             [row] = state["derived"]
             self.assertEqual((row["verdict"], row["stage"]), ("corollary", "proved"))
-            self.assertEqual(row["dependencies"], list(route.dependencies))
+            self.assertEqual(row["dependencies"], dependencies)
             page = status.render(state, lang)
             self.assertIn(f"`{source}` → `cover_periodic`", page)
             data = results_site.page_data(state, {"C": "integrable", "D": "integrable"}, lang)
             [corollary] = [r for r in data["results"] if r["derived"]]
             self.assertEqual(corollary["routes"][0]["sources"], [source])
-            self.assertEqual(corollary["dependencies"], list(route.dependencies))
+            self.assertEqual(corollary["dependencies"], dependencies)
             [path] = data["paths"]
             self.assertEqual((path["target"], path["status"]), (goal, "ready"))
             self.assertIn("Selected cover" if lang == "en" else "已选用此覆盖", path["note"])
         (self.root / "verifier/targets/cover_periodic.toml").unlink()
-        self.assertNotIn(goal, generate.targets())
+        self.assertEqual(generate.targets()[goal], stated)
 
     def test_all_branches_excluded_conflicts_with_a_specialized_corollary(self):
         self.register(ENTRY.replace("holds", "fails") + SPECIALIZATION
@@ -1520,10 +1587,11 @@ class RelationTests(unittest.TestCase):
         self.register(ENTRY + ENTRY.replace('"all"', '"gapped"') + SPECIALIZATION)
         self.prove(M_C_periodic_all="all", link_periodic="link", M_periodic_gapped_specializes_M_all="spec")
         result = generate.render()[1]["M_D_periodic_gapped"]
-        self.assertEqual(result["derived"]["from"], "M_D_periodic_all")
+        # Both proofs take two steps from the same four premises, so the stable order decides.
+        self.assertEqual(result["derived"]["from"], "M_C_periodic_gapped")
         self.assertEqual(
             result["proof"],
-            "Claim.specialize (Claim.imply (@P.all) (@P.link) (fun _ _ => trivial)) (@P.spec)",
+            "Claim.imply (Claim.specialize (@P.all) (@P.spec)) (@P.link) (fun _ _ => trivial)",
         )
         [row] = [r for r in status.collect()["derived"] if r["target"] == "M_D_periodic_gapped"]
         self.assertEqual((row["stage"], len(row["routes"])), ("proved", 2))
@@ -1594,8 +1662,10 @@ class RelationTests(unittest.TestCase):
                 result = generate.render()[1][target]
                 self.assertEqual("proof" in result, mode == "composed")
                 self.assertEqual(result["derived"]["from"], "M_C_periodic_all")
-                with patch.object(generate, "derive", return_value=rows[::-1]):
+                backwards = lambda *args: list(scoped.trials(*args))[::-1]
+                with patch.object(generate, "trials", backwards):
                     self.assertEqual(generate.render()[1][target], result)
+                    self.assertEqual(generate.derivations(), rows)
 
     def test_a_receipt_cannot_supply_a_missing_proof_or_choose_a_path(self):
         self.register(ENTRY + SPECIALIZATION)
@@ -1620,8 +1690,13 @@ class RelationTests(unittest.TestCase):
                 self.register(ENTRY.replace('"C"', f'"{source}"').replace("holds", expectation))
                 self.relate(rule, extra="true")
                 [item] = generate.derivations()
-                [relation] = generate.criterion_relations(self.root / "catalog/knowledge")
-                route = proof_graph.candidate(item, {item["source"]: "custom"}, {"link": relation})
+                self.assertEqual(item["needs"], ["hypotheses", "scope"])
+                self.assertEqual(item["via"], {"kind": rule, "target": "link_periodic", "relation": "link"})
+                nodes = {"custom": dict(zip(
+                    ("model", "criterion", "condition", "boundary"), item["source"]
+                ), expectation=expectation)}
+                [trial] = scoped.trials(nodes, generate.relations()[2], {})
+                route = trial.candidate
                 self.assertEqual(route.premises, ("custom", "link_periodic"))
                 self.assertEqual((route.rule, route.direction, route.expectation), (rule, direction, "fails"))
                 self.assertEqual(route.domain, ())
@@ -1787,7 +1862,7 @@ class RelationTests(unittest.TestCase):
         self.relate("excludes")
         other = RELATION.replace('"link"', '"other"').replace('"D"', '"E"').replace('"C"', '"D"')
         path = self.root / "catalog/knowledge/other.toml"
-        path.write_text(other.format(kind="implies", extra="false"))
+        path.write_text(other.format(kind="implies", extra="false") + UNIVERSAL)
         before = relation_baseline.snapshot(self.root)
         target = "M_D_periodic_all"
         self.assertNotIn(target, before["targets"])
@@ -1804,7 +1879,7 @@ class RelationTests(unittest.TestCase):
         self.assertEqual(relation_baseline.snapshot(self.root), before)
 
         # A route needing an extra hypothesis too stays in the report.
-        path.write_text(other.format(kind="implies", extra="true"))
+        path.write_text(other.format(kind="implies", extra="true") + UNIVERSAL)
         after = relation_baseline.snapshot(self.root)
         self.assertEqual(after["summary"]["scope_only_paths"], 1)
         self.assertEqual(len(after["paths"][target]), 2)

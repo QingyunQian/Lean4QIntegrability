@@ -6,3 +6,7 @@ kind = "excludes"
 from = "HokkyoNonintegrability"
 to = "ThreeLocalConservedQuantity"
 extra_hypotheses = false
+
+[relation.domain]
+kind = "universal"
+boundaries = ["periodic"]
