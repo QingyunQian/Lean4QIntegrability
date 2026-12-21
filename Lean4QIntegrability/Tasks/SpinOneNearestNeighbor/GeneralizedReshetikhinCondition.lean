@@ -17,6 +17,9 @@ nonrec abbrev freeSpins : Prop :=
 nonrec abbrev rankOneCommonProjector : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.rankOneCommonProjector
 
+nonrec abbrev rankOneNoCommonProjector : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.rankOneNoCommonProjector
+
 end periodic
 
 end Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition
