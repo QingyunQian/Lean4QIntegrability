@@ -13,6 +13,13 @@ namespace Lean4QIntegrability.Results.XXZ.Specializations
 open Lean4QIntegrability.XXZ
 open Lean4QIntegrability.SpinHalfNearestNeighbor (axis bondDensity)
 
+/-- The periodic XX chain is the zero-field easy-plane XXZ chain at `γ = π / 2`. -/
+public theorem periodicXXToZeroFieldEasyPlane :
+    Tasks.Specializations.XXZ.periodic.xx_to_XXZ_zeroFieldEasyPlane :=
+  Model.Specializes.of_subset
+    ⟨⟨0, fun _ _ => 0⟩, fun _ _ => rfl, rfl⟩
+    fun _ => xx_zeroFieldEasyPlane
+
 /-- On a ring, the zero-field easy-plane XXZ chain is the zero-field XXZ chain at the
 anisotropies `Δ = cos γ` with `0 < γ < π`. The subdomain contains the XX chain, at
 `γ = π / 2`. -/
