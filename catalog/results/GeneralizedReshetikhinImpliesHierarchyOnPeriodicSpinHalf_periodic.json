@@ -1,0 +1,42 @@
+{
+  "target": "GeneralizedReshetikhinImpliesHierarchyOnPeriodicSpinHalf_periodic",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "ddc336f4a98b7c440b95991dd28e31ad18168fb95665f946873996cab65242eb",
+  "proof_sha256": "b0b070eca25f796ffca1bf8bd6b8455d8206b9a10f3d1c9b5e6e7757dd36254c",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 727.67,
+  "boundary": "periodic",
+  "criteria": [
+    "GeneralizedReshetikhinCondition",
+    "LocalConservedQuantityHierarchy"
+  ],
+  "domain": {
+    "boundaries": [
+      "periodic"
+    ],
+    "condition": "all",
+    "kind": "model",
+    "model": "SpinHalfNearestNeighbor"
+  },
+  "extra_hypotheses": false,
+  "from": "GeneralizedReshetikhinCondition",
+  "hypothesis": null,
+  "kind": "implies",
+  "module": "Lean4QIntegrability.Tasks.Relations.GeneralizedReshetikhinImpliesHierarchyOnPeriodicSpinHalf",
+  "relation": "GeneralizedReshetikhinImpliesHierarchyOnPeriodicSpinHalf",
+  "statement": "Tasks.Relations.GeneralizedReshetikhinImpliesHierarchyOnPeriodicSpinHalf.periodic",
+  "to": "LocalConservedQuantityHierarchy",
+  "proof_module": "Lean4QIntegrability.Results.Relations.GeneralizedReshetikhinImpliesHierarchyOnPeriodicSpinHalf.Basic",
+  "proof": "Lean4QIntegrability.Results.Relations.GeneralizedReshetikhinImpliesHierarchyOnPeriodicSpinHalf.periodic",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
