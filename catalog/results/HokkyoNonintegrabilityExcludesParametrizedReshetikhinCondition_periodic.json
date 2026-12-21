@@ -10,12 +10,18 @@
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 112.22,
+  "seconds": 178.61,
   "boundary": "periodic",
   "criteria": [
     "HokkyoNonintegrability",
     "ParametrizedReshetikhinCondition"
   ],
+  "domain": {
+    "boundaries": [
+      "periodic"
+    ],
+    "kind": "universal"
+  },
   "extra_hypotheses": false,
   "from": "HokkyoNonintegrability",
   "hypothesis": null,

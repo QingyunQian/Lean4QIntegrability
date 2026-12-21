@@ -10,13 +10,21 @@
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 180.45,
+  "seconds": 266.19,
   "boundary": "periodic",
   "condition": "all",
   "criteria": [
     "LocalConservedQuantityHierarchy",
     "NoHigherLocalCharges"
   ],
+  "domain": {
+    "boundaries": [
+      "periodic"
+    ],
+    "condition": "all",
+    "kind": "model",
+    "model": "SpinHalfNearestNeighbor"
+  },
   "extra_hypotheses": false,
   "hypothesis": null,
   "kind": "covers",

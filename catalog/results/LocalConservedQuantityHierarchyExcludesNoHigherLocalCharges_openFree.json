@@ -10,8 +10,19 @@
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 35.57,
+  "seconds": 64.77,
   "boundary": "openFree",
+  "criteria": [
+    "LocalConservedQuantityHierarchy",
+    "NoHigherLocalCharges"
+  ],
+  "domain": {
+    "boundaries": [
+      "periodic",
+      "openFree"
+    ],
+    "kind": "universal"
+  },
   "extra_hypotheses": false,
   "from": "LocalConservedQuantityHierarchy",
   "hypothesis": null,
