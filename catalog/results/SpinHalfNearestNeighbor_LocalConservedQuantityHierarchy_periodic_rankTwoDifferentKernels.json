@@ -4,23 +4,37 @@
   "toolchain": "leanprover/lean4:v4.36.0",
   "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
   "challenge_sha256": "4b14eaf2df94f65b5bcfafdea2092146f32f654f0de92faf3ee92804dfeeba73",
-  "proof_sha256": "457989d4a2e9e808cbe5c3a5ccf2ca380a09b4a6528b31511b281f201da409b8",
+  "proof_sha256": "45a320c388e96ac512d490cc0f6fe602c02194097190c9047a08f146d2d2cd5a",
   "checks": [
     "compareAt",
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 146.13,
+  "seconds": 188.08,
   "boundary": "periodic",
   "condition": "rankTwoDifferentKernels",
   "criterion": "LocalConservedQuantityHierarchy",
   "expectation": "fails",
   "model": "SpinHalfNearestNeighbor",
-  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy",
+  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.Periodic",
   "scientific_status": "literature_to_adapt",
   "statement": "Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodic.rankTwoDifferentKernels",
-  "proof_module": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.RankTwoDifferentKernels",
-  "proof": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodicRankTwoDifferentKernels",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.Basic",
+    "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.Basic",
+    "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.RankTwoDifferentKernels"
+  ],
+  "proof": "let result := (Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.periodicRankTwoDifferentKernels); Claim.excludeOn result (Criterion.Excludes.symm (Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.periodic)) (fun _ _ => trivial) (fun \u03b8 h => (Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.periodic).2 _ ((fun _ _ => trivial) \u03b8 h) (result.applicable \u03b8 h))",
+  "derived": {
+    "dependencies": [
+      "SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_rankTwoDifferentKernels",
+      "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic",
+      "LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges_periodic"
+    ],
+    "from": "SpinHalfNearestNeighbor_NoHigherLocalCharges_periodic_rankTwoDifferentKernels",
+    "relation": "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic"
+  },
   "rejected_controls": [
     "sorryAx",
     "unreviewedAssumption",

@@ -1,2 +1,0 @@
-proof_module = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.RankTwoDifferentKernels"
-proof = "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.periodicRankTwoDifferentKernels"
