@@ -51,8 +51,8 @@ def targets(root, index, registered):
         statement = entry["statement"]
         if statement not in bodies[path]:
             raise ValueError(f"cannot find generated proposition {statement} in {path}")
-        if entry.get("kind") == "specialization":
-            category = "specialization"
+        if entry.get("kind") in ("specialization", "whole"):
+            category = entry["kind"]
         elif "relation" in entry:
             category = "relation"
         else:

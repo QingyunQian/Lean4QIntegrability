@@ -1471,7 +1471,9 @@ class RelationTests(unittest.TestCase):
         [item] = generate.derivations()
         self.assertEqual((item["needs"], item["registered"]), ([], None))
         stated = generate.targets()[goal]
-        self.assertEqual(stated["derived"]["dependencies"], dependencies)
+        self.assertEqual(stated["origin"]["dependencies"], dependencies)
+        # A proof that is not composed leaves no `derived`.
+        self.assertNotIn("derived", stated)
         [pending] = status.collect()["derived"]
         self.assertEqual((pending["verdict"], pending["stage"]), ("corollary", "stated"))
         for proofs in ({"cover_periodic": "cover"}, {"M_C_periodic_gapped": "negative"}):
@@ -1516,6 +1518,50 @@ class RelationTests(unittest.TestCase):
         site = results_site.page_data(state, {"C": "integrable", "D": "integrable"}, "en")
         self.assertEqual(len({r["target"] for r in site["results"]}), len(site["results"]))
 
+    def test_a_draft_holds_its_place_against_every_relation(self):
+        final = ENTRY.replace('"all"', '"gapped"')
+        held = final.replace('criterion = "C"', 'criterion = "D"') + "draft = true\n"
+        cases = {
+            # The cover concludes that `D` holds where the draft expects it to fail.
+            "covers": (final.replace('"holds"', '"fails"'), held.replace('"holds"', '"fails"')),
+            # So does the implication.
+            "implies": (final, held.replace('"holds"', '"fails"')),
+        }
+        for kind, (source, draft) in cases.items():
+            for named in ("", 'verification_target = "custom"\n'):
+                with self.subTest(kind=kind, named=bool(named)):
+                    (self.root / "catalog/knowledge/cover.toml").unlink(missing_ok=True)
+                    (self.root / "catalog/knowledge/link.toml").unlink(missing_ok=True)
+                    self.register(source + draft + named)
+                    self.cover() if kind == "covers" else self.relate()
+                    self.prove(M_C_periodic_gapped="source", cover_periodic="cover", link_periodic="link")
+                    # No corollary takes the place of the draft, under either name.
+                    index = generate.targets()
+                    self.assertEqual(
+                        [k for k, v in index.items() if "expectation" in v], ["M_C_periodic_gapped"]
+                    )
+                    [item] = generate.derivations()
+                    self.assertEqual(
+                        (item["expectation"], item["registered"], item["draft"], item["needs"]),
+                        ("holds", "fails", True, []),
+                    )
+                    state = status.collect()
+                    [row] = state["derived"]
+                    target = "custom" if named else "M_D_periodic_gapped"
+                    self.assertEqual((row["target"], row["verdict"]), (target, "conflict"))
+                    self.assertIn("（草稿）", status.render(state))
+                    # The draft is listed once, and no proof of another value is shown as its proof.
+                    site = results_site.page_data(state, {"C": "integrable", "D": "integrable"}, "en")
+                    [shown] = [r for r in site["results"] if r["criterion"] == "D"]
+                    self.assertEqual(
+                        (shown["target"], shown["stage"], shown["expectation"], shown["proof"]),
+                        (target, "draft", "fails", None),
+                    )
+        # Once the draft is final it is a registered result like any other.
+        self.register(cases["implies"][0] + cases["implies"][1].replace("draft = true\n", ""))
+        [item] = [row for row in generate.derivations() if row["key"][1] == "D"]
+        self.assertEqual((item["registered"], item.get("draft")), ("fails", None))
+
     def test_a_positive_branch_does_not_eliminate_another_branch_of_a_cover(self):
         self.cover()
         # The exclusion of the same criteria is still read from a holding result alone.
@@ -1530,10 +1576,11 @@ class RelationTests(unittest.TestCase):
         self.assertEqual(sorted(index), ["M_C_periodic_all", "M_C_periodic_gapped"])
         corollary = index["M_C_periodic_gapped"]
         self.assertEqual(
-            corollary["derived"],
+            corollary["origin"],
             {"from": "M_C_periodic_all", "relation": "M_periodic_gapped_specializes_M_all"},
         )
         self.assertNotIn("proof", corollary)
+        self.assertNotIn("derived", corollary)
         [body] = files.values()
         self.assertIn("nonrec abbrev gapped : Prop :=\n  Claim M.periodic C.criterion M.gapped\n", body)
         [row] = status.collect()["derived"]
@@ -1660,8 +1707,10 @@ class RelationTests(unittest.TestCase):
                 elif mode == "hand":
                     self.prove(M_C_periodic_gapped="direct")
                 result = generate.render()[1][target]
+                # Only a composed proof records how the result is proved.
                 self.assertEqual("proof" in result, mode == "composed")
-                self.assertEqual(result["derived"]["from"], "M_C_periodic_all")
+                self.assertEqual("derived" in result, mode == "composed")
+                self.assertEqual(result["origin"]["from"], "M_C_periodic_all")
                 backwards = lambda *args: list(scoped.trials(*args))[::-1]
                 with patch.object(generate, "trials", backwards):
                     self.assertEqual(generate.render()[1][target], result)

@@ -39,8 +39,11 @@ COVER = "Lean4QIntegrability.Core.Catalog.Cover"
 # No extra hypothesis: the predicate that every system satisfies.
 NO_HYPOTHESES = "(fun _ => True)"
 # Generated files of relations lie beside those of the models, so no model may use these IDs.
-SPECIALIZATIONS, RELATIONS = "Specializations", "Relations"
-RESERVED = (SPECIALIZATIONS, RELATIONS)
+SPECIALIZATIONS, RELATIONS, WHOLE = "Specializations", "Relations", "Whole"
+RESERVED = (SPECIALIZATIONS, RELATIONS, WHOLE)
+# A model may register one subdomain as holding at every parameter. The claim is a
+# proposition of its own, and this term is its proof: `trivial` proves nothing else.
+WHOLE_PROOF = "fun _ => trivial"
 # The theorem that carries each expectation from the general side to the special side.
 SPECIALIZE = {
     "holds": "Claim.specialize",
@@ -306,6 +309,20 @@ def eliminations(values, criteria, boundary):
                 yield goal, tuple(k for k in keys if k != goal)
 
 
+def whole_target(model, condition):
+    """The verification target of the claim that a subdomain is the whole parameter space."""
+    return f"{model}_{WHOLE.lower()}_{condition}"
+
+
+def whole_targets(models):
+    """{(model, subdomain): target} for every model that registers its whole subdomain."""
+    return {
+        (key, entry["whole"]): whole_target(key, entry["whole"])
+        for key, entry in models.items()
+        if entry.get("whole")
+    }
+
+
 def transfer(trial, terms):
     """Apply exactly one completed scoped trial to its ordered Lean proof terms."""
     dependencies = trial.candidate.dependencies
@@ -314,7 +331,7 @@ def transfer(trial, terms):
     inputs = dict(zip(dependencies, terms, strict=True))
 
     def guard(step):
-        holds = step.domain.witness
+        holds = step.domain.holds(inputs)
         for edge in reversed(step.domain.chain):
             holds = f"Model.Specializes.pullback ({inputs[edge]}) ({holds})"
         return f"({holds})"
@@ -340,7 +357,7 @@ def transfer(trial, terms):
             # expected type explicit even inside another rule's let binding.
             if not trial.statement:
                 raise ValueError(f"unstated cover conclusion {trial.target}")
-            member = step.domain.direct_member or f"{guard(step)} θ h"
+            member = step.domain.direct(inputs) or f"{guard(step)} θ h"
             cases = " | ".join("rfl" for _ in trial.branches)
             proofs = []
             for branch in trial.branches:
@@ -379,7 +396,7 @@ def transfer(trial, terms):
     # Bind the source once, including when its proof is itself a composition.
     applicable = "result.applicable θ h"
     for edge in trial.applicability:
-        holds = edge.domain.direct_member or f"{guard(edge)} θ h"
+        holds = edge.domain.direct(inputs) or f"{guard(edge)} θ h"
         applicable = f"{inclusion(edge)} _ ({holds}) ({applicable})"
     return (
         f"let result := {source}; {theorem} result {relation} {guard(step)} "

@@ -16,7 +16,7 @@ from functools import cached_property
 
 from expected_results import default_target
 from proof_graph import Candidate
-from relations import COVER, GRAMMAR, eliminations
+from relations import COVER, GRAMMAR, eliminations, whole_targets
 
 COMPOSITION = "Lean4QIntegrability.Core.Catalog.Composition"
 # In a pointwise scope proof Lean needs the equality at the outer θ before
@@ -51,42 +51,54 @@ class Inclusion:
     witness: str | None = None
     # The witness at one parameter, when it is a range witness.
     member: str | None = None
+    # The target of the claim that the required subdomain holds at every parameter.
+    # It is a premise like an edge of the chain: without its proof and its receipt
+    # the containment is only registered. In the two terms above `{0}` stands for
+    # the proof of that claim.
+    whole: str | None = None
 
     @classmethod
-    def range(cls, required, chain, whole=None):
+    def range(cls, required, chain, whole=None, predicate=None):
         """Reach the required region itself, or the whole parameter space of its model.
 
-        `whole` is the Lean predicate of the subdomain that the model registers as
-        holding at every parameter. Lean checks that claim here: `trivial` proves
-        nothing else.
+        `predicate` is the Lean predicate of the whole subdomain. Naming it keeps
+        the type of the witness explicit whatever term proves the claim.
         """
         if whole is None:
             return cls(required, chain, f"fun θ h => {SAME_MEMBER}", SAME_MEMBER)
-        member = f"⟨θ, (show {whole} θ from trivial), rfl⟩"
-        return cls(required, chain, f"fun θ _ => {member}", member)
+        member = f"⟨θ, (show {predicate} θ from ({{0}}) θ), rfl⟩"
+        return cls(required, chain, f"fun θ _ => {member}", member, whole)
 
     @property
-    def direct_member(self):
-        return None if self.chain else self.member
+    def premises(self):
+        """The targets whose proofs the witness is built from, in argument order."""
+        return self.chain + ((self.whole,) if self.whole else ())
+
+    def holds(self, inputs):
+        """The range witness as a Lean term, given the proofs of the premises."""
+        return self.witness.format(inputs[self.whole]) if self.whole else self.witness
+
+    def direct(self, inputs):
+        """The witness at one parameter when no specialization intervenes."""
+        if self.chain or self.member is None:
+            return None
+        return self.member.format(inputs[self.whole]) if self.whole else self.member
 
 
-def _membership(region, required, models):
-    """The predicate of the required subdomain if it is the whole parameter space.
+def _membership(region, required, models, wholes):
+    """The claim that the required subdomain is the whole parameter space, and its predicate.
 
     The name of a subdomain says nothing: the model registers the one that holds at
-    every parameter as `whole`. A size set reads another model, so both must agree.
+    every parameter as `whole`, and that claim is a target of its own. A size set
+    reads another model, so both must agree.
     """
-    mapping = models.get(required.model, {})
-    if (
-        region.model == required.model
-        and region.sizes == required.sizes
-        and mapping.get("whole") == required.condition
-    ):
-        return mapping.get("conditions", {}).get(required.condition)
+    target = wholes.get((required.model, required.condition))
+    if target and region.model == required.model and region.sizes == required.sizes:
+        return target, models[required.model]["conditions"][required.condition]
     return None
 
 
-def inclusions(region, domain, models, specializations):
+def inclusions(region, domain, models, specializations, wholes=None):
     """All simple specialization paths to a range or a known membership proof."""
     if domain is None or domain["kind"] == "universal":
         yield Inclusion(None, witness="fun _ _ => trivial")
@@ -97,9 +109,9 @@ def inclusions(region, domain, models, specializations):
         if current == required:
             yield Inclusion.range(required, chain)
             return
-        whole = _membership(current, required, models)
+        whole = _membership(current, required, models, wholes or {})
         if whole:
-            yield Inclusion.range(required, chain, whole)
+            yield Inclusion.range(required, chain, *whole)
         for target, general in specializations.get(current, ()):
             if general not in seen:
                 yield from visit(general, (*chain, target), seen | {general})
@@ -151,7 +163,7 @@ class Trial:
         return tuple(
             name
             for step in self.applicability or ()
-            for name in (step.relation, *step.domain.chain)
+            for name in (step.relation, *step.domain.premises)
         )
 
     @property
@@ -163,7 +175,7 @@ class Trial:
     @property
     def inputs(self):
         """Known premises, including those of an incomplete trial."""
-        return (*self.premises, *self.step.domain.chain, *self.scope_inputs)
+        return (*self.premises, *self.step.domain.premises, *self.scope_inputs)
 
     @cached_property
     def candidate(self):
@@ -186,7 +198,7 @@ class Trial:
             step.rule,
             self.premises,
             step.direction,
-            domain=step.domain.chain if step.domain.witness else None,
+            domain=step.domain.premises if step.domain.witness else None,
             applicability=(
                 self.scope_inputs
                 if scope is not None and all(s.domain.witness for s in scope)
@@ -244,6 +256,9 @@ def trials(results, rows, models):
 
     generalizations = defaultdict(list)
     specializations = defaultdict(list)
+    wholes = whole_targets(models)
+    for name in wholes.values():
+        identities[name] = None
     covers = []
     relations = defaultdict(list)
     scope = defaultdict(list)
@@ -269,7 +284,7 @@ def trials(results, rows, models):
                 scope[boundary, b].append((row, a, "reverse"))
 
     def steps(region, row, direction):
-        for inclusion in inclusions(region, row.get("domain"), models, generalizations):
+        for inclusion in inclusions(region, row.get("domain"), models, generalizations, wholes):
             yield Step(
                 row["target"], row["kind"], direction, inclusion,
                 row["extra_hypotheses"], row["hypothesis"],

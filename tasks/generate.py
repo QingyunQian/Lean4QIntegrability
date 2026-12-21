@@ -49,6 +49,8 @@ from relations import (
     RELATIONS,
     RESERVED,
     SPECIALIZATIONS,
+    WHOLE,
+    WHOLE_PROOF,
     _allowed_on,
     criterion_boundaries,
     criterion_relations,
@@ -57,6 +59,7 @@ from relations import (
     relation_target,
     specialization_proposition,
     transfer,
+    whole_targets,
 )
 from scoped import trials
 
@@ -173,8 +176,33 @@ def proofs(root):
 
 def derivations(root=None):
     """Every conclusion that a registered relation carries from a final expected result."""
-    _, _, _, _, found = _results(root or ROOT)
-    return found
+    return _results(root or ROOT)[4]
+
+
+def conclusions_known(root=None):
+    """Every final expected result and every corollary, stated in Lean or not.
+
+    Discovery starts from these, so a diagnostic that lists the routes to a
+    proposition must start from them too.
+    """
+    return _results(root or ROOT)[5]
+
+
+def whole_module(model):
+    return f"Lean4QIntegrability.Tasks.{WHOLE}.{model}"
+
+
+def whole_proofs(models):
+    """The generated proof of each claim that a subdomain is the whole parameter space.
+
+    It is the only generated proof with no premise, so a proof search may start
+    from it as it starts from a hand-written term. The verifier checks it like
+    any other proof, and a diagnostic counts it only with its receipt.
+    """
+    return {
+        target: {"proof": WHOLE_PROOF, "proof_module": [identifier(models[model]["module"], True)]}
+        for (model, _), target in whole_targets(models).items()
+    }
 
 
 def provenance(route):
@@ -189,8 +217,11 @@ def complete(trial):
     return trial.candidate.dependencies is not None
 
 
-def discover(nodes, rows, models, state):
+def discover(nodes, rows, models, state, drafts=()):
     """Add every conclusion that a complete route carries, and return the final trials.
+
+    A draft holds its place: it states no proposition yet, and no corollary is
+    stated where it stands. The routes that reach it are compared with it instead.
 
     A cover is read only after the other relations have nothing to add: it
     concludes from the branches that are *not* expected to hold, so it must see
@@ -207,7 +238,9 @@ def discover(nodes, rows, models, state):
         found = list(trials(nodes, rows, models))
         fresh = defaultdict(list)
         for trial in found:
-            if trial.target not in nodes and complete(trial):
+            region = trial.region
+            held = (region.model, trial.criterion, region.condition, region.boundary) in drafts
+            if trial.target not in nodes and not held and complete(trial):
                 fresh[trial.target].append(trial)
         ordinary = {
             target: [trial for trial in choices if not trial.branches]
@@ -237,12 +270,14 @@ def discover(nodes, rows, models, state):
             derived[target] = min(trial.candidate for trial in choices)
 
 
-def conclusions(found, nodes, registered, rows):
+def conclusions(found, nodes, registered, rows, drafts=None):
     """One row per conclusion, source and relation, for the status page and the baseline.
 
-    `needs` lists what the route leaves open. A relation that is not known to
+    `needs` lists what the route leaves open, and `scope` the relations that
+    supply the applicability of a `fails`. A relation that is not known to
     reach the region says nothing about it, so such a trial gives no row.
     """
+    drafts = drafts or {}
     relation = {row["target"]: row["relation"] for row in rows if "relation" in row}
 
     def key(name):
@@ -258,13 +293,17 @@ def conclusions(found, nodes, registered, rows):
             route.applicability is None
         )
         identity = (trial.target, trial.expectation, trial.step.relation, trial.source)
-        if identity not in best or len(needs) < len(best[identity][1]):
-            best[identity] = trial, needs
+        # Among the ways to supply applicability, list the one that leaves least open.
+        scope = [step.relation for step in trial.applicability or ()]
+        choice = len(needs), scope
+        if identity not in best or choice < best[identity][1:]:
+            best[identity] = trial, len(needs), scope, needs
     listed = []
-    for (target, expectation, via, source), (trial, needs) in sorted(best.items()):
+    for (target, expectation, via, source), (trial, _, scope, needs) in sorted(best.items()):
         region = trial.region
+        place = region.model, trial.criterion, region.condition, region.boundary
         row = {
-            "key": (region.model, trial.criterion, region.condition, region.boundary),
+            "key": place,
             "expectation": expectation,
             "source": key(source),
             "via": {"kind": trial.step.rule, "target": via}
@@ -273,6 +312,10 @@ def conclusions(found, nodes, registered, rows):
             # What is registered for the same proposition, if anything.
             "registered": nodes[target]["expectation"] if target in registered else None,
         }
+        if scope:
+            row["scope"] = scope
+        if place in drafts:
+            row["registered"], row["draft"] = drafts[place], True
         if trial.branches:
             row["sources"] = [key(b.source) for b in trial.branches if b.source]
             row["chain"] = list(trial.step.domain.chain)
@@ -283,7 +326,7 @@ def conclusions(found, nodes, registered, rows):
     return listed
 
 
-def compose(index, found, rows, registered_proofs):
+def compose(index, found, rows, registered_proofs, models):
     """Supply the proofs of the stated results from the complete routes.
 
     A bare registration for an unstated relation or result cannot provide
@@ -293,7 +336,9 @@ def compose(index, found, rows, registered_proofs):
     paths = {
         trial.candidate: trial for trial in found if trial.target in index and complete(trial)
     }
-    roots = {name: entry for name, entry in registered_proofs.items() if name in stated}
+    roots = whole_proofs(models) | {
+        name: entry for name, entry in registered_proofs.items() if name in stated
+    }
     expectations = {target: entry["expectation"] for target, entry in index.items()}
     selected = select(paths, roots, expectations=expectations, targets=index)
 
@@ -370,10 +415,13 @@ def _results(root, rows=None):
             "statement": statement(model, criterion, boundary, condition),
         }
 
+    drafts = {}
     for task in entries:
         # A draft states no proposition; tasks/status.py decides when an
-        # entry may drop the mark.
+        # entry may drop the mark. It still holds its place among the conclusions.
         if task.get("draft", False):
+            if task.valid:
+                drafts[task.key] = task.get("expectation")
             continue
         stated = state(task.key, task["expectation"])
         if stated is not None:
@@ -387,22 +435,24 @@ def _results(root, rows=None):
     registered_results = set(nodes)
     if rows is None:
         rows = relations(root)[2]
-    found, derived = discover(nodes, rows, models, state)
+    found, derived = discover(nodes, rows, models, state, drafts)
     for target, origin in derived.items():
-        # Even pending or hand-proved corollaries have an origin. Registered
-        # results get provenance only when we actually compose their proof.
+        # `origin` says why a corollary is stated: the route that first reached it.
+        # `derived` says how a result is proved, and only a composed proof sets it.
+        # The two can differ, and a hand-written proof has an origin alone.
         if "statement" in nodes[target]:
             index[target] = nodes[target] | {
-                "scientific_status": None, "derived": provenance(origin)
+                "scientific_status": None, "origin": provenance(origin)
             }
-    compose(index, found, rows, proofs(root))
-    return models, criteria, grouped, index, conclusions(found, nodes, registered_results, rows)
+    compose(index, found, rows, proofs(root), models)
+    view = conclusions(found, nodes, registered_results, rows, drafts)
+    return models, criteria, grouped, index, view, nodes
 
 
 def render(root=None, *, rows=None):
     """The propositions of the expected results: the registered ones and their corollaries."""
     root = root or ROOT
-    models, criteria, grouped, index, _ = _results(root, rows)
+    models, criteria, grouped, index, _, _ = _results(root, rows)
     files = {}
     exports = defaultdict(list)
     for (model, criterion, module), targets in grouped.items():
@@ -497,6 +547,28 @@ def relations(root=None):
             proposition,
             imports,
         )
+    for (model, condition), target in sorted(whole_targets(models).items()):
+        # The claim reads the predicate alone: it holds on every boundary and at every size.
+        if target in expected:
+            raise ValueError(f"a whole subdomain and an expected result share the target {target}")
+        if target in reserved:
+            raise ValueError(f"a whole subdomain and a relation share the target {target}")
+        reserved.add(target)
+        module = whole_module(model)
+        imported = identifier(models[model]["module"], True)
+        file = grouped[module]
+        file["imports"].append(imported)
+        file["groups"][""][condition] = f"∀ θ, {models[model]['conditions'][condition]} θ"
+        index[target] = {
+            "kind": "whole",
+            "target": target,
+            "model": model,
+            "condition": condition,
+            "statement": f"Tasks.{WHOLE}.{model}.{condition}",
+            "module": module,
+            "proof": WHOLE_PROOF,
+            "proof_modules": [imported],
+        }
     allowed = criterion_boundaries(root / "catalog" / "criteria")
     for relation in criterion_relations(root / "catalog" / "knowledge"):
         for boundary, proposition, imports, missing in relation_propositions(

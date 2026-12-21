@@ -29,10 +29,10 @@ class Survey:
         }
         # In particular, a bare registration for a missing proposition is
         # not evidence for it. Generated terms are not roots either.
-        self.roots = {
+        self.models = generate.catalog("models", root)
+        self.roots = generate.whole_proofs(self.models) | {
             k: v for k, v in generate.proofs(root).items() if k in self.index
         }
-        self.models = generate.catalog("models", root)
         self.criteria = generate.catalog("criteria", root)
         rows = generate.relations(root)[2]
         self.missing = {r["target"]: r["missing"] for r in rows if r["missing"]}
@@ -40,7 +40,10 @@ class Survey:
         self.expectations = {k: v["expectation"] for k, v in results.items()}
         self.choices = defaultdict(list)
         self.routes = {}
-        for trial in trials(results, rows, self.models):
+        # Start where discovery starts: a final registration without a Lean
+        # proposition still reaches its conclusions, and shows as a gap there.
+        # Only a stated proposition can be proved.
+        for trial in trials(generate.conclusions_known(root), rows, self.models):
             name = trial.target
             self.choices[name].append(trial)
             if name in results and trial.candidate.dependencies is not None:
@@ -79,7 +82,7 @@ class Survey:
         # Compare logical fields independently of the scientific rationale.
         # Older binary receipts give the endpoints only as from and to.
         for key, value in entry.items():
-            if key in ("scientific_status", "proof", "proof_modules", "derived"):
+            if key in ("scientific_status", "proof", "proof_modules", "derived", "origin"):
                 continue
             if key == "criteria" and "from" in entry and key not in stored:
                 continue

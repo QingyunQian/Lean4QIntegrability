@@ -116,7 +116,8 @@ def whole_subdomain(mapping, where):
 
     The mapping of a model may name it as `whole = "subdomain ID"`. A relation on that
     subdomain then reaches every other subdomain of the model without a registered
-    specialization. Lean checks the claim wherever it is used.
+    specialization. The claim is a verification target of its own, so it counts
+    as evidence only once the verifier has accepted it.
     """
     key = mapping.get("whole")
     if key is None:

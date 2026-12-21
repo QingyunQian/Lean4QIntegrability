@@ -10,6 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+import check_core
 import explain
 import generate
 import relation_baseline
@@ -349,7 +350,10 @@ class ScopeTrialTests(unittest.TestCase):
                 "checks": ["compareAt", "checkAxioms", "leanchecker --from-export"],
                 "challenge_sha256": "a" * 64,
                 "proof_sha256": "b" * 64,
-                **{k: v for k, v in row.items() if k not in ("proof", "proof_modules", "derived")},
+                **{
+                    k: v for k, v in row.items()
+                    if k not in ("proof", "proof_modules", "derived", "origin")
+                },
                 **selected_proof(proofs.get(name, {}), row),
             }
             (self.root / f"catalog/results/{name}.json").write_text(json.dumps(data))
@@ -629,6 +633,9 @@ class ScopeTrialTests(unittest.TestCase):
         [path] = self.paths(goal)
         self.assertTrue(path["complete"])
         self.assertEqual(path["expectation"], "fails")
+        # The summary names the relations that supply the applicability.
+        [row] = [r for r in generate.derivations(self.root) if r["expectation"] == "fails"]
+        self.assertEqual((row["needs"], row["scope"]), ([], ["CA_periodic", "CB_periodic"]))
         # A route that leaves nothing open states its conclusion as a corollary.
         corollary = generate.targets(self.root)[goal]
         self.assertEqual((corollary["expectation"], corollary["scientific_status"]), ("fails", None))
@@ -636,7 +643,8 @@ class ScopeTrialTests(unittest.TestCase):
         composed = generate.targets(self.root)[goal]
         self.assertEqual(
             {k: v for k, v in composed.items() if k != "scientific_status"},
-            {k: v for k, v in corollary.items() if k != "scientific_status"},
+            # A registered result has no origin. Its composed proof is the same.
+            {k: v for k, v in corollary.items() if k not in ("scientific_status", "origin")},
         )
         self.assertEqual(composed["derived"]["dependencies"], [
             source, "BA_periodic", "CA_periodic", "CB_periodic",
@@ -703,7 +711,25 @@ class ScopeTrialTests(unittest.TestCase):
         self.model.write_text(mapping)
         [path] = self.paths(goal)
         self.assertTrue(path["complete"])
-        self.assertEqual(path["domain"]["witness"], "fun θ _ => ⟨θ, (show Demo.all θ from trivial), rfl⟩")
+        # The claim is a premise of its own. `{0}` stands for its proof.
+        self.assertEqual(path["domain"]["whole"], "Demo_whole_all")
+        self.assertEqual(
+            path["domain"]["witness"], "fun θ _ => ⟨θ, (show Demo.all θ from ({0}) θ), rfl⟩"
+        )
+        self.assertEqual(
+            path["dependencies"], ("Demo_A_periodic_generic", "AB_periodic", "Demo_whole_all")
+        )
+        index = generate.targets(self.root)
+        self.assertEqual(
+            {k: index["Demo_whole_all"][k] for k in ("kind", "statement", "proof")},
+            {"kind": "whole", "statement": "Tasks.Whole.Demo.all", "proof": "fun _ => trivial"},
+        )
+        self.assertIn(
+            "nonrec abbrev all : Prop :=\n  ∀ θ, Demo.all θ\n",
+            generate.relations(self.root)[0][
+                self.root / "Lean4QIntegrability/Tasks/Whole/Demo.lean"
+            ],
+        )
         self.model.write_text(mapping + 'generic = "Demo.even"\n')
         self.assertFalse(self.paths(goal)[0]["complete"])
         # Another subdomain is not reached through the whole one.
@@ -723,7 +749,9 @@ class ScopeTrialTests(unittest.TestCase):
         goal = "Demo_B_periodic_generic"
         proof = generate.targets(self.root)[goal]["proof"]
         self.assertIn("Claim.excludeOn result (P.AB_periodic)", proof)
-        self.assertIn("(P.scope_periodic) _ (⟨θ, (show Demo.all θ", proof)
+        self.assertIn(
+            "(P.scope_periodic) _ (⟨θ, (show Demo.all θ from (fun _ => trivial) θ), rfl⟩)", proof
+        )
         self.model.write_text(self.model.read_text() + 'generic = "Demo.even"\n')
         self.assertNotIn("proof", generate.targets(self.root)[goal])
 
@@ -771,7 +799,7 @@ class ScopeTrialTests(unittest.TestCase):
         index = generate.targets(self.root)
         # No kind of relation and no kind of domain is left out, and no proof is needed.
         self.assertEqual(
-            [(index[k]["expectation"], index[k].get("derived")) for k in (b, c)],
+            [(index[k]["expectation"], index[k].get("origin")) for k in (b, c)],
             [("not_applicable", {"from": a, "relation": "BA_periodic"}),
              ("not_applicable", {"from": b, "relation": "BC_periodic"})],
         )
@@ -786,6 +814,72 @@ class ScopeTrialTests(unittest.TestCase):
         self.assertEqual(set(generate.targets(self.root)) & {b, c}, set())
         [row] = generate.derivations(self.root)
         self.assertEqual((row["key"][1], row["needs"]), ("B", ["hypotheses"]))
+
+    def test_the_whole_subdomain_is_a_premise_that_needs_its_own_receipt(self):
+        source, goal, whole = "Demo_A_periodic_generic", "Demo_B_periodic_generic", "Demo_whole_all"
+        self.register(self.result("A"), self.result("B", "fails"))
+        self.relation("AB", "implies", "A", "B", "all")
+        self.model.write_text('whole = "all"\n' + self.model.read_text())
+        # The registered result has a proof of its own, so the route that contradicts
+        # it is never selected and Lean never checks the containment it relies on.
+        self.prove(source, "AB_periodic", goal)
+        self.assertNotIn("derived", generate.targets(self.root)[goal])
+        [path] = self.paths(goal)
+        self.assertEqual((path["status"], path["gaps"]), ("conflict", []))
+        self.assertEqual(path["inputs"], (source, "AB_periodic", whole))
+        self.record(source, "AB_periodic", goal)
+        [path] = self.paths(goal)
+        # Every other premise is verified. The claim that `all` is everything is not.
+        self.assertIsNone(path["receipts"][whole])
+        self.assertFalse(path["proved_contradiction"])
+        self.record(whole)
+        [path] = self.paths(goal)
+        self.assertEqual(path["receipts"][whole], f"catalog/results/{whole}.json")
+        self.assertTrue(path["proved_contradiction"])
+        # The claim is a proved target, so it needs a receipt like any other.
+        self.assertIn(whole, check_core.proofs(generate.proofs(self.root), generate.targets(self.root)))
+
+    def test_a_corollary_lists_its_routes_from_premises_without_a_proposition(self):
+        source, goal = "Demo_A_periodic_generic", "Demo_B_periodic_generic"
+        self.register(self.result("A", "fails"))
+        self.cover("AB")
+        (self.root / "catalog/criteria/A.toml").unlink()
+        # Discovery reads the registrations, so the corollary is stated.
+        index = generate.targets(self.root)
+        self.assertNotIn(source, index)
+        self.assertEqual(index[goal]["origin"]["from"], source)
+        # The diagnostic starts from the same conclusions and shows what is missing.
+        [path] = self.paths(goal)
+        self.assertEqual((path["status"], path["complete"]), ("pending", False))
+        self.assertEqual(path["inputs"], (source, "triple_periodic"))
+        self.assertEqual([gap["statement"] for gap in path["gaps"]], [source, "triple_periodic"])
+
+    def test_the_origin_of_a_corollary_and_its_selected_proof_are_recorded_apart(self):
+        a, b, c = (f"Demo_{k}_periodic_generic" for k in "ABC")
+        self.register(self.result("A", "not_applicable"))
+        self.relation("BA", "scope_le", "B", "A")
+        self.relation("BC", "same_scope", "B", "C", "generic")
+
+        def recorded(field):
+            index = generate.targets(self.root)
+            return {k: index[k].get(field, {}).get("from") for k in (b, c)}
+
+        origins = {b: a, c: b}
+        self.assertEqual(recorded("origin"), origins)
+        self.assertEqual(recorded("derived"), {b: None, c: None})
+        # With a hand-written proof of `C`, the proof of `B` comes back along the
+        # symmetric relation. Why each corollary is stated does not change.
+        self.prove(c, "BC_periodic")
+        self.assertEqual(recorded("origin"), origins)
+        self.assertEqual(recorded("derived"), {b: c, c: None})
+        for field in ("origin", "derived"):
+            # Either record leads to a registration or a hand-written proof, never round.
+            for name in (b, c):
+                seen = []
+                while name in recorded(field) and recorded(field)[name]:
+                    self.assertNotIn(name, seen)
+                    seen.append(name)
+                    name = recorded(field)[name]
 
     def test_a_later_route_with_another_value_conflicts_and_states_nothing(self):
         b, c = (f"Demo_{k}_periodic_generic" for k in "BC")

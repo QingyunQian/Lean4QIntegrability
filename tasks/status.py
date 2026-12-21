@@ -600,8 +600,12 @@ def derived_state(t, tasks, models, criteria, proof_of, index):
             },
         )
         route = {"source": name(item["source"]), "via": item["via"], "needs": item["needs"]}
+        if item.get("scope"):
+            route["scope"] = item["scope"]
         if item.get("opposing"):
             row["opposing"] = item["opposing"]
+        if item.get("draft"):
+            row["draft"] = True
         if "sources" in item:
             route["sources"] = [name(k) for k in item["sources"]]
             route["chain"] = item.get("chain", ())
@@ -1047,8 +1051,12 @@ def collect(language="zh"):
         }
 
     for claim in claims:
+        # A draft states no proposition, so no proof is its proof: a proof under
+        # the same target name belongs to whatever proposition is stated there.
         claim.update(
-            proof_of(
+            {"proof": None, "proof_file": None, "receipt": None, "dependencies": []}
+            if claim["draft"]
+            else proof_of(
                 claim["target"],
                 statement=claim["statement"],
                 expectation=claim["expectation"],
@@ -1476,6 +1484,10 @@ def render(state, language="zh"):
         sources = sep.join(f"`{name}`" for name in r.get("sources", [r["source"]]))
         steps = (r["via"]["target"], *r.get("chain", ()))
         text = sources + t(" by ", " 经 ") + sep.join(f"`{name}`" for name in steps)
+        if r.get("scope"):
+            text += parentheses(
+                t("applicability by ", "适用性经 ") + sep.join(f"`{name}`" for name in r["scope"])
+            )
         if r["needs"]:
             text += parentheses(
                 t("needs: ", "还需要：") + sep.join(needs[n] for n in r["needs"])
@@ -1488,12 +1500,14 @@ def render(state, language="zh"):
         path_status.setdefault(key, set()).add(path["status"])
 
     def verdict(d):
-        registered = f"`{d['registered']}`"
+        # A draft holds its place, so the conclusion is compared with it and not stated.
+        draft = t(" (draft)", "（草稿）") if d.get("draft") else ""
+        registered = f"`{d['registered']}`" + draft
         if d["verdict"] == "conflict" and (expected := d.get("opposing")):
             return t(f"Conflicting expectations (corollary `{expected}`)",
                      f"预期冲突（已有推论为 `{expected}`）")
         if d["verdict"] == "consistent":
-            return t("Agrees with the registered ", "与登记一致：") + f"`{d['target']}`"
+            return t("Agrees with the registered ", "与登记一致：") + f"`{d['target']}`" + draft
         if d["verdict"] == "conflict":
             return t(
                 f"**Conflicting expectations**: registered as {registered}",
