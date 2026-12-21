@@ -4,23 +4,37 @@
   "toolchain": "leanprover/lean4:v4.36.0",
   "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
   "challenge_sha256": "1037e7e8be748f9713745a1120c1bb240ac32c128a059a13d1742907276d7767",
-  "proof_sha256": "ecc437f02e3ae09a3a0a02d477897b43c9a917dad83ad7d546fab67b6e17683d",
+  "proof_sha256": "5fbfd49565f1a90663c0027dfbce48698c46167e4d4ed149be3ebd0994aa6b2e",
   "checks": [
     "compareAt",
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 307.04,
+  "seconds": 191.12,
   "boundary": "openFree",
   "condition": "isingTransverse",
   "criterion": "NoHigherLocalCharges",
   "expectation": "fails",
   "model": "SpinHalfNearestNeighbor",
-  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges",
+  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges.OpenFree",
   "scientific_status": "explicit_witness",
   "statement": "Tasks.SpinHalfNearestNeighbor.NoHigherLocalCharges.openFree.isingTransverse",
-  "proof_module": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.OpenFreeFermion",
-  "proof": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.openFreeIsingTransverse",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.Basic",
+    "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.Basic",
+    "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.OpenFreeFermion"
+  ],
+  "proof": "let result := (Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.openFreeIsingTransverse); Claim.excludeOn result (Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.openFree) (fun _ _ => trivial) (fun \u03b8 h => (Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.openFree).1 _ ((fun _ _ => trivial) \u03b8 h) (result.applicable \u03b8 h))",
+  "derived": {
+    "dependencies": [
+      "SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_openFree_isingTransverse",
+      "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree",
+      "LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges_openFree"
+    ],
+    "from": "SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_openFree_isingTransverse",
+    "relation": "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree"
+  },
   "rejected_controls": [
     "sorryAx",
     "unreviewedAssumption",
