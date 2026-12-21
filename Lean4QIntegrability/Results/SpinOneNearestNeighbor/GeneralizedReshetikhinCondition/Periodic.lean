@@ -11,10 +11,10 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
-/-! Generalized Reshetikhin condition results on the two formalized periodic subdomains
+/-! Generalized Reshetikhin condition results on the three formalized periodic subdomains
 of `SpinOneNearestNeighbor`:
 - `freeSpins`: `not_applicable` because every periodic bond density has `strictPart h = 0`.
-- `rankOneCommonProjector`: `fails` because `strictPart h = c (S^n ⊗ S^n) ≠ 0` lies in scope,
+- Both `rankOneCommonProjector` and `rankOneNoCommonProjector` give `fails` because `strictPart h = c (S^n ⊗ S^n) ≠ 0` lies in scope,
   yet adjacent bonds commute (`[leftBond u, rightBond u] = 0`), collapsing the candidate
   range-three charge into `rangeLE .periodic N 2`. -/
 
@@ -397,9 +397,13 @@ private theorem axis_ne_zero {n : Fin 8 → ℝ}
     norm_num
   linarith
 
-private theorem bondDensity_ne_zero_of_rankOne {p : Parameters} (hp : rankOneCommonProjector p) :
+private def dipoleBond (p : Parameters) : Prop :=
+  ∃ (c : ℝ) (n : Fin 8 → ℝ), c ≠ 0 ∧ (∀ a, 3 ≤ a.val → n a = 0) ∧
+    (∑ a, n a ^ 2) = 1 ∧ ∀ a b, p.K a b = c * n a * n b
+
+private theorem bondDensity_ne_zero_of_rankOne {p : Parameters} (hp : dipoleBond p) :
     bondDensity p ≠ 0 := by
-  obtain ⟨c, n, hc, hdip, hnorm, heq, -⟩ := hp
+  obtain ⟨c, n, hc, hdip, hnorm, heq⟩ := hp
   have hax : axis n ≠ 0 := axis_ne_zero hdip hnorm
   intro hzero
   rw [bond_eq p c n heq] at hzero
@@ -495,6 +499,54 @@ private theorem sector_example : ∃ p, rankOneCommonProjector p := by
     simp [mul_comm]
   · simp [potential, p]
 
+private theorem example_no_common : ∃ p, rankOneNoCommonProjector p := by
+  let n : Fin 8 → ℝ := fun a => if a = 2 then 1 else 0
+  let p : Parameters := ⟨Matrix.of (fun a b => 1 * n a * n b), fun a => if a = 0 then 1 else 0⟩
+  refine ⟨p, 1, n, one_ne_zero, ?_, ?_, fun _ _ => rfl, ?_⟩
+  · intro a ha; simp [n, show a ≠ 2 by omega]
+  · simp [n, ite_pow]
+  rintro ⟨P, _, he, hn, ho, hz, hx⟩
+  have ax : axis n = Spin.sz 2 := by simp [axis, n, generator, Fin.sum_univ_eight]
+  have pot : potential p = Spin.sx 2 := by simp [potential, p, generator, Fin.sum_univ_eight]
+  rw [ax, Commute, SemiconjBy, Spin.sz] at hz
+  rw [pot, Commute, SemiconjBy] at hx
+  -- The eigenvalues of Z are distinct.
+  have diag : P = Matrix.diagonal (fun i => P i i) := by
+    ext i j
+    by_cases h : i = j
+    · subst j; simp
+    rw [Matrix.diagonal_apply_ne _ h]
+    have hh := congrArg (fun M : Spin.Mat 2 => M i j) hz
+    simp only [Matrix.mul_diagonal, Matrix.diagonal_mul, Nat.cast_ofNat] at hh
+    have hne : ((2 : ℂ) / 2 - j.val) ≠ (2 : ℂ) / 2 - i.val := by
+      intro heq
+      exact h (Fin.ext (by exact_mod_cast (sub_right_injective heq.symm : (i.val : ℂ) = j.val)))
+    exact (mul_eq_zero.mp (show P i j * (((2 : ℂ) / 2 - j.val) - (2 / 2 - i.val)) = 0 by
+      rw [mul_sub, hh, mul_comm, sub_self])).resolve_right (sub_ne_zero.mpr hne)
+  rw [diag] at hx
+  -- The two nonzero adjacent entries of X identify all three diagonal entries.
+  have edge (i j : Spin.Level 2) (h : Spin.sx 2 i j ≠ 0) : P i i = P j j := by
+    have hh := congrArg (fun M : Spin.Mat 2 => M i j) hx
+    simp only [Matrix.diagonal_mul, Matrix.mul_diagonal] at hh
+    exact mul_right_cancel₀ h (hh.trans (mul_comm _ _))
+  have hs : (Real.sqrt 2 : ℂ) ≠ 0 := by
+    exact_mod_cast (Real.sqrt_pos.2 (by norm_num : (0 : ℝ) < 2)).ne'
+  have h01 := edge 0 1 (by
+    norm_num [Spin.sx, Spin.Level, Spin.lowering_apply, Spin.raising, Matrix.smul_apply, hs])
+  have h12 := edge 1 2 (by
+    norm_num [Spin.sx, Spin.Level, Spin.lowering_apply, Spin.raising, Matrix.smul_apply, hs])
+  have sc : P = P 1 1 • (1 : Spin.Mat 2) := by
+    rw [diag]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Spin.Level, Matrix.smul_apply, h01, ← h12]
+  rw [sc, smul_mul_assoc, mul_smul_comm, one_mul, smul_smul] at he
+  have hf := congrArg (fun M : Spin.Mat 2 => M 1 1) he
+  simp only [Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one] at hf
+  have : P 1 1 * (P 1 1 - 1) = 0 := by rw [mul_sub, hf, mul_one, sub_self]
+  rcases mul_eq_zero.mp this with z | o
+  · exact hn (sc.trans (by rw [z, zero_smul]))
+  · exact ho (sc.trans (by rw [sub_eq_zero.mp o, one_smul]))
+
 public theorem periodicFreeSpins :
     Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodic.freeSpins where
   nonempty := ⟨⟨0, 0⟩, rfl⟩
@@ -503,9 +555,13 @@ public theorem periodicFreeSpins :
     have hzero : bondDensity p = 0 := by simp [bondDensity, show p.K = 0 from hp]
     exact hne ((strictPart_eq_bondDensity p hdens).trans hzero)
 
-public theorem periodicRankOneCommonProjector :
-    Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodic.rankOneCommonProjector where
-  nonempty := sector_example
+/-- Neither applicability nor the collapse of the three-site term uses the potential. -/
+private theorem periodicDipoleBond :
+    FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion
+      dipoleBond where
+  nonempty := by
+    obtain ⟨p, c, n, hc, hdip, hnorm, heq, -⟩ := sector_example
+    exact ⟨p, c, n, hc, hdip, hnorm, heq⟩
   applicable p hp := by
     refine ⟨show 2 ≤ 3 by decide, fun m => ⟨max 2 m, le_max_left 2 m, le_max_right 2 m⟩, ?_,
       canonDensity p, canonDensity_isBondDensity p, ?_⟩
@@ -519,7 +575,7 @@ public theorem periodicRankOneCommonProjector :
       rw [hsp]
       exact bondDensity_ne_zero_of_rankOne hp
   satisfies p hp hSat := by
-    obtain ⟨c, n, _, _, _, heq, -⟩ := hp
+    obtain ⟨c, n, _, _, _, heq⟩ := hp
     obtain ⟨A, _, B, h6, hcharge⟩ := hSat (canonDensity p) (canonDensity_isBondDensity p)
     have hBmem : B ∈ (periodic.family p).sizes := show 2 ≤ B by omega
     obtain ⟨_, hnot2, _⟩ := hcharge B hBmem le_rfl
@@ -535,5 +591,15 @@ public theorem periodicRankOneCommonProjector :
       simp [Chain.translationSum, Op.embed_zero]
     rw [hts0, smul_zero, zero_add]
     exact Chain.translationSum_mem_rangeLE _ le_rfl A
+
+public theorem periodicRankOneCommonProjector :
+    Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodic.rankOneCommonProjector :=
+  periodicDipoleBond.restrict sector_example fun _ ⟨c, n, hc, hdip, hnorm, heq, _⟩ =>
+    ⟨c, n, hc, hdip, hnorm, heq⟩
+
+public theorem periodicRankOneNoCommonProjector :
+    Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodic.rankOneNoCommonProjector :=
+  periodicDipoleBond.restrict example_no_common fun _ ⟨c, n, hc, hdip, hnorm, heq, _⟩ =>
+    ⟨c, n, hc, hdip, hnorm, heq⟩
 
 end Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition
