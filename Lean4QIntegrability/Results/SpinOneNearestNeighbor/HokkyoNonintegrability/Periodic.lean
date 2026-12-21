@@ -6,20 +6,17 @@ import Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityImpliesNoHigh
 import Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges.TracelessBasis
 import Lean4QIntegrability.Results.SpinHalfNearestNeighbor.NoHigherLocalCharges.XXX.SiteSum
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
-/-! Out-of-scope (`not_applicable`) proofs for `HokkyoNonintegrability` on the two
-formalized periodic subdomains of `SpinOneNearestNeighbor`:
-- `freeSpins`: `bondDensity p = 0`, contradicting `InjectiveInteraction u` with `X = S^z`.
-- `rankOneCommonProjector`: `u = c (S^n ⊗ S^n)` commutes with the nonzero traceless
-  operator `S^n ⊗ I`, contradicting `InjectiveInteraction u`. -/
+/-! The periodic Hokkyo criterion is inapplicable whenever the full spin-one exchange
+matrix factors as an outer product. The two factors may differ and include quadrupoles.
+This gives the obstruction for free spins and both rank-one dipole subdomains. -/
 
 namespace Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability
 
 open Lean4QIntegrability.SpinOneNearestNeighbor
-open Lean4QIntegrability.HokkyoNonintegrability (IsStrictPart)
+open Lean4QIntegrability.HokkyoNonintegrability (Applicable IsStrictPart)
 open Lean4QIntegrability.ReshetikhinCondition (IsBondDensity)
 open Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges
 open Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges.LocalCoordinates
@@ -121,9 +118,9 @@ private theorem eq_bondDensity_of_isStrictPart (p : Parameters) {h u : Op (Fin 3
       rw [map_sub, sub_eq_zero] at hdiff1 hdiff2
       rw [← hdiff1, hdiff2, canonDensity, map_add, hpot, add_zero]
 
-private theorem bond_eq (p : Parameters) (c : ℝ) (n : Fin 8 → ℝ)
-    (eq : ∀ a b, p.K a b = c * n a * n b) :
-    bondDensity p = (c : ℂ) • Op.tensor ![axis n, axis n] := by
+private theorem bond_eq (p : Parameters) (c : ℝ) (x y : Fin 8 → ℝ)
+    (eq : ∀ a b, p.K a b = c * x a * y b) :
+    bondDensity p = (c : ℂ) • Op.tensor ![axis x, axis y] := by
   ext s t
   simp only [bondDensity, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, eq,
     Complex.ofReal_mul, Op.tensor_apply, Fin.prod_univ_two, Matrix.cons_val_zero,
@@ -136,47 +133,34 @@ private theorem axis_trace (n : Fin 8 → ℝ) : (axis n).trace = 0 := by
   simp only [axis, Matrix.trace_sum, Matrix.trace_smul]
   exact Finset.sum_eq_zero fun a _ => by rw [generator_trace a, smul_zero]
 
-private theorem axis_ne_zero {n : Fin 8 → ℝ}
-    (hdip : ∀ a : Fin 8, 3 ≤ a.val → n a = 0) (hnorm : (∑ a : Fin 8, n a ^ 2) = 1) :
-    axis n ≠ 0 := by
-  intro hzero
-  have h2 : n 2 = 0 := by
-    have h00 := congrArg (fun M : Site => M 0 0) hzero
-    have hsum : (axis n) 0 0 = (n 2 : ℂ) := by
-      simp only [axis, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_eight]
-      rw [hdip 3 (by decide), hdip 4 (by decide), hdip 5 (by decide),
-        hdip 6 (by decide), hdip 7 (by decide)]
-      norm_num [generator, Spin.sx, Spin.sy, Spin.sz, Spin.lowering_apply, Spin.raising, Spin.Level,
-        Matrix.smul_apply, Matrix.diagonal_apply]
-    rw [hsum, Matrix.zero_apply] at h00
-    exact_mod_cast h00
-  have h01 : ((n 0 : ℂ) - Complex.I * (n 1 : ℂ)) * ((Real.sqrt 2 : ℝ) : ℂ) / 2 = 0 := by
-    have h01' := congrArg (fun M : Site => M 0 1) hzero
-    have hsum : (axis n) 0 1 = ((n 0 : ℂ) - Complex.I * (n 1 : ℂ)) * ((Real.sqrt 2 : ℝ) : ℂ) / 2 := by
-      simp only [axis, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_eight]
-      rw [hdip 3 (by decide), hdip 4 (by decide), hdip 5 (by decide),
-        hdip 6 (by decide), hdip 7 (by decide)]
-      norm_num [generator, Spin.sx, Spin.sy, Spin.sz, Spin.lowering_apply, Spin.raising, Spin.Level,
-        Matrix.smul_apply, Matrix.diagonal_apply]
-      ring
-    rwa [hsum, Matrix.zero_apply] at h01'
-  have hsqrt : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by
-    exact_mod_cast (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne'
-  have hcomb : (n 0 : ℂ) - Complex.I * (n 1 : ℂ) = 0 := by
-    have h1 : ((n 0 : ℂ) - Complex.I * (n 1 : ℂ)) * ((Real.sqrt 2 : ℝ) : ℂ) = 0 := by
-      linear_combination 2 * h01
-    exact (mul_eq_zero.mp h1).resolve_right hsqrt
-  have h0 : n 0 = 0 := by
-    have := congrArg Complex.re hcomb
-    simpa using this
-  have h1 : n 1 = 0 := by
-    have := congrArg Complex.im hcomb
-    simpa using this
-  have hsum0 : (∑ a : Fin 8, n a ^ 2) = 0 := by
-    rw [Fin.sum_univ_eight, h0, h1, h2, hdip 3 (by decide), hdip 4 (by decide),
-      hdip 5 (by decide), hdip 6 (by decide), hdip 7 (by decide)]
-    norm_num
-  linarith
+/-- A factorization of the full eight-generator exchange obstructs endpoint injectivity.
+There is no symmetry, dipole, normalization or one-site potential assumption. -/
+public theorem not_applicable_of_factorized_exchange (p : Parameters) (c : ℝ)
+    (x y : Fin 8 → ℝ) (heq : ∀ a b, p.K a b = c * x a * y b) :
+    ¬ Applicable (periodic.family p) := by
+  rintro ⟨_, _, _, h, u, hdens, hu, hinj, _⟩
+  have hueq : u = (c : ℂ) • Op.tensor ![axis x, axis y] :=
+    (eq_bondDensity_of_isStrictPart p hdens hu).trans (bond_eq p c x y heq)
+  have hcomm0 : Commute (Op.tensor ![axis x, axis y]) (Op.site (axis x) 0) := by
+    rw [Commute, SemiconjBy, Op.site, Op.tensor_mul, Op.tensor_mul]
+    congr 1
+    funext k
+    match k with
+    | 0 => simp
+    | 1 => simp
+  have hcomm : Commute u (Op.site (axis x) 0) := hueq ▸ hcomm0.smul_left (c : ℂ)
+  -- Injectivity would force the left factor to vanish, hence the entire interaction.
+  have hx : axis x = 0 := (hinj (axis x) (axis_trace x)).1 hcomm
+  have hu0 : u = 0 := by
+    rw [hueq, hx]
+    ext i j
+    simp [Matrix.smul_apply, Op.tensor_apply, Fin.prod_univ_two]
+    rfl
+  have hsz : generator 2 ≠ 0 := by
+    intro hz
+    have h00 := congrArg (fun M : Site => M 0 0) hz
+    norm_num [generator, Spin.sz] at h00
+  exact hsz ((hinj (generator 2) (generator_trace 2)).1 (hu0 ▸ Commute.zero_left _))
 
 private noncomputable def sector : Site := Matrix.diagonal ![1, 0, 0]
 
@@ -205,32 +189,89 @@ public theorem periodicFreeSpins :
     Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability.periodic.freeSpins where
   nonempty := ⟨⟨0, 0⟩, rfl⟩
   outside p hp := by
-    rintro ⟨_, _, _, h, u, hdens, hu, hinj, _⟩
-    have hu0 : u = 0 :=
-      (eq_bondDensity_of_isStrictPart p hdens hu).trans
-        (by simp [bondDensity, show p.K = 0 from hp]; rfl)
-    have hsz : generator 2 ≠ 0 := by
-      intro hz
-      have h00 := congrArg (fun M : Site => M 0 0) hz
-      norm_num [generator, Spin.sz] at h00
-    exact hsz ((hinj (generator 2) (generator_trace 2)).1 (hu0 ▸ Commute.zero_left _))
+    apply not_applicable_of_factorized_exchange p 0 0 0
+    simp [show p.K = 0 from hp]
 
 public theorem periodicRankOneCommonProjector :
     Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability.periodic.rankOneCommonProjector where
   nonempty := sector_example
   outside p hp := by
-    obtain ⟨c, n, _, hdip, hnorm, heq, -⟩ := hp
-    rintro ⟨_, _, _, h, u, hdens, hu, hinj, _⟩
-    have hueq : u = (c : ℂ) • Op.tensor ![axis n, axis n] :=
-      (eq_bondDensity_of_isStrictPart p hdens hu).trans (bond_eq p c n heq)
-    have hcomm0 : Commute (Op.tensor ![axis n, axis n]) (Op.site (axis n) 0) := by
-      rw [Commute, SemiconjBy, Op.site, Op.tensor_mul, Op.tensor_mul]
-      congr 1
-      funext k
-      match k with
-      | 0 => simp
-      | 1 => simp
-    have hcomm : Commute u (Op.site (axis n) 0) := hueq ▸ hcomm0.smul_left (c : ℂ)
-    exact axis_ne_zero hdip hnorm ((hinj (axis n) (axis_trace n)).1 hcomm)
+    obtain ⟨c, n, _, _, _, heq, -⟩ := hp
+    exact not_applicable_of_factorized_exchange p c n n heq
+
+-- The three distinct eigenvalues of Z force the off-diagonal entries to vanish.
+private theorem diagonal_of_commute_sz (P : Spin.Mat 2) (hz : Commute P (Spin.sz 2)) :
+    P = Matrix.diagonal (fun i => P i i) := by
+  ext i j
+  by_cases e : i = j
+  · subst j
+    simp
+  rw [Matrix.diagonal_apply_ne _ e]
+  have h := congrArg (fun A : Spin.Mat 2 => A i j) hz.eq
+  simp only [Spin.sz, Matrix.mul_diagonal, Matrix.diagonal_mul] at h
+  have hn : (i.val : ℂ) ≠ (j.val : ℂ) := by
+    exact_mod_cast (show i.val ≠ j.val from fun he => e (Fin.ext he))
+  have prod : P i j * ((i.val : ℂ) - j.val) = 0 := by
+    calc
+      P i j * ((i.val : ℂ) - j.val) =
+          P i j * ((2 : ℂ) / 2 - j.val) - ((2 : ℂ) / 2 - i.val) * P i j := by ring
+      _ = 0 := by simpa using sub_eq_zero.mpr h
+  exact (mul_eq_zero.mp prod).resolve_right (sub_ne_zero.mpr hn)
+
+-- Both nearest-neighbour transitions of X are nonzero.
+private theorem idempotent_of_commute_sz_sx (P : Spin.Mat 2) (hP : P * P = P)
+    (hz : Commute P (Spin.sz 2)) (hx : Commute P (Spin.sx 2)) : P = 0 ∨ P = 1 := by
+  have hd := diagonal_of_commute_sz P hz
+  have same (i j : Spin.Level 2) (hij : Spin.sx 2 i j ≠ 0) : P i i = P j j := by
+    rw [hd] at hx
+    have h := congrArg (fun A : Spin.Mat 2 => A i j) hx.eq
+    simp only [Matrix.mul_diagonal, Matrix.diagonal_mul] at h
+    exact mul_right_cancel₀ hij (h.trans (mul_comm _ _))
+  have hr : (Real.sqrt 2 : ℂ) ≠ 0 := by
+    exact_mod_cast (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne'
+  have h01 : P 0 0 = P 1 1 := same 0 1 (by
+    norm_num [Spin.sx, Spin.lowering_apply, Spin.raising, Spin.Level, Matrix.smul_apply, hr])
+  have h12 : P 1 1 = P 2 2 := same 1 2 (by
+    norm_num [Spin.sx, Spin.lowering_apply, Spin.raising, Spin.Level, Matrix.smul_apply, hr])
+  have allEq : (fun i => P i i) = fun _ => P 0 0 := by
+    funext i
+    fin_cases i
+    · rfl
+    · exact h01.symm
+    · exact (h01.trans h12).symm
+  rw [allEq] at hd
+  rw [hd, Matrix.diagonal_mul_diagonal] at hP
+  have h := congrArg (fun A : Spin.Mat 2 => A 0 0) hP
+  simp only [Matrix.diagonal_apply_eq] at h
+  have hp : P 0 0 * (P 0 0 - 1) = 0 := by rw [mul_sub, mul_one, h, sub_self]
+  rcases mul_eq_zero.mp hp with hzero | hone
+  · left
+    rw [hd, hzero]
+    exact Matrix.diagonal_zero
+  · right
+    rw [hd, sub_eq_zero.mp hone]
+    exact Matrix.diagonal_one
+
+-- The exchange axis is Z and the one-site potential is X.
+private theorem no_sector_example : ∃ p, rankOneNoCommonProjector p := by
+  let n : Fin 8 → ℝ := fun a => if a = 2 then 1 else 0
+  let p : Parameters := ⟨Matrix.of (fun a b => 1 * n a * n b), fun a => if a = 0 then 1 else 0⟩
+  refine ⟨p, 1, n, one_ne_zero, ?_, ?_, fun _ _ => rfl, ?_⟩
+  · intro a ha
+    simp [n, show a ≠ 2 by omega]
+  · simp [n, ite_pow]
+  · rintro ⟨P, _, hP, h0, h1, hz, hx⟩
+    have az : axis n = Spin.sz 2 := by simp [axis, n, generator, Fin.sum_univ_eight]
+    have vx : potential p = Spin.sx 2 := by simp [potential, p, generator, Fin.sum_univ_eight]
+    rw [az] at hz
+    rw [vx] at hx
+    exact (idempotent_of_commute_sz_sx P hP hz hx).elim h0 h1
+
+public theorem periodicRankOneNoCommonProjector :
+    Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability.periodic.rankOneNoCommonProjector where
+  nonempty := no_sector_example
+  outside p hp := by
+    obtain ⟨c, n, _, _, _, heq, -⟩ := hp
+    exact not_applicable_of_factorized_exchange p c n n heq
 
 end Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability
