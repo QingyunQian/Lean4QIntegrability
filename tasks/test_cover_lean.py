@@ -36,7 +36,8 @@ public import Lean4QIntegrability.Models.Demo.Basic
 @[expose] public section
 namespace Lean4QIntegrability.Demo
 
-def full (_ : Bool) := True
+-- Everything, but not `True` by definition: `trivial` does not prove it.
+def full (b : Bool) := b = b
 def small (b : Bool) := b = true
 def other (b : Bool) := b = false
 def also (b : Bool) := b = false
@@ -56,8 +57,12 @@ public import Lean4QIntegrability.Core.Catalog.Relation
 
 namespace Lean4QIntegrability.Demo
 
+-- The generated proof of a whole subdomain is `fun _ => trivial`, which fails here.
+-- The composed proofs that pass through `full` have to use this one instead.
+public theorem whole : ∀ b, full b := fun _ => rfl
+
 public theorem failed : FailsClaim periodic A full :=
-  ⟨⟨true, trivial⟩, fun _ _ => trivial, fun _ _ => id⟩
+  ⟨⟨true, rfl⟩, fun _ _ => trivial, fun _ _ => id⟩
 
 public theorem outside : NotApplicableClaim periodic C small :=
   ⟨⟨true, rfl⟩, fun _ h ho => Bool.false_ne_true (Eq.trans (Eq.symm ho) h)⟩
@@ -74,10 +79,10 @@ public theorem outsideAlso : NotApplicableClaim periodic B also :=
   ⟨⟨false, rfl⟩, fun _ h hb => Bool.false_ne_true (Eq.trans (Eq.symm h) hb)⟩
 
 public theorem edge : Model.Specializes periodic periodic small full id :=
-  .of_subset ⟨true, rfl⟩ fun _ _ => trivial
+  .of_subset ⟨true, rfl⟩ fun _ _ => rfl
 
 public theorem triple : Criterion.Covers [A, B, C] (Model.range periodic full) where
-  nonempty := ⟨true, true, trivial, rfl⟩
+  nonempty := ⟨true, true, rfl, rfl⟩
   covered := by
     rintro _ ⟨b, _, rfl⟩
     cases b
@@ -92,8 +97,8 @@ public theorem pair : Criterion.Covers [C, D] (Model.range periodic other) where
 
 -- The triple covers the whole region, but no single branch holds throughout.
 example : ¬ Claim periodic A full ∧ ¬ Claim periodic B full ∧ ¬ Claim periodic C full :=
-  ⟨fun h => h.satisfies true trivial, fun h => Bool.false_ne_true (h.applicable false trivial),
-    fun h => Bool.false_ne_true (Eq.symm (h.applicable true trivial))⟩
+  ⟨fun h => h.satisfies true rfl, fun h => Bool.false_ne_true (h.applicable false rfl),
+    fun h => Bool.false_ne_true (Eq.symm (h.applicable true rfl))⟩
 
 example : ¬ Criterion.Covers [A, B, C] (Model.range periodic empty) := by
   rintro ⟨⟨_, _, h, _⟩, _⟩
@@ -228,7 +233,7 @@ def fixture(root):
         "Demo_A_periodic_full": "failed", "Demo_C_periodic_small": "outside",
         "Demo_D_periodic_other": "absent", "Demo_periodic_small_specializes_Demo_full": "edge",
         "Demo_A_periodic_also": "failedAlso", "Demo_B_periodic_also": "outsideAlso",
-        "triple_periodic": "triple", "pair_periodic": "pair",
+        "triple_periodic": "triple", "pair_periodic": "pair", "Demo_whole_full": "whole",
     }.items():
         (root / f"verifier/targets/{target}.toml").write_text(
             f'proof = "Demo.{term}"\nproof_module = "Lean4QIntegrability.Results.Demo"\n'
@@ -303,7 +308,10 @@ def main():
             assert selected["term"] == index[name]["proof"]
             assert selected["derived"] == index[name]["derived"]
             assert index[name]["derived"]["dependencies"] == dependencies
-        assert index["Demo_whole_full"]["proof"] == "fun _ => trivial"
+        # The registered proof of the whole subdomain replaces the generated one
+        # inside the composed proof, and the verifier checks both below.
+        assert "(Demo.whole) θ" in index["Demo_C_periodic_also"]["proof"]
+        assert "trivial" not in index["Demo_C_periodic_also"]["proof"]
         check_pages(root, index, verified=False)
 
         # Include the hand-written premises and the intermediate specialization.
@@ -315,9 +323,10 @@ def main():
         run(root, "tasks/check_core.py", "--check-receipt-metadata")
         check_pages(root, index, verified=True)
 
-        # A subdomain that is not everything cannot be registered as the whole one:
-        # the verifier refuses the claim, so it never has the receipt that a
-        # diagnostic asks for before it counts a containment as proved.
+        # A subdomain that is not everything cannot be registered as the whole one.
+        # It has no registered proof, so the generated one stands and the verifier
+        # refuses it: the claim never has the receipt that a diagnostic asks for
+        # before it counts a containment as proved.
         model = root / "catalog/models/demo.toml"
         model.write_text(model.read_text().replace('whole = "full"', 'whole = "other"'))
         run(root, "tasks/generate.py")

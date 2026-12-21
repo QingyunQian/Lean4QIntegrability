@@ -24,6 +24,7 @@ import json
 import sys
 from collections import defaultdict
 from pathlib import Path
+from typing import NamedTuple
 
 import tomllib
 
@@ -179,13 +180,29 @@ def derivations(root=None):
     return _results(root or ROOT)[4]
 
 
-def conclusions_known(root=None):
-    """Every final expected result and every corollary, stated in Lean or not.
+class Search(NamedTuple):
+    """Everything a proof of a result is chosen from.
 
-    Discovery starts from these, so a diagnostic that lists the routes to a
-    proposition must start from them too.
+    The generator composes its proofs from exactly these. A diagnostic reads
+    the same value, so it cannot start from other conclusions, admit another
+    proof or compare with another expectation than the generator does.
     """
-    return _results(root or ROOT)[5]
+
+    # Every trial of the last round of discovery, complete or not.
+    found: list
+    # The complete routes to the stated results, by candidate.
+    routes: dict
+    # The proofs a search may start from: hand-written terms of stated targets,
+    # and the generated proof of a whole subdomain that has none.
+    roots: dict
+    # The expectation of each stated result.
+    expectations: dict
+    # The places that drafts keep, by the target of the draft.
+    drafts: dict
+
+
+def proof_search(root=None, *, rows=None):
+    return _results(root or ROOT, rows)[5]
 
 
 def whole_module(model):
@@ -217,7 +234,7 @@ def complete(trial):
     return trial.candidate.dependencies is not None
 
 
-def discover(nodes, rows, models, state, drafts=()):
+def discover(nodes, rows, models, state, drafts=None):
     """Add every conclusion that a complete route carries, and return the final trials.
 
     A draft holds its place: it states no proposition yet, and no corollary is
@@ -233,14 +250,12 @@ def discover(nodes, rows, models, state, drafts=()):
     route may lead back from a conclusion that this one gave, as a symmetric
     relation does, so only the first is certain to be well founded.
     """
-    derived = {}
+    derived, drafts = {}, drafts or {}
     while True:
-        found = list(trials(nodes, rows, models))
+        found = list(trials(nodes, rows, models, drafts))
         fresh = defaultdict(list)
         for trial in found:
-            region = trial.region
-            held = (region.model, trial.criterion, region.condition, region.boundary) in drafts
-            if trial.target not in nodes and not held and complete(trial):
+            if trial.target not in nodes and trial.target not in drafts and complete(trial):
                 fresh[trial.target].append(trial)
         ordinary = {
             target: [trial for trial in choices if not trial.branches]
@@ -314,8 +329,8 @@ def conclusions(found, nodes, registered, rows, drafts=None):
         }
         if scope:
             row["scope"] = scope
-        if place in drafts:
-            row["registered"], row["draft"] = drafts[place], True
+        if target in drafts:
+            row["registered"], row["draft"] = drafts[target]["expectation"], True
         if trial.branches:
             row["sources"] = [key(b.source) for b in trial.branches if b.source]
             row["chain"] = list(trial.step.domain.chain)
@@ -326,21 +341,28 @@ def conclusions(found, nodes, registered, rows, drafts=None):
     return listed
 
 
-def compose(index, found, rows, registered_proofs, models):
-    """Supply the proofs of the stated results from the complete routes.
+def search(index, found, rows, registered_proofs, models, drafts):
+    """Gather what the proofs of the stated results are chosen from.
 
     A bare registration for an unstated relation or result cannot provide
-    evidence, even as a side condition.
+    evidence, even as a side condition. A whole subdomain is stated whenever
+    its model registers it, so a hand-written proof of it replaces the generated one.
     """
-    stated = set(index) | {row["target"] for row in rows if row.get("statement")}
-    paths = {
-        trial.candidate: trial for trial in found if trial.target in index and complete(trial)
-    }
-    roots = whole_proofs(models) | {
-        name: entry for name, entry in registered_proofs.items() if name in stated
-    }
-    expectations = {target: entry["expectation"] for target, entry in index.items()}
-    selected = select(paths, roots, expectations=expectations, targets=index)
+    generated = whole_proofs(models)
+    stated = set(index) | set(generated) | {row["target"] for row in rows if row.get("statement")}
+    return Search(
+        found,
+        {trial.candidate: trial for trial in found if trial.target in index and complete(trial)},
+        generated | {name: entry for name, entry in registered_proofs.items() if name in stated},
+        {target: entry["expectation"] for target, entry in index.items()},
+        drafts,
+    )
+
+
+def compose(index, chosen):
+    """Supply the proofs of the stated results from the complete routes."""
+    paths = chosen.routes
+    selected = select(paths, chosen.roots, expectations=chosen.expectations, targets=index)
 
     def term(proof):
         if proof.term is not None:
@@ -421,7 +443,10 @@ def _results(root, rows=None):
         # entry may drop the mark. It still holds its place among the conclusions.
         if task.get("draft", False):
             if task.valid:
-                drafts[task.key] = task.get("expectation")
+                drafts[task.target] = dict(
+                    zip(("model", "criterion", "condition", "boundary"), task.key),
+                    expectation=task.get("expectation"),
+                )
             continue
         stated = state(task.key, task["expectation"])
         if stated is not None:
@@ -444,9 +469,10 @@ def _results(root, rows=None):
             index[target] = nodes[target] | {
                 "scientific_status": None, "origin": provenance(origin)
             }
-    compose(index, found, rows, proofs(root), models)
+    chosen = search(index, found, rows, proofs(root), models, drafts)
+    compose(index, chosen)
     view = conclusions(found, nodes, registered_results, rows, drafts)
-    return models, criteria, grouped, index, view, nodes
+    return models, criteria, grouped, index, view, chosen
 
 
 def render(root=None, *, rows=None):

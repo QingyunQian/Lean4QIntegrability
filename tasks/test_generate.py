@@ -838,6 +838,37 @@ class ScopeTrialTests(unittest.TestCase):
         self.assertTrue(path["proved_contradiction"])
         # The claim is a proved target, so it needs a receipt like any other.
         self.assertIn(whole, check_core.proofs(generate.proofs(self.root), generate.targets(self.root)))
+        # Its generated proof has no premise, and the baseline counts it apart.
+        report = relation_baseline.snapshot(self.root)
+        self.assertEqual(report["targets"][whole]["category"], "whole")
+        self.assertEqual(report["proofs"][whole]["source"], "generated")
+        self.assertNotIn("derived", report["proofs"][whole])
+        self.assertEqual(report["proofs"][source]["source"], "registered")
+
+    def test_a_hand_written_proof_of_the_whole_subdomain_replaces_the_generated_one(self):
+        # `trivial` proves only a predicate that unfolds to `True`. Any other needs a
+        # proof of its own, and the generator and the diagnostic must both read it.
+        source, goal, whole = "Demo_A_periodic_generic", "Demo_B_periodic_generic", "Demo_whole_all"
+        self.register(self.result("A"))
+        self.relation("AB", "implies", "A", "B", "all")
+        self.model.write_text('whole = "all"\n' + self.model.read_text())
+        self.prove(source, "AB_periodic")
+        generated = generate.targets(self.root)
+        self.assertIn("(fun _ => trivial) θ", generated[goal]["proof"])
+        self.assertEqual(generated[whole]["proof"], "fun _ => trivial")
+        self.prove(source, "AB_periodic", whole)
+        index = generate.targets(self.root)
+        self.assertIn(f"(P.{whole}) θ", index[goal]["proof"])
+        self.assertNotIn("trivial", index[goal]["proof"])
+        self.assertIn("Lib.Proof", index[goal]["proof_modules"])
+        [path] = self.paths(goal)
+        self.assertEqual(path["evidence"][whole]["term"], f"P.{whole}")
+        # One value holds what both choose from.
+        chosen = generate.proof_search(self.root)
+        survey = explain.Survey(self.root)
+        self.assertEqual(survey.roots, chosen.roots)
+        self.assertEqual(survey.routes, chosen.routes)
+        self.assertEqual(relation_baseline.snapshot(self.root)["proofs"][whole]["source"], "registered")
 
     def test_a_corollary_lists_its_routes_from_premises_without_a_proposition(self):
         source, goal = "Demo_A_periodic_generic", "Demo_B_periodic_generic"

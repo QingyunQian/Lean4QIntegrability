@@ -8,6 +8,7 @@ import check_relations
 import expected_results
 import generate
 import references
+import explain
 import relation_baseline
 import results_site
 import scoped
@@ -1556,6 +1557,17 @@ class RelationTests(unittest.TestCase):
                     self.assertEqual(
                         (shown["target"], shown["stage"], shown["expectation"], shown["proof"]),
                         (target, "draft", "fails", None),
+                    )
+                    # Every tool calls the place by the name the draft gives it.
+                    self.assertEqual({path["target"] for path in state["paths"]}, {target})
+                    found = explain.Survey(self.root).explain(target)
+                    self.assertEqual((found["category"], found["expectation"]), ("draft", "fails"))
+                    [path] = found["candidates"]
+                    # The route is complete and concludes otherwise. The draft has
+                    # no receipt, so the conflict is one of expectations only.
+                    self.assertEqual(
+                        (path["status"], path["matches_expectation"], path["proved_contradiction"]),
+                        ("conflict", False, False),
                     )
         # Once the draft is final it is a registered result like any other.
         self.register(cases["implies"][0] + cases["implies"][1].replace("draft = true\n", ""))

@@ -56,6 +56,8 @@ STATE = {
             "verdict": verdict,
             "routes": [
                 {"source": "S", "via": {"kind": "specialization", "target": "V"}, "needs": []},
+                {"source": "S", "via": {"kind": "excludes", "target": "X"}, "needs": [],
+                 "scope": ["Same"]},
                 {"source": "T", "via": {"kind": "implication", "target": "U"}, "needs": ["p"]},
             ],
         }
@@ -115,7 +117,12 @@ class PageDataTests(unittest.TestCase):
         # A conclusion that repeats a registered result or still needs a premise has no row.
         derived = [row for row in self.data["results"] if row["derived"]]
         self.assertEqual([row["condition"] for row in derived], ["corollary"])
-        self.assertEqual(derived[0]["routes"], [{"source": "S", "via": "V"}])
+        # An exclusion gives `fails` only where the criterion applies, so the
+        # relation that says it applies stays with the route.
+        self.assertEqual(
+            derived[0]["routes"],
+            [{"source": "S", "via": "V"}, {"source": "S", "via": "X", "scope": ["Same"]}],
+        )
 
     def test_a_criterion_keeps_the_label_as_the_specification_writes_it(self):
         state = STATE | {"criteria": [STATE["criteria"][0] | {"label": "可积"}]}

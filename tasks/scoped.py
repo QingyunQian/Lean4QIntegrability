@@ -230,16 +230,19 @@ def _conclusions(row, criterion, expectation):
             yield b, "not_applicable", "forward"
 
 
-def trials(results, rows, models):
+def trials(results, rows, models, held=None):
     """Apply every relation once to every known conclusion, including pending ones.
 
     Only the given conclusions can serve as starting points. In particular
     a candidate for an unknown conclusion never feeds the next rule: the caller
     adds a conclusion and asks again. No rule has priority over another.
+
+    `held` names the places that a draft keeps. A trial that reaches one
+    carries the target of the draft, and a draft is never a starting point.
     """
     identities = {
         name: (Region.of(result, models), result["criterion"])
-        for name, result in results.items()
+        for name, result in {**(held or {}), **results}.items()
     }
     names = {key: name for name, key in identities.items()}
 

@@ -475,8 +475,9 @@ function detail(x) {
   if (x.summary) h += '<p>' + rich(x.summary) + '</p>';
   for (const route of x.routes || []) {
     const names = ids => ids.map(id => '<code>' + esc(id) + '</code>').join(W.separator);
-    h += '<p>' + fill(esc(W.route), {
-      source: names(route.sources || [route.source]), via: names([route.via, ...(route.chain || [])])
+    h += '<p>' + fill(esc(route.scope ? W.route_scope : W.route), {
+      source: names(route.sources || [route.source]), via: names([route.via, ...(route.chain || [])]),
+      scope: names(route.scope || [])
     }) + '</p>';
   }
   if (x.reference) h += '<p class="small">' + esc(W.reference) + (x.reference_url ? '<a href="' + esc(x.reference_url) + '">' + esc(x.reference) + '</a>' : esc(x.reference)) + '</p>';
