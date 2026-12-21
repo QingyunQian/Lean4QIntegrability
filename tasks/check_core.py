@@ -436,6 +436,28 @@ def orphan_receipts(targets, results, generated=None):
     )
 
 
+def receipt_context(root):
+    """Metadata shared by all verified proofs in this checkout."""
+    return {
+        "status": "verified",
+        "toolchain": (root / "lean-toolchain").read_text().strip(),
+        "manifest_sha256": hashlib.sha256(
+            (root / "lake-manifest.json").read_bytes()
+        ).hexdigest(),
+        "rejected_controls": ["sorryAx", "unreviewedAssumption", "changed_statement"],
+    }
+
+
+def receipt_mismatches(stored, expected):
+    fields = [key for key, value in expected.items() if stored.get(key) != value]
+    # Only the shape of these fields is known before exporting the proof.
+    for key in ("challenge_sha256", "proof_sha256"):
+        digest = stored.get(key)
+        if not isinstance(digest, str) or not re.fullmatch("[a-f0-9]{64}", digest):
+            fields.append(key)
+    return fields
+
+
 def receipt_metadata_problems():
     """Check every receipt against the current proof choice without running Lean.
 
@@ -445,14 +467,7 @@ def receipt_metadata_problems():
     results = ROOT / RESULTS
     targets = proof_targets(ROOT)
     generated = generated_targets()
-    common = {
-        "status": "verified",
-        "toolchain": (ROOT / "lean-toolchain").read_text().strip(),
-        "manifest_sha256": hashlib.sha256(
-            (ROOT / "lake-manifest.json").read_bytes()
-        ).hexdigest(),
-        "rejected_controls": ["sorryAx", "unreviewedAssumption", "changed_statement"],
-    }
+    common = receipt_context(ROOT)
     for name in orphan_receipts(targets, results, generated):
         yield f"{RESULTS}{name}.json: no registered or composed proof"
     for name in proofs(targets, generated):
@@ -481,12 +496,7 @@ def receipt_metadata_problems():
             yield f"{source}: missing proof_module"
             continue
         expected.update(choice)
-        fields = [key for key, value in expected.items() if stored.get(key) != value]
-        # Only the shape of these fields is known before exporting the proof.
-        for key in ("challenge_sha256", "proof_sha256"):
-            digest = stored.get(key)
-            if not isinstance(digest, str) or not re.fullmatch("[a-f0-9]{64}", digest):
-                fields.append(key)
+        fields = receipt_mismatches(stored, expected)
         if fields:
             yield f"{path}: check {', '.join(fields)} ({source})"
 

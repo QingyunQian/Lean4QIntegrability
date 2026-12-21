@@ -173,6 +173,29 @@ class BuildTests(unittest.TestCase):
                 self.assertIn(criterion["kind"], status.LABEL_ZH)
                 self.assertTrue(criterion["condition"], criterion["id"])
 
+    def test_blocked_paths_link_the_counterexample_and_specialization(self):
+        block = {
+            "receipts": {
+                "outside": "catalog/results/outside.json",
+                "special": "catalog/results/special.json",
+            },
+        }
+        candidate = {
+            "expectation": "fails", "inputs": ["source", "relation"],
+            "status": "blocked", "counterexample": block, "receipts": {},
+        }
+        with patch.object(status, "Survey") as survey:
+            survey.return_value.choices = ["unstated"]
+            survey.return_value.explain.return_value = {"model": "M", "candidates": [candidate]}
+            for lang, label in (("en", "Blocked"), ("zh", "受阻")):
+                page = status.render(status.collect(lang), lang)
+                [line] = [line for line in page.splitlines() if line.startswith("| `unstated` |")]
+                self.assertIn(f"| `fails` | {label} |", line)
+                self.assertIn("NotApplicableClaim.not_fails", line)
+                self.assertIn("Claim.specialize", line)
+                for receipt in block["receipts"].values():
+                    self.assertIn(receipt, line)
+
     def test_the_text_of_a_result_cannot_close_the_script(self):
         state = STATE | {
             "claims": [STATE["claims"][0] | {"summary": "</script><script>alert(1)"}]

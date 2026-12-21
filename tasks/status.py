@@ -74,6 +74,7 @@ from expected_results import (
     load,
     load_specializations,
 )
+from explain import Survey
 from generate import statement as statement_name
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -486,9 +487,12 @@ def receipt(
     target, proof, *, proof_module=None, derived=None, statement=None, expectation=None, boundary=None
 ):
     path = ROOT / "catalog" / "results" / f"{target}.json"
-    if not path.exists():
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
         return None
-    data = json.loads(path.read_text())
+    if not isinstance(data, dict):
+        return None
     if data.get("target") != target or data.get("status") != "verified":
         return None
     # A receipt counts for the proof it names.  One that names no proof, or that
@@ -649,6 +653,61 @@ def derived_state(t, tasks, models, criteria, proof_of, index):
             )
         row["stage"] = "waiting" if not stated else stage_of(row)
     return list(rows.values())
+
+
+def path_rows(t, index):
+    """One diagnostic per proof route, independent of registration and progress."""
+    labels = {
+        "pending": t("Pending", "待核对"),
+        "ready": t("Proof terms available", "证明项齐全"),
+        "blocked": t("Blocked", "受阻"),
+        "conflict": t("Conflict of expectations", "预期冲突"),
+    }
+    needs = {
+        "applicability": t("applicability throughout", "全域适用性"),
+        "domain": t("domain inclusion", "作用域包含"),
+        "hypotheses": t("extra hypotheses", "额外前提"),
+        "statement": t("proposition", "命题"),
+        "proof": t("proof", "证明"),
+    }
+
+    def gap_text(gap):
+        key = next(k for k in needs if k in gap)
+        return f"{needs[key]} (`{gap[key]}`)"
+
+    survey = Survey(ROOT, index=index)
+    for target in sorted(survey.choices):
+        report = survey.explain(target)
+        for path in report["candidates"]:
+            label = labels[path["status"]]
+            records = path["receipts"]
+            note = ""
+            if block := path["counterexample"]:
+                records = block["receipts"]
+                note = t(
+                    "The special case is `not_applicable`. Restricting a proposed "
+                    "`FailsClaim` with `Claim.specialize` contradicts "
+                    "`NotApplicableClaim.not_fails` on that case.",
+                    "特例上为 `not_applicable`。若全域有 `FailsClaim`，"
+                    "用 `Claim.specialize` 限制到特例后与 `NotApplicableClaim.not_fails` 矛盾。",
+                )
+            elif path["status"] == "conflict":
+                stated = report["expectation"]
+                note = t(f"Stated as `{stated}`.", f"已有命题为 `{stated}`。")
+                if path["proved_contradiction"]:
+                    label = t("Proved contradiction", "已证矛盾")
+            elif path["gaps"]:
+                note = t("Missing ", "待补 ") + t(", ", "、").join(map(gap_text, path["gaps"]))
+            yield {
+                "model": report["model"],
+                "target": target,
+                "expectation": path["expectation"],
+                "inputs": path["inputs"],
+                "status": path["status"],
+                "label": label,
+                "note": note,
+                "receipts": records,
+            }
 
 
 def shared_boundaries():
@@ -993,6 +1052,7 @@ def collect(language="zh"):
         "specializations": specializations,
         "relations": relations,
         "derived": derived,
+        "paths": list(path_rows(t, index)),
         "pending_domains": list(pending_domains.values()),
         "pending_boundaries": pending_boundaries,
         "lemmas": lemmas,
@@ -1400,6 +1460,11 @@ def render(state, language="zh"):
             )
         return text
 
+    path_status = {}
+    for path in state["paths"]:
+        key = path["target"], path["expectation"]
+        path_status.setdefault(key, set()).add(path["status"])
+
     def verdict(d):
         registered = f"`{d['registered']}`"
         if d["verdict"] == "consistent":
@@ -1415,6 +1480,8 @@ def render(state, language="zh"):
                 f"**前提待核对**：登记为 {registered}",
             )
         if d["verdict"] == "conditional":
+            if path_status.get((d["target"], d["expectation"])) == {"blocked"}:
+                return t("Not stated. See blocked paths below.", "未生成命题。见下方受阻路径。")
             return t(
                 "Not stated: register an expected result to prove it",
                 "未生成命题，登记一条预期结果后证明",
@@ -1437,6 +1504,29 @@ def render(state, language="zh"):
                 verdict(d),
             ]
             for d in derived
+        ),
+    )
+
+    def path_evidence(p):
+        details = [p["note"]]
+        for name, path in p["receipts"].items():
+            details.append(link(f"`{name}`", path) if path else f"`{name}` ({awaiting_receipt})")
+        return " ".join(details).strip()
+
+    blocks["paths"] = table(
+        t(
+            ["Target", "Candidate", "Path status", "Premises in order", "Evidence and gaps"],
+            ["目标", "候选取值", "路径状态", "依次所用的前提", "依据与缺口"],
+        ),
+        (
+            [
+                f"`{p['target']}`",
+                f"`{p['expectation']}`",
+                p["label"],
+                " → ".join(f"`{name}`" for name in p["inputs"]),
+                path_evidence(p),
+            ]
+            for p in state["paths"]
         ),
     )
     blocks["lemmas"] = table(

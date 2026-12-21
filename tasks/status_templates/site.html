@@ -142,6 +142,9 @@ h3.cap{font-size:12.5px;font-weight:600;color:var(--ink-2);margin:0 0 8px;letter
 .dcols h4{font-size:12.5px;font-weight:600;color:var(--ink-2);margin:0 0 6px;letter-spacing:.02em}
 .dcols h4.sp{margin-top:14px}
 .dcols p{margin:4px 0}
+.paths{font-size:13px;margin-top:16px}
+.paths h4{margin:0 0 4px}
+.paths div{padding:8px 0;border-top:1px solid var(--hair)}
 .dname{font-weight:650}
 .dform{font-size:16px;margin:8px 0 4px;line-height:2}
 .small{font-size:13px;color:var(--ink-2)}
@@ -397,6 +400,24 @@ function table(m, mine, boundary) {
   return h + '</div>';
 }
 
+// Candidates never enter RES, the basis of counts, verdicts and proof stages.
+function candidatePaths(paths, unstated = false) {
+  if (!paths.length) return '';
+  const code = name => '<code>' + esc(name) + '</code>';
+  let h = '<section class="paths"><h4>' + esc(unstated ? W.unstated_paths : W.candidate_paths) + '</h4>';
+  for (const p of paths) {
+    h += '<div><b>' + esc(p.label) + '</b> · ' + code(p.expectation);
+    if (unstated) h += ' · ' + code(p.target);
+    h += '<br>' + p.inputs.map(code).join(' → ');
+    if (p.note) h += '<br>' + rich(p.note);
+    for (const [name, path] of Object.entries(p.receipts)) {
+      h += '<br>' + (path ? src(path, code(name)) : code(name) + ' (' + esc(W.no_record) + ')');
+    }
+    h += '</div>';
+  }
+  return h + '</section>';
+}
+
 function renderMain() {
   const all = rows();
   let html = '';
@@ -413,6 +434,7 @@ function renderMain() {
     if (m.formula) html += '<div class="hgen">' + tex(m.formula, true) + '</div>';
     html += '</div>' + glance(mine);
     for (const boundary of boundaries) html += table(m, mine.filter(r => r.boundary === boundary), boundaries.length > 1 ? boundary : '');
+    html += candidatePaths(D.paths.filter(p => p.model === m.id && !RES.some(x => x.target === p.target)), true);
     html += '</section>';
   }
   document.getElementById('main').innerHTML = html || '<p class="empty">' + esc(W.empty) + '</p>';
@@ -461,7 +483,7 @@ function detail(x) {
   if (x.proof) h += '<dt>' + esc(W.proof) + '</dt><dd>' + (x.proof_file ? src(x.proof_file, '<code>' + esc(x.proof) + '</code>') : '<code>' + esc(x.proof) + '</code>') + '</dd>';
   h += '<dt>' + esc(W.receipt) + '</dt><dd>' + (x.receipt ? src(x.receipt) : esc(W.none_yet)) + '</dd>';
   if (x.target) h += '<dt>' + esc(W.target) + '</dt><dd><code>' + esc(x.target) + '</code></dd>';
-  return h + '</dl></section></div>';
+  return h + '</dl></section></div>' + candidatePaths(D.paths.filter(p => p.target === x.target));
 }
 
 function mark() {

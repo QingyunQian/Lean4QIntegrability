@@ -30,6 +30,19 @@
 
 运行 `python3 tasks/explain.py TARGET --json` 比较当前证明和其他路径。候选路径完整表示所需证明项齐全，还须另行核对它是否与预期取值一致。补齐最后一个前提的 PR 须附上每个新增或变更证明的验收记录。CI 检查并重放这些记录。
 
+状态页和结果总览逐条展示候选路径。指向未生成命题的路径单独列在结果表外。路径状态不改变结果计数和验收阶段。
+
+| 路径状态 | 依据 |
+| --- | --- |
+| `pending` | 待核对，缺少所需证明或声明。 |
+| `blocked` | 受阻，已验收的反例排除了所需前提。其他路径独立判断。 |
+| `ready` | 证明项齐全。若已有命题，路径与其取值一致。 |
+| `conflict` | 预期冲突，证明项齐全，但路径与已有命题的取值相斥。只有对立结论及每项前提（含中间证明）都有匹配的验收记录时，`proved_contradiction` 才为真，表示已证矛盾。 |
+
+例如，运行 `python3 tasks/explain.py XXZ_HokkyoNonintegrability_periodic_zeroFieldEasyPlane --json`。在周期 `XXZ` 链上，`HokkyoNonintegrability` 在 `xx` 上为 `not_applicable`。若在 `zeroFieldEasyPlane` 或 `zeroField` 上有 `FailsClaim`，用 `Claim.specialize` 限制到 `xx` 后就会与 `NotApplicableClaim.not_fails` 矛盾。这排除了判据在这两个较大子域上处处适用的可能，其他参数取值的情况仍须另行判断。
+
+缺少适用性证明时，诊断会查找同一边界上的一条直接精确特化和同一判据在特例上的已验收结果。缺少匹配的任一份记录，路径仍待核对。其他证明仍可另行组合。解释程序对照当前命题、证明、工具链和依赖清单核对回执元数据。验证器通过重放核对实际导出摘要。
+
 ## 定义和前提谓词的签批
 
 关系的命题由生成器拼出。它引用的模型、判据和参数域各有自己的 Lean 复核，另有两样 Lean 文字没有，由维护者签批。[检查脚本](../../check_relations.py)
@@ -115,4 +128,4 @@ python3 tasks/check_relations.py --check
 - **已接入。** 状态页的「由关系推出的结论」按原有规则比较预期。每条登记结果和推论的进度反映所选证明。`python3 tasks/generate.py --list` 中，组合证明记录 `derived.from` 和 `derived.relation`。有更多前提时，`derived.dependencies` 按顺序列出全部输入，包括重复使用的前提。
 - **已接入。** `python3 tasks/check_relations.py --check` 要求命题用到的关系定义和前提谓词有维护者的签批。
 - **未接入。** 沿 `covers` 推出结论：一个子域上其余判据都不成立或不适用时，剩下的一条成立。
-- **未接入。** 「前提待核对」只按登记判断，比较表不检查额外前提或适用范围是否已有 Lean 证明。「已证矛盾」由人按上表核对验收记录得出。
+- **已接入。** 候选路径在预期比较之外列出证明义务、反例和相关验收记录的链接。
