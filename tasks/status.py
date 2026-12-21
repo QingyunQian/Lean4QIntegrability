@@ -60,6 +60,7 @@ from catalog_paths import (
     declarations,
     mappings,
     proof_targets,
+    selected_proof,
     size_sets,
     specs,
 )
@@ -481,7 +482,9 @@ def catalog(kind, problems, language="zh"):
     return entries
 
 
-def receipt(target, proof, *, statement=None, expectation=None, boundary=None):
+def receipt(
+    target, proof, *, proof_module=None, derived=None, statement=None, expectation=None, boundary=None
+):
     path = ROOT / "catalog" / "results" / f"{target}.json"
     if not path.exists():
         return None
@@ -491,6 +494,10 @@ def receipt(target, proof, *, statement=None, expectation=None, boundary=None):
     # A receipt counts for the proof it names.  One that names no proof, or that
     # belongs to a proposition without a proof, shows nothing as verified.
     if proof is None or data.get("proof") != proof:
+        return None
+    if proof_module is not None and data.get("proof_module") != proof_module:
+        return None
+    if data.get("derived") != derived:
         return None
     # Receipts from before failure targets existed describe a holds claim.
     # The proposition of a relation carries no expectation.
@@ -563,10 +570,9 @@ def relation_state(t, proof_of):
     return rows
 
 
-def derived_state(t, tasks, models, criteria, proof_of):
+def derived_state(t, tasks, models, criteria, proof_of, index):
     """What the registered relations carry from the final expected results, one row per conclusion."""
     names = {task.key: task.target for task in tasks if task.valid}
-    index = generate.render(ROOT)[1]
 
     def name(key):
         model, criterion, condition, boundary = key
@@ -637,7 +643,6 @@ def derived_state(t, tasks, models, criteria, proof_of):
             row["statement_file"] = lean_path(stated["module"])
             row |= proof_of(
                 row["target"],
-                composed=stated.get("proof"),
                 statement=stated["statement"],
                 expectation=row["expectation"],
                 boundary=row["boundary"],
@@ -699,16 +704,6 @@ def collect(language="zh"):
     models = catalog("models", problems, language)
     criteria = catalog("criteria", problems, language)
     targets = proof_targets(ROOT)
-
-    def proof_of(key, composed=None, **claim_metadata):
-        target = targets.get(key, {})
-        # A proof registered by hand takes precedence over the composed proof of a corollary.
-        proof = target.get("proof") or composed
-        return {
-            "proof": proof.lstrip("@") if proof else None,
-            "proof_file": lean_path(target["proof_module"]) if "proof" in target else None,
-            "receipt": receipt(key, proof, **claim_metadata),
-        }
 
     claims, proposed, pending_domains = [], {}, {}
     # The shape of each entry is checked where the registry is read.  Entries that
@@ -906,25 +901,12 @@ def collect(language="zh"):
             "blockers": blockers,
             "statement": None,
             "statement_file": None,
-        } | proof_of(
-            key, statement=statement, expectation=expectation, boundary=boundary
-        )
+        }
         if not draft and not blockers:
             claim["statement"] = statement
             claim["statement_file"] = lean_path(
                 generate.statement_module(model, criterion, boundary)
             )
-        claim["stage"] = (
-            "draft"
-            if draft
-            else "waiting"
-            if blockers
-            else "verified"
-            if claim["receipt"]
-            else "proved"
-            if claim["proof"]
-            else "stated"
-        )
         claims.append(claim)
     # A specialization refers to subdomains and a boundary that the model specs define.
     specializations = []
@@ -969,8 +951,33 @@ def collect(language="zh"):
                             "waiting": demand[group, entry["id"], boundary],
                         }
                     )
+    index = generate.targets(ROOT)
+
+    def proof_of(key, **claim_metadata):
+        choice = selected_proof(targets.get(key, {}), index.get(key, {}))
+        proof, module = choice.get("proof"), choice.get("proof_module")
+        via = choice.get("derived")
+        return {
+            "proof": proof.lstrip("@") if proof else None,
+            "proof_file": lean_path(module) if isinstance(module, str) else None,
+            "receipt": receipt(key, **choice, **claim_metadata) if choice else None,
+            "dependencies": via.get("dependencies", [via["from"], via["relation"]]) if via else [],
+        }
+
+    for claim in claims:
+        claim.update(
+            proof_of(
+                claim["target"],
+                statement=claim["statement"],
+                expectation=claim["expectation"],
+                boundary=claim["boundary"],
+            )
+        )
+        claim["stage"] = (
+            "draft" if claim["draft"] else "waiting" if claim["blockers"] else stage_of(claim)
+        )
     relations = relation_state(t, proof_of)
-    derived = derived_state(t, registered, models, criteria, proof_of)
+    derived = derived_state(t, registered, models, criteria, proof_of, index)
     generated_targets = {
         row["target"] for row in (*claims, *relations, *derived) if row["target"]
     }

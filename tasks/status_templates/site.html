@@ -457,6 +457,7 @@ function detail(x) {
   if (open.length) h += '<p class="small">' + esc(W.waiting_for) + open.map(rich).join(W.separator) + '</p>';
   h += '<h4 class="sp">' + esc(W.section_lean) + '</h4><dl class="kv">';
   if (x.statement) h += '<dt>' + esc(W.statement) + '</dt><dd>' + src(x.statement_file, '<code>' + esc(x.statement) + '</code>') + '</dd>';
+  if (x.dependencies.length) h += '<dt>' + esc(W.dependencies) + '</dt><dd>' + x.dependencies.map(name => '<code>' + esc(name) + '</code>').join(W.separator) + '</dd>';
   if (x.proof) h += '<dt>' + esc(W.proof) + '</dt><dd>' + (x.proof_file ? src(x.proof_file, '<code>' + esc(x.proof) + '</code>') : '<code>' + esc(x.proof) + '</code>') + '</dd>';
   h += '<dt>' + esc(W.receipt) + '</dt><dd>' + (x.receipt ? src(x.receipt) : esc(W.none_yet)) + '</dd>';
   if (x.target) h += '<dt>' + esc(W.target) + '</dt><dd><code>' + esc(x.target) + '</code></dd>';

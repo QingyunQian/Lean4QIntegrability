@@ -349,6 +349,7 @@ class ReceiptMetadataTests(unittest.TestCase):
             "statement": "Tasks.T",
             "proof": "imply (@a) (@r)",
             "proof_module": ["A", "R"],
+            "derived": {"from": "A", "relation": "R"},
             "toolchain": "lean",
             "manifest_sha256": hashlib.sha256(b"{}\n").hexdigest(),
             "challenge_sha256": "a" * 64,
@@ -414,8 +415,22 @@ class ReceiptMetadataTests(unittest.TestCase):
         self.assertIn("T.json: check proof, proof_module", problem)
         self.assertIn("from A via R", problem)
 
+    def test_ordered_dependencies_are_bound_by_preflight_and_replay(self):
+        via = self.generated["T"]["derived"] | {"dependencies": ["A", "R", "S", "D"]}
+        self.generated["T"]["derived"] = via
+        self.assertEqual(self.check(derived=via), [])
+        wrong = via | {"dependencies": ["A", "R", "D", "S"]}
+        [problem] = self.check(derived=wrong)
+        self.assertIn("check derived", problem)
+        self.assertEqual(receipt_differences(
+            self.receipt, self.receipt | {"proof_module": ["A", "S"], "derived": via}
+        ), ["proof_module", "derived"])
+
     def test_a_registered_proof_takes_precedence_and_keeps_its_at_sign(self):
         self.targets["T"] = {"proof": "@hand", "proof_module": "Hand"}
+        [problem] = self.check(proof="@hand", proof_module="Hand")
+        self.assertIn("check derived", problem)
+        del self.receipt["derived"]
         self.assertEqual(self.check(proof="@hand", proof_module="Hand"), [])
         (problem,) = self.check(proof="hand", proof_module="Hand")
         self.assertIn("verifier/targets/T.toml", problem)
@@ -522,6 +537,8 @@ class ReachedReceiptTests(unittest.TestCase):
             "lake-manifest.json",
             "tasks/generate.py",
             "tasks/proof_graph.py",
+            "tasks/scoped.py",
+            "tasks/relations.py",
             "verifier/check.py",
             "verifier/Compare.lean",
         ):
@@ -720,6 +737,7 @@ class VerifierTargetTests(unittest.TestCase):
         spec.loader.exec_module(module)
         cls.merge_targets = staticmethod(module.merge_targets)
         cls.solution_imports = staticmethod(module.solution_imports)
+        cls.statement_imports = staticmethod(module.statement_imports)
 
     def test_generated_targets_reject_statement_context_overrides(self):
         generated = {"T": {"module": P + "Tasks.T", "statement": "Tasks.T.prop"}}
@@ -764,6 +782,21 @@ class VerifierTargetTests(unittest.TestCase):
         self.assertEqual(merged["C"]["proof_module"], [P + "Results.A"])
         self.assertEqual(merged["E"]["additional_import"], P + "Knowledge.K")
         self.assertEqual(merged["E"]["open"], ["Extra"])
+
+    def test_registered_composition_and_manual_override_share_only_the_challenge(self):
+        claim = P + "Tasks.T"
+        generated = {"T": {
+            "module": claim, "statement": "Tasks.T", "scientific_status": "conjecture",
+            "proof": "composed", "proof_modules": ["A", "R", "Scope"],
+            "derived": {"from": "A", "relation": "R", "dependencies": ["A", "R", "S"]},
+        }}
+        manual = {"proof": "hand", "proof_module": "Hand"}
+        for entries in ({}, {"T": manual}):
+            merged = self.merge_targets(entries, generated)["T"]
+            self.assertEqual(self.statement_imports(merged), [claim])
+            self.assertEqual(merged["proof"], "hand" if entries else "composed")
+            self.assertEqual(merged.get("derived"), None if entries else generated["T"]["derived"])
+            self.assertEqual(self.solution_imports(merged), proofs(entries, generated)["T"])
 
     def test_a_composed_proof_is_exported_with_the_module_of_its_statement(self):
         # A corollary under another criterion: its premises are a result under the first

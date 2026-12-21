@@ -38,7 +38,7 @@
 
 两端是同一模型的特化用 `Model.Specializes.of_subset` 从子域非空和子域包含证明。
 
-关系从定稿的预期结果推出、又不需要其他条件的结论，命题和证明都由生成器写出，不用手写证明。两个前提都登记了证明之后，它和登记的证明一样须有验收记录：状态页的「待验收的证明」给出命令，补齐最后一个前提的 PR 附上这份记录，缺少时 CI 的 `core` 任务失败。要改用自己的证明时，在 `verifier/targets/` 中为这个目标登记 `proof`，它优先于生成的证明。[关系怎样传递结论](../../tasks/registry/relations/README.zh.md)
+当一条与预期一致的路径上所有前提都有证明时，生成器可以为登记结果或推论组合证明。用 `python3 tasks/explain.py TARGET --json` 检查当前证明和其他路径。`verifier/targets/` 中登记的手写 `proof` 优先。组合证明无需目标文件。无论采用哪一种证明，补齐最后一个前提或更换证明的 PR 都须附上新的验收记录。状态页的「待验收的证明」给出命令。[关系怎样传递结论](../../tasks/registry/relations/README.zh.md)
 
 ## 怎么提交
 
@@ -46,7 +46,7 @@
 - 搜索脚本或证书生成程序放在 `solving/`，并说明如何复现。
 - PR 写明任务、入口定理、证明思路及参与者分工。使用 Agent 时可注明其负责的部分。
 - `lake build` 编译本目录下的每个 Lean 文件，新文件不必在根模块 `Lean4QIntegrability.lean` 中导入。
-- 对完整的注册任务和关系，新建 `verifier/targets/<target>.toml`，文件名是目标名，内容是下面这样的 `proof_module` 和 `proof` 两行。每个目标一个文件，两份提交不会改到同一个文件。目标命题由生成器提供，不在这里重写。文件只含这两行：出现其他字段时，`python3 tasks/generate.py --check` 和验证器都会拒绝。同一个 PR 须附上验证器写出的 `catalog/results/<target>.json`。登记了 `proof` 却没有验收记录时，CI 的 `core` 任务失败。验收记录背后没有登记的证明时，它同样失败。PR 新增或修改的每份验收记录都由它重放。
+- 手写任务或关系的证明时，新建 `verifier/targets/<target>.toml`，文件名是目标名，内容是下面这样的 `proof_module` 和 `proof` 两行。每个目标一个文件，两份提交不会改到同一个文件。目标命题由生成器提供，不在这里重写。文件只含这两行：出现其他字段时，`python3 tasks/generate.py --check` 和验证器都会拒绝。同一个 PR 须附上验证器写出的 `catalog/results/<target>.json`。登记了 `proof` 却没有验收记录时，CI 的 `core` 任务失败。验收记录背后没有登记的证明或组合证明时，它同样失败。PR 新增或修改的每份验收记录都由它重放。
 
 ```toml
 proof_module = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.XXX"
