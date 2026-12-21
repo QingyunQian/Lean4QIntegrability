@@ -1,0 +1,28 @@
+{
+  "target": "SpinHalfNearestNeighbor_whole_all",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "a0218496a910514307b51e0ba506f79365368cb7d5f9798d4fb7b6785610ba55",
+  "proof_sha256": "40019496141532a24268bf8cc0a733624daaeab20daf71df7ea148a0df762826",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 118.1,
+  "condition": "all",
+  "kind": "whole",
+  "model": "SpinHalfNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.Whole.SpinHalfNearestNeighbor",
+  "statement": "Tasks.Whole.SpinHalfNearestNeighbor.all",
+  "proof_module": [
+    "Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Conditions"
+  ],
+  "proof": "fun _ => trivial",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
