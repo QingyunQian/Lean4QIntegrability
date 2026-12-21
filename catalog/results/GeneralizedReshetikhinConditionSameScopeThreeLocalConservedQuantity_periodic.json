@@ -1,0 +1,40 @@
+{
+  "target": "GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity_periodic",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "e94fa495f2dc4e7396e432a39d89a608ab65cb91232e3de1f03b4dc6a779cfb1",
+  "proof_sha256": "84330e8b27a1a2c707b33a66b5f2e477254a1bb657a33e5e0bb03a507b470dda",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 190.79,
+  "boundary": "periodic",
+  "criteria": [
+    "GeneralizedReshetikhinCondition",
+    "ThreeLocalConservedQuantity"
+  ],
+  "domain": {
+    "boundaries": [
+      "periodic"
+    ],
+    "kind": "universal"
+  },
+  "extra_hypotheses": false,
+  "from": "GeneralizedReshetikhinCondition",
+  "hypothesis": null,
+  "kind": "same_scope",
+  "module": "Lean4QIntegrability.Tasks.Relations.GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity",
+  "relation": "GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity",
+  "statement": "Tasks.Relations.GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity.periodic",
+  "to": "ThreeLocalConservedQuantity",
+  "proof_module": "Lean4QIntegrability.Results.Relations.GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity.Basic",
+  "proof": "Lean4QIntegrability.Results.Relations.GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity.periodic",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
