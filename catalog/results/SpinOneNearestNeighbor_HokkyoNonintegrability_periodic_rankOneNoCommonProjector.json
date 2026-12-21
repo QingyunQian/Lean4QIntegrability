@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_rankOneNoCommonProjector",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "947f076a6492b3e1ae27adbc58dd821dac466cc48c4a4971c286798aa031bfcd",
+  "proof_sha256": "38551e7e20441db921dcea4ed19cc66ada103056e631a8086969b41fd6cb11d5",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 268.47,
+  "boundary": "periodic",
+  "condition": "rankOneNoCommonProjector",
+  "criterion": "HokkyoNonintegrability",
+  "expectation": "not_applicable",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability.periodic.rankOneNoCommonProjector",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.Periodic",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.periodicRankOneNoCommonProjector",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

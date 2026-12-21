@@ -4,13 +4,13 @@
   "toolchain": "leanprover/lean4:v4.36.0",
   "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
   "challenge_sha256": "966cce34d2016ce6f1afe8139ec10dbc7d791519b2b9e8cd0a21a2c1492b4920",
-  "proof_sha256": "d08e57c04359c7e1bd5b5b4952b815e259bd82fcd5a997bf21f38ac479ac4c1b",
+  "proof_sha256": "fbf76ed1efb3e076ff1a451262f1641b87c8a54733cd1e812803b71458552ef6",
   "checks": [
     "compareAt",
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 295.08,
+  "seconds": 131.11,
   "boundary": "periodic",
   "condition": "freeSpins",
   "criterion": "HokkyoNonintegrability",
