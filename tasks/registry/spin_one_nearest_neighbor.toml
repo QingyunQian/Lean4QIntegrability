@@ -174,6 +174,6 @@ criterion = "GeneralizedReshetikhinCondition"
 condition = "rankOneNoCommonProjector"
 boundary = "periodic"
 expectation = "fails"
-summary = 'The exchange $Z\\otimes Z$ with potential $X$ witnesses nonemptiness. The nonzero strict interaction $u=c S^n\\otimes S^n$ puts every family in scope. Adjacent copies of $u$ commute, so for every two-site correction the candidate charge has range at most two. No common projector is needed for this argument.'
-summary_zh = '取交换项 $Z\\otimes Z$ 和单点势 $X$ 可证子域非空。非零严格相互作用 $u=c S^n\\otimes S^n$ 使每个链族都在适用范围内。相邻键上的 $u$ 对易，故无论如何选取两格点修正，候选守恒量的范围都至多为二。此论证不需要公共投影。'
+summary = 'The exchange $Z\otimes Z$ with potential $X$ witnesses nonemptiness. The nonzero strict interaction $u=c S^n\otimes S^n$ puts every family in scope. Adjacent copies of $u$ commute, so for every two-site correction the candidate charge has range at most two. No common projector is needed for this argument.'
+summary_zh = '取交换项 $Z\otimes Z$ 和单点势 $X$ 可证子域非空。非零严格相互作用 $u=c S^n\otimes S^n$ 使每个链族都在适用范围内。相邻键上的 $u$ 对易，故无论如何选取两格点修正，候选守恒量的范围都至多为二。此论证不需要公共投影。'
 scientific_status = "explicit_witness"
