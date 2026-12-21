@@ -1,14 +1,22 @@
-"""Exercise generated cover proofs with the standalone verifier after lake build."""
+"""Follow cover proofs from registration to both status pages and the site after lake build."""
 
 import json
+import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import check_core
+import check_i18n
+import explain
 import generate
+import references
+import status
+import trusted_keys
 from test_generate import TASK
+from test_results_site import site_of
 
 MODEL = """module
 
@@ -18,6 +26,16 @@ public import Lean4QIntegrability.Core.Catalog.Basic
 namespace Lean4QIntegrability.Demo
 
 def periodic : Model Bool := ⟨Bool, id⟩
+end Lean4QIntegrability.Demo
+"""
+
+CONDITIONS = """module
+
+public import Lean4QIntegrability.Models.Demo.Basic
+
+@[expose] public section
+namespace Lean4QIntegrability.Demo
+
 def full (_ : Bool) := True
 def small (b : Bool) := b = true
 def other (b : Bool) := b = false
@@ -32,7 +50,7 @@ end Lean4QIntegrability.Demo
 
 PROOFS = """module
 
-public import Lean4QIntegrability.Demo
+public import Lean4QIntegrability.Models.Demo.Conditions
 public import Lean4QIntegrability.Core.Catalog.Relation
 
 namespace Lean4QIntegrability.Demo
@@ -80,28 +98,103 @@ end Lean4QIntegrability.Demo
 """
 
 
+def specifications(root, lang):
+    """A Boolean represents the two scalar families H = 0 and H = I."""
+    t = status.wording(lang)
+
+    def page(folder, key, text, *, criterion=False):
+        name = key.lower()
+        switch = t(f"English | [中文]({name}.zh.md)", f"[English]({name}.md) | 中文")
+        label = t(" Label: integrable.", "，标签为可积") if criterion else ""
+        identity = t(f"Stable ID: `{key}`.{label}", f"稳定 ID 为 `{key}`{label}。")
+        path = root / "catalog" / folder / (name + t(".md", ".zh.md"))
+        path.write_text(f"# {key}\n\n{switch}\n\n{identity}\n\n{text}\n")
+
+    sources = t("## Sources and rationale\n\nBoolean example.", "## 来源与依据\n\n布尔值示例。")
+    setting = t("Setting | Value", "设定 | 取值")
+    common = f"""| {t('On-site degrees of freedom', '单点自由度')} | `spinHalf` |
+| {t('Boundary', '边界')} | `periodic` |
+| {t('Physical constraint', '物理约束')} | {t('None', '无')} |"""
+    page("models", "Demo", f"""## {t('Hamiltonian', '哈密顿量')}
+
+$$H_N = b I$$
+
+| {setting} |
+| --- | --- |
+{common}
+| {t('Interaction range', '相互作用范围')} | 1 |
+| {t('Allowed sizes', '允许尺寸')} | $N>0$ |
+
+## {t('Parameters and subdomains', '参数与子域')}
+
+| {t('Subdomain ID | Exact condition | Motivation', '子域 ID | 精确条件 | 动机')} |
+| --- | --- | --- |
+| `full` | $b=0,1$ | {t('Cover', '覆盖')} |
+| `small` | $b=1$ | {t('Specialization', '特化')} |
+| `other` | $b=0$ | {t('Pair', '二元覆盖')} |
+| `empty` | $b=2$ | {t('Impossible', '不可能')} |
+
+## {t('Test cases', '测试用例')}
+
+| {t('Boundary | $N$ | Parameters | Input | Result', '边界 | $N$ | 参数 | 输入 | 结果')} |
+| --- | --- | --- | --- | --- |
+| `periodic` | 1 | $b=0$ | $H_1$ | $0$ |
+
+{sources}""")
+    for key, scope in zip("ABCD", ("b=0,1", "b=1", "b=0", "b=2")):
+        page("criteria", key, f"""## {t('Criterion condition', '判别条件')}
+
+$${'0=1' if key == 'A' else '0=0'}$$
+
+## {t('Scope', '适用范围')}
+
+| {setting} |
+| --- | --- |
+| {t('Input', '输入')} | `chainFamily` |
+{common}
+| {t('Interaction range', '相互作用范围')} | {t('Any', '任意')} |
+
+${scope}$
+
+{sources}""", criterion=True)
+    for key, claim in (("pair", "C,D"), ("triple", "A,B,C")):
+        page("knowledge", key, t(f"Cover by {claim}.", f"由 {claim} 覆盖。"))
+
+
 def fixture(root):
     """Use the installed dependencies, with fresh statements, proofs and receipts."""
     for folder in ("tasks/registry", "verifier/targets", "catalog/models", "catalog/criteria",
-                   "catalog/knowledge", "catalog/results", "Lean4QIntegrability/Results", ".lake"):
+                   "catalog/knowledge", "catalog/results", "catalog/references", "docs/i18n",
+                   "Lean4QIntegrability/Results", "Lean4QIntegrability/Models/Demo", ".lake"):
         (root / folder).mkdir(parents=True)
     for name in ("lakefile.toml", "lake-manifest.json", "lean-toolchain",
-                 "verifier/check.py", "verifier/Compare.lean"):
+                 "verifier/check.py", "verifier/Compare.lean", "tasks/trusted_keys.toml",
+                 "catalog/terms.md", "catalog/boundaries.md", "catalog/sites.md"):
         shutil.copy(generate.ROOT / name, root / name)
     for path in (generate.ROOT / "tasks").glob("*.py"):
         shutil.copy(path, root / "tasks")
-    for name in (".lake/packages", "Lean4QIntegrability/Core"):
+    for name in (".lake/packages", "Lean4QIntegrability/Core", "tasks/model_review",
+                 "tasks/status_templates", "catalog/templates", "catalog/relation_reviews"):
         (root / name).symlink_to(generate.ROOT / name, target_is_directory=True)
-    (root / "Lean4QIntegrability/Demo.lean").write_text(MODEL)
+    (root / "docs/i18n/scope.toml").write_text(
+        'directories = ["catalog/models", "catalog/criteria", "catalog/knowledge"]\npages = []\n'
+    )
+    (root / "catalog/references/references.bib").write_text(references.render([]))
+    for lang in ("en", "zh"):
+        specifications(root, lang)
+    model = root / "Lean4QIntegrability/Models/Demo"
+    (model / "Basic.lean").write_text(MODEL)
+    (model / "Conditions.lean").write_text(CONDITIONS)
     (root / "Lean4QIntegrability/Results/Demo.lean").write_text(PROOFS)
     (root / "catalog/models/demo.toml").write_text(
-        'id = "Demo"\nmodule = "Lean4QIntegrability.Demo"\n[boundaries]\n'
+        'id = "Demo"\nmodule = "Lean4QIntegrability.Models.Demo.Conditions"\n[boundaries]\n'
         'periodic = "Demo.periodic"\n[conditions]\n'
         + ''.join(f'{c} = "Demo.{c}"\n' for c in ("full", "other", "small", "empty"))
     )
     for c in "ABCD":
-        (root / f"catalog/criteria/{c}.toml").write_text(
-            f'id = "{c}"\nmodule = "Lean4QIntegrability.Demo"\n[boundaries]\nperiodic = "Demo.{c}"\n'
+        (root / f"catalog/criteria/{c.lower()}.toml").write_text(
+            f'id = "{c}"\nmodule = "Lean4QIntegrability.Models.Demo.Conditions"\n'
+            f'[boundaries]\nperiodic = "Demo.{c}"\n'
         )
     for name, criteria, condition in (("triple", "ABC", "full"), ("pair", "CD", "other")):
         (root / f"catalog/knowledge/{name}.toml").write_text(
@@ -131,21 +224,77 @@ def fixture(root):
         )
 
 
+COVERS = {
+    "Demo_C_periodic_other": ["Demo_D_periodic_other", "pair_periodic"],
+    "Demo_B_periodic_small": [
+        "Demo_A_periodic_small", "Demo_C_periodic_small", "triple_periodic",
+        "Demo_periodic_small_specializes_Demo_full",
+    ],
+}
+
+
+def check_pages(root, index, verified):
+    """The same generated proof must keep its identity and stage on both surfaces."""
+    run(root, "tasks/status.py", "--write")
+    run(root, "tasks/results_site.py", "--output", "site", "--source", "https://example.org/demo")
+    page = root / "site/index.html"
+    site = site_of(page.read_text())
+    for lang, filename, label, pending, summary in (
+        ("en", "STATUS.md", "Verified", "Awaiting verification", "A summary."),
+        ("zh", "STATUS.zh.md", "已验收", "待验收", "一句概述。"),
+    ):
+        markdown = (root / filename).read_text()
+        results = site["data"][lang]["results"]
+        for name, dependencies in COVERS.items():
+            [row] = [r for r in results if r["target"] == name]
+            assert row["proof"] == index[name]["proof"] and row["dependencies"] == dependencies
+            assert row["derived"] == (name == "Demo_B_periodic_small")
+            if not row["derived"]:
+                assert row["summary"] == summary
+            receipt = f"catalog/results/{name}.json"
+            assert row["stage"] == ("verified" if verified else "proved")
+            assert row["receipt"] == (receipt if verified else None)
+            progress = f"[{label}]({receipt})" if verified else pending
+            assert f"{progress} `{name}`" in markdown
+    subprocess.run(["node", generate.ROOT / "tasks/test_result_paths.js", page], check=True)
+
+
+def run(root, *args):
+    # In a PR the workflow supplies the public keys of the base revision.
+    env = dict(os.environ)
+    if "RELATION_HUMAN_PUBLIC_KEY" not in env:
+        env = trusted_keys.load() | env
+    subprocess.run([sys.executable, *args], cwd=root, check=True, env=env)
+
+
 def main():
     with TemporaryDirectory() as directory:
-        root = Path(directory)
+        root = Path(directory).resolve()
         fixture(root)
-        subprocess.run([sys.executable, "tasks/generate.py"], cwd=root, check=True)
+        run(root, "tasks/check_i18n.py", "--write", *sorted(check_i18n.enabled(root)))
+        run(root, "tasks/prepare.py")
+        run(root, "tasks/check_relations.py", "--check")
+        run(root, "tasks/generate.py", "--check")
         index = generate.targets(root)
         assert "Demo_B_periodic_full" not in index and "Demo_C_periodic_full" not in index
         assert "Demo_B_periodic_empty" not in index
-        for target in ("Demo_B_periodic_small", "Demo_C_periodic_other"):
-            receipt = Path(f"catalog/results/{target}.json")
-            subprocess.run(
-                [sys.executable, "verifier/check.py", target, "--self-test", "--receipt", receipt],
-                cwd=root, check=True,
-            )
-            assert json.loads((root / receipt).read_text())["derived"] == index[target]["derived"]
+        assert index["Demo_C_periodic_other"]["scientific_status"] == "conjecture"
+        survey = explain.Survey(root, index=index)
+        for name, dependencies in COVERS.items():
+            selected = survey.explain(name)["current_proof"]
+            assert selected["term"] == index[name]["proof"]
+            assert selected["derived"] == index[name]["derived"]
+            assert index[name]["derived"]["dependencies"] == dependencies
+        check_pages(root, index, verified=False)
+
+        # Include the hand-written premises and the intermediate specialization.
+        for name in sorted(check_core.proofs(generate.proofs(root), index)):
+            receipt = Path(f"catalog/results/{name}.json")
+            run(root, "verifier/check.py", name, "--self-test", "--receipt", receipt)
+            if name in COVERS:
+                assert json.loads((root / receipt).read_text())["derived"] == index[name]["derived"]
+        run(root, "tasks/check_core.py", "--check-receipt-metadata")
+        check_pages(root, index, verified=True)
 
 
 if __name__ == "__main__":

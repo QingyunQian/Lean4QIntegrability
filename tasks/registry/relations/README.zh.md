@@ -132,5 +132,75 @@ python3 tasks/check_relations.py --check
 - **已接入。** 两端所需声明齐备（包括边界、参数映射或前提谓词）后，`python3 tasks/generate.py` 生成关系命题，状态页的「关系」一节列出每条关系的进度和缺少的声明。关系的证明登记在[验证目标目录](../../../verifier/targets/)，每个目标一个文件，由[验证器](../../../verifier/check.py)验收，CI 的 `core` 任务重放验收记录。
 - **已接入。** 状态页的「由关系推出的结论」按原有规则和覆盖比较预期。每条登记结果和推论的进度反映所选证明。`python3 tasks/generate.py --list` 中，组合证明记录 `derived.from` 和 `derived.relation`。有更多前提时，`derived.dependencies` 按顺序列出全部输入，包括重复使用的前提。
 - **已接入。** `python3 tasks/check_relations.py --check` 要求命题用到的关系定义和前提谓词有维护者的签批。
-- **已接入。** 在 `lake build` 后运行 `python3 tasks/test_cover_lean.py`，在临时目录里用独立验证器及其反向测试检查二元和三元覆盖证明。
+- **已接入。** 在 `lake build` 后，备好 Python 和 Node.js，运行 `python3 tasks/test_cover_lean.py`。脚本在临时目录里准备登记、检查已有签批，对每条入选证明独立验收并做反向测试。验收前后，在中英文状态页和结果站核对二元覆盖得到的登记结果和三元覆盖得到的推论。
 - **已接入。** 候选路径在预期比较之外列出证明义务、反例和相关验收记录的链接。
+
+## 维护组合证明
+
+### 追溯所选证明
+
+```sh
+target=XXZ_LocalConservedQuantityHierarchy_periodic_staggeredField
+python3 tasks/explain.py "$target" --json
+python3 tasks/generate.py --list
+```
+
+从 `current_proof` 查看证明项和导入模块。按顺序追踪 `derived.dependencies`，只有两项输入时也可查 `derived.from` 和 `derived.relation`。在 `verifier/targets/` 里查每条手写前提的 `proof` 和 `proof_module`。对照所选证明项，核对候选路径的方向、作用域、前提和适用性。本例中 `NoHigherLocalCharges` 成立，反向使用互斥关系，由 `same_scope` 给出 `LocalConservedQuantityHierarchy` 的适用性。两条命题都用 `XXZ.staggeredFieldSizes` 限定偶数链长。登记结果仍为 `fails`。
+
+### 回退一批迁移
+
+在待测版本的独立、干净副本中操作，报告保存在仓库外。从手写入口的历史找到迁移前的提交。本例两个源码文件都只含迁移的证明。若是共用文件，只恢复相关声明和导入，保留后续工作。保留科学登记、见证和下游证明用到的公开名称。
+
+```sh
+base=$(git rev-parse HEAD)
+out=$(mktemp -d)
+python3 tasks/relation_baseline.py > "$out/before.json"
+dir=Lean4QIntegrability/Results/XXZ/LocalConservedQuantityHierarchy
+git restore --source=8c3b3a4 -- "$dir/OpenStaggeredField.lean" "$dir/StaggeredField.lean"
+for boundary in openFree periodic
+do
+  target=XXZ_LocalConservedQuantityHierarchy_${boundary}_staggeredField
+  git restore --source=8c3b3a4 -- "verifier/targets/$target.toml" "catalog/results/$target.json"
+  python3 tasks/explain.py "$target" --json
+done
+python3 tasks/prepare.py --check
+lake build --wfail
+python3 tasks/check_core.py --check-receipt-metadata
+python3 tasks/relation_baseline.py --reconcile "$out/before.json"
+python3 tasks/check_core.py --plan-receipts --base "$base"
+python3 tasks/check_core.py --receipts --base "$base" --receipt-report "$out/batch.json"
+```
+
+核对两个边界和计划中的每个下游目标。手写入口应优先入选。重放用当前导出核对恢复的验收记录。若有证明缺少验收记录或记录过期，逐项查明原因，把 `target` 设为对应 ID，运行下面的命令。重新签发后，再检查元数据、生成计划并重放。
+
+```sh
+python3 verifier/check.py "$target" --self-test --receipt "catalog/results/$target.json"
+```
+
+确认验证器拒绝 `sorryAx`、`unreviewedAssumption` 和 `changed_statement`。对照基线核对名称、命题、边界、尺寸、`scientific_status` 和 `challenge_sha256`。逐项解释证明或导入的变化。用 `python3 tasks/status.py --diff` 核对两种语言中的登记结果均已验收。不要提交生成的页面。若要撤销生成器的一条规则，先按依赖逆序恢复用到它的迁移批次和登记。已发布的语法要等最后一个使用者迁走后才能停止支持。
+
+### 发布对账
+
+开始一系列改动前，先用旧版本自带的生成器保存完整基线。两个版本采用相同的工具链、依赖、并发数和缓存条件，分别计时完整构建、修改单条证明后的增量构建、生成和重放。对同一处证明改动，按边界比较选中的目标。所有报告保存在两个副本之外。
+
+```sh
+out=$(mktemp -d)
+python3 tasks/relation_baseline.py > "$out/baseline.json"
+```
+
+进入干净的发布版本副本，沿用同一个 `out`。先审核差异，`--compare` 发现差异时返回 1。完成包括签批检查在内的常规检查后，不指定比较基线，运行全量重放。
+
+```sh
+python3 tasks/relation_baseline.py --compare "$out/baseline.json" > "$out/diff.json"
+python3 tasks/relation_baseline.py --reconcile "$out/baseline.json"
+```
+
+```sh
+eval "$(python3 tasks/trusted_keys.py)"
+python3 tasks/check_relations.py --check
+python3 tasks/check_core.py --check-receipt-metadata
+python3 tasks/check_core.py --receipts --receipt-report "$out/full.json"
+python3 tasks/relation_baseline.py --reconcile "$out/baseline.json" --replay "$out/full.json" > "$out/audit.json"
+```
+
+分别审核 `added`、`new_corollaries` 和 `migrations`。旧目标、证明或记录丢失，原有目标或挑战发生变化，验收记录缺失或孤立，都会阻止对账通过。不加 `--replay` 只能得到清单 `inventory`。要得到 `reconciled`，报告必须与当前提交和文件树一致，每条证明恰好选中一次，重放逐条匹配。只有计划、仅重放一部分或有目标失败、延期或未执行时均不能通过。报告汇总验证器的运行结果，不能代替实际验收。

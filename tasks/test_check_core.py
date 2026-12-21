@@ -326,6 +326,74 @@ PROVED = {
 }
 
 
+class ReconciliationTests(unittest.TestCase):
+    def setUp(self):
+        self.before = {
+            "summary": {}, "paths": {},
+            "targets": {
+                "T": {"category": "registered", "proposition": "Claim M C P"},
+                "Open": {"category": "registered"},
+            },
+            "proofs": {"T": {"source": "registered"}},
+            "receipts": {"T": {"target": "T", "challenge_sha256": "a" * 64}},
+        }
+        self.replay = {
+            "mode": "replay", "status": "passed", "base": None, "dirty": False,
+            "commit": "head", "tree": "tree", "proved": 1, "selected": ["T"],
+            "deferred": [], "failed": [], "missing": [], "not_run": [], "orphans": [],
+            "results": {"T": {"matched": True}},
+        }
+
+    def test_inventory_keeps_the_unproved_and_separates_migrations_from_new_corollaries(self):
+        after = self.before | {
+            "targets": self.before["targets"] | {"U": {"category": "corollary"}},
+            "proofs": {"T": {"source": "composed"}, "U": {"source": "composed"}},
+            "receipts": self.before["receipts"] | {"U": {"target": "U", "challenge_sha256": "b" * 64}},
+        }
+        report = relation_baseline.reconcile(self.before, after)
+        self.assertEqual(report["status"], "inventory")
+        self.assertEqual(report["migrations"], ["T"])
+        self.assertEqual(report["new_corollaries"], ["U"])
+        self.assertIsNone(report["targets"]["Open"]["after"])
+        self.assertIsNone(report["targets"]["T"]["matched"])
+
+    def test_changed_propositions_and_losses_block_release_even_if_counts_match(self):
+        after = self.before | {
+            "targets": {"T": {"category": "registered", "proposition": "Claim M C Q"},
+                        "New": {"category": "registered"}},
+            "receipts": {"New": {"target": "New", "challenge_sha256": "c" * 64}},
+        }
+        report = relation_baseline.reconcile(self.before, after)
+        self.assertEqual(report["status"], "failed")
+        self.assertEqual(report["problems"], {
+            "changed_targets": ["T"], "lost_targets": ["Open"], "lost_receipts": ["T"],
+            "missing_receipts": ["T"], "orphan_receipts": ["New"],
+        })
+        after = self.before | {"receipts": {"T": {"target": "U", "challenge_sha256": "b" * 64}}}
+        problems = relation_baseline.reconcile(self.before, after)["problems"]
+        self.assertEqual(problems, {"changed_challenges": ["T"], "wrong_receipt_target": ["T"]})
+
+    def test_only_a_complete_replay_of_the_current_clean_revision_counts(self):
+        def check(**updates):
+            return relation_baseline.reconcile(
+                self.before, self.before, self.replay | updates, commit="head", tree="tree"
+            )
+
+        self.assertEqual(check()["status"], "reconciled")
+        for field, value in [
+            ("mode", "plan"), ("status", "partial"), ("commit", "old"), ("tree", "old"),
+            ("base", "old"), ("dirty", True), ("proved", 2), ("selected", []),
+            ("selected", ["T", "T"]), ("selected", ["U"]), ("results", {}),
+            ("results", {"U": {"matched": True}}), ("results", {"T": {"matched": False}}),
+            ("results", {"T": {}}), ("failed", ["T"]), ("deferred", ["T"]),
+            ("missing", ["T"]), ("orphans", ["T"]), ("not_run", ["T"]),
+        ]:
+            with self.subTest(field=field, value=value):
+                report = check(**{field: value})
+                self.assertEqual(report["status"], "failed")
+                self.assertTrue(report["problems"]["replay"])
+
+
 class ReceiptMetadataTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))

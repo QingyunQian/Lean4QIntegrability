@@ -23,5 +23,21 @@ en = "51172de935c505516b783d230abfd1c28299b7e99c7c72acb47ace334598db1f"
 zh = "74967f41ac6df0e5912d95587f2e1a77b8da99da0e895d5dce32777f28207198"
 
 ["/how-relations-carry-conclusions/how-far-the-scripts-go"]
-en = "f74a5da60ea1b2b17164695628a3c43950547c1510def143116112cc7c50a4f6"
-zh = "2f91e88dc96ee16cd55c7edfd27603e2cc918645552b041486442da28990f8aa"
+en = "653117749d2e0fe5046ef01f6b71aa5e7e517783ef967375439c0cb5e9fe8f88"
+zh = "8ef9013b0dd9cecca6b7680ff6636aed63de5d6444f627e3c4f5ec609ab035f8"
+
+["/how-relations-carry-conclusions/maintaining-a-composed-proof"]
+en = "6cf706464dd505ca306e1f0b285d674139fd0b5af931ab514fa94e2486dda89d"
+zh = "cddc87a9d9bf6d381f8857b568636c018b82e4d717eeeac351d2e1325eee9ab7"
+
+["/how-relations-carry-conclusions/maintaining-a-composed-proof/trace-the-chosen-proof"]
+en = "d1f7575c9c314ce7d2eaf5d1f19606fd0dd46862ee57c4bf43e73403042184c4"
+zh = "e331aa33e862adaf109f571d8ce5c6f9f8433480f96412ada435cef2aa4e699d"
+
+["/how-relations-carry-conclusions/maintaining-a-composed-proof/restore-a-batch"]
+en = "a38489651c2fecd7683db5d213bc64f21939952c55452e528d384888d3e00770"
+zh = "197228aa9b107e233923bd797bfc427b3dd590edfaffc39a09f4c3e9a14d1962"
+
+["/how-relations-carry-conclusions/maintaining-a-composed-proof/reconcile-a-release"]
+en = "d96d152a706f559469cb9b7a360cd201e1766b4e95d7826bc3015a4a30cd8116"
+zh = "4eabef864aac802f5c3faebbd8d8292f553d3bc1cdaa877e3dfce30427395e4f"

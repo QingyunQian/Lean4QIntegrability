@@ -132,5 +132,75 @@ The explicit domain `D` is `(fun _ => True)` for a universal domain and `Model.r
 - **In place.** Once the declarations needed at both ends are in place (including boundaries, parameter maps or hypothesis predicates), `python3 tasks/generate.py` writes the relation proposition, and the “Relations” section of the status page lists the progress of each relation and the missing declarations. The proof of a relation is registered in the [directory of verification targets](../../../verifier/targets/), one file per target, and verified by the [verifier](../../../verifier/check.py), and the `core` job in CI replays the verification records.
 - **In place.** “Conclusions derived from relations” on the status page compares expectations along the original rules and covers. The progress of each registered result and corollary reflects the selected proof. In `python3 tasks/generate.py --list`, a composed proof records `derived.from` and `derived.relation`. With additional premises, `derived.dependencies` lists all inputs in order, including repeated uses.
 - **In place.** `python3 tasks/check_relations.py --check` requires a maintainer approval for the relation definitions and hypothesis predicates that the propositions use.
-- **In place.** After `lake build`, run `python3 tasks/test_cover_lean.py` to check binary and ternary cover proofs in a temporary catalog with the standalone verifier and its negative controls.
+- **In place.** After `lake build`, run `python3 tasks/test_cover_lean.py` with Python and Node.js. In a temporary catalog it prepares the registry, checks existing approvals and independently verifies each selected proof with negative controls. It checks a binary cover for a registered result and a ternary cover for a corollary on both status pages and the results site before and after verification.
 - **In place.** The candidate paths supplement the comparison of expectations with proof obligations, counterexamples and links to the relevant verification records.
+
+## Maintaining a composed proof
+
+### Trace the chosen proof
+
+```sh
+target=XXZ_LocalConservedQuantityHierarchy_periodic_staggeredField
+python3 tasks/explain.py "$target" --json
+python3 tasks/generate.py --list
+```
+
+Read `current_proof` for the term and imports. Follow `derived.dependencies` in order, or `derived.from` and `derived.relation` for a two-input proof. Look up each hand-written premise in `verifier/targets/` and check its `proof` and `proof_module`. Compare the candidate's direction, domain, hypotheses and applicability with the chosen term. In this example `NoHigherLocalCharges` holds, the exclusion runs in reverse, and `same_scope` supplies applicability of `LocalConservedQuantityHierarchy`. Both claims use `XXZ.staggeredFieldSizes` (even lengths). The registered result remains `fails`.
+
+### Restore a batch
+
+Use a clean, separate checkout of the revision to test. Keep reports outside the repository. Find the commit before the migration in the history of the hand-written entry. In this example the two files held only the migrated proofs. For a shared file, restore just the relevant declarations and imports, preserving later work. Keep the scientific registry, witnesses and any public names that downstream proofs use.
+
+```sh
+base=$(git rev-parse HEAD)
+out=$(mktemp -d)
+python3 tasks/relation_baseline.py > "$out/before.json"
+dir=Lean4QIntegrability/Results/XXZ/LocalConservedQuantityHierarchy
+git restore --source=8c3b3a4 -- "$dir/OpenStaggeredField.lean" "$dir/StaggeredField.lean"
+for boundary in openFree periodic
+do
+  target=XXZ_LocalConservedQuantityHierarchy_${boundary}_staggeredField
+  git restore --source=8c3b3a4 -- "verifier/targets/$target.toml" "catalog/results/$target.json"
+  python3 tasks/explain.py "$target" --json
+done
+python3 tasks/prepare.py --check
+lake build --wfail
+python3 tasks/check_core.py --check-receipt-metadata
+python3 tasks/relation_baseline.py --reconcile "$out/before.json"
+python3 tasks/check_core.py --plan-receipts --base "$base"
+python3 tasks/check_core.py --receipts --base "$base" --receipt-report "$out/batch.json"
+```
+
+Check both boundaries and every downstream target in the plan. The hand-written entries should take precedence. Replay tests the restored records against current exports. For each proof with a missing or stale record, check the reason, set `target` to its ID and run the following command. Repeat the metadata check, plan and replay after renewal.
+
+```sh
+python3 verifier/check.py "$target" --self-test --receipt "catalog/results/$target.json"
+```
+
+Require rejection of `sorryAx`, `unreviewedAssumption` and `changed_statement`. Compare names, propositions, boundaries, sizes, `scientific_status` and `challenge_sha256` with the baseline. Explain every changed proof or import. Check `python3 tasks/status.py --diff` for verified registered results in both languages. Leave generated pages out of the commit. To retire a generator rule, first restore dependent batches and registrations in reverse dependency order. Keep published syntax readable until the last user has migrated.
+
+### Reconcile a release
+
+Save the full baseline with the old checkout's own generator before starting the series. Use the same toolchain, dependencies, worker count and cache conditions to time a full build, a single-proof rebuild, generation and replay on both revisions. Compare the selected targets by boundary for the same proof edit. Keep all reports outside both checkouts.
+
+```sh
+out=$(mktemp -d)
+python3 tasks/relation_baseline.py > "$out/baseline.json"
+```
+
+In the clean release checkout, keep the same `out`. Review the differences first. The `--compare` command returns 1 for differences. Run the full replay without a base after the ordinary checks, including the approval check.
+
+```sh
+python3 tasks/relation_baseline.py --compare "$out/baseline.json" > "$out/diff.json"
+python3 tasks/relation_baseline.py --reconcile "$out/baseline.json"
+```
+
+```sh
+eval "$(python3 tasks/trusted_keys.py)"
+python3 tasks/check_relations.py --check
+python3 tasks/check_core.py --check-receipt-metadata
+python3 tasks/check_core.py --receipts --receipt-report "$out/full.json"
+python3 tasks/relation_baseline.py --reconcile "$out/baseline.json" --replay "$out/full.json" > "$out/audit.json"
+```
+
+Review `added`, `new_corollaries` and `migrations` separately. A lost target, proof or record, a changed target or challenge, or a missing or orphaned record stops reconciliation. Without `--replay` the result is only an `inventory`. For `reconciled`, the report must match the current commit and tree, select every proof once and show a match for each one. A plan, a partial run or any failed, deferred or unrun target cannot pass. The report summarizes a verifier run. It cannot replace that run.
