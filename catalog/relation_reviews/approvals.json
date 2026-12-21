@@ -50,5 +50,16 @@
       "reason": "Independent AI review at the user’s request. I checked both Lean definitions and their exported digests against the Core snapshot and the English and Chinese guides. ScopeLEOn transfers applicability within the given domain. SameScopeOn requires both directions and leaves the properties independent. For each of periodic and openFree, the generated universal proposition matches the bilingual entry because both criteria have definitionally equal applicability predicates, including the eventual range bound."
     },
     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAAOcmVsYXRpb24taHVtYW4AAAAAAAAABnNoYTUxMgAAAFMAAAAL\nc3NoLWVkMjU1MTkAAABA5Kgyeieolyv3mhk1CqElKkXZEM0oeSNAwSV6iDebGsoGydNesU\nSwbuKOis5QPP2ovYa09wCw3YGkpilyZf8hBw==\n-----END SSH SIGNATURE-----\n"
+  },
+  {
+    "payload": {
+      "approved": {
+        "Lean4QIntegrability.Criterion.withHyp": "def 617748b49dad46f7",
+        "Lean4QIntegrability.HokkyoNonintegrability.Applicable": "source c05b726f72552aac"
+      },
+      "reviewer": "Yupeng Wang（维护者授权，Claude 复核并代签）",
+      "reason": "核对了两项。（一）Core/Catalog/Scope.lean 的 Criterion.withHyp D hyp 是 fun H => D H ∧ hyp H。代入 Criterion.Implies A B (withHyp D hyp) 得到：对每个同时在作用域 D 内并满足 hyp 的链族 H，若 A 适用且成立，则 B 适用且成立，与 catalog/knowledge/README.md「Relations between criteria」一节「Meaning」中「对作用域中满足全部额外前提的每个链族」逐项一致，没有多出或缺少条件。ThreeLocalConservedQuantityImpliesGeneralizedReshetikhinCondition_periodic 是第一条用到它的命题，作用域为 universal，即 fun _ => True。（二）该关系的前提谓词 HokkyoNonintegrability.Applicable 与知识库文档 three_local_conserved_quantity_implies_generalized_reshetikhin_condition.md「Hypotheses」一节对照：InjectiveInteraction u 对每个无迹矩阵 X 分别要求与 u 在键的第一个、第二个格点上对易时 X 为零，即前提 1；TwoLocalUnique H u 取阈值 B₂ ≥ 6，在每个不小于 B₂ 的允许链长上要求 L_{N,2} 中与 L_{N,1} 正交且与 H_N 的对易子属于 L_{N,2} 的算符恰为 u 的周期和的复数倍，量词遍及完整复算符空间，即前提 2；IsStrictPart h u 说明 u 是生成密度 h 的严格两格点分量。谓词其余各项是维数至少为二、允许链长无上界、各哈密顿量自伴且平移不变、存在生成该链族的自伴密度，即文档所说的适用范围第 1 至 4 项，起点判据适用时已经成立，不增加条件。谓词对密度和严格分量取存在量词，文档写「取一个生成密度」并说明严格分量不依赖选取，Lean 证明中的 strict_unique 给出同一事实，两种写法等价。这条关系的文档、登记和证明也由 Claude 起草，本次签批不是独立于作者的复核。"
+    },
+    "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAAOcmVsYXRpb24taHVtYW4AAAAAAAAABnNoYTUxMgAAAFMAAAAL\nc3NoLWVkMjU1MTkAAABADye/YxVOlk2RggOSiPr6kReISePuho7ADqvE6Yt8B1iGfsoAOz\nmV4M++gFnUsbrZdfJgEmL01e2M/uErh3BIDQ==\n-----END SSH SIGNATURE-----\n"
   }
 ]
