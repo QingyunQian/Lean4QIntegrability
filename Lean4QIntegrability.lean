@@ -2,6 +2,8 @@ module
 
 public import Lean4QIntegrability.Core.Catalog.Composition
 public import Lean4QIntegrability.Core.Catalog.Cover
+public import Lean4QIntegrability.Core.Blockade.BlockCount
+public import Lean4QIntegrability.Core.Blockade.BlockFrequency
 public import Lean4QIntegrability.Core.Blockade.Commutator
 public import Lean4QIntegrability.Core.Blockade.CommutatorSharp
 public import Lean4QIntegrability.Core.Blockade.Counting
