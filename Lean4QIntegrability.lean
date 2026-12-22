@@ -37,8 +37,10 @@ public import Lean4QIntegrability.Core.Lattice.Commutator
 public import Lean4QIntegrability.Core.Lattice.Current
 public import Lean4QIntegrability.Core.Lattice.Family
 public import Lean4QIntegrability.Core.Lattice.Tensor
+public import Lean4QIntegrability.Core.Matrix.BlockNorm
 public import Lean4QIntegrability.Core.Matrix.HSAdjoint
 public import Lean4QIntegrability.Core.Matrix.LayerExchange
+public import Lean4QIntegrability.Core.Matrix.PolarDerivative
 public import Lean4QIntegrability.Core.Matrix.SplitBounds
 public import Lean4QIntegrability.Core.LocalCharge.Classification
 public import Lean4QIntegrability.Core.LocalCharge.Stability
