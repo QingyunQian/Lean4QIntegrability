@@ -12,9 +12,11 @@ public import Lean4QIntegrability.Core.Blockade.BridgeEmbedding
 public import Lean4QIntegrability.Core.Blockade.BridgeNorm
 public import Lean4QIntegrability.Core.Blockade.BridgeTranslation
 public import Lean4QIntegrability.Core.Blockade.BridgeTransport
+public import Lean4QIntegrability.Core.Blockade.CenteredBridge
 public import Lean4QIntegrability.Core.Blockade.Commutator
 public import Lean4QIntegrability.Core.Blockade.CommutatorSharp
 public import Lean4QIntegrability.Core.Blockade.Counting
+public import Lean4QIntegrability.Core.Blockade.FlipRatio
 public import Lean4QIntegrability.Core.Blockade.FlipLayer
 public import Lean4QIntegrability.Core.Blockade.LayerContinuity
 public import Lean4QIntegrability.Core.Blockade.LayerRate
@@ -39,8 +41,13 @@ public import Lean4QIntegrability.Core.Lattice.Commutator
 public import Lean4QIntegrability.Core.Lattice.Current
 public import Lean4QIntegrability.Core.Lattice.Family
 public import Lean4QIntegrability.Core.Lattice.Tensor
+public import Lean4QIntegrability.Core.Matrix.BalancedNorm
+public import Lean4QIntegrability.Core.Matrix.BandDecay
+public import Lean4QIntegrability.Core.Matrix.BandRelative
 public import Lean4QIntegrability.Core.Matrix.HSAdjoint
+public import Lean4QIntegrability.Core.Matrix.HSNorm
 public import Lean4QIntegrability.Core.Matrix.HSSplit
+public import Lean4QIntegrability.Core.Matrix.IntegralNorm
 public import Lean4QIntegrability.Core.Matrix.LayerExchange
 public import Lean4QIntegrability.Core.Matrix.LogResolvent
 public import Lean4QIntegrability.Core.Matrix.SplitBounds
