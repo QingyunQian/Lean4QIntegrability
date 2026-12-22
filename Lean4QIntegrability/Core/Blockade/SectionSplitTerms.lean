@@ -2,7 +2,7 @@ module
 
 public import Lean4QIntegrability.Core.Blockade.SectionSplit
 public import Lean4QIntegrability.Core.Blockade.SignedFlip
-public import Lean4QIntegrability.Core.Blockade.SplitRatios
+public import Lean4QIntegrability.Core.Blockade.SplitTermControl
 
 /-! # Transfer of logarithmic derivatives at fixed signed displacements -/
 
@@ -23,6 +23,27 @@ def signedHsSplitTerm (d : ℤ) (t : ℝ) (L : ℕ) : HSMatrix L :=
 theorem signedHsSplitTerm_apply (d : ℤ) (t : ℝ) (h : 0 < L) :
     signedHsSplitTerm d t L = hsSplitTerm L t (signedSite d h) := by
   rw [signedHsSplitTerm, dite_eq_left h]
+
+/-- The two relative directions are bounded independently of the
+displacement, including the zero extension at length zero. -/
+theorem signedHsSplitTerm_norm (d : ℤ) (t : ℝ) (even : Even L) :
+    ‖(hsAd (splitProduct (evenFlips L) (oddFlips L) t))⁻¹ * signedHsSplitTerm d t L‖ ≤
+      Real.exp (2 * |t|) ∧
+    ‖signedHsSplitTerm d t L * (hsAd (splitProduct (evenFlips L) (oddFlips L) t))⁻¹‖ ≤
+      Real.exp (2 * |t|) := by
+  by_cases h : 0 < L
+  · rw [signedHsSplitTerm_apply d t h]
+    exact ⟨(hsSplitTerm_left_control even t _).norm_le, (hsSplitTerm_right_control even t _).norm_le⟩
+  rw [signedHsSplitTerm, dite_eq_right h, Matrix.mul_zero, Matrix.zero_mul, norm_zero]
+  exact ⟨(Real.exp_pos _).le, (Real.exp_pos _).le⟩
+
+theorem eventually_signedHsSplitTerm_norm (d : ℤ) (t : ℝ) :
+    ∀ᶠ L in evenLengths,
+      ‖(hsAd (splitProduct (evenFlips L) (oddFlips L) t))⁻¹ * signedHsSplitTerm d t L‖ ≤
+        Real.exp (2 * |t|) ∧
+      ‖signedHsSplitTerm d t L * (hsAd (splitProduct (evenFlips L) (oddFlips L) t))⁻¹‖ ≤
+        Real.exp (2 * |t|) :=
+  eventually_evenLengths.mono fun _ even => signedHsSplitTerm_norm d t even
 
 private theorem dressed_preserves (A : ∀ L, Phys .periodic L)
     (ha : ∀ u : ℝ, PreservesBridge (fun L => hsAd (exp (u • A L)))) (d : ℤ) (u : ℝ) :
