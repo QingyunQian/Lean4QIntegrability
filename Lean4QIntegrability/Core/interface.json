@@ -107,6 +107,16 @@
     "Lean4QIntegrability.BlockadeFamily.withinRange": "def 28a83491cf6a4c2e",
     "Lean4QIntegrability.BlockadeFamily.withinRange_mono": "theorem 69c97f056d656c6a"
   },
+  "Lean4QIntegrability.Core.Blockade.RegionSign": {
+    "Lean4QIntegrability.Blockade.flip_regionSign_of_mem": "theorem 3a9d2fb851cdf450",
+    "Lean4QIntegrability.Blockade.flip_regionSign_of_notMem": "theorem 9dec65458ae5c08f",
+    "Lean4QIntegrability.Blockade.regionSign": "def f9e9b6c9cbc81274",
+    "Lean4QIntegrability.Blockade.regionSign_empty": "theorem d9ec4f838b9641bc",
+    "Lean4QIntegrability.Blockade.regionSign_hermitian": "theorem 6c59d488e0a35f4f",
+    "Lean4QIntegrability.Blockade.regionSign_sq": "theorem 6fe974ec652da26b",
+    "Lean4QIntegrability.Blockade.regionSign_unitary": "theorem ca7a1f41d384887e",
+    "Lean4QIntegrability.Blockade.regionSign_univ": "theorem f723ed78303da721"
+  },
   "Lean4QIntegrability.Core.Blockade.Representative": {
     "Lean4QIntegrability.Blockade.compress_guardedBlock": "theorem ae5de5669af08d94",
     "Lean4QIntegrability.Blockade.exists_representative": "theorem dc48ce7d1969ba26",
