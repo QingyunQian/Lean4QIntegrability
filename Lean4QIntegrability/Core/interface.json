@@ -303,6 +303,20 @@
     "Lean4QIntegrability.PhysicalChainFamily.localSpace_mono": "theorem 014ce25154ec645b",
     "Lean4QIntegrability.PhysicalChainFamily.one_mem_localSpace": "theorem b9447cb1dfbb453a"
   },
+  "Lean4QIntegrability.Core.Physical.Locality": {
+    "Lean4QIntegrability.BlockadeFamily.toPhysical_eventualRange": "theorem d331bf8797502d1f",
+    "Lean4QIntegrability.BlockadeFamily.toPhysical_localChargeScope": "theorem 1a1509e9fb5a3c0e",
+    "Lean4QIntegrability.BlockadeFamily.toPhysical_withinRange": "theorem f67fd879751a182c",
+    "Lean4QIntegrability.ChainFamily.toPhysical_eventualRange": "theorem becadd2ad4ca47a7",
+    "Lean4QIntegrability.ChainFamily.toPhysical_localChargeScope": "theorem 01077bb7b3bf8b18",
+    "Lean4QIntegrability.ChainFamily.toPhysical_withinRange": "theorem 5d9d44a028d427fc",
+    "Lean4QIntegrability.PhysicalChainFamily.LocalChargeScope": "def f331b88ee4d15e92",
+    "Lean4QIntegrability.PhysicalChainFamily.LocalChargeScope.existsUnique_range": "theorem 6a94a3681edc04cc",
+    "Lean4QIntegrability.PhysicalChainFamily.locality": "def 48e3188ae8feab78",
+    "Lean4QIntegrability.PhysicalChainFamily.locality_space": "theorem a8ae1f2622ec9b58",
+    "Lean4QIntegrability.PhysicalChainFamily.withinRange": "def 23dc02709ea09634",
+    "Lean4QIntegrability.PhysicalChainFamily.withinRange_mono": "theorem 66241f40620030fe"
+  },
   "Lean4QIntegrability.Core.Spin.Basic": {
     "Lean4QIntegrability.Spin.Level": "def 0f7a6275ae300248",
     "Lean4QIntegrability.Spin.Mat": "def 593d37f79a805792",
