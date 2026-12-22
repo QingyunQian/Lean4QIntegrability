@@ -2,6 +2,7 @@ module
 
 public import Lean4QIntegrability.Core.Catalog.Composition
 public import Lean4QIntegrability.Core.Catalog.Cover
+public import Lean4QIntegrability.Core.Blockade.Commutator
 public import Lean4QIntegrability.Core.Blockade.LocalityAdapter
 public import Lean4QIntegrability.Core.Blockade.Representative
 public import Lean4QIntegrability.Core.Blockade.Symmetry
@@ -16,6 +17,7 @@ public import Lean4QIntegrability.Core.Catalog.Relation
 public import Lean4QIntegrability.Core.Catalog.Scope
 public import Lean4QIntegrability.Core.Catalog.Semantics
 public import Lean4QIntegrability.Core.Catalog.SizeRestriction
+public import Lean4QIntegrability.Core.Lattice.Commutator
 public import Lean4QIntegrability.Core.Lattice.Current
 public import Lean4QIntegrability.Core.Lattice.Family
 public import Lean4QIntegrability.Core.Lattice.Tensor

@@ -9,6 +9,11 @@
     "Lean4QIntegrability.Blockade.periodic_seam": "theorem 9cf0bc9168d9f455",
     "Lean4QIntegrability.BlockadeFamily": "structure 7d30940da77f25a7"
   },
+  "Lean4QIntegrability.Core.Blockade.Commutator": {
+    "Lean4QIntegrability.Blockade.compress_lie_of_commute_left": "theorem ea932f8952fdfa39",
+    "Lean4QIntegrability.Blockade.conjTranspose_mem_localSpace": "theorem ac45575e90e21ddc",
+    "Lean4QIntegrability.Blockade.lie_mem_localSpace": "theorem c4c75f3582fc0bb4"
+  },
   "Lean4QIntegrability.Core.Blockade.Compression": {
     "Lean4QIntegrability.Blockade.Preserves": "def 9909563750397367",
     "Lean4QIntegrability.Blockade.compress": "def 85ae75bad0f88f79",
@@ -333,6 +338,12 @@
     "Lean4QIntegrability.Chain.translationSum": "def 3347a92cae7b387b",
     "Lean4QIntegrability.Chain.translationSum_isHermitian": "theorem e016c979d7327de0",
     "Lean4QIntegrability.instDecidableEqBoundary": "def e46c56f844f69c05"
+  },
+  "Lean4QIntegrability.Core.Lattice.Commutator": {
+    "Lean4QIntegrability.Chain.conjTranspose_mem_rangeLE": "theorem 70e6c7a71bdc2b96",
+    "Lean4QIntegrability.Chain.lie_mem_rangeLE": "theorem cf431c3789affcdb",
+    "Lean4QIntegrability.Chain.rangeLE_top": "theorem 03e7898acff7634a",
+    "Lean4QIntegrability.Op.embed_commute_of_disjoint": "theorem c67037336ee61905"
   },
   "Lean4QIntegrability.Core.Lattice.Current": {
     "Lean4QIntegrability.Chain.sum_lie_current": "theorem a1478829b2ea955f",
