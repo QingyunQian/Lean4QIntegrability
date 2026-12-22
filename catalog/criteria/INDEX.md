@@ -55,6 +55,20 @@ $$
 | --- | --- | --- | --- | --- |
 | `chainFamily` | Any | `periodic` | None | At most 2 consecutive sites |
 
+### [Arbitrarily many commuting quasilocal conserved quantities](quasilocal_hierarchy.md)
+
+`QuasilocalHierarchy` · Awaiting formalization
+
+On periodic chains, test for arbitrarily many commuting quasilocal conserved quantities that together with energy are thermodynamically independent.
+
+$$
+\forall n\in\mathbb N,\qquad n\ge1\ \Longrightarrow\ \mathsf{Charges}_n(H).
+$$
+
+| Input | On-site degrees of freedom | Boundary | Physical constraint | Interaction range |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | Any | `periodic` | Unconstrained or invariant under translation by one site | Any |
+
 ### [Regular two-parameter R-matrix](regular_two_parameter_r_matrix.md)
 
 `RegularTwoParameterRMatrix` · Lean declaration: `periodic` [`RegularTwoParameterRMatrix.criterion`](../../Lean4QIntegrability/Criteria/RegularTwoParameterRMatrix/Basic.lean)

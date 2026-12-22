@@ -111,6 +111,14 @@ Cited by: [Generalized Reshetikhin condition](../criteria/generalized_reshetikhi
 Expected results:
 - [`SpinHalfNearestNeighbor` × `chiralFullRankAxial` × `LocalConservedQuantityHierarchy` (`periodic`), § II, Theorem 1 and Corollary 2](https://arxiv.org/html/2508.20713v5#S2)
 
+## Ilievski et al. 2016
+
+`Ilievski2016` · Enej Ilievski, Marko Medenjak, Tomaž Prosen and Lenart Zadnik. *Quasilocal charges in integrable lattice systems*. Journal of Statistical Mechanics: Theory and Experiment 2016, 064008 (2016). · [doi:10.1088/1742-5468/2016/06/064008](https://doi.org/10.1088/1742-5468/2016/06/064008) · [arXiv:1603.00440](https://arxiv.org/abs/1603.00440)
+
+Formulas and theorems are numbered as in: arXiv v2.
+
+Cited by: [Arbitrarily many commuting quasilocal conserved quantities](../criteria/quasilocal_hierarchy.md)
+
 ## Kitanine et al. 2007
 
 `Kitanine2007` · N. Kitanine, K. K. Kozlowski, J. M. Maillet, G. Niccoli, N. A. Slavnov and V. Terras. *Correlation functions of the open XXZ chain I*. Journal of Statistical Mechanics: Theory and Experiment 2007, P10009 (2007). · [doi:10.1088/1742-5468/2007/10/P10009](https://doi.org/10.1088/1742-5468/2007/10/P10009) · [arXiv:0707.1995](https://arxiv.org/abs/0707.1995)
@@ -174,7 +182,7 @@ Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_
 
 Formulas and theorems are numbered as in: arXiv v1.
 
-Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_neighbor.md) · [Hierarchy of commuting local conserved quantities](../criteria/local_conserved_quantity_hierarchy.md) · [Absence of local conserved quantities beyond the interaction range](../criteria/no_higher_local_charges.md)
+Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_neighbor.md) · [Hierarchy of commuting local conserved quantities](../criteria/local_conserved_quantity_hierarchy.md) · [Absence of local conserved quantities beyond the interaction range](../criteria/no_higher_local_charges.md) · [Arbitrarily many commuting quasilocal conserved quantities](../criteria/quasilocal_hierarchy.md)
 
 Expected results:
 - [`SpinHalfNearestNeighbor` × `isingTransverse` × `LocalConservedQuantityHierarchy` (`periodic`), § II after Theorem 1 and § III, Table 1](https://arxiv.org/html/2411.02163v1#S3)

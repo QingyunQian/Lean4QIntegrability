@@ -11,7 +11,7 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 | Object | Registered | Fully stated | Formalized | Proved | Verified |
 | --- | --- | --- | --- | --- | --- |
 | Models | 5 | 5 | 3 |  |  |
-| Criteria | 8 | 8 | 8 |  |  |
+| Criteria | 9 | 9 | 8 |  |  |
 | Expected results | 185 | 185 | 185 | 185 | 185 |
 | Model specializations | 9 | 9 | 9 | 9 | 9 |
 | Criterion relations | 22 | 22 | 19 | 19 | 19 |
@@ -28,6 +28,12 @@ These models have complete specifications and await Lean declarations. [Submit a
 
 - [Alternating imaginary-time PXP chain](catalog/models/alternating_pxp.md) (`AlternatingPXP`)
 - [Rydberg blockade chain with interactions on up to four sites](catalog/models/rydberg_blockade4.md) (`RydbergBlockade4`)
+
+### Criteria ready for formalization
+
+These criteria have complete specifications and await Lean declarations. [Submit a Lean criterion](Lean4QIntegrability/Criteria/README.md)
+
+- [Arbitrarily many commuting quasilocal conserved quantities](catalog/criteria/quasilocal_hierarchy.md) (`QuasilocalHierarchy`)
 
 ### Relations awaiting formalization
 
@@ -58,6 +64,7 @@ A criterion specifies its scope and condition. Its label records whether the lit
 | [Generalized Reshetikhin condition](catalog/criteria/generalized_reshetikhin_condition.md) | `GeneralizedReshetikhinCondition` | `periodic` [`GeneralizedReshetikhinCondition.criterion`](Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Basic.lean) |
 | [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) | `LocalConservedQuantityHierarchy` | `periodic` [`LocalConservedQuantityHierarchy.periodic`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean); `openFree` [`LocalConservedQuantityHierarchy.openFree`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean) |
 | [Parametrized Reshetikhin condition](catalog/criteria/parametrized_reshetikhin_condition.md) | `ParametrizedReshetikhinCondition` | `periodic` [`ParametrizedReshetikhinCondition.criterion`](Lean4QIntegrability/Criteria/ParametrizedReshetikhinCondition/Basic.lean) |
+| [Arbitrarily many commuting quasilocal conserved quantities](catalog/criteria/quasilocal_hierarchy.md) | `QuasilocalHierarchy` | Awaiting formalization |
 | [Regular two-parameter R-matrix](catalog/criteria/regular_two_parameter_r_matrix.md) | `RegularTwoParameterRMatrix` | `periodic` [`RegularTwoParameterRMatrix.criterion`](Lean4QIntegrability/Criteria/RegularTwoParameterRMatrix/Basic.lean) |
 | [Reshetikhin condition](catalog/criteria/reshetikhin_condition.md) | `ReshetikhinCondition` | `periodic` [`ReshetikhinCondition.criterion`](Lean4QIntegrability/Criteria/ReshetikhinCondition/Basic.lean) |
 | [Conserved quantity of exact range three](catalog/criteria/three_local_conserved_quantity.md) | `ThreeLocalConservedQuantity` | `periodic` [`ThreeLocalConservedQuantity.criterion`](Lean4QIntegrability/Criteria/ThreeLocalConservedQuantity/Basic.lean) |

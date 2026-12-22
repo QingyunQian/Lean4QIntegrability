@@ -111,6 +111,14 @@
 引用它的预期结果：
 - [`SpinHalfNearestNeighbor` × `chiralFullRankAxial` × `LocalConservedQuantityHierarchy`（`periodic`），第 II 节定理 1 和推论 2](https://arxiv.org/html/2508.20713v5#S2)
 
+## Ilievski 等 2016
+
+`Ilievski2016` · Enej Ilievski、Marko Medenjak、Tomaž Prosen、Lenart Zadnik. *Quasilocal charges in integrable lattice systems*. Journal of Statistical Mechanics: Theory and Experiment 2016, 064008 (2016). · [doi:10.1088/1742-5468/2016/06/064008](https://doi.org/10.1088/1742-5468/2016/06/064008) · [arXiv:1603.00440](https://arxiv.org/abs/1603.00440)
+
+公式和定理的编号依据：arXiv v2。
+
+引用它的表述：[任意多个彼此对易的准局域守恒量](../criteria/quasilocal_hierarchy.zh.md)
+
 ## Kitanine 等 2007
 
 `Kitanine2007` · N. Kitanine、K. K. Kozlowski、J. M. Maillet、G. Niccoli、N. A. Slavnov、V. Terras. *Correlation functions of the open XXZ chain I*. Journal of Statistical Mechanics: Theory and Experiment 2007, P10009 (2007). · [doi:10.1088/1742-5468/2007/10/P10009](https://doi.org/10.1088/1742-5468/2007/10/P10009) · [arXiv:0707.1995](https://arxiv.org/abs/0707.1995)
@@ -174,7 +182,7 @@
 
 公式和定理的编号依据：arXiv v1。
 
-引用它的表述：[均匀最近邻自旋 1/2 链](../models/spin_half_nearest_neighbor.zh.md) · [对易局域守恒量层级](../criteria/local_conserved_quantity_hierarchy.zh.md) · [无超出相互作用范围的局域守恒量](../criteria/no_higher_local_charges.zh.md)
+引用它的表述：[均匀最近邻自旋 1/2 链](../models/spin_half_nearest_neighbor.zh.md) · [对易局域守恒量层级](../criteria/local_conserved_quantity_hierarchy.zh.md) · [无超出相互作用范围的局域守恒量](../criteria/no_higher_local_charges.zh.md) · [任意多个彼此对易的准局域守恒量](../criteria/quasilocal_hierarchy.zh.md)
 
 引用它的预期结果：
 - [`SpinHalfNearestNeighbor` × `isingTransverse` × `LocalConservedQuantityHierarchy`（`periodic`），第 II 节定理 1 后的讨论及第 III 节表 1](https://arxiv.org/html/2411.02163v1#S3)

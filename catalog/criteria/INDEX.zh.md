@@ -55,6 +55,20 @@ $$
 | --- | --- | --- | --- | --- |
 | `chainFamily` | 任意 | `periodic` | 无 | 至多 2 个连续格点 |
 
+### [任意多个彼此对易的准局域守恒量](quasilocal_hierarchy.zh.md)
+
+`QuasilocalHierarchy` · 待形式化
+
+在周期链上，检验能否找到任意多个彼此对易的准局域守恒量，使它们与能量一起在热力学极限中线性独立。
+
+$$
+\forall n\in\mathbb N,\qquad n\ge1\ \Longrightarrow\ \mathsf{Charges}_n(H).
+$$
+
+| 输入 | 单点自由度 | 边界 | 物理约束 | 相互作用范围 |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | 任意 | `periodic` | 无约束或物理空间在一格平移下不变 | 任意 |
+
 ### [双参数正则 R 矩阵](regular_two_parameter_r_matrix.zh.md)
 
 `RegularTwoParameterRMatrix` · Lean 声明：`periodic` [`RegularTwoParameterRMatrix.criterion`](../../Lean4QIntegrability/Criteria/RegularTwoParameterRMatrix/Basic.lean)
