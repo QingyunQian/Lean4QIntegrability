@@ -17,6 +17,7 @@ from unittest.mock import patch
 
 import lean_review_versions
 import replay_changed_reviews
+import test_lean_review_approvals as approvals
 from replay_changed_reviews import EVERY, Scope, reviewed_sections
 from review_sections import section_digests
 from test_lean_review_sections import CRITERION_DOC, MODEL_DOC
@@ -31,12 +32,12 @@ REPORTS = "catalog/lean_reviews"
 LEDGER = REPORTS + "/approved_units"
 
 
-def scope(changed, tools=(), library=()):
+def scope(changed, tools=(), library=(), *, work=None, registrations=None):
     """A scope over two entries, without a repository behind it."""
     made = object.__new__(Scope)
     made.base = "base"
-    made.work = Path("catalog/lean_reviews")
-    made.registrations = [*CHAIN, CRITERION]
+    made.work = work or replay_changed_reviews.ROOT / REPORTS
+    made.registrations = registrations or [*CHAIN, CRITERION]
     made.stated = {}
     made.changed = dict(changed)
     made.tools = list(tools)
@@ -194,7 +195,7 @@ class ReachTests(unittest.TestCase):
             [*CHAIN, CRITERION],
         )
 
-    def test_an_approval_added_to_the_ledger_reaches_its_report(self):
+    def test_unsigned_or_unreadable_ledger_data_reaches_every_review(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / LEDGER).mkdir(parents=True)
@@ -208,7 +209,7 @@ class ReachTests(unittest.TestCase):
             )
             (root / LEDGER / "cc.json").write_text("not a signed approval")
             with patch.object(replay_changed_reviews, "ROOT", root):
-                self.assertEqual(self.reached(added, "A"), [OPEN])
+                self.assertEqual(self.reached(added, "A"), EVERY)
                 # Changed or removed, an approval can leave any report waiting.
                 self.assertEqual(self.reached(added, "M"), EVERY)
                 self.assertEqual(self.reached(added, "D"), EVERY)
@@ -352,6 +353,99 @@ class PageTests(unittest.TestCase):
         self.assertEqual(self.reached("models", broken), CHAIN)
 
 
+class LedgerTests(approvals.ApprovalFixture):
+    """Use the approval fixture's temporary reviewer and runner keys, never the repository ledger."""
+
+    positive = ("demo_chain", None, "positive")
+
+    def changed_approval(self, selection, registrations, status="A"):
+        path = f"{LEDGER}/{self.sha(*selection)}.json"
+        return scope({path: status}, work=self.work, registrations=registrations)
+
+    def test_a_boundary_approval_reaches_only_the_owner_when_no_other_report_waits(self):
+        self.assertEqual(self.issue(*approvals.RING)[0], 2)
+        self.assertEqual(self.approve(*approvals.RING)[0], 0)
+        self.assertEqual(self.issue(*approvals.NONZERO)[0], 0)
+        ring = self.changed_approval(approvals.RING, [PERIODIC, NONZERO])
+        self.assertEqual(ring.selected, [PERIODIC])
+        self.assertFalse(ring.everything)
+
+    def test_a_condition_approval_reaches_the_owner_and_other_waiting_reports(self):
+        import review_lean
+
+        for selection in (approvals.RING, approvals.NONZERO, approvals.POSITIVE):
+            self.assertEqual(self.issue(*selection)[0], 2)
+        self.assertEqual(self.approve(*approvals.NONZERO)[0], 0)
+        found = self.changed_approval(approvals.NONZERO, [PERIODIC, NONZERO, self.positive])
+        self.assertFalse(found.everything)
+        self.assertEqual(found.selected, [PERIODIC, NONZERO, self.positive])
+        # The predicate is settled. The boundary also needs unrelated units.
+        self.assertEqual(self.replay(*approvals.POSITIVE)[0], 0)
+        self.assertEqual(self.replay(*approvals.RING)[0], 2)
+        with patch.object(review_lean, "command"), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(replay_changed_reviews.replay(found), 2)
+
+    def test_a_condition_approval_does_not_reach_passes_or_other_digests(self):
+        self.assertEqual(self.issue(*approvals.NONZERO)[0], 2)
+        self.assertEqual(self.approve(*approvals.NONZERO)[0], 0)
+        self.assertEqual(self.issue(*approvals.POSITIVE)[0], 0)
+        regs = [NONZERO, self.positive]
+        self.assertEqual(self.changed_approval(approvals.NONZERO, regs).selected, [NONZERO])
+        self.core.write_text("-- a different version of Chain.lean\n")
+        self.assertEqual(self.issue(*approvals.RING)[0], 2)
+        found = self.changed_approval(approvals.NONZERO, [*regs, PERIODIC])
+        self.assertEqual(found.selected, [NONZERO])
+
+    def test_only_first_approvals_propagate_and_simultaneous_additions_are_not_prior(self):
+        for selection in (approvals.RING, approvals.NONZERO, approvals.POSITIVE):
+            self.assertEqual(self.issue(*selection)[0], 2)
+        self.assertEqual(self.approve(*approvals.NONZERO)[0], 0)
+        self.assertEqual(self.approve(*approvals.RING)[0], 0)
+        regs = [PERIODIC, NONZERO, self.positive]
+        # Earlier nonzero coverage already settled the second condition.
+        self.assertEqual(self.changed_approval(approvals.RING, regs).selected, [PERIODIC])
+        # When both are new, neither can hide the other one's effect on it.
+        additions = {
+            f"{LEDGER}/{self.sha(*selection)}.json": "A"
+            for selection in (approvals.NONZERO, approvals.RING)
+        }
+        together = scope(additions, work=self.work, registrations=regs)
+        self.assertFalse(together.everything)
+        self.assertEqual(together.selected, regs)
+
+    def test_unverified_changed_or_removed_approvals_reach_every_review(self):
+        from lean_review import units
+        from model_review.storage import read, save
+
+        self.assertEqual(self.issue(*approvals.NONZERO)[0], 2)
+        self.assertEqual(self.approve(*approvals.NONZERO)[0], 0)
+
+        def change(status="A"):
+            return self.changed_approval(approvals.NONZERO, [NONZERO], status)
+
+        self.assertFalse(change().everything)
+        self.assertTrue(change("M").everything)
+        self.assertTrue(change("D").everything)
+        entry = self.work / units.LEDGER / (self.sha(*approvals.NONZERO) + ".json")
+        original = read(entry)
+        for altered in (
+            {"condition": "unknown"}, {"condition": None}, {"target": "unknown"},
+            {"boundary": "periodic"}, {"report_sha256": "b" * 64}, {"units": {}},
+        ):
+            with self.subTest(altered=altered):
+                save(entry, {**original, "payload": {**original["payload"], **altered}})
+                self.assertTrue(change().everything)
+        save(entry, {**original, "signature": "invalid"})
+        self.assertTrue(change().everything)
+        with self.assertRaises(ValueError):
+            units.entries(self.work)
+        with self.assertRaises(ValueError):
+            self.replay(*approvals.NONZERO)
+        save(entry, original)
+        (self.folder(approvals.NONZERO) / "human.json").unlink()
+        self.assertTrue(change().everything)
+
+
 class ReplayTests(unittest.TestCase):
     def setUp(self):
         self.work = Path(self.enterContext(TemporaryDirectory()))
@@ -405,6 +499,26 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(calls[0][2], "base")
         # The sessions of the reviews that are not replayed are already seen.
         self.assertEqual(calls[0][3], {"s-periodic", "s-criterion"})
+
+    def test_a_selected_archived_condition_uses_the_published_tools(self):
+        import review_lean
+        from lean_review import conditions
+
+        found = scope({TARGET + "/conditions/nonzero.lean": "M"}, work=self.work)
+        policy = {"tools": "published"}
+        with (
+            patch.object(review_lean, "command"),
+            patch.object(review_lean, "published_pilot", return_value=policy) as pilot,
+            patch.object(review_lean, "replay_archived", return_value="units_approved") as archive,
+            patch.object(conditions, "review") as live,
+        ):
+            self.assertEqual(replay_changed_reviews.replay(found), 0)
+        pilot.assert_called_once_with("demo_chain", "conditions/nonzero", self.work)
+        archive.assert_called_once_with(
+            "demo_chain", "conditions/nonzero", self.work, None, None,
+            {"s-periodic", "s-open", "s-criterion"}, policy,
+        )
+        live.assert_not_called()
 
     def test_a_criterion_is_compared_with_the_commit_before_the_change(self):
         # The change is measured from an earlier commit. The crosswalk of a criterion
