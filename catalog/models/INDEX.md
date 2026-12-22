@@ -4,6 +4,23 @@ English | [中文](INDEX.zh.md)
 
 After each merge, CI runs `python3 tasks/status.py --write` to generate this page from the model specifications in this directory. It is for browsing only. Each entry quotes the linked specification, which is the authoritative statement. To add a model, see [Submitting a model specification](README.md). Progress is tracked in [Current status](../../STATUS.md).
 
+## [Alternating imaginary-time PXP chain](alternating_pxp.md)
+
+`AlternatingPXP` · Awaiting formalization
+
+On a spin-1/2 chain with nearest-neighbor blockade, alternate imaginary-time steps on the even and odd sites and take a logarithm in a basis fixed by continuous transport.
+
+$$
+H_L(t)=\frac{1}{t}V(t)^\dagger\log S(t)\,V(t),\qquad
+S(t)=e^{tA/2}e^{tB}e^{tA/2},\qquad t=\log(c+s)>0.
+$$
+
+| On-site degrees of freedom | Boundary | Physical constraint | Interaction range | Allowed sizes |
+| --- | --- | --- | --- | --- |
+| `spinHalf` | `periodic` | Adjacent sites cannot both be excited. | Defined on the whole ring, with no uniform finite bound assumed | Even $L\ge6$ |
+
+Subdomains: `all`, `goldenRatio`, `nonGolden`
+
 ## [Rydberg blockade chain with interactions on up to four sites](rydberg_blockade4.md)
 
 `RydbergBlockade4` · Awaiting formalization

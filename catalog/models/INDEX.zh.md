@@ -4,6 +4,23 @@
 
 每次合并后，CI 运行 `python3 tasks/status.py --write`，根据本目录的模型文档生成本页，请勿手工修改。它只供浏览，各条目摘自所链接的模型文档，数学内容以原文档为准。添加模型见[提交模型的自然语言表述](README.zh.md)，进度见[当前状态](../../STATUS.zh.md)。
 
+## [交错虚时 PXP 链](alternating_pxp.zh.md)
+
+`AlternatingPXP` · 待形式化
+
+在有最近邻阻塞的自旋 1/2 链上，交替作用偶格与奇格的虚时演化，再在连续输运确定的基底中取对数。
+
+$$
+H_L(t)=\frac{1}{t}V(t)^\dagger\log S(t)\,V(t),\qquad
+S(t)=e^{tA/2}e^{tB}e^{tA/2},\qquad t=\log(c+s)>0.
+$$
+
+| 单点自由度 | 边界 | 物理约束 | 相互作用范围 | 允许尺寸 |
+| --- | --- | --- | --- | --- |
+| `spinHalf` | `periodic` | 相邻格点不能同时激发。 | 按整环定义，未假设统一有限跨度 | 偶数 $L\ge6$ |
+
+子域：`all`、`goldenRatio`、`nonGolden`
+
 ## [相互作用至多跨四个格点的 Rydberg 阻塞链](rydberg_blockade4.zh.md)
 
 `RydbergBlockade4` · 待形式化

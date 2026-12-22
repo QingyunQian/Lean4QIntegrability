@@ -10,7 +10,7 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 
 | Object | Registered | Fully stated | Formalized | Proved | Verified |
 | --- | --- | --- | --- | --- | --- |
-| Models | 4 | 4 | 3 |  |  |
+| Models | 5 | 5 | 3 |  |  |
 | Criteria | 8 | 8 | 8 |  |  |
 | Expected results | 185 | 185 | 185 | 185 | 185 |
 | Model specializations | 9 | 9 | 9 | 9 | 9 |
@@ -26,6 +26,7 @@ Models and criteria are formalized one boundary at a time. A model counts as for
 
 These models have complete specifications and await Lean declarations. [Submit a Lean model](Lean4QIntegrability/Models/README.md)
 
+- [Alternating imaginary-time PXP chain](catalog/models/alternating_pxp.md) (`AlternatingPXP`)
 - [Rydberg blockade chain with interactions on up to four sites](catalog/models/rydberg_blockade4.md) (`RydbergBlockade4`)
 
 ### Relations awaiting formalization
@@ -40,6 +41,7 @@ Supply the missing Lean declarations or registration details so the generator ca
 
 | Model | ID | Lean declaration by boundary |
 | --- | --- | --- |
+| [Alternating imaginary-time PXP chain](catalog/models/alternating_pxp.md) | `AlternatingPXP` | Awaiting formalization |
 | [Rydberg blockade chain with interactions on up to four sites](catalog/models/rydberg_blockade4.md) | `RydbergBlockade4` | Awaiting formalization |
 | [Uniform nearest-neighbor spin-1/2 chain](catalog/models/spin_half_nearest_neighbor.md) | `SpinHalfNearestNeighbor` | `periodic` [`SpinHalfNearestNeighbor.periodic`](Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean); `openFree` [`SpinHalfNearestNeighbor.openFree`](Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean) |
 | [Uniform nearest-neighbor spin-1 chain](catalog/models/spin_one_nearest_neighbor.md) | `SpinOneNearestNeighbor` | `openFree` [`SpinOneNearestNeighbor.openFree`](Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean); `periodic` [`SpinOneNearestNeighbor.periodic`](Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean) |
