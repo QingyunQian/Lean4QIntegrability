@@ -1,0 +1,8 @@
+{
+  "payload": {
+    "subject_sha256": "8a1fce55545865748ae8025303805fdc6808a1551510b4490db8f3bada15c4b4",
+    "reviewer": "Yupeng Wang（维护者本人裁决，Codex 按授权代签）",
+    "reason": "维护者已确认本版 AlternatingPXP 定义符合研究笔记 072 的原创构造，同意原样批准。采用长度至少为六的偶数周期阻塞环，偶、奇子格生成元的翻转振幅为 +1，正虚时步长，按初值问题连续输运，保留完整自伴对数及 +1/t 归一化。两份独立重建通过六格公开测试和八格隐藏完整矩阵比对。该确认仅涉及模型定义和原创来源，不预设统一有限程性或可积性。"
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAALbW9kZWwtaHVtYW4AAAAAAAAABnNoYTUxMgAAAFMAAAALc3No\nLWVkMjU1MTkAAABAuil7MxejrQXQuSWWvBQHr+eprhaxMPkqbA+S+Hmb2CxG2ImrcyAlud\nSTOP+3vV8HaHowOQi+g+UufdKnYlbLDQ==\n-----END SSH SIGNATURE-----\n"
+}
