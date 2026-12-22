@@ -999,12 +999,50 @@
     "Lean4QIntegrability.MatrixPath.double_toBlocks₁₂": "theorem 55df4ff28ca3f4fb",
     "Lean4QIntegrability.MatrixPath.matrixSign_double": "theorem 8cae3673aa0bd560"
   },
+  "Lean4QIntegrability.Core.Matrix.PolarIntegral": {
+    "Lean4QIntegrability.MatrixPath.double_deriv_polar": "theorem 8300fc15b52d63e1",
+    "Lean4QIntegrability.MatrixPath.hasDerivAt_polar_integral": "theorem 97ff8b424b97fa6d"
+  },
   "Lean4QIntegrability.Core.Matrix.PositivePath": {
     "Lean4QIntegrability.MatrixPath.contDiff_sqrt": "theorem 973246565eaa1e0b",
     "Lean4QIntegrability.MatrixPath.eq_zero_of_anticommute": "theorem 0f2f2151d52b5153"
   },
   "Lean4QIntegrability.Core.Matrix.Sign": {
     "Lean4QIntegrability.MatrixPath.matrixSign": "def 5f1dcb414ae5ba30"
+  },
+  "Lean4QIntegrability.Core.Matrix.SignDerivative": {
+    "Lean4QIntegrability.MatrixPath.hasDerivAt_matrixSign": "theorem 9004f9f99816db79",
+    "Lean4QIntegrability.MatrixPath.signVelocity": "def 4cd914f44d3232db"
+  },
+  "Lean4QIntegrability.Core.Matrix.SignIntegral": {
+    "Lean4QIntegrability.MatrixPath.integral_abs_signDenom_inv": "theorem aefb705fff28c584",
+    "Lean4QIntegrability.MatrixPath.integral_sign": "theorem a4b5034b0604545f",
+    "Lean4QIntegrability.MatrixPath.matrixSign_eq_cfc": "theorem 9d1245f90b9adc47",
+    "Lean4QIntegrability.MatrixPath.signDenom": "def c9c9ee02cc1255aa",
+    "Lean4QIntegrability.MatrixPath.signDenom_isUnit": "theorem 28a9ee6f06a72b91"
+  },
+  "Lean4QIntegrability.Core.Matrix.SignResolvent": {
+    "Lean4QIntegrability.MatrixPath.continuous_signR": "theorem 886e35477476ee0f",
+    "Lean4QIntegrability.MatrixPath.continuous_signVariation": "theorem aafabc7c05fe6bf1",
+    "Lean4QIntegrability.MatrixPath.matrixSign_sub": "theorem 51b8820fdfff417a",
+    "Lean4QIntegrability.MatrixPath.signFactor": "def 3a66e91e71708d59",
+    "Lean4QIntegrability.MatrixPath.signFactor_isUnit": "theorem 6eeffa54793113f0",
+    "Lean4QIntegrability.MatrixPath.signFactor_mul_star": "theorem 67f8b3b3b49e37f1",
+    "Lean4QIntegrability.MatrixPath.signR": "def 0f3aedd992b0fe40",
+    "Lean4QIntegrability.MatrixPath.signR_add_star": "theorem 3ac09cd14f25cd30",
+    "Lean4QIntegrability.MatrixPath.signR_mul_star": "theorem 089f52c4a6496118",
+    "Lean4QIntegrability.MatrixPath.signR_sub": "theorem ebc077c5c4583327",
+    "Lean4QIntegrability.MatrixPath.signVariation": "def 69f1a9bd83d023e0",
+    "Lean4QIntegrability.MatrixPath.signVariation_smul": "theorem a01f1fe72d627b3a",
+    "Lean4QIntegrability.MatrixPath.signVariation_sub": "theorem 490f5bae75f27580",
+    "Lean4QIntegrability.MatrixPath.star_mul_signFactor": "theorem 9ddcda1d80ddb812",
+    "Lean4QIntegrability.MatrixPath.star_mul_signR": "theorem d59fcfa44509454b",
+    "Lean4QIntegrability.MatrixPath.star_signFactor": "theorem 791f6f5dfd092213",
+    "Lean4QIntegrability.MatrixPath.star_signR": "theorem 9f53e07ca53985f9"
+  },
+  "Lean4QIntegrability.Core.Matrix.SignScalar": {
+    "Lean4QIntegrability.MatrixPath.integral_signKernel": "theorem bf4dcc45588c3855",
+    "Lean4QIntegrability.MatrixPath.signDenom_pos": "theorem b89aa26ae5797697"
   },
   "Lean4QIntegrability.Core.Matrix.SplitBounds": {
     "Lean4QIntegrability.MatrixPath.abs_sub_sqrt_hsSquared_le": "theorem 9b25ede555d37bae",
