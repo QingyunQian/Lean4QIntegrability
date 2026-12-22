@@ -55,6 +55,19 @@
     "Lean4QIntegrability.Blockade.blockVariance_error": "theorem 598c7c2f15c2ec00",
     "Lean4QIntegrability.Blockade.sqrt_blockVariance_error": "theorem f8fd70393fe8d007"
   },
+  "Lean4QIntegrability.Core.Blockade.BridgeAlgebra": {
+    "Lean4QIntegrability.Blockade.BridgeOperator": "def 346431e1894b787f",
+    "Lean4QIntegrability.Blockade.bridgeDensity": "def fe72c796d89c5e1d",
+    "Lean4QIntegrability.Blockade.bridgeEntry": "def de8214d853e185f6",
+    "Lean4QIntegrability.Blockade.bridgeEntry_apply": "theorem 209c8a221ea49ff3",
+    "Lean4QIntegrability.Blockade.bridgeExterior_iff": "theorem 695e29ef24362886",
+    "Lean4QIntegrability.Blockade.bridgeRegion": "def 2150be3807381017",
+    "Lean4QIntegrability.Blockade.bridgeRegion_apply": "theorem ffc1dec95112a67a",
+    "Lean4QIntegrability.Blockade.bridgeRegion_bridgeInclusion": "theorem ac370d4119fc640d",
+    "Lean4QIntegrability.Blockade.bridgeRegion_local": "theorem eaa4f1c5c0be9762",
+    "Lean4QIntegrability.Blockade.eq_bridgeRegion_iff": "theorem 3ba21eb023bc3aff",
+    "Lean4QIntegrability.Blockade.eq_of_bridgeInclusion": "theorem ac2e08d28b272d90"
+  },
   "Lean4QIntegrability.Core.Blockade.BridgeEmbedding": {
     "Lean4QIntegrability.Blockade.BlockBasis": "def efae8f3b27336a9a",
     "Lean4QIntegrability.Blockade.BridgeBasis": "def 979077158b1f59b5",
@@ -74,6 +87,38 @@
     "Lean4QIntegrability.Blockade.extendBridge_range": "theorem e29c4304743e5bcf",
     "Lean4QIntegrability.Blockade.flip_bridgeInclusion": "theorem 337f930d24e6c9e7",
     "Lean4QIntegrability.Blockade.originalBridge": "def 9f75571ccc38b66b"
+  },
+  "Lean4QIntegrability.Core.Blockade.BridgeMap": {
+    "Lean4QIntegrability.Blockade.bridgeDensity_conjTranspose": "theorem 8bd0c8567efd0cae",
+    "Lean4QIntegrability.Blockade.bridgeRegionHom": "def db2e721f5a809e71",
+    "Lean4QIntegrability.Blockade.bridgeRegionHom_apply": "theorem ca76f08bea15a221",
+    "Lean4QIntegrability.Blockade.bridgeRegion_add": "theorem 3be6200d8d0b53eb",
+    "Lean4QIntegrability.Blockade.bridgeRegion_conjTranspose": "theorem 713997785ac6cf21",
+    "Lean4QIntegrability.Blockade.bridgeRegion_inv": "theorem 245d37f6f157a3b0",
+    "Lean4QIntegrability.Blockade.bridgeRegion_isUnit": "theorem c122666b09046988",
+    "Lean4QIntegrability.Blockade.bridgeRegion_mul": "theorem 39cc6455dbda92ff",
+    "Lean4QIntegrability.Blockade.bridgeRegion_one": "theorem 904f416ed8111507",
+    "Lean4QIntegrability.Blockade.bridgeRegion_smul": "theorem 02f3bb1a47a13173",
+    "Lean4QIntegrability.Blockade.bridgeRegion_zero": "theorem 6b536f68b17d3926"
+  },
+  "Lean4QIntegrability.Core.Blockade.BridgeNorm": {
+    "Lean4QIntegrability.Blockade.bridgeRegion_injective": "theorem 76bfe573bfcd9a60",
+    "Lean4QIntegrability.Blockade.bridgeRegion_norm": "theorem e4f4cb45abca2734",
+    "Lean4QIntegrability.Blockade.bridgeRegion_norm_le": "theorem 55c42911f1daef76"
+  },
+  "Lean4QIntegrability.Core.Blockade.BridgeTranslation": {
+    "Lean4QIntegrability.Blockade.tendsto_bridgeDensity": "theorem 1e0d1f678ad21ec0",
+    "Lean4QIntegrability.Blockade.translation_bridgeRegion": "theorem db180df8d254cd47",
+    "Lean4QIntegrability.Blockade.translation_pow_bridgeRegion": "theorem 8c8f926623bf7a24",
+    "Lean4QIntegrability.BlockadeFamily.embedDensity_bridgeDensity": "theorem 678e4b724073b8f9",
+    "Lean4QIntegrability.BlockadeFamily.translationAverage_bridgeRegion": "theorem c778cdfdc21d08b1"
+  },
+  "Lean4QIntegrability.Core.Blockade.BridgeTransport": {
+    "Lean4QIntegrability.Blockade.bridgeRegion_flip": "theorem 0083fe806b99f737",
+    "Lean4QIntegrability.Blockade.bridgeRegion_hermitian": "theorem 87acb8fff8a7115f",
+    "Lean4QIntegrability.Blockade.bridgeRegion_sum_flip": "theorem c67494c107ba4b9e",
+    "Lean4QIntegrability.Blockade.bridgeRegion_transportedLog": "theorem cdb08464a9f3dfcc",
+    "Lean4QIntegrability.Blockade.bridgeRegion_transportedLog_flips": "theorem 6eac63171d89f311"
   },
   "Lean4QIntegrability.Core.Blockade.Commutator": {
     "Lean4QIntegrability.Blockade.compress_lie_of_commute_left": "theorem ea932f8952fdfa39",
