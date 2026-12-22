@@ -17,6 +17,7 @@
     "Lean4QIntegrability.Blockade.blockLabel_legal": "theorem 82eecb9ec914a98a",
     "Lean4QIntegrability.Blockade.card_endpoints": "theorem 5287a10deca6ef4b",
     "Lean4QIntegrability.Blockade.cut": "private def df6e4c0be763b274",
+    "Lean4QIntegrability.Blockade.exists_blockExtension": "theorem a6587976b13a05d9",
     "Lean4QIntegrability.Blockade.sum_blockLabel": "theorem 7056387fee2d8efa"
   },
   "Lean4QIntegrability.Core.Blockade.BlockFrequency": {
@@ -29,6 +30,36 @@
     "Lean4QIntegrability.Blockade.tendsto_blockFrequency": "theorem 6049f860a8959548",
     "Lean4QIntegrability.Blockade.tendsto_endpointFrequency": "theorem f28ced1a9634f212",
     "Lean4QIntegrability.Blockade.tendsto_periodicCount_div_golden": "theorem 423a87edced1a681"
+  },
+  "Lean4QIntegrability.Core.Blockade.BlockVariance": {
+    "Lean4QIntegrability.Blockade.blockSquareEntry": "def c04504c95ac0b1cb",
+    "Lean4QIntegrability.Blockade.blockVariance": "def 340e335b953feca8",
+    "Lean4QIntegrability.Blockade.blockVarianceLimit": "def d02b0a88d026a91b",
+    "Lean4QIntegrability.Blockade.blockVarianceLimit_nonneg": "theorem 27068ab8b8788f3d",
+    "Lean4QIntegrability.Blockade.blockVariance_eq_average": "theorem aa603a1710167ae0",
+    "Lean4QIntegrability.Blockade.blockVariance_nonneg": "theorem 8f5d3ed11c41a8c0",
+    "Lean4QIntegrability.Blockade.hsSquared_transportedLog_block": "theorem 488c20c76295e97a",
+    "Lean4QIntegrability.Blockade.tendsto_blockVariance": "theorem 69bdb88e370372ba"
+  },
+  "Lean4QIntegrability.Core.Blockade.BridgeEmbedding": {
+    "Lean4QIntegrability.Blockade.BlockBasis": "def efae8f3b27336a9a",
+    "Lean4QIntegrability.Blockade.BridgeBasis": "def 979077158b1f59b5",
+    "Lean4QIntegrability.Blockade.bridgeFlip": "def 87deae7115af0c68",
+    "Lean4QIntegrability.Blockade.bridgeFlip_hermitian": "theorem e9fa7d3b0e18d266",
+    "Lean4QIntegrability.Blockade.bridgeInclusion": "def 2689fe51587d6d23",
+    "Lean4QIntegrability.Blockade.bridgeInclusion_apply": "theorem 5fc5ecdeb70b21ca",
+    "Lean4QIntegrability.Blockade.bridgeInclusion_diagonal": "theorem 061bea851c1fff2a",
+    "Lean4QIntegrability.Blockade.bridgeInclusion_entry": "theorem d9be3f194d095633",
+    "Lean4QIntegrability.Blockade.bridgeInclusion_isometry": "theorem ac173fb3cf8feaea",
+    "Lean4QIntegrability.Blockade.bridgeInclusion_original": "theorem db469eb78ddf2f01",
+    "Lean4QIntegrability.Blockade.extendBridge": "def d3fb208620525028",
+    "Lean4QIntegrability.Blockade.extendBridge_injective": "theorem 049ed01718a9de32",
+    "Lean4QIntegrability.Blockade.extendBridge_inside": "theorem 236b849520c407f7",
+    "Lean4QIntegrability.Blockade.extendBridge_original": "theorem 2819a31d050b8ab2",
+    "Lean4QIntegrability.Blockade.extendBridge_outside": "theorem bf728576ba1af63b",
+    "Lean4QIntegrability.Blockade.extendBridge_range": "theorem e29c4304743e5bcf",
+    "Lean4QIntegrability.Blockade.flip_bridgeInclusion": "theorem 337f930d24e6c9e7",
+    "Lean4QIntegrability.Blockade.originalBridge": "def 9f75571ccc38b66b"
   },
   "Lean4QIntegrability.Core.Blockade.Commutator": {
     "Lean4QIntegrability.Blockade.compress_lie_of_commute_left": "theorem ea932f8952fdfa39",
