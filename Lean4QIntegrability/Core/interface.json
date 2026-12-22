@@ -763,6 +763,9 @@
     "Lean4QIntegrability.PhysicalChainFamily.withinRange": "def 23dc02709ea09634",
     "Lean4QIntegrability.PhysicalChainFamily.withinRange_mono": "theorem 66241f40620030fe"
   },
+  "Lean4QIntegrability.Core.Physical.OperatorNorm": {
+    "Lean4QIntegrability.Physical.hsSquared_le_opNorm_sq": "theorem 4ffe004d83692cda"
+  },
   "Lean4QIntegrability.Core.Physical.Preserving": {
     "Lean4QIntegrability.BlockadeFamily.charge_space_bounds": "theorem e42c207cbeb09bf1",
     "Lean4QIntegrability.BlockadeFamily.eventualRange_iff_exists_preserving": "theorem d295cd17c94ce802",
@@ -821,6 +824,19 @@
     "Lean4QIntegrability.PhysicalChainFamily.realCombination": "def 91b722641fdb707c",
     "Lean4QIntegrability.PhysicalChainFamily.realCombination_hermitian": "theorem 23d97551836ea68a"
   },
+  "Lean4QIntegrability.Core.Quasilocal.Completion": {
+    "Lean4QIntegrability.PhysicalChainFamily.DensityExpansion.averagedLayers": "theorem 493cf4111c033d97",
+    "Lean4QIntegrability.PhysicalChainFamily.DensityExpansion.completedLayers_bound": "theorem b8ee570bc1502c28",
+    "Lean4QIntegrability.PhysicalChainFamily.DensityExpansion.remainder_fixed": "theorem 700e5c26bd1dde56",
+    "Lean4QIntegrability.PhysicalChainFamily.completedLayers": "def 0e35091a5cdd246f",
+    "Lean4QIntegrability.PhysicalChainFamily.completedLayers_interior": "theorem 645939ba0ae1b3bf",
+    "Lean4QIntegrability.PhysicalChainFamily.completedLayers_last": "theorem d9ed1e5026f2d0b4",
+    "Lean4QIntegrability.PhysicalChainFamily.completedLayers_sum": "theorem 57ddbb0f69cab87d",
+    "Lean4QIntegrability.PhysicalChainFamily.densityExpansion_iff_averagedLayers": "theorem a0c624584365f306",
+    "Lean4QIntegrability.PhysicalChainFamily.densityRemainder": "def 370e40e7f8d6a8bb",
+    "Lean4QIntegrability.PhysicalChainFamily.ql_iff_averagedLayers": "theorem 0499533db7b3fb1e",
+    "Lean4QIntegrability.PhysicalChainFamily.translationAverage_sub": "theorem 07776a07ae5e3783"
+  },
   "Lean4QIntegrability.Core.Quasilocal.Density": {
     "Lean4QIntegrability.PhysicalChainFamily.DensityConverges": "def 0065f3e4a40208ef",
     "Lean4QIntegrability.PhysicalChainFamily.DensityFamily": "def c34ab8e56f1eec98",
@@ -829,6 +845,20 @@
     "Lean4QIntegrability.PhysicalChainFamily.densitySum": "def bcc8986eed64c9a2",
     "Lean4QIntegrability.PhysicalChainFamily.embedDensity": "def eb3955777355be81",
     "Lean4QIntegrability.PhysicalChainFamily.ql_of_centered_zero": "theorem 0dfdf6ee13758fc5"
+  },
+  "Lean4QIntegrability.Core.Quasilocal.Layers": {
+    "Lean4QIntegrability.PhysicalChainFamily.AveragedLayers": "structure d938903e7440dbae",
+    "Lean4QIntegrability.PhysicalChainFamily.AveragedLayers.densityExpansion_of_hsNorm": "theorem 8e7423d4c646a863",
+    "Lean4QIntegrability.PhysicalChainFamily.AveragedLayers.densityExpansion_of_hsSquared": "theorem 3b2f5eefc941b288",
+    "Lean4QIntegrability.PhysicalChainFamily.AveragedLayers.densityExpansion_of_opNorm": "theorem 00d7a9a9e8da0e71",
+    "Lean4QIntegrability.PhysicalChainFamily.AveragedLayers.ql_of_hsNorm": "theorem 04bacbd6612fc256",
+    "Lean4QIntegrability.PhysicalChainFamily.AveragedLayers.ql_of_hsSquared": "theorem 515a86a889b0d611",
+    "Lean4QIntegrability.PhysicalChainFamily.AveragedLayers.ql_of_opNorm": "theorem 4885735eb5828d3f",
+    "Lean4QIntegrability.PhysicalChainFamily.AveragedLayers.remainder": "theorem 8b362e16a19aa735",
+    "Lean4QIntegrability.PhysicalChainFamily.AveragedLayers.split": "theorem 0a13cd024a7692b3",
+    "Lean4QIntegrability.PhysicalChainFamily.AveragedLayers.sum_eq": "theorem dd910efe9bbd2b02",
+    "Lean4QIntegrability.PhysicalChainFamily.LayerFamily": "def 94925ba68b7080c2",
+    "Lean4QIntegrability.PhysicalChainFamily.densityConverges_const": "theorem b52d50cfa2dc38ec"
   },
   "Lean4QIntegrability.Core.Quasilocal.Preserving": {
     "Lean4QIntegrability.BlockadeFamily.guardedDensities_expansion": "theorem 444e7b61fd1c203a",
