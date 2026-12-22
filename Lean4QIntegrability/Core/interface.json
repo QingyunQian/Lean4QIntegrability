@@ -1084,6 +1084,20 @@
     "Lean4QIntegrability.Locality.mem_trivialCharges": "theorem d1d335298e9abd12",
     "Lean4QIntegrability.Locality.trivialCharges": "def 36fd2a3d3ac9845b"
   },
+  "Lean4QIntegrability.Core.LocalCharge.Growth": {
+    "Lean4QIntegrability.Locality.chargeDimension_add_card_le": "theorem bdd4cb409eb9c4c8",
+    "Lean4QIntegrability.Locality.chargeDimension_add_finrank_trivial": "theorem 89c8c5591ea99870",
+    "Lean4QIntegrability.Locality.chargeDimension_eq_iff": "theorem 57a4860d1393eba6",
+    "Lean4QIntegrability.Locality.chargeDimension_eq_iff_stable": "theorem 3b39702d58024424",
+    "Lean4QIntegrability.Locality.chargeDimension_lt_iff": "theorem 8c56c8962cde2ab1",
+    "Lean4QIntegrability.Locality.chargeDimension_lt_iff_exactRange": "theorem b72b1fbf0b00170c",
+    "Lean4QIntegrability.Locality.chargeDimension_lt_iff_exists": "theorem 03988ac25d18f197",
+    "Lean4QIntegrability.Locality.eventual_chargeDimension_add_card_le": "theorem 7ab931292db0506a",
+    "Lean4QIntegrability.Locality.eventual_chargeDimension_at_of_hierarchy": "theorem 1d3cf456a77a344f",
+    "Lean4QIntegrability.Locality.eventual_chargeDimension_of_hierarchy": "theorem 35171fb6451320f6",
+    "Lean4QIntegrability.Locality.trivialCharges_le_charges": "theorem c98137a65e117150",
+    "Lean4QIntegrability.Locality.uniformCharge_of_hierarchy": "theorem 866eb4fa1cc121e8"
+  },
   "Lean4QIntegrability.Core.LocalCharge.Stability": {
     "Lean4QIntegrability.Locality.not_stable_of_eventual_exactRange": "theorem 65244cfaca4f781c"
   },

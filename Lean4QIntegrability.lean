@@ -75,6 +75,7 @@ public import Lean4QIntegrability.Core.Matrix.PolarGenerator
 public import Lean4QIntegrability.Core.Matrix.PolarIntegral
 public import Lean4QIntegrability.Core.Matrix.SplitBounds
 public import Lean4QIntegrability.Core.LocalCharge.Classification
+public import Lean4QIntegrability.Core.LocalCharge.Growth
 public import Lean4QIntegrability.Core.LocalCharge.Stability
 public import Lean4QIntegrability.Core.Physical.ChargeComparison
 public import Lean4QIntegrability.Core.Quasilocal.ApproxFlow
