@@ -258,6 +258,15 @@
     "Lean4QIntegrability.Blockade.periodicCount_eq_fib": "theorem 2a6750c38508c841",
     "Lean4QIntegrability.Blockade.removal": "private def 964be46419b9c47f"
   },
+  "Lean4QIntegrability.Core.Blockade.DressedBound": {
+    "Lean4QIntegrability.Blockade.dressedFlip_nearby": "theorem 0735fb0aa9465d51",
+    "Lean4QIntegrability.Blockade.hsLie_dressedFlip_norm": "theorem f56bd433d515b257"
+  },
+  "Lean4QIntegrability.Core.Blockade.DressedLocality": {
+    "Lean4QIntegrability.Blockade.block_mul_hsLie_dressedFlip": "theorem 8822573f42620374",
+    "Lean4QIntegrability.Blockade.hsLie_dressedFlip_banded": "theorem d472473a60ebbcc8",
+    "Lean4QIntegrability.Blockade.hsLie_dressedFlip_mul_block": "theorem 049b74dbafaaede1"
+  },
   "Lean4QIntegrability.Core.Blockade.Flip": {
     "Lean4QIntegrability.Blockade.ChangesAt": "def 28bbb3f1f7ce4d93",
     "Lean4QIntegrability.Blockade.blocked_square": "theorem 760c74b30b394485",
@@ -280,6 +289,11 @@
     "Lean4QIntegrability.Blockade.pxp_hermitian": "theorem df29c6ee46b860b0",
     "Lean4QIntegrability.Blockade.pxp_local": "theorem 022b2e0fdcb4da8a",
     "Lean4QIntegrability.Blockade.singleX": "def 8db6ff20a88ca2c9"
+  },
+  "Lean4QIntegrability.Core.Blockade.FlipCommutator": {
+    "Lean4QIntegrability.Blockade.centeredBridgeAlgebra_commute_flip": "theorem 5789abde1600808a",
+    "Lean4QIntegrability.Blockade.centeredBridgeAlgebra_flip_lie": "theorem ed498ed04651d527",
+    "Lean4QIntegrability.Blockade.hsLie_flip_banded": "theorem 01e3e5ac6694af01"
   },
   "Lean4QIntegrability.Core.Blockade.FlipExponential": {
     "Lean4QIntegrability.Blockade.flipExponential": "def e2ce98f43bb36cc4",
@@ -404,6 +418,18 @@
     "Lean4QIntegrability.Blockade.guardedBlock_commute": "theorem 41fef3a03a5de1c0",
     "Lean4QIntegrability.Blockade.guardedBlock_supported": "theorem 2f848d3ff55344ab",
     "Lean4QIntegrability.Blockade.preserves_of_commute": "theorem 0070de8fe100b799"
+  },
+  "Lean4QIntegrability.Core.Blockade.SplitRatios": {
+    "Lean4QIntegrability.Blockade.dressedFlip": "def d04bdf7a08fada3a",
+    "Lean4QIntegrability.Blockade.dressedFlip_adjoint": "theorem 7c82409613c8386d",
+    "Lean4QIntegrability.Blockade.hsSplitTerm_left_ratio": "theorem 3a92b7b3846fb827",
+    "Lean4QIntegrability.Blockade.hsSplitTerm_right_ratio": "theorem 2879ec4116feeb86",
+    "Lean4QIntegrability.Blockade.splitProductTerm_eq": "theorem 8393d4bf9ddb96e9"
+  },
+  "Lean4QIntegrability.Core.Blockade.SplitTermControl": {
+    "Lean4QIntegrability.Blockade.SplitTermControl": "structure 0c2fb724d03938ae",
+    "Lean4QIntegrability.Blockade.hsSplitTerm_left_control": "theorem 0de60ccc71c705f7",
+    "Lean4QIntegrability.Blockade.hsSplitTerm_right_control": "theorem 242c8a4e365c44b3"
   },
   "Lean4QIntegrability.Core.Blockade.SplitTerms": {
     "Lean4QIntegrability.Blockade.hsSplitTerm": "def da629216fa29150e",
