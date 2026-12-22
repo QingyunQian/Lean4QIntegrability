@@ -18,7 +18,7 @@ open scoped Matrix.Norms.L2Operator
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {n N b r : ℕ}
 variable {P : Fin n → Matrix ι ι ℂ} {A : Matrix ι ι ℂ} {K : ℝ}
 
-local notation "T" => Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι)
+local notation (name := cutoffAction) "T" => Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι)
 
 /-- Linear cutoff before label `N`. The support assertion uses `0 < N`. -/
 @[expose] public noncomputable def bandCutoff (P : Fin n → Matrix ι ι ℂ) (N : ℕ) : Matrix ι ι ℂ :=
@@ -126,35 +126,35 @@ public theorem BlockResolution.norm_bandCutoff_sub_le_of_fixed (hP : BlockResolu
     rw [hP.mul, ite_eq_right ne]
   rw [← hx, ← mul_action, e, map_zero, _root_.zero_apply]
 
-private noncomputable def piece (P : Fin n → Matrix ι ι ℂ) (A : Matrix ι ι ℂ)
+private noncomputable def cutoffTerm (P : Fin n → Matrix ι ι ℂ) (A : Matrix ι ι ℂ)
     (N : ℕ) (j : Fin n) : Matrix ι ι ℂ :=
   max (0 : ℝ) (1 - (j.val : ℝ) / N) • (A * P j * A⁻¹) -
     bandCutoff P N * (A * P j * A⁻¹)
 
-private theorem piece_sum (hP : BlockResolution P) (unit : IsUnit A) (N : ℕ) :
-    ∑ j, piece P A N j = A * bandCutoff P N * A⁻¹ - bandCutoff P N := by
+private theorem cutoffTerm_sum (hP : BlockResolution P) (unit : IsUnit A) (N : ℕ) :
+    ∑ j, cutoffTerm P A N j = A * bandCutoff P N * A⁻¹ - bandCutoff P N := by
   have res : ∑ j, A * P j * A⁻¹ = 1 := by
     rw [← Finset.sum_mul, ← Finset.mul_sum, hP.sum, mul_one]
     exact Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp unit)
-  simp only [piece, Finset.sum_sub_distrib]
+  simp only [cutoffTerm, Finset.sum_sub_distrib]
   rw [← Finset.mul_sum, res, Matrix.mul_one, bandCutoff, Finset.mul_sum, Finset.sum_mul]
   congr 1
   exact Finset.sum_congr rfl fun i _ => by rw [mul_smul_comm, smul_mul_assoc]
 
-private theorem piece_block (hP : BlockResolution P) (A : Matrix ι ι ℂ)
+private theorem cutoffTerm_block (hP : BlockResolution P) (A : Matrix ι ι ℂ)
     (N : ℕ) (r i j : Fin n) :
-    P i * piece P A N r * P j =
+    P i * cutoffTerm P A N r * P j =
       (max (0 : ℝ) (1 - (r.val : ℝ) / N) - max 0 (1 - (i.val : ℝ) / N)) •
         (P i * (A * P r * A⁻¹) * P j) := by
-  rw [piece, mul_sub, sub_mul, mul_smul_comm, smul_mul_assoc,
+  rw [cutoffTerm, mul_sub, sub_mul, mul_smul_comm, smul_mul_assoc,
     ← mul_assoc (P i) (bandCutoff P N), hP.mul_bandCutoff,
     smul_mul_assoc, smul_mul_assoc, sub_smul]
 
-private theorem piece_far (hP : BlockResolution P) (forward : Banded P b A)
+private theorem cutoffTerm_far (hP : BlockResolution P) (forward : Banded P b A)
     (back : Banded P b A⁻¹) (N : ℕ) (r i j : Fin n)
     (far : b < Nat.dist i.val r.val ∨ b < Nat.dist r.val j.val) :
-    P i * piece P A N r * P j = 0 := by
-  rw [piece_block hP]
+    P i * cutoffTerm P A N r * P j = 0 := by
+  rw [cutoffTerm_block hP]
   rcases far with hi | hj
   · rw [← mul_assoc (P i), ← mul_assoc (P i), forward i r hi, zero_mul, zero_mul, smul_zero]
   · rw [mul_assoc (P i), mul_assoc A, mul_assoc A,
@@ -179,13 +179,13 @@ public theorem BlockResolution.norm_conj_bandCutoff_sub_le (hP : BlockResolution
     (hK : 0 ≤ K) (bound : ∀ j, ‖A * P j * A⁻¹‖ ≤ K) (hN : 0 < N) :
     ‖A * bandCutoff P N * A⁻¹ - bandCutoff P N‖ ≤
       (2 * (b : ℝ) + 1) ^ 2 * K * b / N := by
-  rw [← piece_sum hP unit, mul_assoc, mul_div_assoc, mul_div_assoc, mul_comm K]
-  refine hP.norm_sum_le_of_support (by positivity) ?_ (piece_far hP forward back N)
+  rw [← cutoffTerm_sum hP unit, mul_assoc, mul_div_assoc, mul_div_assoc, mul_comm K]
+  refine hP.norm_sum_le_of_support (by positivity) ?_ (cutoffTerm_far hP forward back N)
   intro r i j
   by_cases far : b < Nat.dist i.val r.val
-  · rw [piece_far hP forward back N r i j (.inl far), norm_zero]
+  · rw [cutoffTerm_far hP forward back N r i j (.inl far), norm_zero]
     positivity
-  rw [piece_block hP, norm_smul, Real.norm_eq_abs]
+  rw [cutoffTerm_block hP, norm_smul, Real.norm_eq_abs]
   exact mul_le_mul (cutoff_lipschitz N (le_of_not_gt far))
     ((hP.block_norm_le _ _ _).trans (bound r)) (norm_nonneg _) (by positivity)
 
