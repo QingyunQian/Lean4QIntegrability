@@ -310,8 +310,8 @@ def conclusions(found, nodes, registered, rows, drafts=None):
         identity = (trial.target, trial.expectation, trial.step.relation, trial.source)
         # Among the ways to supply applicability, list the one that leaves least open.
         scope = [step.relation for step in trial.applicability or ()]
-        choice = len(needs), scope
-        if identity not in best or choice < best[identity][1:]:
+        # A tie keeps the first one found, so the listing follows one order.
+        if identity not in best or (len(needs), scope) < best[identity][1:3]:
             best[identity] = trial, len(needs), scope, needs
     listed = []
     for (target, expectation, via, source), (trial, _, scope, needs) in sorted(best.items()):
@@ -347,13 +347,19 @@ def search(index, found, rows, registered_proofs, models, drafts):
     A bare registration for an unstated relation or result cannot provide
     evidence, even as a side condition. A whole subdomain is stated whenever
     its model registers it, so a hand-written proof of it replaces the generated one.
+    As for the verifier, a file that registers no proof yet replaces nothing.
     """
     generated = whole_proofs(models)
     stated = set(index) | set(generated) | {row["target"] for row in rows if row.get("statement")}
+    written = {
+        name: entry
+        for name, entry in registered_proofs.items()
+        if name in stated and "proof" in entry
+    }
     return Search(
         found,
         {trial.candidate: trial for trial in found if trial.target in index and complete(trial)},
-        generated | {name: entry for name, entry in registered_proofs.items() if name in stated},
+        generated | written,
         {target: entry["expectation"] for target, entry in index.items()},
         drafts,
     )
@@ -605,7 +611,9 @@ def relations(root=None):
                 "target": boundary and relation_target(relation["id"], boundary),
                 "relation": relation["id"],
                 "criteria": relation["criteria"],
-                "domain": relation["domain"],
+                # The scope on this boundary alone. A receipt holds this row, and the
+                # other boundaries of the relation are no part of what it attests.
+                "domain": {k: v for k, v in relation["domain"].items() if k != "boundaries"},
                 **(
                     {
                         "model": relation["domain"]["model"],

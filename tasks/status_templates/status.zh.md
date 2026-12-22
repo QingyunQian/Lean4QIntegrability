@@ -110,6 +110,12 @@
 
 {specializations}
 
+### 覆盖整个参数空间的子域
+
+模型可以用 `whole` 登记在每组参数下都成立的子域。这条断言是独立的 Lean 命题，用到它的证明把它列为前提。写法见[模型指南](Lean4QIntegrability/Models/README.zh.md)。
+
+{wholes}
+
 ### 判据之间的关系
 
 {criterion_relations}

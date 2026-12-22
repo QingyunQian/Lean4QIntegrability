@@ -1068,8 +1068,20 @@ def collect(language="zh"):
         )
     relations = relation_state(t, proof_of)
     derived = derived_state(t, registered, models, criteria, proof_of, index)
+    # A subdomain registered as the whole parameter space is a proposition of its own.
+    wholes = []
+    for target, entry in index.items():
+        if entry.get("kind") == "whole":
+            row = {
+                "target": target,
+                "model": entry["model"],
+                "condition": entry["condition"],
+                "statement": entry["statement"],
+                "statement_file": lean_path(entry["module"]),
+            } | proof_of(target, statement=entry["statement"])
+            wholes.append(row | {"stage": stage_of(row)})
     generated_targets = {
-        row["target"] for row in (*claims, *relations, *derived) if row["target"]
+        row["target"] for row in (*claims, *relations, *derived, *wholes) if row["target"]
     }
     lemmas = [
         {"target": key, "statement": target.get("statement")} | proof_of(key)
@@ -1082,6 +1094,7 @@ def collect(language="zh"):
         "claims": claims,
         "specializations": specializations,
         "relations": relations,
+        "wholes": wholes,
         "derived": derived,
         "paths": list(path_rows(t, index)),
         "pending_domains": list(pending_domains.values()),
@@ -1338,7 +1351,7 @@ def render(state, language="zh"):
         f"`{x['target']}`"
         + t(": run ", "：运行 ")
         + f"`python3 verifier/check.py {x['target']} --self-test --receipt catalog/results/{x['target']}.json`"
-        for x in (*claims, *relations, *corollaries, *state["lemmas"])
+        for x in (*claims, *relations, *state["wholes"], *corollaries, *state["lemmas"])
         if x["proof"] and not x["receipt"] and x.get("stage") != "waiting"
     )
     blocks["problems"] = ""
@@ -1455,6 +1468,22 @@ def render(state, language="zh"):
         )
         return f"{named(r['from'])} `{r['kind']}` {named(r['to'])}" + parentheses(scope)
 
+    # The section is dropped while no model registers such a subdomain.
+    blocks["wholes"] = (
+        table(
+            t(["Subdomain", "Proof", "Progress"], ["子域", "证明", "进度"]),
+            (
+                [
+                    subdomain(r["model"], r["condition"]),
+                    link(f"`{r['proof']}`", r["proof_file"]) if r["proof"] else "",
+                    progress(r),
+                ]
+                for r in state["wholes"]
+            ),
+        )
+        if state["wholes"]
+        else VOID
+    )
     blocks["criterion_relations"] = table(
         t(
             ["Theorem", "Relation", "Boundary", "Extra hypotheses", "Progress"],

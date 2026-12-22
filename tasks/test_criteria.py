@@ -1108,7 +1108,9 @@ class RelationTests(unittest.TestCase):
                     files, index, [row] = generate.relations()
                     self.assertEqual(list(index), ["link_periodic"])
                     self.assertEqual(index["link_periodic"]["domain"], row["domain"])
-                    self.assertEqual(row["domain"]["boundaries"], ["periodic"])
+                    # The row holds its own boundary, and the scope on that boundary alone.
+                    self.assertEqual(row["boundary"], "periodic")
+                    self.assertNotIn("boundaries", row["domain"])
                     self.assertEqual(row["domain"]["kind"], "model" if domain == LOCAL else "universal")
                     [source] = files.values()
                     self.assertIn("  " + proposition.format(guard=guard) + "\n", source)
@@ -1945,6 +1947,28 @@ class RelationTests(unittest.TestCase):
         self.assertEqual(after["summary"]["scope_only_paths"], 1)
         self.assertEqual(len(after["paths"][target]), 2)
         self.assertIn(target, relation_baseline.compare(before, after)["paths"]["changed"])
+
+    def test_a_whole_subdomain_is_listed_as_a_proposition_of_its_own(self):
+        model = self.root / "catalog/models/m.toml"
+        model.write_text('whole = "all"\n' + model.read_text())
+        [row] = status.collect()["wholes"]
+        # The generated proof has no receipt yet, so the target awaits verification.
+        self.assertEqual(
+            (row["target"], row["stage"], row["proof"]),
+            ("M_whole_all", "proved", "fun _ => trivial"),
+        )
+        report = status.render(status.collect())
+        self.assertIn("### 覆盖整个参数空间的子域", report)
+        self.assertIn("`python3 verifier/check.py M_whole_all --self-test", report)
+        # A hand-written proof belongs to this proposition and is no lemma.
+        self.prove(M_whole_all="whole")
+        state = status.collect()
+        self.assertEqual(state["wholes"][0]["proof"], "P.whole")
+        self.assertEqual(state["lemmas"], [])
+        # The section is dropped while no model registers such a subdomain.
+        self.formalize()
+        self.assertEqual(status.collect()["wholes"], [])
+        self.assertNotIn("覆盖整个参数空间的子域", status.render(status.collect()))
 
     def test_a_model_cannot_take_the_name_of_a_relation_directory(self):
         (self.root / "catalog/models/m.toml").write_text(

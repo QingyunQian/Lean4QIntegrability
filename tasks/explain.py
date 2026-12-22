@@ -14,7 +14,7 @@ from dataclasses import asdict
 
 import generate
 from catalog_paths import model_term, selected_proof
-from check_core import receipt_context, receipt_mismatches
+from check_core import expected_receipt, receipt_context, receipt_mismatches
 from proof_graph import independent_inputs, select
 from relations import GRAMMAR, SPECIALIZE
 from scoped import Region
@@ -68,19 +68,8 @@ class Survey:
             return None
         if not isinstance(stored, dict) or not choice.get("proof_module"):
             return None
-        expected = {
-            **common, "target": name, "derived": None, "domain": None,
-            "checks": ["compareAt", "checkAxioms", "leanchecker --from-export"],
-            **choice,
-        }
-        # Compare logical fields independently of the scientific rationale.
-        # Older binary receipts give the endpoints only as from and to.
-        for key, value in entry.items():
-            if key in ("scientific_status", "proof", "proof_modules", "derived", "origin"):
-                continue
-            if key == "criteria" and "from" in entry and key not in stored:
-                continue
-            expected[key] = value
+        # The comparison of tasks/check_core.py, so the two never disagree.
+        expected = expected_receipt(common, name, entry, choice, stored)
         return None if receipt_mismatches(stored, expected) else path
 
     def _records(self, names, proofs):

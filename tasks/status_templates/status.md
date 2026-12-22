@@ -112,6 +112,12 @@ Each registered relation has a Lean proposition of its own, proved and verified 
 
 {specializations}
 
+### Whole subdomains
+
+A model can register the subdomain that holds at every parameter value as `whole`. That claim is a Lean proposition of its own, and a proof that relies on it lists it as a premise. [Model guide](Lean4QIntegrability/Models/README.md)
+
+{wholes}
+
 ### Criterion relations
 
 {criterion_relations}

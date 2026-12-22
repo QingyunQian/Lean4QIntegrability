@@ -43,7 +43,7 @@ The status page and the results site show each candidate path separately. Paths 
 
 For example, run `python3 tasks/explain.py XXZ_HokkyoNonintegrability_periodic_zeroFieldEasyPlane --json`. On the periodic `XXZ` chain, `HokkyoNonintegrability` is `not_applicable` on `xx`. Restricting a proposed `FailsClaim` on `zeroFieldEasyPlane` or `zeroField` with `Claim.specialize` would contradict `NotApplicableClaim.not_fails` on `xx`. This rules out applicability throughout either larger subdomain. It leaves open what happens at other parameters.
 
-For a gap in applicability the diagnostic looks for one direct exact specialization on the same boundary and a verified special case for the same criterion. Without a matching pair of records the path stays pending. Other proofs can still be composed separately. The explanation checks receipt metadata against the current proposition, proof, toolchain and manifest. Verifier replay checks the actual export digests.
+For a gap in applicability the diagnostic looks for one direct exact specialization on the same boundary and a verified special case for the same criterion. Without a matching pair of records the path stays pending. Other proofs can still be composed separately. The explanation and `python3 tasks/check_core.py --check-receipt-metadata` read one comparison, which checks a receipt against the current proposition, selected proof, toolchain and manifest. The receipt of a relation holds the scope on its own boundary alone, so listing another boundary or reordering the boundaries leaves it valid. Its `module` field says where the proposition was written when it was verified and is not compared. Verifier replay checks the actual export digests.
 
 ## Approval of definitions and hypothesis predicates
 

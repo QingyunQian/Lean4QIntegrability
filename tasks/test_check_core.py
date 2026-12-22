@@ -454,6 +454,7 @@ class ReceiptMetadataTests(unittest.TestCase):
                 "unreviewedAssumption",
                 "changed_statement",
             ],
+            "checks": ["compareAt", "checkAxioms", "leanchecker --from-export"],
         }
         self.path = self.results / "T.json"
         self.enterContext(mock.patch.object(check_core, "ROOT", self.root))

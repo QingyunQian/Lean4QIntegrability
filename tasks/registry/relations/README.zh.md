@@ -43,7 +43,7 @@
 
 例如，运行 `python3 tasks/explain.py XXZ_HokkyoNonintegrability_periodic_zeroFieldEasyPlane --json`。在周期 `XXZ` 链上，`HokkyoNonintegrability` 在 `xx` 上为 `not_applicable`。若在 `zeroFieldEasyPlane` 或 `zeroField` 上有 `FailsClaim`，用 `Claim.specialize` 限制到 `xx` 后就会与 `NotApplicableClaim.not_fails` 矛盾。这排除了判据在这两个较大子域上处处适用的可能，其他参数取值的情况仍须另行判断。
 
-缺少适用性证明时，诊断会查找同一边界上的一条直接精确特化和同一判据在特例上的已验收结果。缺少匹配的任一份记录，路径仍待核对。其他证明仍可另行组合。解释程序对照当前命题、证明、工具链和依赖清单核对回执元数据。验证器通过重放核对实际导出摘要。
+缺少适用性证明时，诊断会查找同一边界上的一条直接精确特化和同一判据在特例上的已验收结果。缺少匹配的任一份记录，路径仍待核对。其他证明仍可另行组合。解释程序和 `python3 tasks/check_core.py --check-receipt-metadata` 用同一套比对核对验收记录，对照当前命题、所选证明、工具链和依赖清单。一条关系的记录只绑定本边界上的作用域，关系列出其他边界或调换边界顺序都不影响它。记录里的 `module` 只说明验收时命题所在的模块，不参与比对。验证器通过重放核对实际导出摘要。
 
 ## 定义和前提谓词的签批
 

@@ -8,6 +8,7 @@ from dataclasses import replace
 from itertools import permutations
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import check_core
@@ -869,6 +870,92 @@ class ScopeTrialTests(unittest.TestCase):
         self.assertEqual(survey.roots, chosen.roots)
         self.assertEqual(survey.routes, chosen.routes)
         self.assertEqual(relation_baseline.snapshot(self.root)["proofs"][whole]["source"], "registered")
+
+    def test_a_file_that_registers_no_proof_leaves_the_generated_one_in_place(self):
+        # The verifier reads a hand-written proof only where `proof` is given.
+        # The generator and the diagnostic must choose as it does.
+        source, goal, whole = "Demo_A_periodic_generic", "Demo_B_periodic_generic", "Demo_whole_all"
+        self.register(self.result("A"))
+        self.relation("AB", "implies", "A", "B", "all")
+        self.model.write_text('whole = "all"\n' + self.model.read_text())
+        self.prove(source, "AB_periodic")
+        before = generate.targets(self.root)
+        (self.root / TARGETS / f"{whole}.toml").write_text('proof_module = "Lib.Proof"\n')
+        self.assertEqual(generate.targets(self.root), before)
+        self.assertIn("(fun _ => trivial) θ", before[goal]["proof"])
+        chosen = generate.proof_search(self.root)
+        self.assertEqual(chosen.roots[whole]["proof"], "fun _ => trivial")
+        self.assertEqual(explain.Survey(self.root).roots, chosen.roots)
+        [path] = self.paths(goal)
+        self.assertEqual(path["evidence"][whole]["term"], "fun _ => trivial")
+
+    def metadata_problems(self):
+        """What tasks/check_core.py finds in the receipts of the temporary catalog."""
+        with (
+            patch.object(check_core, "ROOT", self.root),
+            patch.object(
+                check_core, "proof_targets", return_value=generate.proofs(self.root)
+            ),
+            patch.object(
+                check_core, "generated_targets", return_value=generate.targets(self.root)
+            ),
+        ):
+            return list(check_core.receipt_metadata_problems())
+
+    def test_a_receipt_holds_the_scope_of_its_own_boundary_alone(self):
+        target, table = "AB_periodic", self.root / "catalog/knowledge/AB.toml"
+        self.register(self.result("A"))
+        self.relation("AB", "implies", "A", "B")
+        self.prove(target)
+        self.record(target)
+        before = generate.targets(self.root)[target]
+        self.assertEqual(before["domain"], {"kind": "universal"})
+
+        def accepted():
+            # The receipt check and the diagnostic read one comparison.
+            ok = explain.Survey(self.root)._receipt(target) is not None
+            self.assertEqual(ok, self.metadata_problems() == [])
+            return ok
+
+        self.assertTrue(accepted())
+        # Another boundary of the relation, in either order, restates nothing here.
+        for listed in ('["periodic", "openFree"]', '["openFree", "periodic"]'):
+            table.write_text(table.read_text().replace('["periodic"]', listed))
+            self.assertEqual(generate.targets(self.root)[target], before)
+            self.assertTrue(accepted())
+            table.write_text(table.read_text().replace(listed, '["periodic"]'))
+        # Where the proposition is written is no part of what the receipt attests.
+        stored = self.root / f"catalog/results/{target}.json"
+        receipt = json.loads(stored.read_text())
+        stored.write_text(json.dumps(receipt | {"module": "Lib.Before.The.Split"}))
+        self.assertTrue(accepted())
+        # Another scope is another proposition, and both refuse the receipt.
+        self.relation("AB", "implies", "A", "B", "all")
+        self.assertEqual(generate.targets(self.root)[target]["domain"]["kind"], "model")
+        self.assertFalse(accepted())
+        [problem] = self.metadata_problems()
+        self.assertIn("check domain", problem)
+
+    def test_tied_routes_list_the_first_one_found(self):
+        place = {"model": "M", "criterion": "C", "condition": "c", "boundary": "periodic"}
+        nodes = {"s": place | {"expectation": "holds"}}
+
+        def trial(chain):
+            return SimpleNamespace(
+                target="t", expectation="holds", source="s", criterion="D", applicability=None,
+                branches=(SimpleNamespace(source="s"),),
+                region=SimpleNamespace(model="M", condition="c", boundary="periodic"),
+                candidate=SimpleNamespace(hypotheses=(), applicability=()),
+                step=SimpleNamespace(
+                    relation="r", rule="implies",
+                    domain=SimpleNamespace(witness="w", chain=chain),
+                ),
+            )
+
+        first, second = trial(("one",)), trial(("two",))
+        for found, chain in (([first, second], ["one"]), ([second, first], ["two"])):
+            [row] = generate.conclusions(found, nodes, set(), [])
+            self.assertEqual(row["chain"], chain)
 
     def test_a_corollary_lists_its_routes_from_premises_without_a_proposition(self):
         source, goal = "Demo_A_periodic_generic", "Demo_B_periodic_generic"
