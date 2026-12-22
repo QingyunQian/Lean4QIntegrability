@@ -229,6 +229,7 @@ h2{font-size:19px;font-weight:650;margin:44px 0 14px;scroll-margin-top:70px}
 .thm{font:inherit;font-size:11.5px;color:var(--ink-3);background:none;border:0;padding:0;cursor:pointer;text-align:center}
 .thm:hover,.thm.on{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 .ghint{font-size:13px;color:var(--ink-3);margin-top:8px}
+.cg .off{font-size:13px;color:var(--ink-3);margin:8px 0 0}
 .ghint.top2{margin-top:18px}
 .info:not(:empty){margin-top:12px;padding:10px 12px 12px;border:1px solid var(--base);border-radius:12px;background:var(--wash)}
 .info .rel:first-child{margin-top:0}
@@ -482,8 +483,9 @@ function stats(m, b) {
   return s;
 }
 const covers = (m, b) => D.relations.filter(r => r.kind === 'covers' && r.model === m && r.boundary === b);
-// A verified cover of a subdomain that holds every listed subdomain classifies the model on that boundary.
-const whole = (r) => M[r.model] && r.stage === 'verified' && leavesOf(r.model, r.boundary, r.condition).length === leaves(r.model, r.boundary).length;
+// A verified cover classifies a model on a boundary only when its subdomain is proved to be the whole
+// model. Holding every subdomain listed so far is not enough: the list need not exhaust the parameters.
+const whole = r => !!M[r.model] && r.stage === 'verified' && ((M[r.model].whole || {})[r.boundary] || []).includes(r.condition);
 // Whether every two criteria of a cover are known to exclude each other where the cover holds.
 function exclusive(r) {
   const pair = (a, b) => D.relations.some(x => x.kind === 'excludes' && x.boundary === r.boundary && x.stage === 'verified' && !x.extra_hypotheses &&
@@ -573,7 +575,7 @@ function modelPage(m, b) {
     <div class="list" id="rows">${list.rows}</div>
     ${relSection}
     ${others ? `<h2>${esc(W.other_models)}</h2><ul class="others">${others}</ul>` : ''}
-    ${candidatePaths(D.paths.filter(p => p.model === m.id && !RES[p.target]), true)}`;
+    ${candidatePaths(D.paths.filter(p => p.model === m.id && (p.boundary || b) === b && !RES[p.target]), true)}`;
 }
 const specialCase = (s, linked) => say(W.specialization_sentence, {
   special: region(s.model, s.condition, linked && s.boundary), general: region(s.general_model, s.general_condition, linked && s.boundary)});
@@ -643,14 +645,18 @@ function detail(m, b, d) {
   const mine = D.criteria.filter(c => get(m, b, d.id, c.id)).map(c => get(m, b, d.id, c.id));
   const kinds = [...KINDS, ...new Set(D.criteria.map(c => c.kind).filter(k => !KINDS.includes(k)))];
   const groups = kinds.map(kind => {
-    const list = D.criteria.filter(c => c.kind === kind);
-    return !list.length ? '' : `<div class="cg"><h4>${esc(groupTitle(kind))}</h4>${list.map(c => {
+    const of = D.criteria.filter(c => c.kind === kind);
+    // A criterion that its specification does not define on this boundary can have no result here.
+    const off = of.filter(c => !get(m, b, d.id, c.id) && (c.boundaries || []).length && !c.boundaries.includes(b));
+    const list = of.filter(c => !off.includes(c));
+    const aside = off.length ? `<p class="off">${say(W.off_boundary, {boundary: esc(bname(b)), criteria: joinList(off.map(c => esc(c.title)), W.and)})}</p>` : '';
+    return !of.length ? '' : `<div class="cg"><h4>${esc(groupTitle(kind))}</h4>${list.map(c => {
       const r = get(m, b, d.id, c.id);
       if (!r) return `<div class="cl unreg"><span class="cname">${esc(c.title)}</span><span class="res un">${esc(W.unregistered)}</span><span class="src">${esc(W.unregistered_note)}${dot(linked(D.guide, W.how_to_register))}</span><span></span></div>`;
       const cls = r.expectation === 'holds' && TONE[kind] ? ' h-' + TONE[kind] : '';
       const source = (r.derived ? W.corollary : r.evidence) + ' · ' + stageWord(r.stage);
       return `<details class="cl"><summary><span class="cname">${esc(c.title)}</span><span class="res${cls}">${esc(W[r.expectation] || r.expectation)}</span><span class="src">${esc(source)}</span><span class="chev">▶</span></summary>${why(r)}</details>`;
-    }).join('')}</div>`;
+    }).join('')}${aside}</div>`;
   }).join('');
   const family = dom(m, d.family);
   const condition = d.condition || (mine.find(r => r.domain) || {}).domain || '';
@@ -831,14 +837,18 @@ function layoutGraph(nodes, links) {
   links.forEach(l => {
     const a = by[l.from], b = by[l.to];
     l.chain = null;
-    if (a.col >= b.col) return;
-    const chain = [a];
-    for (let c = a.col + 1; c < b.col; c++) {
+    if (a.col === b.col) return;
+    // Two criteria that imply each other, or a longer cycle, leave an arrow that points against the
+    // layers. It is laid out like the others and carries its head at the other end.
+    l.back = a.col > b.col;
+    const [s, t] = l.back ? [b, a] : [a, b];
+    const chain = [s];
+    for (let c = s.col + 1; c < t.col; c++) {
       const d = {id: l.id + '@' + c, dummy: true, col: c, w: 0, h: 4, L: [], R: [], firm: new Map()};
       cols[c].push(d);
       chain.push(d);
     }
-    chain.push(b);
+    chain.push(t);
     l.chain = chain;
     for (let i = 0; i + 1 < chain.length; i++) {
       chain[i].R.push(chain[i + 1]);
@@ -917,12 +927,13 @@ function layoutGraph(nodes, links) {
   all.forEach(it => { it.y = it.root.ry - top + PADT; it.x = PADX + it.col * (NW + GAP); });
   links.forEach(l => {
     if (!l.chain) { l.d = ''; return; }
-    const pts = [];
+    // An arrow against the layers runs a little lower, so that it stays apart from one that it answers.
+    const pts = [], dy = l.back ? 8 : 0;
     l.chain.forEach((it, i) => {
-      if (i) pts.push([it.x, it.y]);
-      if (i < l.chain.length - 1) pts.push([it.x + NW, it.y]);
+      if (i) pts.push([it.x, it.y + dy]);
+      if (i < l.chain.length - 1) pts.push([it.x + NW, it.y + dy]);
     });
-    pts[pts.length - 1][0] -= 3;
+    if (l.back) pts[0][0] += 3; else pts[pts.length - 1][0] -= 3;
     l.d = `M${pts[0][0]} ${pts[0][1].toFixed(1)}` + pts.slice(1).map((p, i) => {
       const q = pts[i], mx = ((p[0] + q[0]) / 2).toFixed(1);
       return i % 2 || Math.abs(p[1] - q[1]) < 0.5 ? `L${p[0]} ${p[1].toFixed(1)}` : `C${mx} ${q[1].toFixed(1)} ${mx} ${p[1].toFixed(1)} ${p[0]} ${p[1].toFixed(1)}`;
@@ -936,7 +947,7 @@ function drawGraph(g, p) {
   const paths = g.links.map(l => {
     const e = l.e, key = p + ':' + e.id;
     INFO[key] = e.rels.map(r => relCard(r)).join('') + (e.derived ? `<p class="ghint">${esc(W.derived_arrow_note)}</p>` : '');
-    return `<g data-info="${esc(key)}" data-a="${esc(l.from)}" data-b="${esc(l.to)}" class="${g.h.local && !e.ctx ? 'local' : ''}"><title>${esc(e.rels.map(plainSentence).join(W.separator))}</title><path class="hit" d="${l.d}"/><path class="e ${e.verified ? '' : 'wait'}${e.derived ? ' der' : ''}" d="${l.d}" marker-end="url(#${e.verified ? 'arr' : 'arrw'})"/></g>`;
+    return `<g data-info="${esc(key)}" data-a="${esc(l.from)}" data-b="${esc(l.to)}" class="${g.h.local && !e.ctx ? 'local' : ''}"><title>${esc(e.rels.map(plainSentence).join(W.separator))}</title><path class="hit" d="${l.d}"/><path class="e ${e.verified ? '' : 'wait'}${e.derived ? ' der' : ''}" d="${l.d}" marker-${l.back ? 'start' : 'end'}="url(#${e.verified ? 'arr' : 'arrw'})"/></g>`;
   }).join('');
   const nodes = g.nodes.map(n => nodeBox(g.h, n.id, ` style="left:${n.x}px;top:${(n.y - n.h / 2).toFixed(1)}px;width:${n.w}px;height:${n.h}px"`)).join('');
   const zone = g.tint === 'int' ? W.zone_integrable : g.tint === 'non' ? W.zone_nonintegrable : W.zone_mixed;
@@ -997,10 +1008,20 @@ function panel(s, p, focus) {
     if (list.length) h.stat = id => say(W.node_stat, {count: list.filter(x => (get(s.model, s.boundary, x.d.id, id) || {}).expectation === 'holds').length, total: list.length});
   }
   const count = kind => new Set(s.rels.filter(r => r.kind === kind).map(r => r.relation)).size;
+  // A count of relations says how many of them are not verified, or are verified only under extra hypotheses.
+  const caveats = rels => {
+    const seen = new Map();
+    rels.filter(r => ['implies', 'excludes', 'covers'].includes(r.kind)).forEach(r => {
+      const t = seen.get(r.relation) || seen.set(r.relation, {ok: false, plain: false}).get(r.relation);
+      if (r.stage === 'verified') { t.ok = true; if (!r.extra_hypotheses) t.plain = true; }
+    });
+    const open = [...seen.values()].filter(t => !t.ok).length, bound = [...seen.values()].filter(t => t.ok && !t.plain).length;
+    return [open && say(W.counts_unverified, {count: open}), bound && say(W.counts_conditional, {count: bound})].filter(Boolean).map(x => ' · ' + x).join('');
+  };
   const own = [[W.count_implies, count('implies')], [W.count_excludes, count('excludes')], [W.count_covers, count('covers')]]
-    .filter(([, n]) => n).map(([words, n]) => say(words, {count: n})).join(' · ');
+    .filter(([, n]) => n).map(([words, n]) => say(words, {count: n})).join(' · ') + caveats(s.rels);
   const nGeneral = new Set(general.map(r => r.relation)).size;
-  const counts = s.kind === 'universal' ? own : [own && say(W.counts_own, {counts: own}), nGeneral && say(W.counts_general, {count: nGeneral})].filter(Boolean).join('　');
+  const counts = s.kind === 'universal' ? own : [own && say(W.counts_own, {counts: own}), nGeneral && say(W.counts_general, {count: nGeneral}) + caveats(general)].filter(Boolean).join('　');
   const head = `<header><span class="tag">${esc(s.kind === 'universal' ? W.scope_universal_tag : W.scope_model_tag)}</span><h2>${esc(scopeTitle(s))}</h2><span class="cnt">${counts}</span></header>`;
   const imp = h.edges.filter(e => e.kind === 'implies'), exc = h.edges.filter(e => e.kind === 'excludes');
   const same = (e, k) => crit(e.from).kind === k && crit(e.to).kind === k;
@@ -1019,7 +1040,7 @@ function panel(s, p, focus) {
     h.covers.length ? `<h3>${esc(W.block_covers)}<small>${esc(W.block_covers_note)}</small></h3>${h.covers.map(c => coverBlock(h, c.rels[0])).join('')}` : '',
   ].join('');
   const nothing = focus ? say(W.scope_empty_focus, {criterion: cname(focus)}) : esc(W.scope_empty);
-  return `<section class="scope${body ? '' : ' slim'}" id="scope-${p}">${head}${body ? overlay + body : `<p class="ghint">${nothing}</p>`}
+  return `<section class="scope${body ? '' : ' slim'}" id="scope-${p}">${head}${overlay}${body || `<p class="ghint">${nothing}</p>`}
     ${entries.length ? `<details class="textlist"><summary>${say(focus ? W.text_list_focus : W.text_list, {count: entries.length})}</summary>${entries.map(e => relCard(e.r, e.on)).join('')}</details>` : ''}
   </section>`;
 }
@@ -1069,7 +1090,7 @@ function chrome(page) {
     verified: D.results.filter(r => r.stage === 'verified').length, relations: new Set(D.relations.map(r => r.relation)).size});
 }
 // The address names the view: #/ the models, #/model/<model>/<boundary>/<subdomain> and #/criteria/<criterion>.
-let last = '';
+let last = '', lastHash = null;
 function route() {
   const decode = s => { try { return decodeURIComponent(s); } catch (e) { return s; } };
   let hash = location.hash;
@@ -1077,6 +1098,9 @@ function route() {
   const old = RES[decode(hash.slice(1))];
   if (old) { hash = at('model', old.model, old.boundary, old.condition); history.replaceState(null, '', hash); }
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decode);
+  // A link moves the reader; drawing the same address again, as for the other language, does not.
+  const moved = hash !== lastHash;
+  lastHash = hash;
   const app = el('app');
   const page = parts[0] === 'model' && M[parts[1]] && boundariesOf(parts[1]).length ? 'model' : parts[0] === 'criteria' ? 'criteria' : 'home';
   INFO = {};
@@ -1093,12 +1117,15 @@ function route() {
   } else {
     const m = M[parts[1]], bs = boundariesOf(m.id), b = bs.includes(parts[2]) ? parts[2] : bs[0];
     if (fresh) { view.filter = 'all'; view.q = ''; view.open = null; }
-    if (parts[3] && items(m.id, b).some(x => !x.heading && x.d.id === parts[3])) view.open = parts[3];
+    const asked = parts[3] && items(m.id, b).some(x => !x.heading && x.d.id === parts[3]) ? parts[3] : null;
+    if (asked) view.open = asked;
     const y = scrollY;
     app.innerHTML = modelPage(m, b);
+    // The subdomain that a link asks for is shown even when the filter or the search had hidden it.
+    if (asked && moved && !el('row-' + asked)) { view.filter = 'all'; view.q = ''; app.innerHTML = modelPage(m, b); }
     app.dataset.m = m.id; app.dataset.b = b;
-    const row = parts[3] && view.open && el('row-' + view.open);
-    if (row && fresh) { row.scrollIntoView({block: 'start'}); return; }
+    const row = asked && el('row-' + asked);
+    if (row && (fresh || moved)) { row.scrollIntoView({block: 'start'}); return; }
     if (!fresh) scrollTo(0, y);
   }
   if (fresh) scrollTo(0, 0);
@@ -1112,6 +1139,7 @@ function toggleRow(id) {
   const app = el('app');
   view.open = view.open === id ? null : id;
   history.replaceState(null, '', view.open ? at('model', app.dataset.m, app.dataset.b, view.open) : at('model', app.dataset.m, app.dataset.b));
+  lastHash = location.hash;
   refreshRows();
 }
 // The arrow or exclusion that was selected shows the theorem behind it under the pictures of its group.

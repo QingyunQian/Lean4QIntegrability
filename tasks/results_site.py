@@ -107,19 +107,26 @@ def boundary_titles(language):
     }
 
 
-def inclusions():
-    """For each model and boundary, the subdomains that each subdomain is known to hold.
+def inclusions(proved):
+    """For each model and boundary, what is proved about which subdomain holds which.
 
-    The answer is the one that the generated proofs rely on, tasks/scoped.py: a
-    chain of registered specializations inside the model, or an outer condition
-    that Lean states as no condition at all.
+    The answer is the one that the generated proofs rely on, tasks/scoped.py.
+    `contains` gives the subdomains known to lie in each subdomain: by a chain of
+    specializations inside the model, counting only those in `proved`, the targets
+    whose proof is verified, or because Lean states the outer condition as no
+    condition at all.  `whole` lists the subdomains of that second kind, which are
+    the whole model: any part of the model lies in them, named or not.
+
+    The standard-form table of a model also nests its rows, but no review binds
+    that table, so it groups the rows of the page and decides nothing here.
     """
     survey = Survey(status.ROOT)
     up = defaultdict(list)
     for general, found in survey.specializations.items():
         for name, special in found:
-            up[special].append((name, general))
-    held = {}
+            if name in proved:
+                up[special].append((name, general))
+    known = {}
     for model, entry in survey.models.items():
         conditions = entry.get("conditions", {})
         for boundary in entry.get("boundaries", {}):
@@ -129,43 +136,34 @@ def inclusions():
                 )
                 for key in conditions
             }
+            # A part of the model that no subdomain names, at every size.
+            unnamed = scoped.Region(model, "", boundary, None)
+            held, whole = {}, []
             for outer in conditions:
                 domain = {"kind": "model", "model": model, "condition": outer}
-                inner = [
-                    key
-                    for key in conditions
-                    if key != outer
-                    and any(
+
+                def lies_in(region, steps):
+                    return any(
                         found.witness
-                        for found in scoped.inclusions(regions[key], domain, survey.models, up)
+                        for found in scoped.inclusions(region, domain, survey.models, steps)
                     )
-                ]
+
+                inner = [key for key in conditions if key != outer and lies_in(regions[key], up)]
                 if inner:
-                    held.setdefault((model, boundary), {})[outer] = inner
-    return held
+                    held[outer] = inner
+                if lies_in(unnamed, {}):
+                    whole.append(outer)
+            if held or whole:
+                known[model, boundary] = {"contains": held, "whole": whole}
+    return known
 
 
-def contains(entry, known):
-    """For each boundary of a model, the subdomains inside each subdomain that holds others.
-
-    `known` is what `inclusions` found.  The families of the standard-form table
-    are added: a row nested there is a special case of the row it sits under.
-    """
-    families = entry.get("families", {})
+def proved_part(entry, known, part):
+    """For each boundary of a model, one part of what `inclusions` found about it."""
     found = {}
     for boundary in entry.get("boundaries", []):
-        held = {
-            key: list(inner) for key, inner in known.get((entry["id"], boundary), {}).items()
-        }
-        for key in entry.get("subdomains", {}):
-            parent, seen = families.get(key), set()
-            while parent and parent not in seen:
-                seen.add(parent)
-                if key not in held.setdefault(parent, []):
-                    held[parent].append(key)
-                parent = families.get(parent)
-        if held:
-            found[boundary] = held
+        if value := known.get((entry["id"], boundary), {}).get(part):
+            found[boundary] = value
     return found
 
 
@@ -212,7 +210,9 @@ def page_data(state, kinds, language, known=None):
 
     `kinds` gives the label of each criterion as the specification writes it,
     which the page uses to tell the two labels apart whatever the language.
-    `known` is what `inclusions` found, the same for both languages.
+    `known` is what `inclusions` found, the same for both languages.  A criterion
+    carries the boundaries that its specification allows, none meaning any, since
+    a result on another boundary cannot be registered.
     """
     models = [
         {
@@ -223,7 +223,8 @@ def page_data(state, kinds, language, known=None):
             "spec": entry["spec"],
             "domains": domains(entry),
             "boundaries": entry.get("boundaries", []),
-            "contains": contains(entry, known or {}),
+            "contains": proved_part(entry, known or {}, "contains"),
+            "whole": proved_part(entry, known or {}, "whole"),
         }
         for entry in state["models"]
     ]
@@ -238,6 +239,7 @@ def page_data(state, kinds, language, known=None):
                 entry, bool(entry["spec"]) and entry["spec"].endswith(".zh.md")
             ),
             "spec": entry["spec"],
+            "boundaries": entry.get("boundaries", []),
         }
         for entry in state["criteria"]
     ]
@@ -322,7 +324,13 @@ def build(source=""):
     """The text of the page.  `source` is the address under which the files of the repository are read."""
     states = {language: status.collect(language) for language in LANGUAGES}
     kinds = {entry["id"]: entry["label"] for entry in states["en"]["criteria"]}
-    known = inclusions()
+    known = inclusions(
+        {
+            row["target"]
+            for row in states["en"]["relations"]
+            if row["kind"] == "specialization" and row["stage"] == "verified"
+        }
+    )
     site = {
         "source": source.rstrip("/"),
         "wording": wording(),

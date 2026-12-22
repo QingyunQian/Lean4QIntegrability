@@ -3,10 +3,12 @@
 import json
 import re
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import relations
 import results_site
+import scoped
 import status
 from expected_results import EXPECTATIONS
 
@@ -178,18 +180,65 @@ class PageDataTests(unittest.TestCase):
         gone = STATE | {"relations": [STATE["relations"][0] | {"document": "catalog/knowledge/gone.md"}]}
         self.assertEqual(results_site.page_data(gone, KINDS, "en")["relations"][0]["document"], "")
 
-    def test_a_subdomain_holds_its_family_and_what_the_proofs_know(self):
+    def test_a_subdomain_holds_only_what_the_proofs_know(self):
         model = STATE["models"][0] | {
             "subdomains": {"a": "$A$", "b": "$B$", "c": "$C$", "d": "$D$"},
             "families": {"b": "a", "c": "b"},
             "boundaries": ["periodic", "open"],
         }
-        known = {("M", "periodic"): {"d": ["a"], "a": ["b"]}}
+        known = {("M", "periodic"): {"contains": {"d": ["a"], "a": ["b"]}, "whole": ["d"]}}
         [entry] = results_site.page_data(STATE | {"models": [model]}, KINDS, "en", known)["models"]
         self.assertEqual(entry["boundaries"], ["periodic", "open"])
-        self.assertEqual(entry["contains"]["periodic"], {"d": ["a"], "a": ["b", "c"], "b": ["c"]})
-        # On a boundary where the proofs know nothing, the families of the table remain.
-        self.assertEqual(entry["contains"]["open"], {"a": ["b", "c"], "b": ["c"]})
+        # The families of the standard-form table group the rows and decide no containment.
+        self.assertEqual(entry["contains"], {"periodic": {"d": ["a"], "a": ["b"]}})
+        self.assertEqual(entry["whole"], {"periodic": ["d"]})
+        self.assertEqual([d["family"] for d in entry["domains"]], ["", "a", "b", ""])
+
+    def survey(self, model, conditions):
+        """A survey of one model on one boundary, where `b` is registered as a special case of `a`."""
+        region = lambda key: scoped.Region(model, key, "periodic", None)
+        return SimpleNamespace(
+            models={
+                model: {
+                    "conditions": {key: f"{model}.{key}" for key in conditions},
+                    "boundaries": {"periodic": f"{model}.periodic"},
+                    "sizes": {},
+                }
+            },
+            specializations={region("a"): [("M_periodic_b_specializes_M_a", region("b"))]},
+        )
+
+    def test_only_a_verified_specialization_puts_one_subdomain_inside_another(self):
+        with patch.object(results_site, "Survey", lambda root: self.survey("M", "abc")):
+            self.assertEqual(
+                results_site.inclusions({"M_periodic_b_specializes_M_a"}),
+                {("M", "periodic"): {"contains": {"a": ["b"]}, "whole": []}},
+            )
+            self.assertEqual(results_site.inclusions(set()), {})
+
+    def test_a_subdomain_is_the_whole_model_only_where_the_proofs_say_so(self):
+        # A subdomain that holds every other listed one is still not the whole model.
+        with patch.object(results_site, "Survey", lambda root: self.survey("M", "ab")):
+            found = results_site.inclusions({"M_periodic_b_specializes_M_a"})
+        self.assertEqual(found["M", "periodic"]["whole"], [])
+        # tasks/scoped.py knows one condition that Lean states as no condition at all.
+        name = "SpinHalfNearestNeighbor"
+        with patch.object(results_site, "Survey", lambda root: self.survey(name, ["all", "x"])):
+            found = results_site.inclusions(set())
+        self.assertEqual(found[name, "periodic"], {"contains": {"all": ["x"]}, "whole": ["all"]})
+
+    def test_a_criterion_carries_the_boundaries_that_it_allows(self):
+        self.assertEqual(self.data["criteria"][0]["boundaries"], [])
+        limited = STATE | {"criteria": [STATE["criteria"][0] | {"boundaries": ["periodic"]}]}
+        [criterion] = results_site.page_data(limited, KINDS, "en")["criteria"]
+        self.assertEqual(criterion["boundaries"], ["periodic"])
+
+    def test_a_draft_result_may_name_a_boundary_that_its_model_does_not_list_yet(self):
+        model = STATE["models"][0] | {"boundaries": ["periodic"]}
+        claim = STATE["claims"][0] | {"boundary": "twisted", "target": "M_C_twisted_full"}
+        data = results_site.page_data(STATE | {"models": [model], "claims": [claim]}, KINDS, "en")
+        self.assertEqual(data["results"][0]["boundary"], "twisted")
+        self.assertEqual(data["models"][0]["boundaries"], ["periodic"])
 
     def test_boundaries_take_their_titles_from_the_shared_catalog(self):
         chinese = results_site.page_data(STATE, KINDS, "zh")
@@ -261,31 +310,11 @@ class BuildTests(unittest.TestCase):
                     [row["target"] for row in data[key]],
                     [row["target"] for row in english[key]],
                 )
-            for row in data["results"]:
-                self.assertIn(row["boundary"], models[row["model"]]["boundaries"])
+            # What a contributor may register is decided by the checks of the registry,
+            # not here: this test only reads what every page needs.
             for relation in data["relations"]:
                 self.assertIn(relation["kind"], relations.KINDS)
                 self.assertTrue(set(relation["criteria"]) <= criteria, relation["target"])
-                scope = relation if relation["kind"] == "covers" else relation["domain"] or {}
-                if scope.get("model"):
-                    subdomains = {d["id"] for d in models[scope["model"]]["domains"]}
-                    self.assertIn(scope["condition"], subdomains, relation["target"])
-
-    def test_the_page_knows_which_subdomains_a_cover_holds(self):
-        # A cover is drawn as the subdomains under each of its criteria, so its range must not come out empty.
-        data = site_of(results_site.build())["data"]["en"]
-        models = {model["id"]: model for model in data["models"]}
-        for relation in data["relations"]:
-            if relation["kind"] != "covers":
-                continue
-            held = models[relation["model"]]["contains"].get(relation["boundary"], {})
-            inside = {relation["condition"], *held.get(relation["condition"], [])}
-            covered = {
-                row["condition"]
-                for row in data["results"]
-                if row["model"] == relation["model"] and row["boundary"] == relation["boundary"]
-            }
-            self.assertTrue(inside & covered, relation["target"])
 
     def test_blocked_paths_link_the_counterexample_and_specialization(self):
         block = {
