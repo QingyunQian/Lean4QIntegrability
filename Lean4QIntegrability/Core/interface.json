@@ -62,7 +62,9 @@
     "Lean4QIntegrability.Blockade.exp_smul_flip": "theorem b7cbc2935ba0aa9c",
     "Lean4QIntegrability.Blockade.exp_smul_flips": "theorem d7c71b402c093070",
     "Lean4QIntegrability.Blockade.exp_smul_oddFlips": "theorem 38798330b8edcb19",
-    "Lean4QIntegrability.Blockade.flipFactor": "def d8458c332b6126bd"
+    "Lean4QIntegrability.Blockade.flipFactor": "def d8458c332b6126bd",
+    "Lean4QIntegrability.Blockade.flipFactor_entry": "theorem 801fc90412aabe42",
+    "Lean4QIntegrability.Blockade.flip_square_entry": "theorem c0086b6fc94922cc"
   },
   "Lean4QIntegrability.Core.Blockade.GuardedDensity": {
     "Lean4QIntegrability.Blockade.embed_guardedDensity": "theorem 1ee77221bbf35b17",
