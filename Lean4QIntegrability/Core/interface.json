@@ -212,6 +212,18 @@
     "Lean4QIntegrability.Blockade.word_mem_localSpace": "theorem 1c14f910f17b2dc3",
     "Lean4QIntegrability.Blockade.word_mem_localSpace_iff": "theorem ee8e073bd0d29722"
   },
+  "Lean4QIntegrability.Core.Blockade.WordOccupation": {
+    "Lean4QIntegrability.Blockade.atomCoeff_occupation_lie": "theorem 91cbeb4b37da9154",
+    "Lean4QIntegrability.Blockade.atomCoeff_totalOccupation_lie": "theorem 8f432583058eb0c5",
+    "Lean4QIntegrability.Blockade.atomCoeff_weightedOccupation_lie": "theorem cc8f5e6361d40551",
+    "Lean4QIntegrability.Blockade.compress_embed_occupation": "theorem c0293a073c1fee02",
+    "Lean4QIntegrability.Blockade.occupation_eq_compress_site": "theorem fb5e9f32c68de39f",
+    "Lean4QIntegrability.Blockade.occupation_local": "theorem d4309faf7165f7c3",
+    "Lean4QIntegrability.Blockade.totalOccupation_local": "theorem bc4feb3433cfd5ee",
+    "Lean4QIntegrability.Blockade.wordCoeff_occupation_lie": "theorem 37646866e87f92c2",
+    "Lean4QIntegrability.Blockade.wordCoeff_totalOccupation_lie": "theorem 42fde813cc86a3f3",
+    "Lean4QIntegrability.Blockade.wordCoeff_weightedOccupation_lie": "theorem 08e6a42886551670"
+  },
   "Lean4QIntegrability.Core.Catalog.Basic": {
     "Lean4QIntegrability.Claim": "structure d9eee7a0eefe172f",
     "Lean4QIntegrability.Claim.restrict": "theorem aeb4967b943c2332",
