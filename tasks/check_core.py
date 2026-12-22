@@ -61,6 +61,7 @@ from catalog_paths import (
     mappings,
     proof_targets,
     selected_proof,
+    system_type,
 )
 from generate import catalog, sync
 from generate import targets as generated_targets
@@ -255,14 +256,16 @@ def documents():
         for path in (ROOT / "catalog").glob(name + "*.md"):
             pages[path] = []
     for folder in ("models", "criteria"):
-        ids = {
-            p.stem: tomllib.loads(p.read_text())["id"]
-            for p in mappings(ROOT / "catalog" / folder)
-        }
+        # A registered page can name declarations relative to the object
+        # and to its own family constructor, including the legacy default.
+        namespaces = {}
+        for mapping in mappings(ROOT / "catalog" / folder):
+            entry = tomllib.loads(mapping.read_text())
+            namespaces[mapping.stem] = [entry["id"], system_type(entry, mapping)]
         for path in (ROOT / "catalog" / folder).glob("*.md"):
             stem = english_path(path).stem
-            if english_path(path).name not in (GUIDE, INDEX) and stem in ids:
-                pages[path] = [ids[stem]]
+            if english_path(path).name not in (GUIDE, INDEX) and stem in namespaces:
+                pages[path] = namespaces[stem]
     for path in (ROOT / "Lean4QIntegrability").glob("*/README*.md"):
         pages[path] = []
     return pages

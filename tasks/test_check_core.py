@@ -166,6 +166,62 @@ class CitedNameTests(unittest.TestCase):
             self.assertEqual(cited_names(text, dotted_only=True), {"Op.site"})
 
 
+class CitedNamespaceTests(unittest.TestCase):
+    def setUp(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(mock.patch.object(check_core, "ROOT", root))
+        self.catalog = root / "catalog"
+        self.models = self.catalog / "models"
+        self.criteria = self.catalog / "criteria"
+        self.models.mkdir(parents=True)
+        self.criteria.mkdir()
+
+    def test_bilingual_pages_use_only_their_own_registration(self):
+        # Same stem, different objects. Omitted system means ChainFamily.
+        (self.models / "sample.toml").write_text(
+            'id = "ExampleModel"\n[boundaries]\nperiodic = "ExampleModel.periodic"\n'
+        )
+        (self.criteria / "sample.toml").write_text(
+            'id = "ExampleCriterion"\nsystem = "PhysicalChainFamily"\n'
+            '[boundaries]\nperiodic = "ExampleCriterion.periodic"\n'
+        )
+        (self.criteria / "other.i18n.toml").write_text("")
+        expected = []
+        for suffix, heading in (("md", "Lean correspondence"), ("zh.md", "Lean 对照")):
+            (self.models / f"sample.{suffix}").write_text(
+                f"## {heading}\n`Parameter` `Sites` `Charges` `PhysicalChainFamily.QL`\n"
+            )
+            (self.criteria / f"sample.{suffix}").write_text(
+                f"`TermOnly`\n## {heading}\n`Applicable` `Charges` `Charges.mono` `QL` "
+                "`Charges.wrong` `Sites` `Parameter` `Physical.centered`\n"
+            )
+            (self.criteria / f"other.{suffix}").write_text(f"## {heading}\n`Unregistered`\n")
+            (self.catalog / f"terms.{suffix}").write_text(f"## {heading}\n`QL`\n")
+            expected.append((f"catalog/terms.{suffix}", "QL"))
+            expected.append((f"catalog/models/sample.{suffix}", "Charges"))
+            for name in ("Charges.wrong", "Sites", "Parameter"):
+                expected.append((f"catalog/criteria/sample.{suffix}", name))
+
+        def resolve(command):
+            self.assertTrue(command.startswith("#core_resolve "))
+            candidates = json.loads("[" + command.removeprefix("#core_resolve ") + "]")
+            known = {
+                P + "ExampleModel.Parameter", P + "ExampleCriterion.Applicable",
+                P + "ChainFamily.Sites", P + "PhysicalChainFamily.Charges",
+                P + "PhysicalChainFamily.Charges.mono", P + "PhysicalChainFamily.QL",
+                P + "Physical.centered", P + "Elsewhere.Charges.wrong",
+            }
+            return [sorted(known.intersection(candidates))]
+
+        with mock.patch.object(check_core, "lean", side_effect=resolve):
+            self.assertEqual(check_core.unresolved_names(), sorted(expected))
+
+    def test_unknown_system_cannot_supply_a_namespace(self):
+        (self.criteria / "sample.toml").write_text('id = "Example"\nsystem = "OtherFamily"\n')
+        with self.assertRaisesRegex(ValueError, "system"):
+            check_core.documents()
+
+
 class ReceiptTests(unittest.TestCase):
     def test_paths_that_can_change_a_statement_or_proof(self):
         paths = [
