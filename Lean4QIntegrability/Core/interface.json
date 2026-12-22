@@ -1008,6 +1008,18 @@
     "Lean4QIntegrability.Locality.existsUnique_isInteractionRange": "theorem 02d5d4a896e29f2d",
     "Lean4QIntegrability.Locality.isInteractionRange_iff": "theorem 26575afbeed4419c"
   },
+  "Lean4QIntegrability.Core.Matrix.AffineApprox": {
+    "Lean4QIntegrability.MatrixPath.affineApproxAction": "private def 60d769b1a49d8ec9",
+    "Lean4QIntegrability.MatrixPath.applyAtVector": "private def 28a5df19a75beade",
+    "Lean4QIntegrability.MatrixPath.approximable_affineResolvent": "theorem dd9e8c8a9013c889",
+    "Lean4QIntegrability.MatrixPath.approximable_logSlope": "theorem 27b16075cb446eea",
+    "Lean4QIntegrability.MatrixPath.norm_logSlope_apply_le": "theorem 5f4ca784ddf14c04"
+  },
+  "Lean4QIntegrability.Core.Matrix.AffineSign": {
+    "Lean4QIntegrability.MatrixPath.affineResolvent_apply_eq_signR": "theorem afd17ca9cc693748",
+    "Lean4QIntegrability.MatrixPath.affineResolvent_eq_signR": "theorem 7881d96d6cde3d92",
+    "Lean4QIntegrability.MatrixPath.sign_parameter_mem": "theorem 93847e04bbef6654"
+  },
   "Lean4QIntegrability.Core.Matrix.BalancedNorm": {
     "Lean4QIntegrability.MatrixPath.norm_sq_inv_sqrt_mul_le": "theorem 262445139a07486f",
     "Lean4QIntegrability.MatrixPath.norm_sq_sandwich_le": "theorem 79851d78c45531da"
@@ -1160,6 +1172,25 @@
   },
   "Lean4QIntegrability.Core.Matrix.Cubic": {
     "Lean4QIntegrability.MatrixPath.exp_smul_of_cubic": "theorem b3d0b8f0b49770e1"
+  },
+  "Lean4QIntegrability.Core.Matrix.DoubleVector": {
+    "Lean4QIntegrability.MatrixPath.fstVec": "def 832ea719624d5e6c",
+    "Lean4QIntegrability.MatrixPath.fstVec_apply": "theorem e078398875965f70",
+    "Lean4QIntegrability.MatrixPath.fstVec_double_apply": "theorem f5b194ae8a2b1877",
+    "Lean4QIntegrability.MatrixPath.fstVec_fromBlocks_apply": "theorem bbcb39c4ec9e9f55",
+    "Lean4QIntegrability.MatrixPath.fstVec_pairVec": "theorem 9e31c666eca892f7",
+    "Lean4QIntegrability.MatrixPath.norm_fstVec_le": "theorem de5b674889df2012",
+    "Lean4QIntegrability.MatrixPath.norm_pairVec_le": "theorem bf6640e59e693bc2",
+    "Lean4QIntegrability.MatrixPath.norm_pairVec_sq": "theorem d2897adc3914b1c9",
+    "Lean4QIntegrability.MatrixPath.norm_sndVec_le": "theorem 2e6cfa96e364310e",
+    "Lean4QIntegrability.MatrixPath.norm_sq_double": "theorem 47099410556e6c93",
+    "Lean4QIntegrability.MatrixPath.pairVec": "def 662c055d92477e4f",
+    "Lean4QIntegrability.MatrixPath.pairVec_fstVec_sndVec": "theorem c77a421d24bf2b48",
+    "Lean4QIntegrability.MatrixPath.sndVec": "def 26d722c55ae3db63",
+    "Lean4QIntegrability.MatrixPath.sndVec_apply": "theorem 44b3892c2c57a111",
+    "Lean4QIntegrability.MatrixPath.sndVec_double_apply": "theorem 4d34b2a394702370",
+    "Lean4QIntegrability.MatrixPath.sndVec_fromBlocks_apply": "theorem b684fe7487b1bd5f",
+    "Lean4QIntegrability.MatrixPath.sndVec_pairVec": "theorem 99f7b9053c94a6c0"
   },
   "Lean4QIntegrability.Core.Matrix.Evolution": {
     "Lean4QIntegrability.MatrixPath.Solves": "def 46328d8d8ee2a300",
@@ -1758,6 +1789,15 @@
     "Lean4QIntegrability.PhysicalChainFamily.densitySum": "def bcc8986eed64c9a2",
     "Lean4QIntegrability.PhysicalChainFamily.embedDensity": "def eb3955777355be81",
     "Lean4QIntegrability.PhysicalChainFamily.ql_of_centered_zero": "theorem 0dfdf6ee13758fc5"
+  },
+  "Lean4QIntegrability.Core.Quasilocal.DoubleSections": {
+    "Lean4QIntegrability.MatrixPath.approximable_double_iff": "theorem 0e0cb46e52c7406b",
+    "Lean4QIntegrability.MatrixPath.doubleLocal": "def 26455bd73257c6ca",
+    "Lean4QIntegrability.MatrixPath.doubleRelation": "def 0779b7a8177aa57f",
+    "Lean4QIntegrability.MatrixPath.doubleSections": "def d758ee13ab8467fc",
+    "Lean4QIntegrability.MatrixPath.hasLocalLifts_double": "theorem aae8a239ba51710d",
+    "Lean4QIntegrability.MatrixPath.preservesSections_double": "theorem 44cd14ea4a4a35cd",
+    "Lean4QIntegrability.MatrixPath.sectionTransfer_double": "theorem 1ce22d3a2fe3ba06"
   },
   "Lean4QIntegrability.Core.Quasilocal.Layers": {
     "Lean4QIntegrability.PhysicalChainFamily.AveragedLayers": "structure d938903e7440dbae",
