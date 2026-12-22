@@ -31,6 +31,9 @@
     "Lean4QIntegrability.Blockade.tendsto_endpointFrequency": "theorem f28ced1a9634f212",
     "Lean4QIntegrability.Blockade.tendsto_periodicCount_div_golden": "theorem 423a87edced1a681"
   },
+  "Lean4QIntegrability.Core.Blockade.BlockTrace": {
+    "Lean4QIntegrability.Blockade.hsSquared_transportedLog_sum": "theorem b77cb55097fdd8be"
+  },
   "Lean4QIntegrability.Core.Blockade.BlockVariance": {
     "Lean4QIntegrability.Blockade.blockSquareEntry": "def c04504c95ac0b1cb",
     "Lean4QIntegrability.Blockade.blockVariance": "def 340e335b953feca8",
@@ -167,6 +170,16 @@
     "Lean4QIntegrability.Blockade.locality_space": "theorem ad49da502063c088",
     "Lean4QIntegrability.BlockadeFamily.withinRange": "def 28a83491cf6a4c2e",
     "Lean4QIntegrability.BlockadeFamily.withinRange_mono": "theorem 69c97f056d656c6a"
+  },
+  "Lean4QIntegrability.Core.Blockade.RegionSign": {
+    "Lean4QIntegrability.Blockade.flip_regionSign_of_mem": "theorem 3a9d2fb851cdf450",
+    "Lean4QIntegrability.Blockade.flip_regionSign_of_notMem": "theorem 9dec65458ae5c08f",
+    "Lean4QIntegrability.Blockade.regionSign": "def f9e9b6c9cbc81274",
+    "Lean4QIntegrability.Blockade.regionSign_empty": "theorem d9ec4f838b9641bc",
+    "Lean4QIntegrability.Blockade.regionSign_hermitian": "theorem 6c59d488e0a35f4f",
+    "Lean4QIntegrability.Blockade.regionSign_sq": "theorem 6fe974ec652da26b",
+    "Lean4QIntegrability.Blockade.regionSign_unitary": "theorem ca7a1f41d384887e",
+    "Lean4QIntegrability.Blockade.regionSign_univ": "theorem f723ed78303da721"
   },
   "Lean4QIntegrability.Core.Blockade.Representative": {
     "Lean4QIntegrability.Blockade.compress_guardedBlock": "theorem ae5de5669af08d94",
@@ -588,11 +601,30 @@
     "Lean4QIntegrability.MatrixPath.splitUnitary_swap": "theorem 82f9b1e2c6917b2e",
     "Lean4QIntegrability.MatrixPath.transportedLog_swap": "theorem 5a428a9ff7564a47"
   },
+  "Lean4QIntegrability.Core.Matrix.LogBlocks": {
+    "Lean4QIntegrability.MatrixPath.commute_log_splitPositive": "theorem 28f08c96f0f3fa6a",
+    "Lean4QIntegrability.MatrixPath.intertwine_log_splitPositive": "theorem 20fdb3dba6cbaf25",
+    "Lean4QIntegrability.MatrixPath.log_splitPositive_add": "theorem 47f4343644641384",
+    "Lean4QIntegrability.MatrixPath.log_splitPositive_sum": "theorem ab750fc54a70b578",
+    "Lean4QIntegrability.MatrixPath.splitPositive_add": "theorem 6c7629618e997f11"
+  },
   "Lean4QIntegrability.Core.Matrix.LogCongruence": {
     "Lean4QIntegrability.MatrixPath.hsSquared_log_congruence": "theorem b9bf0a9bc8d62f01",
     "Lean4QIntegrability.MatrixPath.hsSquared_real_smul": "theorem 2c8ca4618a626c71",
     "Lean4QIntegrability.MatrixPath.increment": "private def ab943423451a4375",
     "Lean4QIntegrability.MatrixPath.pathLog": "private def 38dfc2a275abfe89"
+  },
+  "Lean4QIntegrability.Core.Matrix.LogTrace": {
+    "Lean4QIntegrability.MatrixPath.log_splitPositive_anticommute": "theorem 9d352d5509ca33bb",
+    "Lean4QIntegrability.MatrixPath.log_splitPositive_neg": "theorem 2f488b41558b9f94",
+    "Lean4QIntegrability.MatrixPath.trace_eq_zero_of_unitary_neg": "theorem c65a47097e96f905",
+    "Lean4QIntegrability.MatrixPath.trace_log_splitPositive_eq_zero": "theorem c4d75644b4be050b",
+    "Lean4QIntegrability.MatrixPath.trace_log_splitPositive_mul_eq_zero": "theorem d1c4dc0487b68fb2",
+    "Lean4QIntegrability.MatrixPath.trace_mul_eq_zero_of_unitary_neg": "theorem 76aba5fccb42bbd9",
+    "Lean4QIntegrability.MatrixPath.trace_sq_log_splitPositive_sum": "theorem b9514bde8379c690",
+    "Lean4QIntegrability.MatrixPath.trace_sq_sum_of_orthogonal": "theorem 740484ef58e715df",
+    "Lean4QIntegrability.MatrixPath.trace_transportedLog": "theorem 7da08f6828f47714",
+    "Lean4QIntegrability.MatrixPath.trace_transportedLog_sq": "theorem 963ef17a600af8bd"
   },
   "Lean4QIntegrability.Core.Matrix.Polar": {
     "Lean4QIntegrability.MatrixPath.Solves.unitary": "theorem 21b03f17a7d16116",
