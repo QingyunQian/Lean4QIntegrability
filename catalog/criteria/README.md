@@ -57,6 +57,10 @@ When reformulating a published condition, consider explaining briefly in “Sour
 
 For example, a test that uses only consecutive intervals can follow the boundary specified by the model. If the test averages an operator under cyclic translations acting directly on the physical space, those translations must preserve that space. If it first averages an operator on the full-chain space and then compresses the result to the physical space, the physical space need not be translation invariant. Whether the Hamiltonian is translation invariant may itself be part of the condition being tested.
 
+**When to register a separate criterion.** Prefer one criterion across systems when the condition has the same mathematical meaning. If an extension requires a new physical convention or if reasonable choices of locality could change the verdict, prefer separate criteria. They can share mathematical definitions and theorems. State any equivalence or implication with its hypotheses.
+
+For example, on a chain with a nearest-neighbor blockade, a single-site flip compressed to the physical space also has a three-site representation with a projector on each neighbor. A test of exact range must specify which representations count. Prefer a separate ID for a test based on the compressed local space if the existing test assumes the full tensor product. A quasilocality test can use the same rule on both kinds of chain if it bounds the decay of densities after compression and uses the identity embedding on unconstrained chains.
+
 When extending a criterion, explain in “Sources and rationale” how the new condition applies to the original systems and whether the two conditions imply each other on the original scope. Recheck the test cases under the broader assumptions. If the change could alter the verdict for a system already in scope, describe the difference and consider a separate criterion.
 
 Even if the conditions agree on the original scope, newly admitted systems can invalidate existing `not_applicable` entries. Recheck those entries and any scope comparisons, implications, exclusions and covers involving the criterion.
