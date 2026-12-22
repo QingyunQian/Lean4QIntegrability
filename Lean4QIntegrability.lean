@@ -55,6 +55,7 @@ public import Lean4QIntegrability.Core.Lattice.Current
 public import Lean4QIntegrability.Core.Lattice.Family
 public import Lean4QIntegrability.Core.Lattice.Tensor
 public import Lean4QIntegrability.Core.Matrix.AffineApprox
+public import Lean4QIntegrability.Core.Matrix.ApproxAction
 public import Lean4QIntegrability.Core.Matrix.BalancedNorm
 public import Lean4QIntegrability.Core.Matrix.BandCutoff
 public import Lean4QIntegrability.Core.Matrix.BandDecay
@@ -73,6 +74,7 @@ public import Lean4QIntegrability.Core.Matrix.LogResolvent
 public import Lean4QIntegrability.Core.Matrix.PolarDerivative
 public import Lean4QIntegrability.Core.Matrix.PolarGenerator
 public import Lean4QIntegrability.Core.Matrix.PolarIntegral
+public import Lean4QIntegrability.Core.Matrix.SignApprox
 public import Lean4QIntegrability.Core.Matrix.SplitBounds
 public import Lean4QIntegrability.Core.LocalCharge.Classification
 public import Lean4QIntegrability.Core.LocalCharge.Growth
