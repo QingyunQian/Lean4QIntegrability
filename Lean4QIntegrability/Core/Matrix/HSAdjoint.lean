@@ -96,14 +96,14 @@ private theorem exp_lift (f : Matrix ι ι ℂ →ₗ[ℂ] Matrix (ι × ι) (ι
   exact (NormedSpace.map_exp (AlgHom.ofLinearMap f unit mul)
     f.continuous_of_finiteDimensional A).symm
 
-private theorem exp_left (A : Matrix ι ι ℂ) :
+theorem exp_one_kronecker (A : Matrix ι ι ℂ) :
     exp ((1 : Matrix ι ι ℂ) ⊗ₖ A) = (1 : Matrix ι ι ℂ) ⊗ₖ exp A := by
   refine exp_lift (kroneckerBilinear (R := ℂ) (1 : Matrix ι ι ℂ)) one_kronecker_one ?_ A
   intro X Y
   change (1 : Matrix ι ι ℂ) ⊗ₖ (X * Y) = (1 : Matrix ι ι ℂ) ⊗ₖ X * ((1 : Matrix ι ι ℂ) ⊗ₖ Y)
   rw [← mul_kronecker_mul, Matrix.one_mul]
 
-private theorem exp_right (A : Matrix ι ι ℂ) :
+theorem exp_kronecker_one (A : Matrix ι ι ℂ) :
     exp (A ⊗ₖ (1 : Matrix ι ι ℂ)) = exp A ⊗ₖ (1 : Matrix ι ι ℂ) := by
   refine exp_lift ((kroneckerBilinear (R := ℂ)).flip (1 : Matrix ι ι ℂ))
     (one_kronecker_one (m := ι) (n := ι) (α := ℂ)) ?_ A
@@ -117,8 +117,8 @@ theorem exp_hsLie (A : Matrix ι ι ℂ) : exp (hsLie A) = hsAd (exp A) := by
     rw [commute_iff_eq, ← mul_kronecker_mul, ← mul_kronecker_mul,
       Matrix.one_mul, Matrix.mul_one, Matrix.one_mul, Matrix.mul_one]
   rw [hsLie, sub_eq_add_neg, Matrix.exp_add_of_commute _ _ h.neg_right,
-    exp_left, ← neg_one_smul ℂ, ← smul_kronecker, neg_one_smul,
-    exp_right, ← transpose_neg, Matrix.exp_transpose, Matrix.exp_neg,
+    exp_one_kronecker, ← neg_one_smul ℂ, ← smul_kronecker, neg_one_smul,
+    exp_kronecker_one, ← transpose_neg, Matrix.exp_transpose, Matrix.exp_neg,
     ← mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one, hsAd]
 
 /-- For positive definite `S`, the logarithm of conjugation is commutation
