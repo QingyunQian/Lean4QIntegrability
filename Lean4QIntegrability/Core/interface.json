@@ -199,6 +199,10 @@
     "Lean4QIntegrability.Chain.translationSum_isHermitian": "theorem e016c979d7327de0",
     "Lean4QIntegrability.instDecidableEqBoundary": "def e46c56f844f69c05"
   },
+  "Lean4QIntegrability.Core.Lattice.Current": {
+    "Lean4QIntegrability.Chain.sum_lie_current": "theorem a1478829b2ea955f",
+    "Lean4QIntegrability.Chain.triangle": "private def db7eb04884ca8953"
+  },
   "Lean4QIntegrability.Core.Lattice.Family": {
     "Lean4QIntegrability.ChainFamily": "structure ebf2e0958ab00243"
   },
@@ -238,6 +242,10 @@
     "Lean4QIntegrability.Op.tensor_apply": "theorem e3c77477da1622b7",
     "Lean4QIntegrability.Op.tensor_conjTranspose": "theorem 4d37df54b5644e87",
     "Lean4QIntegrability.Op.tensor_mul": "theorem f75c680fe91f90a4"
+  },
+  "Lean4QIntegrability.Core.Lattice.Tensor": {
+    "Lean4QIntegrability.Op.embed_tensor": "theorem 99192457c14b9c3c",
+    "Lean4QIntegrability.Op.embed_tensor_commute": "theorem 02f7310c2c1ef866"
   },
   "Lean4QIntegrability.Core.LocalCharge.Basic": {
     "Lean4QIntegrability.Locality.charges": "def a019f5e5b80335de",
