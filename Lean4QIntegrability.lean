@@ -45,6 +45,7 @@ public import Lean4QIntegrability.Core.Lattice.Family
 public import Lean4QIntegrability.Core.Lattice.Tensor
 public import Lean4QIntegrability.Core.Matrix.BalancedNorm
 public import Lean4QIntegrability.Core.Matrix.BandDecay
+public import Lean4QIntegrability.Core.Matrix.BandLog
 public import Lean4QIntegrability.Core.Matrix.BandRelative
 public import Lean4QIntegrability.Core.Matrix.BlockNorm
 public import Lean4QIntegrability.Core.Matrix.HSAdjoint
