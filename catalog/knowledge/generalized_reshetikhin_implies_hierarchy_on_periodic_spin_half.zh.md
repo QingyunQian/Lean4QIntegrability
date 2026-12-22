@@ -8,7 +8,7 @@
 
 取[均匀最近邻自旋 1/2 链](../models/spin_half_nearest_neighbor.zh.md)（`SpinHalfNearestNeighbor`），边界为 `periodic`，子域为 `all`，包括所有实交换矩阵和均匀场。
 
-## 额外前提
+## 前提
 
 无额外前提。
 

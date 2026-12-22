@@ -12,7 +12,7 @@ The statement says nothing about the boundary `openFree`, and nothing about chai
 
 ## Hypotheses
 
-There is no extra hypothesis.
+There are no extra hypotheses.
 
 ## Conclusion
 
