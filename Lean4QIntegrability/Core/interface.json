@@ -808,6 +808,15 @@
     "Lean4QIntegrability.MatrixPath.BlockResolution.norm_le_one": "theorem ae009847708e36a3",
     "Lean4QIntegrability.MatrixPath.bandWeight": "def 1794b2a7a52daba4"
   },
+  "Lean4QIntegrability.Core.Matrix.BlockNorm": {
+    "Lean4QIntegrability.MatrixPath.blockDiag_mul_double": "theorem 86271a2cde9bc76e",
+    "Lean4QIntegrability.MatrixPath.blockDiag_mul_double_mul_star": "theorem a178e8fa10b42e61",
+    "Lean4QIntegrability.MatrixPath.double_mul_blockDiag": "theorem 8e610b08e31b1a44",
+    "Lean4QIntegrability.MatrixPath.energy": "private def 8e98bd2b041a8e9d",
+    "Lean4QIntegrability.MatrixPath.norm_blockDiag": "theorem ec9f33cfef7c345b",
+    "Lean4QIntegrability.MatrixPath.norm_double": "theorem 2fa62a7eb7cccd62",
+    "Lean4QIntegrability.MatrixPath.norm_toBlocks₁₂_le": "theorem e3431c6574ceacdc"
+  },
   "Lean4QIntegrability.Core.Matrix.BlockSchur": {
     "Lean4QIntegrability.MatrixPath.Banded.norm_le": "theorem 2dd82d7f242022f3",
     "Lean4QIntegrability.MatrixPath.BlockResolution.block_norm_le": "theorem 06b98e0dda0c84a8",
@@ -966,9 +975,36 @@
     "Lean4QIntegrability.MatrixPath.transport_solves": "theorem 39c4cadc782e556d",
     "Lean4QIntegrability.MatrixPath.transport_unitary": "theorem 19bf5b10599faf97"
   },
+  "Lean4QIntegrability.Core.Matrix.PolarDerivative": {
+    "Lean4QIntegrability.MatrixPath.contDiff_double": "theorem 77d5ac52ad9270e9",
+    "Lean4QIntegrability.MatrixPath.continuous_double": "theorem acd4255b8df9ed2d",
+    "Lean4QIntegrability.MatrixPath.deriv_double": "theorem 772d7b86139c824c",
+    "Lean4QIntegrability.MatrixPath.deriv_matrixSign_double": "theorem 14e3b2e35a0a493e",
+    "Lean4QIntegrability.MatrixPath.deriv_polar_eq_block": "theorem 88212a505c2b1177",
+    "Lean4QIntegrability.MatrixPath.doubleL": "def 1dc61100f26c8ebb",
+    "Lean4QIntegrability.MatrixPath.hasDerivAt_double_iff": "theorem 4aeb4a966026f379",
+    "Lean4QIntegrability.MatrixPath.hasDerivAt_matrixSign_double_iff": "theorem d34dd0aa2f9b5121",
+    "Lean4QIntegrability.MatrixPath.hasDerivAt_polar_of_matrixSign": "theorem 767cf8711655269d",
+    "Lean4QIntegrability.MatrixPath.hasDerivWithinAt_double_iff": "theorem 20fe0ebc07995ca0",
+    "Lean4QIntegrability.MatrixPath.hasDerivWithinAt_matrixSign_double_iff": "theorem fa722aed6796ab26",
+    "Lean4QIntegrability.MatrixPath.hasDerivWithinAt_polar_of_matrixSign": "theorem 4e55ec755633bb97",
+    "Lean4QIntegrability.MatrixPath.upperRightL": "def 319d16f765023638"
+  },
+  "Lean4QIntegrability.Core.Matrix.PolarDouble": {
+    "Lean4QIntegrability.MatrixPath.abs_double": "theorem 5cdf6315d0947e84",
+    "Lean4QIntegrability.MatrixPath.double": "def 3e46ea3fb7075d0f",
+    "Lean4QIntegrability.MatrixPath.double_hermitian": "theorem 5be3ff4dd55376b1",
+    "Lean4QIntegrability.MatrixPath.double_isUnit": "theorem b4eece9a693eb089",
+    "Lean4QIntegrability.MatrixPath.double_sq": "theorem 32c6994b5bd8292b",
+    "Lean4QIntegrability.MatrixPath.double_toBlocks₁₂": "theorem 55df4ff28ca3f4fb",
+    "Lean4QIntegrability.MatrixPath.matrixSign_double": "theorem 8cae3673aa0bd560"
+  },
   "Lean4QIntegrability.Core.Matrix.PositivePath": {
     "Lean4QIntegrability.MatrixPath.contDiff_sqrt": "theorem 973246565eaa1e0b",
     "Lean4QIntegrability.MatrixPath.eq_zero_of_anticommute": "theorem 0f2f2151d52b5153"
+  },
+  "Lean4QIntegrability.Core.Matrix.Sign": {
+    "Lean4QIntegrability.MatrixPath.matrixSign": "def 5f1dcb414ae5ba30"
   },
   "Lean4QIntegrability.Core.Matrix.SplitBounds": {
     "Lean4QIntegrability.MatrixPath.abs_sub_sqrt_hsSquared_le": "theorem 9b25ede555d37bae",
