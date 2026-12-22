@@ -629,6 +629,9 @@
     "Lean4QIntegrability.Blockade.guardedBlock_supported": "theorem 2f848d3ff55344ab",
     "Lean4QIntegrability.Blockade.preserves_of_commute": "theorem 0070de8fe100b799"
   },
+  "Lean4QIntegrability.Core.Blockade.RingBridge": {
+    "Lean4QIntegrability.Blockade.ringSum_eq_sum_bridgeRegion": "theorem 2c0ad425e2e4e048"
+  },
   "Lean4QIntegrability.Core.Blockade.RingPatch": {
     "Lean4QIntegrability.Blockade.RingPatch.diagonalDifference": "theorem 810f62f5546c6871",
     "Lean4QIntegrability.Blockade.RingPatch.near": "def d19a1b816adc6b71",
@@ -636,6 +639,12 @@
     "Lean4QIntegrability.Blockade.RingPatch.offDiagonal": "theorem dd8626c54a362b61",
     "Lean4QIntegrability.Blockade.RingPatch.pivot_start": "theorem ed468e53dca3f15c",
     "Lean4QIntegrability.Blockade.RingPatch.slot": "def aef9c699533739fb"
+  },
+  "Lean4QIntegrability.Core.Blockade.RingQuasilocal": {
+    "Lean4QIntegrability.BlockadeFamily.ql_of_bridgeSum": "theorem ac9c7d86ab039867",
+    "Lean4QIntegrability.BlockadeFamily.ql_of_ringSum": "theorem 1fe88b801a921aa3",
+    "Lean4QIntegrability.BlockadeFamily.sectorMean": "private def bb2bd95bdbae764b",
+    "Lean4QIntegrability.BlockadeFamily.subtractMean": "private def 482fe314907c22f7"
   },
   "Lean4QIntegrability.Core.Blockade.RingSum": {
     "Lean4QIntegrability.Blockade.ringSum": "def 1a6851bd90b1b23f",
@@ -2224,6 +2233,9 @@
     "Lean4QIntegrability.PreservesSections.smul": "theorem 8877381f52518df7",
     "Lean4QIntegrability.SectionRelation": "def a1fa6128e3e2553f",
     "Lean4QIntegrability.SectionTransfer": "structure 243087210f689091"
+  },
+  "Lean4QIntegrability.Core.Quasilocal.SingleRadius": {
+    "Lean4QIntegrability.PhysicalChainFamily.ql_of_single_radius": "theorem 63902a38f8bb017a"
   },
   "Lean4QIntegrability.Core.Quasilocal.Transfer": {
     "Lean4QIntegrability.PhysicalChainFamily.DensityExpansion": "def c8ba081b735617ba",
