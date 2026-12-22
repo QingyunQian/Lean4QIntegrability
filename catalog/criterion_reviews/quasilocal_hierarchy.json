@@ -1,0 +1,1470 @@
+{
+  "payload": {
+    "stage": "review",
+    "binding": {
+      "policy": "criterion-review-v7",
+      "sections": {
+        "Title and summary": "d2b5282cc80afa1e8f9698b0bd983024c5accd423ab838096ef4a8aba8b41bd6",
+        "Criterion condition": "39787f5363e2c85cbd71d8eccba793b53a007d7ab7bec8c45f2fff444e24b405",
+        "Scope": "bae475977ffd72ba741826f49e3fb0baf610f05cc5a39cadbc3e92da5dc95c32",
+        "Test cases": "ffb6245c2ee7419052af8750f79c0a606bd8a20eedc9e82955dbfb5855c87b5f",
+        "Sources and rationale": "630470c6c37ed63fad51d8de69a1078499b4893b1cdde4ada8fc2c12be3b9c91"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "84f301ab4e20074aeef3892c743fedcd3ed9fedd0d58b42b91676f472341ef93"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "454fb6640d35744f7b2a5673ea650e415c40a5b2c1b439c43ce5385c58286e0f",
+          "periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc"
+        },
+        "catalog/terms.md": {
+          "General conventions": "4bcd3cffcf0023b5f0bed8989cb3b5503b8b8dfdb9f231cc0a97fa15c3bf7246",
+          "chainFamily": "7dffef8ea07bcc108870ec56b7a7ba5dce70b841c1281c9fdb8aedd55b993a80"
+        }
+      },
+      "references": {
+        "Ilievski2016": {
+          "doi": "10.1088/1742-5468/2016/06/064008",
+          "eprint": "1603.00440",
+          "numbering": "arXiv v2"
+        },
+        "Sanatani2026b": {
+          "doi": "10.1103/8l6f-z1jm",
+          "eprint": "2411.02163",
+          "numbering": "arXiv v1"
+        }
+      },
+      "prompts": {
+        "blind.md": "7ac6e3563c192236833abb3c46b72ddd3b604afb37bd988959db963da5e492a0",
+        "audit.md": "587b131eb9a1bfb8295adf0eac364ec664895fec5877d324d696efc56c01066e"
+      }
+    },
+    "freezes": [
+      {
+        "payload": {
+          "stage": "blind",
+          "packet_id": "5f8e8c4f18d6549619db15260eacaf74e147f67d2ae155adb415a3e121e7652c",
+          "session": "01a29e33-0a8b-77f2-88cd-f799999e4349",
+          "model": "gpt-6.1-sol",
+          "answer": {
+            "packet_id": "5f8e8c4f18d6549619db15260eacaf74e147f67d2ae155adb415a3e121e7652c",
+            "applicable": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "atom",
+                    "text": "@H 是一个模型在固定边界、固定模型参数值下的链族；其允许长度集记为 @H.S，物理空间记为 @H.phys[L]。模型参数须在模型指定的定义域内；本材料没有另给参数域，也没有要求对不同参数值统一选择见证。以下 Nat={0,1,2,...}。"
+                  },
+                  {
+                    "op": "atom",
+                    "text": "设定表：on-site degrees of freedom 为 Any，使用所给目录的一般张量积约定；各站点空间相同，不同站点上的算符交换。不能将不满足此约定的费米自由度纳入 Any。"
+                  },
+                  {
+                    "op": "atom",
+                    "text": "设定表：boundary(@H)=periodic。长度 L 的站点为 0,...,L−1，指标模 L；每个局部项对所有站点求和。短链上重合的乘积形式因子按书写次序相乘，重复出现的项分别计数；多站点形式要求其站点模 L 后仍互异。"
+                  },
+                  {
+                    "op": "atom",
+                    "text": "设定表：物理约束可以不存在，也可以在每个允许长度上对单站点平移不变。使用模型指定的整个物理空间，不额外选择能量、动量或其他扇区。"
+                  },
+                  {
+                    "op": "atom",
+                    "text": "设定表：interaction range 为 Any，不施加有限程或固定程的额外限制。"
+                  },
+                  {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "前提1：@H.S ⊆ {1,2,3,...}。"
+                      },
+                      {
+                        "op": "forall",
+                        "name": "M",
+                        "domain": "Nat",
+                        "depends": [
+                          "H"
+                        ],
+                        "body": {
+                          "op": "exists",
+                          "name": "L",
+                          "domain": "@H.S",
+                          "depends": [
+                            "H",
+                            "M"
+                          ],
+                          "body": {
+                            "op": "atom",
+                            "text": "前提1：@L ≥ @M；因此允许长度集非空且无界。"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "forall",
+                    "name": "L",
+                    "domain": "@H.S",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "atom",
+                      "text": "前提2：@H[@L] ∈ End(@H.phys[@L])，且 @H[@L]†=@H[@L]。"
+                    }
+                  },
+                  {
+                    "op": "atom",
+                    "text": "前提3：@H.d ∈ Nat，2 ≤ @H.d < ∞；@H.V=Complex^(@H.d)，所有站点和所有长度使用这个固定空间。其有序基为 |0>,...,|@H.d−1>，全链空间为 @H.V^{⊗L}，采用站点0最显著的字典序乘积基。"
+                  },
+                  {
+                    "op": "forall",
+                    "name": "L",
+                    "domain": "@H.S",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "and",
+                      "args": [
+                        {
+                          "op": "atom",
+                          "text": "前提4：0 < dim(@H.phys[@L]) ≤ (@H.d)^@L；@H.J[@L]:@H.phys[@L]→@H.V^{⊗@L} 是模型固定的等距嵌入，@H.J[@L]†@H.J[@L]=I_phys。"
+                        },
+                        {
+                          "op": "atom",
+                          "text": "前提4：@H.Pi[@L]=@H.J[@L]@H.J[@L]†，且 [@H.Pi[@L],U_@L]=0，其中 U_@L 是全链向右移动一站点的周期平移。"
+                        },
+                        {
+                          "op": "implies",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "模型在长度 @L 不施加物理约束。"
+                            },
+                            {
+                              "op": "atom",
+                              "text": "@H.phys[@L]=@H.V^{⊗@L}，@H.J[@L]=id_{@H.V^{⊗@L}}，不论其他允许长度是否施加约束。"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "property": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "forall",
+                "name": "n",
+                "domain": "Nat",
+                "depends": [
+                  "H"
+                ],
+                "body": {
+                  "op": "implies",
+                  "args": [
+                    {
+                      "op": "atom",
+                      "text": "@n ≥ 1。@n 计额外方向，包含能量的总方向数为 @n+1。"
+                    },
+                    {
+                      "op": "exists",
+                      "name": "Q",
+                      "domain": "∏_{a∈{0,...,@n}} ∏_{L∈@H.S} Herm(@H.phys[L])",
+                      "depends": [
+                        "H",
+                        "n"
+                      ],
+                      "body": {
+                        "op": "exists",
+                        "name": "Bc",
+                        "domain": "Nat",
+                        "depends": [
+                          "H",
+                          "n",
+                          "Q"
+                        ],
+                        "body": {
+                          "op": "and",
+                          "args": [
+                            {
+                              "op": "and",
+                              "args": [
+                                {
+                                  "op": "atom",
+                                  "text": "条款1：@Q[0]=@H，作为定义在整个 @H.S 上的算符族相等。绑定 @Q 的定义域要求每个 @Q[a,L] 都作用在模型指定的整个物理空间上且自伴。"
+                                },
+                                {
+                                  "op": "forall",
+                                  "name": "a",
+                                  "domain": "{0,...,@n}",
+                                  "depends": [
+                                    "H",
+                                    "n",
+                                    "Q"
+                                  ],
+                                  "body": {
+                                    "op": "exists",
+                                    "name": "B",
+                                    "domain": "Nat",
+                                    "depends": [
+                                      "H",
+                                      "n",
+                                      "Q",
+                                      "a"
+                                    ],
+                                    "body": {
+                                      "op": "exists",
+                                      "name": "K",
+                                      "domain": "Real_{>0}",
+                                      "depends": [
+                                        "H",
+                                        "n",
+                                        "Q",
+                                        "a",
+                                        "B"
+                                      ],
+                                      "body": {
+                                        "op": "exists",
+                                        "name": "rho",
+                                        "domain": "(0,1) ⊂ Real",
+                                        "depends": [
+                                          "H",
+                                          "n",
+                                          "Q",
+                                          "a",
+                                          "B",
+                                          "K"
+                                        ],
+                                        "body": {
+                                          "op": "exists",
+                                          "name": "dens",
+                                          "domain": "∏_{r∈Nat} ∏_{L∈@H.S} End((Complex^(@H.d))^{⊗(2r+1)})",
+                                          "depends": [
+                                            "H",
+                                            "n",
+                                            "Q",
+                                            "a",
+                                            "B",
+                                            "K",
+                                            "rho"
+                                          ],
+                                          "body": {
+                                            "op": "and",
+                                            "args": [
+                                              {
+                                                "op": "forall",
+                                                "name": "r",
+                                                "domain": "Nat",
+                                                "depends": [
+                                                  "H",
+                                                  "n",
+                                                  "Q",
+                                                  "a",
+                                                  "B",
+                                                  "K",
+                                                  "rho",
+                                                  "dens"
+                                                ],
+                                                "body": {
+                                                  "op": "exists",
+                                                  "name": "dlim",
+                                                  "domain": "End((Complex^(@H.d))^{⊗(2@r+1)})",
+                                                  "depends": [
+                                                    "H",
+                                                    "n",
+                                                    "Q",
+                                                    "a",
+                                                    "B",
+                                                    "K",
+                                                    "rho",
+                                                    "dens",
+                                                    "r"
+                                                  ],
+                                                  "body": {
+                                                    "op": "atom",
+                                                    "text": "QL条件1：lim_{L→∞, L∈@H.S} @dens[@r,L]=@dlim，在固定有序乘积基中逐矩阵元收敛。@r 在极限前固定；极限是所选全空间局部矩阵代表的极限，不只是压缩后的极限。"
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "op": "forall",
+                                                "name": "L",
+                                                "domain": "{L∈@H.S : L≥@B}",
+                                                "depends": [
+                                                  "H",
+                                                  "n",
+                                                  "Q",
+                                                  "a",
+                                                  "B",
+                                                  "K",
+                                                  "rho",
+                                                  "dens"
+                                                ],
+                                                "body": {
+                                                  "op": "atom",
+                                                  "text": "QL条件2：E_{@H,@L}((@Q[@a,@L]−τ_{@H,@L}(@Q[@a,@L])I_phys)/@L)=(@Q[@a,@L]−τ_{@H,@L}(@Q[@a,@L])I_phys)/@L，在 End(@H.phys[@L]) 中相等。这里 τ_{@H,@L} 是 Tr_phys/dim(@H.phys[@L])，I_phys 是该物理空间的恒等算符；T_{@H,@L}=@H.J[@L]†U_@L@H.J[@L] 为酉算符且其 @L 次幂为 I_phys，E_{@H,@L} 是其 0,...,@L−1 次共轭作用的算术平均。"
+                                                }
+                                              },
+                                              {
+                                                "op": "forall",
+                                                "name": "L",
+                                                "domain": "{L∈@H.S : L≥@B}",
+                                                "depends": [
+                                                  "H",
+                                                  "n",
+                                                  "Q",
+                                                  "a",
+                                                  "B",
+                                                  "K",
+                                                  "rho",
+                                                  "dens"
+                                                ],
+                                                "body": {
+                                                  "op": "forall",
+                                                  "name": "r",
+                                                  "domain": "{r∈Nat : 0≤r<floor(@L/2)}",
+                                                  "depends": [
+                                                    "H",
+                                                    "n",
+                                                    "Q",
+                                                    "a",
+                                                    "B",
+                                                    "K",
+                                                    "rho",
+                                                    "dens",
+                                                    "L"
+                                                  ],
+                                                  "body": {
+                                                    "op": "atom",
+                                                    "text": "QL条件3：||iota_{@H,@r,@L}(@dens[@r,@L])||²_{2,@H,@L} ≤ @K·@rho^@r。这里 iota_{@H,@r,@L}=@H.J[@L]† Embed_{@r,@L}(·) @H.J[@L]；Embed 按 −@r,...,@r 的顺序模 @L 放置局部矩阵，其余站点放恒等。平方范数为物理归一化迹 τ_{@H,@L}(Y†Y)，故界约束压缩后的物理算符，不要求所选全空间代表满足同一范数界。"
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "op": "forall",
+                                                "name": "L",
+                                                "domain": "{L∈@H.S : L≥@B}",
+                                                "depends": [
+                                                  "H",
+                                                  "n",
+                                                  "Q",
+                                                  "a",
+                                                  "B",
+                                                  "K",
+                                                  "rho",
+                                                  "dens"
+                                                ],
+                                                "body": {
+                                                  "op": "atom",
+                                                  "text": "QL条件4：||(@Q[@a,@L]−τ_{@H,@L}(@Q[@a,@L])I_phys)/@L − E_{@H,@L}(∑_{0≤r<floor(@L/2)} iota_{@H,r,@L}(@dens[r,@L]))||²_{2,@H,@L} ≤ @K·@rho^{floor(@L/2)}。这是物理算符的平方归一化 Hilbert–Schmidt 范数；允许余项支撑整个环。@B、@K、@rho 对长度和半径统一。半径 r≥floor(@L/2) 的数组项不参与该长度的和，可以但不必须设为零；对每个固定半径这只涉及有限多个允许长度。"
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "op": "forall",
+                              "name": "L",
+                              "domain": "{L∈@H.S : L≥@Bc}",
+                              "depends": [
+                                "H",
+                                "n",
+                                "Q",
+                                "Bc"
+                              ],
+                              "body": {
+                                "op": "forall",
+                                "name": "a",
+                                "domain": "{0,...,@n}",
+                                "depends": [
+                                  "H",
+                                  "n",
+                                  "Q",
+                                  "Bc",
+                                  "L"
+                                ],
+                                "body": {
+                                  "op": "forall",
+                                  "name": "b",
+                                  "domain": "{0,...,@n}",
+                                  "depends": [
+                                    "H",
+                                    "n",
+                                    "Q",
+                                    "Bc",
+                                    "L",
+                                    "a"
+                                  ],
+                                  "body": {
+                                    "op": "atom",
+                                    "text": "条款2：[@Q[@a,@L],@Q[@b,@L]]=0，在 End(@H.phys[@L]) 中精确成立。@Bc 是整个组的共同阈值。"
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "op": "forall",
+                              "name": "v",
+                              "domain": "Real^{@n+1} \\ {0}",
+                              "depends": [
+                                "H",
+                                "n",
+                                "Q"
+                              ],
+                              "body": {
+                                "op": "exists",
+                                "name": "c",
+                                "domain": "Real_{>0}",
+                                "depends": [
+                                  "H",
+                                  "n",
+                                  "Q",
+                                  "v"
+                                ],
+                                "body": {
+                                  "op": "atom",
+                                  "text": "条款3：lim_{L→∞, L∈@H.S} τ_{@H,L}((∑_{a=0}^{@n} @v[a]·(@Q[a,L]−τ_{@H,L}(@Q[a,L])I_phys))²)/L = @c。归一化迹在整个模型物理空间 @H.phys[L] 上取；@v 是取极限前固定的非零实向量，不能随长度变化。@c 有限且严格正，可以依赖 @v；极限沿全部允许长度，不允许改取某个子序列。"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "negation": "在 applicable 成立的同一固定链族 H 上，足以且等价地否定 property 的陈述是：存在一个整数 n≥1，使得不存在包含能量的 n+1 个自伴族同时满足条款1、2、3。等价地，对这个 n，每个满足 Q0=H、所有 Qa 都满足上述 QL、并从某共同阈值起在每个允许长度精确两两交换的候选组，都存在一个依赖该组但不依赖长度的固定 v∈Real^{n+1}\\{0}，使其组合的方差每站点不能沿整个 S 收敛到有限严格正数。令 f_v(L)=τ_L((∑_{a=0}^n v_a·(Q_{a,L}−τ_L(Q_{a,L})I_L))²)/L；其失败可以严格写成：对每个有限 c>0，存在 ε>0，使对每个 M∈Nat 都存在 L∈S、L≥M，满足 |f_v(L)−c|≥ε。趋于零、趋于正无穷、或者两个无界允许子序列上出现不同极限，均可提供这种失败证据。这里 v 可以随候选组改变，无须存在对全部候选组通用的 v；但仅在单个组中找到失败方向通常只否定该组。若某个 n 根本没有满足条款1、2的组，也直接否定 property；例如能量 H 自身不满足 QL 或没有有限严格正的极限方差，已足以否定。有限个短链异常不否定只要求最终成立的条件；允许长度不无界、物理空间为零、边界不属于 periodic 或投影不与单站点平移交换，则属于适用范围失败，不能作为适用范围内否定 property 的证据。不同 n 可以重新选择整个组、各方向的密度及其极限、界和阈值；证明否定不能额外要求这些组嵌套或来自同一个无限序列。",
+            "probes": {
+              "case-106": {
+                "situation": "对每个 k≥1，都有一个满足三条款的组，其总方向数为 2k 且包含能量；另一读法把 2k 作为额外方向数，总数为 2k+1。",
+                "answer": "两种实际情形都足以推出 property。第一种给出 Charges_{2k−1}(H)，第二种给出 Charges_{2k}(H)；最小 k=1 时分别保证一个和两个额外方向。",
+                "reason": "给定目标 n≥1，第一种取 k≥ceil((n+1)/2)，第二种取 k≥max(1,ceil(n/2))，然后保留能量及任意 n 个额外方向。QL 和最终精确交换对删去方向保持；对子组的固定非零向量补零，可由原组的独立性推出其正极限方差。两种计数给出的可用维数都无界，无须各组嵌套或有跨 k 的共同见证。"
+              },
+              "case-107": {
+                "situation": "存在某个 n≥1，每个满足条款1、2的组都有一个固定非零实向量，其组合方差每站点沿整个 S 趋于零；该向量可以依赖组。",
+                "answer": "在 applicable 成立时，这否定 property，因为 Charges_n(H) 不成立。",
+                "reason": "条款3要求该组的每个固定非零实向量都具有有限严格正的极限方差。每个候选组各有一个趋零方向，已经排除了所有可能见证，不要求同一个向量适用于所有组。如果满足条款1、2的组为空，也同样不存在 Charges_n 的见证。"
+              },
+              "case-108": {
+                "situation": "某候选组在每个允许环上线性独立，但其中一个方向 a 的中心化平方范数满足 ||Qhat_{a,L}||_{2,L}=o(sqrt(L))。",
+                "answer": "该候选组不满足条款3。若该方向就是能量，则整个 property 被否定；若它是额外方向，仅凭此信息不能排除其他组。",
+                "reason": "选择在取极限前固定的单位坐标向量 e_a，其方差每站点为 ||Qhat_{a,L}||²_{2,L}/L=o(1)，极限为零。有限体积的线性独立不能保证热力学独立；中心化还会消除任何标量部分。若 a=0，则任何允许组都必须含有同一能量方向，故都失败。"
+              },
+              "case-109": {
+                "situation": "对某候选组的一个固定非零向量，方差每站点分别沿两个无界允许长度子序列趋于1和2。",
+                "answer": "该候选组不满足条款3。没有关于全部其他候选组的信息时，不能据此直接否定整个 property。",
+                "reason": "若沿整个 S 存在极限，则每个趋于无穷的允许子序列必须有同一极限。1与2不同，因此不存在所要求的 c，即使两个子序列极限都严格正也不能通过。不能通过选择其中一个子序列来修复该组。"
+              },
+              "case-110": {
+                "situation": "长度 L=7 是允许长度，且已达到所讨论密度展开的阈值。",
+                "answer": "R_7=floor(7/2)=3，D_7 只含 r=0、1、2 三项；余项的平方范数界为 K·rho^3。",
+                "reason": "半径条件是 0≤r<R_L，因而局部矩阵分别作用于1、3、5个有序连续站点，并经 J_7 压缩。准确的界是 ||Qhat_7/7−E_7(D_7)||²_{2,7}≤K·rho^3；若讨论未平方的范数，则相应为 sqrt(K)·rho^{3/2}。r=3 不参与 D_7，余项仍可以支撑整个七站点环。"
+              },
+              "case-111": {
+                "situation": "取无约束周期链，d=3，Z=diag(−1,0,1)，并令 Q_{a,L}=∑_{j=0}^{L−1}Z_j Z_{j+a+1}，其中 a=0,...,n，H=Q0；允许长度集是任意无界正整数子集。",
+                "answer": "这些族对每个 n≥1 都构成合格组，因而这个 H 满足 property。可以取共同阈值 B=2n+4、rho=1/2、共同界 K=(4/9)·2^{n+1}；交换阈值可取 Bc=0。",
+                "reason": "所有算符均为实对角矩阵，在所有长度自伴且精确交换，包括发生指标重合的短链。对方向 a，置 s=a+1，只在半径 r=s 使用中心站点0与站点s上的 Z⊗Z 密度，其余半径密度为零；当 r≥floor(L/2) 时也可把该代表置零。固定半径的代表最终恒定，故逐矩阵元收敛。L≥2n+4 时，s<floor(L/2)，且该密度的平移平均恰为 Q_{a,L}/L；此时迹为零、余项为零，非零密度的平方归一化范数为 (Tr(Z²)/3)²=4/9，满足所给共同指数界。对 L>2(n+1)，各方向的无向边集合互不重复，也没有反向重合；利用 Tr(Z)/3=0 和 Tr(Z²)/3=2/3，得到 τ_L(Q_{a,L}Q_{b,L})/L=(4/9)δ_ab。因此每个固定 v≠0 的极限方差为 (4/9)∑_{a=0}^n v_a²，有限且严格正。短链上的方向重合不影响这些最终条件。"
+              },
+              "case-112": {
+                "situation": "每个允许长度的物理空间均为 span{u^{⊗L}}，其中 ||u||=1；其余设定满足 Scope，包括固定有限 d≥2 和无界允许长度集。",
+                "answer": "该情形在适用范围内，但 property 为假；已经在 n=1 失败。",
+                "reason": "乘积向量在周期单站点平移下不变，所以其秩一物理投影与平移交换，物理空间也非零。每个物理算符都是一维空间上的标量，中心化后恒为零；所有组合的方差每站点均为零。各自伴族虽然可以取全零密度满足 QL，且彼此交换，却没有任何正极限方差方向，能量也不例外。这是范围内判别失败，而不是因为物理维数太小而被排除。"
+              },
+              "contrast": {
+                "situation": "使用 case-111 的组，固定任意 n≥1；在足够长的允许环上，其方差矩阵为 (4/9)I_{n+1}。",
+                "answer": "原命题的独立性成立：每个预先固定的非零实向量 v 都给出 c(v)=(4/9)||v||²>0。它不要求对随长度变化的非零向量序列也成立。",
+                "reason": "取 v_L=e_0/L，每个长度的向量都非零，但组合方差每站点为 4/(9L²)，趋于零。这与原命题完全相容，因为原命题先固定 v 再沿整个 S 取极限；不能把否定中的固定失败向量替换成长度依赖向量。",
+                "alternative": "容易误读成的相近命题是：对每个非零实系数向量序列 (v_L)_{L∈S}，组合 ∑_a(v_L)_a Q_{a,L} 的方差每站点都有有限严格正的极限。case-111 满足原命题，却被具体序列 v_L=e_0/L 否定，因此这个改写严格改变了量词和命题。这里没有为向量序列添加原材料不存在的归一化约束。"
+              }
+            },
+            "ambiguities": []
+          }
+        },
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAga8Q9k9uoHTeN6P+GoFSrA/zcMp\n6KH5R60Zc17LfwwxQAAAAQY3JpdGVyaW9uLXJldmlldwAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAECO1bPmKbe9Q9EYVOMxbwcXjEOAzg7WvYmiltKcncGTTFFSQp\nYoEvJJMtXFCsjKwo0QtlzalVU+OrwmXrOHgeEF\n-----END SSH SIGNATURE-----\n"
+      },
+      {
+        "payload": {
+          "stage": "blind",
+          "packet_id": "5f8e8c4f18d6549619db15260eacaf74e147f67d2ae155adb415a3e121e7652c",
+          "session": "01a29e38-4fae-7ab0-b8d0-63c9bdd6004a",
+          "model": "gpt-6.3-astra",
+          "answer": {
+            "packet_id": "5f8e8c4f18d6549619db15260eacaf74e147f67d2ae155adb415a3e121e7652c",
+            "applicable": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "atom",
+                    "text": "@H 是边界和模型参数取值均已固定的一维链族，S(@H) 为其允许长度集合，@H(L) 作用于该长度的物理空间 P(@H,L)。"
+                  },
+                  {
+                    "op": "atom",
+                    "text": "@H 的格点自由度可取目录中任一符合一般约定的类型，全链空间为相同格点空间的张量积，不同格点上的算符对易，采用目录规定的有序乘积基和算符放置约定。"
+                  },
+                  {
+                    "op": "atom",
+                    "text": "boundary(@H)=periodic。长度 L 的环上格点为 0,…,L−1，指标模 L，局部项对每个起点各计一次。短环上同址乘积按书写顺序相乘，多格点矩阵的放置要求取模后各格点仍互异。"
+                  },
+                  {
+                    "op": "forall",
+                    "name": "L",
+                    "domain": "S(@H)",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "or",
+                      "args": [
+                        {
+                          "op": "atom",
+                          "text": "@H 在长度 @L 无物理约束。"
+                        },
+                        {
+                          "op": "atom",
+                          "text": "@H 在长度 @L 的物理约束所选子空间在全链单格点右平移 U(@H,@L) 下不变。"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "op": "atom",
+                    "text": "@H 的相互作用范围任意，不附加有限程或统一范围上界。"
+                  },
+                  {
+                    "op": "atom",
+                    "text": "S(@H) ⊆ {1,2,3,…}。"
+                  },
+                  {
+                    "op": "forall",
+                    "name": "M",
+                    "domain": "Nat",
+                    "depends": [],
+                    "body": {
+                      "op": "exists",
+                      "name": "L",
+                      "domain": "S(@H)",
+                      "depends": [
+                        "H",
+                        "M"
+                      ],
+                      "body": {
+                        "op": "atom",
+                        "text": "@L ≥ @M。"
+                      }
+                    }
+                  },
+                  {
+                    "op": "forall",
+                    "name": "L",
+                    "domain": "S(@H)",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "atom",
+                      "text": "@H(@L) ∈ End(P(@H,@L)) 且 @H(@L)† = @H(@L)。"
+                    }
+                  },
+                  {
+                    "op": "exists",
+                    "name": "d",
+                    "domain": "Nat",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "and",
+                      "args": [
+                        {
+                          "op": "atom",
+                          "text": "2 ≤ @d < ∞，@H 的所有允许长度和所有格点共用固定空间 V(@H)=ℂ^@d，基按 |0⟩,…,|@d−1⟩ 排列。"
+                        },
+                        {
+                          "op": "forall",
+                          "name": "L",
+                          "domain": "S(@H)",
+                          "depends": [
+                            "H"
+                          ],
+                          "body": {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "全链空间 K(@H,@L)=(ℂ^@d)^{⊗@L}，模型指定的物理空间 P(@H,@L) 满足 1 ≤ dim P(@H,@L) ≤ @d^@L。"
+                              },
+                              {
+                                "op": "atom",
+                                "text": "模型固定 J(@H,@L):P(@H,@L)→K(@H,@L)，且 J(@H,@L)†J(@H,@L)=I_{P(@H,@L)}。"
+                              },
+                              {
+                                "op": "atom",
+                                "text": "Π(@H,@L)=J(@H,@L)J(@H,@L)† ∈ End(K(@H,@L))，且 [Π(@H,@L),U(@H,@L)]=0，其中 U(@H,@L) 为全链环形单格点右平移。"
+                              },
+                              {
+                                "op": "implies",
+                                "args": [
+                                  {
+                                    "op": "atom",
+                                    "text": "@H 在长度 @L 无物理约束。"
+                                  },
+                                  {
+                                    "op": "and",
+                                    "args": [
+                                      {
+                                        "op": "atom",
+                                        "text": "P(@H,@L)=K(@H,@L)。"
+                                      },
+                                      {
+                                        "op": "atom",
+                                        "text": "J(@H,@L)=id_{K(@H,@L)}，与其他允许长度是否有约束无关。"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "property": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "forall",
+                "name": "n",
+                "domain": "Nat",
+                "depends": [],
+                "body": {
+                  "op": "implies",
+                  "args": [
+                    {
+                      "op": "atom",
+                      "text": "@n ≥ 1。"
+                    },
+                    {
+                      "op": "exists",
+                      "name": "Q",
+                      "domain": "∏_{a=0}^{@n} ∏_{L∈S(@H)} Herm(P(@H,L))",
+                      "depends": [
+                        "H",
+                        "n"
+                      ],
+                      "body": {
+                        "op": "exists",
+                        "name": "Bc",
+                        "domain": "Nat",
+                        "depends": [
+                          "H",
+                          "n",
+                          "Q"
+                        ],
+                        "body": {
+                          "op": "and",
+                          "args": [
+                            {
+                              "op": "and",
+                              "args": [
+                                {
+                                  "op": "forall",
+                                  "name": "L",
+                                  "domain": "S(@H)",
+                                  "depends": [
+                                    "H"
+                                  ],
+                                  "body": {
+                                    "op": "atom",
+                                    "text": "@Q(0,@L)=@H(@L) ∈ Herm(P(@H,@L))。@Q 共含 @n+1 个自伴算符族，能量占第 0 个方向。"
+                                  }
+                                },
+                                {
+                                  "op": "forall",
+                                  "name": "a",
+                                  "domain": "{0,…,@n}",
+                                  "depends": [
+                                    "n"
+                                  ],
+                                  "body": {
+                                    "op": "exists",
+                                    "name": "B",
+                                    "domain": "Nat",
+                                    "depends": [
+                                      "H",
+                                      "n",
+                                      "Q",
+                                      "a"
+                                    ],
+                                    "body": {
+                                      "op": "exists",
+                                      "name": "K",
+                                      "domain": "Real_{>0}",
+                                      "depends": [
+                                        "H",
+                                        "n",
+                                        "Q",
+                                        "a"
+                                      ],
+                                      "body": {
+                                        "op": "exists",
+                                        "name": "rho",
+                                        "domain": "{x∈Real:0<x<1}",
+                                        "depends": [
+                                          "H",
+                                          "n",
+                                          "Q",
+                                          "a"
+                                        ],
+                                        "body": {
+                                          "op": "exists",
+                                          "name": "dens",
+                                          "domain": "∏_{r∈ℤ_{≥0}} ∏_{L∈S(@H)} End(V(@H)^{⊗(2r+1)})",
+                                          "depends": [
+                                            "H",
+                                            "n",
+                                            "Q",
+                                            "a",
+                                            "B",
+                                            "K",
+                                            "rho"
+                                          ],
+                                          "body": {
+                                            "op": "and",
+                                            "args": [
+                                              {
+                                                "op": "forall",
+                                                "name": "r",
+                                                "domain": "ℤ_{≥0}",
+                                                "depends": [],
+                                                "body": {
+                                                  "op": "exists",
+                                                  "name": "dlim",
+                                                  "domain": "End(V(@H)^{⊗(2@r+1)})",
+                                                  "depends": [
+                                                    "H",
+                                                    "n",
+                                                    "Q",
+                                                    "a",
+                                                    "dens",
+                                                    "r"
+                                                  ],
+                                                  "body": {
+                                                    "op": "atom",
+                                                    "text": "lim_{L→∞, L∈S(@H)} @dens(@r,L)=@dlim，在固定的有序乘积基中逐矩阵元收敛。此处固定 @r，极限针对压缩前的代表矩阵。"
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "op": "forall",
+                                                "name": "L",
+                                                "domain": "{l∈S(@H):l≥@B}",
+                                                "depends": [
+                                                  "H",
+                                                  "B"
+                                                ],
+                                                "body": {
+                                                  "op": "atom",
+                                                  "text": "E(@H,@L;X(@Q,@a,@L))=X(@Q,@a,@L) ∈ End(P(@H,@L))。这里 τ(@H,@L;Y)=Tr_{P(@H,@L)}(Y)/dim P(@H,@L)，X(@Q,@a,@L)=(@Q(@a,@L)−τ(@H,@L;@Q(@a,@L))I_{P(@H,@L)})/@L，T(@H,@L)=J(@H,@L)†U(@H,@L)J(@H,@L)，E(@H,@L;Y)=(1/@L)∑_{j=0}^{@L−1} T(@H,@L)^j Y T(@H,@L)^{−j}。"
+                                                }
+                                              },
+                                              {
+                                                "op": "forall",
+                                                "name": "L",
+                                                "domain": "{l∈S(@H):l≥@B}",
+                                                "depends": [
+                                                  "H",
+                                                  "B"
+                                                ],
+                                                "body": {
+                                                  "op": "forall",
+                                                  "name": "r",
+                                                  "domain": "{s∈ℤ_{≥0}:s<⌊@L/2⌋}",
+                                                  "depends": [
+                                                    "L"
+                                                  ],
+                                                  "body": {
+                                                    "op": "atom",
+                                                    "text": "‖ι(@H,@r,@L;@dens(@r,@L))‖²_{2,@L} ≤ @K·@rho^@r。这里 ι(@H,@r,@L;M)=J(@H,@L)† Embed(@r,@L;M) J(@H,@L)，Embed 将 M 按 −@r,…,@r 的顺序模 @L 放置于全链，其余格点作用为恒等。物理算符 Y 的 ‖Y‖²_{2,@L}=Tr_{P(@H,@L)}(Y†Y)/dim P(@H,@L)。"
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "op": "forall",
+                                                "name": "L",
+                                                "domain": "{l∈S(@H):l≥@B}",
+                                                "depends": [
+                                                  "H",
+                                                  "B"
+                                                ],
+                                                "body": {
+                                                  "op": "atom",
+                                                  "text": "‖X(@Q,@a,@L)−E(@H,@L;D(@H,@dens,@L))‖²_{2,@L} ≤ @K·@rho^{⌊@L/2⌋}，其中 D(@H,@dens,@L)=∑_{s∈ℤ,0≤s<⌊@L/2⌋} ι(@H,s,@L;@dens(s,@L)) ∈ End(P(@H,@L))。X 为该方向中心化后除以 @L 的物理算符，E 为物理平移平均，平方范数为物理归一化 Hilbert–Schmidt 平方范数。余项可支撑在整个环上。"
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "op": "forall",
+                              "name": "L",
+                              "domain": "{l∈S(@H):l≥@Bc}",
+                              "depends": [
+                                "H",
+                                "Bc"
+                              ],
+                              "body": {
+                                "op": "forall",
+                                "name": "a",
+                                "domain": "{0,…,@n}",
+                                "depends": [
+                                  "n"
+                                ],
+                                "body": {
+                                  "op": "forall",
+                                  "name": "b",
+                                  "domain": "{0,…,@n}",
+                                  "depends": [
+                                    "n"
+                                  ],
+                                  "body": {
+                                    "op": "atom",
+                                    "text": "[@Q(@a,@L),@Q(@b,@L)]=0 ∈ End(P(@H,@L))，即在该物理空间上精确对易。"
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "op": "forall",
+                              "name": "v",
+                              "domain": "Real^{@n+1}∖{0}",
+                              "depends": [
+                                "n"
+                              ],
+                              "body": {
+                                "op": "exists",
+                                "name": "c",
+                                "domain": "Real_{>0}",
+                                "depends": [
+                                  "H",
+                                  "n",
+                                  "Q",
+                                  "v"
+                                ],
+                                "body": {
+                                  "op": "atom",
+                                  "text": "令 A(L)=∑_{a=0}^{@n} @v(a)@Q(a,L) ∈ Herm(P(@H,L))，τ(@H,L;Y)=Tr_{P(@H,L)}(Y)/dim P(@H,L)。则 lim_{L→∞, L∈S(@H)} τ(@H,L;(A(L)−τ(@H,L;A(L))I_{P(@H,L)})²)/L = @c，且 0<@c<∞。向量 @v 在取全体允许长度上的极限前固定。"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "negation": "在 applicable(H) 成立的前提下，¬property(H) 等价于存在一个固定整数 n≥1，使得对每个定义在全部 S 上的 n+1 元自伴物理算符族 Q=(Q₀,…,Qₙ) 和每个 Bc∈ℕ，至少出现以下一种失败。① Q₀≠H，或存在 a∈{0,…,n} 使 QL(Qₐ) 不成立。后者意味着对任意候选 B∈ℕ、K>0、0<ρ<1 及全部半径和允许长度上的代表矩阵族，至少有一个固定半径的代表矩阵无逐项极限，或某个 L∈S、L≥B 的中心化单位长度算符不满足平移平均等式，或某个这样的 L 和 0≤r<⌊L/2⌋ 的压缩密度平方范数超过 Kρʳ，或某个这样的 L 的余项平方范数超过 Kρ^{⌊L/2⌋}。② 存在 L∈S、L≥Bc 及 a,b∈{0,…,n} 使物理空间上的对易子非零。③ 存在一个可依赖于该组 Q、但不随 L 改变的 v∈ℝ^{n+1}∖{0}，使 A(L)=∑ₐvₐQₐ(L) 的 V_L=Tr_phys((A(L)−τ_L(A(L))I_L)²)/(L dim P_L) 沿整个 S 没有有限严格正的极限。精确地说，对每个 c∈ℝ_{>0} 均存在 ε>0，使对每个 M∈ℕ 均存在 L∈S、L≥M 且 |V_L−c|≥ε。特别地，证明某个 n 下所有满足前两条的组均有这样的失败方向就足够，包括根本不存在满足前两条的组的情形。仅否定一个候选组通常不够。若适用前提失败，只能判定超出适用范围。",
+            "probes": {
+              "case-106": {
+                "situation": "对每个整数 k≥1 都存在一组合格方向，先按含能量共 2k 个方向理解，再按另有 2k 个方向理解。",
+                "answer": "两种情形都足以推出 property。第一种每组有 2k−1 个额外方向，第二种有 2k 个额外方向。",
+                "reason": "给定 n≥1，第一种取 k=⌈(n+1)/2⌉，第二种取 k=⌈n/2⌉。保留能量和任意 n 个额外方向即可。准局域性和共同阈值上的对易性由原组继承，子组任一非零实系数向量在删去的坐标补零后仍是原组的非零向量。最小 k=1 时两种情形分别给出总数 2 和 3。不同 n 不需要共享同一组。"
+              },
+              "case-107": {
+                "situation": "存在固定 n≥1，对每组满足第 1、2 条的候选 Q，均有一个固定于该组的非零实向量 v，使相应单位格点方差趋于零。",
+                "answer": "在适用范围内足以否定 property。",
+                "reason": "对该 n，任一满足前两条的组均违反第 3 条，因而不存在合格组。量词为对每个候选组存在一个失败向量，无须所有组共享同一个 v。零极限排除了任何严格正的极限。即使前两条没有共同见证，结论仍成立。"
+              },
+              "case-108": {
+                "situation": "候选组在每个允许环上均线性无关，但某个固定方向 a 满足 ‖Q̂ₐ,L‖_{2,L}=o(√L)。",
+                "answer": "该组不满足热力学独立性。通常不足以否定整个 property。若该方向是能量，则在适用范围内可直接否定 property。",
+                "reason": "取固定非零实向量 v=eₐ。由于算符自伴，V_L(Qₐ)=‖Q̂ₐ,L‖²_{2,L}/L=o(1)。有限环上的线性无关不能保证极限严格正。若 a=0，所有合格组都必须包含这个相同的能量族，否则仍可能另选额外方向。"
+              },
+              "case-109": {
+                "situation": "同一候选组的同一个固定非零实向量，在两条无界允许长度子列上产生的单位格点方差分别趋于 1 和 2。",
+                "answer": "该候选组不满足第 3 条。仅凭这一组的信息通常无法否定整个 property。",
+                "reason": "沿全部 S 的极限若存在，两条趋向无穷的子列必须有相同极限。两个子列极限各自有限且严格正仍不足够。若失败组合仅为非零倍的能量，则所有候选组共有该障碍，可否定 property。"
+              },
+              "case-110": {
+                "situation": "允许长度 L=7 已达到该方向准局域展开的阈值 B。",
+                "answer": "R₇=3，D₇ 仅含 r=0、1、2 三项，余项满足 ‖X₇−E₇(D₇)‖²_{2,7}≤Kρ³。",
+                "reason": "半径条件是 0≤r<⌊7/2⌋，对应的局部矩阵分别作用在 1、3、5 个格点上。半径 3 的矩阵不进入 D₇。余项指数使用 R₇，且该上界针对平方范数。"
+              },
+              "case-111": {
+                "situation": "取无约束的周期三维格点链，S 为任意无界允许正长度集合，Z=diag(−1,0,1)，Qₐ,L=∑_{j=0}^{L−1}ZⱼZ_{j+a+1}，0≤a≤n，H=Q₀。",
+                "answer": "该模型在适用范围内满足 property。任意固定 n≥1 均可使用所给组，共同阈值可取 B=Bc=2n+4，ρ=1/2，K=2^{n+1}。每个非零实向量 v 的方差极限为 (4/9)∑ₐvₐ²。",
+                "reason": "全链为物理空间，J=id。所有算符均为实对角矩阵，短环的同址因子按规则得到 Z²，故各长度均自伴且对易。固定 a 并令 s=a+1，仅取半径 r=s 的代表矩阵非零，在局部区间 −s,…,s 的位置 0 和 s 放置 Z，其余位置放置恒等。代表矩阵可与 L 无关，故各固定半径均有极限。L≥2n+4 时 s<⌊L/2⌋，各项迹为零，X_L=Qₐ,L/L 正好等于该密度的平移平均，具有平移不变性且余项为零。非零密度的平方范数为 (Tr(Z²)/3)²=4/9≤Kρˢ。此时所有距离 1,…,n+1 均严格小于 L/2，不同的起点和所选距离给出不同无序格点对。两个不同格点对的乘积至少有一个格点仅出现一个 Z，由 Tr(Z)=0 和乘积迹分解得到交叉迹为零。因此 τ_L(Qₐ,L Q_b,L)/L=(4/9)δₐᵦ，所求极限有限严格正。若未给出 S 的无界性，则仍须先确认这一适用前提。"
+              },
+              "case-112": {
+                "situation": "每个允许长度的物理子空间均为 span{u^{⊗L}}，‖u‖=1，采用对应的等距嵌入。",
+                "answer": "一维物理空间本身符合非零空间和平移不变约束要求。若其余适用前提成立，则 property 为假，n=1 已失败。",
+                "reason": "u^{⊗L} 在单格点平移下不变，故其秩一投影与平移对易。固定格点维数 d≥2 不要求物理空间维数也至少为 2。一维物理空间上的每个自伴算符都是实标量乘物理恒等，中心化后恒为零，故能量方向 v=e₀ 的单位格点方差恒为零，任何组都无法满足第 3 条。若 S 有界、边界非周期或其他适用前提失败，则属于范围外。"
+              },
+              "contrast": {
+                "situation": "取 S={1,2,…}，周期 d=2 链，物理子空间为 span{|0⟩^{⊗L},|1⟩^{⊗L}}，J_L 为自然嵌入。令 Z=diag(1,−1)，H_L=J_L†(∑ⱼZⱼ)J_L/√L。每个 n 可选 Qₐ,L=(a+1)H_L，0≤a≤n。",
+                "answer": "相近命题对该模型成立，原 property 为假。原判据甚至不存在 n=1 的合格组。",
+                "reason": "物理投影与平移对易，物理平移为恒等。H_L 在所给物理基中为 √L·diag(1,−1)。各候选方向精确对易，单位格点方差为 (a+1)²。其准局域见证可取 B=2、ρ=1/2、K=(a+1)²，仅半径零的代表矩阵为 (a+1)Z/√L，逐项趋于零，平移平均精确给出中心化算符除以 L。由此任意 n 均满足相近命题。对原判据，任一与 H_L 在充分大长度上对易的自伴 Q₁,L 在此非简并能量基中必为对角矩阵，故 Q̂₁,L=t_L H_L，t_L∈ℝ。若独立性成立，取 v=(0,1) 与 (1,1) 可知 t_L² 和 (1+t_L)² 均有有限极限，其差使 t_L 收敛到某个 t∈ℝ。再取固定 v=(−t,1)，单位格点方差 (t_L−t)² 趋于零，矛盾。",
+                "alternative": "保留任意 n、准局域性和精确对易要求，将第 3 条改为仅要求每个单独方向 Qₐ 的单位格点方差具有有限严格正极限，即只检验各坐标向量 eₐ。"
+              }
+            },
+            "ambiguities": [
+              {
+                "location": "公式中 ℕ 的起点以及阈值 B、Bc 和无界性检验参数 M 的取值域。",
+                "reading_a": "本次采用 ℕ={0,1,2,…}，逻辑树中的 Nat 按此解释，n 另受 n≥1 限制，允许长度另受正整数限制。",
+                "reading_b": "ℕ={1,2,3,…}，阈值和无界性检验参数也从 1 开始。",
+                "impact": "第二种读法排除取零的阈值和 M，但所有允许长度均为正，零阈值可换成 1，M=0 的无界性要求由 M=1 推出。两种读法不改变判据真值，半径在两种读法下均明确从 0 开始。"
+              }
+            ]
+          }
+        },
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAga8Q9k9uoHTeN6P+GoFSrA/zcMp\n6KH5R60Zc17LfwwxQAAAAQY3JpdGVyaW9uLXJldmlldwAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEDSvitvBnMO74cGplu5sAjz8eHEdlPLhWEWQgIlB7sJzoxvKO\nclGice5yYdCkwZl0rq5pgAulyBfEgmY9wk6wcJ\n-----END SSH SIGNATURE-----\n"
+      }
+    ],
+    "impact": {
+      "previous": null,
+      "changed_sections": [
+        "Criterion condition",
+        "Scope"
+      ],
+      "registrations": {},
+      "model_definitions": {},
+      "clauses": [
+        1,
+        2,
+        3
+      ]
+    },
+    "audit": {
+      "review_id": "654c392fe749fc00b30184db76cc7d322272ef7514549addb9adbe4fb01dda4b",
+      "session": "01a29e3a-b4bb-70b0-bb05-7c282f65d7b7",
+      "model": "gpt-6.2-astra",
+      "checks": {
+        "applicable": {
+          "status": "match",
+          "location": "Scope 设定表及前提 1–4。两份冻结回答的 applicable.body。",
+          "evidence": "固定模型、参数和周期边界后，两边都要求 S 是无界正整数集，每个 H_L 在指定物理空间上自伴，所有站点和长度共用有限维 V=ℂᵈ、d≥2。每个长度都须有非零物理空间、模型指定的等距 J_L 及与 U_L 对易的像投影。无约束时逐长度取全空间和恒等嵌入，允许有约束与无约束的长度混合。两边均使用目录的一般张量积约定，均允许任意相互作用范围。左侧把无界性并入 [5]、把固定维数放在 [7]，右侧分别放在 [6]、[8]。重排合取后选出的链族相同。"
+        },
+        "property": {
+          "status": "match",
+          "location": "Criterion condition 首式、Additive quasilocality、Positive limiting variance per site、Thermodynamic independence、Counting additional conserved quantities 条款 1–3。",
+          "evidence": "两边对每个 n≥1 各选一组全 S 上的 n+1 个自伴族，Q₀ 在每个长度等于 H。对每个方向，以 X=(Q−τ(Q)I)/L 检查四件事：固定 r 的压缩前代表逐项收敛；尾部 E_L(X)=X；所有使用的层满足 ‖ι(d_{r,L})‖²≤Kρʳ；以 D_L 为这些压缩层之和，有 ‖X−E_L(D_L)‖²≤Kρ^{⌊L/2⌋}。两边均在一个组阈值以后逐长度精确检验每一对对易子，含 a=0 的能量守恒。最后，左侧先中心化各方向再组合，右侧先组合再中心化。由 τ 的线性，这两者逐长度相等，平方、取物理归一化迹、除以 L 后，对每个固定非零实 v 得到同一全 S 极限。"
+        },
+        "negation": {
+          "status": "match",
+          "location": "两份冻结回答的 negation，正文 Charges_n 条款 1–3 及 PositiveVariance。",
+          "evidence": "在适用域内，否定为存在一个 n≥1 对所有候选组均失败。会话 1 先筛出 Q₀=H、逐方向 QL 且最终两两对易的组，再要求每组有固定失败向量。会话 2 遍历每个 Q、B_c，列出能量等式或 QL 失败、尾部存在非零对易子、或存在失败向量。若前两条有见证，代入见证阈值即只剩方差失败；若没有，筛出的集合为空。QL 的否定对每套 B,K,ρ,d 都允许有某个 r 无代表极限、某个尾长不平移不变、某个尾长及所用半径超界、或某个尾长余项超界。两会话对方差失败都给出 ∀c>0 ∃ε>0 ∀M ∃L∈S，L≥M 且 |V_L−c|≥ε。v 可随组选择但固定于取极限之前。能量方差失败已足以排除条款 3，即使满足前两条的组存在。"
+        },
+        "scope": {
+          "status": "match",
+          "location": "Scope 两列表及 1–4；catalog/terms.md 的 chainFamily、catalog/sites.md 一般约定、catalog/boundaries.md 的 periodic。",
+          "evidence": "Input 指一个固定参数点和边界的链族。On-site 的 Any 受目录一般约定及前提 3 限制，使用相同张量因子、固定有序基、异址算符对易。周期边界对每个起点计一次，短环同址因子按书写顺序相乘，多站点矩阵要求取模后位置互异。相互作用范围任意。前提 1 排除有界 S，前提 2 在每个允许短环也要求 H_L 自伴，前提 3 固定 d≥2，前提 4 逐长度检查非零、等距、像空间平移不变及无约束时的恒等嵌入。两份均如此。前提 4 没有要求物理维数至少为二，也没有预设 H_L 在每个短环平移不变。"
+        },
+        "symbols": {
+          "status": "match",
+          "location": "chainFamily、sites.md 的 Sites and basis / Site operators、periodic、正文从 Let H 至 Charges_n。",
+          "evidence": "H、长度 L（目录写 N）、允许集 S 和模型参数点来自 chainFamily；格点、d、V、乘积基、站点放置及全链恒等来自 sites.md，取模及平移回绕来自 periodic。S_B 由正文以 L≥B 截取。物理空间 P(H,L)=H.phys[L]、物理恒等 I_L、等距 J_L、Π_L=J_LJ_L†、整环右移 U_L 及 T_L=J_L†U_LJ_L 由设定与前提 4 给出；T_L^L=I_L 由像空间不变和 U_L^L=I 得出。τ、帽号、‖·‖₂,L、E_L 分别是物理归一化迹、中心化、对应 HS 范数和用 j=0,…,L−1 的共轭平均。r、𝒜_r=End(V^{⊗(2r+1)})、R_L、Embed、ι 见 Local matrices。A、X_L、B、K、ρ、dens[r,L]=d_{r,L}、dlim=d_r、D_L 和 QL 见单族定义。V_L、有限正数 c、非零实系数 v 和 Independent 见方差与独立性定义。Q、a,b、B_c、Charges_n 见计数条款，m=n+1 包含能量。Herm 是自伴算符的集合，† 是伴随，[A,B]=AB−BA。两会话的 Nat 采用含零约定，正文另以 n≥1、L 为正、r≥0 分别限定。"
+        },
+        "uniformity": {
+          "status": "match",
+          "location": "Criterion condition 第二段、QL 四行、Independent、Charges_n 末段及 Scope 1。",
+          "evidence": "次序为给定 H，对每个正 n 重选 Q、B_c，对每个 a 选整套 (B,K,ρ,d)，然后检验所有固定半径的极限及所有尾长的界。K、ρ 对同一方向的 L,r 统一，层代表可以随 L 变，固定半径的极限不能随 L 变。有限个方向的阈值与 B_c 可取最大值，无须跨 n 统一或嵌套。v 在全 S 的极限之前选定，c 在 v 之后选定。S 无界使每个有限阈值的尾集仍无界；固定 r 在 L≥2r+2 时一定进入截断，故也不能永久跳过某层。短链可补零的是额外方向，Q₀=H 始终逐长度成立。"
+        },
+        "label": {
+          "status": "match",
+          "location": "Title and summary 的 Label: integrable，Sources and rationale 末段，指定文献 v1 第 IV 节。",
+          "evidence": "两份重建均检验任意大的有限组、精确尾部对易及全部固定非零实组合的正极限方差。标签是项目对通过此检验的命名。文献讨论短程体系在热力学极限有无限多个局域守恒量的刻画，并明确区分守恒量无限与足以指定本征态。它提供标签动机，没有给出本项目准局域、物理压缩、非嵌套有限组判据与求全谱等价的定理。[指定版本第 IV 节末段](https://arxiv.org/pdf/2411.02163v1#page=4)"
+        },
+        "structure:applicable.body.args[3]": {
+          "status": "match",
+          "location": "左右 applicable [3]，Scope 的 Physical constraint 行及前提 4 末句。",
+          "evidence": "左把约束条件写在一个原子内，右对 L∈S(H) 逐项作无约束或像空间平移不变的析取。两者均用模型指定空间；无约束长度的整空间自动不变。",
+          "left_to_right": "任取允许 L。无约束时取右侧第一支；有约束时由左侧平移条件取第二支。同一环的约束无需在别的长度出现。",
+          "right_to_left": "收集每个允许长度的析取。第一支依前提 4 给出全空间及恒等嵌入，第二支给出该长度的平移不变物理空间，恰满足左侧设定。"
+        },
+        "structure:applicable.body.args[5]": {
+          "status": "different",
+          "location": "左 applicable [5]；右 [5]，另见右 [6]；Scope 1。",
+          "evidence": "单看同名路径，左要求 S⊆正整数且 ∀M∈Nat ∃L∈S(H) 满足 L≥M，L 可依赖 H,M；右 [5] 只要求 S⊆正整数。S={2} 通过右 [5]，却不能给左侧 M=3 提供见证。完整右树把缺少的量词放在 [6]，故两份对整条 Scope 1 的读法一致。"
+        },
+        "structure:applicable.body.args[6].domain": {
+          "status": "different",
+          "location": "左 applicable [6] 的 ∀L∈H.S；右 [6] 的 ∀M∈Nat；Scope 1、2。",
+          "evidence": "左的元素是要检验 H_L 的实际环长，右的元素是寻找 L≥M 的比较下界。取 S={2,4,6,…}，M=3 是右侧合法输入，左侧没有 H₃ 待检。对应于左长度域的是右 [7]，对应于右下界域的是左 [5] 内层。"
+        },
+        "structure:applicable.body.args[6].depends": {
+          "status": "different",
+          "location": "左 applicable [6] 的 depends=[H]；右 [6] 的 depends=[]。",
+          "evidence": "左侧全称域 S(H) 会随模型变化，例如偶长度模型有 L=2，奇长度模型没有。右侧 M 的自然数域对两个模型完全相同；依赖 H,M 的是其后选择的实际长度。两种依赖附在不同职责的变量上。重新对齐前提后，右 [7] 的长度域依赖 H，左 [5] 中对 M 的枚举也遍历全部 Nat。"
+        },
+        "structure:applicable.body.args[6].body": {
+          "status": "different",
+          "location": "左 applicable [6] 内的自伴原子；右 [6] 内的 ∃L∈S(H)，L≥M。",
+          "evidence": "左对已经给出的 L 核验 H_L 是物理空间上的算符且 H_L†=H_L。右对给出的 M 寻找依赖 H,M 的长度，无须在这个子树检查 H_L 的矩阵。取 S 为所有正整数、H_L=iI_L，右对每个 M 有 L=max(1,M)，左每个长度都失败。反向例为 S={2}、H₂=0，左自伴而右在 M=3 失败。完整两树均拒绝这两个输入。"
+        },
+        "structure:applicable.body.args[7]": {
+          "status": "different",
+          "location": "左 applicable [7] 的前提 3；右 [7] 的前提 2；另见右 [8] 与左 [6]。",
+          "evidence": "左断言所有长度和站点共有固定有限 d≥2、V=ℂᵈ 和目录乘积基。右对每个 L∈S(H) 检验 H_L 在 P(H,L) 上自伴。固定 d=2、全空间、H_L=iI 的周期族满足左侧这个原子，却违反右侧自伴条件。完整左树在 [6] 排除它，完整右树在 [8] 另行要求固定 d。"
+        },
+        "structure:applicable.body.args[8]": {
+          "status": "match",
+          "location": "左 applicable [8] 在 [7] 已给定 d 的作用域；右 [8] 以 ∃d 开头；Scope 3–4。",
+          "evidence": "右把左侧已知的格点维数和逐长度嵌入合写。d 由模型的 V 唯一确定；内层全称域始终为 S(H)。各长度均比较全空间、非零维数界、指定 J 的等距性、Π 的定义及对易性、无约束时的两个等式。",
+          "left_to_right": "取 d=H.d。左 [7] 给出 d 的界、公共有序基和 K_L=V^{⊗L}；左 [8] 对任意 L 给出 0<dim P_L≤d^L、J†J=I、Π=JJ† 及 [Π,U]=0。无约束蕴含的结论拆为 P_L=K_L 与 J_L=id，构成右侧全子树。",
+          "right_to_left": "由 V(H)=ℂᵈ 得 d=dim V(H)，消去存在变量并恢复左 [7]。逐 L 合并右侧空间维数与等距原子，保留投影对易等式，将无约束分支的两个等式合写，即左 [8]。两边都不能另选嵌入以修复一个坏长度。"
+        },
+        "structure:property.body.depends": {
+          "status": "match",
+          "location": "property 最外层 ∀n；Criterion condition 首式。",
+          "evidence": "左列 H，右为空。给定任何 H 都遍历整个 Nat，筛选条件均为 n≥1。",
+          "left_to_right": "给右侧任意正 n，在同一 H 的左侧代入这个 n，取其合格组。",
+          "right_to_left": "固定左侧 H 后，右侧对任意正 n 的实例都可使用；若某个 n 失败，它在两域中是同一个反例。"
+        },
+        "structure:property.body.body.args[1].domain": {
+          "status": "match",
+          "location": "Charges_n 的 ∃Q 及自伴族定义。",
+          "evidence": "H.phys[L]=P(H,L)，H.S=S(H)。两积域均含每个 0≤a≤n、每个允许 L 的一个自伴矩阵。",
+          "left_to_right": "令 Q右(a,L)=Q左[a,L]，完整保留短链分量和物理空间。",
+          "right_to_left": "把右侧函数按 (a,L) 列成数组；每项原已自伴，得到左侧积域中的见证。"
+        },
+        "structure:property.body.body.args[1].body.body.args[0].args[0]": {
+          "status": "match",
+          "location": "Charges_n 条款 1 的 Q₀=H；右树逐 L 等式。",
+          "evidence": "两族同以 S 为定义域，Q 的积域已保证恰有 n+1 个自伴方向。右侧全称覆盖所有短链。",
+          "left_to_right": "在任意 L∈S 对族等式取分量，得 Q(0,L)=H(L)；自伴性来自积域和 Scope 2。",
+          "right_to_left": "右侧在公共定义域的每个分量相等，按函数外延性得 Q₀=H。"
+        },
+        "structure:property.body.body.args[1].body.body.args[0].args[1].domain": {
+          "status": "match",
+          "location": "条款 1 的 ∀a∈{0,…,n}。",
+          "evidence": "两个省略号均含两端，方向 0 也须通过 QL。",
+          "left_to_right": "对右侧任一 a，取左侧同一整数 a 的 QL 见证。",
+          "right_to_left": "从 a=0 至 n 逐一使用右侧见证，覆盖左侧全域。"
+        },
+        "structure:property.body.body.args[1].body.body.args[0].args[1].depends": {
+          "status": "match",
+          "location": "条款 1 的方向变量 a，左列 H,n,Q，右列 n。",
+          "evidence": "在已选的组内，H 和 Q 影响被检查的算符，不筛选索引；两边总是检查 n+1 个方向。",
+          "left_to_right": "给定 H,n,Q 后，任取右侧索引 a，直接调用左侧同组同索引的结论。",
+          "right_to_left": "左侧遍历的每个 a 只需满足 0≤a≤n，故都可代入右侧，后续见证仍可依赖 H,n,Q,a。"
+        },
+        "structure:property.body.body.args[1].body.body.args[0].args[1].body.body.depends": {
+          "status": "match",
+          "location": "QL 的 ∃K>0，在 ∃B 之后。",
+          "evidence": "左允许 K 显式引用 B，右只列 p=(H,n,Q,a)。B 也是按 p 选的存在见证，中间没有全称量词。",
+          "left_to_right": "对每个 p 固定一套成功见证，令 B′(p)=B(p)，K′(p)=K(p,B(p))，继续使用同套 ρ、代表及界。",
+          "right_to_left": "令左侧 K(p,B) 在选定 B 时取 K′(p)，即可恢复相同的正数和所有不等式。"
+        },
+        "structure:property.body.body.args[1].body.body.args[0].args[1].body.body.body.domain": {
+          "status": "match",
+          "location": "QL 的 ∃ρ，原文 0<ρ<1。",
+          "evidence": "实开区间与由两个严格不等式定义的集合逐元素相等。",
+          "left_to_right": "原样取左侧 ρ；属于开区间即满足右侧两个不等式。",
+          "right_to_left": "由 ρ 为实数、0<ρ 且 ρ<1 得其属于左侧开区间，指数界保持。"
+        },
+        "structure:property.body.body.args[1].body.body.args[0].args[1].body.body.body.depends": {
+          "status": "match",
+          "location": "QL 的 ∃ρ，左列 B,K，右省略 B,K。",
+          "evidence": "对 p=(H,n,Q,a)，B,K,ρ 是同一套见证的三个坐标，均在检验 L,r 之前选定。",
+          "left_to_right": "把已选 B(p)、K(p,B(p)) 代入左侧 ρ，所得 ρ′ 仅以 p 为输入；沿用原代表及三个常数的数值。",
+          "right_to_left": "在左侧取右侧选定的 B,K，再取 ρ′(p)，忽略允许引用的 B,K。"
+        },
+        "structure:property.body.body.args[1].body.body.args[0].args[1].body.body.body.body.domain": {
+          "status": "match",
+          "location": "QL 的代表数组 (d_{r,L})、Local matrices。",
+          "evidence": "左已定义 Nat={0,1,…}，V(H)=ℂ^{H.d}。两数组均对所有非负半径和所有允许长度取压缩前的完整局部矩阵，含该长度未使用的分量。",
+          "left_to_right": "逐 (r,L) 将左侧矩阵按同一有序乘积基放入右侧数组，维数及嵌入均相同。",
+          "right_to_left": "将 V(H) 展开为 ℂ^{H.d} 后逐项取回矩阵，包含 r≥R_L 的原值也可照取。"
+        },
+        "structure:property.body.body.args[1].body.body.args[0].args[1].body.body.body.body.body.args[0].domain": {
+          "status": "match",
+          "location": "QL 第 1 行 ∀r≥0。",
+          "evidence": "左侧 Nat 的明示定义和右侧 ℤ_{≥0} 均包含 0，也都没有随当前环长截断。",
+          "left_to_right": "给定右侧非负整数 r，在左侧以同一 r 取极限矩阵。",
+          "right_to_left": "枚举左侧 Nat 中任意 r，由右侧同一 r 的收敛结论得到实例。"
+        },
+        "structure:property.body.body.args[1].body.body.args[0].args[1].body.body.body.body.body.args[0].depends": {
+          "status": "match",
+          "location": "QL 第 1 行的全称半径；左列至 dens 的前置数据，右为空。",
+          "evidence": "代表数组先选定，之后须检验每个固定半径。多列前置数据没有把半径域变成可选子集。",
+          "left_to_right": "固定同一套数据，对右侧给出的任意 r 使用左侧该 r 的代表极限。",
+          "right_to_left": "把左侧所列前置数据固定后，任意待检 r 均在右侧全称域；某层不收敛会同时否定这套见证。"
+        },
+        "structure:property.body.body.args[1].body.body.args[0].args[1].body.body.body.body.body.args[0].body.domain": {
+          "status": "match",
+          "location": "QL 第 1 行的 ∃d_r∈𝒜_r。",
+          "evidence": "两侧的 dlim 都在 (2r+1) 个格点的全矩阵空间，约束链上也使用同一压缩前空间。",
+          "left_to_right": "用 V(H)=ℂ^{H.d} 识别张量因子，左侧极限矩阵的每个基底矩阵元直接给出右侧矩阵元。",
+          "right_to_left": "作逆向的同基识别，所得矩阵属于左侧 End 空间，逐项收敛式不变。"
+        },
+        "structure:property.body.body.args[1].body.body.args[0].args[1].body.body.body.body.body.args[0].body.depends": {
+          "status": "match",
+          "location": "QL 第 1 行的极限见证 dlim；右侧省略 B,K,ρ。",
+          "evidence": "对已给的 S、代表数组及固定 r，每个复矩阵元沿 S 的极限若存在则唯一。阈值和范数界不能改变其值。",
+          "left_to_right": "把 dlim′ 定义为这行代表逐项所得的极限，等于左侧见证，不需引用 B,K,ρ。",
+          "right_to_left": "左侧允许列出更多前置数据，仍取右侧唯一极限矩阵即可。若任一矩阵元不收敛，两侧都无此见证。"
+        },
+        "structure:property.body.body.args[1].body.body.args[0].args[1].body.body.body.body.body.args[1].domain": {
+          "status": "match",
+          "location": "QL 第 2 行 E_L(X_L)=X_L 的长度域。",
+          "evidence": "两式均展开 S_B={L∈S(H) 且 L≥B}，包含等于阈值的允许长度。",
+          "left_to_right": "将右侧 l 代作左侧 L，取得同一物理平移平均等式。",
+          "right_to_left": "每个左侧 L 也满足右侧的成员条件，故取 l=L 即可。"
+        },
+        "structure:property.body.body.args[1].body.body.args[0].args[1].body.body.body.body.body.args[1].depends": {
+          "status": "match",
+          "location": "QL 第 2 行的 ∀L；右侧 depends=[H,B]。",
+          "evidence": "给定方向的见证后，尾部只由 S(H)、B 决定。X 仍用已选 Q_a，E 仍用模型的 J 和 U。",
+          "left_to_right": "在任意右侧尾长使用左侧同一长度的等式，无须从 K、ρ 或代表数组计算 L。",
+          "right_to_left": "固定左侧列出的全部数据，右侧覆盖其每个 L≥B 的允许环，故同一不变性检验成立。"
+        },
+        "structure:property.body.body.args[1].body.body.args[0].args[1].body.body.body.body.body.args[2].domain": {
+          "status": "match",
+          "location": "QL 第 3 行压缩层界的外层长度域。",
+          "evidence": "两边先取 S_B 中任意允许长度，再依该长度取半径。",
+          "left_to_right": "给定右侧 l≥B、l∈S，在左侧令 L=l 即取得该环所有使用层的界。",
+          "right_to_left": "对左侧任意 L∈S_B 调用右侧 l=L，内层的截断 R_L 相同。"
+        },
+        "structure:property.body.body.args[1].body.body.args[0].args[1].body.body.body.body.body.args[2].depends": {
+          "status": "match",
+          "location": "QL 第 3 行外层 ∀L 的依赖。",
+          "evidence": "左侧多列组、方向、界常数和代表；这些决定被估计的量。允许的 L 仅由 H,B 确定。",
+          "left_to_right": "对右侧任一尾长，在已固定的左侧见证上取同一 L，即得到同一组逐层不等式。",
+          "right_to_left": "固定左侧所有前置数据，由右侧对整个 S_B 的断言覆盖其任一 L。两侧同一 (L,r) 超界会否定同一见证。"
+        },
+        "structure:property.body.body.args[1].body.body.args[0].args[1].body.body.body.body.body.args[2].body.domain": {
+          "status": "match",
+          "location": "QL 第 3 行的 0≤r<R_L，R_L=⌊L/2⌋。",
+          "evidence": "左侧 Nat 显含 0，右侧 s∈ℤ_{≥0} 已含下界。上界均严格，例如 L=7 只取 0、1、2。",
+          "left_to_right": "给定右侧 s，取 r=s，左侧的 Kρʳ 正是右侧所需上界。",
+          "right_to_left": "给定左侧 r，其非负及严格上界保证 s=r 在右域；照用同一压缩矩阵。"
+        },
+        "structure:property.body.body.args[1].body.body.args[0].args[1].body.body.body.body.body.args[2].body.depends": {
+          "status": "match",
+          "location": "QL 第 3 行内层全称半径；右侧 depends=[L]。",
+          "evidence": "在当前已固定的 L 上，半径域为 0,…,⌊L/2⌋−1。其成员资格与层值、ρ、K 无关。",
+          "left_to_right": "对右侧给定的 L,s，在左侧取同一对 (L,r=s)，代入原有见证。",
+          "right_to_left": "任取左侧要求的 (L,r)，只用 L 便可判定 r 属于右域，取得该层原不等式。"
+        },
+        "structure:property.body.body.args[1].body.body.args[0].args[1].body.body.body.body.body.args[3].domain": {
+          "status": "match",
+          "location": "QL 第 4 行余项估计的长度域。",
+          "evidence": "两边均在每个 L∈S、L≥B 检验整环余项，指数取该环的 R_L。",
+          "left_to_right": "把右侧 l 代入左侧长度域，D_l 的和与 Kρ^{R_l} 均按同一 l 计算。",
+          "right_to_left": "左侧任意尾长取右侧 l=L，得到其所需的同一余项平方范数界。"
+        },
+        "structure:property.body.body.args[1].body.body.args[0].args[1].body.body.body.body.body.args[3].depends": {
+          "status": "match",
+          "location": "QL 第 4 行 ∀L 的依赖；右侧保留 H,B。",
+          "evidence": "给定 H,B 后检验的尾集已确定。余项仍由整套先选定的密度构造，不能按长度重选整套常数。",
+          "left_to_right": "对右侧任一尾长调用左侧原见证，逐层组成相同 D_L，再平均并与相同 X_L 相减。",
+          "right_to_left": "将左侧多列的参数固定为右侧见证的值，右侧的全尾集估计立刻覆盖左侧每一实例。"
+        },
+        "structure:property.body.body.args[1].body.body.args[1].domain": {
+          "status": "match",
+          "location": "Charges_n 条款 2 外层 ∀L∈S_{B_c}。",
+          "evidence": "两域均使用整组的对易阈值 B_c，与每个方向的 QL 阈值区分。",
+          "left_to_right": "右侧 l 是允许长度且 l≥B_c，故可代入左侧全部对易等式。",
+          "right_to_left": "令右侧 l 等于左侧任一 L∈S_{B_c}，所得等式在同一物理空间成立。"
+        },
+        "structure:property.body.body.args[1].body.body.args[1].depends": {
+          "status": "match",
+          "location": "条款 2 的长度依赖，左 H,n,Q,B_c，右 H,B_c。",
+          "evidence": "B_c 已可依赖 H,n,Q。它一旦选定，S_{B_c} 仅由 H,B_c 给出，n,Q 仍用于内层等式。",
+          "left_to_right": "保留所选阈值，对右域中任意 L 取左侧同一 L 的全部方向对。",
+          "right_to_left": "在已固定 n,Q 的左侧，右侧所有尾长的结论直接可用；两边对同一非零尾部对易子同时失败。"
+        },
+        "structure:property.body.body.args[1].body.body.args[1].body.domain": {
+          "status": "match",
+          "location": "条款 2，方向对的第一个索引 a。",
+          "evidence": "两种集合记法均为从 0 到 n 的所有整数，包括能量方向。",
+          "left_to_right": "在同一允许尾长取左侧 a 等于右侧 a，保留后续所有 b 的检验。",
+          "right_to_left": "右侧全部 a 遍历左侧要求的每个第一索引，可逐个取回。"
+        },
+        "structure:property.body.body.args[1].body.body.args[1].body.depends": {
+          "status": "match",
+          "location": "条款 2，∀a 的 depends。",
+          "evidence": "H,Q,B_c,L 不改变给定 n 的索引集。算符分量仍在当前尾长求值。",
+          "left_to_right": "固定右侧的 n,L,a，左侧在该 L 遍历所有索引，故覆盖指定 a。",
+          "right_to_left": "左侧任意 L,a 在该组中有 0≤a≤n，右侧该 L 的全称实例给出所需结论。"
+        },
+        "structure:property.body.body.args[1].body.body.args[1].body.body.domain": {
+          "status": "match",
+          "location": "条款 2，方向对的第二个索引 b。",
+          "evidence": "两域都是 {0,…,n}，含 b=a、b=0 及 b<a 的情形。",
+          "left_to_right": "给定右侧有序对 (a,b)，在左侧以同一 b 取其对易子。",
+          "right_to_left": "把左侧第二索引代入右侧全域，逐对恢复左侧等式。"
+        },
+        "structure:property.body.body.args[1].body.body.args[1].body.body.depends": {
+          "status": "match",
+          "location": "条款 2，∀b 的 depends。",
+          "evidence": "左多列第一索引 a 等前置数据，但没有 b>a 或 b≠a 的筛选。两边均检查完整索引方阵。",
+          "left_to_right": "固定 L,a 后，右侧任一 b 已在左侧此 L,a 的检验中。",
+          "right_to_left": "对于左侧指定的 L,a,b，右侧 b 域只需 n 即可枚举到该值；被检验的两个矩阵仍取自同一个 Q 和 L。"
+        },
+        "structure:property.body.body.args[1].body.body.args[2].domain": {
+          "status": "match",
+          "location": "条款 3，Independent 的 ∀v∈ℝ^{n+1}∖{0}。",
+          "evidence": "两种差集记号都只去掉零向量。允许部分坐标为零，无单位长度或符号限制。",
+          "left_to_right": "逐坐标复制左侧对右侧指定非零 v 的实例，所得组合及其正极限相同。",
+          "right_to_left": "左侧任意非零实向量也在右域；以它取右侧的 c，不需要重标度。"
+        },
+        "structure:property.body.body.args[1].body.body.args[2].depends": {
+          "status": "match",
+          "location": "条款 3，左侧 ∀v 列 H,n,Q，右侧只列 n。",
+          "evidence": "向量空间只由坐标数确定。两边都在选定 Q 以后检验全部固定 v，且 c 的依赖均含 H,n,Q,v。否定时可以针对组找失败方向。",
+          "left_to_right": "任给右侧 v，视为当前左侧组的同一固定系数向量，沿全 S 取左侧 c。",
+          "right_to_left": "固定左侧组并指定其中任意待检 v，右侧全称断言涵盖该 v。无论 v 如何针对组挑出，都不能在取极限时随 L 改变。"
+        },
+        "probe:1:contrast": {
+          "status": "match",
+          "location": "会话 1 probes.contrast 的 answer、alternative；Independent 的 Fix the nonzero real vector。",
+          "evidence": "在 case-111 的组上，原读法给每个固定 v≠0 的极限 (4/9)∑v_a²>0，所以通过。备选读法遍历所有逐长度非零向量序列；取 v_L=e₀/L，方差每站点为 4/(9L²)→0，所以失败，且能量方向固定使换组也不能补救。会话 1 实际采用固定 v，会话 2 在条款 3 也明确固定 v。正文没有引入向量序列的归一化条件。"
+        },
+        "probe:1:case-106": {
+          "status": "match",
+          "location": "公开行 106；会话 1 probes.case-106。",
+          "evidence": "含能量共 2k 个时可用 2k−1 个额外方向，取 k≥⌈(n+1)/2⌉；另有 2k 个时取 k≥⌈n/2⌉。删到能量及 n 个额外方向，原 QL 见证和对易阈值继续有效，任一子组非零 v 补零仍非零且组合不变。会话 1 的两种结论及 k=1 的计数均吻合。"
+        },
+        "probe:1:case-107": {
+          "status": "match",
+          "location": "公开行 107；会话 1 probes.case-107。",
+          "evidence": "固定题设 n。逐个满足 1、2 的组取题给固定 v，其零极限与 c>0 矛盾，故没有见证组。若极限协方差奇异，任一非零核向量就是该组的 v。会话 1 正确允许各组使用不同 v，也正确处理无候选组。"
+        },
+        "probe:1:case-108": {
+          "status": "match",
+          "location": "公开行 108；会话 1 probes.case-108 的 situation、reason。",
+          "evidence": "实际给出的式子是范数 ‖Q̂_a‖=o(√L)，故 v=e_a 给 V_L=‖Q̂_a‖²/L=o(1)。会话 1 的 situation 在式前称其为“平方范数”，但所列公式和 reason 的平方步骤均使用正确的未平方输入，得出正确的组失败结论。a=0 时所有组都含该方向。"
+        },
+        "probe:1:case-109": {
+          "status": "match",
+          "location": "公开行 109；会话 1 probes.case-109。",
+          "evidence": "若沿全 S 的极限为 c，则在题给的两条趋于无穷的子列上分别有 c=1 和 c=2，矛盾。会话 1 因此排除这个组，且没有用单组反例否定所有候选组。"
+        },
+        "probe:1:case-110": {
+          "status": "match",
+          "location": "公开行 110；会话 1 probes.case-110。",
+          "evidence": "代入 R₇=⌊7/2⌋=3，严格截断给 r=0,1,2，窗口宽度为 1,3,5。第四行给 ‖X₇−E₇(D₇)‖²≤Kρ³。会话 1 另给未平方界 √Kρ^{3/2}，正是前式开方。"
+        },
+        "probe:1:case-111": {
+          "status": "match",
+          "location": "公开行 111；会话 1 probes.case-111。",
+          "evidence": "令 s=a+1。L≥2n+4 时 s<R_L，层 Z₀Z_s 的平方归一化范数为 (2/3)²，平移平均为 Q_a/L 且余项为零。距离均小于 L/2，同一无序边只有一个起点和一个所选正距离；两条不同边的乘积至少有一个单次 Z，故交叉迹为零。于是每站协方差为 (4/9)δ_ab。会话 1 给的 ρ=1/2、共同 K=(4/9)2^{n+1} 覆盖所有层；实对角性在短环同址时也成立，故 B_c=0 在其 Nat 约定下有效。"
+        },
+        "probe:1:case-112": {
+          "status": "match",
+          "location": "公开行 112；会话 1 probes.case-112。",
+          "evidence": "U_L 固定 u^{⊗L}，故秩一投影满足前提 4。物理算符为 λI_L，τ_L(λI_L)=λ，能量与所有额外方向中心化均为零。会话 1 以此判定在其余前提成立时，组可对易且可用零密度，但在 n=1 已无独立组。"
+        },
+        "probe:2:contrast": {
+          "status": "match",
+          "location": "会话 2 probes.contrast；Thermodynamic independence。",
+          "evidence": "两维物理基 |0…0⟩、|1…1⟩ 均被平移固定，H_L=√L·diag(1,−1)。只查各坐标的备选读法通过：Q_a=(a+1)H 的每站方差为 (a+1)²，半径零层 (a+1)Z/√L 趋零且在 B=2 后准确给出 X，平方范数为 (a+1)²/L，诸方向对易。原读法在 n=1 即失败：任意最终与 H 对易的自伴 Q₁ 在非简并能量基中对角，中心化为 t_L H。若通过，则 t_L² 与 (1+t_L)² 均收敛，其差 1+2t_L 迫使 t_L→t；固定向量 (−t,1) 的每站方差却趋零。会话 2 实际采用全向量读法，与会话 1 和正文一致。"
+        },
+        "probe:2:case-106": {
+          "status": "match",
+          "location": "公开行 106；会话 2 probes.case-106。",
+          "evidence": "两种可用额外数依次是 2k−1、2k。给定 n，取会话 2 所写 k=⌈(n+1)/2⌉ 或 ⌈n/2⌉，均至少为 1。子组向量补零保持同一算符组合，逐方向界及逐对对易也继承，故两种情况均满足层级。"
+        },
+        "probe:2:case-107": {
+          "status": "match",
+          "location": "公开行 107；会话 2 probes.case-107。",
+          "evidence": "每组若有趋零组合，就违反对所有非零 v 的正极限要求；极限矩阵奇异时 v 可取该组的核向量。对题给固定 n，所有可能见证已排除。会话 2 的 ∀组∃v 顺序、适用域条件及空候选情形均正确。"
+        },
+        "probe:2:case-108": {
+          "status": "match",
+          "location": "公开行 108；会话 2 probes.case-108。",
+          "evidence": "自伴性使 τ_L(Q̂_a²)=‖Q̂_a‖²。取固定 e_a 后除以 L，题给小 o 条件给零极限。会话 2 正确区分逐环线性无关与极限方差，并指出能量失败才会据这个方向直接排除所有组。"
+        },
+        "probe:2:case-109": {
+          "status": "match",
+          "location": "公开行 109；会话 2 probes.case-109。",
+          "evidence": "以相同的 v 限制到两条允许子列，极限 1 和 2 不可能都是同一个 c，故该组失败。会话 2 的补充也成立：若失败组合是能量的固定非零倍，其每站方差为能量方差的固定正倍，每组都继承这个障碍。"
+        },
+        "probe:2:case-110": {
+          "status": "match",
+          "location": "公开行 110；会话 2 probes.case-110。",
+          "evidence": "L=7 时最大入和半径为 ⌊7/2⌋−1=2，因此只有三个局部层。会话 2 在平方范数界的指数取 R₇=3，正确区分了最大入和半径和余项指数。"
+        },
+        "probe:2:case-111": {
+          "status": "match",
+          "location": "公开行 111；会话 2 probes.case-111。",
+          "evidence": "会话 2 取 B=B_c=2n+4、ρ=1/2、K=2^{n+1}。对 s=a+1≤n+1，Kρˢ≥1≥4/9，故足以界住唯一非零层。固定代表有局部极限，尾部 Q̂_a/L=E_L(Z₀Z_s)。两条不同无序边留有单次 Z，乘积迹为零，同边给 (Tr Z²/3)²=4/9；每方向恰有 L 条边。所以 V_L=(4/9)∑v_a²。该共同 K 比公开行的逐方向常数宽松，满足同一不等式。"
+        },
+        "probe:2:case-112": {
+          "status": "match",
+          "location": "公开行 112；会话 2 probes.case-112。",
+          "evidence": "取物理归一化迹后，一维空间的能量 λ_L I_L 中心化为零。固定 e₀ 已排除每一个可能的组。U_L 固定乘积向量，像投影平移不变，秩一满足非零前提。会话 2 在其余范围条件成立时判 n=1 失败，与公开行相同。"
+        },
+        "ambiguity:2:1": {
+          "status": "match",
+          "location": "会话 2 ambiguities[0]；Scope 1、QL 阈值、Charges_n 首式和 Local matrices。",
+          "evidence": "两会话实际都以 Nat 含零。若正文的 ℕ 取正整数，n 仍从 1 开始，所有 L 由 Scope 1 明定为正，所有 r 由 r≥0 明含零。B=0 或 B_c=0 可换为 1，尾集逐项相等；M=1 的无界性见证也见证 M=0。反向直接限制到正阈值及正 M。因此两种惯例对判据、可通过的组及反例等效。正文明确排除了把半径零层删去的解读。"
+        }
+      },
+      "sources": {
+        "source-1.1": {
+          "status": "match",
+          "reference": "Ilievski2016",
+          "locator": "arXiv:1603.00440v2，第 2.1 节，印刷页 6–8，式 (2.2)–(2.9) 及 (2.9) 后的边界说明。",
+          "evidence": "原文 (2.2)–(2.5) 给出张量积上的迹态、连通 HS 内积及局部基，(2.6) 给平移和，(2.7) 给每站广延性，(2.8)–(2.9) 对正交密度分量施加指数衰减。项目段落准确指明借用的结构及自行放宽的条件。[指定版本原文](https://arxiv.org/pdf/1603.00440v2#page=7)",
+          "mapping": {
+            "quantifiers": "原文对一项广延算符的分解用统一 C、ξ 控制所有支撑长度；伪局域定义还要求与某个局部算符有非零极限重叠。项目对每个 n、每个方向另选统一于 L,r 的界及代表，要求固定 r 有极限，未把局部重叠设为条款。",
+            "boundaries": "原文以开边界说明，并在 (2.9) 后指出可令平移周期化。项目固定周期环，在模型给出的平移不变物理子空间上压缩。",
+            "sizes": "原文以 N→∞ 解释广延序列，其 r 是区间长度。项目的 r 是半径，窗口宽 2r+1，截断 r<⌊L/2⌋，并对无界允许集 S 的全尾部控制整环余项。",
+            "normalization": "原文 (2.3) 从 ω₀(a†b) 减去迹的乘积。项目中心化总量后除以 L 做平移平均比较，对压缩层本身用未作中心化的 τ_phys(Y†Y)。这是项目的具体范数选择。",
+            "label": "本节提供准局域定义的依据；任意大有限组、正定独立性及 integrable 标签由项目规定。"
+          }
+        },
+        "source-2.1": {
+          "status": "match",
+          "reference": null,
+          "citation": "本次判据的 Scope 4、Local matrices、Sources and rationale 的 Nearest-neighbor blockade 及其紧接的反向构造；catalog/boundaries.md 的 periodic。",
+          "locator": "来源第 2 段，二进制环词、区间端点和零延拓。",
+          "evidence": "环移将每一对邻位连同接缝映到另一对邻位，保持合法环词集。对端点保持的区间矩阵，在禁词行列补零。任意两个物理基词上的矩阵元均等于区间矩阵元乘以区间外相同的指示量；保持端点也保持跨边的合法性。反向须用第 3 段的一格扩窗，不能仅删去原矩阵改变端点的元。",
+          "mapping": {
+            "quantifiers": "对每个方向及每个使用的 (r,L) 分量逐项延拓；固定 r 的极限也逐项补零。",
+            "boundaries": "物理基要求接缝也无 11；局部区间只禁止内部 11，端点不变保护与区间外的两条边。",
+            "sizes": "d=2，区间宽 2r+1，r<R_L 时模 L 后站点互异。半径零时端点保持只允许对角元，反向构造允许把原零半径层移到下一层。",
+            "normalization": "延拓前后在物理基上的作用相同，故同一物理迹计算的层范数与平移平均相同。",
+            "label": "这是阻塞子域内的表示转换，完整层级的标签保持由第 7 段完成。"
+          }
+        },
+        "source-3.1": {
+          "status": "match",
+          "reference": null,
+          "citation": "本次判据 Local matrices、Additive quasilocality 四行、Scope 4 及 Sources and rationale 第 2–3 段。",
+          "locator": "来源第 3 段，从 B′=max(B,2) 至 K′=K(1+ρ^{-1/2})²。",
+          "evidence": "两端补恒等再限制到合法词，物理矩阵元正是原层矩阵元，现有两个固定端点。令新零半径层为零，把旧 r<R_L−1 层送入 r+1。最后一层经平均移入余项。若旧余项为 e_L，则新余项为 e_L+E_L(ι(d_{R_L−1,L}))，范数至多 √Kρ^{R_L/2}(1+ρ^{-1/2})。平方即目标界。K′≥K/ρ，故也覆盖所有移位层。",
+          "mapping": {
+            "quantifiers": "每个旧见证得到一套新见证，ρ 不变。对固定新半径 s≥1，充分大 L 后仅对旧 s−1 层作固定线性限制，故逐项极限存在。",
+            "boundaries": "恒等端点固定跨边邻接；整环余项可吸收无法再扩窗的一层。",
+            "sizes": "B′≥2 保证 R_L≥1。L=2、3 时 R_L=1，旧零半径层全部进入余项，移位层为空，公式仍成立。",
+            "normalization": "物理作用相同使移位层的平方范数≤Kρʳ=(K/ρ)ρ^{r+1}；酉共轭平均在物理 HS 范数下收缩。",
+            "label": "该计算给单方向 QL 的反向转换；组的独立性另由相同 Q 保持。"
+          }
+        },
+        "source-4.1": {
+          "status": "match",
+          "reference": null,
+          "citation": "本次判据 Additive quasilocality 的界、Charges_n 后的阈值说明及 Scope 1。",
+          "locator": "来源第 4 段，两种指数界及共同阈值。",
+          "evidence": "将 ‖Y‖≤Ce^{−μr} 平方得 K=C²、ρ=e^{−2μ}∈(0,1)。反之取正平方根，C=√K、μ=−(log ρ)/2>0。相同换元可用于指数 R_L。对固定有限组取阈值最大值，只移去有限多个允许正长度。",
+          "mapping": {
+            "quantifiers": "逐方向转换统一于 L,r 的常数；共同阈值只跨本组有限多个阈值取最大。",
+            "boundaries": "平方和开方不使用边界性质，应用对象仍为原周期环。",
+            "sizes": "低于有限阈值的 S 元素有限。可把仅在尾部给出的额外方向补零，能量短链取模型的 H_L。",
+            "normalization": "比较的是同一物理归一化 HS 范数及其平方，指数因子相差 2。",
+            "label": "换参数和有限延拓均保持判据真值。"
+          }
+        },
+        "source-5.1": {
+          "status": "match",
+          "reference": null,
+          "citation": "本次判据对 T_L、E_L、X_L 的定义、Scope 4 及 QL 第 2、4 行。",
+          "locator": "来源第 5 段，整环密度 z_L 与平均后余项的双向关系。",
+          "evidence": "因 T_L^L=I，双重平均中每个模 L 的指数出现 L 次，故 E_L²=E_L。若 X=E_L(D+z)，则 E_L(X)=X 且 X−E_L(D)=E_L(z)，其范数≤‖z‖。反之令 z=X−E_L(D)；由两项均平移不变有 E_L(z)=z，因此 E_L(D+z)=X，且 z 正好继承余项界。",
+          "mapping": {
+            "quantifiers": "对见证的每个允许尾长定义一个 z_L，共用原 K、ρ；z_L 无固定局部半径极限要求。",
+            "boundaries": "周期平移及平移不变的物理像空间保证 T_L 是循环群的酉表示。",
+            "sizes": "平移和对 L 个起点求和，除以 L 正好得到 E_L；余项使用该长度的 R_L。",
+            "normalization": "酉共轭保持物理归一化 HS 范数，三角不等式给出平均收缩，从而也保持平方范数上界。",
+            "label": "两种余项表述给相同 QL 见证的物理算符，标签不受影响。"
+          }
+        },
+        "source-6.1": {
+          "status": "match",
+          "reference": null,
+          "citation": "本次判据 Positive limiting variance per site、Thermodynamic independence 及来源第 6 段。",
+          "locator": "来源第 6 段的极化恒等式和严格正定结论。",
+          "evidence": "置 χ_ab(L)=τ_L(Q̂_a Q̂_b)/L。自伴性和迹循环性使它实对称。取 e_a 得对角极限，取 e_a+e_b 并减去两个对角项再除以 2，得所有非对角极限。有限维下 V_L(∑v_aQ_a)=∑v_av_bχ_ab(L)→vᵀχv。对每个固定 v≠0 严格正恰给 χ 正定；反之由逐项收敛及正定性取得同一有限正极限。",
+          "mapping": {
+            "quantifiers": "先固定有限 n、组及实向量，再沿同一个 S 取极限；极化仅需有限个指定向量。",
+            "boundaries": "恒等式只使用物理迹和自伴性，对边界没有额外条件。",
+            "sizes": "χ(L) 的维数固定为 n+1，L 只改变其条目；有限求和与全 S 极限可交换。",
+            "normalization": "两个算符均以各自的物理归一化迹中心化，协方差与方差各含一次 1/L。",
+            "label": "证明的是条款 3 的等价检验，不能从单方向正方差推出标签。"
+          }
+        },
+        "source-7.1": {
+          "status": "match",
+          "reference": null,
+          "citation": "本次判据来源第 2–3 段的阻塞表示转换，Charges_n 条款 1–3 及共同阈值说明。",
+          "locator": "来源第 7 段，从固定 n 的逐方向转换到全层级。",
+          "evidence": "固定 n 后把 n+1 套密度分别作零延拓或扩窗转换，逐方向保留 Q_{a,L}。取 B*=max(B_c,B′₀,…,B′ₙ)，则每个尾长可同时使用所有界和对易等式。每个实系数组合在两种表示中逐长度相等，因而方差与全部失败向量也相同。逐个 n 作此转换即得双向蕴含。",
+          "mapping": {
+            "quantifiers": "顺序为 ∀n、选组、逐方向转换。阈值可按组取最大，K_a、ρ_a 可按方向保留。",
+            "boundaries": "仅声称对含跨接缝最近邻阻塞、用自然嵌入的二进制周期环等价。",
+            "sizes": "扩窗触及截断的最后一层按来源第 3 段处理；有限增大阈值不影响全 S 极限。",
+            "normalization": "物理算符及物理迹不随密度表示改变，故对易子、中心化和所有 V_L 均相同。",
+            "label": "每个 Charges_n 双向保持，故此阻塞子域内整个层级的 integrable 标签保持。"
+          }
+        },
+        "source-8.1": {
+          "status": "match",
+          "reference": "Sanatani2026b",
+          "locator": "arXiv:2411.02163v1，第 IV 节，印刷页 3–4，尤见第 4 页短程表征段及第 V 节前的末段；模型范围见第 II 节式 (1)、定义 1–3、定理 1。",
+          "evidence": "第 IV 节确实讨论短程模型的无限多局域守恒量，并明确指出无限多个仍可能不足以指定本征态。项目明确给出自己的有限组判据并排除全谱推论。指定 v1 首页首位作者署名 Mizuki Yamaguchi，期刊版署名 Mizuki Sanatani；标题、另两位作者及首位作者联系地址对应。条目用期刊署名，章节按 v1 核实。[指定版本第 IV 节](https://arxiv.org/pdf/2411.02163v1#page=4)；[期刊版署名及书目信息](https://journals.aps.org/prb/abstract/10.1103/8l6f-z1jm)",
+          "mapping": {
+            "quantifiers": "第 IV 节讨论热力学极限的无限多个局域量。项目对每个 n 存在一组 n 个额外准局域量，逐组精确对易且热力学独立，无跨 n 相容要求。",
+            "boundaries": "文献式 (1) 取 N+1≡1，研究平移不变、宇称对称、最近邻的自旋 1/2 环。项目保留周期边界，允许一般固定有限 d、平移不变约束及任意作用范围。",
+            "sizes": "文献定义局域为支撑宽度 k=O(1) 的项之和。定理 1 对式 (1) 中列明例外以外的模型排除 3≤k≤N/2 的守恒量。项目使用 r<R_L 的指数层和整环余项，沿无界 S 取极限。",
+            "normalization": "文献对支撑宽度和与 H 对易的定义没有本项目的物理归一化迹、每站方差或正定协方差检验。",
+            "label": "第 IV 节是表征惯例的讨论，定理 1 是特定模型类的排除结果。项目标签由本项目三条款决定，文献提到的本征态完备性没有被加入判据。"
+          }
+        }
+      }
+    },
+    "result": {
+      "decision": "human",
+      "fixes": [],
+      "manual": [
+        "structure:applicable.body.args[5] · 单看同名路径，左要求 S⊆正整数且 ∀M∈Nat ∃L∈S(H) 满足 L≥M，L 可依赖 H,M；右 [5] 只要求 S⊆正整数。S={2} 通过右 [5]，却不能给左侧 M=3 提供见证。完整右树把缺少的量词放在 [6]，故两份对整条 Scope 1 的读法一致。",
+        "structure:applicable.body.args[6].domain · 左的元素是要检验 H_L 的实际环长，右的元素是寻找 L≥M 的比较下界。取 S={2,4,6,…}，M=3 是右侧合法输入，左侧没有 H₃ 待检。对应于左长度域的是右 [7]，对应于右下界域的是左 [5] 内层。",
+        "structure:applicable.body.args[6].depends · 左侧全称域 S(H) 会随模型变化，例如偶长度模型有 L=2，奇长度模型没有。右侧 M 的自然数域对两个模型完全相同；依赖 H,M 的是其后选择的实际长度。两种依赖附在不同职责的变量上。重新对齐前提后，右 [7] 的长度域依赖 H，左 [5] 中对 M 的枚举也遍历全部 Nat。",
+        "structure:applicable.body.args[6].body · 左对已经给出的 L 核验 H_L 是物理空间上的算符且 H_L†=H_L。右对给出的 M 寻找依赖 H,M 的长度，无须在这个子树检查 H_L 的矩阵。取 S 为所有正整数、H_L=iI_L，右对每个 M 有 L=max(1,M)，左每个长度都失败。反向例为 S={2}、H₂=0，左自伴而右在 M=3 失败。完整两树均拒绝这两个输入。",
+        "structure:applicable.body.args[7] · 左断言所有长度和站点共有固定有限 d≥2、V=ℂᵈ 和目录乘积基。右对每个 L∈S(H) 检验 H_L 在 P(H,L) 上自伴。固定 d=2、全空间、H_L=iI 的周期族满足左侧这个原子，却违反右侧自伴条件。完整左树在 [6] 排除它，完整右树在 [8] 另行要求固定 d。"
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAga8Q9k9uoHTeN6P+GoFSrA/zcMp\n6KH5R60Zc17LfwwxQAAAAQY3JpdGVyaW9uLXJldmlldwAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEDJiIbehP8zT4MBZjA9FI2TTnfqKBk2kxBa6pcaw0OJ5nDnPY\nlrPyYvFJlvDVWFtwQIRlKJYAOEabtF2EeJkjsM\n-----END SSH SIGNATURE-----\n"
+}
