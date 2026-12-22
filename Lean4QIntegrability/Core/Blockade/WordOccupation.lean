@@ -41,10 +41,10 @@ theorem occupation_eq_compress_site (i : Fin L) :
       simp [hj]
     · simp [ji, hj]
 
-theorem occupation_local (i : Fin L) : occupation b i ∈ localSpace b L 1 := by
-  have start : i ∈ b.starts L 1 := by cases b <;> simp [Boundary.starts]
-  let A := Matrix.diagonal fun a : Fin 2 => (a.val : ℂ)
-  refine ⟨_, Chain.embed_shift_mem_rangeLE i.pos le_rfl start (Op.tensor fun _ => A), ?_⟩
+/-- The one-site tensor density placed at a chain offset is the physical occupation. -/
+theorem compress_embed_occupation (i : Fin L) :
+    compress b L (Op.embed (Chain.shift i i.pos)
+      (Op.tensor fun _ => Matrix.diagonal fun a : Fin 2 => (a.val : ℂ))) = occupation b i := by
   rw [occupation_eq_compress_site, Op.embed_tensor, Op.site]
   apply congrArg (compress b L)
   apply congrArg Op.tensor
@@ -57,6 +57,10 @@ theorem occupation_local (i : Fin L) : occupation b i ∈ localSpace b L 1 := by
     rw [(Chain.shift i i.pos).injective.extend_apply, site, Function.update_self]
   · have ne : j ≠ i := fun e => hj ⟨0, (site 0).trans e.symm⟩
     rw [Function.extend_apply' _ _ _ hj, Function.update_of_ne ne]
+
+theorem occupation_local (i : Fin L) : occupation b i ∈ localSpace b L 1 := by
+  have start : i ∈ b.starts L 1 := by cases b <;> simp [Boundary.starts]
+  exact ⟨_, Chain.embed_shift_mem_rangeLE i.pos le_rfl start _, compress_embed_occupation i⟩
 
 theorem totalOccupation_local : totalOccupation b L ∈ localSpace b L 1 :=
   Submodule.sum_mem _ fun i _ => occupation_local i

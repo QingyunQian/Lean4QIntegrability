@@ -189,6 +189,7 @@
     "Lean4QIntegrability.Blockade.atomCoeff_occupation_lie": "theorem 91cbeb4b37da9154",
     "Lean4QIntegrability.Blockade.atomCoeff_totalOccupation_lie": "theorem 8f432583058eb0c5",
     "Lean4QIntegrability.Blockade.atomCoeff_weightedOccupation_lie": "theorem cc8f5e6361d40551",
+    "Lean4QIntegrability.Blockade.compress_embed_occupation": "theorem c0293a073c1fee02",
     "Lean4QIntegrability.Blockade.occupation_eq_compress_site": "theorem fb5e9f32c68de39f",
     "Lean4QIntegrability.Blockade.occupation_local": "theorem d4309faf7165f7c3",
     "Lean4QIntegrability.Blockade.totalOccupation_local": "theorem bc4feb3433cfd5ee",
