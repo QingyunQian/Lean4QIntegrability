@@ -1,0 +1,51 @@
+["/alternating-imaginary-time-pxp-chain"]
+en = "6099928cbb440ec14f2937a13a3edf0f30be593a4e232faa73ab224eb1b43b65"
+zh = "88505930f1e60b229d7992c3066570dd11ed10d046d0d7b435348103419fdeef"
+
+["/alternating-imaginary-time-pxp-chain/hamiltonian"]
+en = "b1b0302d213b72b0ad7f4b87ff1bebf2200bc47cb35ea4ad99b4de40fd44dcc1"
+zh = "f21a79e0bd8c49ea559f2ae4c529c39fe96c8ab2a2e5c7719850de8e79436d5d"
+
+["/alternating-imaginary-time-pxp-chain/hamiltonian/boundary-periodic"]
+en = "1f8323ebaaeb0c55aa1ff85904457d0622fde6a35641c6f3c58b4824e8adaf87"
+zh = "cd62def355d2aabc99cc810182df6554e4152ab25598244684e37640b423c4d1"
+
+["/alternating-imaginary-time-pxp-chain/physical-constraint"]
+en = "1f7f3daed3d076af3bf7de2cc30534fbd728ca936f62353145ef49190fb1af9d"
+zh = "937c053c2ebb8eb47ffdb2f9a83d7c6b03657c32c20743f043a8a79aef10f0fb"
+
+["/alternating-imaginary-time-pxp-chain/physical-constraint/boundary-periodic"]
+en = "8ddb70584f2121608c41972444019dd7262c6ee3a021a3aa0209e5700772c9b9"
+zh = "de91f86cbc58015ff35d39a018b596d6ba7c0e2f305816b8938d47a419a54c0b"
+
+["/alternating-imaginary-time-pxp-chain/parameters-and-subdomains"]
+en = "81d4d42312500d75f1d11294c9dcab380121b0a9c08bd9e545a245017a864ea9"
+zh = "341390a220468bda3406ffc4ee522f789b313c3a1a87f48c19dc4818b09f0fe8"
+
+["/alternating-imaginary-time-pxp-chain/test-cases"]
+en = "f8483d795cf8f62684138aeac4b59fc9c431d3c11fa79062b3ca956b1aacbef2"
+zh = "dc1950ffca0bb7d179d169e06af9a564e21786b9b2cb7923f95c8c29d0ebb8db"
+
+["/alternating-imaginary-time-pxp-chain/test-cases/boundary-periodic"]
+en = "af5efcc3e9e11ca5ec9104d5367087ed21ef71dc677702dba45b80a16dc7406f"
+zh = "174502e2a0ed9c14db6270ee79054c96af205fe8b7b1e2c8b404a824d81a434c"
+
+["/alternating-imaginary-time-pxp-chain/standard-forms"]
+en = "ca7f7c5fa86cc7d2ce8b9b83e67aa1cea0a8a42e9b7b57d361e448a0e7af0642"
+zh = "c7db046f363ba09a6cbf81445bf5a32fc1de67a1b873d8acbc390b78d5eba4e6"
+
+["/alternating-imaginary-time-pxp-chain/known-symmetries-and-conserved-quantities"]
+en = "dfcfee946f66cbf5b6731ccc9a7106c20b0688f1693aed4d0857ef27a35cbfe9"
+zh = "0ea5f7ecfb4d8a5782d772634f8c2b9ac843030932b73f94a469042ffcf22cae"
+
+["/alternating-imaginary-time-pxp-chain/known-symmetries-and-conserved-quantities/boundary-periodic"]
+en = "43b13979750adeeb62b398375167145f28a5971ebf03d16175845bedecc3c488"
+zh = "2f93e6dbd96471ca861455acd8189baffe30422a3e03767c720dfcb945112f9e"
+
+["/alternating-imaginary-time-pxp-chain/sources-and-rationale"]
+en = "ba8fe1e35ec32ea92a6e1be22839e7c2378c61cde439f5dc5f8ea999149e154f"
+zh = "ee6482bc37a155b94cb4e451606dd174827c3dd7e27f5ab2d6e2d58eabc99023"
+
+["/alternating-imaginary-time-pxp-chain/sources-and-rationale/boundary-periodic"]
+en = "0d769080aa2c1f99eca4f74ebc7529fafbd30e18dcc58f7fa8a8637dde02f919"
+zh = "ea079e28ee0b6090b34bce60a543b63c53e3ec0d23ac1fc8307cd260b04c09c1"
