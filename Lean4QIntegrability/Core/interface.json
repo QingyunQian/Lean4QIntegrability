@@ -647,6 +647,20 @@
   "Lean4QIntegrability.Core.Blockade.RingHierarchy": {
     "Lean4QIntegrability.BlockadeFamily.charges_of_ring_densities": "theorem 04b1a90a9c1f3285"
   },
+  "Lean4QIntegrability.Core.Blockade.RingIndependence": {
+    "Lean4QIntegrability.Blockade.IndependentModScalars": "def 9055d12954ace43c",
+    "Lean4QIntegrability.Blockade.centeredGram": "def 44928f37eaf4e617",
+    "Lean4QIntegrability.Blockade.centeredGram_apply": "theorem 1affdf5471979144",
+    "Lean4QIntegrability.Blockade.independentModScalars_iff_det": "theorem 149a84698cc1417a",
+    "Lean4QIntegrability.Blockade.independentModScalars_iff_linearIndependent": "theorem 6bdcffa00b6e905c",
+    "Lean4QIntegrability.Blockade.independentModScalars_iff_posDef": "theorem 79057cb087c3dcaf",
+    "Lean4QIntegrability.Blockade.ringSamples": "def cc389f2a787f597c",
+    "Lean4QIntegrability.Blockade.ringSamples_scalar_iff": "theorem 0e37262e65cc1db9",
+    "Lean4QIntegrability.BlockadeFamily.eventually_independent_iff_modScalars": "theorem a20300b95e98a0ba",
+    "Lean4QIntegrability.BlockadeFamily.independent_iff_eventually_modScalars": "theorem e8318f300f328346",
+    "Lean4QIntegrability.BlockadeFamily.independent_iff_ringGram_det": "theorem 19dadbeb8dbfa647",
+    "Lean4QIntegrability.BlockadeFamily.independent_iff_ringSums": "theorem 6840290ed4d89d6e"
+  },
   "Lean4QIntegrability.Core.Blockade.RingPatch": {
     "Lean4QIntegrability.Blockade.RingPatch.diagonalDifference": "theorem 810f62f5546c6871",
     "Lean4QIntegrability.Blockade.RingPatch.near": "def d19a1b816adc6b71",
