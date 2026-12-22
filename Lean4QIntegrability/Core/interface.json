@@ -20,6 +20,12 @@
     "Lean4QIntegrability.Blockade.exists_blockExtension": "theorem a6587976b13a05d9",
     "Lean4QIntegrability.Blockade.sum_blockLabel": "theorem 7056387fee2d8efa"
   },
+  "Lean4QIntegrability.Core.Blockade.BlockError": {
+    "Lean4QIntegrability.Blockade.abs_goldenConj_div_lt_half": "theorem c0bbb9c757f99485",
+    "Lean4QIntegrability.Blockade.blockAverage_error": "theorem 8b023f3190fd9b95",
+    "Lean4QIntegrability.Blockade.blockFrequency_eq": "theorem 6244d46d2a2f5834",
+    "Lean4QIntegrability.Blockade.blockFrequency_error": "theorem a0a95e8740dd81bb"
+  },
   "Lean4QIntegrability.Core.Blockade.BlockFrequency": {
     "Lean4QIntegrability.Blockade.blockWeight": "def 50133ea1cdb858d3",
     "Lean4QIntegrability.Blockade.blockWeight_pos_iff": "theorem 48517ae6901481f7",
@@ -40,6 +46,11 @@
     "Lean4QIntegrability.Blockade.blockVariance_nonneg": "theorem 8f5d3ed11c41a8c0",
     "Lean4QIntegrability.Blockade.hsSquared_transportedLog_block": "theorem 488c20c76295e97a",
     "Lean4QIntegrability.Blockade.tendsto_blockVariance": "theorem 69bdb88e370372ba"
+  },
+  "Lean4QIntegrability.Core.Blockade.BlockVarianceError": {
+    "Lean4QIntegrability.Blockade.blockSquareEntry_nonneg": "theorem aa0bf5469002d840",
+    "Lean4QIntegrability.Blockade.blockVariance_error": "theorem 598c7c2f15c2ec00",
+    "Lean4QIntegrability.Blockade.sqrt_blockVariance_error": "theorem f8fd70393fe8d007"
   },
   "Lean4QIntegrability.Core.Blockade.BridgeEmbedding": {
     "Lean4QIntegrability.Blockade.BlockBasis": "def efae8f3b27336a9a",
