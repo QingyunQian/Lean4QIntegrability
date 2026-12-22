@@ -14,7 +14,7 @@ open Physical Filter Topology
 /-- One bounded family of local representatives at a fixed radius
 suffices if its average agrees eventually with the centered operator
 per site. The density need only converge along the allowed lengths.
-For `L ≥ 2*r+2` this radius is strictly below the terminal one, so
+For `L ≥ 2*r+2` this radius satisfies the strict cutoff, so
 all other representatives can be zero and there is no remainder. -/
 theorem ql_of_single_radius (H : PhysicalChainFamily .periodic)
     (X : H.OperatorFamily) (r : ℕ)

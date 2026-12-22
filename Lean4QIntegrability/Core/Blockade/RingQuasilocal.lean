@@ -4,8 +4,8 @@ public import Lean4QIntegrability.Core.Blockade.RingBridge
 public import Lean4QIntegrability.Core.Blockade.BridgeTraceLimit
 public import Lean4QIntegrability.Core.Blockade.BridgeTranslation
 public import Lean4QIntegrability.Core.Blockade.GuardedDensity
-public import Lean4QIntegrability.Core.Quasilocal.SingleRadius
 public import Lean4QIntegrability.Core.Physical.OperatorNorm
+public import Lean4QIntegrability.Core.Quasilocal.SingleRadius
 
 /-! # Quasilocality of compressed translation sums on blockade chains
 
@@ -102,7 +102,8 @@ theorem ql_of_ringSum (H : BlockadeFamily .periodic)
     (agree : ∃ B : ℕ, ∀ L (hL : L ∈ H.sizes) (h : k ≤ L), B ≤ L →
       X L hL = ringSum h D) : H.toPhysical.QL X := by
   obtain ⟨B, equal⟩ := agree
-  have pad : k ≤ 2 * k + 1 := by omega
+  -- Use the smallest odd interior wide enough for the original density.
+  have pad : k ≤ 2 * (k / 2) + 1 := by omega
   refine ql_of_odd_bridgeSum H X (bridgeRestrict (Op.embed (Fin.castLEEmb pad) D)) ⟨B, ?_⟩
   intro L hL h size
   rw [← ringSum_eq_sum_bridgeRegion, ringSum_pad]

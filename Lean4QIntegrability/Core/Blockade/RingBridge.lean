@@ -26,7 +26,5 @@ theorem ringSum_eq_sum_bridgeRegion (fit : k + 2 ≤ L) (D : Op (Fin 2) (Fin k))
   exact (Equiv.sum_comp (Equiv.addRight (1 : Fin L))
     (fun i => compress .periodic L (Op.embed (Chain.shift i (by omega : k ≤ L)) D))).symm
 
-
-
 end
 end Lean4QIntegrability.Blockade
