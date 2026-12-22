@@ -239,6 +239,16 @@
     "Lean4QIntegrability.Op.tensor_conjTranspose": "theorem 4d37df54b5644e87",
     "Lean4QIntegrability.Op.tensor_mul": "theorem f75c680fe91f90a4"
   },
+  "Lean4QIntegrability.Core.LocalCharge.Basic": {
+    "Lean4QIntegrability.Locality.charges": "def a019f5e5b80335de",
+    "Lean4QIntegrability.Locality.charges_eq_iff": "theorem 1cd5340ebf91306d",
+    "Lean4QIntegrability.Locality.charges_lt_iff": "theorem 28deefbe69142d64",
+    "Lean4QIntegrability.Locality.exactRange_charges_iff": "theorem 04787d3fbc224c87",
+    "Lean4QIntegrability.Locality.mem_charges": "theorem 3fb8299acc6df617"
+  },
+  "Lean4QIntegrability.Core.LocalCharge.Stability": {
+    "Lean4QIntegrability.Locality.not_stable_of_eventual_exactRange": "theorem 65244cfaca4f781c"
+  },
   "Lean4QIntegrability.Core.Locality.Basic": {
     "Lean4QIntegrability.Locality": "structure 5ae61fd30e0c455d",
     "Lean4QIntegrability.Locality.ExactRange": "def 209f6b9728b94b12",
