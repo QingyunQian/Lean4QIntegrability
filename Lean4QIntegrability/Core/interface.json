@@ -14,6 +14,18 @@
     "Lean4QIntegrability.Blockade.conjTranspose_mem_localSpace": "theorem ac45575e90e21ddc",
     "Lean4QIntegrability.Blockade.lie_mem_localSpace": "theorem c4c75f3582fc0bb4"
   },
+  "Lean4QIntegrability.Core.Blockade.CommutatorSharp": {
+    "Lean4QIntegrability.Blockade.lowering": "def 43a6505f945c79b4",
+    "Lean4QIntegrability.Blockade.lowering_exactRange": "theorem ab6a352ab6035a58",
+    "Lean4QIntegrability.Blockade.lowering_local": "theorem 2b1d4d9bcc0c1db6",
+    "Lean4QIntegrability.Blockade.not_lie_mem_localSpace_add": "theorem 36720382ab98cdc9",
+    "Lean4QIntegrability.Blockade.raising": "def 02df147d792e4c8f",
+    "Lean4QIntegrability.Blockade.raising_add_lowering": "theorem 05a0724af59c1077",
+    "Lean4QIntegrability.Blockade.raising_exactRange": "theorem 167f02aa4646e769",
+    "Lean4QIntegrability.Blockade.raising_local": "theorem e110983c3e5b6c83",
+    "Lean4QIntegrability.Blockade.raising_lowering_exactRange": "theorem 790f4187c7171174",
+    "Lean4QIntegrability.Blockade.raising_lowering_lie": "theorem 8616fd07d0cca8b9"
+  },
   "Lean4QIntegrability.Core.Blockade.Compression": {
     "Lean4QIntegrability.Blockade.Preserves": "def 9909563750397367",
     "Lean4QIntegrability.Blockade.compress": "def 85ae75bad0f88f79",
