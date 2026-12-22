@@ -11,7 +11,7 @@ public import Lean4QIntegrability.Core.Catalog.Scope
 public import Lean4QIntegrability.Core.Catalog.Semantics
 public import Lean4QIntegrability.Core.Catalog.SizeRestriction
 public import Lean4QIntegrability.Core.Lattice.Family
-public import Lean4QIntegrability.Core.Physical.Adapters
+public import Lean4QIntegrability.Core.Physical.Locality
 public import Lean4QIntegrability.Core.Spin.Pauli
 public import Lean4QIntegrability.Criteria.GeneralizedReshetikhinCondition.Examples
 public import Lean4QIntegrability.Criteria.HokkyoNonintegrability.Examples
