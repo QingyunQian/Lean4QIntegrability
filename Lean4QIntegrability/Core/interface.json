@@ -733,6 +733,15 @@
     "Lean4QIntegrability.MatrixPath.log_hsAd": "theorem 87e7d20095302712",
     "Lean4QIntegrability.MatrixPath.log_hsAd_mulVec": "theorem 5541294bff1326e0"
   },
+  "Lean4QIntegrability.Core.Matrix.HSNorm": {
+    "Lean4QIntegrability.MatrixPath.hsAd_norm_le": "theorem 78713fce88a4d505",
+    "Lean4QIntegrability.MatrixPath.hsLie_norm_le": "theorem 47209d67c208a69d"
+  },
+  "Lean4QIntegrability.Core.Matrix.IntegralNorm": {
+    "Lean4QIntegrability.MatrixPath.coefficient": "private def 6d773a6fb418fc0a",
+    "Lean4QIntegrability.MatrixPath.norm_integral_le_of_factor": "theorem 746414e0c8d0d17e",
+    "Lean4QIntegrability.MatrixPath.termT": "private def 5e9862ade3e452d9"
+  },
   "Lean4QIntegrability.Core.Matrix.Intertwining": {
     "Lean4QIntegrability.MatrixPath.intertwine_cfc": "theorem 5683bbc4ab986b67",
     "Lean4QIntegrability.MatrixPath.intertwine_exp": "theorem 19430a96ed67f53c",
