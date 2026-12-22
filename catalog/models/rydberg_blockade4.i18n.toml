@@ -1,0 +1,43 @@
+["/rydberg-blockade-chain-with-interactions-on-up-to-four-sites"]
+en = "eb4fb34d7fe5dc00b987c2de4fbe24a0e2c066fc1ae270d77f198fe57652aba7"
+zh = "fee9adad17c04b89429c5968f14b284181cef8fff382bc5ef3e1918376c222bc"
+
+["/rydberg-blockade-chain-with-interactions-on-up-to-four-sites/hamiltonian"]
+en = "7f7ee393fffb46ee00f019ec1a51d7c0965af813368a1b340edaf2bf78c8a495"
+zh = "b355c3174b2de65478f2359d8a939c18c501657d2edf38904915fc1a96be7206"
+
+["/rydberg-blockade-chain-with-interactions-on-up-to-four-sites/hamiltonian/boundary-periodic"]
+en = "b3ae45f826071b96bb805e9e511c8b769404605c031864f4e81cadbbdffc9b3d"
+zh = "115278cea8531075c3065c557af2f7a3a126276945fcedaeb36dfb5099f8e951"
+
+["/rydberg-blockade-chain-with-interactions-on-up-to-four-sites/physical-constraint"]
+en = "3fbd1d8db0e27e7277472f06c90e330ab9a165664b660e17d6d94c7d1ca0e4ff"
+zh = "351251009dc35fd0ca9da122222bd63d92182b0479e1bce4c0a7added6d71e25"
+
+["/rydberg-blockade-chain-with-interactions-on-up-to-four-sites/physical-constraint/boundary-periodic"]
+en = "d2fdb7650072d7bb4e644411b967e2842bc6fccc3cc242ac7a6e49769d6bd8e5"
+zh = "a727fa251f0f696bd6fd8965d28be860aa55c21f94a00b18cab9f61171007d91"
+
+["/rydberg-blockade-chain-with-interactions-on-up-to-four-sites/parameters-and-subdomains"]
+en = "05cf872708de981a7073a8cd135bc9283fc6e092be0a747fd21ba09d813c8b05"
+zh = "a714212d6530d3e44f42cac08b9624456ef328e8d9968a769daca032caeff12a"
+
+["/rydberg-blockade-chain-with-interactions-on-up-to-four-sites/test-cases"]
+en = "34537c570ad5e65fd3a476708e8cf0074c604e2a755e64f93c35b68e7c8aaec7"
+zh = "b22be8179982474c947ed368973caf6372738a7b66b40c95af5167f843777d86"
+
+["/rydberg-blockade-chain-with-interactions-on-up-to-four-sites/test-cases/boundary-periodic"]
+en = "9d8622f4147507dfbe22ee9939e6dd45ece0c74c750a6c6c117d65791fa2fd0b"
+zh = "1dfb4e597711d3d5ccbb94178a541dbd3a1a804016a0575e5a88dee7126efe9a"
+
+["/rydberg-blockade-chain-with-interactions-on-up-to-four-sites/standard-forms"]
+en = "2d83d888622c9808987f8a011ced07a28d7fd23fe6097e79556282b6a29efa90"
+zh = "0673a8edd79d5ac04b0747ba49592841f013eea87beabc5adfaa63b01a76f190"
+
+["/rydberg-blockade-chain-with-interactions-on-up-to-four-sites/sources-and-rationale"]
+en = "497a6e96218c992a574ed77bf083a3d5ec480090159b3660eb1e2d777143a65f"
+zh = "ed61b920c34aa9134c6f7f62872a38de61395c4d73ccc2259fb69234c4299927"
+
+["/rydberg-blockade-chain-with-interactions-on-up-to-four-sites/sources-and-rationale/boundary-periodic"]
+en = "f81966f2c56233d7789979c98d43ba56db75c838fa6d008f369ec0811569f06b"
+zh = "58dd08babe5f0064ddc9cc584f3049c179889e45c237c4b2bb4a9fc96d04a609"
