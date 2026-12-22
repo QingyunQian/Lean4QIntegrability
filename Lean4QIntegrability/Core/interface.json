@@ -558,6 +558,52 @@
     "Lean4QIntegrability.Blockade.guardedBlock_supported": "theorem 2f848d3ff55344ab",
     "Lean4QIntegrability.Blockade.preserves_of_commute": "theorem 0070de8fe100b799"
   },
+  "Lean4QIntegrability.Core.Blockade.RingPatch": {
+    "Lean4QIntegrability.Blockade.RingPatch.diagonalDifference": "theorem 810f62f5546c6871",
+    "Lean4QIntegrability.Blockade.RingPatch.near": "def d19a1b816adc6b71",
+    "Lean4QIntegrability.Blockade.RingPatch.near_entry": "theorem 5519334b9b8888a0",
+    "Lean4QIntegrability.Blockade.RingPatch.offDiagonal": "theorem dd8626c54a362b61",
+    "Lean4QIntegrability.Blockade.RingPatch.pivot_start": "theorem ed468e53dca3f15c",
+    "Lean4QIntegrability.Blockade.RingPatch.slot": "def aef9c699533739fb"
+  },
+  "Lean4QIntegrability.Core.Blockade.RingSum": {
+    "Lean4QIntegrability.Blockade.ringSum": "def 1a6851bd90b1b23f",
+    "Lean4QIntegrability.Blockade.ringSum_add": "theorem ce192c40eecc303e",
+    "Lean4QIntegrability.Blockade.ringSum_apply": "theorem c9b4ad6cbaa1d2e2",
+    "Lean4QIntegrability.Blockade.ringSum_conjTranspose": "theorem e563a504147912a3",
+    "Lean4QIntegrability.Blockade.ringSum_hermitian": "theorem 3727b21baf7bfbf6",
+    "Lean4QIntegrability.Blockade.ringSum_local": "theorem 52f17fab813884bd",
+    "Lean4QIntegrability.Blockade.ringSum_one": "theorem 1e71240f88ca0a52",
+    "Lean4QIntegrability.Blockade.ringSum_pad": "theorem 1ccbf963035cdd88",
+    "Lean4QIntegrability.Blockade.ringSum_smul": "theorem 1c3ad0282b49414b",
+    "Lean4QIntegrability.Blockade.ringSum_sub": "theorem e2f89d5f418693bf"
+  },
+  "Lean4QIntegrability.Core.Blockade.RingSumBracket": {
+    "Lean4QIntegrability.Blockade.lie_ringSum": "theorem 5b627f586642a1d9",
+    "Lean4QIntegrability.Blockade.ringSum_commute_iff": "theorem 2547fed30366b895",
+    "Lean4QIntegrability.Blockade.ringSum_guardedDensity": "theorem 30b2e6291b7d8d71"
+  },
+  "Lean4QIntegrability.Core.Blockade.RingSumKernel": {
+    "Lean4QIntegrability.Blockade.RingPatch.copy": "private def c1d396245d5f43e9",
+    "Lean4QIntegrability.Blockade.RingPatch.empty": "private def 033a9a2dca786702",
+    "Lean4QIntegrability.Blockade.ringSum_eq_iff": "theorem 96bab6b738b8a339",
+    "Lean4QIntegrability.Blockade.ringSum_zero_iff": "theorem c6f201becc2becb8"
+  },
+  "Lean4QIntegrability.Core.Blockade.RingSumRange": {
+    "Lean4QIntegrability.Blockade.exists_ringSum_of_invariant": "theorem 037f1fec93756eb0",
+    "Lean4QIntegrability.Blockade.exists_ringSum_of_local": "theorem e542ad623d38a9e7",
+    "Lean4QIntegrability.Blockade.ringSum_local_iff": "theorem 703c57b8fba97a63"
+  },
+  "Lean4QIntegrability.Core.Blockade.RingTranslate": {
+    "Lean4QIntegrability.Blockade.ringTranslate": "def b1f430fa2f1e4867",
+    "Lean4QIntegrability.Blockade.ringTranslate_apply": "theorem 89a717e53d354ba6",
+    "Lean4QIntegrability.Blockade.ringTranslate_embed": "theorem 6c92789731927508",
+    "Lean4QIntegrability.Blockade.ringTranslate_mul": "theorem b1878b78dc9fd6fb",
+    "Lean4QIntegrability.Blockade.ringTranslate_one": "theorem a85762524126407e",
+    "Lean4QIntegrability.Blockade.ringTranslate_ringSum": "theorem b446a5ad88b4bc5c",
+    "Lean4QIntegrability.Blockade.rotateBasis": "def 4b14908df1608746",
+    "Lean4QIntegrability.Blockade.rotateBasis_apply": "theorem 2d107f9515aaf28e"
+  },
   "Lean4QIntegrability.Core.Blockade.SectionCommutator": {
     "Lean4QIntegrability.Blockade.bridgeRelation_hsLie": "theorem 55a67308771844fe",
     "Lean4QIntegrability.Blockade.hsLie_hsVector": "theorem cec4c32536e03b19",
@@ -1046,6 +1092,11 @@
   "Lean4QIntegrability.Core.Lattice.Tensor": {
     "Lean4QIntegrability.Op.embed_tensor": "theorem 99192457c14b9c3c",
     "Lean4QIntegrability.Op.embed_tensor_commute": "theorem 02f7310c2c1ef866"
+  },
+  "Lean4QIntegrability.Core.Lattice.TranslationBracket": {
+    "Lean4QIntegrability.Chain.insertAt": "private def 505efc008416ca12",
+    "Lean4QIntegrability.Chain.lie_translationSum": "theorem f564ace1f49a62c6",
+    "Lean4QIntegrability.Chain.overlapTerm": "private def dc3f58d4931b77e4"
   },
   "Lean4QIntegrability.Core.LocalCharge.Basic": {
     "Lean4QIntegrability.Locality.charges": "def a019f5e5b80335de",

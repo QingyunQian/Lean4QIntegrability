@@ -30,6 +30,8 @@ public import Lean4QIntegrability.Core.Blockade.LayerVariance
 public import Lean4QIntegrability.Core.Blockade.LocalityAdapter
 public import Lean4QIntegrability.Core.Blockade.ProjectionTests
 public import Lean4QIntegrability.Core.Blockade.Representative
+public import Lean4QIntegrability.Core.Blockade.RingSumBracket
+public import Lean4QIntegrability.Core.Blockade.RingSumRange
 public import Lean4QIntegrability.Core.Blockade.SectionProjection
 public import Lean4QIntegrability.Core.Blockade.SectionSplitTerms
 public import Lean4QIntegrability.Core.Blockade.SectionTests
@@ -54,6 +56,7 @@ public import Lean4QIntegrability.Core.Lattice.Commutator
 public import Lean4QIntegrability.Core.Lattice.Current
 public import Lean4QIntegrability.Core.Lattice.Family
 public import Lean4QIntegrability.Core.Lattice.Tensor
+public import Lean4QIntegrability.Core.Lattice.TranslationBracket
 public import Lean4QIntegrability.Core.Matrix.AffineApprox
 public import Lean4QIntegrability.Core.Matrix.BalancedNorm
 public import Lean4QIntegrability.Core.Matrix.BandCutoff
