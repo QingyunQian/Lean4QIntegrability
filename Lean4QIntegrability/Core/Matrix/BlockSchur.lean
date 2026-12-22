@@ -21,25 +21,26 @@ open Matrix
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ℕ}
 variable {P : Fin n → Matrix ι ι ℂ} {A : Matrix ι ι ℂ}
 
-local notation "op" => Matrix.toEuclideanCLM (n := ι) (𝕜 := ℂ)
-
 private theorem op_mul_apply (A B : Matrix ι ι ℂ) (x : EuclideanSpace ℂ ι) :
-    op (A * B) x = op A (op B x) := by rw [map_mul]; rfl
+    toEuclideanCLM (𝕜 := ℂ) (A * B) x =
+      toEuclideanCLM (𝕜 := ℂ) A (toEuclideanCLM (𝕜 := ℂ) B x) := by rw [map_mul]; rfl
 
 private theorem op_sum_apply (F : Fin n → Matrix ι ι ℂ) (x : EuclideanSpace ℂ ι) :
-    op (∑ i, F i) x = ∑ i, op (F i) x := by
+    toEuclideanCLM (𝕜 := ℂ) (∑ i, F i) x = ∑ i, toEuclideanCLM (𝕜 := ℂ) (F i) x := by
   rw [map_sum, _root_.sum_apply]
 
 theorem BlockResolution.sum_norm_sq (hP : BlockResolution P) (x : EuclideanSpace ℂ ι) :
-    ∑ i, ‖op (P i) x‖ ^ 2 = ‖x‖ ^ 2 := by
+    ∑ i, ‖toEuclideanCLM (𝕜 := ℂ) (P i) x‖ ^ 2 = ‖x‖ ^ 2 := by
   have proj (i : Fin n) :
-      inner ℂ (op (P i) x) (op (P i) x) = inner ℂ x (op (P i) x) := by
+      inner ℂ (toEuclideanCLM (𝕜 := ℂ) (P i) x)
+          (toEuclideanCLM (𝕜 := ℂ) (P i) x) =
+        inner ℂ x (toEuclideanCLM (𝕜 := ℂ) (P i) x) := by
     rw [← ContinuousLinearMap.adjoint_inner_right]
-    change inner ℂ x (star (op (P i)) (op (P i) x)) = _
+    change inner ℂ x (star (toEuclideanCLM (𝕜 := ℂ) (P i)) (toEuclideanCLM (𝕜 := ℂ) (P i) x)) = _
     rw [← map_star, Matrix.star_eq_conjTranspose, (hP.hermitian i).eq, ← op_mul_apply,
       hP.mul_self]
   calc
-    _ = ∑ i, (inner ℂ x (op (P i) x)).re := by
+    _ = ∑ i, (inner ℂ x (toEuclideanCLM (𝕜 := ℂ) (P i) x)).re := by
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [← proj]
       exact (inner_self_eq_norm_sq (𝕜 := ℂ) _).symm
@@ -49,7 +50,8 @@ theorem BlockResolution.sum_norm_sq (hP : BlockResolution P) (x : EuclideanSpace
 
 private theorem row_action (hP : BlockResolution P) (A : Matrix ι ι ℂ)
     (i : Fin n) (x : EuclideanSpace ℂ ι) :
-    ‖op (P i) (op A x)‖ ≤ ∑ j, ‖P i * A * P j‖ * ‖op (P j) x‖ := by
+    ‖toEuclideanCLM (𝕜 := ℂ) (P i) (toEuclideanCLM (𝕜 := ℂ) A x)‖ ≤
+      ∑ j, ‖P i * A * P j‖ * ‖toEuclideanCLM (𝕜 := ℂ) (P j) x‖ := by
   have decompose : P i * A = ∑ j, (P i * A * P j) * P j := by
     simp only [mul_assoc, hP.mul_self, ← Finset.mul_sum, hP.sum, mul_one]
   conv_lhs => rw [← op_mul_apply, decompose, op_sum_apply]
@@ -59,7 +61,8 @@ private theorem row_action (hP : BlockResolution P) (A : Matrix ι ι ℂ)
 
 private theorem row_square {R : ℝ} (hP : BlockResolution P) (A : Matrix ι ι ℂ)
     (i : Fin n) (x : EuclideanSpace ℂ ι) (row : ∑ j, ‖P i * A * P j‖ ≤ R) :
-    ‖op (P i) (op A x)‖ ^ 2 ≤ R * ∑ j, ‖P i * A * P j‖ * ‖op (P j) x‖ ^ 2 := by
+    ‖toEuclideanCLM (𝕜 := ℂ) (P i) (toEuclideanCLM (𝕜 := ℂ) A x)‖ ^ 2 ≤
+      R * ∑ j, ‖P i * A * P j‖ * ‖toEuclideanCLM (𝕜 := ℂ) (P j) x‖ ^ 2 := by
   apply (pow_le_pow_left₀ (norm_nonneg _) (row_action hP A i x) 2).trans
   apply le_trans _ (mul_le_mul_of_nonneg_right row (Finset.sum_nonneg fun _ _ =>
     mul_nonneg (norm_nonneg _) (sq_nonneg _)))
@@ -78,7 +81,7 @@ theorem BlockResolution.norm_le_of_row_col {R C : ℝ} (hP : BlockResolution P)
   rw [← Matrix.l2_opNorm_toEuclideanCLM]
   refine ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg _) fun x => ?_
   rw [← sq_le_sq₀ (norm_nonneg _) (by positivity), mul_pow, Real.sq_sqrt (mul_nonneg hr hc),
-    ← hP.sum_norm_sq (op A x), ← hP.sum_norm_sq x]
+    ← hP.sum_norm_sq (toEuclideanCLM (𝕜 := ℂ) A x), ← hP.sum_norm_sq x]
   apply (Finset.sum_le_sum (s := Finset.univ) fun i _ => row_square hP A i x (rows i)).trans
   rw [← Finset.mul_sum, Finset.sum_comm, mul_assoc]
   refine mul_le_mul_of_nonneg_left ?_ hr
