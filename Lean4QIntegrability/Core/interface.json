@@ -214,6 +214,13 @@
     "Lean4QIntegrability.BlockadeFamily.guardedDensities_converge": "theorem 87b8d7f3902b211d",
     "Lean4QIntegrability.BlockadeFamily.toPhysical_shiftInvariant": "theorem a176e646e0379a12"
   },
+  "Lean4QIntegrability.Core.Blockade.LayerContinuity": {
+    "Lean4QIntegrability.Blockade.continuous_layerVariance": "theorem ac7ff6d698d49471",
+    "Lean4QIntegrability.Blockade.layerVariance_error": "theorem 774145bbb1fd3399",
+    "Lean4QIntegrability.Blockade.tendsto_layerVariance_atTop": "theorem ed1c6ec17e31486e",
+    "Lean4QIntegrability.Blockade.tendsto_layerVariance_zero": "theorem d2667275bd82eb76",
+    "Lean4QIntegrability.Blockade.tendsto_transported_flips_of_step": "theorem d5a3efe78ab87d7b"
+  },
   "Lean4QIntegrability.Core.Blockade.LayerCut": {
     "Lean4QIntegrability.Blockade.Tiling.commute_flips_of_parity": "theorem 5f66a28595defe49",
     "Lean4QIntegrability.Blockade.Tiling.hsSquared_sum_flips_le": "theorem b5c5840eb32270e5",
@@ -236,6 +243,18 @@
   "Lean4QIntegrability.Core.Blockade.LayerRate": {
     "Lean4QIntegrability.Blockade.exists_transported_flips_rate": "theorem 11e5d282541c8396",
     "Lean4QIntegrability.Blockade.variance_sub_blockDensity": "theorem 22e8f6b6d27d1bd0"
+  },
+  "Lean4QIntegrability.Core.Blockade.LayerStep": {
+    "Lean4QIntegrability.Blockade.continuousAt_layerVariance_of_pos": "theorem ea3863235d7fce08",
+    "Lean4QIntegrability.Blockade.evenFlips_hermitian": "theorem 289bc0289326eae6",
+    "Lean4QIntegrability.Blockade.layerVariance": "def 47a56823bba8afad",
+    "Lean4QIntegrability.Blockade.layerVariance_bounds": "theorem 21e4ef1f9c28a33e",
+    "Lean4QIntegrability.Blockade.layerVariance_lipschitzOnWith": "theorem e4f20de819efd6e6",
+    "Lean4QIntegrability.Blockade.layerVariance_monotone": "theorem 875186d661dc093f",
+    "Lean4QIntegrability.Blockade.layerVariance_of_nonpos": "theorem 51daaf39140c7389",
+    "Lean4QIntegrability.Blockade.max_mul_abs_layerVariance_sub_le": "theorem 9046f7126d7982c2",
+    "Lean4QIntegrability.Blockade.oddFlips_hermitian": "theorem 33b0e7767191e2a2",
+    "Lean4QIntegrability.Blockade.tendsto_layerVariance": "theorem 6e659733d5ce9545"
   },
   "Lean4QIntegrability.Core.Blockade.LayerVariance": {
     "Lean4QIntegrability.Blockade.exists_transported_flips_limit": "theorem 5c9b1633ba2f2acf",
@@ -852,6 +871,17 @@
     "Lean4QIntegrability.MatrixPath.hsSquared_log_increment_le": "theorem fef20c01b3e4f3b1",
     "Lean4QIntegrability.MatrixPath.le_hsSquared_log_increment": "theorem a6f7d47a1fbeb975",
     "Lean4QIntegrability.MatrixPath.transportedLog_increment_bounds": "theorem 60b3df18a9ab9f18"
+  },
+  "Lean4QIntegrability.Core.Matrix.StepBounds": {
+    "Lean4QIntegrability.MatrixPath.abs_hsSquared_transportedLog_sub_le": "theorem 875c37b4bf8ee3e6",
+    "Lean4QIntegrability.MatrixPath.abs_step_sqrt_hsSquared_sub_le": "theorem c4f24b3c988f44ad",
+    "Lean4QIntegrability.MatrixPath.hsSquared_transportedLog_mono": "theorem 286c9a509ef1df22",
+    "Lean4QIntegrability.MatrixPath.moment": "private def 67d13d92acd2ce9c"
+  },
+  "Lean4QIntegrability.Core.Matrix.StepLimit": {
+    "Lean4QIntegrability.MatrixPath.symmetricDifference": "private def 4e82c57472881a4a",
+    "Lean4QIntegrability.MatrixPath.tendsto_hsSquared_transportedLog": "theorem 54fc54325160f31c",
+    "Lean4QIntegrability.MatrixPath.tendsto_scaled_log_splitPositive": "theorem 5b9f1f2757b71bbf"
   },
   "Lean4QIntegrability.Core.Matrix.Symmetry": {
     "Lean4QIntegrability.MatrixPath.intertwine_splitPositive": "theorem be88842d07f4e54e",
