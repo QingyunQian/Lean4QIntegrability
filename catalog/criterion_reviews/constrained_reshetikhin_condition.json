@@ -1,0 +1,1367 @@
+{
+  "payload": {
+    "stage": "review",
+    "binding": {
+      "policy": "criterion-review-v7",
+      "sections": {
+        "Title and summary": "024ea830b2d53b369e0afabb0e3f878b946e5506f9ff47235b4c724806db3a79",
+        "Criterion condition": "93ad198b68e9790f7069bdaf753c410ce71d7fb2abdad5e86b297fd9c51972f4",
+        "Scope": "b873680eade5aa1a83f71e14a7f104c8407fce2c9c91f85173c4ea3ef06313ee",
+        "Test cases": "113f723e581ecc0ca448a207ce2e968b05823ec66521f8b62567494a4147f07f",
+        "Sources and rationale": "04d27dd6375e1916932c2850410cf944580e14c40b68bb279431130b6550be98"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "84f301ab4e20074aeef3892c743fedcd3ed9fedd0d58b42b91676f472341ef93",
+          "spinHalf": "bea137915f978a79294df4f610c9ea9794faf03daa9dd7491948e7107e049abb"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "454fb6640d35744f7b2a5673ea650e415c40a5b2c1b439c43ce5385c58286e0f",
+          "periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc"
+        },
+        "catalog/terms.md": {
+          "General conventions": "4bcd3cffcf0023b5f0bed8989cb3b5503b8b8dfdb9f231cc0a97fa15c3bf7246",
+          "chainFamily": "7dffef8ea07bcc108870ec56b7a7ba5dce70b841c1281c9fdb8aedd55b993a80",
+          "localSpace": "fb7abe121fa93d5d55f7452acdd02c377c5ba722006a9f2524f0e253641758f0",
+          "trivialCharge": "0c052aad592d40e7ce9b6eca3efcfea5c544807cd985f259ef22bd06d690bd1a",
+          "compressedLocalSpace": "ad7172741edcb476214bdef39201d97d59f6efb16adf4d848c4cc2102711dff3",
+          "densitySum": "81925e882d283f725c725000673ececa50a5fa423eebb3bd93816f45a1ffce54"
+        }
+      },
+      "references": {
+        "Corcoran2025": {
+          "doi": "10.21468/SciPostPhys.18.4.139",
+          "eprint": "2405.15848",
+          "numbering": "arXiv v3"
+        }
+      },
+      "prompts": {
+        "blind.md": "7ac6e3563c192236833abb3c46b72ddd3b604afb37bd988959db963da5e492a0",
+        "audit.md": "587b131eb9a1bfb8295adf0eac364ec664895fec5877d324d696efc56c01066e"
+      }
+    },
+    "freezes": [
+      {
+        "payload": {
+          "stage": "blind",
+          "packet_id": "cd777ba503564d7a163a38c122ea51ae04e18107dae7b144196466a3689457a5",
+          "session": "01a29d06-26f9-7682-90fd-b60c135f3457",
+          "model": "gpt-6.3-astra",
+          "answer": {
+            "packet_id": "cd777ba503564d7a163a38c122ea51ae04e18107dae7b144196466a3689457a5",
+            "applicable": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "atom",
+                    "text": "S(@H)⊆{L∈Nat:L≥1}，@H 的格点自由度为 spinHalf，单点有序基为 |0⟩,|1⟩，边界为 periodic。"
+                  },
+                  {
+                    "op": "forall",
+                    "name": "L",
+                    "domain": "S(@H)",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "and",
+                      "args": [
+                        {
+                          "op": "atom",
+                          "text": "𝒦_{@L}=(Complex²)^{⊗@L}，所有格点下标模 @L。物理空间 V_{@L} 的有序正交基为按第0位最高有效的字典序排列的全部 x∈{0,1}^{@L}，满足每个 j∈{0,…,@L−1} 上 x_j x_{(j+1) mod @L}=0，包括闭合键。全零串属于此基，故 dim V_{@L}≥1。"
+                        },
+                        {
+                          "op": "atom",
+                          "text": "@H[@L]∈End(V_{@L})；J_{@L}:V_{@L}→𝒦_{@L} 为上述基到计算基的等距嵌入，𝒞_{@L}(A)=J_{@L}† A J_{@L}，I_{@L}=Id(V_{@L})。不另选动量、粒子数或其他扇区。"
+                        },
+                        {
+                          "op": "atom",
+                          "text": "@H[@L]∈compressedLocalSpace(@L,4)，即属于全链恒等算符及支撑在至多4个周期连续格点内的算符的复线性张成经 𝒞_{@L} 压缩所得的空间。"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "op": "forall",
+                    "name": "M",
+                    "domain": "Nat",
+                    "depends": [],
+                    "body": {
+                      "op": "exists",
+                      "name": "N",
+                      "domain": "S(@H)",
+                      "depends": [
+                        "H",
+                        "M"
+                      ],
+                      "body": {
+                        "op": "atom",
+                        "text": "@N≥@M"
+                      }
+                    }
+                  },
+                  {
+                    "op": "forall",
+                    "name": "L",
+                    "domain": "S(@H)",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "atom",
+                      "text": "@H[@L]†=@H[@L] 于 End(V_{@L})"
+                    }
+                  },
+                  {
+                    "op": "exists",
+                    "name": "r",
+                    "domain": "{3,4}",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "exists",
+                      "name": "h",
+                      "domain": "End((Complex²)^{⊗@r})",
+                      "depends": [
+                        "H",
+                        "r"
+                      ],
+                      "body": {
+                        "op": "and",
+                        "args": [
+                          {
+                            "op": "or",
+                            "args": [
+                              {
+                                "op": "and",
+                                "args": [
+                                  {
+                                    "op": "atom",
+                                    "text": "@r=3"
+                                  },
+                                  {
+                                    "op": "exists",
+                                    "name": "c3",
+                                    "domain": "Real^3",
+                                    "depends": [
+                                      "H",
+                                      "r",
+                                      "h"
+                                    ],
+                                    "body": {
+                                      "op": "and",
+                                      "args": [
+                                        {
+                                          "op": "atom",
+                                          "text": "@h=@c3[1] PPP+@c3[2] PXP+@c3[3] PnP，系数依次为 h11,h12,h22。"
+                                        },
+                                        {
+                                          "op": "atom",
+                                          "text": "@c3[2]≠0"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "op": "and",
+                                "args": [
+                                  {
+                                    "op": "atom",
+                                    "text": "@r=4"
+                                  },
+                                  {
+                                    "op": "exists",
+                                    "name": "c4",
+                                    "domain": "Real^6",
+                                    "depends": [
+                                      "H",
+                                      "r",
+                                      "h"
+                                    ],
+                                    "body": {
+                                      "op": "and",
+                                      "args": [
+                                        {
+                                          "op": "atom",
+                                          "text": "@h=(@c4[1] PPP+@c4[2] PXP+@c4[3] PnP)⊗I+@c4[4] PPPP+@c4[5](PXPP+PPXP)+(@c4[6]/2)(PXXP+PYYP)，系数依次为 h11,h12,h22,g11,g12,g23。"
+                                        },
+                                        {
+                                          "op": "atom",
+                                          "text": "(@c4[2],@c4[5],@c4[6])≠(0,0,0)，不单独要求 @c4[2]≠0。"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "op": "forall",
+                            "name": "L",
+                            "domain": "S(@H)",
+                            "depends": [
+                              "H"
+                            ],
+                            "body": {
+                              "op": "implies",
+                              "args": [
+                                {
+                                  "op": "atom",
+                                  "text": "@L≥2@r"
+                                },
+                                {
+                                  "op": "and",
+                                  "args": [
+                                    {
+                                      "op": "exists",
+                                      "name": "shift",
+                                      "domain": "Real",
+                                      "depends": [
+                                        "H",
+                                        "r",
+                                        "h",
+                                        "L"
+                                      ],
+                                      "body": {
+                                        "op": "atom",
+                                        "text": "@H[@L]−D_{@L}(@h)=@shift I_{@L} 于 End(V_{@L})，其中 D_{@L}(@h)=𝒞_{@L}(∑_{j=0}^{@L−1}(@h)_j)。"
+                                      }
+                                    },
+                                    {
+                                      "op": "not",
+                                      "args": [
+                                        {
+                                          "op": "exists",
+                                          "name": "a",
+                                          "domain": "𝒜_{@r−1}",
+                                          "depends": [
+                                            "H",
+                                            "r",
+                                            "h",
+                                            "L"
+                                          ],
+                                          "body": {
+                                            "op": "atom",
+                                            "text": "@H[@L]=D_{@L}(@a) 于 End(V_{@L})，即 @H[@L]∈𝒟_{@L,@r−1} 的成员见证。"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "property": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "exists",
+                "name": "r",
+                "domain": "{3,4}",
+                "depends": [
+                  "H"
+                ],
+                "body": {
+                  "op": "exists",
+                  "name": "h",
+                  "domain": "End((Complex²)^{⊗@r})",
+                  "depends": [
+                    "H",
+                    "r"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "or",
+                        "args": [
+                          {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@r=3"
+                              },
+                              {
+                                "op": "exists",
+                                "name": "c3",
+                                "domain": "Real^3",
+                                "depends": [
+                                  "H",
+                                  "r",
+                                  "h"
+                                ],
+                                "body": {
+                                  "op": "and",
+                                  "args": [
+                                    {
+                                      "op": "atom",
+                                      "text": "@h=@c3[1] PPP+@c3[2] PXP+@c3[3] PnP，系数依次为 h11,h12,h22。"
+                                    },
+                                    {
+                                      "op": "atom",
+                                      "text": "@c3[2]≠0"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@r=4"
+                              },
+                              {
+                                "op": "exists",
+                                "name": "c4",
+                                "domain": "Real^6",
+                                "depends": [
+                                  "H",
+                                  "r",
+                                  "h"
+                                ],
+                                "body": {
+                                  "op": "and",
+                                  "args": [
+                                    {
+                                      "op": "atom",
+                                      "text": "@h=(@c4[1] PPP+@c4[2] PXP+@c4[3] PnP)⊗I+@c4[4] PPPP+@c4[5](PXPP+PPXP)+(@c4[6]/2)(PXXP+PYYP)，系数依次为 h11,h12,h22,g11,g12,g23。"
+                                    },
+                                    {
+                                      "op": "atom",
+                                      "text": "(@c4[2],@c4[5],@c4[6])≠(0,0,0)"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "op": "forall",
+                        "name": "L",
+                        "domain": "S(@H)",
+                        "depends": [
+                          "H"
+                        ],
+                        "body": {
+                          "op": "implies",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "@L≥2@r"
+                            },
+                            {
+                              "op": "and",
+                              "args": [
+                                {
+                                  "op": "exists",
+                                  "name": "shift",
+                                  "domain": "Real",
+                                  "depends": [
+                                    "H",
+                                    "r",
+                                    "h",
+                                    "L"
+                                  ],
+                                  "body": {
+                                    "op": "atom",
+                                    "text": "@H[@L]−D_{@L}(@h)=@shift I_{@L} 于 End(V_{@L})。"
+                                  }
+                                },
+                                {
+                                  "op": "not",
+                                  "args": [
+                                    {
+                                      "op": "exists",
+                                      "name": "a",
+                                      "domain": "𝒜_{@r−1}",
+                                      "depends": [
+                                        "H",
+                                        "r",
+                                        "h",
+                                        "L"
+                                      ],
+                                      "body": {
+                                        "op": "atom",
+                                        "text": "@H[@L]=D_{@L}(@a) 于 End(V_{@L})，即 @H[@L]∈𝒟_{@L,@r−1} 的成员见证。"
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "op": "exists",
+                        "name": "B1",
+                        "domain": "Nat",
+                        "depends": [
+                          "H",
+                          "r",
+                          "h"
+                        ],
+                        "body": {
+                          "op": "and",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "@B1≥2@r"
+                            },
+                            {
+                              "op": "forall",
+                              "name": "L1",
+                              "domain": "S_{@B1}(@H)={L∈S(@H):L≥@B1}",
+                              "depends": [
+                                "H",
+                                "B1"
+                              ],
+                              "body": {
+                                "op": "not",
+                                "args": [
+                                  {
+                                    "op": "exists",
+                                    "name": "a1",
+                                    "domain": "𝒜_{@r}",
+                                    "depends": [
+                                      "H",
+                                      "r",
+                                      "h",
+                                      "B1",
+                                      "L1"
+                                    ],
+                                    "body": {
+                                      "op": "atom",
+                                      "text": "K_{@L1}(@h)=D_{@L1}(@a1) 于 End(V_{@L1})，即 K_{@L1}(@h)∈𝒟_{@L1,@r} 的成员见证。其中 K_{@L1}(@h)=𝒞_{@L1}(∑_{j=0}^{@L1−1}[(@h)_j,∑_{d=1}^{@r−1}(@h)_{j+d}])，括号内的交换子先在 𝒦_{@L1} 上以 [A,B]=AB−BA 计算，再压缩。"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "op": "exists",
+                        "name": "q",
+                        "domain": "𝒜_{@r}",
+                        "depends": [
+                          "H",
+                          "r",
+                          "h"
+                        ],
+                        "body": {
+                          "op": "exists",
+                          "name": "B2",
+                          "domain": "Nat",
+                          "depends": [
+                            "H",
+                            "r",
+                            "h",
+                            "q"
+                          ],
+                          "body": {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@B2≥2@r"
+                              },
+                              {
+                                "op": "forall",
+                                "name": "L2",
+                                "domain": "S_{@B2}(@H)={L∈S(@H):L≥@B2}",
+                                "depends": [
+                                  "H",
+                                  "B2"
+                                ],
+                                "body": {
+                                  "op": "atom",
+                                  "text": "[@H[@L2],D_{@L2}(@q)]=−[@H[@L2],K_{@L2}(@h)] 于 End(V_{@L2}) 的整个物理空间。D_{@L2}(@q)=𝒞_{@L2}(∑_{j=0}^{@L2−1}(@q)_j)，K_{@L2}(@h)=𝒞_{@L2}(∑_{j=0}^{@L2−1}[(@h)_j,∑_{d=1}^{@r−1}(@h)_{j+d}])。@q 为统一的复密度，@q 与 K_{@L2}(@h)+D_{@L2}(@q) 均无自伴要求。"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "negation": "两树共用如下定义。s∈{2,3,4} 时，𝒜_s=span_Complex{I^{⊗s},P,PP,P⊗A⊗P:1≤m≤s−2，m 为整数，A∈End((Complex²)^{⊗m})}，每个短词均在右侧补恒等至 s 位，P=(I+Z)/2，n=(I−Z)/2，X,Y,Z 取 spinHalf 的 Pauli 矩阵。L≥s 时 D_L(a)=J_L†(∑_{j=0}^{L−1}a_{j,…,j+s−1})J_L，𝒟_{L,s}=D_L(𝒜_s)，下标模 L，逐个起点计数。V_L 是含闭合键阻塞约束的整个物理空间。以下否定仅对 applicable 为真的 H 作判定。对每一个 (r,h)∈ℛ(H)，必须至少证明下面两项之一，可随该对选择失败项。第一项为 ∀B₁∈Nat，B₁≥2r ⇒ ∃L∈S(H)，L≥B₁ 且 ∃a∈𝒜_r，K_L(h)=D_L(a)。此处 a 可随 L 变化。第二项为 ∀q∈𝒜_r，∀B₂∈Nat，B₂≥2r ⇒ ∃L∈S(H)，L≥B₂ 且 [H_L,K_L(h)+D_L(q)]≠0 于 End(V_L)。此处反例尺寸可依赖 q 和 B₂，非零可由任一对物理基态之间的非零矩阵元证明。等价地，第二项可由每个允许的阈值之后均能找到有限多个允许尺寸、其关于同一复密度 q 的线性方程联合不相容来证明，因为未知量空间有限维。仅有有限个坏尺寸一般不足以否定任一最终成立条件。第一项检验整个 𝒟_{L,r}，仅证明 K_L(h) 非平凡不足以证明 Higher。第一项成立时不必再证明修正无解。若存在多个表示对，只驳倒一个不够。若 ℛ(H)=∅、S(H) 有界、某个允许尺寸不自伴或其他设定不符，则超出适用范围，不能作为适用范围内的否定证据。",
+            "probes": {
+              "case-111": {
+                "situation": "取 S={L∈Nat:L≥6}，H_L=D_L(PXP)，r=3，h=PXP。材料未定义 U。为检验一种自然的消去尝试，暂取两位算符 U=|10⟩⟨01|−|01⟩⟨10|，试 q=−U⊗I。",
+                "answer": "此 U 下 D_L(−U⊗I)=−K_L(PXP)，但 −U⊗I∉𝒜₃，故不能作 Correctable 的见证。事实上该链适用且 property 为假。若 U 不作上述定义，则单凭符号不能确定所试密度的成员资格或求和结果。",
+                "reason": "记 F_i=P_{i−1}X_iP_{i+1}，T=∑_i F_i 在物理空间上的限制。相距2的 F 项对易，相邻交换子为 P_{i−1}U_{i,i+1}P_{i+2}。压缩后，U 的合法跃迁已保证两侧为空，故 K_L(PXP) 等于 U 的周期和经压缩所得。单激发从格点1到0的矩阵元为1，而所有 D_L(𝒜₃) 的该矩阵元为0，因而 Higher 成立且所试 q 不合法。H_L 自伴，能翻转单个格点，而 𝒟_{L,2} 全为对角算符，故 (3,PXP)∈ℛ(H)。四位表示被 H_L∈𝒟_{L,3} 排除。对任一三位表示，真空到单激发的矩阵元固定 h12=1。与真空相比，单激发和相距2的双激发的对角能量差分别要求 −3h11+h22=0 和 −5h11+2h22=0，故 h11=h22=0。于是只须驳倒此表示的 Correctable。以 |E⟩ 表示激发集合为 E 的物理基态，K 把每个可移动激发向左移取正号、向右移取负号。直接得到 ⟨{0,2}|[T,K]|{0}⟩=−1，⟨{0,−2}|[T,K]|{0}⟩=1，所有 L≥6 均成立。例如第一式中 TK 的贡献为0，KT 经 {0,3} 的贡献为1。T 和每个 D_L(q)、q∈𝒜₃ 都在格点反射 i↦−i 下不变，所以 [T,D_L(q)] 的这两个矩阵元相等，无法同时抵消上述相反的非零值。这甚至排除了逐尺寸选取合法 q。"
+              },
+              "case-112": {
+                "situation": "采用 e_i 表示只有格点 i 为1的物理基态。取 r=3，L≥6，任意 q∈𝒜₃，考察从 e₁ 输入到 e₀ 输出的矩阵元，并与未修正和比较。",
+                "answer": "⟨e₀|D_L(q)|e₁⟩=0。对任意允许的三位 h，⟨e₀|K_L(h)|e₁⟩=h12²≠0，故修正后该矩阵元仍为 h12²。每个三位表示均可取 B₁=6 证明 Higher。此项本身不能证明 Correctable。",
+                "reason": "𝒜₃ 的恒等、P、PP 项均对角，P⊗A⊗P 仅可改变中间一位，而 e₁ 和 e₀ 相差两位。交换子中能完成此跃迁的只有两个翻转项，先消去格点1的激发再在格点0产生激发，系数为 h12²。反序产生相邻双激发的步骤被投影阻止，按给定交换子方向留下正号。若 e_i 改指从0编号的字典序物理基，第0个为真空、第1个为仅末位激发，此时取 q=P⊗|0⟩⟨1|⊗P 即给出矩阵元1，零值结论不适用。"
+              },
+              "case-113": {
+                "situation": "采用 e_i 表示只有格点 i 为1的物理基态。取 r=4，L≥8，任意 q∈𝒜₄，考察从 e₂ 输入到 e₀ 输出的矩阵元。记 b=h12，v=g12，t=g23。",
+                "answer": "⟨e₀|D_L(q)|e₂⟩=0，⟨e₀|K_L(h)|e₂⟩=(b+2v)²−(b+v)²+t²=2bv+3v²+t²。后式非零时可取 B₁=8 证明 Higher。四位系数的非零条件不足以保证该式非零，该式为0时仅凭这个矩阵元不能判定 Higher 或 Correctable。",
+                "reason": "𝒜₄ 的非对角项至多改变连续两位，无法同时改变相距2的格点0和2。计算 K 时，两个翻转经真空的有序贡献为 (b+2v)²，经合法双激发 {0,2} 的反序贡献为 −(b+v)²，后者每次翻转均少一个可用的外侧空位条件。经格点1的两次相邻跃迁贡献为 t²。对角项与单个非对角项的乘积不能完成该跃迁。例如取 b=−3/2，v=1，t=0，其余系数为0，S={L≥8}，H_L=D_L(h)。真空背景和距翻转位2处已有激发的背景给出不同的单点翻转振幅 1/2 和 −1/2，故 H_L∉𝒟_{L,3}，这是适用的四位表示。上述单激发矩阵元为0，但从 {−2,2} 到 {−2,0} 的 K 矩阵元为 (b+2v)(b+v)−b(b+v)=−1，而 D_L(q) 的对应矩阵元仍为0，故此例的 Higher 仍成立。若 e_i 指从0编号的字典序物理基，则 e₂ 是仅倒数第二位激发，e₀ 是真空，右补恒等的 P⊗|0⟩⟨1|⊗P 已可给出矩阵元1。"
+              },
+              "contrast": {
+                "situation": "仍取 case-111 的 PXP 链及两位反对称跃迁算符 U。保留表示条件、Higher 和统一阈值要求，只比较修正密度的不同取值域。",
+                "answer": "原命题为假，所列相近命题为真。两者在最小检验尺寸6及其后的所有允许尺寸上均可区分。",
+                "reason": "原命题的 𝒜₃ 强制翻转项有外侧投影，所有允许的修正和反射不变，不能抵消 case-111 中反射相关的两个相反矩阵元。放宽定义域后，同一个 q=−U⊗I 在每个 L≥6 上都给出 Q_L=0，故其交换子恒为0。未修正的 K 仍由 case-112 的矩阵元证明在 𝒟_{L,3} 之外。原命题中 Higher 与 q∈𝒜_r 共同保证 Q_L 最终也在 𝒟_{L,r} 之外，因而排除零算符以及所有 trivialCharge。放宽定义域会破坏这一保证。",
+                "alternative": "存在同一个 (r,h)∈ℛ(H) 满足原 Higher，并存在一个与 L 无关的任意复算符 q∈End((Complex²)^{⊗r}) 及 B₂≥2r，使每个允许的 L≥B₂ 上 [H_L,K_L(h)+D_L(q)]=0。此处把修正密度的 𝒜_r 错换为全部 r 位算符。"
+              }
+            },
+            "ambiguities": [
+              {
+                "location": "case-111 中的 U",
+                "reading_a": "U 指两位反对称跃迁 |10⟩⟨01|−|01⟩⟨10|。本次以此作为有明确声明的条件性试算。",
+                "reading_b": "U 是未指定的两位算符，材料没有给出矩阵、归一化或方向。例如 U=I⊗I 也符合仅由张量长度推得的类型。",
+                "impact": "读法甲下所试密度会消去 K，却不属于 𝒜₃。读法乙下可能连成员资格都不同，例如恒等算符给出合法密度但不能消去 K。材料不足以唯一确定 U，PXP 链的合法修正无解证明不依赖对 U 的命名。"
+              },
+              {
+                "location": "case-112、case-113 中的 e_i",
+                "reading_a": "e_i 是第 i 个格点带唯一激发的位串对应的物理基态。本次主计算采用此读法。",
+                "reading_b": "e_i 是物理空间按所给字典序从0编号的第 i 个标准基向量。",
+                "impact": "读法甲检验移动激发所需的两个格点变化，得到两个修正和矩阵元恒为0。读法乙检验从单激发到真空的单点变化，允许的密度可使矩阵元非零。材料定义了基的顺序，却未显式定义 e_i。"
+              },
+              {
+                "location": "case-112、case-113 中未指明被测算符的 matrix element",
+                "reading_a": "检验 D_L(q) 的矩阵元，并与 K_L(h) 及其修正和的同一矩阵元比较。本次采用此读法。",
+                "reading_b": "检验 Correctable 方程两边或其残差 [H_L,K_L(h)+D_L(q)] 的矩阵元。",
+                "impact": "直接支撑限制适用于 D_L(q)，乘以 H_L 后不再给出同一零值结论。例如三位 PXP 链取 q=P⊗|0⟩⟨1|⊗P，单激发读法下 ⟨e₀|D_L(q)|e₁⟩=0，但 ⟨e₀|[H_L,D_L(q)]|e₁⟩=1。不能把 Higher 的矩阵元检验直接当成修正方程的检验。"
+              },
+              {
+                "location": "Scope 设定表的 Interaction range 与正文 Range 对短尺寸的关系",
+                "reading_a": "设定表的至多4个连续格点按一般物理局域支撑上界 compressedLocalSpace(L,4) 解释，所有允许尺寸均须满足。正文明确出现的表示、范围排除及 Higher 按限制更强的 𝒟 空间检验。本次采用此读法。",
+                "reading_b": "把设定表的范围上界也理解为要求每个 L≥4 的允许尺寸均有 H_L∈𝒟_{L,4}，L<4 另按短链规则处理。",
+                "impact": "在表示条件覆盖的长链上两种读法给出相同的四位上界。在 4≤L<2r 的允许短链上，读法乙额外要求平移求和及指定密度结构。例如把一个长链 PXP 家族在允许尺寸5处单独定义为压缩的 n₀，读法甲仍可适用，读法乙不适用。材料没有给出对 L<4 的四位 densitySum 定义，不能直接在这些尺寸上要求该和。"
+              }
+            ]
+          }
+        },
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAga8Q9k9uoHTeN6P+GoFSrA/zcMp\n6KH5R60Zc17LfwwxQAAAAQY3JpdGVyaW9uLXJldmlldwAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEBlNHdTOYKl3Y7bGgAnIPlEassUr8XcZ0fMD/qSp7rIw86MmQ\n9sN3XYj9LH2nR0f8RL8HIzlQnMqb8n0/SQ3TEJ\n-----END SSH SIGNATURE-----\n"
+      },
+      {
+        "payload": {
+          "stage": "blind",
+          "packet_id": "cd777ba503564d7a163a38c122ea51ae04e18107dae7b144196466a3689457a5",
+          "session": "01a29d09-6132-7ef2-94ab-7b54d678dc7b",
+          "model": "gpt-6.3-astra",
+          "answer": {
+            "packet_id": "cd777ba503564d7a163a38c122ea51ae04e18107dae7b144196466a3689457a5",
+            "applicable": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "atom",
+                    "text": "S(@H)⊆ℕ_{>0} 是 @H 的允许尺寸集；@H 在整个尺寸集上取固定的模型参数。"
+                  },
+                  {
+                    "op": "atom",
+                    "text": "@H 的单站点类型为 spinHalf，按 |0⟩,|1⟩ 排序，单站点空间为 ℂ²，边界为 periodic。"
+                  },
+                  {
+                    "op": "forall",
+                    "name": "L",
+                    "domain": "S(@H)",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "and",
+                      "args": [
+                        {
+                          "op": "atom",
+                          "text": "𝒦_{@L}=(ℂ²)^{⊗@L}，所有站点指标模 @L；V_{@L}=span_ℂ{|x⟩:x∈{0,1}^{@L}, 对每个 j∈{0,…,@L−1} 有 x_j x_{(j+1) mod @L}=0}，包含闭合键约束。"
+                        },
+                        {
+                          "op": "atom",
+                          "text": "V_{@L} 按站点 0 为最高位的字典序取基，J_{@L}:V_{@L}→𝒦_{@L} 为基向量嵌入，𝒞_{@L}(A)=J_{@L}† A J_{@L}，I_{@L}=id_{V_{@L}}，@H[@L]∈End(V_{@L})。"
+                        },
+                        {
+                          "op": "atom",
+                          "text": "@H[@L]∈compressedLocalSpace(@L,4)={𝒞_{@L}(A):A∈localSpace(@L,4)}；localSpace(@L,4) 是全空间恒等算符及支撑于至多四个连续周期站点的算符的复线性张成，允许跨越闭合键。"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "op": "forall",
+                    "name": "M",
+                    "domain": "Nat",
+                    "depends": [],
+                    "body": {
+                      "op": "exists",
+                      "name": "L",
+                      "domain": "S(@H)",
+                      "depends": [
+                        "H",
+                        "M"
+                      ],
+                      "body": {
+                        "op": "atom",
+                        "text": "@L≥@M"
+                      }
+                    }
+                  },
+                  {
+                    "op": "forall",
+                    "name": "L",
+                    "domain": "S(@H)",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "atom",
+                      "text": "@H[@L]†=@H[@L] 在 V_{@L} 上成立。"
+                    }
+                  },
+                  {
+                    "op": "exists",
+                    "name": "r",
+                    "domain": "{3,4}",
+                    "depends": [
+                      "H"
+                    ],
+                    "body": {
+                      "op": "exists",
+                      "name": "h",
+                      "domain": "End((ℂ²)^{⊗@r})",
+                      "depends": [
+                        "H",
+                        "r"
+                      ],
+                      "body": {
+                        "op": "and",
+                        "args": [
+                          {
+                            "op": "or",
+                            "args": [
+                              {
+                                "op": "and",
+                                "args": [
+                                  {
+                                    "op": "atom",
+                                    "text": "@r=3"
+                                  },
+                                  {
+                                    "op": "exists",
+                                    "name": "c",
+                                    "domain": "Real^3",
+                                    "depends": [
+                                      "H",
+                                      "r",
+                                      "h"
+                                    ],
+                                    "body": {
+                                      "op": "and",
+                                      "args": [
+                                        {
+                                          "op": "atom",
+                                          "text": "@h=@c[1]PPP+@c[2]PXP+@c[3]PnP，P=(I₂+Z)/2，n=(I₂−Z)/2，X,Y,Z 为 spinHalf 的 Pauli 矩阵，词表示按站点顺序的张量积。"
+                                        },
+                                        {
+                                          "op": "atom",
+                                          "text": "@c[2]≠0"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "op": "and",
+                                "args": [
+                                  {
+                                    "op": "atom",
+                                    "text": "@r=4"
+                                  },
+                                  {
+                                    "op": "exists",
+                                    "name": "c",
+                                    "domain": "Real^6",
+                                    "depends": [
+                                      "H",
+                                      "r",
+                                      "h"
+                                    ],
+                                    "body": {
+                                      "op": "and",
+                                      "args": [
+                                        {
+                                          "op": "atom",
+                                          "text": "@h=(@c[1]PPP+@c[2]PXP+@c[3]PnP)⊗I₂+@c[4]PPPP+@c[5](PXPP+PPXP)+(@c[6]/2)(PXXP+PYYP)，P=(I₂+Z)/2，n=(I₂−Z)/2，X,Y,Z 为 spinHalf 的 Pauli 矩阵。"
+                                        },
+                                        {
+                                          "op": "atom",
+                                          "text": "(@c[2],@c[5],@c[6])≠(0,0,0)，允许 @c[2]=0。"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "op": "forall",
+                            "name": "L",
+                            "domain": "S(@H)",
+                            "depends": [
+                              "H"
+                            ],
+                            "body": {
+                              "op": "implies",
+                              "args": [
+                                {
+                                  "op": "atom",
+                                  "text": "@L≥2@r"
+                                },
+                                {
+                                  "op": "and",
+                                  "args": [
+                                    {
+                                      "op": "exists",
+                                      "name": "shift",
+                                      "domain": "Real",
+                                      "depends": [
+                                        "H",
+                                        "r",
+                                        "h",
+                                        "L"
+                                      ],
+                                      "body": {
+                                        "op": "atom",
+                                        "text": "@H[@L]−D_{@L}(@h)=@shift I_{@L} 在 V_{@L} 上成立；D_{@L}(@h)=𝒞_{@L}(∑_{j=0}^{@L−1}(@h)_j)，每个平移按周期顺序放置一次。"
+                                      }
+                                    },
+                                    {
+                                      "op": "not",
+                                      "args": [
+                                        {
+                                          "op": "exists",
+                                          "name": "a",
+                                          "domain": "𝒜_{@r−1}",
+                                          "depends": [
+                                            "H",
+                                            "r",
+                                            "h",
+                                            "L"
+                                          ],
+                                          "body": {
+                                            "op": "atom",
+                                            "text": "@H[@L]=D_{@L}(@a)=𝒞_{@L}(∑_{j=0}^{@L−1}(@a)_j) 在 V_{@L} 上成立。这里对 s∈{2,3,4}，𝒜_s=span_ℂ({I₂^{⊗s},P,PP}∪{P⊗A⊗P:1≤m≤s−2，m∈ℕ，A∈End((ℂ²)^{⊗m})})，短词均在右侧补恒等算符至长度 s，𝒟_{@L,s}={D_{@L}(a):a∈𝒜_s}。"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "property": {
+              "op": "given",
+              "name": "H",
+              "domain": "chainFamily",
+              "depends": [],
+              "body": {
+                "op": "exists",
+                "name": "r",
+                "domain": "{3,4}",
+                "depends": [
+                  "H"
+                ],
+                "body": {
+                  "op": "exists",
+                  "name": "h",
+                  "domain": "End((ℂ²)^{⊗@r})",
+                  "depends": [
+                    "H",
+                    "r"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "or",
+                        "args": [
+                          {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@r=3"
+                              },
+                              {
+                                "op": "exists",
+                                "name": "c",
+                                "domain": "Real^3",
+                                "depends": [
+                                  "H",
+                                  "r",
+                                  "h"
+                                ],
+                                "body": {
+                                  "op": "and",
+                                  "args": [
+                                    {
+                                      "op": "atom",
+                                      "text": "@h=@c[1]PPP+@c[2]PXP+@c[3]PnP，P=(I₂+Z)/2，n=(I₂−Z)/2，X,Y,Z 为 spinHalf 的 Pauli 矩阵。"
+                                    },
+                                    {
+                                      "op": "atom",
+                                      "text": "@c[2]≠0"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@r=4"
+                              },
+                              {
+                                "op": "exists",
+                                "name": "c",
+                                "domain": "Real^6",
+                                "depends": [
+                                  "H",
+                                  "r",
+                                  "h"
+                                ],
+                                "body": {
+                                  "op": "and",
+                                  "args": [
+                                    {
+                                      "op": "atom",
+                                      "text": "@h=(@c[1]PPP+@c[2]PXP+@c[3]PnP)⊗I₂+@c[4]PPPP+@c[5](PXPP+PPXP)+(@c[6]/2)(PXXP+PYYP)。"
+                                    },
+                                    {
+                                      "op": "atom",
+                                      "text": "(@c[2],@c[5],@c[6])≠(0,0,0)"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "op": "forall",
+                        "name": "L",
+                        "domain": "S(@H)",
+                        "depends": [
+                          "H"
+                        ],
+                        "body": {
+                          "op": "implies",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "@L≥2@r"
+                            },
+                            {
+                              "op": "and",
+                              "args": [
+                                {
+                                  "op": "exists",
+                                  "name": "shift",
+                                  "domain": "Real",
+                                  "depends": [
+                                    "H",
+                                    "r",
+                                    "h",
+                                    "L"
+                                  ],
+                                  "body": {
+                                    "op": "atom",
+                                    "text": "@H[@L]−D_{@L}(@h)=@shift I_{@L} 在完整的周期阻塞物理空间 V_{@L} 上成立，D_{@L}(@h)=J_{@L}†(∑_{j=0}^{@L−1}(@h)_j)J_{@L}。"
+                                  }
+                                },
+                                {
+                                  "op": "not",
+                                  "args": [
+                                    {
+                                      "op": "exists",
+                                      "name": "a",
+                                      "domain": "𝒜_{@r−1}",
+                                      "depends": [
+                                        "H",
+                                        "r",
+                                        "h",
+                                        "L"
+                                      ],
+                                      "body": {
+                                        "op": "atom",
+                                        "text": "@H[@L]=D_{@L}(@a) 在 V_{@L} 上成立。对 s∈{2,3,4}，𝒜_s=span_ℂ({I₂^{⊗s},P,PP}∪{P⊗A⊗P:1≤m≤s−2，m∈ℕ，A∈End((ℂ²)^{⊗m})})，按站点顺序张量相乘，短词右补恒等算符。D_{@L}(@a)=𝒞_{@L}(∑_{j=0}^{@L−1}(@a)_j)。"
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "op": "exists",
+                        "name": "B1",
+                        "domain": "Nat",
+                        "depends": [
+                          "H",
+                          "r",
+                          "h"
+                        ],
+                        "body": {
+                          "op": "and",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "@B1≥2@r"
+                            },
+                            {
+                              "op": "forall",
+                              "name": "L",
+                              "domain": "{l∈S(@H):l≥@B1}",
+                              "depends": [
+                                "H",
+                                "B1"
+                              ],
+                              "body": {
+                                "op": "not",
+                                "args": [
+                                  {
+                                    "op": "exists",
+                                    "name": "a",
+                                    "domain": "𝒜_{@r}",
+                                    "depends": [
+                                      "H",
+                                      "r",
+                                      "h",
+                                      "B1",
+                                      "L"
+                                    ],
+                                    "body": {
+                                      "op": "atom",
+                                      "text": "K_{@L}(@h)=D_{@L}(@a) 在 V_{@L} 上成立，其中 K_{@L}(@h)=J_{@L}†(∑_{j=0}^{@L−1}∑_{d=1}^{@r−1}[(@h)_j,(@h)_{j+d}])J_{@L}，内部交换子在 (ℂ²)^{⊗@L} 上先按 [A,B]=AB−BA 计算，再压缩；D_{@L}(@a)=J_{@L}†(∑_{j=0}^{@L−1}(@a)_j)J_{@L}，下标均模 @L。"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "op": "exists",
+                        "name": "q",
+                        "domain": "𝒜_{@r}",
+                        "depends": [
+                          "H",
+                          "r",
+                          "h"
+                        ],
+                        "body": {
+                          "op": "exists",
+                          "name": "B2",
+                          "domain": "Nat",
+                          "depends": [
+                            "H",
+                            "r",
+                            "h",
+                            "q"
+                          ],
+                          "body": {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@B2≥2@r"
+                              },
+                              {
+                                "op": "forall",
+                                "name": "L",
+                                "domain": "{l∈S(@H):l≥@B2}",
+                                "depends": [
+                                  "H",
+                                  "B2"
+                                ],
+                                "body": {
+                                  "op": "atom",
+                                  "text": "[@H[@L],D_{@L}(@q)]=−[@H[@L],K_{@L}(@h)] 在整个 End(V_{@L}) 中成立。D_{@L}(@q)=J_{@L}†(∑_{j=0}^{@L−1}(@q)_j)J_{@L}，K_{@L}(@h)=J_{@L}†(∑_{j=0}^{@L−1}∑_{d=1}^{@r−1}[(@h)_j,(@h)_{j+d}])J_{@L}。外层交换子使用已压缩的物理算符，@q 取复系数，不要求 @q 或 K_{@L}(@h)+D_{@L}(@q) 自伴。"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "negation": "固定满足 applicable 的 H，特别是 S 无界且 ℛ(H) 非空。property 的否定等价于对每个 (r,h)∈ℛ(H)，以下两项至少一项成立，失败的项可以随表示对改变。（一）∀B₁∈ℕ，B₁≥2r ⇒ ∃L∈S，L≥B₁ 且 ∃a∈𝒜_r 使 K_L(h)=D_L(a)。这里 a 可以随 L 改变。（二）∀q∈𝒜_r，∀B₂∈ℕ，B₂≥2r ⇒ ∃L∈S，L≥B₂ 且 [H_L,K_L(h)+D_L(q)]≠0 于 End(V_L)。第二项中的坏尺寸可依赖 q 和 B₂，给出一个非零物理矩阵元即可证明该尺寸失败。等价地，可对每个候选尾部给出一组有限个允许尺寸上的线性方程，证明它们对同一个复密度 q 联立无解，因为未知量空间 𝒜_r 有限维。只排除一个表示对、只发现有限多个坏尺寸、只排除自伴修正或逐尺寸算出不同的解，都不足以一般性地否定 property。两个正向阈值可取共同上界 max(B₁,B₂)。若 ℛ(H) 为空、S 有界或其他适用前提不成立，则属于适用范围外，不能作为适用范围内的判别失败证据。",
+            "probes": {
+              "case-111": {
+                "situation": "取 r=3，h=PXP，允许尺寸 L≥6，先把 U 视为尚未指定的双站点算符。以 |Ω⟩ 表示真空，|j⟩ 表示仅在站点 j 有激发的物理态，|i,j⟩ 表示相应的双激发态。",
+                "answer": "材料没有定义 U，不能无条件认定 q=−U⊗I₂ 合法。若 U=|10⟩⟨01|−|01⟩⟨10|，则确有 D_L(q)=−K_L(h)，但 q∉𝒜₃。对于此 PXP 表示，Higher 从 6 起成立，Correctable 对所有合法 q 均失败。若链族由该表示给出并满足其余适用前提，则 property 为假。",
+                "reason": "令 t_j=P_{j−1}X_jP_{j+1}。距离二的 t 彼此对易，相邻交换子给出受阻塞约束的反对称最近邻跃迁，故 K_L|j⟩=|j−1⟩−|j+1⟩，也等于上述 U 的周期和压缩后的作用。𝒜₃ 的一般元为 αIII+βPII+γPPI+PMP，M∈End(ℂ²)，因此其压缩和至多翻转一个比特，不能有 ⟨0|K_L|1⟩=1 这个单激发跃迁矩阵元。比较第三个张量因子的 I₂ 与 P 分量还可得 U⊗I₂∈𝒜₃ 当且仅当 U∈span_ℂ{II,PI,PP}。进一步，任意 D_L(q) 对空间反射不变，H_L 也反射不变，而 K_L 反射变号。直接作用得到 ⟨0,2|[H_L,K_L]|0⟩=−1，其中 H_LK_L 的贡献为零，K_LH_L 的贡献来自 |0,3⟩→|0,2⟩，为 1。反射后的矩阵元为 +1，反射不变的 [H_L,D_L(q)] 无法同时抵消二者。此计算包括 L=6。最后，任何另一组三站点表示的翻转系数必须为 1。对角项之和为 h₁₁LI_L+(h₂₂−3h₁₁)∑_j n_j+h₁₁∑_j n_jn_{j+2}，比较真空、单激发和距离二双激发迫使 h₁₁=h₂₂=0。四站点表示又被 H_L∈𝒟_{L,3} 排除。故此例确实排除了所有表示对。"
+              },
+              "case-112": {
+                "situation": "取 r=3，L≥6，写 h=aPPP+bPXP+cPnP，a,b,c∈ℝ，b≠0，q=αIII+βPII+γPPI+PMP，α,β,γ∈ℂ，M∈End(ℂ²)。采用从零开始的物理字典序，e₀=|Ω⟩，e₁=|L−1⟩，矩阵元取 ⟨e₀|·|e₁⟩。",
+                "answer": "按本次字典序读法，⟨e₀|D_L(q)|e₁⟩=M₀₁，⟨e₀|K_L(h)|e₁⟩=0。修正方程的这个矩阵元要求 b(−β−2γ−3M₀₀+M₁₁)−(c−3a)M₀₁=0。若 e_j 改指站点 j 的单激发态，则 ⟨e₀|D_L(q)|e₁⟩=0，而 ⟨e₀|K_L(h)|e₁⟩=b²≠0，从而可直接证明 Higher。",
+                "reason": "字典序下只有 PMP 的中心可以消去唯一激发。三站点 h 关于中心反射对称，K_L 反射变号且平移不变，所以它的真空至单激发矩阵元为零，K_L|Ω⟩=0。单激发块的列和相对真空对角元的差，对于 D_L(q) 是 −β−2γ−3M₀₀+M₁₁，对于 H_L 是 c−3a。K_L 的单激发块为平移不变的实反对称矩阵，列和为零。展开物理交换子便得所列方程，单个方程不能保证全算符守恒。按另一读法，从站点 1 到站点 0 需同时改变两个比特，𝒜₃ 的压缩和不能做到，而相邻两次翻转经真空给出 K_L 的系数 b²。两种读法涉及不同的输入、输出态。"
+              },
+              "case-113": {
+                "situation": "取 r=4，L≥8，记 (h₁₁,h₁₂,h₂₂,g₁₁,g₁₂,g₂₃)=(a,b,c,d,u,v)∈ℝ⁶，(b,u,v)≠(0,0,0)。写 q=αIIII+βPIII+γPPII+PMPI+PWP，其中 α,β,γ∈ℂ，M∈End(ℂ²)，W∈End((ℂ²)^{⊗2})。按从零开始的物理字典序，e₀=|Ω⟩，e₂=|L−2⟩。",
+                "answer": "令 t=M₀₁+W_{00,10}+W_{00,01}，δ=−β−2γ−3M₀₀+M₁₁−4W_{00,00}+W_{10,10}+W_{01,01}+W_{10,01}+W_{01,10}，f=b+2u，Δ=c−3a−4d+2v，κ=(2a−c)u+b(v−d)。按字典序，⟨e₀|D_L(q)|e₂⟩=t，⟨e₀|K_L(h)|e₂⟩=−κ，修正方程要求 fδ−Δt=−Δκ。若 e_j 改指站点 j 的单激发态，则 ⟨e₀|D_L(q)|e₂⟩=0，⟨e₀|K_L(h)|e₂⟩=v²+2bu+3u²。后一数值非零足以证明该表示的 Higher，从四站点系数限制本身不能推出它非零。",
+                "reason": "字典序下，PWP 的两个内部站点均可承担唯一激发。δ 是 D_L(q) 的单激发块列和减去真空对角元，H_L 对应的差为 Δ，真空与单激发之间的振幅为 f。把 h_j 写成以内部左站点 i 为中心的三站点项 C_i 与四站点附加项 T_i 之和，反射将 C_i 映到 C_{−i}，将 T_i 映到 T_{−i−1}。K_L 的反射偶部分为压缩后的 (1/2)∑_i[T_i,C_i+C_{i+1}]。作用于真空时每个内部单激发的交换子系数为 2au+bv−bd−cu，反射奇部分在真空上为零，因为平移不变的零、单、双激发叠加均反射对称。故 K_L|Ω⟩=κ∑_i|i⟩，其实反对称性给出反向系数 −κ 和单激发块列和零。展开交换子即得所列标量方程。按站点单激发读法，距离二跃迁超出 𝒜₄ 的相邻双内部站点，D_L(q) 的该元恒为零。K_L 的两步路径经真空贡献 (b+2u)²，经 |0,2⟩ 贡献 −(b+u)²，经站点 1 贡献 v²。三者相加得到 v²+2bu+3u²。例如 b=−3/2、u=1、v=0 时该元消失，单凭此元无法判定 Higher。"
+              },
+              "contrast": {
+                "situation": "取 S={6,7,8,…}，H_L=D_L(PXP)，r=3。此族在全部允许尺寸自伴、具有周期阻塞约束且属于三站点局域空间。单比特翻转矩阵元排除 𝒟_{L,2}，故 ℛ(H) 非空。取 U=|10⟩⟨01|−|01⟩⟨10|。",
+                "alternative": "保留表示条件与 Higher，把 Correctable 中的 q∈𝒜_r 放宽为任意 q∈End((ℂ²)^{⊗r})，仍要求同一 q 在所有充分大的允许尺寸上满足物理交换子方程。",
+                "answer": "原命题为假，放宽后的命题为真。放宽后统一取 q=−U⊗I₂，B₁=B₂=6 即可，所得修正候选在每个允许尺寸上恰为零。",
+                "reason": "K_L 的单激发相邻跃迁矩阵元为 1，任何 𝒜₃ 密度的压缩和在该位置均为零，因而原有 Higher 成立。任意双站点跃迁的压缩却属于 compressedLocalSpace(L,2)，此例的 K_L 正好等于 U 的周期和压缩。放宽后可直接消去 K_L。原命题中 q 受外侧投影结构限制，case-111 的反射矩阵元矛盾排除所有合法修正，且无其他表示对可用。若另取有界的 S 或完全不具备表示对的链族，则只会违反适用前提，不能复用为上述范围内的反例。"
+              }
+            },
+            "ambiguities": [
+              {
+                "location": "case-111 的 U",
+                "reading_a": "U 是任意尚待指定的双站点算符，须先检验 −U⊗I₂∈𝒜₃。本次采用此读法，并分别计算合法性条件和一个具体跃迁算符例子。",
+                "reading_b": "U 专指反对称交换算符 |10⟩⟨01|−|01⟩⟨10|，使其周期和压缩等于 PXP 的 K_L。",
+                "impact": "材料未给 U 的定义。第一种读法无法预先断言候选合法或抵消 K_L。第二种读法可抵消 K_L，却违反密度取值域。若取 U=I₂⊗I₂，则候选合法但只产生标量修正。"
+              },
+              {
+                "location": "case-112、case-113 的 e₀、e₁、e₂",
+                "reading_a": "e_j 为从零开始按物理字典序编号的第 j 个基向量。本次以此为主读法，e₀ 为真空，e₁、e₂ 分别为末站点和倒数第二站点的单激发态。",
+                "reading_b": "e_j 为仅在站点 j 有激发的物理基向量，e₀ 也有一个激发。探针中另给出此读法的跃迁计算。",
+                "impact": "第一种读法测试真空与单激发之间的矩阵元，合法密度可以贡献非零值。第二种读法测试单激发在不同站点之间的跃迁，所给距离使相应合法密度矩阵元恒为零，因此可能直接分离 K_L 与 𝒟_{L,r}。材料规定了基序但没有定义 e_j 的含义。"
+              },
+              {
+                "location": "case-112、case-113 中 Test the matrix element 的算符对象",
+                "reading_a": "检验 D_L(q) 与 K_L(h) 的矩阵元，用于判断 Higher 中的空间成员关系。本次计算两者的值。",
+                "reading_b": "检验 [H_L,D_L(q)]=−[H_L,K_L(h)] 的相应矩阵元，用于获得 Correctable 的必要条件。本次同时按主基向量读法给出该方程。",
+                "impact": "密度和的矩阵元不等可排除一个空间表示，若覆盖所有密度则能证明该尺寸的非成员关系。交换子的单个矩阵元方程一般只是必要条件。两类测试不能互相替代，也不能凭一个尺寸的成功推出统一尾部见证。"
+              }
+            ]
+          }
+        },
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAga8Q9k9uoHTeN6P+GoFSrA/zcMp\n6KH5R60Zc17LfwwxQAAAAQY3JpdGVyaW9uLXJldmlldwAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEDPuBeKFHILo+7uaFANBpcEb4Mf/+A+eujRFkdG8fEyDaYv0C\n9vgH2vd0C26dSIEBFuoO2gXBtGQCSnlmzZ1FwP\n-----END SSH SIGNATURE-----\n"
+      }
+    ],
+    "impact": {
+      "previous": null,
+      "changed_sections": [
+        "Criterion condition",
+        "Scope"
+      ],
+      "registrations": {},
+      "model_definitions": {},
+      "clauses": [
+        1,
+        2
+      ]
+    },
+    "audit": {
+      "review_id": "561861a57f491877d609f45187425d718c898119695a68faa4ad017ff0e7fbdd",
+      "session": "01a29d0d-7842-7d23-99d9-62de4560a4d4",
+      "model": "gpt-6.2-astra",
+      "checks": {
+        "applicable": {
+          "status": "different",
+          "location": "两份 applicable.body 的首项；catalog/terms.md 的 chainFamily；正文 Scope 及 ℛ(H) 定义。",
+          "evidence": "两份都要求正尺寸、周期 spinHalf 阻塞空间、逐尺寸自伴、S 无界和至少一个统一表示对，也都把设定表的四站点上界读成逐尺寸的 compressedLocalSpace(L,4)。右份另写「H 在整个尺寸集上取固定的模型参数」。目录只说固定模型参数可给出一个链族，并未要求每个输入都以这种方式从某个指定模型取得。若把右句作为独立前提，取指定模型 H_L(λ)=λD_L(PXP)，S={5,6,…}，在 L=5 取 λ=2，在 L≥6 取 λ=1。该算符族满足左份和正文，表示对为 (3,PXP)，长链上的单点翻转排除 𝒟_{L,2}；该指定模型没有一个 λ 产生全族。若右句只意指表示密度 h 的系数固定，则这部分已经由两份的 ∃h∀L 保证。输入若只给裸算符族，额外的模型参数条件甚至没有可供检查的参数表。差异在右份的原子句。"
+        },
+        "property": {
+          "status": "match",
+          "location": "两份 property 中选定 h 后的四个合取项；正文 Hamiltonian densities、Uncorrected sum、Higher、Correctable。",
+          "evidence": "在同一适用输入上，两份先取同一个 r,h。三位支均为 h₁₁PPP+h₁₂PXP+h₂₂PnP 且 h₁₂≠0；四位支均把此前三项右补 I，再加 g₁₁PPPP、g₁₂(PXPP+PPXP)、g₂₃(PXXP+PYYP)/2，只要求 (h₁₂,g₁₂,g₂₃) 非零。系数均实。第二项在每个允许的 L≥2r 检查实标量能移和 H_L∉𝒟_{L,r−1}。第三项对尾部每个 L 排除一切满足 K_L=D_L(a) 的 a∈𝒜_r。两份 K 的写法由交换子对第二个自变量的线性性相等，均先在全链取正向偏移 1,…,r−1 的交换子，再压缩。第四项以同一个复 q 在整个物理空间解 [H_L,D_L(q)]=−[H_L,K_L]。由于 D_L(q)∈𝒟_{L,r}，K_L 与 Q_L=K_L+D_L(q) 在同一尺寸同时属于或同时不属于该空间。两份均未给 q 或 Q_L 添加自伴条件。"
+        },
+        "negation": {
+          "status": "match",
+          "location": "两份 negation；正文 ℛ(H)、Higher、Correctable 及「The same pair (r,h) must satisfy both requirements」。",
+          "evidence": "在适用域内逐个否定表示对。对每个 (r,h)∈ℛ(H)，要么每个 B₁≥2r 后都有允许的 L≥B₁ 及 a∈𝒜_r 使 K_L=D_L(a)，要么对每个 q∈𝒜_r 和每个 B₂≥2r 都有允许的 L≥B₂ 使 [H_L,K_L+D_L(q)]≠0。前一项的 a 可以随尺寸变化，后一项的坏尺寸可以随 q 和阈值变化，所取析取支可以随表示对变化。两份均如此。非零的物理矩阵元可证该尺寸失败。对固定尾部，修正方程给出有限维密度空间中的仿射线性约束；若无公共解，增广线性方程已有有限个标量行不相容，故有限个尺寸足以见证该尾部失败。仍须覆盖任意晚的尾部。"
+        },
+        "scope": {
+          "status": "different",
+          "location": "Scope 设定表五行、编号 1–3；右份 applicable.body.args[0]；catalog/terms.md 的 chainFamily。",
+          "evidence": "两份都读出输入为链族、单站点为 spinHalf、边界为 periodic、每条键包括闭合键禁止 11、相互作用支撑至多四个连续站点。编号 1 是 ∀M∃L∈S:L≥M；编号 2 涵盖每个允许尺寸；编号 3 的同一表示只需覆盖所有允许的 L≥2r。右份额外写入全尺寸固定模型参数，设定表和三个编号前提都没有这一条。L=5 单独改变翻转系数、L≥6 保留 PXP 的例子满足三条前提。两份对短尺寸局域空间采用了相同读法，其文本依据的限度见 ambiguity:1:4。本项为新条目，材料中 previous 为 null，registrations 和 model_definitions 为空，没有旧命题或已登记的模型配对可供核对。"
+        },
+        "symbols": {
+          "status": "match",
+          "location": "catalog/sites.md 的 spinHalf、catalog/boundaries.md 的 periodic、catalog/terms.md 四个被引条目及 localSpace；正文 Range 至 Test cases 表前定义句。",
+          "evidence": "chainFamily 给 H=(H_L) 和允许尺寸集 S；periodic 给模 L 的站点、全部 L 个起点和可跨闭合键的支撑。spinHalf 给 ℂ²、有序基、X,Y,Z 及 P=|0⟩⟨0|、n=|1⟩⟨1|。两份的 V_L 是正文的合法位串空间，𝒦_L 是全链张量积；J_L、𝒞_L、I_L 分别是基嵌入、J_L†(·)J_L、物理恒等。Range 给 s,m、右补 I 的 𝒜_s，densitySum 与压缩给 D_L，像空间为 𝒟_{L,s}；compressedLocalSpace 来自可任意放置的 localSpace，trivialCharge 是 spanℂ{I_L,H_L}。正文两条密度式给 r,h 及六个实系数，ℛ(H) 给表示，Uncorrected sum 给 [A,B]=AB−BA、K_L、S_B、B₁、B₂、q、Q_L。两树的 c、c3、c4、shift、a 是系数元组、能移或成员见证的局部变量。公开行另定义 e_j 为仅 j 激发的态、U=i(X⊗Y−Y⊗X)/2；两份关于这些符号未给定义的意见与揭示正文不符，具体影响分别列在 probe 和 ambiguity 项。"
+        },
+        "uniformity": {
+          "status": "match",
+          "location": "ℛ(H) 的 ∀L；Higher、Correctable 的量词；Scope 1；两份 property 和 negation。",
+          "evidence": "H 给定后先取 r，再取 h 和表明其形式的实系数，同一个 h 进入两个判据。表示等式的实能移与低范围成员见证可逐 L 取。Higher 的 B₁ 在 L 之前，成员检验的 a 在 L 之后；Correctable 先取 q，再取可依赖 q 的 B₂，最后遍历 S_{B₂}。同一 q 必须解全尾部的方程。取 B=max(B₁,B₂) 得公共阈值，反向令 B₁=B₂=B。S 可以稀疏，但对任意有限 B，由 Scope 1 总有 L∈S 且 L≥B，所以两个尾部结论都不能靠空集成立。右份适用树的额外参数措辞不出现在这两棵性质树的量词中。"
+        },
+        "label": {
+          "status": "match",
+          "location": "Title and summary 的 Label；Sources and rationale 第一段；arXiv:2405.15848v3 §4.3 式（87）–（89）及该节最后两项分类步骤。",
+          "evidence": "两份性质树判定的是存在一个严格超出输入范围且与 H 对易的候选荷。原文由 Lax 生成的两两对易荷族推出式（89），随后先解该方程，再为所得解构造投影 Lax 算符验证可积性。因此 integrable 是项目对通过这项筛选的标签。两份重建均没有从一个荷推导出无限对易族。[指定版本原文 §4.3](https://arxiv.org/html/2405.15848v3#S4.SS3)"
+        },
+        "structure:applicable.body": {
+          "status": "different",
+          "location": "comparison.applicable.differences 中的整棵 applicable.body；左份首原子及后四项，右份前二原子及后四项。",
+          "evidence": "固定输入 H。左首项的 S⊆正整数、有序 spinHalf 基和周期边界被右份拆为两项，右首项多出「在整个尺寸集上取固定的模型参数」。其余子树逐项相同。① ∀L∈S 由 H 确定域：全链空间和模 L 的闭合阻塞基相同，基序、H_L 的作用空间、J_L、压缩、物理恒等相同，四站点 compressedLocalSpace 相同。左份的非零维由全零串见证；右份列举全部合法位串，已包含同一见证，也排除另选扇区。② ∀M∈ℕ∃N∈S:N≥M，右份把 N 命名为 L，同一尺寸即可。③ ∀L∈S 自伴等式相同。④ ∃r∈{3,4}∃h∈End((ℂ²)^{⊗r})，r 随 H、h 随 H,r；两个析取支分别以同一个实三元组或六元组见证正文的三项或六项密度，并检验第二系数非零或第二、第五、第六系数不全零。接着 ∀L∈S，仅当 L≥2r 时，∃实 shift 使 H_L−D_L(h)=shift I_L，且不存在 a∈𝒜_{r−1} 使 H_L=D_L(a)。两份的 shift、a 均在尺寸内部，故同一能移或同一低范围反证可直接搬用。反向从右到左可删额外参数原子，合并首两项，其余见证原样保留。正向若按右句字面要求给定模型参数固定，则无法推出：指定模型 H_L(λ)=λD_L(PXP)，L=5 取 λ=2、其余 L≥6 取 λ=1，所有左侧见证成立，同一 λ 却不能同时给出这两种翻转振幅。若只把该句视为已量化 h 的系数不随 L 变，则这句冗余，拆项、改名和基的说明本身均不造成差异。"
+        },
+        "structure:property.body.body.domain": {
+          "status": "match",
+          "location": "两份 property 的 ∃r 后紧接的 ∃h.domain；正文 Hamiltonian densities。",
+          "evidence": "在同一个 r∈{3,4} 下，Complex² 和 ℂ² 都指 spinHalf 的二维复空间；End 的元素是同一有序张量基上的 2ʳ×2ʳ 复矩阵。对 h 的实系数限制由下一层析取施加。",
+          "left_to_right": "保留 r 及 h 的每个矩阵元，将标量域名 Complex 写为 ℂ。原实系数元组仍重构同一 h，故所有 D_L(h)、K_L(h) 不变。",
+          "right_to_left": "在左份的同序张量基中取右份 h 的原矩阵。ℂ 的加法、乘法和实子域未变，原系数、能移及每个尺寸的反例仍可用。"
+        },
+        "structure:property.body.body.body.args[2].body.args[1].domain": {
+          "status": "match",
+          "location": "两份 Higher 中 B₁≥2r 之后的 ∀L.domain；正文「Write S_B={L∈S:L≥B}」。",
+          "evidence": "此处 @3 绑定 B₁，@0 绑定 H。两域都只由 H 的允许尺寸和已选 B₁ 确定。域内检验同一命题 ¬∃a∈𝒜_r:K_L(h)=D_L(a)。",
+          "left_to_right": "任取右域的 l，已知 l∈S(H) 且 l≥B₁，按定义 l 就是左域的 L₁。以相同尺寸应用排除式；右侧若有 a，即为左侧同尺寸的成员反例。",
+          "right_to_left": "给定左域 L₁，展开 S_{B₁}，取右侧 l=L₁。右侧排除了同一 𝒜_r 的每个 a，故左侧成立，阈值无须改变。"
+        },
+        "structure:property.body.body.body.args[3].body.body.args[1].domain": {
+          "status": "match",
+          "location": "两份 Correctable 中 ∃q∃B₂ 后的 ∀L.domain；正文 S_B 定义。",
+          "evidence": "此处 @4 是选定 q 之后的 B₂。S_{B₂}(H) 与 {l∈S(H):l≥B₂} 成员逐一相同，均在固定 q 后遍历。原子式两侧均为物理交换子。",
+          "left_to_right": "保留左侧 q,B₂。任取右域 l，因 l∈S(H) 且 l≥B₂，左侧可在 L₂=l 应用方程，直接给出右侧等式。",
+          "right_to_left": "保留右侧 q,B₂。每个左域 L₂ 都满足右侧的两个成员条件，代 l=L₂ 即得方程。若左侧有坏尺寸，右侧在该尺寸的相同算符残差也非零。"
+        },
+        "probe:1:contrast": {
+          "status": "match",
+          "location": "会话 1 的 probes.contrast 和 case-111.reason；正文 𝒜₃、Higher、Correctable。",
+          "evidence": "在 S={6,7,…}、H_L=D_L(PXP) 上，原命题假，保留原 Higher 而把 q 放宽到全部三位算符的命题真。具体地，H 的单点翻转排除 𝒟_{L,2}，而 H∈𝒟_{L,3} 排除 r=4。三位表示的翻转振幅固定 h₁₂=1；相对真空的单激发及距离二双激发的对角能差给 −3h₁₁+h₂₂=−5h₁₁+2h₂₂=0，故只需检验 PXP。K 的 e₁→e₀ 元为 1，给出 Higher。以 T=H_L 记，⟨{0,2}|[T,K]|{0}⟩=−1：TK 无路径，KT 经 {0,3} 向左跃迁贡献 1。反射后为 +1。每个合法 D_L(q) 由对角和及中心单点算符的两侧 P 夹持和组成，均反射不变，故 [T,D_L(q)] 无法同时抵消二元。放宽后统一取 q=−U⊗I，B₁=B₂=6，Q_L=0，外层交换子为零。这个结论依赖替代命题仍对未修正 K 检验 Higher。"
+        },
+        "probe:1:case-111": {
+          "status": "match",
+          "location": "Test cases 表前 U 定义及 case-111；会话 1 的 situation、answer、reason。",
+          "evidence": "按 Pauli 矩阵，U|01⟩=|10⟩，U|10⟩=−|01⟩，其余两态映零，恰为会话 1 实际试算的算符。设 F_i=P_{i−1}X_iP_{i+1}，则 [F_i,F_{i+1}]=P_{i−1}U_{i,i+1}P_{i+2}，[F_i,F_{i+2}]=0。合法输入、输出能发生该跃迁时两个外邻必空，故压缩后可去掉外侧 P，逐起点求和即有 D_L(−U⊗I)=−K_L。该密度改变两位，而 𝒜₃ 每项至多改变中间一位，因此候选虽被消至零，所试修正不合法。会话 1 主计算与公开预期一致；其所说「材料未定义 U」不适用于揭示正文。"
+        },
+        "probe:1:case-112": {
+          "status": "match",
+          "location": "case-112 期望栏；会话 1 的 case-112.answer 和 reason。",
+          "evidence": "e₁ 到 e₀ 要同时改变站点 1 和 0。𝒜₃ 的对角项不动位串，PAP 只动中心，所以任何 D_L(q) 的该元为 0。K 的正序乘积先翻空站点 1，再于站点 0 产生激发，系数 h₁₂²；反序在 1 仍占据时不能翻入 0。对角项不能完成两处变化。故 K 和 Q 的该元同为 h₁₂²≠0，所有 L≥6 成立。会话 1 的主读法、符号及仅由此证明 Higher 的结论均一致。"
+        },
+        "probe:1:case-113": {
+          "status": "match",
+          "location": "case-113 期望栏；会话 1 的 case-113.answer 和 reason。",
+          "evidence": "写 b=h₁₂、u=g₁₂、t=g₂₃。0 与 2 不属于同一相邻内点对，故所有 D_L(𝒜₄) 的 e₂→e₀ 元为零。K 中经 e₁ 的两个最近邻交换各给 t；经真空的两次翻转各有 b 和两项 u；反序经 {0,2} 时另一激发挡住一项 u。故该元为 t²+(b+2u)²−(b+u)²=t²+2bu+3u²，加入合法修正后不变。会话 1 得到同一式。其补例 b=−3/2、u=1、t=0 使该元为零；保留站点 −2 的旁观激发时，所列另一跃迁元为 (b+u)((b+2u)−b)=−1，说明公开行的非零条件只是充分证据。"
+        },
+        "ambiguity:1:1": {
+          "status": "match",
+          "location": "会话 1 ambiguities[0]；Test cases 表前「put U=i(XY−YX)/2 on two sites」。",
+          "evidence": "会话 1 实际取 |10⟩⟨01|−|01⟩⟨10|，与定义逐元相同；会话 2 先把 U 作为未指定算符，再分支算到同一 U。备选 U=I⊗I 会产生合法标量密度，但它在 |01⟩ 上给 |01⟩，与定义所给 |10⟩ 矛盾。会话 1 的试算匹配，关于正文缺定义的判断可由表前原句排除。"
+        },
+        "ambiguity:1:2": {
+          "status": "match",
+          "location": "会话 1 ambiguities[1]；Test cases 表前「its only excitation at j」。",
+          "evidence": "会话 1 主算采用站点单激发读法，会话 2 主算采用字典序序号读法。正文的 e₀ 在站点 0 占据，字典序第零向量则是真空。前者的 e₁→e₀ 跨两个比特，后者只须消去末位激发，合法密度 P⊗|0⟩⟨1|⊗P 在后者给 1。基排列规定与所命名的态可同时满足；表前原句唯一选出会话 1 的主读法。"
+        },
+        "ambiguity:1:3": {
+          "status": "match",
+          "location": "会话 1 ambiguities[2]；case-112、case-113 期望栏中的 K_L、Q_L 及 𝒟_{L,r}。",
+          "evidence": "两行明确给 K 与 Q 的矩阵元，并用所有合法 D_L(q) 在该处为零作比较。会话 1 的主算正是这三个对象。若改测修正方程，在 PXP 链取 q=P⊗|0⟩⟨1|⊗P，则 e₁ 经 D_L(q) 到真空，再经 H 到 e₀，而反序无相应路径，故 [H,D_L(q)] 的该元为 1，尽管 D_L(q) 的该元为 0。会话 2 另算的交换子方程属于后一问题，不能替代公开行。"
+        },
+        "ambiguity:1:4": {
+          "status": "unclear",
+          "location": "会话 1 ambiguities[3]；Scope 中「At most 4 consecutive sites」；Range 中 𝒟_{L,s} 与 compressedLocalSpace 的区分。",
+          "evidence": "两份都在全部允许尺寸采用一般压缩四站点局域上界。正文明确把表示排除和 Higher 写成 𝒟 成员关系，但设定表没有给短尺寸的上界标出空间符号。两读法在 L≥2r 上无冲突，因为表示式连同标量已给 H_L∈𝒟_{L,4}。取 S={5,6,…}，长链用 PXP，H₅=𝒞₅(n₀)：它是单站点压缩且自伴，故一般局域上界成立；它在 e₀ 与 e₁ 的对角元不同，破坏平移不变性，故不属于 𝒟_{5,4}。对 L<4，目录还没有定义四位 densitySum。欠缺的是设定表对未被表示条件覆盖尺寸的显式约定，两个长链谓词本身没有这项不确定性。"
+        },
+        "probe:2:contrast": {
+          "status": "match",
+          "location": "会话 2 的 probes.contrast、case-111.reason；正文 Higher、Correctable。",
+          "evidence": "会话 2 指定了同一 PXP 族和具体的反对称 U。原读法下，任一合法三位修正和在 i↦−i 下不变；[H,K] 在 {0}→{0,2} 和其反射上的元分别为 −1、+1，合法修正的交换子在两处必相等，故无解。三位表示比较翻转振幅、单激发和距离二双激发能差，唯一得到 h=PXP；H∈𝒟_{L,3} 又排除四位表示。原命题假。放宽读法下，K 的相邻单激发跃迁元 1 仍使原 Higher 成立，而 q=−U⊗I 逐尺寸消去 K，B₁=B₂=6 可用，替代命题真。此处 K 虽有普通两站点压缩表示，仍可超出外侧带 P 的 𝒟_{L,3}。"
+        },
+        "probe:2:case-111": {
+          "status": "different",
+          "location": "会话 2 case-111.situation 和 answer 首句及其 U 分支；公开表前 U 定义、case-111 期望栏。",
+          "evidence": "会话 2 的主答是须视未指定 U 而定，公开行则有确定答案。直接作用得 U=|10⟩⟨01|−|01⟩⟨10|；邻接翻转的交换子只在这对跃迁上非零，压缩后与 U 的作用相同；距离二的翻转对易。因而其负平移和消去 K，但两比特跃迁排除 −U⊗I∈𝒜₃。会话 2 给出的具体 U 分支完全恢复这两项预期，也正确排除了 PXP 的合法修正；差异仅在其主答将已固定的 U 当成自由输入。"
+        },
+        "probe:2:case-112": {
+          "status": "different",
+          "location": "会话 2 case-112.situation 中「e₀=|Ω⟩」及 answer 的两种结论；case-112 期望栏。",
+          "evidence": "公开行以站点 1 的单激发作输入、站点 0 的单激发作输出。单个 PAP 不能改变两位，而 K 有唯一顺序的两次翻转经真空，故 D、K、Q 的三个元依次是 0、h₁₂²、h₁₂²。会话 2 主答测末位单激发到真空，给 M₀₁、0；取 h=PXP、q=0，主答 K 元为 0，公开元为 1，已经区分。其明确列出的备选站点读法给 b²=h₁₂²，恢复公开预期。"
+        },
+        "probe:2:case-113": {
+          "status": "different",
+          "location": "会话 2 case-113.situation 中「e₀=|Ω⟩，e₂=|L−2⟩」及 answer；case-113 期望栏。",
+          "evidence": "公开行中两处改变相距二，合法 D 元为零。经站点 1、真空和 {0,2} 三个中间态分别贡献 g₂₃²、(h₁₂+2g₁₂)²、−(h₁₂+g₁₂)²。会话 2 主读法测倒数第二位单激发到真空，给 D 元 t、K 元 −κ。取 g₂₃=1、其余系数为零、q=0，公开 K 元由两次跃迁给 1；主读法的 K 保持激发数，该元必为 0。其备选站点读法给 v²+2bu+3u²，正是公开公式，非零时可证所有 L≥8 上的 Higher。"
+        },
+        "ambiguity:2:1": {
+          "status": "different",
+          "location": "会话 2 ambiguities[0]；Test cases 表前的两站点 U。",
+          "evidence": "会话 2 采用「任意尚待指定」为起点，会话 1 实际采用反对称跃迁。正文规定的 U 把 |01⟩ 送到 |10⟩，故其修正不合法且消去 K；会话 2 的备选标量 U=I⊗I 会给合法标量修正且不能消去 K，但不满足原定义。误读位于会话 2 的主前提，揭示正文没有这一遗漏。"
+        },
+        "ambiguity:2:2": {
+          "status": "different",
+          "location": "会话 2 ambiguities[1]；Test cases 表前 e_j 定义与 Criterion condition 的字典序约定。",
+          "evidence": "会话 2 主读 e₀ 为真空，会话 1 主读 e₀ 为仅站点 0 激发。正文用激发的位置命名 e_j，字典序仅确定该态在矩阵中的行列位置。取 q=P⊗|0⟩⟨1|⊗P（四位时右补 I），字典序读法的消激发元为 1，正文两个移动激发的元都为 0。会话 2 已在备选分支算出正确结果，但其主读法被表前句排除。"
+        },
+        "ambiguity:2:3": {
+          "status": "match",
+          "location": "会话 2 ambiguities[2]；case-112、case-113 期望栏直接列出的算符等式。",
+          "evidence": "会话 2 同时计算了密度和、K 及交换子方程，会话 1 以 D、K、Q 的比较为主。就算符对象而言，公开栏明确选定 K 和 Q，并以 D 的零元证明它们相等。交换子检验可以给不同结论，例如 PXP、q=0 时 [H,D_L(q)]=0，但 K 的 e₁→e₀ 元为 1。故会话 2 所区分的两个问题确实不同，正文已选定前者；它选错主基向量的影响另见 ambiguity:2:2。"
+        }
+      },
+      "sources": {
+        "source-1.1": {
+          "reference": "Corcoran2025",
+          "entry": {
+            "author": "Corcoran, Luke and de Leeuw, Marius and Pozsgay, Balázs",
+            "title": "Integrable models on {Rydberg} atom chains",
+            "journal": "SciPost Physics",
+            "volume": "18",
+            "pages": "139",
+            "year": "2025",
+            "doi": "10.21468/SciPostPhys.18.4.139",
+            "eprint": "2405.15848",
+            "archiveprefix": "arXiv",
+            "numbering": "arXiv v3"
+          },
+          "status": "match",
+          "locator": "arXiv:2405.15848v3，§3 式（34）–（36），§4.3 式（87）–（89），尤其是式（89）后至该节末的验证步骤。",
+          "evidence": "式（87）给投影后的哈密顿量平移和，（88）给其密度的分解，（89）取投影后的第二、第三荷的交换子。作者明确把（89）称为必要条件，并把对所得解构造投影 Lax 算符列为单独的验证步骤。该段对必要性与项目标签的描述相符。[arXiv v3 原文](https://arxiv.org/html/2405.15848v3#S4.SS3)",
+          "mapping": {
+            "quantifiers": "原文由存在生成一族两两对易荷的 Lax 矩阵推出其中一对对易；项目只为指定形式的一个候选荷寻找见证。",
+            "boundaries": "原文（35）–（36）的周期投影包括末首键，对应项目合法位串空间。",
+            "sizes": "§4.3 末要求链长足以避免偶然相消；原文没有给项目的 S、2r 截断或两个尾部阈值。",
+            "normalization": "限制到物理空间后，原文 Π(·)Π 用项目基表示即 J_L†(·)J_L；Q₂ 加实标量不改变（89）。",
+            "label": "integrable 是项目的筛选标签；原文把进一步构造作为验证，未把项目测试表述为充要定理。"
+          }
+        },
+        "source-2.1": {
+          "reference": null,
+          "status": "match",
+          "citation": "[Corcoran、de Leeuw、Pozsgay，arXiv:2405.15848v3 原文](https://arxiv.org/html/2405.15848v3)",
+          "locator": "§3 式（42）–（45），§4.3 式（88）后的 r′=1,2 约定，§6 式（107）–（110），§7 式（133）–（137）。",
+          "evidence": "（107）的三种密度与（133）另加的 PPPP、两个投影翻转之和、投影的 (XX+YY)/2 均逐项对应。（108）取正偏移 1,2，（134）取 1,2,3，各加一个输入范围的 q；（109）–（110）、（135）–（137）给投影平移和及其对易。（42）、（45）以两个端点 P 包围内部算符并叠加较短项，（88）后明确短项 P、PP。论文在候选式旁称 q 为待定范围密度，项目明确选取上述端点约定和标量，并单独检验严格超范围，段落交代了这种选取。",
+          "mapping": {
+            "quantifiers": "文献参数化反射对称的哈密顿量并解 h,q。项目固定 H 后选表示对，要求一个复 q 在允许尾部通用，并逐尺寸排除所有低范围表示。",
+            "boundaries": "双方都对周期阻塞链求平移和并投影。四位式的空间反射对称针对整个哈密顿量，三位部分可以在密度右端补 I。",
+            "sizes": "论文给五位、七位候选密度并要求足够大的嵌入链；L≥2r 及指定无界 S 的尾部量词是项目约定。",
+            "normalization": "论文 N 对应 n，交换项的 1/2 保留。论文三位非对角分支归一 h₁₂=1，四位分类在 g₂₃≠0 分支归一 g₂₃=1；项目输入保留实系数和逐尺寸实能移。",
+            "label": "本段提供测试构造及项目选取，未声称与论文分类等价。"
+          }
+        },
+        "source-3.1": {
+          "reference": null,
+          "status": "match",
+          "citation": "本次判据正文 Range 中 𝒟_{L,s}=D_L(𝒜_s)，以及 Uncorrected sum 中 Higher、Correctable 和 Q_L 的定义。",
+          "locator": "Sources and rationale 第三段；Criterion condition 的两个谓词公式及编号 1、2。",
+          "evidence": "固定同一 (r,h)。从两个谓词取 Correctable 的 q，再令 B=max(B₁,B₂)。在每个允许的 L≥B 上，交换子展开给 [H_L,Q_L]=0；若 Q_L 属于 𝒟_{L,r}，减去该线性空间中的 D_L(q) 将迫使 K_L 也属于它，矛盾。反向保留公共 q，令 B₁=B₂=B；若 K_L 属于该空间，加 D_L(q) 将使 Q_L 也属于它，而 [H_L,Q_L]=0 直接给修正方程。该等价性由项目定义推出。",
+          "mapping": {
+            "quantifiers": "前后固定同一个表示对和同一个 q；取阈值的最大值不交换 ∃q 与 ∀L。",
+            "boundaries": "证明在各周期物理空间的同一个线性子空间内加减，不需要新的边界假设。",
+            "sizes": "两个阈值均至少为 2r，公共尾部是原两尾部的交。",
+            "normalization": "Q_L=K_L+D_L(q)，故移项产生负号，无比例因子。证明适用于复线性空间。",
+            "label": "仅是项目谓词的等价改写，不提供新的可积性结论。"
+          }
+        },
+        "source-4.1": {
+          "reference": null,
+          "status": "match",
+          "citation": "[Corcoran、de Leeuw、Pozsgay，arXiv:2405.15848v3 原文](https://arxiv.org/html/2405.15848v3)",
+          "locator": "§7 式（137）后归一化，§7.1 式（138）–（139），§7.2 式（148）–（149）；项目 Range。",
+          "evidence": "（139）本身就是两端 P、中间两位反对称跃迁。（149）另含六个带单个 Y 的词；其中四个压缩为零，另外两个在周期平移和中可换成 PPYP−PYPP。PUP、PPYP、PYPP 都形如 P⊗A⊗P，A 作用在内部两位。这给出了段落所称的两个 𝒜₄ 代表；第二个代表所需的相等发生在压缩平移和上。",
+          "mapping": {
+            "quantifiers": "对这两个归一化模型族的每组允许参数给出一个固定四位修正，未断言任意四位 h 都可修正。",
+            "boundaries": "外邻空位由阻塞保证；消去较短平移和用到周期边界。",
+            "sizes": "局部消项与平移求和对项目检验的每个 L≥8 都成立。",
+            "normalization": "§7 取 g₂₃=1；（139）的 a,b 对应 h₁₁,h₂₂，（149）的 z 对应 g₁₂。",
+            "label": "这里验证修正代表的来源和成员资格。"
+          }
+        },
+        "source-5.1": {
+          "reference": null,
+          "status": "match",
+          "citation": "[Corcoran、de Leeuw、Pozsgay，arXiv:2405.15848v3 原文](https://arxiv.org/html/2405.15848v3)",
+          "locator": "§7.1 式（139）；§7.2 式（148）前的参数表述及式（149）的两行。",
+          "evidence": "把 i(X⊗Y−Y⊗X)/2 记为 U，（139）直接给 (h₁₁−h₂₂)PUP；（149）首项给 −z²(z²−3)PUP/(z²−1)。第二行有因子 +iz；投影并求和后，YPn 项留下 −PYPP，−nPY 项留下 +PPYP，两项较短的 PYP 平移和相消。因此项目公式中系数、符号及两个 Y 词的次序均吻合。项目取实参数；（148）含 1/z 和 1/(z²−1)，故此参数化排除 0、±1。",
+          "mapping": {
+            "quantifiers": "每个允许的参数值确定一份与 L 无关的 q；（139）允许 h₁₁=h₂₂，此时 q=0。",
+            "boundaries": "（139）逐密度相等；（149）的简式是在周期阻塞物理空间上逐尺寸求和后相等。",
+            "sizes": "适用于所有被检验的四位环 L≥8，所给系数不含尺寸。",
+            "normalization": "保留 g₂₃=1、U 中的 i/2、第二项的 +iz，以及首项分母 z²−1。",
+            "label": "此公式给修正见证的代表，本身没有把一次矩阵元测试提升为可积性证明。"
+          }
+        },
+        "source-6.1": {
+          "reference": null,
+          "status": "match",
+          "citation": "[Corcoran、de Leeuw、Pozsgay，arXiv:2405.15848v3 原文](https://arxiv.org/html/2405.15848v3)；本次判据 case-113。",
+          "locator": "§7.1 式（138），§7.2 式（148）–（149）；Test cases 四位行的 e₂→e₀ 元。",
+          "evidence": "逐词看（149）末四项：nPYn 中 Y 邻右 n，nYPn 中 Y 邻左 n，故翻转前或后出现相邻激发；nnPY 与 YPnn 则已有相邻的 nn。四者都没有合法输入到合法输出的矩阵元。对余下两词，翻转的另一邻位也必须为空，故压缩平移和中 YPn−nPY 可写为 PYPn−nPYP。代 n=I−P，短项 PYPI 与 IPYP 的平移和相同，留下 PPYP−PYPP。独立代入 case-113 的 F=t²+2bu+3u²，其中 (t,b,u)=(g₂₃,h₁₂,g₁₂)：（138）给 (1,0,0)，故 F=1；（148）给 (1,−(1+z²)/z,z)，故 F=1−2(1+z²)+3z²=z²−1。",
+          "mapping": {
+            "quantifiers": "消词对所有合法输入、输出逐对成立。两个 F 值对各自参数族的每个被检验尺寸成立，给出 Higher 的见证。",
+            "boundaries": "增补外侧 P 使用包括闭合键的阻塞；PYPI 与 IPYP 的平移和相等使用周期求和。",
+            "sizes": "case-113 要求 L≥8，在此范围两个测试站点相距二，任何合法四位修正都不能同时改变它们。",
+            "normalization": "（138）、（148）均取 g₂₃=1；(XX+YY)/2 的单步交换振幅为 1，所以经 e₁ 的两步贡献为 1。",
+            "label": "非零矩阵元证明超出 𝒟_{L,4}；守恒还须单独满足物理交换子方程。"
+          }
+        }
+      }
+    },
+    "result": {
+      "decision": "human",
+      "fixes": [],
+      "manual": [
+        "applicable · 两份都要求正尺寸、周期 spinHalf 阻塞空间、逐尺寸自伴、S 无界和至少一个统一表示对，也都把设定表的四站点上界读成逐尺寸的 compressedLocalSpace(L,4)。右份另写「H 在整个尺寸集上取固定的模型参数」。目录只说固定模型参数可给出一个链族，并未要求每个输入都以这种方式从某个指定模型取得。若把右句作为独立前提，取指定模型 H_L(λ)=λD_L(PXP)，S={5,6,…}，在 L=5 取 λ=2，在 L≥6 取 λ=1。该算符族满足左份和正文，表示对为 (3,PXP)，长链上的单点翻转排除 𝒟_{L,2}；该指定模型没有一个 λ 产生全族。若右句只意指表示密度 h 的系数固定，则这部分已经由两份的 ∃h∀L 保证。输入若只给裸算符族，额外的模型参数条件甚至没有可供检查的参数表。差异在右份的原子句。",
+        "scope · 两份都读出输入为链族、单站点为 spinHalf、边界为 periodic、每条键包括闭合键禁止 11、相互作用支撑至多四个连续站点。编号 1 是 ∀M∃L∈S:L≥M；编号 2 涵盖每个允许尺寸；编号 3 的同一表示只需覆盖所有允许的 L≥2r。右份额外写入全尺寸固定模型参数，设定表和三个编号前提都没有这一条。L=5 单独改变翻转系数、L≥6 保留 PXP 的例子满足三条前提。两份对短尺寸局域空间采用了相同读法，其文本依据的限度见 ambiguity:1:4。本项为新条目，材料中 previous 为 null，registrations 和 model_definitions 为空，没有旧命题或已登记的模型配对可供核对。",
+        "structure:applicable.body · 固定输入 H。左首项的 S⊆正整数、有序 spinHalf 基和周期边界被右份拆为两项，右首项多出「在整个尺寸集上取固定的模型参数」。其余子树逐项相同。① ∀L∈S 由 H 确定域：全链空间和模 L 的闭合阻塞基相同，基序、H_L 的作用空间、J_L、压缩、物理恒等相同，四站点 compressedLocalSpace 相同。左份的非零维由全零串见证；右份列举全部合法位串，已包含同一见证，也排除另选扇区。② ∀M∈ℕ∃N∈S:N≥M，右份把 N 命名为 L，同一尺寸即可。③ ∀L∈S 自伴等式相同。④ ∃r∈{3,4}∃h∈End((ℂ²)^{⊗r})，r 随 H、h 随 H,r；两个析取支分别以同一个实三元组或六元组见证正文的三项或六项密度，并检验第二系数非零或第二、第五、第六系数不全零。接着 ∀L∈S，仅当 L≥2r 时，∃实 shift 使 H_L−D_L(h)=shift I_L，且不存在 a∈𝒜_{r−1} 使 H_L=D_L(a)。两份的 shift、a 均在尺寸内部，故同一能移或同一低范围反证可直接搬用。反向从右到左可删额外参数原子，合并首两项，其余见证原样保留。正向若按右句字面要求给定模型参数固定，则无法推出：指定模型 H_L(λ)=λD_L(PXP)，L=5 取 λ=2、其余 L≥6 取 λ=1，所有左侧见证成立，同一 λ 却不能同时给出这两种翻转振幅。若只把该句视为已量化 h 的系数不随 L 变，则这句冗余，拆项、改名和基的说明本身均不造成差异。",
+        "ambiguity:1:4 · 两份都在全部允许尺寸采用一般压缩四站点局域上界。正文明确把表示排除和 Higher 写成 𝒟 成员关系，但设定表没有给短尺寸的上界标出空间符号。两读法在 L≥2r 上无冲突，因为表示式连同标量已给 H_L∈𝒟_{L,4}。取 S={5,6,…}，长链用 PXP，H₅=𝒞₅(n₀)：它是单站点压缩且自伴，故一般局域上界成立；它在 e₀ 与 e₁ 的对角元不同，破坏平移不变性，故不属于 𝒟_{5,4}。对 L<4，目录还没有定义四位 densitySum。欠缺的是设定表对未被表示条件覆盖尺寸的显式约定，两个长链谓词本身没有这项不确定性。",
+        "probe:2:case-111 · 会话 2 的主答是须视未指定 U 而定，公开行则有确定答案。直接作用得 U=|10⟩⟨01|−|01⟩⟨10|；邻接翻转的交换子只在这对跃迁上非零，压缩后与 U 的作用相同；距离二的翻转对易。因而其负平移和消去 K，但两比特跃迁排除 −U⊗I∈𝒜₃。会话 2 给出的具体 U 分支完全恢复这两项预期，也正确排除了 PXP 的合法修正；差异仅在其主答将已固定的 U 当成自由输入。",
+        "probe:2:case-112 · 公开行以站点 1 的单激发作输入、站点 0 的单激发作输出。单个 PAP 不能改变两位，而 K 有唯一顺序的两次翻转经真空，故 D、K、Q 的三个元依次是 0、h₁₂²、h₁₂²。会话 2 主答测末位单激发到真空，给 M₀₁、0；取 h=PXP、q=0，主答 K 元为 0，公开元为 1，已经区分。其明确列出的备选站点读法给 b²=h₁₂²，恢复公开预期。",
+        "probe:2:case-113 · 公开行中两处改变相距二，合法 D 元为零。经站点 1、真空和 {0,2} 三个中间态分别贡献 g₂₃²、(h₁₂+2g₁₂)²、−(h₁₂+g₁₂)²。会话 2 主读法测倒数第二位单激发到真空，给 D 元 t、K 元 −κ。取 g₂₃=1、其余系数为零、q=0，公开 K 元由两次跃迁给 1；主读法的 K 保持激发数，该元必为 0。其备选站点读法给 v²+2bu+3u²，正是公开公式，非零时可证所有 L≥8 上的 Higher。",
+        "ambiguity:2:1 · 会话 2 采用「任意尚待指定」为起点，会话 1 实际采用反对称跃迁。正文规定的 U 把 |01⟩ 送到 |10⟩，故其修正不合法且消去 K；会话 2 的备选标量 U=I⊗I 会给合法标量修正且不能消去 K，但不满足原定义。误读位于会话 2 的主前提，揭示正文没有这一遗漏。",
+        "ambiguity:2:2 · 会话 2 主读 e₀ 为真空，会话 1 主读 e₀ 为仅站点 0 激发。正文用激发的位置命名 e_j，字典序仅确定该态在矩阵中的行列位置。取 q=P⊗|0⟩⟨1|⊗P（四位时右补 I），字典序读法的消激发元为 1，正文两个移动激发的元都为 0。会话 2 已在备选分支算出正确结果，但其主读法被表前句排除。"
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAga8Q9k9uoHTeN6P+GoFSrA/zcMp\n6KH5R60Zc17LfwwxQAAAAQY3JpdGVyaW9uLXJldmlldwAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEAeGhQzOcv5iEutGcTFkwCaPOhQveumUosPx3OTMGshCm5F26\nrRS2dC700mfdm9r/YI3SzXCVt2HxerJc0ZKG4M\n-----END SSH SIGNATURE-----\n"
+}
