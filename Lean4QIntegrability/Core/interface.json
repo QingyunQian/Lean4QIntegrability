@@ -46,6 +46,21 @@
     "Lean4QIntegrability.Blockade.projector_hermitian": "theorem 6f4193b174885154",
     "Lean4QIntegrability.Blockade.projector_mul_self": "theorem 93bd339649de8721"
   },
+  "Lean4QIntegrability.Core.Blockade.Counting": {
+    "Lean4QIntegrability.Blockade.LegalBridge": "def 8adaa99ae9b16bad",
+    "Lean4QIntegrability.Blockade.bridgeCount": "def 613a402159bfc1dd",
+    "Lean4QIntegrability.Blockade.bridgeCounts": "theorem d43a5111f344f77e",
+    "Lean4QIntegrability.Blockade.flipCount": "def 858b287d0263bf56",
+    "Lean4QIntegrability.Blockade.flipCount_eq_fib": "theorem 47a3da5a60611c27",
+    "Lean4QIntegrability.Blockade.instDecidablePredBitsLegalBridge": "def 15df99e7faa4460d",
+    "Lean4QIntegrability.Blockade.legalBridge_cons": "theorem 7c89fed3f8938f8c",
+    "Lean4QIntegrability.Blockade.legal_cons_iff_bridge": "theorem cd9eb0d2ae20d3df",
+    "Lean4QIntegrability.Blockade.occupiedCount": "def ffe2ef9d48b063c0",
+    "Lean4QIntegrability.Blockade.occupiedCount_eq_fib": "theorem 089c1f5303c71a90",
+    "Lean4QIntegrability.Blockade.periodicCount": "def effdc9c71c993f7a",
+    "Lean4QIntegrability.Blockade.periodicCount_eq_fib": "theorem 2a6750c38508c841",
+    "Lean4QIntegrability.Blockade.removal": "private def 964be46419b9c47f"
+  },
   "Lean4QIntegrability.Core.Blockade.Flip": {
     "Lean4QIntegrability.Blockade.ChangesAt": "def 28bbb3f1f7ce4d93",
     "Lean4QIntegrability.Blockade.blocked_square": "theorem 760c74b30b394485",
@@ -136,6 +151,21 @@
     "Lean4QIntegrability.Blockade.vacancy": "def e0607791cbfcfb49",
     "Lean4QIntegrability.Blockade.vacancy_eq_compress_emptyAt": "theorem e5f048378feeabb2",
     "Lean4QIntegrability.Blockade.weight": "def 18a1d4b460cf34cc"
+  },
+  "Lean4QIntegrability.Core.Blockade.Thermodynamic": {
+    "Lean4QIntegrability.Blockade.hsSquared_evenFlips_add_oddFlips": "theorem 8d3e1eaed1c5f136",
+    "Lean4QIntegrability.Blockade.hsSquared_pxp_div": "theorem ea0427a7a180be2e",
+    "Lean4QIntegrability.Blockade.normalizedTrace_pxp_sq_div": "theorem 5c3a34b8edc7ae7f",
+    "Lean4QIntegrability.Blockade.tendsto_hsSquared_pxp_div": "theorem 7b020fdb9bce6628",
+    "Lean4QIntegrability.Blockade.tendsto_variance_pxp_div": "theorem 549cc77425fb6fb5",
+    "Lean4QIntegrability.Blockade.trace_evenFlips_mul_oddFlips": "theorem c0a09ab17f1a1d38",
+    "Lean4QIntegrability.Blockade.trace_flip": "theorem d25f947a3a7d913d",
+    "Lean4QIntegrability.Blockade.trace_flip_mul_of_ne": "theorem 10c8d06e7e4e221a",
+    "Lean4QIntegrability.Blockade.trace_flip_sq": "theorem 29db07ee729c5409",
+    "Lean4QIntegrability.Blockade.trace_pxp": "theorem 4a07ae702993b1c8",
+    "Lean4QIntegrability.Blockade.trace_pxp_sq": "theorem e54e867fb94a8a50",
+    "Lean4QIntegrability.Blockade.trace_sum_flip_mul": "theorem 7a2060dfbddd887f",
+    "Lean4QIntegrability.BlockadeFamily.positiveVariance_pxp": "theorem 32799e19e3721bbd"
   },
   "Lean4QIntegrability.Core.Blockade.Translation": {
     "Lean4QIntegrability.Blockade.translation_oddFlips": "theorem e49d686a7427621e",
