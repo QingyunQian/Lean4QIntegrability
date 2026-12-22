@@ -59,6 +59,12 @@
     "Lean4QIntegrability.Blockade.localSpace_zero": "theorem 75c9c5fb510cb895",
     "Lean4QIntegrability.Blockade.one_mem_localSpace": "theorem c7bf981c4dac843f"
   },
+  "Lean4QIntegrability.Core.Blockade.LocalityAdapter": {
+    "Lean4QIntegrability.Blockade.locality": "def 4cfb32afe3b6850a",
+    "Lean4QIntegrability.Blockade.locality_space": "theorem ad49da502063c088",
+    "Lean4QIntegrability.BlockadeFamily.withinRange": "def 28a83491cf6a4c2e",
+    "Lean4QIntegrability.BlockadeFamily.withinRange_mono": "theorem 69c97f056d656c6a"
+  },
   "Lean4QIntegrability.Core.Blockade.Representative": {
     "Lean4QIntegrability.Blockade.compress_guardedBlock": "theorem ae5de5669af08d94",
     "Lean4QIntegrability.Blockade.exists_representative": "theorem dc48ce7d1969ba26",
@@ -205,6 +211,12 @@
     "Lean4QIntegrability.Chain.rangeLE_mono": "theorem d162e9222ca0f32d",
     "Lean4QIntegrability.Chain.translationSum_mem_rangeLE": "theorem cf5a3a7c6f8ff43f"
   },
+  "Lean4QIntegrability.Core.Lattice.LocalityAdapter": {
+    "Lean4QIntegrability.Chain.locality": "def 3adf364a278e24ee",
+    "Lean4QIntegrability.Chain.locality_space": "theorem ec81869478916b04",
+    "Lean4QIntegrability.ChainFamily.withinRange": "def 938594a31227f3cd",
+    "Lean4QIntegrability.ChainFamily.withinRange_mono": "theorem 4dd5206f3e7a689e"
+  },
   "Lean4QIntegrability.Core.Lattice.Operator": {
     "Lean4QIntegrability.Op": "def 355bb221f78c90ad",
     "Lean4QIntegrability.Op.embed": "def 5302fd31d0f98d0a",
@@ -226,6 +238,24 @@
     "Lean4QIntegrability.Op.tensor_apply": "theorem e3c77477da1622b7",
     "Lean4QIntegrability.Op.tensor_conjTranspose": "theorem 4d37df54b5644e87",
     "Lean4QIntegrability.Op.tensor_mul": "theorem f75c680fe91f90a4"
+  },
+  "Lean4QIntegrability.Core.Locality.Basic": {
+    "Lean4QIntegrability.Locality": "structure 5ae61fd30e0c455d",
+    "Lean4QIntegrability.Locality.ExactRange": "def 209f6b9728b94b12",
+    "Lean4QIntegrability.Locality.ExactRange.mem_iff": "theorem 12e3b92823a62b16",
+    "Lean4QIntegrability.Locality.ExactRange.unique": "theorem 7af32903f5fab8b2",
+    "Lean4QIntegrability.Locality.exactRange_iff_isLeast": "theorem abef9ce713d3d51d",
+    "Lean4QIntegrability.Locality.map": "def 122272df66775b5b",
+    "Lean4QIntegrability.Locality.mem_mono": "theorem 8ab39e494c4ce4fd"
+  },
+  "Lean4QIntegrability.Core.Locality.InteractionRange": {
+    "Lean4QIntegrability.Locality.EventualRange": "def 3c7b986e809ff695",
+    "Lean4QIntegrability.Locality.EventualRange.mono": "theorem 5e90465543a3e4bd",
+    "Lean4QIntegrability.Locality.IsInteractionRange": "def f83f263e8c0bd4f7",
+    "Lean4QIntegrability.Locality.IsInteractionRange.eventualRange_iff": "theorem b840765ee6572e48",
+    "Lean4QIntegrability.Locality.IsInteractionRange.unique": "theorem fb2a9584612cc32a",
+    "Lean4QIntegrability.Locality.existsUnique_isInteractionRange": "theorem 02d5d4a896e29f2d",
+    "Lean4QIntegrability.Locality.isInteractionRange_iff": "theorem 26575afbeed4419c"
   },
   "Lean4QIntegrability.Core.Spin.Basic": {
     "Lean4QIntegrability.Spin.Level": "def 0f7a6275ae300248",
