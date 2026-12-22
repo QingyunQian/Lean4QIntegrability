@@ -6,3 +6,7 @@ kind = "implies"
 from = "HokkyoNonintegrability"
 to = "NoHigherLocalCharges"
 extra_hypotheses = false
+
+[relation.domain]
+kind = "universal"
+boundaries = ["periodic"]

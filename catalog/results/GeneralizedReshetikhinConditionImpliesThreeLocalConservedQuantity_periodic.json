@@ -10,8 +10,15 @@
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 149.82,
+  "seconds": 41.95,
   "boundary": "periodic",
+  "criteria": [
+    "GeneralizedReshetikhinCondition",
+    "ThreeLocalConservedQuantity"
+  ],
+  "domain": {
+    "kind": "universal"
+  },
   "extra_hypotheses": false,
   "from": "GeneralizedReshetikhinCondition",
   "hypothesis": null,

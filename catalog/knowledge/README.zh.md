@@ -72,7 +72,7 @@ boundaries = ["periodic"]
 
 模型域是 `Model.range` 给出的链族集合。子域登记了尺寸集合时，先用 `Model.restrictSizes` 限制模型。即使 `condition = "all"`，也只包括该模型取到的链族。不同作用域上的关系可并存，各用独立稳定 ID。逐边界查重，同一关系种类、端点、作用域和额外前提只登记一次。
 
-新增关系或修改关系陈述时须显式写出作用域。旧的 `implies` 和 `excludes` 未写作用域时，仍按两端共同允许的边界读取，旧的 `covers` 作用域缺 `kind` 时按模型域读取。用 `python3 tasks/check_criteria.py --base origin/main` 对照主线检查。
+每条关系都须写出作用域。`[relation.domain]` 没有缺省值：没有这张表或没有 `kind` 的关系不会被读作全域，格式检查报错，生成器也不为它写命题。
 
 **含义。** 记 `from` 为 $A$，`to` 为 $B$。以下断言对作用域中满足全部额外前提的每个链族 $H$ 成立。
 

@@ -111,6 +111,25 @@ def size_sets(mapping, where):
     return dict(table)
 
 
+def whole_subdomain(mapping, where):
+    """The subdomain that a model registers as holding at every parameter, or None.
+
+    The mapping of a model may name it as `whole = "subdomain ID"`. A relation on that
+    subdomain then reaches every other subdomain of the model without a registered
+    specialization. The claim is a verification target of its own, so it counts
+    as evidence only once the verifier has accepted it.
+    """
+    key = mapping.get("whole")
+    if key is None:
+        return None
+    if not isinstance(key, str) or key not in mapping.get("conditions", {}):
+        raise ValueError(
+            f"{where} 的 `whole` 须写成 `[conditions]` 表中的一个子域 ID，"
+            "即在每组参数下都成立的那个子域。"
+        )
+    return key
+
+
 def model_term(declaration, sizes=None):
     """The model that a proposition about one subdomain is stated on.
 

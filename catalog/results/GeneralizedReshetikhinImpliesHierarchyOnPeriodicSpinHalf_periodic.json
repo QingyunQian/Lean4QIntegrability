@@ -10,16 +10,13 @@
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 727.67,
+  "seconds": 171.24,
   "boundary": "periodic",
   "criteria": [
     "GeneralizedReshetikhinCondition",
     "LocalConservedQuantityHierarchy"
   ],
   "domain": {
-    "boundaries": [
-      "periodic"
-    ],
     "condition": "all",
     "kind": "model",
     "model": "SpinHalfNearestNeighbor"

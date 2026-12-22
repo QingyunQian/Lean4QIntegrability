@@ -1,9 +1,8 @@
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
-from check_criteria import baseline, check_catalog, check_knowledge
+from check_criteria import check_catalog
 from status import ROOT
 
 SPEC = """# 示例判据
@@ -53,7 +52,7 @@ Stable ID: `M`.
 | Allowed sizes | $N\\ge1$ |
 """
 THEOREM = "# 一条定理\n\n稳定 ID 为 `Link`。\n\n## 结论\n\n结论。\n"
-RELATION = """id = "Link"
+BARE = """id = "Link"
 
 [relation]
 kind = "excludes"
@@ -76,6 +75,7 @@ kind = "covers"
 criteria = ["Example", "Other"]
 
 [relation.domain]
+kind = "model"
 model = "M"
 condition = "gapped"
 boundaries = ["periodic"]
@@ -86,6 +86,8 @@ kind = "universal"
 boundaries = ["periodic"]
 """
 LOCAL = UNIVERSAL.replace('kind = "universal"', 'kind = "model"\nmodel = "M"\ncondition = "gapped"')
+# Every relation writes its domain. Without one of its own a test uses the universal one.
+RELATION = BARE + UNIVERSAL
 TASK = """[[task]]
 model = "M"
 criterion = "Example"
@@ -196,7 +198,7 @@ class CriterionFormatTests(unittest.TestCase):
         self.assertEqual(self.knowledge(located), [])
         [(_, line, message)] = self.knowledge(located.replace("periodic =", "periodc ="))
         self.assertEqual(line, 4)
-        self.assertIn("`periodc` 不是公用边界目录中的 ID。是否想写 `periodic`？", message)
+        self.assertIn("边界 `periodc` 不在关系的作用域中。是否想写 `periodic`？", message)
 
     def test_two_theorems_cannot_state_the_same_relation(self):
         second = {"again_md": THEOREM.replace("Link", "Again"), "again_toml": RELATION.replace("Link", "Again")}
@@ -216,12 +218,13 @@ class CriterionFormatTests(unittest.TestCase):
 
     def test_binary_relations_share_domain_syntax_and_boundary_checks(self):
         for kind in ("implies", "excludes", "scope_le", "same_scope"):
-            relation = RELATION.replace("excludes", kind)
+            relation = BARE.replace("excludes", kind)
             with self.subTest(kind=kind):
                 self.assertEqual(self.knowledge(relation + UNIVERSAL), [])
                 self.assertEqual(self.knowledge(relation + LOCAL), [])
-                if kind in ("scope_le", "same_scope"):
-                    self.assertIn("[relation.domain]", self.knowledge(relation)[0][2])
+                # No kind of relation is read as universal when its domain is missing.
+                [(_, _, message)] = self.knowledge(relation)
+                self.assertEqual(message, "须用 `[relation.domain]` 表写明关系的作用域。")
         for domain in (
             'domain = "model"\n', UNIVERSAL.replace("universal", "unknown"),
             UNIVERSAL.replace('kind = "universal"', ""), UNIVERSAL + 'model = "M"\n',
@@ -232,15 +235,15 @@ class CriterionFormatTests(unittest.TestCase):
             LOCAL + 'sizes = "arbitrary"\n',
         ):
             with self.subTest(domain=domain):
-                self.assertTrue(self.knowledge(RELATION + domain))
+                self.assertTrue(self.knowledge(BARE + domain))
         self.assertTrue(self.knowledge(COVER.split("[relation.domain]")[0] + UNIVERSAL))
-        hyp = 'module = "Lib.H"\n' + RELATION.replace("false", "true") + LOCAL
+        hyp = 'module = "Lib.H"\n' + BARE.replace("false", "true") + LOCAL
         for row in ('openFree = "H.h"', 'periodic = "H.h X"', 'periodic = "(fun _ => True)"'):
             self.assertTrue(self.knowledge(hyp + "\n[relation.hypotheses]\n" + row))
 
     def test_duplicate_assertions_are_compared_on_each_shared_boundary(self):
         both = UNIVERSAL.replace('["periodic"]', '["openFree", "periodic"]')
-        first = RELATION.replace("excludes", "same_scope")
+        first = BARE.replace("excludes", "same_scope")
         swapped = first.replace('"Example"', '"X"').replace('"Other"', '"Example"').replace('"X"', '"Other"')
         self.assertIn("对称", self.knowledge(swapped + UNIVERSAL)[0][2])
 
@@ -256,7 +259,7 @@ class CriterionFormatTests(unittest.TestCase):
 
         for a, b in (
             (first + both, first + UNIVERSAL),
-            (RELATION, RELATION + UNIVERSAL),
+            (BARE + both, RELATION),
             (COVER.replace('["periodic"]', '["openFree", "periodic"]'), COVER),
         ):
             [(_, _, message)] = errors(a, b)
@@ -265,48 +268,13 @@ class CriterionFormatTests(unittest.TestCase):
         self.assertEqual(errors(first + UNIVERSAL, first + LOCAL), [])
         self.assertEqual(errors(first + LOCAL, first + LOCAL.replace("gapped", "all")), [])
         self.assertEqual(errors(first + UNIVERSAL, first + UNIVERSAL.replace("periodic", "openFree")), [])
-        self.assertEqual(errors(RELATION + LOCAL, RELATION.replace("excludes", "implies") + LOCAL), [])
+        self.assertEqual(errors(BARE + LOCAL, BARE.replace("excludes", "implies") + LOCAL), [])
         extra = 'module = "Lib.H"\n' + first.replace("false", "true")
         hyp = '[relation.hypotheses]\nperiodic = "H.h"\n'
         a = extra + both + hyp + 'openFree = "H.g"\n'
         self.assertTrue(errors(a, extra + UNIVERSAL + hyp))
         self.assertEqual(errors(a, extra + UNIVERSAL + hyp.replace("H.h", "H.k")), [])
         self.assertEqual(errors(a, extra + UNIVERSAL), [])
-
-    def test_baseline_requires_domains_only_for_new_or_revised_assertions(self):
-        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        folder = root / "catalog/knowledge"
-        folder.mkdir(parents=True)
-        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
-        (folder / "link.md").write_text(THEOREM)
-        path = folder / "link.toml"
-
-        def snapshot(source):
-            path.write_text(source)
-            subprocess.run(["git", "add", "-f", "."], cwd=root, check=True)
-            tree = subprocess.check_output(["git", "write-tree"], cwd=root, text=True).strip()
-            return baseline(tree, root)
-
-        def errors(source, previous):
-            path.write_text(source)
-            return list(check_knowledge(
-                folder, {"Example": {}, "Other": {}}, {"periodic", "openFree"},
-                {"M": (["periodic", "openFree"], ["gapped", "all"])}, previous,
-            ))
-
-        old = snapshot(RELATION)
-        self.assertEqual(errors('# comment\ndescription = "New"\n' + RELATION, old), [])
-        for source, previous in (
-            (RELATION, {}), (RELATION.replace("excludes", "implies"), old),
-            (RELATION.replace("false", "true"), old), (COVER, {}),
-            (COVER.replace("gapped", "all"), snapshot(COVER)),
-        ):
-            self.assertIn("新增或修改", errors(source, previous)[0][2])
-        extra = ('module = "Lib.H"\n' + RELATION.replace("false", "true")
-                 + '[relation.hypotheses]\nperiodic = "H.h"\n')
-        self.assertTrue(errors(extra.replace("Lib.H", "Lib.G"), snapshot(extra)))
-        self.assertEqual(errors(RELATION + UNIVERSAL, {}), [])
-        self.assertEqual(errors(COVER.split("[relation.domain]")[0] + LOCAL, {}), [])
 
     def test_a_cover_lists_its_criteria_in_order(self):
         self.assertEqual(self.knowledge(COVER), [])
@@ -333,7 +301,7 @@ class CriterionFormatTests(unittest.TestCase):
         self.assertIn("`covers` 不使用 `to`", messages[1])
         [(_, _, message)] = self.knowledge(COVER.replace("criteria =", "extra_hypotheses = false\ncriteria ="))
         self.assertIn("`covers` 不使用 `extra_hypotheses`", message)
-        [(_, _, message)] = self.knowledge(RELATION + 'criteria = ["Example", "Other"]\n')
+        [(_, _, message)] = self.knowledge(BARE + 'criteria = ["Example", "Other"]\n' + UNIVERSAL)
         self.assertEqual(message, "`criteria` 只用于 `covers`。`excludes` 的两条判据写在 `from` 和 `to` 里。")
 
     def test_a_cover_names_a_subdomain_of_a_model_and_its_boundaries(self):

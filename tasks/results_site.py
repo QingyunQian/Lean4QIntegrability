@@ -143,6 +143,9 @@ def page_data(state, kinds, language):
                     {"source": route["source"], "via": route["via"]["target"]}
                     | ({"sources": route["sources"], "chain": route["chain"]}
                        if "sources" in route else {})
+                    # A `fails` also needs the criterion to apply. Without the
+                    # relations that say so the route would not be an argument.
+                    | ({"scope": route["scope"]} if route.get("scope") else {})
                     for route in row["routes"]
                     if not route["needs"]
                 ],

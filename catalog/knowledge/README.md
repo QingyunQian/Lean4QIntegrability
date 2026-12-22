@@ -72,7 +72,7 @@ boundaries = ["periodic"]
 
 The model domain is the set of chain families given by `Model.range`. If the subdomain has a registered size set, first restrict the model with `Model.restrictSizes`. Even `condition = "all"` includes only families realized by this model. Relations on different domains can coexist under distinct stable IDs. On each boundary, register a given kind, pair of endpoints, domain and set of extra hypotheses only once.
 
-Give an explicit domain when adding a relation or changing its statement. Older `implies` and `excludes` entries without a domain still use the boundaries allowed by both endpoints. An older `covers` domain without a `kind` still denotes a model domain. Run `python3 tasks/check_criteria.py --base origin/main` to compare against the main branch.
+Every relation gives its domain. `[relation.domain]` has no default: a relation without this table or without `kind` is not read as universal. The format check reports an error, and the generator writes no proposition for it.
 
 **Meaning.** Write $A$ for `from` and $B$ for `to`. The following assertions concern every chain family $H$ in the domain that satisfies all extra hypotheses.
 

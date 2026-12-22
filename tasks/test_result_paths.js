@@ -42,5 +42,13 @@ for (const label of ['Blocked', '受阻']) {
     assert.ok(next > position);
     position = next;
   }
+  // A route to `fails` through an exclusion names what makes the criterion apply.
+  const scoped = detail({...RES[0], routes: [{source: 'positive', via: 'exclusion', scope: ['sameScope']}]});
+  assert.ok(scoped.indexOf('<code>exclusion</code>') < scoped.indexOf('<code>sameScope</code>'));
+  assert.ok(!proof.includes('{scope}') && !scoped.includes('{scope}'));
+  assert.notEqual(
+    scoped.replace('<code>sameScope</code>', ''),
+    detail({...RES[0], routes: [{source: 'positive', via: 'exclusion'}]})
+  );
   elements.lang.onclick();
 }

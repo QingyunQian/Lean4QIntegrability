@@ -357,6 +357,33 @@ class ReconciliationTests(unittest.TestCase):
         self.assertIsNone(report["targets"]["Open"]["after"])
         self.assertIsNone(report["targets"]["T"]["matched"])
 
+    def test_a_change_of_origin_alone_is_reported_and_blocks_nothing(self):
+        # Another registration can change the route that first reached a corollary.
+        # Its proposition, proof and receipt stay, so the release is not held.
+        row = {"category": "corollary", "proposition": "Claim M C P"}
+        before = self.before | {
+            "targets": self.before["targets"] | {"U": row | {"origin": {"from": "A", "relation": "R"}}}
+        }
+        moved = row | {"origin": {"from": "B", "relation": "S"}}
+        report = relation_baseline.reconcile(
+            before, before | {"targets": before["targets"] | {"U": moved}}
+        )
+        self.assertEqual((report["status"], report["problems"]), ("inventory", {}))
+        self.assertEqual(report["changed_origins"], ["U"])
+        self.assertEqual(report["targets"]["U"]["changes"], ["targets"])
+        # A baseline taken before origins were recorded gains them the same way.
+        report = relation_baseline.reconcile(
+            before | {"targets": before["targets"] | {"U": row}}, before
+        )
+        self.assertEqual((report["status"], report["changed_origins"]), ("inventory", ["U"]))
+        # Any other difference still counts, with or without a new origin.
+        restated = moved | {"proposition": "Claim M C Q"}
+        report = relation_baseline.reconcile(
+            before, before | {"targets": before["targets"] | {"U": restated}}
+        )
+        self.assertEqual(report["problems"], {"changed_targets": ["U"]})
+        self.assertEqual(report["changed_origins"], ["U"])
+
     def test_changed_propositions_and_losses_block_release_even_if_counts_match(self):
         after = self.before | {
             "targets": {"T": {"category": "registered", "proposition": "Claim M C Q"},
@@ -427,6 +454,7 @@ class ReceiptMetadataTests(unittest.TestCase):
                 "unreviewedAssumption",
                 "changed_statement",
             ],
+            "checks": ["compareAt", "checkAxioms", "leanchecker --from-export"],
         }
         self.path = self.results / "T.json"
         self.enterContext(mock.patch.object(check_core, "ROOT", self.root))

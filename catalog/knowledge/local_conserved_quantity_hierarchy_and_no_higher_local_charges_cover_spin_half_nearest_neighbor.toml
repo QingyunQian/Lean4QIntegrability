@@ -6,6 +6,7 @@ kind = "covers"
 criteria = ["LocalConservedQuantityHierarchy", "NoHigherLocalCharges"]
 
 [relation.domain]
+kind = "model"
 model = "SpinHalfNearestNeighbor"
 condition = "all"
 boundaries = ["periodic"]

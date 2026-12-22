@@ -50,9 +50,9 @@ def definitions(row):
     kind = row["kind"]
     yield DEFINITIONS[kind]
     yield from ALSO.get(kind, ())
-    if "domain" in row:
-        if kind != "covers" and row["domain"]["kind"] == "model":
-            yield PREFIX + RANGE
+    # A universal domain adds nothing to the proposition. A specialization has no domain.
+    if kind != "covers" and row.get("domain", {}).get("kind") == "model":
+        yield PREFIX + RANGE
         if row.get("hypothesis"):
             yield PREFIX + WITH_HYP
     if row.get("restricted_sizes"):
