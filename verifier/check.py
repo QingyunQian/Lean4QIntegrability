@@ -245,7 +245,9 @@ def main():
                 {
                     key: value
                     for key, value in generated[options.target].items()
-                    if key not in ("proof", "proof_modules", "derived")
+                    # The origin of a corollary says why it is stated. Another
+                    # registration can change it and leave the proof as it is.
+                    if key not in ("proof", "proof_modules", "derived", "origin")
                 }
             )
         if not options.submission_export:

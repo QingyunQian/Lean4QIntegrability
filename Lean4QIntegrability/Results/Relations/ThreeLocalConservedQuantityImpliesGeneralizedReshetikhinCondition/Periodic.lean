@@ -216,7 +216,7 @@ conserved quantity of exact range three on every long allowed ring satisfies the
 generalized Reshetikhin condition. -/
 public theorem periodic :
     Tasks.Relations.ThreeLocalConservedQuantityImpliesGeneralizedReshetikhinCondition.periodic := by
-  rintro H ⟨-, scope⟩ applicable ⟨B₃, -, charges⟩
+  rintro H scope applicable ⟨B₃, -, charges⟩
   refine ⟨(GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity.periodic).2
     H trivial applicable, ?_⟩
   obtain ⟨B₂, -, twoTest⟩ := twoLocalQuotient_iff scope

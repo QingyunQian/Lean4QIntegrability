@@ -104,6 +104,7 @@ Formulas and theorems are numbered as in: arXiv v1.
 Cited by: [XXZ chain](../models/xxz.md)
 
 Expected results:
+- [`SpinHalfNearestNeighbor` × `xxzAxialField` × `RegularTwoParameterRMatrix` (`periodic`), Bulk six-vertex weights and Yang–Baxter equation, Eqs. (2.2)–(2.4)](https://arxiv.org/html/0707.1995#S2.E2)
 - [`XXZ` × `zeroField` × `RegularTwoParameterRMatrix` (`periodic`), Bulk six-vertex weights and Yang–Baxter equation, Eqs. (2.2)–(2.4)](https://arxiv.org/html/0707.1995#S2.E2)
 
 ## Kulish & Sklyanin 1982

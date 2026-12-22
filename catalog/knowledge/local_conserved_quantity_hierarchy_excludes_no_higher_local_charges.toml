@@ -6,3 +6,7 @@ kind = "excludes"
 from = "LocalConservedQuantityHierarchy"
 to = "NoHigherLocalCharges"
 extra_hypotheses = false
+
+[relation.domain]
+kind = "universal"
+boundaries = ["periodic", "openFree"]

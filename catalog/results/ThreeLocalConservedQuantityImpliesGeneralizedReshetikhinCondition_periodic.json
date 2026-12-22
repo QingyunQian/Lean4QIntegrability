@@ -3,23 +3,20 @@
   "status": "verified",
   "toolchain": "leanprover/lean4:v4.36.0",
   "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
-  "challenge_sha256": "5f04d01f6994bb6cd987de146f4aa66575ae6f366bd14d2ffd88f31cb65e6bbb",
-  "proof_sha256": "66dca505e16d7e197b131757df73cd431fd15e7441dfa38a56c21642a8b316d9",
+  "challenge_sha256": "353bb7c41bc1d334583d20ca33f9d33e82860f03eaf5d393035ccda21bdf22da",
+  "proof_sha256": "d230497898f02a77c43dcc817f160e3014ec177c5dbd5137627e3d7308b2af0d",
   "checks": [
     "compareAt",
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 159.51,
+  "seconds": 78.9,
   "boundary": "periodic",
   "criteria": [
     "ThreeLocalConservedQuantity",
     "GeneralizedReshetikhinCondition"
   ],
   "domain": {
-    "boundaries": [
-      "periodic"
-    ],
     "kind": "universal"
   },
   "extra_hypotheses": true,

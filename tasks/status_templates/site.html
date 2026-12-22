@@ -6,214 +6,350 @@
 <title>Lean4QIntegrability results</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
-/* Hue does one job on this page: the conclusion that a result gives. Blue is integrable in the
-   sense of a criterion, orange nonintegrable, gray no conclusion. How far the proof has come is
-   drawn by the fill: tinted once verified, a solid outline once proved, a dashed outline before.
-   The details of a result open below its row, so the table keeps the whole width of the page. */
+/* A reader enters by model: the first view has one card per model, a model lists its subdomains
+   with what each concludes, and a subdomain opens to every criterion. A second view draws the
+   relations between criteria, one group for each domain on which relations are proved.
+   Hue does one job: blue is integrable in the sense of a criterion, orange nonintegrable, gray no
+   conclusion. A criterion is always written by its name. */
 :root{
   color-scheme:light;
-  --paper:#f9f9f9; --surface:#ffffff; --ink:#191919; --ink-2:#666666; --hair:#e7e7e7; --base:#c2c2c2;
-  --int:#257de0; --non:#f47230;
-  --nil:color-mix(in oklab,var(--ink-2) 45%,var(--surface));
-  --int-soft:color-mix(in oklab,var(--int) 15%,var(--surface));
-  --non-soft:color-mix(in oklab,var(--non) 15%,var(--surface));
-  --nil-soft:color-mix(in oklab,var(--ink-2) 10%,var(--surface));
-  --wash:color-mix(in oklab,var(--ink) 4%,var(--surface));
+  --paper:#f7f7f5; --surface:#ffffff; --ink:#1b1b1a; --ink-2:#63635f; --ink-3:#8d8d88; --hair:#e4e4e0; --base:#c6c6c1;
+  --int:#257de0; --non:#f47230; --shade:#000;
+  --line:#3a3a38; --line-2:#77776f; --ex:#c0392b; --ex-ink:#a93226; --cov:#1d8a6e; --cov-ink:#125c49;
+  --int-soft:color-mix(in oklab,var(--int) 12%,var(--surface));
+  --non-soft:color-mix(in oklab,var(--non) 13%,var(--surface));
+  --nil-soft:color-mix(in oklab,var(--ink-2) 9%,var(--surface));
+  --int-ink:color-mix(in oklab,var(--int) 72%,var(--shade));
+  --non-ink:color-mix(in oklab,var(--non) 68%,var(--shade));
+  --wash:color-mix(in oklab,var(--ink) 3.5%,var(--surface));
   --font:system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-  --crit:112px; --verdict:132px;
+  --nw:164px;
 }
 @media (prefers-color-scheme:dark){
   :root{
     color-scheme:dark;
-    --paper:#0b0b0b; --surface:#191919; --ink:#efefef; --ink-2:#9c9c9c; --hair:#303030; --base:#474747;
-    --int:#338ced; --non:#e76624;
-    --int-soft:color-mix(in oklab,var(--int) 24%,var(--surface));
-    --non-soft:color-mix(in oklab,var(--non) 24%,var(--surface));
-    --nil-soft:color-mix(in oklab,var(--ink-2) 16%,var(--surface));
-    --wash:color-mix(in oklab,var(--ink) 6%,var(--surface));
+    --paper:#0e0e0d; --surface:#1a1a19; --ink:#efefec; --ink-2:#a3a39e; --ink-3:#7c7c77; --hair:#2f2f2d; --base:#4a4a47;
+    --int:#3d93f0; --non:#ee7a3c; --shade:#fff;
+    --line:#d2d2cd; --line-2:#8c8c86; --ex:#e2685a; --ex-ink:#f0897c; --cov:#3fb596; --cov-ink:#7fd6bd;
   }
 }
 *{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--paper);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.6}
-a{color:var(--int)}
-button{font:inherit;color:inherit}
-code{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
-.wrap{max-width:1320px;margin:0 auto;padding:28px 24px 64px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--font);-webkit-text-size-adjust:100%}
+a{color:inherit}
+h1,h2,h3,h4,p{margin:0}
+.katex{font-size:1.04em}
+code{font:12.5px var(--mono);background:var(--wash);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
 
-/* Head: title, headline figures, legend and the list of models. */
-.top{display:flex;justify-content:space-between;gap:12px 24px;align-items:flex-start;flex-wrap:wrap}
-.top h1{font-size:26px;font-weight:650;margin:0 0 6px;letter-spacing:-.01em}
-.top p{margin:0;color:var(--ink-2);max-width:60em}
-.tools{display:flex;gap:14px;align-items:center;font-size:13px;white-space:nowrap}
-.lang{background:var(--surface);border:1px solid var(--base);border-radius:6px;padding:3px 10px;cursor:pointer}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 14px}
-.kpi{background:var(--surface);border:1px solid var(--hair);border-radius:10px;padding:12px 14px}
-.kpi .lb{font-size:12.5px;color:var(--ink-2)}
-.kpi .v{font-size:28px;font-weight:600;line-height:1.25}
-.meter{display:block;height:6px;border-radius:3px;background:var(--hair);overflow:hidden;margin:6px 0 4px}
-.meter i{display:block;height:100%;background:var(--ink);border-radius:3px}
-.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
-.sw.c-int{background:var(--int)} .sw.c-non{background:var(--non)} .sw.c-nil{background:var(--nil)}
-.legend{display:flex;flex-wrap:wrap;gap:8px 32px;font-size:13px;color:var(--ink-2);margin:0 0 12px}
-.legend .grp{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
-.legend b{color:var(--ink);font-weight:600}
-.smp{display:inline-flex;align-items:center;gap:6px}
-.mnav{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13px;color:var(--ink-2)}
-.mnav button{background:var(--surface);border:1px solid var(--hair);border-radius:999px;padding:2px 12px;cursor:pointer}
-.mnav button:hover{border-color:var(--base)}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in oklab,var(--paper) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--hair)}
+.top .in{max-width:1180px;margin:0 auto;padding:0 24px;height:54px;display:flex;align-items:center;gap:28px}
+.brand{font-weight:650;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.nav{display:flex;gap:4px;height:100%}
+.nav a{display:flex;align-items:center;white-space:nowrap;padding:0 12px;text-decoration:none;color:var(--ink-2);border-bottom:2px solid transparent;margin-bottom:-1px}
+.nav a:hover{color:var(--ink)}
+.nav a.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.top .tools{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:13px;color:var(--ink-2);white-space:nowrap}
+.lang{font:inherit;font-size:13px;border:1px solid var(--hair);background:var(--surface);color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer}
+.lang:hover{border-color:var(--base)}
 
-/* A chip shows one conclusion: a cell of the table, the conclusion of a row, or a subdomain in the overview. */
-.chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:7px;padding:3px 10px;font-size:13px;line-height:1.35;
-  border:1.5px solid var(--nil);background:var(--surface);color:var(--ink);cursor:pointer;text-align:center;max-width:100%}
-.chip .mk{font-weight:700;color:var(--ink-2)}
-.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--nil);flex:none}
-.chip.c-nil{color:var(--ink-2)}
-.chip.c-int{border-color:var(--int)} .chip.c-int .mk{color:var(--int)} .chip.c-int .dot{background:var(--int)}
-.chip.c-non{border-color:var(--non)} .chip.c-non .mk{color:var(--non)} .chip.c-non .dot{background:var(--non)}
-.chip.s-verified.c-int{background:var(--int-soft)} .chip.s-verified.c-non{background:var(--non-soft)} .chip.s-verified.c-nil{background:var(--nil-soft)}
-.chip.s-open{border-style:dashed}
-.chip:hover{box-shadow:0 0 0 3px var(--hair)}
-.chip.mini{padding:0 7px;cursor:default}
-.chip.mini:hover{box-shadow:none}
-.chip.sel{outline:2px solid var(--ink);outline-offset:2px}
-.chip:focus-visible,.nm:focus-visible,.mnav button:focus-visible,.lang:focus-visible,.x:focus-visible{outline:2px solid var(--int);outline-offset:2px}
-.blank{color:var(--base);font-weight:700}
+.wrap{max-width:1180px;margin:0 auto;padding:36px 24px 96px}
+.crumb{font-size:13px;color:var(--ink-2);margin-bottom:10px}
+.crumb a{text-decoration:none}.crumb a:hover{text-decoration:underline}
+h1{font-size:30px;line-height:1.25;letter-spacing:-.01em;font-weight:680;text-wrap:balance}
+.lead{margin-top:10px;max-width:68ch;color:var(--ink-2);font-size:16px}
+.lead.small{font-size:14.5px}
+h2{font-size:19px;font-weight:650;margin:44px 0 14px;scroll-margin-top:70px}
+.muted{color:var(--ink-3)}
 
-/* One card per model: what it is, its conclusions at a glance, then its table. */
-.model{background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:22px 24px 18px;margin:20px 0 28px;scroll-margin-top:12px}
-.mhead h2{font-size:21px;font-weight:650;margin:0}
-.meta{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:13px;color:var(--ink-2);margin:4px 0 8px}
-.meta .meter{width:120px;margin:0}
-.msum{margin:0;color:var(--ink-2);font-size:14px;max-width:64em}
-.hgen{overflow-x:auto;padding:4px 0 8px;font-size:14px}
-h3.cap{font-size:12.5px;font-weight:600;color:var(--ink-2);margin:0 0 8px;letter-spacing:.02em}
-.glance{border-top:1px solid var(--hair);padding:14px 0 6px}
-.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-.lane{background:var(--paper);border-radius:10px;padding:10px 12px 12px}
-.lane .lh{display:flex;align-items:center;font-size:13.5px;font-weight:600;margin-bottom:8px}
-.lane .lh .n{margin-left:8px;color:var(--ink-2);font-weight:500}
-.lane .chips{display:flex;flex-wrap:wrap;gap:6px}
-.lane .chip{text-align:left;justify-content:flex-start}
+/* Pills carry the conclusion in words. */
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;line-height:1.5;border:1px solid transparent}
+.pill.int{background:var(--int-soft);color:var(--int-ink)}
+.pill.non{background:var(--non-soft);color:var(--non-ink)}
+.pill.none{background:var(--nil-soft);color:var(--ink-2)}
+.pill.pend{background:none;border-style:dashed;border-color:currentColor}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--hair);color:var(--ink-2);background:var(--surface);white-space:nowrap}
+.tag.wait{border-style:dashed;border-color:var(--base)}
 
-/* The table. Each row is its own grid with the columns of the table. */
-.tbl{border-top:1px solid var(--hair);margin-top:12px;padding-top:10px}
-.bnd{font-size:13px;font-weight:600;margin:4px 0 0}
-.thead,.tr{display:grid;grid-template-columns:var(--cols);column-gap:8px}
-.thead{position:sticky;top:0;z-index:3;background:var(--surface);border-bottom:1px solid var(--base);padding:8px 0 8px;align-items:end}
-.th0,.thv{grid-row:1/3;align-self:end;font-size:12.5px;color:var(--ink-2)}
-.thv{text-align:center}
-.thg{font-size:12px;font-weight:600;color:var(--ink-2);padding:0 2px 4px;border-bottom:2px solid;margin-bottom:6px}
-.thg{border-color:var(--base)} .thg.int{border-color:var(--int)} .thg.non{border-color:var(--non)}
-.thc{font-size:12px;font-weight:600;line-height:1.3;text-align:center;word-break:keep-all;overflow-wrap:anywhere;hyphens:auto;text-wrap:balance}
-.tgroup{padding:16px 6px 6px;border-bottom:1px solid var(--hair);display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline}
-.tgroup .gn{font-weight:650}
-.tgroup .gf{font-size:13px;color:var(--ink-2)}
-.tr{border-bottom:1px solid var(--hair);padding:9px 0;align-items:center;border-radius:6px}
-.tr:hover,.tr.hl{background:var(--wash)}
-.tr.on{background:var(--wash);border-bottom-color:transparent}
-.tr.flash{animation:flash 1.6s ease-out}
-@keyframes flash{0%,30%{background:var(--int-soft)}100%{background:transparent}}
-@media (prefers-reduced-motion:reduce){.tr.flash{animation:none}}
-.rh{padding:0 6px;min-width:0}
-.rh.nest{padding-left:24px;position:relative}
-.rh.nest::before{content:"";position:absolute;left:9px;top:-9px;bottom:-9px;border-left:1.5px solid var(--hair)}
-.nm{display:inline;background:none;border:0;padding:0;font-weight:600;font-size:14.5px;text-align:left;cursor:pointer}
-.nm:hover{text-decoration:underline;text-decoration-color:var(--base);text-underline-offset:3px}
-.fm{display:block;font-size:13px;margin-top:2px}
-.pv{display:block;font-size:12.5px;color:var(--ink-2)}
-.tv{display:flex;flex-direction:column;align-items:center;gap:4px}
-.tv .chip{padding:3px 8px}
-.td{display:flex;justify-content:center}
-.td .chip{width:100%}
-.td .cn{display:none}
+/* First view: one card per model. */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:18px;margin-top:30px}
+.card{display:flex;flex-direction:column;gap:14px;background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:22px 22px 18px;text-decoration:none;transition:border-color .15s,box-shadow .15s,transform .15s}
+.card:hover{border-color:var(--base);box-shadow:0 6px 22px rgba(0,0,0,.06);transform:translateY(-1px)}
+.card h3{font-size:19px;font-weight:650}
+.card .sum{color:var(--ink-2);font-size:14px}
+.card .ham{background:var(--wash);border-radius:10px;padding:10px 12px;overflow-x:auto;font-size:13px}
+.card .ham .katex-display{margin:0}
+.bline{display:grid;grid-template-columns:minmax(86px,auto) 1fr;gap:4px 12px;align-items:center;font-size:13px}
+.bline .bn{color:var(--ink-2)}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--nil-soft);gap:2px}
+.bar i{display:block;height:100%}
+.bar .int{background:var(--int)}.bar .non{background:var(--non)}.bar .none{background:var(--base)}
+.bar .both{background:linear-gradient(90deg,var(--int) 50%,var(--non) 50%)}
+.bline .nums{grid-column:2;color:var(--ink-2)}
+.bline .nums b{color:var(--ink);font-weight:600}
+.bline .full{grid-column:2;justify-self:start;white-space:normal}
+.card .go{margin-top:auto;padding-top:12px;border-top:1px solid var(--hair);font-weight:600;font-size:14px;display:flex;justify-content:space-between}
+.teaser{margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:18px 22px;text-decoration:none}
+.teaser:hover{border-color:var(--base)}
+.teaser b{font-size:16px}
+.teaser span{color:var(--ink-2);font-size:14px}
+.teaser .go{margin-left:auto;font-weight:600;font-size:14px}
 
-/* The details of one result, opened below its row. */
-.detail{background:var(--paper);border:1px solid var(--hair);border-radius:12px;padding:16px 20px 18px;margin:6px 0 14px}
-.dhead{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
-.dhead h3{font-size:17px;font-weight:650;margin:0;line-height:1.5}
-.dhead h3 .chip{cursor:default;margin-right:8px;vertical-align:1px}
-.x{background:var(--surface);border:1px solid var(--base);border-radius:6px;padding:0 9px;cursor:pointer;font-size:17px;line-height:26px}
-.pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
-.pill{font-size:12px;border-radius:999px;padding:1px 9px;border:1px solid var(--base);color:var(--ink-2);background:var(--surface)}
-.means{font-size:13.5px;color:var(--ink-2);margin:4px 0 12px;max-width:70em}
-.dcols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:22px}
-.dcols h4{font-size:12.5px;font-weight:600;color:var(--ink-2);margin:0 0 6px;letter-spacing:.02em}
-.dcols h4.sp{margin-top:14px}
-.dcols p{margin:4px 0}
-.paths{font-size:13px;margin-top:16px}
-.paths h4{margin:0 0 4px}
-.paths div{padding:8px 0;border-top:1px solid var(--hair)}
-.dname{font-weight:650}
-.dform{font-size:16px;margin:8px 0 4px;line-height:2}
-.small{font-size:13px;color:var(--ink-2)}
-.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 12px;font-size:13.5px;margin:8px 0}
+/* A model. */
+.hambox{margin-top:18px;background:var(--surface);border:1px solid var(--hair);border-radius:12px;padding:14px 18px;overflow-x:auto}
+.hambox .katex-display{margin:0}
+.hambox .cap{font-size:12px;color:var(--ink-3);margin-bottom:4px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--nil-soft);border-radius:10px;padding:3px;gap:2px}
+.seg a,.seg button{font:inherit;font-size:14px;border:0;background:none;color:var(--ink-2);padding:5px 14px;border-radius:8px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.seg .on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.seg small{color:var(--ink-3);font-weight:400;margin-left:4px}
+.bar2{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:28px}
+.search{margin-left:auto;font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--hair);border-radius:10px;background:var(--surface);width:230px;color:var(--ink)}
+.search:focus{outline:2px solid color-mix(in oklab,var(--int) 45%,transparent);border-color:transparent}
+.cover{margin-top:16px;display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--hair);border-left:4px solid var(--ink);border-radius:10px;padding:14px 18px}
+.cover b{white-space:nowrap}
+.cover p{color:var(--ink-2);font-size:14.5px}
+.cover p a{color:var(--ink)}
+.cover .meta{display:inline-flex;flex-wrap:wrap;gap:4px 10px;align-items:center;vertical-align:middle}
+
+.list{margin-top:14px;background:var(--surface);border:1px solid var(--hair);border-radius:14px;overflow:hidden}
+.cols,.rh{display:grid;grid-template-columns:minmax(170px,1.05fr) minmax(0,1.75fr) minmax(92px,auto) minmax(0,1.35fr) 18px;gap:0 18px;align-items:center}
+.cols{padding:9px 18px;font-size:12px;color:var(--ink-3);border-bottom:1px solid var(--hair);background:var(--wash)}
+.group{padding:12px 18px 10px;background:var(--wash);border-top:1px solid var(--hair);display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+.group b{font-size:14px}
+.group span{color:var(--ink-2);font-size:13px}
+.row{border-top:1px solid var(--hair);scroll-margin-top:70px}
+.list>.row:first-child,.cols+.row,.cols+.group{border-top:0}
+.rh{padding:12px 18px;cursor:pointer}
+.rh:hover{background:var(--wash)}
+.rh:focus-visible{outline:2px solid var(--int);outline-offset:-2px}
+.rh .name{font-weight:600;line-height:1.4}
+.rh .name small{display:block;font-weight:400;color:var(--ink-3);font-size:12.5px;margin-top:2px}
+.rh .form{font-size:13.5px;color:var(--ink);line-height:1.9;overflow-wrap:anywhere}
+.rh .v{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.rh .basis{font-size:13px;color:var(--ink-2);line-height:1.55}
+.rh .basis .lbl{display:block;font-size:11.5px;color:var(--ink-3)}
+.rh .chev{color:var(--ink-3);transition:transform .15s;font-size:12px}
+.row.open>.rh .chev{transform:rotate(90deg)}
+.row.open>.rh{background:var(--wash)}
+.empty{padding:30px;text-align:center;color:var(--ink-3)}
+
+.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:30px;padding:20px 18px 24px;border-top:1px dashed var(--hair);background:color-mix(in oklab,var(--wash) 55%,var(--surface))}
+.detail h4{font-size:12px;color:var(--ink-3);font-weight:600;letter-spacing:.04em;margin-bottom:8px}
+.detail dl.sub{margin:0;display:grid;gap:12px;font-size:14px}
+.detail dl.sub dt{font-size:12px;color:var(--ink-3)}
+.detail dl.sub dd{margin:2px 0 0;overflow-x:auto}
+.more{display:inline-block;margin-top:14px;font-size:13px;color:var(--ink-2)}
+.cg+.cg{margin-top:18px}
+.cl{border:1px solid var(--hair);border-radius:10px;background:var(--surface);margin-top:6px}
+.cl>summary,.cl.unreg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(70px,auto) minmax(0,1.15fr) 14px;gap:12px;align-items:center;padding:9px 12px;font-size:14px}
+.cl>summary{cursor:pointer;list-style:none}
+.cl>summary::-webkit-details-marker{display:none}
+.cl>summary:hover{background:var(--wash);border-radius:10px}
+.cl .cname{font-weight:600}
+.cl .src{font-size:12.5px;color:var(--ink-2)}
+.cl .chev{color:var(--ink-3);font-size:11px;transition:transform .15s}
+.cl[open]>summary .chev{transform:rotate(90deg)}
+.cl.unreg{border-style:dashed;color:var(--ink-3)}
+.cl.unreg .cname{font-weight:500;color:var(--ink-2)}
+.res{font-size:12.5px;font-weight:600;padding:1px 8px;border-radius:6px;text-align:center;white-space:nowrap;background:var(--nil-soft);color:var(--ink-2)}
+.res.h-int{background:var(--int-soft);color:var(--int-ink)}
+.res.h-non{background:var(--non-soft);color:var(--non-ink)}
+.res.un{background:none;border:1px dashed var(--base);font-weight:500;color:var(--ink-3)}
+.res.pend{background:none;border:1px dashed currentColor}
+.why{padding:4px 14px 14px;font-size:14px;color:var(--ink);border-top:1px solid var(--hair)}
+.why p{margin-top:10px}
+.why ul{margin:8px 0 0;padding-left:20px}
+.why li+li{margin-top:6px}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 12px;font-size:13px;margin:12px 0 0}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
-details{margin-top:8px} summary{cursor:pointer;font-size:13px;color:var(--int)}
+.paths{margin-top:12px;font-size:13px;color:var(--ink-2)}
+.paths>summary{cursor:pointer}
+.paths div{margin-top:8px;overflow-wrap:anywhere}
+.wrap>.paths{margin-top:34px}
+.others{display:grid;gap:8px;margin:4px 0 0;padding-left:20px}
+.others li{font-size:14.5px}
 .disp{overflow-x:auto;padding:6px 0;font-size:14.5px}
 .md{font-size:13.5px}
 .md p{margin:6px 0}
 .md table{border-collapse:collapse;font-size:13px;margin:6px 0}
 .md td,.md th{border:1px solid var(--hair);padding:2px 8px;text-align:left}
-.empty{color:var(--ink-2);padding:24px 0}
 
-@media (max-width:1180px){:root{--crit:98px;--verdict:128px}}
-@media (max-width:980px){
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .dcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .dcols section:first-child{grid-column:1/-1}
-}
-/* On a phone a row becomes a card: its name and form, its conclusion, then one line per criterion. */
-@media (max-width:760px){
-  .wrap{padding:20px 14px 48px}
-  .model{padding:16px 14px}
-  .thead{display:none}
-  .tr{display:block;padding:12px 0}
-  .tv{flex-direction:row;justify-content:flex-start;margin:8px 6px 6px}
-  .td{justify-content:space-between;align-items:center;gap:12px;padding:3px 6px}
-  .td .cn{display:block;font-size:13px;color:var(--ink-2)}
-  .td .chip{width:auto;flex:none}
-  .td.blank{display:none}
-  .rh.nest{padding-left:6px}
-  .rh.nest::before{display:none}
-  .dcols{grid-template-columns:minmax(0,1fr)}
-  .detail{padding:14px 14px 16px}
+/* The relations between criteria: one group for each domain, one kind of picture for each kind of relation. */
+.gbar{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;margin-top:22px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.jump button{font:inherit;text-align:left;display:flex;flex-direction:column;gap:1px;padding:8px 14px;border:1px solid var(--hair);border-radius:10px;background:var(--surface);cursor:pointer;color:var(--ink)}
+.jump button:hover{border-color:var(--base)}
+.jump b{font-size:14px;font-weight:600}
+.jump span{font-size:12.5px;color:var(--ink-2)}
+.focus{display:inline-flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px;color:var(--ink-2)}
+.focus select{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--hair);border-radius:10px;background:var(--surface);color:var(--ink);max-width:70vw}
+.focus a{font-size:13px}
+.scope{margin-top:22px;background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:18px 20px 16px;scroll-margin-top:70px}
+.scope>header{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.scope>header h2{margin:0;font-size:18px}
+.scope .cnt{color:var(--ink-2);font-size:13px}
+.scope h3{font-size:14.5px;font-weight:650;margin:22px 0 0}
+.scope h3 small{font-weight:400;color:var(--ink-3);font-size:13px;margin-left:10px}
+.scope.slim{padding-bottom:14px}
+.opts{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:var(--ink-2);margin-top:8px}
+.opts label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.gscroll{margin-top:10px;overflow-x:auto}
+.g{position:relative}
+.g svg{position:absolute;inset:0}
+.zone{position:absolute;inset:0;border-radius:12px}
+.zone.mix{background:var(--wash)}
+.zone.int{background:color-mix(in oklab,var(--int) 6%,var(--surface))}
+.zone.non{background:color-mix(in oklab,var(--non) 7%,var(--surface))}
+.zone span{position:absolute;left:12px;top:7px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--ink-3)}
+.zone.int span{color:var(--int-ink)}.zone.non span{color:var(--non-ink)}
+.g .e{fill:none;stroke:var(--line);stroke-width:1.6;pointer-events:none}
+.g .e.wait{stroke-dasharray:5 5;stroke:var(--line-2)}
+.g .e.der{stroke-dasharray:1.5 5;stroke-linecap:round}
+.g .plus circle{fill:var(--surface);stroke:var(--line-2);stroke-width:1.2}
+.g .plus path{fill:none;stroke:var(--ink);stroke-width:1.5}
+.g g.local .e{stroke-width:3}
+.g .hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}
+.g g:hover .e{stroke-width:2.8}
+.g g.local:hover .e{stroke-width:3.8}
+.g g.on .e{stroke-width:3.2}
+.g.hov g:not(.hl) .e{opacity:.13}
+.g.hov .node:not(.hl){opacity:.45}
+#arr path{fill:var(--line)} #arrw path{fill:var(--line-2)}
+.node{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2px 10px;border-radius:10px;background:var(--surface);border:1.5px solid var(--base);color:var(--ink);font-size:13px;font-weight:600;line-height:18px;text-decoration:none;transition:box-shadow .15s;text-wrap:balance}
+.node.integrable{border-color:color-mix(in oklab,var(--int) 55%,var(--surface));color:var(--int-ink)}
+.node.nonintegrable{border-color:color-mix(in oklab,var(--non) 60%,var(--surface));color:var(--non-ink)}
+.node:hover{box-shadow:0 3px 12px rgba(0,0,0,.12)}
+.node.sel{box-shadow:0 0 0 3px color-mix(in oklab,var(--ink) 80%,transparent)}
+.node.static{position:static;width:var(--nw);min-height:40px;flex:none;padding-top:4px;padding-bottom:4px}
+.node small{font-size:11.5px;font-weight:500;line-height:17px;color:var(--ink-2)}
+.xrows{margin-top:12px;display:grid;gap:12px}
+.xrow{display:grid;grid-template-columns:var(--nw) 104px minmax(0,1fr);align-items:center}
+.xlink{position:relative;height:2px;background:var(--ex)}
+.xlink span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--surface);padding:0 7px;white-space:nowrap;font-size:12px;font-weight:600;color:var(--ex-ink)}
+.xset{display:flex;flex-wrap:wrap;gap:10px 12px;border-left:2px solid var(--ex);padding:4px 0 4px 16px}
+.xitem{display:flex;flex-direction:column;align-items:center;gap:3px;max-width:calc(var(--nw) + 40px)}
+.xitem.wait .node{border-style:dashed}
+.xitem.der .node{border-style:dotted}
+.thm{font:inherit;font-size:11.5px;color:var(--ink-3);background:none;border:0;padding:0;cursor:pointer;text-align:center}
+.thm:hover,.thm.on{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.ghint{font-size:13px;color:var(--ink-3);margin-top:8px}
+.cg .off{font-size:13px;color:var(--ink-3);margin:8px 0 0}
+.ghint.top2{margin-top:18px}
+.info:not(:empty){margin-top:12px;padding:10px 12px 12px;border:1px solid var(--base);border-radius:12px;background:var(--wash)}
+.info .rel:first-child{margin-top:0}
+.textlist{margin-top:14px;font-size:14px}
+.textlist>summary{cursor:pointer;color:var(--ink-2);font-size:13px}
+.cov{margin-top:22px}
+.covbrace{position:relative;height:14px;border:2px solid var(--cov);border-bottom:0;border-radius:10px 10px 0 0}
+.cov.due .covbrace{border-style:dashed}
+.covbrace span{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--surface);padding:0 12px;font-size:13px;font-weight:600;color:var(--cov-ink);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.covbar{display:flex;gap:3px;height:10px;margin:0 10px}
+.covbar i{border-radius:3px}
+.covbar .int{background:var(--int)}.covbar .non{background:var(--non)}.covbar .none{background:var(--base)}
+.covbar .mix{background:repeating-linear-gradient(135deg,var(--ink-2) 0 3px,transparent 3px 6px)}
+.covcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px 26px;margin:14px 10px 0}
+.cov .n{font-size:12.5px;color:var(--ink-2);margin:6px 0 7px}
+.covnote{margin:14px 10px 0;font-size:13.5px;color:var(--ink-2)}
+.covnote .meta{display:inline-flex;flex-wrap:wrap;gap:4px 10px;align-items:center;vertical-align:middle;margin-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips a{font-size:12.5px;padding:2px 9px;border:1px solid var(--hair);border-radius:999px;text-decoration:none;color:var(--ink-2);background:var(--surface)}
+.chips a:hover{border-color:var(--base);color:var(--ink)}
+.ccard{margin-top:16px;background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:20px 22px}
+.ccard h3{font-size:18px;margin:8px 0 8px}
+.ccard p{color:var(--ink-2);font-size:14.5px}
+.ccard h4{font-size:12px;color:var(--ink-3);font-weight:600;margin:18px 0 6px}
+.ccard ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px;font-size:14px}
+.ccard ul a{text-decoration:none;display:flex;flex-direction:column;gap:1px;padding:8px 11px;border:1px solid var(--hair);border-radius:8px}
+.ccard ul a:hover{border-color:var(--base)}
+.ccard ul span{color:var(--ink-2)}
+.ccard details{margin-top:12px}
+.ccard summary{cursor:pointer;font-size:13px;color:var(--ink-2)}
+.rel{background:var(--surface);border:1px solid var(--hair);border-radius:10px;padding:10px 14px;margin-top:6px}
+.rel .sent{font-size:14.5px}
+.rel .sent a{font-weight:600;text-decoration:none}
+.rel .sent a:hover{text-decoration:underline}
+a.integrable{color:var(--int-ink)} a.nonintegrable{color:var(--non-ink)}
+.why a.integrable,.why a.nonintegrable,.cover a.integrable,.cover a.nonintegrable{font-weight:600;text-decoration:none}
+.rel .sent em,.why em{font-style:normal;color:var(--ink-2)}
+.rel .hyp{margin-top:8px;padding:8px 12px;border-left:3px solid var(--line-2);background:var(--paper);border-radius:0 8px 8px 0;font-size:13.5px}
+.rel .hyp>b{font-size:12.5px;color:var(--ink-2)}
+.rel .hyp .lean{margin:6px 0 0;font-size:12.5px;color:var(--ink-2)}
+.rel .hyp .disp{overflow-x:auto}
+.rel .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:6px;font-size:12.5px;color:var(--ink-2)}
+footer{max-width:1180px;margin:0 auto;padding:0 24px 40px;font-size:12.5px;color:var(--ink-3)}
+
+@media (max-width:900px){
+  .wrap{padding:24px 16px 72px}
+  h1{font-size:25px}
+  .top .in{padding:0 16px;gap:12px}
+  .top .tools a{display:none}
+  .nav a{padding:0 8px}
+  .cols{display:none}
+  .rh{grid-template-columns:minmax(0,1fr) auto 14px;gap:6px 12px}
+  .rh .name{grid-column:1;grid-row:1}
+  .rh .v{grid-column:2;grid-row:1}
+  .rh .chev{grid-column:3;grid-row:1}
+  .rh .form,.rh .basis{grid-column:1/-1}
+  .detail{grid-template-columns:minmax(0,1fr);gap:22px}
+  .search{margin-left:0;width:100%}
+  .cl>summary,.cl.unreg{grid-template-columns:minmax(0,1fr) auto 14px}
+  .cl .src{grid-column:1/-1;grid-row:2}
+  .cover{flex-direction:column;gap:6px}
+  .scope h3 small{display:block;margin:2px 0 0}
+  .xrow{grid-template-columns:minmax(0,1fr)}
+  .xlink{width:2px;height:26px;margin-left:40px}
+  .xlink span{left:16px;transform:translateY(-50%)}
+  .xset{border-left:0;border-top:2px solid var(--ex);padding:12px 0 0}
   .kv{grid-template-columns:minmax(0,1fr);gap:0}
   .kv dd{margin-bottom:6px}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-<header id="head"></header>
-<main id="main"></main>
-</div>
+<header class="top"><div class="in" id="top"></div></header>
+<main class="wrap" id="app"></main>
+<footer id="foot"></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script>
 // tasks/results_site.py replaces the slot below with the page data and the wording of tasks/status_templates/site.toml.
 const SITE = /*__SITE__*/null;
-const MARK = {holds: '✓', fails: '✗', not_applicable: '–'};
 // How far a proof has come, from a draft to a verified proof.
 const RANK = {draft: 0, waiting: 1, stated: 2, proved: 3, verified: 4};
-// The class that colors a conclusion.
-const TONE = {integrable: 'c-int', nonintegrable: 'c-non', none: 'c-nil'};
-// Scrolling glides unless the reader asked for less motion.
-const glide = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-let LANG, W, D, RES, selected = null;
+// The two labels of a criterion, as its specification writes them, and the class that colors each.
+const KINDS = ['integrable', 'nonintegrable'];
+const TONE = {integrable: 'int', nonintegrable: 'non'};
+let LANG, W, D, M, C, RES, REL, SPEC, CELLS, ITEMS;
+// The words that a sentence of the wording asked for and the page did not supply; tasks/test_site_pages.js expects none.
+const MISSING = [];
 
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-const fill = (s, values) => s.replace(/\{(\w+)\}/g, (_, k) => values[k] ?? '');
+const el = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+function fill(s, values) {
+  return String(s ?? '').replace(/\{(\w+)\}/g, (_, k) => {
+    if (!(k in values)) MISSING.push(k);
+    return values[k] ?? '';
+  });
+}
+// A sentence of the wording whose words in braces are filled with HTML.
+const say = (s, values) => fill(esc(s), values);
+const code = s => '<code>' + esc(s) + '</code>';
+const texCache = new Map();
 function tex(s, display) {
-  if (!window.katex) return esc(display ? s : '$' + s + '$');
-  try { return katex.renderToString(s, {displayMode: !!display, throwOnError: false}); } catch (e) { return esc(s); }
+  const key = (display ? 'D' : 'I') + s;
+  if (!texCache.has(key)) {
+    let html;
+    try { html = window.katex ? katex.renderToString(s, {displayMode: !!display, throwOnError: false}) : esc(display ? s : '$' + s + '$'); }
+    catch (e) { html = esc(s); }
+    texCache.set(key, html);
+  }
+  return texCache.get(key);
 }
 // Inline Markdown as the registry and the specifications use it: formulas, code, bold and links.
 function plain(s) {
   return esc(s)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
-    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
 }
 // Inline formulas break after their operators, so a long Hamiltonian wraps instead of being cut.
@@ -253,158 +389,253 @@ function md(text) {
   flush();
   return out.join('');
 }
+// A file of the repository: a link where the page was given the address of the repository.
 const src = (path, text) => !path ? '' : SITE.source
-  ? '<a href="' + esc(SITE.source + '/' + path) + '">' + (text || '<code>' + esc(path) + '</code>') + '</a>'
-  : (text || '<code>' + esc(path) + '</code>');
-const pct = (part, whole) => whole ? Math.round(100 * part / whole) : 0;
-const meter = (part, whole) => '<span class="meter"><i style="width:' + pct(part, whole) + '%"></i></span>';
+  ? '<a href="' + esc(SITE.source + '/' + path) + '" target="_blank" rel="noopener">' + (text || code(path)) + '</a>'
+  : (text || code(path));
+// The same file behind a word of the page: nothing at all where there is no address to link.
+const linked = (path, words, cls = '') => path && SITE.source
+  ? '<a' + (cls ? ' class="' + cls + '"' : '') + ' href="' + esc(SITE.source + '/' + path) + '" target="_blank" rel="noopener">' + esc(words) + '</a>' : '';
+const dot = link => link ? ' · ' + link : '';
+const at = (...parts) => '#/' + parts.map(encodeURIComponent).join('/');
+const joinList = (list, last) => list.length < 2 ? list.join('')
+  : list.slice(0, -1).join(esc(W.list_separator)) + esc(last) + list[list.length - 1];
 
-const modelOf = id => D.models.find(m => m.id === id) || {id, title: id, summary: '', formula: '', spec: '', domains: []};
-const criterionOf = id => D.criteria.find(c => c.id === id) || {id, title: id, label: '', kind: '', summary: '', condition: '', spec: ''};
-function domainOf(x) {
-  const d = modelOf(x.model).domains.find(d => d.id === x.condition);
-  return d || {id: x.condition, condition: x.domain || '', family: '', name: '', form: '', values: ''};
+// ---------- what the page is given ----------
+const cellKey = (m, b, d, c) => [m, b, d, c].join('|');
+function index() {
+  // A draft may name a model, a criterion or a subdomain that the catalogs do not list yet.
+  if (!D.indexed) {
+    D.indexed = true;
+    for (const r of D.results) {
+      if (!D.models.some(m => m.id === r.model))
+        D.models.push({id: r.model, title: r.model, summary: '', formula: '', spec: '', domains: [], boundaries: [], contains: {}});
+      if (!D.criteria.some(c => c.id === r.criterion))
+        D.criteria.push({id: r.criterion, title: r.criterion, label: '', kind: '', summary: '', condition: '', spec: ''});
+      const m = D.models.find(m => m.id === r.model);
+      if (!m.domains.some(d => d.id === r.condition))
+        m.domains.push({id: r.condition, condition: r.domain || '', family: '', name: '', form: '', values: '', proposed: true});
+    }
+  }
+  M = Object.fromEntries(D.models.map(m => [m.id, m]));
+  C = Object.fromEntries(D.criteria.map(c => [c.id, c]));
+  RES = Object.fromEntries(D.results.map(r => [r.target, r]));
+  REL = Object.fromEntries(D.relations.filter(r => r.target).map(r => [r.target, r]));
+  SPEC = Object.fromEntries(D.specializations.filter(r => r.target).map(r => [r.target, r]));
+  CELLS = {};
+  for (const r of D.results) {
+    const k = cellKey(r.model, r.boundary, r.condition, r.criterion);
+    if (!CELLS[k] || RANK[r.stage] > RANK[CELLS[k].stage]) CELLS[k] = r;
+  }
+  ITEMS = new Map();
+  // Every box of a relation picture has one width, wide enough for the longest name to take three lines.
+  NW = 164;
+  while (NW < 224 && D.criteria.some(c => linesOf(c.title, NW) > 3)) NW += 12;
 }
-const domainName = d => d.name || d.id;
-const rowKey = x => x.model + '/' + x.boundary + '/' + x.condition;
-const stageClass = stage => stage === 'verified' ? 's-verified' : stage === 'proved' ? 's-proved' : 's-open';
-// A result concludes the label of its criterion where the criterion holds, and nothing otherwise.
-function conclusion(x) {
-  const kind = criterionOf(x.criterion).kind;
-  return x.expectation === 'holds' && kind in TONE ? kind : 'none';
+const get = (m, b, d, c) => CELLS[cellKey(m, b, d, c)];
+const crit = id => C[id] || {id, title: id, label: '', kind: '', summary: '', condition: '', spec: ''};
+const order = id => { const i = D.criteria.findIndex(c => c.id === id); return i < 0 ? D.criteria.length : i; };
+const bname = b => D.boundaries[b] || b;
+const mname = m => M[m] ? M[m].title : m;
+const dom = (m, id) => M[m] && M[m].domains.find(d => d.id === id);
+const dname = (m, id) => (dom(m, id) || {}).name || id;
+// The boundaries of a model: those that its specification lists, and any that a result or a relation on
+// the model names, which a draft may do first. They come in the order of the shared catalog.
+function boundariesOf(m) {
+  const named = new Set([...(M[m].boundaries || []), ...D.results.filter(r => r.model === m).map(r => r.boundary),
+    ...D.relations.filter(r => r.model === m || (r.domain && r.domain.model === m)).map(r => r.boundary)].filter(Boolean));
+  const shared = Object.keys(D.boundaries);
+  return [...shared.filter(b => named.has(b)), ...[...named].filter(b => !shared.includes(b))];
 }
-const verdictWord = kind => kind === 'integrable' ? W.verdict_integrable : kind === 'nonintegrable' ? W.verdict_nonintegrable : W.verdict_none;
+const stageWord = stage => W['stage_' + stage] || stage;
+const verdictWord = v => ({int: W.verdict_integrable, non: W.verdict_nonintegrable, none: W.verdict_none})[v];
+const groupTitle = kind => kind === 'integrable' ? W.group_integrable : kind === 'nonintegrable' ? W.group_nonintegrable : W.group_other;
 
-// One row per model, boundary and subdomain with a result, in the order of the results.
-function rows() {
-  const found = new Map();
-  RES.forEach((x, i) => {
-    const key = rowKey(x);
-    if (!found.has(key)) found.set(key, {key, model: x.model, boundary: x.boundary, condition: x.condition, results: []});
-    found.get(key).results.push(i);
+// Whether a result is a theorem: registered as holding and with its proof verified.
+const proved = r => !!r && r.expectation === 'holds' && r.stage === 'verified';
+// A subdomain is integrable once a criterion labelled integrable is verified to hold on it, and likewise
+// nonintegrable. A result that is registered and not verified yet is an expectation, not a conclusion:
+// `due` keeps it apart, with the stage it has reached, and it enters no count of conclusions.
+function verdict(m, b, d) {
+  const done = {}, due = {};
+  let any = false;
+  for (const c of D.criteria) {
+    const r = get(m, b, d, c.id);
+    if (!r) continue;
+    any = true;
+    const k = TONE[c.kind];
+    if (!k || r.expectation !== 'holds') continue;
+    if (r.stage === 'verified') done[k] = true;
+    else if (!(RANK[due[k]] >= RANK[r.stage])) due[k] = r.stage;
+  }
+  for (const k in done) delete due[k];
+  return {v: done.int && done.non ? 'both' : done.int ? 'int' : done.non ? 'non' : 'none', any, due};
+}
+const inside = (m, b, outer) => new Set(((M[m] && M[m].contains[b]) || {})[outer] || []);
+// The subdomains of a model in reading order, nested as its standard-form table nests them. One that
+// has no result of its own is a heading when it groups others, and is left out when it holds others
+// without grouping them: it is then the range of a relation, not a case of its own.
+function items(m, b) {
+  const key = m + '|' + b;
+  if (ITEMS.has(key)) return ITEMS.get(key);
+  const out = [], all = M[m].domains, known = new Set(all.map(d => d.id));
+  const walk = (parent, indent) => all.filter(d => (known.has(d.family) ? d.family : '') === parent).forEach(d => {
+    const kids = all.some(x => x.family === d.id);
+    const vd = verdict(m, b, d.id);
+    const heading = kids && !vd.any;
+    if (!vd.any && !kids && inside(m, b, d.id).size) return;
+    // A subdomain that only a draft proposes is not part of the model yet. It is listed on the boundary
+    // of that draft, or where a relation names it, and on no other.
+    if (d.proposed && !vd.any && !D.relations.some(r => r.boundary === b && r.model === m && r.condition === d.id)) return;
+    out.push({d, indent, heading, ...vd, parent});
+    walk(d.id, heading ? indent : indent + 1);
   });
-  return [...found.values()];
+  walk('', 0);
+  ITEMS.set(key, out);
+  return out;
 }
-// What a row concludes: for each label, the result whose proof has come furthest.
-function verdict(row) {
-  const best = {};
-  for (const i of row.results) {
-    const kind = conclusion(RES[i]);
-    if (kind !== 'none' && (best[kind] === undefined || RANK[RES[i].stage] > RANK[RES[best[kind]].stage])) best[kind] = i;
-  }
-  const found = ['integrable', 'nonintegrable'].filter(kind => kind in best).map(kind => ({kind, i: best[kind]}));
-  return found.length ? found : [{kind: 'none', i: row.results[0]}];
+const leaves = (m, b) => items(m, b).filter(x => !x.heading);
+// The listed subdomains that lie in a given subdomain, as far as the registry knows.
+function leavesOf(m, b, outer) {
+  const held = inside(m, b, outer);
+  return leaves(m, b).filter(x => x.d.id === outer || held.has(x.d.id));
 }
-function basis(v) {
-  if (v.kind === 'none') return W.verdict_none;
-  const x = RES[v.i];
-  return fill(W.verdict_basis, {verdict: verdictWord(v.kind), criterion: criterionOf(x.criterion).title, stage: W['stage_' + x.stage]});
+function stats(m, b) {
+  const s = {int: 0, non: 0, both: 0, none: 0, total: 0, due: 0};
+  leaves(m, b).forEach(x => { s[x.v]++; s.total++; if (Object.keys(x.due).length) s.due++; });
+  return s;
 }
-const verdictChip = (v, text, extra) =>
-  '<button class="chip ' + TONE[v.kind] + ' ' + (v.kind === 'none' ? 's-open' : stageClass(RES[v.i].stage)) + '" data-open="' + v.i + '"' +
-  (extra || '') + ' title="' + esc(basis(v)) + '">' + text + '</button>';
-function cell(i) {
-  const x = RES[i], c = criterionOf(x.criterion);
-  const about = [W[x.expectation], x.expectation === 'holds' && c.label ? fill(W.sense, {label: c.label}) : '',
-    W['stage_' + x.stage], x.derived ? W.corollary : x.evidence].filter(Boolean).join(' · ');
-  return '<button class="chip ' + TONE[conclusion(x)] + ' ' + stageClass(x.stage) + '" data-open="' + i + '" title="' + esc(about) +
-    '" aria-label="' + esc(c.title + ' · ' + about) + '"><span class="mk">' + MARK[x.expectation] + '</span>' + esc(W[x.expectation]) + '</button>';
+const covers = (m, b) => D.relations.filter(r => r.kind === 'covers' && r.model === m && r.boundary === b);
+// A verified cover classifies a model on a boundary only when its subdomain is proved to be the whole
+// model. Holding every subdomain listed so far is not enough: the list need not exhaust the parameters.
+const whole = r => !!M[r.model] && r.stage === 'verified' && ((M[r.model].whole || {})[r.boundary] || []).includes(r.condition);
+// Whether every two criteria of a cover are known to exclude each other where the cover holds.
+function exclusive(r) {
+  const pair = (a, b) => D.relations.some(x => x.kind === 'excludes' && x.boundary === r.boundary && x.stage === 'verified' && !x.extra_hypotheses &&
+    x.criteria.includes(a) && x.criteria.includes(b) &&
+    (!x.domain || x.domain.kind !== 'model' || (x.domain.model === r.model && x.domain.condition === r.condition)));
+  return r.criteria.length > 1 && r.criteria.every((a, i) => r.criteria.slice(i + 1).every(b => pair(a, b)));
 }
-const sample = (cls, mark, text) => '<span class="smp"><span class="chip mini ' + cls + '"><span class="mk">' + mark + '</span></span>' + esc(text) + '</span>';
+// What verified exclusions add to a cover. They alone say that at most one criterion holds; that exactly
+// one does also needs the cover itself to be verified.
+function exclusiveNote(r) {
+  return !exclusive(r) ? '' : ' ' + esc(r.stage === 'verified' ? W.cover_exclusive : W.cover_at_most);
+}
 
-function renderHead() {
-  document.title = W.title;
-  const all = rows();
-  const verified = RES.filter(x => x.stage === 'verified').length;
-  const models = new Set(all.map(r => r.model)).size;
-  // Each subdomain gives at most one conclusion of each label.
-  const concluded = kind => all.flatMap(r => verdict(r).filter(v => v.kind === kind));
-  const tile = kind => {
-    const found = concluded(kind), settled = found.filter(v => RES[v.i].stage === 'verified').length;
-    return '<div class="kpi"><div class="lb"><span class="sw ' + TONE[kind] + '"></span>' + esc(kind === 'integrable' ? W.kpi_integrable : W.kpi_nonintegrable) + '</div><div class="v">' +
-      found.length + '</div>' + meter(settled, found.length) + '<div class="lb">' + esc(fill(W.kpi_verified, {count: settled})) + '</div></div>';
+// ---------- relations in words ----------
+const clink = id => `<a class="${esc(crit(id).kind)}" href="${at('criteria', id)}">${esc(crit(id).title)}</a>`;
+const cname = id => esc(crit(id).title);
+// A subdomain of a model, named in full.
+const region = (m, d, b) => say(W.scope_subdomain, {
+  model: b && M[m] ? `<a href="${at('model', m, b)}">${esc(mname(m))}</a>` : esc(mname(m)), subdomain: esc(dname(m, d))});
+function scopeNote(r) {
+  const notes = [];
+  if (r.kind !== 'covers' && r.domain && r.domain.kind === 'model') notes.push(say(W.note_limited, {scope: region(r.domain.model, r.domain.condition)}));
+  if (r.extra_hypotheses) notes.push(esc(W.note_extra));
+  return notes.length ? ' <em>' + say(W.note, {notes: notes.join(esc(W.note_separator))}) + '</em>' : '';
+}
+function sentence(r, link = clink) {
+  const words = W['rel_' + r.kind];
+  if (!words) return code(r.relation || r.target);
+  if (r.kind === 'covers') return say(words, {criteria: joinList(r.criteria.map(link), W.and), scope: region(r.model, r.condition, link === clink && r.boundary)});
+  return say(words, {a: link(r.from), b: link(r.to)}) + scopeNote(r);
+}
+const stageTag = (b, stage) => `<span class="tag${stage === 'verified' ? '' : ' wait'}">${esc(bname(b))} · ${esc(stageWord(stage))}</span>`;
+const document_ = r => linked(r.document, W.theorem_document);
+
+// ---------- first view ----------
+function counts(s) {
+  const b = n => '<b>' + n + '</b>';
+  return say(W.card_counts, {integrable: b(s.int + s.both), nonintegrable: b(s.non + s.both), none: b(s.none)}) +
+    (s.both ? ' · ' + say(W.card_both, {count: b(s.both)}) : '') + (s.due ? ' · ' + say(W.card_due, {count: b(s.due)}) : '');
+}
+function home() {
+  const shown = D.models.filter(m => D.results.some(r => r.model === m.id));
+  const card = m => {
+    const bs = boundariesOf(m.id);
+    const lines = bs.map(b => {
+      const s = stats(m.id, b);
+      const seg = k => s[k] ? `<i class="${k}" style="flex:${s[k]}"></i>` : '';
+      return `<div class="bline"><span class="bn">${esc(bname(b))}</span><div class="bar">${seg('int')}${seg('both')}${seg('non')}${seg('none')}</div>
+        <span class="nums">${counts(s)}</span>${covers(m.id, b).some(whole) ? `<span class="tag full">${esc(W.fully_classified)}</span>` : ''}</div>`;
+    }).join('');
+    const n = Math.max(...bs.map(b => leaves(m.id, b).length));
+    return `<a class="card" href="${at('model', m.id)}">
+      <h3>${esc(m.title)}</h3>
+      ${m.summary ? `<p class="sum">${rich(m.summary)}</p>` : ''}
+      ${m.formula ? `<div class="ham">${tex(m.formula, true)}</div>` : ''}
+      ${lines}
+      <div class="go"><span>${say(W.card_open, {count: n})}</span><span>→</span></div></a>`;
   };
-  let h = '<div class="top"><div><h1>' + esc(W.title) + '</h1><p>' + esc(W.intro) + '</p></div>' +
-    '<div class="tools">' + (SITE.source ? src('STATUS' + (LANG === 'zh' ? '.zh' : '') + '.md', esc(W.status_page)) : '') +
-    '<button class="lang" id="lang">' + esc(W.other_language) + '</button></div></div>';
-  h += '<div class="kpis">' +
-    '<div class="kpi"><div class="lb">' + esc(W.kpi_results) + '</div><div class="v">' + RES.length + '</div>' + meter(verified, RES.length) +
-    '<div class="lb">' + esc(fill(W.count, {verified, total: RES.length})) + '</div></div>' +
-    '<div class="kpi"><div class="lb">' + esc(W.kpi_subdomains) + '</div><div class="v">' + all.length + '</div>' +
-    '<div class="lb">' + esc(fill(W.kpi_models, {count: models})) + '</div></div>' + tile('integrable') + tile('nonintegrable') + '</div>';
-  h += '<div class="legend"><div class="grp"><b>' + esc(W.legend_color) + '</b>' +
-    sample('c-int s-proved', '✓', W.legend_integrable) + sample('c-non s-proved', '✓', W.legend_nonintegrable) +
-    sample('c-nil s-proved', '✗', W.legend_none) + '<span class="smp"><span class="blank">·</span>' + esc(W.unregistered) + '</span></div>' +
-    '<div class="grp"><b>' + esc(W.legend_fill) + '</b>' + sample('c-int s-verified', '✓', W.stage_verified) +
-    sample('c-int s-proved', '✓', W.stage_proved) + sample('c-int s-open', '✓', W.legend_pending) + '</div></div>';
-  h += '<nav class="mnav"><span>' + esc(W.models_nav) + '</span>' + D.models.filter(m => RES.some(x => x.model === m.id))
-    .map(m => '<button data-jump="' + esc(m.id) + '">' + esc(m.title) + '</button>').join('') + '</nav>';
-  document.getElementById('head').innerHTML = h;
-  document.getElementById('lang').onclick = () => setLanguage(LANG === 'zh' ? 'en' : 'zh');
+  const count = kind => new Set(D.relations.filter(r => r.kind === kind).map(r => r.relation)).size;
+  const teaser = [say(W.count_criteria, {count: D.criteria.length}), say(W.count_implies, {count: count('implies')}),
+    say(W.count_excludes, {count: count('excludes')}), say(W.count_covers, {count: count('covers')})].join(' · ');
+  return `<h1>${esc(W.home_heading)}</h1>
+    <p class="lead">${esc(W.home_lead)}</p>
+    ${shown.length ? `<div class="cards">${shown.map(card).join('')}</div>` : `<p class="empty">${esc(W.empty)}</p>`}
+    <a class="teaser" href="${at('criteria')}"><b>${esc(W.nav_criteria)}</b><span>${teaser}</span><span class="go">${esc(W.teaser_open)} →</span></a>`;
 }
 
-// The subdomains of a model sorted by what they conclude.
-function glance(mine) {
-  let h = '<div class="glance"><h3 class="cap">' + esc(W.overview) + '</h3><div class="lanes">';
-  for (const kind of ['integrable', 'nonintegrable', 'none']) {
-    const found = mine.flatMap(r => verdict(r).filter(v => v.kind === kind).map(v => ({r, v})));
-    if (!found.length) continue;
-    h += '<div class="lane"><div class="lh"><span class="sw ' + TONE[kind] + '"></span>' + esc(verdictWord(kind)) +
-      '<span class="n">' + found.length + '</span></div><div class="chips">' +
-      found.map(({r, v}) => verdictChip(v, esc(domainName(domainOf(RES[v.i]))), ' data-row-of="' + esc(r.key) + '"')).join('') + '</div></div>';
-  }
-  return h + '</div></div>';
+// ---------- a model ----------
+const view = {filter: 'all', q: '', open: null};
+function coverBanner(m, b, r) {
+  const done = r.stage === 'verified';
+  const words = say(done ? W.cover_sentence : W.cover_sentence_due, {boundary: esc(bname(b)), scope: say(W.scope_here, {subdomain: esc(dname(m.id, r.condition))}),
+    criteria: joinList(r.criteria.map(clink), W.or)});
+  return `<div class="cover${done ? '' : ' due'}"><b>${esc(whole(r) ? W.cover_label_full : done ? W.cover_label : W.cover_label_due)}</b><p>${words}${exclusiveNote(r)}
+    <span class="meta">${stageTag(b, r.stage)} ${document_(r)} <a href="#" data-jump="mrel">${esc(W.cover_jump)}</a></span></p></div>`;
 }
-
-function row(r, cols, nested) {
-  const d = domainOf(RES[r.results[0]]);
-  const found = verdict(r);
-  let h = '<div class="tr" data-row="' + esc(r.key) + '"><div class="rh' + (nested ? ' nest' : '') + '">' +
-    '<button class="nm" data-open="' + found[0].i + '">' + esc(domainName(d)) + '</button>';
-  if (d.form) h += '<span class="fm">' + rich(d.form) + '</span>' + (d.values ? '<span class="pv">' + esc(W.parameter_values) + rich(d.values) + '</span>' : '');
-  else if (d.condition) h += '<span class="pv">' + esc(W.exact_condition) + ' ' + rich(d.condition) + '</span>';
-  h += '</div><div class="tv">' + found.map(v => verdictChip(v, '<span class="dot"></span>' + esc(verdictWord(v.kind)))).join('') + '</div>';
-  for (const c of cols) {
-    const i = r.results.find(i => RES[i].criterion === c.id);
-    h += i === undefined
-      ? '<div class="td blank" title="' + esc(W.unregistered) + '"><span class="cn">' + esc(c.title) + '</span><span class="blank">·</span></div>'
-      : '<div class="td"><span class="cn">' + esc(c.title) + '</span>' + cell(i) + '</div>';
-  }
-  return h + '</div>';
+function modelPage(m, b) {
+  const bs = boundariesOf(m.id);
+  const tabs = bs.length > 1 ? `<div class="seg">${bs.map(x => `<a class="${x === b ? 'on' : ''}" href="${at('model', m.id, x)}">${esc(bname(x))}</a>`).join('')}</div>`
+    : `<span class="tag">${esc(bname(b))}</span>`;
+  const others = D.specializations.filter(s => s.boundary === b && s.model !== s.general_model && (s.model === m.id || s.general_model === m.id)).map(s =>
+    `<li>${specialCase(s, true)}${s.map ? say(W.specialization_map, {map: rich(s.map)}) : ''} ${stageTag(b, s.stage)}</li>`).join('');
+  const panels = modelScopes(m.id, b).map((s, i) => panel(s, 'm' + i, null)).filter(html => !html.includes('scope slim')).join('');
+  const relSection = panels ? `<h2 id="mrel">${esc(W.model_relations)}</h2><p class="lead small">${say(W.model_relations_lead,
+    {link: `<a href="${at('criteria')}">${esc(W.nav_criteria)}</a>`})}</p>${MARKERS}${panels}` : '';
+  const list = rowsHtml(m.id, b);
+  return `<div class="crumb"><a href="#/">${esc(W.nav_models)}</a> / ${esc(m.title)}</div>
+    <h1>${esc(m.title)}</h1>
+    ${m.summary ? `<p class="lead">${rich(m.summary)}</p>` : ''}
+    ${m.formula ? `<div class="hambox"><div class="cap">${esc(W.hamiltonian)}${dot(linked(m.spec, W.model_definition))}</div>${tex(m.formula, true)}</div>` : ''}
+    <div class="bar2">${tabs}<span id="chips">${list.chips}</span><input class="search" id="q" type="search" placeholder="${esc(W.search_subdomains)}" value="${esc(view.q)}" aria-label="${esc(W.search_subdomains)}"></div>
+    ${covers(m.id, b).map(r => coverBanner(m, b, r)).join('')}
+    <div class="list" id="rows">${list.rows}</div>
+    ${relSection}
+    ${others ? `<h2>${esc(W.other_models)}</h2><ul class="others">${others}</ul>` : ''}
+    ${candidatePaths(D.paths.filter(p => p.model === m.id && (p.boundary || b) === b && !RES[p.target]), true)}`;
 }
-
-// The table of one model and boundary. Its rows follow the standard forms of the model and are
-// grouped by the families those nest them in; its columns put the criteria of each label together.
-function table(m, mine, boundary) {
-  const count = id => mine.reduce((n, r) => n + r.results.filter(i => RES[i].criterion === id).length, 0);
-  const order = kind => D.criteria.filter(c => c.kind === kind && count(c.id)).sort((a, b) => count(b.id) - count(a.id));
-  const ints = order('integrable'), nons = order('nonintegrable');
-  const others = D.criteria.filter(c => c.kind !== 'integrable' && c.kind !== 'nonintegrable' && count(c.id));
-  const cols = [...ints, ...nons, ...others];
-  let h = '<div class="tbl" style="--cols:minmax(0,1fr) var(--verdict) repeat(' + cols.length + ',var(--crit))">';
-  if (boundary) h += '<h3 class="bnd">' + esc(W.boundary) + ' <code>' + esc(boundary) + '</code></h3>';
-  h += '<div class="thead"><div class="th0">' + esc(W.subdomain_column) + '</div><div class="thv">' + esc(W.verdict_column) + '</div>';
-  if (ints.length) h += '<div class="thg int" style="grid-column:span ' + ints.length + '">' + esc(W.group_integrable) + '</div>';
-  if (nons.length) h += '<div class="thg non" style="grid-column:span ' + nons.length + '">' + esc(W.group_nonintegrable) + '</div>';
-  if (others.length) h += '<div class="thg" style="grid-column:span ' + others.length + '"></div>';
-  h += cols.map(c => '<div class="thc">' + esc(c.title) + '</div>').join('') + '</div>';
-  const byId = new Map(mine.map(r => [r.condition, r]));
-  const shown = new Set();
-  for (const d of m.domains) {
-    const r = byId.get(d.id);
-    if (!r && m.domains.some(e => e.family === d.id && byId.has(e.id)))
-      h += '<div class="tgroup"><span class="gn">' + esc(domainName(d)) + '</span>' + (d.form ? '<span class="gf">' + rich(d.form) + '</span>' : '') + '</div>';
-    if (r) { h += row(r, cols, Boolean(d.family)); shown.add(d.id); }
-  }
-  for (const r of mine) if (!shown.has(r.condition)) h += row(r, cols, false);
-  return h + '</div>';
+// An address may name a boundary that the model does not have. The page then says so: it never shows
+// the results of another boundary in its place.
+function noBoundary(m, asked) {
+  return `<div class="crumb"><a href="#/">${esc(W.nav_models)}</a> / ${esc(m.title)}</div>
+    <h1>${esc(m.title)}</h1>
+    <p class="lead">${say(W.no_boundary, {boundary: esc(bname(asked))})}</p>
+    <div class="seg">${boundariesOf(m.id).map(x => `<a href="${at('model', m.id, x)}">${esc(bname(x))}</a>`).join('')}</div>`;
 }
-
-// Candidates never enter RES, the basis of counts, verdicts and proof stages.
+const specialCase = (s, linked) => say(W.specialization_sentence, {
+  special: region(s.model, s.condition, linked && s.boundary), general: region(s.general_model, s.general_condition, linked && s.boundary)});
+function basis(m, b, x) {
+  if (!x.any) return `<span class="muted">${esc(W.basis_unregistered)}</span>`;
+  const mine = D.criteria.filter(c => get(m, b, x.d.id, c.id));
+  const holding = mine.filter(c => TONE[c.kind] && get(m, b, x.d.id, c.id).expectation === 'holds');
+  if (!holding.length) return `<span class="muted">${say(W.basis_none, {count: mine.length})}</span>`;
+  const part = (label, list) => list.length ? `<span class="lbl">${esc(label)}</span>${list.map(c => esc(c.title)).join(esc(W.list_separator))}` : '';
+  const done = holding.filter(c => proved(get(m, b, x.d.id, c.id)));
+  return part(W.basis_holding, done) + (done.length && done.length < holding.length ? '<br>' : '') + part(W.basis_due, holding.filter(c => !done.includes(c)));
+}
+// The conclusion of a subdomain in words. An expectation that is not verified yet is named as one, in a dashed outline.
+function pills(x) {
+  const done = x.v === 'both' ? ['int', 'non'] : x.v === 'none' ? [] : [x.v], due = ['int', 'non'].filter(k => x.due[k]);
+  if (!done.length && !due.length) return `<span class="pill none">${esc(W.verdict_none)}</span>`;
+  return done.map(k => `<span class="pill ${k}">${esc(verdictWord(k))}</span>`).join('') + due.map(k =>
+    `<span class="pill ${k} pend" title="${esc(stageWord(x.due[k]))}">${esc(k === 'int' ? W.verdict_due_integrable : W.verdict_due_nonintegrable)}</span>`).join('');
+}
+// Candidates never become results: they stay out of every count and conclusion.
 function candidatePaths(paths, unstated = false) {
   if (!paths.length) return '';
-  const code = name => '<code>' + esc(name) + '</code>';
-  let h = '<section class="paths"><h4>' + esc(unstated ? W.unstated_paths : W.candidate_paths) + '</h4>';
+  let h = `<details class="paths"><summary>${esc(unstated ? W.unstated_paths : W.candidate_paths)} (${paths.length})</summary>`;
   for (const p of paths) {
     h += '<div><b>' + esc(p.label) + '</b> · ' + code(p.expectation);
     if (unstated) h += ' · ' + code(p.target);
@@ -415,137 +646,590 @@ function candidatePaths(paths, unstated = false) {
     }
     h += '</div>';
   }
-  return h + '</section>';
+  return h + '</details>';
 }
-
-function renderMain() {
-  const all = rows();
-  let html = '';
-  for (const m of D.models) {
-    const mine = all.filter(r => r.model === m.id);
-    if (!mine.length) continue;
-    const results = mine.flatMap(r => r.results);
-    const verified = results.filter(i => RES[i].stage === 'verified').length;
-    const boundaries = [...new Set(mine.map(r => r.boundary))];
-    html += '<section class="model" id="m-' + esc(m.id) + '"><div class="mhead"><h2>' + esc(m.title) + '</h2>' +
-      '<div class="meta"><span>' + esc(W.boundary) + ' ' + boundaries.map(b => '<code>' + esc(b) + '</code>').join(' ') + '</span>' +
-      '<span>' + esc(fill(W.model_meta, {rows: mine.length, total: results.length, verified})) + '</span>' + meter(verified, results.length) + '</div>';
-    if (m.summary) html += '<p class="msum">' + rich(m.summary) + '</p>';
-    if (m.formula) html += '<div class="hgen">' + tex(m.formula, true) + '</div>';
-    html += '</div>' + glance(mine);
-    for (const boundary of boundaries) html += table(m, mine.filter(r => r.boundary === boundary), boundaries.length > 1 ? boundary : '');
-    html += candidatePaths(D.paths.filter(p => p.model === m.id && !RES.some(x => x.target === p.target)), true);
-    html += '</section>';
+// What a result rests on: for a registered result its summary and evidence, for a corollary the
+// results and relations it follows from, then the Lean proposition, proof and receipt.
+function why(r) {
+  let h = '';
+  if (!r.derived) {
+    if (r.summary) h += '<p>' + rich(r.summary) + '</p>';
+    const ref = r.reference ? ' · ' + esc(W.reference) + (r.reference_url ? `<a href="${esc(r.reference_url)}" target="_blank" rel="noopener">${rich(r.reference)}</a>` : rich(r.reference)) : '';
+    if (r.evidence || ref) h += `<p class="muted">${esc(W.evidence)}${esc(r.evidence || '')}${ref}</p>`;
+  } else {
+    const routes = r.routes || [];
+    const from = name => {
+      const s = RES[name];
+      if (!s) return code(name);
+      const here = s.model === r.model && s.condition === r.condition;
+      return say(W['route_' + s.expectation], {criterion: clink(s.criterion), where: here ? esc(W.this_subdomain) : region(s.model, s.condition)});
+    };
+    const through = name => REL[name] ? say(W.via_relation, {relation: sentence(REL[name])})
+      : SPEC[name] ? say(W.via_specialization, {relation: specialCase(SPEC[name])}) : code(name);
+    // An exclusion gives `fails` only where the criterion applies: the relations that say it applies
+    // are part of the argument, and they come after the relation they complete.
+    const applies = name => say(W.via_scope, {relation: REL[name] ? sentence(REL[name]) : code(name)});
+    h += '<p>' + esc(W.derived_intro) + (routes.length > 1 ? ' ' + say(W.derived_routes, {count: routes.length}) : '') + '</p><ul>' +
+      routes.map(route => '<li>' + (route.sources || [route.source]).map(from).join(' ') + '<br>' +
+        [...[route.via, ...(route.chain || [])].map(through), ...(route.scope || []).map(applies)].join('<br>') + '</li>').join('') + '</ul>';
   }
-  document.getElementById('main').innerHTML = html || '<p class="empty">' + esc(W.empty) + '</p>';
+  const open = [...(r.gaps || []), ...(r.blockers || [])];
+  if (open.length) h += '<p class="muted">' + esc(W.waiting_for) + open.map(rich).join(esc(W.separator)) + '</p>';
+  h += '<dl class="kv">';
+  if (r.statement) h += '<dt>' + esc(W.statement) + '</dt><dd>' + (r.statement_file ? src(r.statement_file, code(r.statement)) : code(r.statement)) + '</dd>';
+  if ((r.dependencies || []).length) h += '<dt>' + esc(W.dependencies) + '</dt><dd>' + r.dependencies.map(code).join(esc(W.separator)) + '</dd>';
+  if (r.proof) h += '<dt>' + esc(W.proof) + '</dt><dd>' + (r.proof_file ? src(r.proof_file, code(r.proof)) : code(r.proof)) + '</dd>';
+  h += '<dt>' + esc(W.receipt) + '</dt><dd>' + (r.receipt ? src(r.receipt) : esc(W.none_yet)) + '</dd>';
+  if (r.target) h += '<dt>' + esc(W.target) + '</dt><dd>' + code(r.target) + '</dd>';
+  h += '</dl>' + candidatePaths(D.paths.filter(p => p.target === r.target));
+  return `<div class="why">${h}<p><a class="more" href="${at('criteria', r.criterion)}">${esc(W.criterion_link)}</a></p></div>`;
+}
+function detail(m, b, d) {
+  const mine = D.criteria.filter(c => get(m, b, d.id, c.id)).map(c => get(m, b, d.id, c.id));
+  const kinds = [...KINDS, ...new Set(D.criteria.map(c => c.kind).filter(k => !KINDS.includes(k)))];
+  const groups = kinds.map(kind => {
+    const of = D.criteria.filter(c => c.kind === kind);
+    // A criterion that its specification does not define on this boundary can have no result here.
+    const off = of.filter(c => !get(m, b, d.id, c.id) && (c.boundaries || []).length && !c.boundaries.includes(b));
+    const list = of.filter(c => !off.includes(c));
+    const aside = off.length ? `<p class="off">${say(W.off_boundary, {boundary: esc(bname(b)), criteria: joinList(off.map(c => esc(c.title)), W.and)})}</p>` : '';
+    return !of.length ? '' : `<div class="cg"><h4>${esc(groupTitle(kind))}</h4>${list.map(c => {
+      const r = get(m, b, d.id, c.id);
+      if (!r) return `<div class="cl unreg"><span class="cname">${esc(c.title)}</span><span class="res un">${esc(W.unregistered)}</span><span class="src">${esc(W.unregistered_note)}${dot(linked(D.guide, W.how_to_register))}</span><span></span></div>`;
+      const cls = (r.expectation === 'holds' && TONE[kind] ? ' h-' + TONE[kind] : '') + (r.stage === 'verified' ? '' : ' pend');
+      const source = (r.derived ? W.corollary : r.evidence) + ' · ' + stageWord(r.stage);
+      return `<details class="cl"><summary><span class="cname">${esc(c.title)}</span><span class="res${cls}">${esc(W[r.expectation] || r.expectation)}</span><span class="src">${esc(source)}</span><span class="chev">▶</span></summary>${why(r)}</details>`;
+    }).join('')}${aside}</div>`;
+  }).join('');
+  const family = dom(m, d.family);
+  const condition = d.condition || (mine.find(r => r.domain) || {}).domain || '';
+  return `<div class="detail"><div><h4>${esc(W.section_subdomain)}</h4><dl class="sub">
+      ${family ? `<div><dd>${say(W.family, {name: esc(family.name || family.id)})}</dd></div>` : ''}
+      ${d.form ? `<div><dt>${esc(W.col_form)}</dt><dd>${rich(d.form)}</dd></div>` : ''}
+      ${d.values ? `<div><dt>${esc(W.parameter_values)}</dt><dd>${rich(d.values)}</dd></div>` : ''}
+      ${condition ? `<div><dt>${esc(W.exact_condition)} ${esc(W.exact_condition_note)}</dt><dd>${rich(condition)}${d.proposed || mine.some(r => r.domain_suggested) ? ' ' + esc(W.proposed) : ''}</dd></div>` : ''}
+      <div><dt>${esc(W.subdomain_id)}</dt><dd>${code(m + '.' + d.id)}</dd></div></dl>
+      ${linked(M[m].spec, W.model_link, 'more')}</div>
+    <div>${groups}</div></div>`;
+}
+function rowsHtml(m, b) {
+  const all = items(m, b), q = view.q.trim().toLowerCase();
+  const match = x => view.filter === 'all' || x.v === view.filter || (x.v === 'both' && view.filter !== 'none');
+  const hit = x => !x.heading && match(x) && (!q || ((x.d.name || '') + ' ' + x.d.id).toLowerCase().includes(q));
+  const shown = new Set(all.filter(hit).map(x => x.d.id));
+  all.forEach(x => { if (x.heading && all.some(y => shown.has(y.d.id) && y.parent === x.d.id)) shown.add(x.d.id); });
+  const s = stats(m, b);
+  const chips = `<div class="seg">${[['all', W.filter_all, s.total], ['int', W.verdict_integrable, s.int + s.both], ['non', W.verdict_nonintegrable, s.non + s.both],
+    ['none', W.verdict_none, s.none]].map(([k, t, n]) => `<button class="${view.filter === k ? 'on' : ''}" data-filter="${k}">${esc(t)}<small>${n}</small></button>`).join('')}</div>`;
+  const body = all.filter(x => shown.has(x.d.id)).map(x => {
+    const name = x.d.name ? esc(x.d.name) : code(x.d.id);
+    if (x.heading) return `<div class="group"><b>${name}</b><span>${rich(x.d.values || '')}</span></div>`;
+    const open = view.open === x.d.id;
+    return `<div class="row${open ? ' open' : ''}" id="row-${esc(x.d.id)}">
+      <div class="rh" role="button" tabindex="0" aria-expanded="${open}" data-row="${esc(x.d.id)}">
+        <div class="name" style="padding-left:${x.indent * 16}px">${name}${x.d.form && x.d.values ? `<small>${rich(x.d.values)}</small>` : ''}</div>
+        <div class="form">${x.d.form ? rich(x.d.form) : `<span class="muted">${rich(x.d.condition)}</span>`}</div>
+        <div class="v">${pills(x)}</div>
+        <div class="basis">${basis(m, b, x)}</div>
+        <span class="chev">▶</span></div>
+      ${open ? detail(m, b, x.d) : ''}</div>`;
+  }).join('');
+  const head = `<div class="cols"><span>${esc(W.col_subdomain)}</span><span>${esc(W.col_form)}</span><span>${esc(W.col_conclusion)}</span><span>${esc(W.col_basis)}</span><span></span></div>`;
+  return {chips, rows: head + (body || `<div class="empty">${esc(W.no_match)}</div>`)};
 }
 
-function detail(x) {
-  const m = modelOf(x.model), c = criterionOf(x.criterion), d = domainOf(x);
-  const family = d.family && m.domains.find(e => e.id === d.family);
-  let h = '<div class="dhead"><h3><span class="chip ' + TONE[conclusion(x)] + ' ' + stageClass(x.stage) + '"><span class="mk">' +
-    MARK[x.expectation] + '</span>' + esc(W[x.expectation]) + '</span>' +
-    esc(fill(W['headline_' + x.expectation], {domain: domainName(d), criterion: c.title})) + '</h3>' +
-    '<button class="x" data-close title="' + esc(W.close) + '" aria-label="' + esc(W.close) + '">×</button></div>';
-  h += '<div class="pills"><span class="pill">' + esc(W['stage_' + x.stage]) + '</span>';
-  if (c.label) h += '<span class="pill">' + esc(fill(W.label_pill, {label: c.label})) + '</span>';
-  h += '<span class="pill">' + esc(x.derived ? W.corollary : x.evidence) + '</span>';
-  h += '<span class="pill">' + esc(W.boundary) + ' <code>' + esc(x.boundary) + '</code></span></div>';
-  h += '<p class="means">' + esc(W['means_' + x.expectation]) + (x.expectation === 'holds' && c.label ? ' ' + esc(fill(W.sense_sentence, {label: c.label})) : '') + '</p>';
-
-  h += '<div class="dcols"><section><h4>' + esc(W.section_model) + '</h4><div class="dname">' + esc(domainName(d)) + '</div>';
-  if (family) h += '<div class="small">' + esc(fill(W.family, {name: domainName(family)})) + '</div>';
-  if (d.form) {
-    h += '<div class="dform">' + rich(d.form) + '</div>';
-    if (d.values) h += '<p class="small">' + esc(W.parameter_values) + rich(d.values) + '</p>';
-    h += '<p class="small">' + esc(W.standard_form) + '</p>';
+// ---------- relations between criteria: one group for each domain ----------
+// A relation is proved on a domain: every chain with a given boundary, or one subdomain of one model.
+// Each domain gets its own group, and a picture shows only the criteria that have a relation there.
+const UNI = b => ['universal', '', '', b].join('|');
+const scopeKeyOf = r => r.kind === 'covers' ? ['model', r.model, r.condition, r.boundary].join('|')
+  : r.domain && r.domain.kind === 'model' ? ['model', r.domain.model, r.domain.condition, r.boundary].join('|') : UNI(r.boundary);
+function scopes() {
+  const by = {};
+  D.relations.forEach(r => {
+    const key = scopeKeyOf(r), [kind, model, condition, boundary] = key.split('|');
+    (by[key] ??= {key, kind, model, condition, boundary, rels: []}).rels.push(r);
+  });
+  const pos = (list, x) => { const i = list.indexOf(x); return i < 0 ? list.length : i; };
+  const bo = Object.keys(D.boundaries), mo = D.models.map(m => m.id);
+  return Object.values(by).sort((a, b) => (a.kind === 'model') - (b.kind === 'model') || pos(mo, a.model) - pos(mo, b.model) || pos(bo, a.boundary) - pos(bo, b.boundary));
+}
+const scopeTitle = s => s.kind === 'universal' ? fill(W.scope_universal, {boundary: bname(s.boundary)})
+  : [mname(s.model), s.condition && dname(s.model, s.condition), bname(s.boundary)].filter(Boolean).join(' · ');
+// What the reader chose for each group: whether to draw the relations proved for every chain, and those that follow from others.
+const OPT = {};
+// A model uses a criterion that holds or fails on one of its subdomains.
+const usedOn = (m, b) => new Set(D.results.filter(r => r.model === m && r.boundary === b && r.expectation !== 'not_applicable').map(r => r.criterion));
+// The groups of one model and boundary. A model without relations of its own still shows those proved
+// for every chain, in a group that names no subdomain and counts over all of them.
+function modelScopes(m, b) {
+  const mine = scopes().filter(s => s.kind === 'model' && s.model === m && s.boundary === b);
+  return mine.length ? mine : [{key: ['model', m, '', b].join('|'), kind: 'model', model: m, condition: '', boundary: b, rels: []}];
+}
+// The theorems behind the arrow or the exclusion that the reader selects.
+let INFO = {};
+let NW = 164;
+const GAP = 64, PADX = 16, PADT = 40, PADB = 16;
+// How many lines a name takes in a box: words do not break, the characters of Chinese do.
+function linesOf(s, w) {
+  const room = (w - 22) / 13;
+  let lines = 1, used = 0;
+  for (const part of String(s).match(/\s+|[\u2e80-\uffff]|[^\s\u2e80-\uffff]+/g) || []) {
+    if (/^\s/.test(part)) { if (used) used += 0.3; continue; }
+    const len = [...part].reduce((n, ch) => n + (ch.charCodeAt(0) < 0x2e80 ? 0.58 : 1), 0);
+    if (used && used + len > room) { lines++; used = len; } else used += len;
   }
-  h += '<dl class="kv"><dt>' + esc(W.exact_condition) + '</dt><dd>' + rich(d.condition) + (x.domain_suggested ? ' ' + esc(W.proposed) : '') + '</dd>';
-  h += '<dt>' + esc(W.subdomain_id) + '</dt><dd><code>' + esc(x.model + '.' + x.condition) + '</code></dd>';
-  if (m.spec) h += '<dt>' + esc(W.specification) + '</dt><dd>' + src(m.spec) + '</dd>';
-  h += '</dl><details><summary>' + esc(m.title) + '</summary>' + (m.formula ? disp(m.formula) : '') + (m.summary ? '<p class="small">' + rich(m.summary) + '</p>' : '') + '</details></section>';
+  return lines;
+}
 
-  h += '<section><h4>' + esc(W.section_criterion) + '</h4><div class="dname">' + esc(c.title) + '</div>';
-  if (c.summary) h += '<p>' + rich(c.summary) + '</p>';
-  if (c.condition) h += '<details><summary>' + esc(W.criterion_condition) + '</summary><div class="md">' + md(c.condition) + '</div></details>';
-  if (c.spec) h += '<dl class="kv"><dt>' + esc(W.specification) + '</dt><dd>' + src(c.spec) + '</dd></dl>';
-  h += '</section>';
+// The extra hypotheses of a relation, as its theorem document numbers them, and the Lean predicate that
+// states them once one is registered. Without the text the card still says that there are some.
+function hypotheses(r) {
+  if (!r.extra_hypotheses) return '';
+  const lean = r.hypothesis ? say(W.hypotheses_lean, {predicate: code(r.hypothesis)}) : esc(W.hypotheses_unstated);
+  return `<div class="hyp"><b>${esc(W.hypotheses_heading)}</b>${r.hypotheses ? `<div class="md">${md(r.hypotheses)}</div>` : `<p>${esc(W.hypotheses_elsewhere)}</p>`}<p class="lean">${lean}</p></div>`;
+}
+function relCard(r, on = [r]) {
+  const one = on.length === 1 ? on[0] : null;
+  // A relation that no boundary shown here has verified is registered, not proved.
+  const due = on.every(x => x.stage !== 'verified') ? `<em class="due">${esc(W.rel_due)}</em> ` : '';
+  return `<div class="rel" data-relation="${esc(r.relation || r.target)}"><div class="sent">${due}${sentence(r)}</div>${hypotheses(r)}<div class="meta">${on.map(x => stageTag(x.boundary, x.stage)).join('')}
+    ${document_(r)} ${one ? linked(one.statement_file, W.statement) : ''} ${one ? linked(one.receipt, W.receipt) : ''}</div></div>`;
+}
+const plainSentence = r => sentence(r, cname).replace(/<[^>]+>/g, '');
 
-  h += '<section><h4>' + esc(W.section_result) + '</h4>';
-  if (x.summary) h += '<p>' + rich(x.summary) + '</p>';
-  for (const route of x.routes || []) {
-    const names = ids => ids.map(id => '<code>' + esc(id) + '</code>').join(W.separator);
-    h += '<p>' + fill(esc(W.route), {
-      source: names(route.sources || [route.source]), via: names([route.via, ...(route.chain || [])])
-    }) + '</p>';
+// Which relations between holding criteria to draw on one domain, and which of them follow from the others.
+function holdGraph(own, ctx, focus, showDerived) {
+  const imp = new Map(), exc = new Map(), cov = [];
+  const add = (r, fromCtx) => {
+    if (r.kind === 'covers') return cov.push({id: 'c:' + r.target, kind: 'covers', members: r.criteria, rels: [r], ctx: fromCtx});
+    if (r.kind !== 'implies' && r.kind !== 'excludes') return;
+    const [a, b] = r.kind === 'implies' ? [r.from, r.to] : [r.from, r.to].sort();
+    const map = r.kind === 'implies' ? imp : exc, k = r.kind[0] + ':' + a + '>' + b;
+    if (!map.has(k)) map.set(k, {id: k, kind: r.kind, from: a, to: b, rels: [], ctx: true});
+    const e = map.get(k);
+    e.rels.push(r);
+    e.ctx = e.ctx && fromCtx;
+  };
+  own.forEach(r => add(r, false));
+  ctx.forEach(r => add(r, true));
+  const I = [...imp.values()], X = [...exc.values()];
+  [...I, ...X].forEach(e => {
+    e.verified = e.rels.some(r => r.stage === 'verified');
+    e.strong = e.rels.some(r => r.stage === 'verified' && !r.extra_hypotheses);
+    // Whether the line that is drawn needs extra hypotheses. A verified relation is drawn solid, and it
+    // is free of them only when a verified form is: one that is merely registered without them does not
+    // lift the hypotheses from the one that is proved.
+    e.bound = e.verified ? !e.strong : e.rels.every(r => r.extra_hypotheses);
+    e.stage = e.rels.reduce((best, r) => RANK[r.stage] > RANK[best] ? r.stage : best, e.rels[0].stage);
+  });
+  // Only verified implications without extra hypotheses may carry a derivation,
+  // and a relation of this domain is never dropped on the strength of one drawn only as background.
+  const reach = (from, skip, ownOnly) => {
+    const seen = new Set([from]), todo = [from];
+    while (todo.length) {
+      const x = todo.pop();
+      I.forEach(e => { if (e !== skip && !e.derived && e.strong && !(ownOnly && e.ctx) && e.from === x && !seen.has(e.to)) { seen.add(e.to); todo.push(e.to); } });
+    }
+    return seen;
+  };
+  // A implies C follows from a longer chain; A excludes B follows when weaker criteria already exclude each other.
+  I.forEach(e => { e.derived = I.some(f => f !== e && !f.derived && f.strong && (e.ctx || !f.ctx) && f.from === e.from && reach(f.to, e, !e.ctx).has(e.to)); });
+  X.forEach(e => {
+    const ra = reach(e.from, null, !e.ctx), rb = reach(e.to, null, !e.ctx);
+    e.derived = X.some(f => f !== e && !f.derived && f.strong && (e.ctx || !f.ctx) && ((ra.has(f.from) && rb.has(f.to)) || (ra.has(f.to) && rb.has(f.from))));
+  });
+  let edges = [...I, ...X], covers = cov;
+  if (focus) {
+    const walk = down => {
+      const seen = new Set([focus]), todo = [focus];
+      while (todo.length) {
+        const x = todo.pop();
+        I.forEach(e => { const [s, t] = down ? [e.from, e.to] : [e.to, e.from]; if (s === x && !seen.has(t)) { seen.add(t); todo.push(t); } });
+      }
+      return seen;
+    };
+    const down = walk(true), up = walk(false);
+    edges = edges.filter(e => e.kind === 'implies' ? (down.has(e.from) && down.has(e.to)) || (up.has(e.from) && up.has(e.to)) : e.from === focus || e.to === focus);
+    covers = cov.filter(c => c.members.includes(focus));
   }
-  if (x.reference) h += '<p class="small">' + esc(W.reference) + (x.reference_url ? '<a href="' + esc(x.reference_url) + '">' + esc(x.reference) + '</a>' : esc(x.reference)) + '</p>';
-  const open = [...(x.gaps || []), ...(x.blockers || [])];
-  if (open.length) h += '<p class="small">' + esc(W.waiting_for) + open.map(rich).join(W.separator) + '</p>';
-  h += '<h4 class="sp">' + esc(W.section_lean) + '</h4><dl class="kv">';
-  if (x.statement) h += '<dt>' + esc(W.statement) + '</dt><dd>' + src(x.statement_file, '<code>' + esc(x.statement) + '</code>') + '</dd>';
-  if (x.dependencies.length) h += '<dt>' + esc(W.dependencies) + '</dt><dd>' + x.dependencies.map(name => '<code>' + esc(name) + '</code>').join(W.separator) + '</dd>';
-  if (x.proof) h += '<dt>' + esc(W.proof) + '</dt><dd>' + (x.proof_file ? src(x.proof_file, '<code>' + esc(x.proof) + '</code>') : '<code>' + esc(x.proof) + '</code>') + '</dd>';
-  h += '<dt>' + esc(W.receipt) + '</dt><dd>' + (x.receipt ? src(x.receipt) : esc(W.none_yet)) + '</dd>';
-  if (x.target) h += '<dt>' + esc(W.target) + '</dt><dd><code>' + esc(x.target) + '</code></dd>';
-  return h + '</dl></section></div>' + candidatePaths(D.paths.filter(p => p.target === x.target));
+  const hidden = edges.filter(e => e.derived && !showDerived && e.kind === 'implies');
+  edges = edges.filter(e => !hidden.includes(e));
+  const size = new Set([...edges.flatMap(e => [e.from, e.to]), ...covers.flatMap(c => c.members)]).size;
+  return {edges, covers, focus, hidden: hidden.length, size};
+}
+// A box carries the name of a criterion. On a model it also says on how many subdomains the criterion holds.
+const nodeBox = (h, id, extra = '', bare = false) => {
+  const c = crit(id), stat = h.stat && !bare ? `<small>${h.stat(id)}</small>` : '';
+  return `<a class="node ${esc(c.kind)}${id === h.focus ? ' sel' : ''}${extra ? '' : ' static'}" data-id="${esc(id)}" href="${id === h.focus ? at('criteria') : at('criteria', id)}"${extra}><span>${esc(c.title)}</span>${stat}</a>`;
+};
+
+// Implications between criteria of one kind: boxes in columns, the stronger condition on the left.
+function buildGraph(h, edges, tint) {
+  const ids = [...new Set(edges.flatMap(e => [e.from, e.to]))].sort((a, b) => order(a) - order(b));
+  if (!ids.length) return null;
+  const height = Math.max(...ids.map(id => 20 + 18 * linesOf(crit(id).title, NW))) + (h.stat ? 17 : 0);
+  return {h, tint, nodes: ids.map(id => ({id, w: NW, h: height})), links: edges.map(e => ({id: e.id, from: e.from, to: e.to, e}))};
 }
 
-function mark() {
-  document.querySelectorAll('.sel,.tr.on').forEach(n => n.classList.remove('sel', 'on'));
-  if (selected === null) return;
-  document.querySelectorAll('.tbl [data-open="' + selected + '"]').forEach(n => { if (n.classList.contains('chip')) n.classList.add('sel'); });
-  const r = document.querySelector('.tr[data-row="' + CSS.escape(rowKey(RES[selected])) + '"]');
-  if (r) r.classList.add('on');
-}
-
-// Open the details of result i below its row. `how` says what to bring into view: the row or the details.
-function openResult(i, how) {
-  const x = RES[i];
-  const r = x && document.querySelector('.tr[data-row="' + CSS.escape(rowKey(x)) + '"]');
-  if (!r) return;
-  document.getElementById('detail')?.remove();
-  selected = i;
-  const el = document.createElement('div');
-  el.id = 'detail';
-  el.className = 'detail';
-  el.setAttribute('aria-live', 'polite');
-  el.innerHTML = detail(x);
-  r.after(el);
-  mark();
-  if (x.target) history.replaceState(null, '', '#' + x.target);
-  if (how === 'row') {
-    r.scrollIntoView({behavior: glide(), block: 'center'});
-    r.classList.remove('flash');
-    void r.offsetWidth;
-    r.classList.add('flash');
-  } else if (how === 'detail') {
-    el.scrollIntoView({behavior: glide(), block: 'nearest'});
+// Layered layout. Chains are aligned so that an arrow runs straight wherever it can, and boxes fall into rows.
+function layoutGraph(nodes, links) {
+  const by = Object.fromEntries(nodes.map(n => [n.id, n]));
+  const dist = {};
+  const depth = (id, trail) => {
+    if (dist[id] != null) return dist[id];
+    if (trail.has(id)) return -1;
+    trail.add(id);
+    let d = 0;
+    links.forEach(l => { if (l.from === id) d = Math.max(d, depth(l.to, trail) + 1); });
+    trail.delete(id);
+    return (dist[id] = d);
+  };
+  nodes.forEach(n => depth(n.id, new Set()));
+  const ncol = Math.max(...nodes.map(n => dist[n.id])) + 1;
+  const cols = Array.from({length: ncol}, () => []), segs = Array.from({length: ncol}, () => []);
+  nodes.forEach(n => { n.col = ncol - 1 - dist[n.id]; n.L = []; n.R = []; n.firm = new Map(); cols[n.col].push(n); });
+  // An arrow that skips columns gets a slot in each column it passes, so that it runs between the boxes.
+  links.forEach(l => {
+    const a = by[l.from], b = by[l.to];
+    l.chain = null;
+    if (a.col === b.col) return;
+    // Two criteria that imply each other, or a longer cycle, leave an arrow that points against the
+    // layers. It is laid out like the others and carries its head at the other end.
+    l.back = a.col > b.col;
+    const [s, t] = l.back ? [b, a] : [a, b];
+    const chain = [s];
+    for (let c = s.col + 1; c < t.col; c++) {
+      const d = {id: l.id + '@' + c, dummy: true, col: c, w: 0, h: 4, L: [], R: [], firm: new Map()};
+      cols[c].push(d);
+      chain.push(d);
+    }
+    chain.push(t);
+    l.chain = chain;
+    for (let i = 0; i + 1 < chain.length; i++) {
+      chain[i].R.push(chain[i + 1]);
+      chain[i + 1].L.push(chain[i]);
+      chain[i + 1].firm.set(chain[i], !!l.e.verified);
+      segs[chain[i].col].push([chain[i], chain[i + 1]]);
+    }
+  });
+  const index = () => cols.forEach(col => col.forEach((it, i) => { it.o = i; }));
+  const crossings = () => segs.reduce((n, list) => {
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++)
+      if ((list[i][0].o - list[j][0].o) * (list[i][1].o - list[j][1].o) < 0) n++;
+    return n;
+  }, 0);
+  index();
+  let best = {n: crossings(), order: cols.map(c => c.slice())};
+  for (let round = 0; round < 24 && best.n; round++) {
+    const fwd = round % 2 === 0;
+    for (let k = 1; k < ncol; k++) {
+      const c = fwd ? k : ncol - 1 - k, side = fwd ? 'L' : 'R';
+      cols[c].forEach(it => { it.b = it[side].length ? it[side].reduce((s, x) => s + x.o, 0) / it[side].length : it.o; });
+      cols[c].sort((x, y) => x.b - y.b || x.o - y.o);
+      cols[c].forEach((it, i) => { it.o = i; });
+    }
+    const n = crossings();
+    if (n < best.n) best = {n, order: cols.map(c => c.slice())};
   }
+  best.order.forEach((col, c) => { cols[c] = col; });
+  index();
+  const all = cols.flat();
+  // Alignment: each item joins the row of one item in the column to its left, a verified arrow first,
+  // and two alignments between the same columns never cross.
+  all.forEach(it => { it.root = it; it.taken = false; });
+  for (let c = 1; c < ncol; c++) {
+    const pairs = [];
+    const free = (x, it) => !x.taken && pairs.every(([a, b]) => (x.o - a) * (it.o - b) > 0);
+    const join = (x, it) => { x.taken = true; it.root = x.root; pairs.push([x.o, it.o]); };
+    cols[c].forEach(it => { if (it.dummy) { const x = it.L.find(n => n.dummy); if (x && free(x, it)) join(x, it); } });
+    cols[c].forEach(it => {
+      if (it.root !== it || !it.L.length) return;
+      const cand = [...it.L].sort((x, y) => x.o - y.o);
+      const med = list => list.length ? [list[Math.floor((list.length - 1) / 2)], list[Math.ceil((list.length - 1) / 2)]] : [];
+      const x = [...med(cand.filter(n => it.firm.get(n))), ...med(cand)].find(n => free(n, it));
+      if (x) join(x, it);
+    });
+  }
+  const space = (a, b) => (a.h + b.h) / 2 + (a.dummy && b.dummy ? 10 : a.dummy || b.dummy ? 14 : 22);
+  all.forEach(it => { it.root.ry = 0; });
+  for (let pass = 0, moved = true; moved && pass < 500; pass++) {
+    moved = false;
+    cols.forEach(col => {
+      for (let i = 1; i < col.length; i++) {
+        const need = col[i - 1].root.ry + space(col[i - 1], col[i]);
+        if (col[i].root.ry < need - 0.01) { col[i].root.ry = need; moved = true; }
+      }
+    });
+  }
+  // A whole row then slides towards the items it is connected to, as far as its neighbours leave room.
+  const rows = new Map();
+  all.forEach(it => { if (!rows.has(it.root)) rows.set(it.root, []); rows.get(it.root).push(it); });
+  for (let round = 0; round < 40; round++) {
+    const list = [...rows.values()];
+    if (round % 2) list.reverse();
+    list.forEach(items => {
+      let sum = 0, n = 0, up = Infinity, down = Infinity;
+      items.forEach(it => {
+        [...it.L, ...it.R].forEach(o => { if (o.root !== it.root) { sum += o.root.ry - it.root.ry; n++; } });
+        const above = cols[it.col][it.o - 1], below = cols[it.col][it.o + 1];
+        if (above) up = Math.min(up, it.root.ry - above.root.ry - space(above, it));
+        if (below) down = Math.min(down, below.root.ry - it.root.ry - space(it, below));
+      });
+      if (n) items[0].root.ry += Math.max(-up, Math.min(down, sum / n));
+    });
+  }
+  const top = Math.min(...all.map(it => it.root.ry - it.h / 2));
+  all.forEach(it => { it.y = it.root.ry - top + PADT; it.x = PADX + it.col * (NW + GAP); });
+  links.forEach(l => {
+    if (!l.chain) { l.d = ''; return; }
+    // An arrow against the layers runs a little lower, so that it stays apart from one that it answers.
+    const pts = [], dy = l.back ? 8 : 0;
+    l.chain.forEach((it, i) => {
+      if (i) pts.push([it.x, it.y + dy]);
+      if (i < l.chain.length - 1) pts.push([it.x + NW, it.y + dy]);
+    });
+    if (l.back) pts[0][0] += 3; else pts[pts.length - 1][0] -= 3;
+    l.mid = [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2];
+    l.d = `M${pts[0][0]} ${pts[0][1].toFixed(1)}` + pts.slice(1).map((p, i) => {
+      const q = pts[i], mx = ((p[0] + q[0]) / 2).toFixed(1);
+      return i % 2 || Math.abs(p[1] - q[1]) < 0.5 ? `L${p[0]} ${p[1].toFixed(1)}` : `C${mx} ${q[1].toFixed(1)} ${mx} ${p[1].toFixed(1)} ${p[0]} ${p[1].toFixed(1)}`;
+    }).join('');
+  });
+  return {width: PADX * 2 + ncol * NW + (ncol - 1) * GAP, height: Math.max(...all.map(it => it.y + it.h / 2)) + PADB};
 }
 
-function closeResult() {
-  document.getElementById('detail')?.remove();
-  selected = null;
-  mark();
-  history.replaceState(null, '', location.pathname + location.search);
+function drawGraph(g, p) {
+  const L = layoutGraph(g.nodes, g.links);
+  const paths = g.links.map(l => {
+    const e = l.e, key = p + ':' + e.id;
+    INFO[key] = e.rels.map(r => relCard(r)).join('') + (e.derived ? `<p class="ghint">${esc(W.derived_arrow_note)}</p>` : '');
+    return `<g data-info="${esc(key)}" data-a="${esc(l.from)}" data-b="${esc(l.to)}" class="${g.h.local && !e.ctx ? 'local' : ''}"><title>${esc(e.rels.map(plainSentence).join(W.separator))}</title><path class="hit" d="${l.d}"/><path class="e ${e.verified ? '' : 'wait'}${e.derived ? ' der' : ''}" d="${l.d}" marker-${l.back ? 'start' : 'end'}="url(#${e.verified ? 'arr' : 'arrw'})"/>${e.bound && l.mid ? `<g class="plus" transform="translate(${l.mid[0].toFixed(1)} ${l.mid[1].toFixed(1)})"><circle r="7"/><path d="M-3.5 0H3.5M0 -3.5V3.5"/></g>` : ''}</g>`;
+  }).join('');
+  const nodes = g.nodes.map(n => nodeBox(g.h, n.id, ` style="left:${n.x}px;top:${(n.y - n.h / 2).toFixed(1)}px;width:${n.w}px;height:${n.h}px"`)).join('');
+  const zone = g.tint === 'int' ? W.zone_integrable : g.tint === 'non' ? W.zone_nonintegrable : W.zone_mixed;
+  return `<div class="gscroll"><div class="g" style="width:${Math.ceil(L.width)}px;height:${Math.ceil(L.height)}px">
+    <div class="zone ${g.tint}"><span>${esc(zone)}</span></div>
+    <svg width="${Math.ceil(L.width)}" height="${Math.ceil(L.height)}">${paths}</svg>${nodes}</div></div>`;
 }
 
+// Exclusions as rows without crossing lines: one criterion on the left, everything it excludes on the right.
+function exclusionRows(h, edges, p) {
+  const kinds = {};
+  edges.forEach(e => [e.from, e.to].forEach(x => (kinds[crit(x).kind] ??= new Set()).add(x)));
+  const size = k => (kinds[k] || new Set()).size;
+  const lead = size('nonintegrable') && size('nonintegrable') <= size('integrable') ? 'nonintegrable' : size('integrable') ? 'integrable' : 'nonintegrable';
+  const rows = new Map();
+  edges.forEach(e => {
+    const left = h.focus && (e.from === h.focus || e.to === h.focus) ? h.focus : crit(e.from).kind === lead ? e.from : crit(e.to).kind === lead ? e.to : e.from;
+    if (!rows.has(left)) rows.set(left, []);
+    rows.get(left).push({e, other: left === e.from ? e.to : e.from});
+  });
+  return `<div class="xrows">${[...rows].sort((a, b) => order(a[0]) - order(b[0])).map(([left, list]) => `<div class="xrow">${nodeBox(h, left)}<div class="xlink"><span>${esc(W.excludes_link)}</span></div>
+    <div class="xset">${list.sort((a, b) => order(a.other) - order(b.other)).map(({e, other}) => {
+      const key = p + 'X:' + e.id;
+      INFO[key] = e.rels.map(r => relCard(r)).join('') + (e.derived ? `<p class="ghint">${esc(W.derived_exclusion_note)}</p>` : '');
+      const state = [e.derived ? W.state_derived : stageWord(e.stage), e.bound ? W.state_extra : '', h.local && !e.ctx ? W.state_local : '', W.theorem].filter(Boolean).join(' · ');
+      return `<div class="xitem${e.derived ? ' der' : ''}${e.verified ? '' : ' wait'}">${nodeBox(h, other)}<button class="thm" data-info="${esc(key)}">${esc(state)}</button></div>`;
+    }).join('')}</div></div>`).join('')}</div>`;
+}
+
+// A cover: the subdomain on top, one column per criterion, and under each the listed subdomains on which
+// that criterion is verified to hold. A cover only says that one of its criteria holds everywhere, so two
+// of them may hold together: such a subdomain stands under each, and is named once more apart.
+function coverBlock(h, r) {
+  const m = r.model, b = r.boundary, real = !!M[m];
+  const list = real ? leavesOf(m, b, r.condition) : [];
+  const held = x => r.criteria.filter(c => proved(get(m, b, x.d.id, c)));
+  const groups = r.criteria.map(c => ({c, kind: TONE[crit(c).kind] || 'none', list: list.filter(x => held(x).includes(c))}));
+  const extra = [{kind: 'mix', title: W.cover_several, list: list.filter(x => held(x).length > 1)},
+    {kind: 'none', title: W.cover_nothing, list: list.filter(x => !held(x).length)}].filter(gr => gr.list.length);
+  // The bar divides the listed subdomains: those where one criterion alone holds, where several do, where none does yet.
+  const bar = [...groups.map(gr => ({kind: gr.kind, n: gr.list.filter(x => held(x).length === 1).length})), ...extra.map(gr => ({kind: gr.kind, n: gr.list.length}))];
+  const chips = gr => `<div class="chips">${gr.list.map(x => `<a href="${at('model', m, b, x.d.id)}">${esc(x.d.name || x.d.id)}</a>`).join('')}</div>`;
+  return `<div class="cov${r.stage === 'verified' ? '' : ' due'}">
+    <div class="covbrace"><span>${region(m, r.condition)}</span></div>
+    ${list.length ? `<div class="covbar">${bar.filter(part => part.n).map(part => `<i class="${part.kind}" style="flex:${part.n}"></i>`).join('')}</div>` : ''}
+    <div class="covcols">${groups.map(gr => `<div>${nodeBox(h, gr.c, '', true)}${real ? `<p class="n">${say(W.cover_holds_on, {count: gr.list.length})}</p>${chips(gr)}` : ''}</div>`).join('')}
+      ${extra.map(gr => `<div><p class="n"><b>${esc(gr.title)}</b> · ${say(W.cover_count, {count: gr.list.length})}</p>${chips(gr)}</div>`).join('')}</div>
+    <p class="covnote">${esc(r.stage === 'verified' ? W.cover_note : W.cover_note_due)}${exclusiveNote(r)}
+      <span class="meta">${stageTag(b, r.stage)} ${document_(r)}</span></p></div>`;
+}
+
+function panel(s, p, focus) {
+  const o = (OPT[s.key] ??= {ctx: true, der: false});
+  const used = s.kind === 'model' ? usedOn(s.model, s.boundary) : null;
+  const general = used ? D.relations.filter(r => scopeKeyOf(r) === UNI(s.boundary) && (r.kind === 'implies' || r.kind === 'excludes') && r.criteria.every(c => used.has(c))) : [];
+  const ctx = o.ctx ? general : [];
+  const h = holdGraph(s.rels, ctx, focus, o.der);
+  h.local = s.kind === 'model' && ctx.length > 0;
+  if (s.kind === 'model' && M[s.model]) {
+    const list = s.condition ? leavesOf(s.model, s.boundary, s.condition) : leaves(s.model, s.boundary);
+    if (list.length) h.stat = id => say(W.node_stat, {count: list.filter(x => proved(get(s.model, s.boundary, x.d.id, id))).length, total: list.length});
+  }
+  const count = kind => new Set(s.rels.filter(r => r.kind === kind).map(r => r.relation)).size;
+  // A count of relations says how many of them are not verified, or are verified only under extra hypotheses.
+  const caveats = rels => {
+    const seen = new Map();
+    rels.filter(r => ['implies', 'excludes', 'covers'].includes(r.kind)).forEach(r => {
+      const t = seen.get(r.relation) || seen.set(r.relation, {ok: false, plain: false}).get(r.relation);
+      if (r.stage === 'verified') { t.ok = true; if (!r.extra_hypotheses) t.plain = true; }
+    });
+    const open = [...seen.values()].filter(t => !t.ok).length, bound = [...seen.values()].filter(t => t.ok && !t.plain).length;
+    return [open && say(W.counts_unverified, {count: open}), bound && say(W.counts_conditional, {count: bound})].filter(Boolean).map(x => ' · ' + x).join('');
+  };
+  const own = [[W.count_implies, count('implies')], [W.count_excludes, count('excludes')], [W.count_covers, count('covers')]]
+    .filter(([, n]) => n).map(([words, n]) => say(words, {count: n})).join(' · ') + caveats(s.rels);
+  const nGeneral = new Set(general.map(r => r.relation)).size;
+  const counts = s.kind === 'universal' ? own : [own && say(W.counts_own, {counts: own}), nGeneral && say(W.counts_general, {count: nGeneral}) + caveats(general)].filter(Boolean).join('　');
+  const head = `<header><span class="tag">${esc(s.kind === 'universal' ? W.scope_universal_tag : W.scope_model_tag)}</span><h2>${esc(scopeTitle(s))}</h2><span class="cnt">${counts}</span></header>`;
+  const imp = h.edges.filter(e => e.kind === 'implies'), exc = h.edges.filter(e => e.kind === 'excludes');
+  const same = (e, k) => crit(e.from).kind === k && crit(e.to).kind === k;
+  const pictures = [buildGraph(h, imp.filter(e => same(e, 'integrable')), 'int'), buildGraph(h, imp.filter(e => same(e, 'nonintegrable')), 'non'),
+    buildGraph(h, imp.filter(e => !same(e, 'integrable') && !same(e, 'nonintegrable')), 'mix')].filter(Boolean).map(g => drawGraph(g, p)).join('');
+  const derived = h.hidden || o.der ? `<label><input type="checkbox" data-opt="der" data-scope="${esc(s.key)}"${o.der ? ' checked' : ''}>${o.der ? esc(W.derived_shown) : say(W.derived_hidden, {count: h.hidden})}</label>` : '';
+  const overlay = general.length && s.rels.length ? `<div class="opts"><label><input type="checkbox" data-opt="ctx" data-scope="${esc(s.key)}"${o.ctx ? ' checked' : ''}>${esc(W.overlay)}</label></div>` : '';
+  const thick = h.local && h.edges.some(e => e.kind === 'implies' && !e.ctx) ? ' ' + esc(W.block_implies_thick) : '';
+  const plus = imp.some(e => e.bound) ? ' ' + esc(W.block_implies_extra) : '';
+  const byId = {};
+  s.rels.forEach(r => (byId[r.relation] ??= {r, on: []}).on.push(r));
+  ctx.forEach(r => (byId[r.relation] ??= {r, on: []}).on.push(r));
+  const entries = Object.values(byId).filter(e => !focus || e.r.criteria.includes(focus));
+  const body = [
+    pictures || derived ? `<h3>${esc(W.block_implies)}<small>${esc(W.block_implies_note)}${thick}${plus}</small></h3>${derived ? `<div class="opts">${derived}</div>` : ''}${pictures}<div class="info" id="info-${p}"></div>` : '',
+    exc.length ? `<h3>${esc(W.block_excludes)}<small>${esc(W.block_excludes_note)}</small></h3>${exclusionRows(h, exc, p)}<div class="info" id="info-${p}X"></div>` : '',
+    h.covers.length ? `<h3>${esc(W.block_covers)}<small>${esc(W.block_covers_note)}</small></h3>${h.covers.map(c => coverBlock(h, c.rels[0])).join('')}` : '',
+  ].join('');
+  const nothing = focus ? say(W.scope_empty_focus, {criterion: cname(focus)}) : esc(W.scope_empty);
+  return `<section class="scope${body ? '' : ' slim'}" id="scope-${p}">${head}${overlay}${body || `<p class="ghint">${nothing}</p>`}
+    ${entries.length ? `<details class="textlist"><summary>${say(focus ? W.text_list_focus : W.text_list, {count: entries.length})}</summary>${entries.map(e => relCard(e.r, e.on)).join('')}</details>` : ''}
+  </section>`;
+}
+
+const MARKERS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M0 0.5 10 5 0 9.5z"/></marker>
+  <marker id="arrw" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M0 0.5 10 5 0 9.5z"/></marker></defs></svg>`;
+function focusBar(focus) {
+  const option = c => `<option value="${esc(c.id)}"${c.id === focus ? ' selected' : ''}>${esc(c.title)}</option>`;
+  const group = (kind, title) => { const list = D.criteria.filter(c => c.kind === kind); return list.length ? `<optgroup label="${esc(title)}">${list.map(option).join('')}</optgroup>` : ''; };
+  const rest = D.criteria.filter(c => !KINDS.includes(c.kind)).map(option).join('');
+  return `<label class="focus">${esc(W.focus_label)}<select id="focus"><option value="">${esc(W.focus_all)}</option>${group('integrable', W.labelled_integrable)}${group('nonintegrable', W.labelled_nonintegrable)}${rest}</select>${focus ? `<a href="${at('criteria')}">${esc(W.show_all)}</a>` : ''}</label>`;
+}
+function criterionCard(focus) {
+  const c = crit(focus);
+  const where = D.models.filter(m => D.results.some(r => r.model === m.id)).flatMap(m => boundariesOf(m.id).map(b => {
+    const rs = D.results.filter(r => r.model === m.id && r.boundary === b && r.criterion === focus);
+    if (!rs.length) return '';
+    // Verified results by what they say, and apart from them the results that are not verified yet.
+    const n = k => rs.filter(r => r.expectation === k && r.stage === 'verified').length, open = rs.filter(r => r.stage !== 'verified').length;
+    return `<li><a href="${at('model', m.id, b)}"><b>${esc(m.title)} · ${esc(bname(b))}</b><span>${say(W.criterion_counts, {holds: n('holds'), fails: n('fails'), not_applicable: n('not_applicable')})}${open ? ' · ' + say(W.counts_unverified, {count: open}) : ''}</span></a></li>`;
+  })).join('');
+  return `<div class="ccard">${c.label ? `<span class="pill ${TONE[c.kind] || 'none'}">${say(W.label_pill, {label: esc(c.label)})}</span>` : ''}
+    <h3>${esc(c.title)}</h3>${c.summary ? `<p>${rich(c.summary)}</p>` : ''}
+    ${c.condition ? `<details><summary>${esc(W.criterion_condition)}</summary><div class="md">${md(c.condition)}</div></details>` : ''}
+    ${linked(c.spec, W.criterion_definition, 'more')}
+    ${where ? `<h4>${esc(W.criterion_on_models)}</h4><ul>${where}</ul>` : ''}</div>`;
+}
+function criteriaPage(focus) {
+  const all = scopes();
+  const jump = all.map((s, i) => `<button data-jump="scope-c${i}"><b>${esc(scopeTitle(s))}</b><span>${say(W.relation_count, {count: new Set(s.rels.map(r => r.relation)).size})}</span></button>`).join('');
+  return `${MARKERS}<h1>${esc(W.criteria_heading)}</h1>
+    <p class="lead">${esc(W.criteria_lead)}</p>
+    ${jump ? `<div class="jump">${jump}</div>` : ''}
+    <div class="gbar">${focusBar(focus)}</div>
+    ${focus ? criterionCard(focus) : ''}
+    <p class="ghint top2">${esc(W.relations_hint)}</p>
+    ${all.map((s, i) => panel(s, 'c' + i, focus)).join('') || `<p class="empty">${esc(W.no_relations)}</p>`}`;
+}
+
+// ---------- the frame, the address and the reader's actions ----------
+function chrome(page) {
+  document.title = W.title;
+  el('top').innerHTML = `<a class="brand" href="#/">${esc(W.title)}</a>
+    <nav class="nav"><a href="#/" class="${page === 'criteria' ? '' : 'on'}">${esc(W.nav_models)}</a><a href="${at('criteria')}" class="${page === 'criteria' ? 'on' : ''}">${esc(W.nav_criteria)}</a></nav>
+    <span class="tools">${linked(D.status, W.status_page)}<button class="lang" data-lang="${LANG === 'zh' ? 'en' : 'zh'}">${esc(W.other_language)}</button></span>`;
+  el('foot').innerHTML = say(W.footer, {models: D.models.length, criteria: D.criteria.length, results: D.results.length,
+    verified: D.results.filter(r => r.stage === 'verified').length, relations: new Set(D.relations.map(r => r.relation)).size});
+}
+// The address names the view: #/ the models, #/model/<model>/<boundary>/<subdomain> and #/criteria/<criterion>.
+let last = '', lastHash = null;
+function route() {
+  const decode = s => { try { return decodeURIComponent(s); } catch (e) { return s; } };
+  let hash = location.hash;
+  // The address of a result on the earlier page was its target.
+  const old = RES[decode(hash.slice(1))];
+  if (old) { hash = at('model', old.model, old.boundary, old.condition); history.replaceState(null, '', hash); }
+  const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decode);
+  // A link moves the reader; drawing the same address again, as for the other language, does not.
+  const moved = hash !== lastHash;
+  lastHash = hash;
+  const app = el('app');
+  const page = parts[0] === 'model' && M[parts[1]] && boundariesOf(parts[1]).length ? 'model' : parts[0] === 'criteria' ? 'criteria' : 'home';
+  INFO = {};
+  chrome(page);
+  app.style.setProperty('--nw', NW + 'px');
+  // The page of a model on its first boundary is one page, whether or not the address names the boundary.
+  const key = page + '/' + (page === 'model' ? parts[1] + '/' + (parts[2] || boundariesOf(parts[1])[0]) : '');
+  const fresh = key !== last;
+  last = key;
+  if (page === 'home') app.innerHTML = home();
+  else if (page === 'criteria') {
+    const y = scrollY;
+    app.innerHTML = criteriaPage(C[parts[1]] ? parts[1] : null);
+    if (!fresh) scrollTo(0, y);
+  } else {
+    const m = M[parts[1]], bs = boundariesOf(m.id), b = parts[2] || bs[0];
+    if (fresh) { view.filter = 'all'; view.q = ''; view.open = null; }
+    if (!bs.includes(b)) { app.innerHTML = noBoundary(m, b); scrollTo(0, 0); return; }
+    const asked = parts[3] && items(m.id, b).some(x => !x.heading && x.d.id === parts[3]) ? parts[3] : null;
+    if (asked) view.open = asked;
+    const y = scrollY;
+    app.innerHTML = modelPage(m, b);
+    // The subdomain that a link asks for is shown even when the filter or the search had hidden it.
+    if (asked && moved && !el('row-' + asked)) { view.filter = 'all'; view.q = ''; app.innerHTML = modelPage(m, b); }
+    app.dataset.m = m.id; app.dataset.b = b;
+    const row = asked && el('row-' + asked);
+    if (row && (fresh || moved)) { row.scrollIntoView({block: 'start'}); return; }
+    if (!fresh) scrollTo(0, y);
+  }
+  if (fresh) scrollTo(0, 0);
+}
+function refreshRows() {
+  const app = el('app'), list = rowsHtml(app.dataset.m, app.dataset.b);
+  el('chips').innerHTML = list.chips;
+  el('rows').innerHTML = list.rows;
+}
+function toggleRow(id) {
+  const app = el('app');
+  const head = () => [...document.querySelectorAll('[data-row]')].find(x => x.dataset.row === id);
+  const was = head(), top = was ? was.getBoundingClientRect().top : null;
+  view.open = view.open === id ? null : id;
+  history.replaceState(null, '', view.open ? at('model', app.dataset.m, app.dataset.b, view.open) : at('model', app.dataset.m, app.dataset.b));
+  lastHash = location.hash;
+  refreshRows();
+  // The rows are drawn again, and another row may have closed above this one. It stays where the reader
+  // selected it, and keeps the focus of the keyboard.
+  const now = head();
+  if (now && top != null) { scrollBy(0, now.getBoundingClientRect().top - top); now.focus({preventScroll: true}); }
+}
+// The arrow or exclusion that was selected shows the theorem behind it under the pictures of its group.
+function showInfo(key) {
+  const p = key.slice(0, key.indexOf(':')), box = el('info-' + p);
+  if (!box) return;
+  const again = box.dataset.key === key;
+  document.querySelectorAll(`#scope-${p.replace(/X$/, '')} [data-info]`).forEach(n => n.classList.toggle('on', !again && n.dataset.info === key));
+  box.dataset.key = again ? '' : key;
+  box.innerHTML = again ? '' : INFO[key];
+}
 function setLanguage(language) {
-  const target = selected === null ? decodeURIComponent(location.hash.slice(1)) : RES[selected].target;
   LANG = language;
   W = SITE.wording[LANG];
   D = SITE.data[LANG];
-  RES = D.results;
-  selected = null;
   document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
   try { localStorage.setItem('language', LANG); } catch (e) {}
-  renderHead();
-  renderMain();
-  const found = target ? RES.findIndex(x => x.target === target) : -1;
-  if (found >= 0) openResult(found, 'detail');
+  index();
+  route();
 }
-
 function firstLanguage() {
   const asked = new URLSearchParams(location.search).get('lang');
   if (asked in SITE.data) return asked;
@@ -554,23 +1238,44 @@ function firstLanguage() {
 }
 
 document.addEventListener('click', e => {
-  if (e.target.closest('[data-close]')) return closeResult();
+  const lang = e.target.closest('[data-lang]');
+  if (lang) return setLanguage(lang.dataset.lang);
+  const rh = e.target.closest('[data-row]');
+  if (rh) return toggleRow(rh.dataset.row);
+  const f = e.target.closest('[data-filter]');
+  if (f) { view.filter = f.dataset.filter; return refreshRows(); }
   const jump = e.target.closest('[data-jump]');
-  if (jump) return document.getElementById('m-' + jump.dataset.jump)?.scrollIntoView({behavior: glide(), block: 'start'});
-  const b = e.target.closest('[data-open]');
-  if (!b) return;
-  const i = +b.dataset.open;
-  if (b.closest('.glance')) openResult(i, 'row');
-  else if (i === selected) closeResult();
-  else openResult(i, 'detail');
+  if (jump) { e.preventDefault(); const to = el(jump.dataset.jump); if (to) to.scrollIntoView({block: 'start'}); return; }
+  const info = e.target.closest('[data-info]');
+  if (info) return showInfo(info.dataset.info);
+  // A link to the address that is already open changes nothing for the browser. The page still goes there:
+  // the subdomain it names may be closed, scrolled away or hidden by the search.
+  const link = e.target.closest('a[href^="#/"]');
+  if (link && link.getAttribute('href') === location.hash) { e.preventDefault(); lastHash = null; route(); }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && selected !== null) closeResult(); });
-// Pointing at a subdomain in the overview lights up its row.
-document.addEventListener('pointerover', e => {
-  const chip = e.target.closest('[data-row-of]');
-  document.querySelectorAll('.tr.hl').forEach(n => n.classList.remove('hl'));
-  if (chip) document.querySelector('.tr[data-row="' + CSS.escape(chip.dataset.rowOf) + '"]')?.classList.add('hl');
+document.addEventListener('change', e => {
+  if (e.target.id === 'focus') { location.hash = e.target.value ? at('criteria', e.target.value) : at('criteria'); return; }
+  const o = e.target.dataset && e.target.dataset.opt;
+  if (o) { OPT[e.target.dataset.scope][o] = e.target.checked; route(); }
 });
+document.addEventListener('keydown', e => {
+  const rh = e.target.closest && e.target.closest('[data-row]');
+  if (rh && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleRow(rh.dataset.row); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { view.q = e.target.value; refreshRows(); }
+});
+// Pointing at a criterion in a picture keeps its arrows and dims the others.
+document.addEventListener('mouseover', e => {
+  const n = e.target.closest && e.target.closest('.g .node[data-id]');
+  document.querySelectorAll('.g.hov').forEach(g => { if (!n || g !== n.parentElement) { g.classList.remove('hov'); g.querySelectorAll('.hl').forEach(x => x.classList.remove('hl')); } });
+  if (!n || n.parentElement.classList.contains('hov')) return;
+  const g = n.parentElement, id = n.dataset.id, near = new Set([id]);
+  g.querySelectorAll('g[data-a]').forEach(x => { const on = x.dataset.a === id || x.dataset.b === id; x.classList.toggle('hl', on); if (on) { near.add(x.dataset.a); near.add(x.dataset.b); } });
+  g.querySelectorAll('.node').forEach(x => x.classList.toggle('hl', near.has(x.dataset.id)));
+  g.classList.add('hov');
+});
+addEventListener('hashchange', route);
 setLanguage(firstLanguage());
 </script>
 </body>

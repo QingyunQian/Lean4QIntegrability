@@ -96,6 +96,12 @@ class RelationApprovalTests(unittest.TestCase):
         guarded = self.implication() | local
         found = units([guarded], interface, self.root)
         self.assertCountEqual(found, [IMPLIES, RANGE, conjunction, "Lean4QIntegrability.Link.hyp"])
+        # On the universal domain the predicate stands alone, so nothing joins it.
+        universal = self.implication() | {"domain": {"kind": "universal"}}
+        self.assertEqual(
+            units([universal], interface, self.root), units([self.implication()], interface, self.root)
+        )
+        self.assertNotIn(conjunction, units([universal], interface, self.root))
         self.assertEqual(units([guarded | {"statement": None}], {}, self.root), {})
         changed = units([guarded], interface | {conjunction: "def e"}, self.root)
         self.assertEqual(unapproved(changed, set(found.items())), {conjunction: "def e"})
@@ -195,10 +201,13 @@ class RelationBoundaryTests(unittest.TestCase):
             "extra_hypotheses": False,
             "hypotheses": {},
             "module": None,
+            "domain": {"kind": "universal", "boundaries": ["periodic", "openFree"]},
         }
+        # A boundary that an endpoint does not allow states nothing, even when listed.
         rows = list(relation_propositions(ring_rel, criteria))
-        self.assertEqual([boundary for boundary, *_ in rows], ["periodic"])
+        self.assertEqual([boundary for boundary, *_ in rows], ["periodic", "openFree"])
         self.assertEqual(rows[0][3], [])
+        self.assertEqual((rows[1][1], rows[1][3]), (None, [("boundary", "RingOnly", "openFree")]))
 
         # When both endpoints allow `openFree`, it still reports the unformalized side.
         both_rel = dict(ring_rel, id="BothImpliesAny", **{"from": "BothPartial"})
@@ -206,34 +215,30 @@ class RelationBoundaryTests(unittest.TestCase):
         self.assertEqual([boundary for boundary, *_ in rows], ["periodic", "openFree"])
         self.assertEqual(rows[1][3], [("boundary", "BothPartial", "openFree")])
 
-    def test_derive_skips_relations_outside_endpoint_boundary_scope(self):
-        from relations import derive
+    def test_trials_skip_relations_outside_endpoint_boundary_scope(self):
+        from scoped import trials
 
-        class FakeTask(dict):
-            valid = True
-
-            def __init__(self, model, criterion, condition, boundary, expectation):
-                super().__init__(expectation=expectation)
-                self.key = (model, criterion, condition, boundary)
-
-        tasks = [
-            FakeTask("M", "AnyChain", "all", "periodic", "fails"),
-            FakeTask("M", "AnyChain", "all", "openFree", "fails"),
-        ]
-        relations = [
-            {
-                "id": "RingImpliesAny",
-                "kind": "implies",
-                "from": "RingOnly",
-                "to": "AnyChain",
-                "extra_hypotheses": False,
+        results = {
+            f"M_AnyChain_{boundary}_all": {
+                "model": "M", "criterion": "AnyChain", "condition": "all",
+                "boundary": boundary, "expectation": "fails",
             }
+            for boundary in ("periodic", "openFree")
+        }
+        rows = [
+            {
+                "kind": "implies", "target": f"RingImpliesAny_{boundary}",
+                "from": "RingOnly", "to": "AnyChain", "boundary": boundary,
+                "extra_hypotheses": False, "hypothesis": None,
+                "domain": {"kind": "universal", "boundaries": ["periodic", "openFree"]},
+            }
+            for boundary in ("periodic", "openFree")
         ]
-        allowed = {"RingOnly": ("periodic",), "AnyChain": None}
-        found = derive(tasks, [], relations, allowed_boundaries=allowed)
+        # The scope of `RingOnly` excludes the open chain, as generate marks it.
+        rows[1]["outside"] = True
         self.assertEqual(
-            [item["key"] for item in found],
-            [("M", "RingOnly", "all", "periodic")],
+            [(trial.target, trial.expectation) for trial in trials(results, rows, {})],
+            [("M_RingOnly_periodic_all", "fails")],
         )
 
     def test_criterion_boundaries_parses_scope_table(self):
@@ -282,9 +287,12 @@ class RelationBoundaryTests(unittest.TestCase):
         (knowledge / "relation.toml").write_text(
             'id = "RingImpliesBoth"\n[relation]\nkind = "implies"\n'
             'from = "RingOnly"\nto = "Both"\nextra_hypotheses = false\n'
+            '[relation.domain]\nkind = "universal"\nboundaries = ["periodic", "openFree"]\n'
         )
         _, index, rows = generate.relations(root)
-        self.assertEqual([row["boundary"] for row in rows], ["periodic"])
+        self.assertEqual([row["boundary"] for row in rows], ["periodic", "openFree"])
+        self.assertEqual(rows[1]["missing"], [("boundary", "RingOnly", "openFree")])
+        self.assertEqual([row.get("outside", False) for row in rows], [False, True])
         self.assertEqual(list(index), ["RingImpliesBoth_periodic"])
         self.assertEqual(criterion_boundaries(criteria)["RingOnly"], ("periodic",))
 

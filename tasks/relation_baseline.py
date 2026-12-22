@@ -51,8 +51,8 @@ def targets(root, index, registered):
         statement = entry["statement"]
         if statement not in bodies[path]:
             raise ValueError(f"cannot find generated proposition {statement} in {path}")
-        if entry.get("kind") == "specialization":
-            category = "specialization"
+        if entry.get("kind") in ("specialization", "whole"):
+            category = entry["kind"]
         elif "relation" in entry:
             category = "relation"
         else:
@@ -78,11 +78,10 @@ def proofs(registered, index):
             choice = {"source": "registered", "proof": hand["proof"]}
         else:
             entry = index[name]
-            choice = {
-                "source": "composed",
-                "proof": entry["proof"],
-                "derived": entry["derived"],
-            }
+            # A whole subdomain has a generated proof with no premise, so nothing is derived.
+            choice = {"source": "generated", "proof": entry["proof"]}
+            if "derived" in entry:
+                choice |= {"source": "composed", "derived": entry["derived"]}
         result[name] = choice | {"imports": modules}
     return result
 
@@ -200,6 +199,13 @@ def reconcile(before, after, replay=None, *, commit=None, tree=None):
     """Account for each old and new target, including targets still awaiting proof."""
     delta = compare(before, after)
     old, new = before["targets"], after["targets"]
+
+    def stated(row):
+        """A target without its origin: the route that first led to a corollary can
+        change with another registration while the proposition stays as it is."""
+        return {key: value for key, value in row.items() if key != "origin"}
+
+    changed = delta.get("targets", {}).get("changed", {})
     stored, current = before["receipts"], after["receipts"]
     proved = after["proofs"]
     added = new.keys() - old.keys()
@@ -207,7 +213,7 @@ def reconcile(before, after, replay=None, *, commit=None, tree=None):
         "lost_targets": sorted(old.keys() - new.keys()),
         "lost_proofs": sorted(before["proofs"].keys() - proved.keys()),
         "lost_receipts": sorted(stored.keys() - current.keys()),
-        "changed_targets": sorted(delta.get("targets", {}).get("changed", {})),
+        "changed_targets": sorted(k for k in changed if stated(old[k]) != stated(new[k])),
         "changed_challenges": sorted(
             name for name in stored.keys() & current.keys()
             if stored[name]["challenge_sha256"] != current[name]["challenge_sha256"]
@@ -241,6 +247,10 @@ def reconcile(before, after, replay=None, *, commit=None, tree=None):
         "commit": commit, "tree": tree,
         "before": before["summary"], "after": after["summary"],
         "added": sorted(added),
+        # Reported for review, and no reason to fail.
+        "changed_origins": sorted(
+            k for k in changed if old[k].get("origin") != new[k].get("origin")
+        ),
         "new_corollaries": sorted(k for k in added if new[k]["category"] == "corollary"),
         "migrations": sorted(
             k for k, r in rows.items()

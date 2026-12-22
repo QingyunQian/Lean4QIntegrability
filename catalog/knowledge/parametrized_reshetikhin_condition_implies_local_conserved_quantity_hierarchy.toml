@@ -6,3 +6,7 @@ kind = "implies"
 from = "ParametrizedReshetikhinCondition"
 to = "LocalConservedQuantityHierarchy"
 extra_hypotheses = true
+
+[relation.domain]
+kind = "universal"
+boundaries = ["periodic"]

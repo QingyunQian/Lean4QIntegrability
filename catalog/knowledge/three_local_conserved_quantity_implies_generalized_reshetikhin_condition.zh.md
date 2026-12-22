@@ -40,7 +40,7 @@
 
 这两项与适用范围的第 1 至 4 项合起来，恰是 $H$ 落在 [Hokkyo 不可积性判据](../criteria/hokkyo_nonintegrability.zh.md)的适用范围内，对应的 Lean 谓词为 `HokkyoNonintegrability.Applicable`。
 
-前提不能去掉。在周期自旋 1/2 最近邻链的横场 Ising 子域 `isingTransverse` 上，`ThreeLocalConservedQuantity` 成立而 `GeneralizedReshetikhinCondition` 不成立。此时 $u=c\,S\otimes S$ 的秩为一，取 $X=S$ 即知前提 1 不成立。[模型页](../models/spin_half_nearest_neighbor.zh.md)
+去掉额外前提后，这条蕴含关系不成立。在周期自旋 1/2 最近邻链的横场 Ising 子域 `isingTransverse` 上，`ThreeLocalConservedQuantity` 成立而 `GeneralizedReshetikhinCondition` 不成立。交换矩阵 $J$ 的秩为一。在[标准形](../models/spin_half_nearest_neighbor.zh.md)下，严格分量为 $u=c\,Z\otimes Z$，其中 $c\ne0$。非零无迹的 Pauli 矩阵 $Z$ 满足 $[u,Z\otimes I]=[u,I\otimes Z]=0$，所以键的两端都不满足前提 1。
 
 ## 结论
 

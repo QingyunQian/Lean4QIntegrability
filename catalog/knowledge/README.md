@@ -72,7 +72,7 @@ boundaries = ["periodic"]
 
 The model domain is the set of chain families given by `Model.range`. If the subdomain has a registered size set, first restrict the model with `Model.restrictSizes`. Even `condition = "all"` includes only families realized by this model. Relations on different domains can coexist under distinct stable IDs. On each boundary, register a given kind, pair of endpoints, domain and set of extra hypotheses only once.
 
-Give an explicit domain when adding a relation or changing its statement. Older `implies` and `excludes` entries without a domain still use the boundaries allowed by both endpoints. An older `covers` domain without a `kind` still denotes a model domain. Run `python3 tasks/check_criteria.py --base origin/main` to compare against the main branch.
+Every relation gives its domain. `[relation.domain]` has no default: a relation without this table or without `kind` is not read as universal. The format check reports an error, and the generator writes no proposition for it.
 
 **Meaning.** Write $A$ for `from` and $B$ for `to`. The following assertions concern every chain family $H$ in the domain that satisfies all extra hypotheses.
 
@@ -84,6 +84,8 @@ Give an explicit domain when adding a relation or changing its statement. Older 
 Two opposite `implies` statements identify only the sets where the criteria hold. A binary relation alone gives no guarantee of a nonempty domain. To draw a conclusion about a model, also prove the subdomain nonempty, show its image lies in the domain and check the extra hypotheses pointwise.
 
 **Extra hypotheses.** Each must have a truth value for a given chain family. Combine them into one predicate of type `System → Prop` per boundary in the directory `Lean4QIntegrability/Criteria/<Criterion>/` of the criterion at the `from` end. Enter only declaration names in the table. Put parameter restrictions in the model subdomain. If the statement also requires another criterion to hold, write it as an ordinary theorem and omit `[relation]`.
+
+**The “Hypotheses” section of the document.** The results site shows this section when a reader opens a relation with extra hypotheses, and finds it by its title. Head it `## Hypotheses` in the English document and `## 前提` in the Chinese one, once in each. With extra hypotheses, list them as one numbered list, each item on a line of its own that opens with `1. `, `2. ` and so on. A paragraph may introduce the notation before the list and a remark may follow it. Without extra hypotheses, and for a cover, open the section with “There are no extra hypotheses.”, which is 「无额外前提。」 in Chinese. A remark may follow. Write formulas as `$...$` or `$$...$$`, and use no fenced code block in this section. The CI job `criterion-review` checks the section against `extra_hypotheses` in both languages.
 
 **The rationale lives in the document.** The “Sources and rationale” section states which of the following kinds of rationale applies.
 

@@ -8,7 +8,7 @@
 
 考虑[均匀最近邻自旋 1/2 链](../models/spin_half_nearest_neighbor.zh.md)（`SpinHalfNearestNeighbor`）在 `periodic` 边界上的 `all` 子域。每组交换矩阵与均匀磁场 $(J,\mathbf b)\in\mathbb R^{3\times3}\times\mathbb R^3$ 给出一个链族 $H(J,\mathbf b)=(H_N)_{N\ge2}$。
 
-## 额外前提
+## 前提
 
 无额外前提。[确切范围为三的守恒量判据](../criteria/three_local_conserved_quantity.zh.md)（`ThreeLocalConservedQuantity`）仍有自身的适用范围，其中要求键密度的严格两格点部分非零。
 

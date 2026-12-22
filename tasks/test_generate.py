@@ -8,8 +8,10 @@ from dataclasses import replace
 from itertools import permutations
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import patch
 
+import check_core
 import explain
 import generate
 import relation_baseline
@@ -221,19 +223,24 @@ class ProofGraphTests(unittest.TestCase):
         roots["A"]["proof_module"] = ["Lib.A", "Lib.Common"]
         self.assertIn("Lib.Common", select([step], roots, expectations={})["B"].modules)
 
-    def test_rank_prefers_hand_then_complete_legacy_then_fewer_steps_then_stable_ids(self):
+    def test_rank_prefers_hand_then_fewer_steps_then_fewer_premises_then_stable_ids(self):
         roots = self.roots("base", "z", "a")
-        old = Candidate("goal", "holds", "implies", ("middle", "base"), legacy=True)
-        via = Candidate("middle", "holds", "specialization", ("z", "base"), legacy=True)
-        direct = Candidate("goal", "holds", "new", ("a",))
-        for order in permutations([old, via, direct]):
-            self.assertEqual(select(order, roots, expectations={})["goal"].route, old)
+        long = Candidate("goal", "holds", "implies", ("middle", "base"))
+        via = Candidate("middle", "holds", "specialization", ("z", "base"))
+        direct = Candidate("goal", "holds", "specialization", ("a",))
+        # No rule has priority: one step beats two, whichever rules they apply.
+        for order in permutations([long, via, direct]):
+            self.assertEqual(select(order, roots, expectations={})["goal"].route, direct)
             hand = roots | self.roots("goal")
             self.assertEqual(select(order, hand, expectations={})["goal"].term, "@goal")
-        self.assertEqual(select([direct, old], roots, expectations={})["goal"].route, direct)
-        shorter = replace(via, target="goal")
-        tie = replace(shorter, premises=("a", "base"))
-        for order in permutations([old, via, shorter, tie]):
+        self.assertEqual(select([long, via], roots, expectations={})["goal"].route, long)
+        # With equal steps, the proof with fewer premises wins before any name is compared.
+        wide = Candidate("goal", "holds", "excludes", ("a", "base"), applicability=("z",))
+        narrow = Candidate("goal", "holds", "specialization", ("z", "base"))
+        for order in permutations([long, via, wide, narrow]):
+            self.assertEqual(select(order, roots, expectations={})["goal"].route, narrow)
+        tie = replace(narrow, premises=("a", "base"))
+        for order in permutations([long, via, narrow, tie]):
             self.assertEqual(select(order, roots, expectations={})["goal"].route, tie)
 
     def test_shared_steps_can_make_a_longer_subproof_the_best_joint_proof(self):
@@ -344,7 +351,10 @@ class ScopeTrialTests(unittest.TestCase):
                 "checks": ["compareAt", "checkAxioms", "leanchecker --from-export"],
                 "challenge_sha256": "a" * 64,
                 "proof_sha256": "b" * 64,
-                **{k: v for k, v in row.items() if k not in ("proof", "proof_modules", "derived")},
+                **{
+                    k: v for k, v in row.items()
+                    if k not in ("proof", "proof_modules", "derived", "origin")
+                },
                 **selected_proof(proofs.get(name, {}), row),
             }
             (self.root / f"catalog/results/{name}.json").write_text(json.dumps(data))
@@ -439,8 +449,10 @@ class ScopeTrialTests(unittest.TestCase):
         self.prove("triple_periodic", "exclude_periodic", "scope_periodic", b)
         self.assertIn("proof", generate.targets(self.root)[a])
         self.assertEqual(self.paths(b)[0]["gaps"], [{"proof": a}])
-        self.assertTrue(next(r for r in generate.derivations(self.root)
-                             if r["via"]["kind"] == "covers")["needs"])
+        # The comparison itself leaves nothing open. Whether its proofs are
+        # independent of the goal is a matter of the path, shown as the gap above.
+        self.assertEqual(next(r for r in generate.derivations(self.root)
+                              if r["via"]["kind"] == "covers")["needs"], [])
         (self.root / TARGETS / f"{b}.toml").unlink()
         for goal in (a, b):
             self.assertNotIn("proof", generate.targets(self.root)[goal])
@@ -483,11 +495,13 @@ class ScopeTrialTests(unittest.TestCase):
         entries = [self.result("A"), self.result("B", "not_applicable", "staggered"), self.result("C")]
         self.register(*entries, SPECIALIZATION)
         self.relation("AB", "excludes", "A", "B")
-        self.relation("CB", "implies", "C", "B")
+        # The implication leaves nothing open on its own domain, so the goal is a
+        # corollary that holds. The exclusion still offers the opposite value.
+        self.relation("CB", "implies", "C", "B", "generic")
         self.prove("Demo_A_periodic_generic", "Demo_C_periodic_generic",
                    "AB_periodic", "CB_periodic", outside, edge)
         original = generate.targets(self.root)
-        self.assertNotIn(goal, original)
+        self.assertEqual(original[goal]["expectation"], "holds")
 
         def check(expected):
             failed, holds = self.paths(goal)
@@ -545,23 +559,26 @@ class ScopeTrialTests(unittest.TestCase):
         self.relation("AB", "excludes", "A", "B", "generic")
         self.relation("scope", "scope_le", "A", "B")
         self.prove(general, edge, "AB_periodic")
-        [pending] = self.paths(goal)
-        self.assertEqual(pending["status"], "pending")
+        # The failure is a corollary on `generic` too, and it reaches the goal by
+        # the specialization. Follow the path through the exclusion on the goal's region.
+        pending, carried = self.paths(goal)
+        self.assertEqual(carried["inputs"], ("Demo_B_periodic_generic", edge))
+        self.assertEqual((pending["status"], carried["status"]), ("pending", "pending"))
         self.prove("scope_periodic")
-        [path] = self.paths(goal)
-        self.assertEqual(path["status"], "conflict")
+        path, carried = self.paths(goal)
+        self.assertEqual((path["status"], carried["status"]), ("conflict", "conflict"))
         self.assertFalse(path["proved_contradiction"])
         self.assertIsNone(path["receipts"][goal])
         self.prove(goal)
         names = [source, general, edge, "AB_periodic", "scope_periodic", goal]
         self.record(*names)
-        [path] = self.paths(goal)
+        path = self.paths(goal)[0]
         self.assertEqual(set(path["receipts"]), set(names))
         self.assertTrue(path["proved_contradiction"])
         for name in names:
             with self.subTest(missing=name):
                 (self.root / f"catalog/results/{name}.json").unlink()
-                [path] = self.paths(goal)
+                path = self.paths(goal)[0]
                 self.assertEqual(path["status"], "conflict")
                 self.assertFalse(path["proved_contradiction"])
                 self.assertIsNone(path["receipts"][name])
@@ -617,9 +634,19 @@ class ScopeTrialTests(unittest.TestCase):
         [path] = self.paths(goal)
         self.assertTrue(path["complete"])
         self.assertEqual(path["expectation"], "fails")
-        self.assertNotIn(goal, generate.targets(self.root))
+        # The summary names the relations that supply the applicability.
+        [row] = [r for r in generate.derivations(self.root) if r["expectation"] == "fails"]
+        self.assertEqual((row["needs"], row["scope"]), ([], ["CA_periodic", "CB_periodic"]))
+        # A route that leaves nothing open states its conclusion as a corollary.
+        corollary = generate.targets(self.root)[goal]
+        self.assertEqual((corollary["expectation"], corollary["scientific_status"]), ("fails", None))
         self.register(self.result("A"), self.result("B", "fails"))
         composed = generate.targets(self.root)[goal]
+        self.assertEqual(
+            {k: v for k, v in composed.items() if k != "scientific_status"},
+            # A registered result has no origin. Its composed proof is the same.
+            {k: v for k, v in corollary.items() if k not in ("scientific_status", "origin")},
+        )
         self.assertEqual(composed["derived"]["dependencies"], [
             source, "BA_periodic", "CA_periodic", "CB_periodic",
         ])
@@ -678,33 +705,54 @@ class ScopeTrialTests(unittest.TestCase):
         self.relation("AB", "implies", "A", "B", "all")
         self.prove("Demo_A_periodic_generic", "AB_periodic")
         goal = "Demo_B_periodic_generic"
+        # A subdomain called `all` need not hold everywhere. The model has to say so.
         self.assertFalse(self.paths(goal)[0]["complete"])
-        for folder in ("catalog/models", "catalog/knowledge", "tasks/registry"):
-            for p in (self.root / folder).glob("*.toml"):
-                p.write_text(p.read_text().replace("Demo", "SpinHalfNearestNeighbor"))
-        goal = goal.replace("Demo", "SpinHalfNearestNeighbor")
-        self.prove("SpinHalfNearestNeighbor_A_periodic_generic")
+        plain = self.model.read_text()
+        mapping = 'whole = "all"\n' + plain
+        self.model.write_text(mapping)
         [path] = self.paths(goal)
         self.assertTrue(path["complete"])
-        self.assertIn("SpinHalfNearestNeighbor.all θ", path["domain"]["witness"])
-        mapping = self.model.read_text()
+        # The claim is a premise of its own. `{0}` stands for its proof.
+        self.assertEqual(path["domain"]["whole"], "Demo_whole_all")
+        self.assertEqual(
+            path["domain"]["witness"], "fun θ _ => ⟨θ, (show Demo.all θ from ({0}) θ), rfl⟩"
+        )
+        self.assertEqual(
+            path["dependencies"], ("Demo_A_periodic_generic", "AB_periodic", "Demo_whole_all")
+        )
+        index = generate.targets(self.root)
+        self.assertEqual(
+            {k: index["Demo_whole_all"][k] for k in ("kind", "statement", "proof")},
+            {"kind": "whole", "statement": "Tasks.Whole.Demo.all", "proof": "fun _ => trivial"},
+        )
+        self.assertIn(
+            "nonrec abbrev all : Prop :=\n  ∀ θ, Demo.all θ\n",
+            generate.relations(self.root)[0][
+                self.root / "Lean4QIntegrability/Tasks/Whole/Demo.lean"
+            ],
+        )
         self.model.write_text(mapping + 'generic = "Demo.even"\n')
         self.assertFalse(self.paths(goal)[0]["complete"])
-        self.model.write_text(mapping.replace("SpinHalfNearestNeighbor.all", "Demo.other"))
+        # Another subdomain is not reached through the whole one.
+        self.model.write_text(mapping.replace('whole = "all"', 'whole = "generic"'))
         self.assertFalse(self.paths(goal)[0]["complete"])
+        for value in ('"missing"', "1"):
+            self.model.write_text(f"whole = {value}\n" + plain)
+            with self.assertRaisesRegex(ValueError, "`whole`"):
+                self.paths(goal)
 
     def test_a_guard_on_the_scope_can_use_only_the_matching_size_restricted_model(self):
         self.register(self.result("A"), self.result("B", "fails"))
         self.relation("AB", "excludes", "A", "B")
         self.relation("scope", "scope_le", "A", "B", "all")
-        for folder in ("catalog/models", "catalog/knowledge", "tasks/registry"):
-            for path in (self.root / folder).glob("*.toml"):
-                path.write_text(path.read_text().replace("Demo", "SpinHalfNearestNeighbor"))
-        self.prove("SpinHalfNearestNeighbor_A_periodic_generic", "AB_periodic", "scope_periodic")
-        goal = "SpinHalfNearestNeighbor_B_periodic_generic"
+        self.model.write_text('whole = "all"\n' + self.model.read_text())
+        self.prove("Demo_A_periodic_generic", "AB_periodic", "scope_periodic")
+        goal = "Demo_B_periodic_generic"
         proof = generate.targets(self.root)[goal]["proof"]
         self.assertIn("Claim.excludeOn result (P.AB_periodic)", proof)
-        self.assertIn("(P.scope_periodic) _ (⟨θ, (show SpinHalfNearestNeighbor.all θ", proof)
+        self.assertIn(
+            "(P.scope_periodic) _ (⟨θ, (show Demo.all θ from (fun _ => trivial) θ), rfl⟩)", proof
+        )
         self.model.write_text(self.model.read_text() + 'generic = "Demo.even"\n')
         self.assertNotIn("proof", generate.targets(self.root)[goal])
 
@@ -717,7 +765,10 @@ class ScopeTrialTests(unittest.TestCase):
         self.relation("CB", "scope_le", "C", "B")
         edge = "Demo_periodic_staggered_specializes_Demo_generic"
         self.prove(source, edge, "AB_periodic", "AC_periodic", "direct_periodic")
-        pending, ready = self.paths(goal)
+        # The exclusion leaves nothing open on `generic` either, so the failure is
+        # a corollary there, and the specialization carries it as a third path.
+        pending, ready, carried = self.paths(goal)
+        self.assertEqual(carried["inputs"], ("Demo_B_periodic_generic", edge))
         self.assertEqual(pending["gaps"], [{"proof": "CB_periodic"}])
         self.assertTrue(ready["complete"])
         self.assertEqual(ready["dependencies"], (
@@ -732,9 +783,238 @@ class ScopeTrialTests(unittest.TestCase):
             self.result("A"),
             self.result("C") + 'verification_target = "Demo_B_periodic_generic"\n',
         )
-        self.relation("AB", "implies", "A", "B")
+        self.relation("AB", "implies", "A", "B", "generic")
         with self.assertRaisesRegex(ValueError, "ambiguous candidate target"):
             explain.Survey(self.root)
+        # The generator refuses the name too, before it would state the conclusion.
+        for domain in ("generic", None):
+            self.relation("AB", "implies", "A", "B", domain)
+            with self.assertRaisesRegex(ValueError, "ambiguous candidate target"):
+                generate.targets(self.root)
+
+    def test_every_route_that_leaves_nothing_open_states_a_corollary_and_carries_on(self):
+        a, b, c = (f"Demo_{k}_periodic_generic" for k in "ABC")
+        self.register(self.result("A", "not_applicable"))
+        self.relation("BA", "scope_le", "B", "A")
+        self.relation("BC", "same_scope", "B", "C", "generic")
+        index = generate.targets(self.root)
+        # No kind of relation and no kind of domain is left out, and no proof is needed.
+        self.assertEqual(
+            [(index[k]["expectation"], index[k].get("origin")) for k in (b, c)],
+            [("not_applicable", {"from": a, "relation": "BA_periodic"}),
+             ("not_applicable", {"from": b, "relation": "BC_periodic"})],
+        )
+        # The symmetric relation also leads back from `C`, as a second route to `B`.
+        # The origin above stays the route that introduced `B`.
+        self.assertEqual(
+            [(row["key"][1], row["source"][1], row["needs"]) for row in generate.derivations(self.root)],
+            [("B", "A", []), ("B", "C", []), ("C", "B", [])],
+        )
+        # An extra hypothesis leaves the first route open, so nothing follows it.
+        self.relation("BA", "scope_le", "B", "A", extra=True)
+        self.assertEqual(set(generate.targets(self.root)) & {b, c}, set())
+        [row] = generate.derivations(self.root)
+        self.assertEqual((row["key"][1], row["needs"]), ("B", ["hypotheses"]))
+
+    def test_the_whole_subdomain_is_a_premise_that_needs_its_own_receipt(self):
+        source, goal, whole = "Demo_A_periodic_generic", "Demo_B_periodic_generic", "Demo_whole_all"
+        self.register(self.result("A"), self.result("B", "fails"))
+        self.relation("AB", "implies", "A", "B", "all")
+        self.model.write_text('whole = "all"\n' + self.model.read_text())
+        # The registered result has a proof of its own, so the route that contradicts
+        # it is never selected and Lean never checks the containment it relies on.
+        self.prove(source, "AB_periodic", goal)
+        self.assertNotIn("derived", generate.targets(self.root)[goal])
+        [path] = self.paths(goal)
+        self.assertEqual((path["status"], path["gaps"]), ("conflict", []))
+        self.assertEqual(path["inputs"], (source, "AB_periodic", whole))
+        self.record(source, "AB_periodic", goal)
+        [path] = self.paths(goal)
+        # Every other premise is verified. The claim that `all` is everything is not.
+        self.assertIsNone(path["receipts"][whole])
+        self.assertFalse(path["proved_contradiction"])
+        self.record(whole)
+        [path] = self.paths(goal)
+        self.assertEqual(path["receipts"][whole], f"catalog/results/{whole}.json")
+        self.assertTrue(path["proved_contradiction"])
+        # The claim is a proved target, so it needs a receipt like any other.
+        self.assertIn(whole, check_core.proofs(generate.proofs(self.root), generate.targets(self.root)))
+        # Its generated proof has no premise, and the baseline counts it apart.
+        report = relation_baseline.snapshot(self.root)
+        self.assertEqual(report["targets"][whole]["category"], "whole")
+        self.assertEqual(report["proofs"][whole]["source"], "generated")
+        self.assertNotIn("derived", report["proofs"][whole])
+        self.assertEqual(report["proofs"][source]["source"], "registered")
+
+    def test_a_hand_written_proof_of_the_whole_subdomain_replaces_the_generated_one(self):
+        # `trivial` proves only a predicate that unfolds to `True`. Any other needs a
+        # proof of its own, and the generator and the diagnostic must both read it.
+        source, goal, whole = "Demo_A_periodic_generic", "Demo_B_periodic_generic", "Demo_whole_all"
+        self.register(self.result("A"))
+        self.relation("AB", "implies", "A", "B", "all")
+        self.model.write_text('whole = "all"\n' + self.model.read_text())
+        self.prove(source, "AB_periodic")
+        generated = generate.targets(self.root)
+        self.assertIn("(fun _ => trivial) θ", generated[goal]["proof"])
+        self.assertEqual(generated[whole]["proof"], "fun _ => trivial")
+        self.prove(source, "AB_periodic", whole)
+        index = generate.targets(self.root)
+        self.assertIn(f"(P.{whole}) θ", index[goal]["proof"])
+        self.assertNotIn("trivial", index[goal]["proof"])
+        self.assertIn("Lib.Proof", index[goal]["proof_modules"])
+        [path] = self.paths(goal)
+        self.assertEqual(path["evidence"][whole]["term"], f"P.{whole}")
+        # One value holds what both choose from.
+        chosen = generate.proof_search(self.root)
+        survey = explain.Survey(self.root)
+        self.assertEqual(survey.roots, chosen.roots)
+        self.assertEqual(survey.routes, chosen.routes)
+        self.assertEqual(relation_baseline.snapshot(self.root)["proofs"][whole]["source"], "registered")
+
+    def test_a_file_that_registers_no_proof_leaves_the_generated_one_in_place(self):
+        # The verifier reads a hand-written proof only where `proof` is given.
+        # The generator and the diagnostic must choose as it does.
+        source, goal, whole = "Demo_A_periodic_generic", "Demo_B_periodic_generic", "Demo_whole_all"
+        self.register(self.result("A"))
+        self.relation("AB", "implies", "A", "B", "all")
+        self.model.write_text('whole = "all"\n' + self.model.read_text())
+        self.prove(source, "AB_periodic")
+        before = generate.targets(self.root)
+        (self.root / TARGETS / f"{whole}.toml").write_text('proof_module = "Lib.Proof"\n')
+        self.assertEqual(generate.targets(self.root), before)
+        self.assertIn("(fun _ => trivial) θ", before[goal]["proof"])
+        chosen = generate.proof_search(self.root)
+        self.assertEqual(chosen.roots[whole]["proof"], "fun _ => trivial")
+        self.assertEqual(explain.Survey(self.root).roots, chosen.roots)
+        [path] = self.paths(goal)
+        self.assertEqual(path["evidence"][whole]["term"], "fun _ => trivial")
+
+    def metadata_problems(self):
+        """What tasks/check_core.py finds in the receipts of the temporary catalog."""
+        with (
+            patch.object(check_core, "ROOT", self.root),
+            patch.object(
+                check_core, "proof_targets", return_value=generate.proofs(self.root)
+            ),
+            patch.object(
+                check_core, "generated_targets", return_value=generate.targets(self.root)
+            ),
+        ):
+            return list(check_core.receipt_metadata_problems())
+
+    def test_a_receipt_holds_the_scope_of_its_own_boundary_alone(self):
+        target, table = "AB_periodic", self.root / "catalog/knowledge/AB.toml"
+        self.register(self.result("A"))
+        self.relation("AB", "implies", "A", "B")
+        self.prove(target)
+        self.record(target)
+        before = generate.targets(self.root)[target]
+        self.assertEqual(before["domain"], {"kind": "universal"})
+
+        def accepted():
+            # The receipt check and the diagnostic read one comparison.
+            ok = explain.Survey(self.root)._receipt(target) is not None
+            self.assertEqual(ok, self.metadata_problems() == [])
+            return ok
+
+        self.assertTrue(accepted())
+        # Another boundary of the relation, in either order, restates nothing here.
+        for listed in ('["periodic", "openFree"]', '["openFree", "periodic"]'):
+            table.write_text(table.read_text().replace('["periodic"]', listed))
+            self.assertEqual(generate.targets(self.root)[target], before)
+            self.assertTrue(accepted())
+            table.write_text(table.read_text().replace(listed, '["periodic"]'))
+        # Where the proposition is written is no part of what the receipt attests.
+        stored = self.root / f"catalog/results/{target}.json"
+        receipt = json.loads(stored.read_text())
+        stored.write_text(json.dumps(receipt | {"module": "Lib.Before.The.Split"}))
+        self.assertTrue(accepted())
+        # Another scope is another proposition, and both refuse the receipt.
+        self.relation("AB", "implies", "A", "B", "all")
+        self.assertEqual(generate.targets(self.root)[target]["domain"]["kind"], "model")
+        self.assertFalse(accepted())
+        [problem] = self.metadata_problems()
+        self.assertIn("check domain", problem)
+
+    def test_tied_routes_list_the_first_one_found(self):
+        place = {"model": "M", "criterion": "C", "condition": "c", "boundary": "periodic"}
+        nodes = {"s": place | {"expectation": "holds"}}
+
+        def trial(chain):
+            return SimpleNamespace(
+                target="t", expectation="holds", source="s", criterion="D", applicability=None,
+                branches=(SimpleNamespace(source="s"),),
+                region=SimpleNamespace(model="M", condition="c", boundary="periodic"),
+                candidate=SimpleNamespace(hypotheses=(), applicability=()),
+                step=SimpleNamespace(
+                    relation="r", rule="implies",
+                    domain=SimpleNamespace(witness="w", chain=chain),
+                ),
+            )
+
+        first, second = trial(("one",)), trial(("two",))
+        for found, chain in (([first, second], ["one"]), ([second, first], ["two"])):
+            [row] = generate.conclusions(found, nodes, set(), [])
+            self.assertEqual(row["chain"], chain)
+
+    def test_a_corollary_lists_its_routes_from_premises_without_a_proposition(self):
+        source, goal = "Demo_A_periodic_generic", "Demo_B_periodic_generic"
+        self.register(self.result("A", "fails"))
+        self.cover("AB")
+        (self.root / "catalog/criteria/A.toml").unlink()
+        # Discovery reads the registrations, so the corollary is stated.
+        index = generate.targets(self.root)
+        self.assertNotIn(source, index)
+        self.assertEqual(index[goal]["origin"]["from"], source)
+        # The diagnostic starts from the same conclusions and shows what is missing.
+        [path] = self.paths(goal)
+        self.assertEqual((path["status"], path["complete"]), ("pending", False))
+        self.assertEqual(path["inputs"], (source, "triple_periodic"))
+        self.assertEqual([gap["statement"] for gap in path["gaps"]], [source, "triple_periodic"])
+
+    def test_the_origin_of_a_corollary_and_its_selected_proof_are_recorded_apart(self):
+        a, b, c = (f"Demo_{k}_periodic_generic" for k in "ABC")
+        self.register(self.result("A", "not_applicable"))
+        self.relation("BA", "scope_le", "B", "A")
+        self.relation("BC", "same_scope", "B", "C", "generic")
+
+        def recorded(field):
+            index = generate.targets(self.root)
+            return {k: index[k].get(field, {}).get("from") for k in (b, c)}
+
+        origins = {b: a, c: b}
+        self.assertEqual(recorded("origin"), origins)
+        self.assertEqual(recorded("derived"), {b: None, c: None})
+        # With a hand-written proof of `C`, the proof of `B` comes back along the
+        # symmetric relation. Why each corollary is stated does not change.
+        self.prove(c, "BC_periodic")
+        self.assertEqual(recorded("origin"), origins)
+        self.assertEqual(recorded("derived"), {b: c, c: None})
+        for field in ("origin", "derived"):
+            # Either record leads to a registration or a hand-written proof, never round.
+            for name in (b, c):
+                seen = []
+                while name in recorded(field) and recorded(field)[name]:
+                    self.assertNotIn(name, seen)
+                    seen.append(name)
+                    name = recorded(field)[name]
+
+    def test_a_later_route_with_another_value_conflicts_and_states_nothing(self):
+        b, c = (f"Demo_{k}_periodic_generic" for k in "BC")
+        self.register(self.result("A"))
+        self.relation("AB", "implies", "A", "B")
+        self.relation("BC", "implies", "B", "C")
+        self.relation("exclude", "excludes", "B", "C")
+        self.relation("scope", "scope_le", "C", "B")
+        index = generate.targets(self.root)
+        self.assertEqual((index[b]["expectation"], index[c]["expectation"]), ("holds", "holds"))
+        # `C` holds only because `B` does, so `B` keeps the value that reached it first.
+        # Without the applicability of `C` the exclusion leaves its other direction open.
+        self.assertEqual(
+            [(r["key"][1], r["expectation"], r["opposing"], r["needs"])
+             for r in generate.derivations(self.root) if "opposing" in r],
+            [("B", "fails", "holds", []), ("C", "fails", "holds", ["scope"])],
+        )
 
     def test_scope_inclusion_carries_only_inapplicability_backwards(self):
         a, b = "Demo_A_periodic_generic", "Demo_B_periodic_generic"

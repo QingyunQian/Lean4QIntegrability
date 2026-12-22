@@ -40,7 +40,7 @@ Let $E=\operatorname{End}_0(V)$ be the space of traceless single-site operators,
 
 Together with scope items 1 to 4, these two hypotheses say exactly that $H$ lies in the scope of the [Hokkyo nonintegrability criterion](../criteria/hokkyo_nonintegrability.md). The corresponding Lean predicate is `HokkyoNonintegrability.Applicable`.
 
-The hypotheses cannot be dropped. On the transverse-field Ising subdomain `isingTransverse` of the periodic spin-1/2 nearest-neighbor chain, `ThreeLocalConservedQuantity` holds and `GeneralizedReshetikhinCondition` fails. There $u=c\,S\otimes S$ has rank one, and $X=S$ violates hypothesis 1. [Model page](../models/spin_half_nearest_neighbor.md)
+The implication fails without extra hypotheses. On the transverse-field Ising subdomain `isingTransverse` of the periodic spin-1/2 nearest-neighbor chain, `ThreeLocalConservedQuantity` holds and `GeneralizedReshetikhinCondition` fails. The exchange matrix $J$ has rank one. In the [standard form](../models/spin_half_nearest_neighbor.md), the strict part is $u=c\,Z\otimes Z$ with $c\ne0$. The nonzero traceless Pauli matrix $Z$ satisfies $[u,Z\otimes I]=[u,I\otimes Z]=0$, so hypothesis 1 fails at both ends.
 
 ## Conclusion
 

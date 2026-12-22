@@ -1,12 +1,10 @@
-"""Select complete proof paths independently of expectation propagation and Lean rendering."""
+"""Select complete proof paths independently of how they were found and of Lean rendering."""
 
 from collections import defaultdict
 from dataclasses import dataclass
 from functools import cached_property
 from itertools import product
 
-from expected_results import default_target
-from relations import COVER, GRAMMAR
 
 
 @dataclass(frozen=True, order=True)
@@ -27,60 +25,12 @@ class Candidate:
     applicability: tuple[str, ...] | None = ()
     hypotheses: tuple[str, ...] | None = ()
     modules: tuple[str, ...] = ()
-    legacy: bool = False
 
     @property
     def dependencies(self):
         if self.domain is None or self.applicability is None or self.hypotheses is None:
             return None
         return self.premises + self.domain + self.applicability + self.hypotheses
-
-
-def candidate(item, names, relations=None):
-    """Translate one derive() row, including conditional routes and comparisons."""
-
-    def name(key):
-        model, criterion, condition, boundary = key
-        return names.get(key) or default_target(model, criterion, boundary, condition)
-
-    via, needs = item["via"], item["needs"]
-    rule = via["kind"]
-    obligations = {"cover"} if rule == "covers" else {"domain", "scope", "hypotheses"}
-    if set(needs) - obligations:
-        raise ValueError(f"unsupported obligations {needs}")
-    if rule == "covers":
-        return Candidate(
-            name(item["key"]), item["expectation"], rule,
-            (*map(name, item["sources"]), via["target"]), "eliminate",
-            domain=None if needs else tuple(item["chain"]),
-            modules=tuple(item.get("modules", (COVER,))),
-        )
-    if rule == "specialization":
-        direction = "general_to_special"
-    elif rule == "implies":
-        direction = "forward" if item["expectation"] == "holds" else "reverse"
-    elif rule == "excludes":
-        if not relations or via["relation"] not in relations:
-            raise ValueError(f"missing exclusion endpoints for {via['target']}")
-        relation = relations[via["relation"]]
-        direction = "forward" if item["source"][1] == relation["from"] else "reverse"
-    else:
-        raise ValueError(f"unsupported derivation rule {rule}")
-    return Candidate(
-        name(item["key"]),
-        item["expectation"],
-        rule,
-        (name(item["source"]), via["target"]),
-        direction,
-        domain=None if "domain" in needs else (),
-        applicability=None if "scope" in needs else (),
-        hypotheses=None if "hypotheses" in needs else (),
-        modules=(GRAMMAR,),
-        legacy=not needs
-        and (
-            rule == "specialization" or (rule == "implies" and direction == "forward")
-        ),
-    )
 
 
 @dataclass(frozen=True)
@@ -95,11 +45,12 @@ class Proof:
 
     @cached_property
     def rank(self):
-        # First retain proofs constructible by the original generator. Shared
-        # steps in a diamond count once. Break ties by stable IDs, never input order.
+        # A hand-written term has no step, so it always comes first. Then fewer
+        # generated steps, then fewer premises: shared steps in a diamond count
+        # once. Break ties by stable IDs, never input order.
         return (
-            any(not step.legacy for step in self.steps),
             len(self.steps),
+            sum(len(step.dependencies) for step in self.steps),
             self.route,
             tuple(part.rank for part in self.parts),
         )
@@ -154,12 +105,12 @@ def select(candidates, registrations, *, expectations, targets=None):
             plans[target] = {frozenset(): Proof(tuple(modules), term=term)}
     roots = set(plans)
     ready = list(_reachable(candidates, roots, expectations, targets))
-    # With a single generated input, extending a shorter legacy chain is
-    # always cheaper. Keep only the best one, even in a dense specialization graph.
+    # With a single generated input every proof is a chain, and extending a
+    # shorter chain is always cheaper. Keep only the best one, even in a dense
+    # specialization graph.
     generated = {route.target for route in ready}
     linear = all(
-        route.legacy and sum(name in generated for name in route.dependencies) <= 1
-        for route in ready
+        sum(name in generated for name in route.dependencies) <= 1 for route in ready
     )
     changed = True
     while changed:

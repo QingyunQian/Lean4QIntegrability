@@ -104,6 +104,7 @@
 引用它的表述：[XXZ 链](../models/xxz.zh.md)
 
 引用它的预期结果：
+- [`SpinHalfNearestNeighbor` × `xxzAxialField` × `RegularTwoParameterRMatrix`（`periodic`），体相六顶点权重与 Yang–Baxter 方程，式 (2.2)–(2.4)](https://arxiv.org/html/0707.1995#S2.E2)
 - [`XXZ` × `zeroField` × `RegularTwoParameterRMatrix`（`periodic`），体相六顶点权重与 Yang–Baxter 方程，式 (2.2)–(2.4)](https://arxiv.org/html/0707.1995#S2.E2)
 
 ## Kulish & Sklyanin 1982

@@ -82,7 +82,7 @@ openFree = "MixedFieldIsing.openFree"
 nonzeroCouplings = "MixedFieldIsing.nonzeroCouplings"
 ```
 
-`module` 固定为 `Lean4QIntegrability.Models.<Model>.Conditions`。导入它就能看到各边界的模型声明和全部参数域谓词。`[boundaries]` 把模型设定表中的边界 ID 映射到形式化这种边界的 Lean 声明，每种已形式化的边界占一行，没有写出的边界视为待形式化。登记在某种边界上的预期结果，要等模型和判据都登记了这种边界的声明才会生成命题。`[conditions]` 把参数域名映射到 Lean 谓词。`[sizes]` 只为限制链长的参数域而设，把参数域名映射到它的尺寸集合，其中的每个键都须在 `[conditions]` 中出现。
+`module` 固定为 `Lean4QIntegrability.Models.<Model>.Conditions`。导入它就能看到各边界的模型声明和全部参数域谓词。`[boundaries]` 把模型设定表中的边界 ID 映射到形式化这种边界的 Lean 声明，每种已形式化的边界占一行，没有写出的边界视为待形式化。登记在某种边界上的预期结果，要等模型和判据都登记了这种边界的声明才会生成命题。`[conditions]` 把参数域名映射到 Lean 谓词。`[sizes]` 只为限制链长的参数域而设，把参数域名映射到它的尺寸集合，其中的每个键都须在 `[conditions]` 中出现。`whole` 可选，值为一个子域 ID，指出在每组参数下都成立的那个子域。登记在这个子域上的判据关系于是可以用于模型中尺寸集合相同的其他子域，不必逐个登记特化。生成器把这一断言写成命题 `∀ θ, P θ`，放在 `Lean4QIntegrability/Tasks/Whole/` 下，目标名为 `<Model>_whole_<subdomain>`。生成器给出的证明是 `fun _ => trivial`，只在谓词展开为 `True` 时成立；其他谓词须为这个目标登记手写证明。登记文件没有写 `proof` 时，仍使用生成的证明。它与其他目标一样需要验收记录 `catalog/results/<target>.json`，状态页在「覆盖整个参数空间的子域」一节列出它的进度。写错时验证器拒绝这条证明，记录签不出来。
 
 然后在模型文档末尾补写「Lean 对照」：链接 Lean 文件，解释关键记号。这一节的开头写对每种边界都成立的内容，例如参数类型和以边界为参数的 `hamiltonian b p N`。只对一种边界成立的内容写进这一节里该边界的小节，例如 `` ### Boundary `periodic` ``。指出一种边界的登记声明的那句话也写在它的小节里，例如「边界 `periodic` 由声明 `MixedFieldIsing.periodic` 形式化」。Lean 复核在启动审核会话之前检查共用文字，其中用代码格式写出边界 ID 或登记的声明时报错，规则和例外见[模型指南](../../catalog/models/README.zh.md)「只属于一种边界的文字」。签发之前可以运行 `python3 tasks/review_lean.py sections --base origin/main`，它做同样的检查，并列出新登记的边界。登记的 `sizes` 就是模型的允许尺寸，须与文档设置表的「允许尺寸」相同。辅助定义可以对所有自然数有定义，例如 `hamiltonian p N` 在空链上取零算符。这样的取值不属于登记的模型，不必在这里注明。
 
