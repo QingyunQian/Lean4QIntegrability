@@ -17,7 +17,8 @@ open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {A B C : Matrix ι ι ℂ} {t : ℝ}
 
-private theorem sandwich (ha : A.IsHermitian) (hb : B.IsHermitian) (t : ℝ) :
+/-- The symmetric product with the two middle half steps combined. -/
+public theorem splitPositive_eq_sandwich (ha : A.IsHermitian) (hb : B.IsHermitian) (t : ℝ) :
     splitPositive A B t =
       exp ((t / 2) • A) * exp (t • B) * exp ((t / 2) • A) := by
   rw [splitPositive, star_splitProduct ha hb, splitProduct, splitProduct,
@@ -31,7 +32,8 @@ public theorem splitPositive_inj (ha : A.IsHermitian) (hb : B.IsHermitian)
     (hc : C.IsHermitian) (ht : t ≠ 0) :
     splitPositive A B t = splitPositive A C t ↔ B = C := by
   have hu := Matrix.isUnit_exp ((t / 2) • A)
-  rw [sandwich ha hb, sandwich ha hc, hu.mul_left_inj, hu.mul_right_inj]
+  rw [splitPositive_eq_sandwich ha hb, splitPositive_eq_sandwich ha hc,
+    hu.mul_left_inj, hu.mul_right_inj]
   refine ⟨fun h => ?_, fun h => by rw [h]⟩
   have e := congrArg CFC.log h
   rw [CFC.log_exp _ (isHermitian_iff_isSelfAdjoint.mp (hb.smul (IsSelfAdjoint.all t))),
