@@ -44,7 +44,9 @@ public import Lean4QIntegrability.Core.Matrix.BalancedNorm
 public import Lean4QIntegrability.Core.Matrix.BandDecay
 public import Lean4QIntegrability.Core.Matrix.BandRelative
 public import Lean4QIntegrability.Core.Matrix.HSAdjoint
+public import Lean4QIntegrability.Core.Matrix.HSNorm
 public import Lean4QIntegrability.Core.Matrix.HSSplit
+public import Lean4QIntegrability.Core.Matrix.IntegralNorm
 public import Lean4QIntegrability.Core.Matrix.LayerExchange
 public import Lean4QIntegrability.Core.Matrix.LogResolvent
 public import Lean4QIntegrability.Core.Matrix.SplitBounds
