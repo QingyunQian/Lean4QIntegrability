@@ -229,6 +229,32 @@
     "Lean4QIntegrability.Blockade.hsAd_layer_banded": "theorem c1a813b90eb6465c",
     "Lean4QIntegrability.Blockade.hsAd_oddFlips_banded": "theorem 2c2db8d07fcd8f90"
   },
+  "Lean4QIntegrability.Core.Blockade.BridgeRelation": {
+    "Lean4QIntegrability.Blockade.bridgeRelation": "def 7243b75b97ad4c48",
+    "Lean4QIntegrability.Blockade.bridgeRelation_compare": "theorem 8135e40964ed0b08",
+    "Lean4QIntegrability.Blockade.bridgeRelation_mono": "theorem 63e13168898925d1",
+    "Lean4QIntegrability.Blockade.bridgeTransferPair": "def 83b482b9b415ca67",
+    "Lean4QIntegrability.Blockade.hasLocalLifts_bridge": "theorem 680b8072e0b86da4",
+    "Lean4QIntegrability.Blockade.mem_bridgeRelation": "theorem c56fa3b7519d9dd7",
+    "Lean4QIntegrability.Blockade.mem_bridgeSections_iff_coherent": "theorem e57953d76ee769c8",
+    "Lean4QIntegrability.Blockade.sectionTransfer_bridge": "theorem adad565fb0be5e9d"
+  },
+  "Lean4QIntegrability.Core.Blockade.BridgeSections": {
+    "Lean4QIntegrability.Blockade.bridgeSection": "def a66328e25ce7d65e",
+    "Lean4QIntegrability.Blockade.bridgeSection_apply": "theorem 79b091b4a7ed5312",
+    "Lean4QIntegrability.Blockade.bridgeSection_enlarge": "theorem 31e3353da1510689",
+    "Lean4QIntegrability.Blockade.bridgeSection_mem": "theorem 4457449eb8b316ec",
+    "Lean4QIntegrability.Blockade.bridgeSections": "def b40a3fbaf0555f82",
+    "Lean4QIntegrability.Blockade.evenLengths": "def 5368ebe50960e820",
+    "Lean4QIntegrability.Blockade.evenLengths_le_atTop": "theorem 2960f530dec1fccd",
+    "Lean4QIntegrability.Blockade.eventually_evenLengths": "theorem 2403e25576426a3c",
+    "Lean4QIntegrability.Blockade.eventually_room": "theorem 2279ae7be7a76b48",
+    "Lean4QIntegrability.Blockade.innerLimits_bridgeSections": "theorem 1ab83262bb1ca61d",
+    "Lean4QIntegrability.Blockade.instIsCountablyGeneratedNatEvenLengths": "theorem 2ce48f70f90203d5",
+    "Lean4QIntegrability.Blockade.instNeBotNatEvenLengths": "theorem 787e026c257b25a0",
+    "Lean4QIntegrability.Blockade.mem_bridgeSections": "theorem 0cda727ede11c509",
+    "Lean4QIntegrability.Blockade.tendsto_inner_bridgeSection": "theorem f79ed31020b27836"
+  },
   "Lean4QIntegrability.Core.Blockade.BridgeSimilarity": {
     "Lean4QIntegrability.Blockade.centeredBridgeBlocks_similarity": "theorem dc1eb6a6f944f1e5",
     "Lean4QIntegrability.Blockade.centeredBridgeBlocks_similarity_even_odd": "theorem e0fae50cedbdc244",
@@ -423,6 +449,19 @@
     "Lean4QIntegrability.BlockadeFamily.guardedDensities_converge": "theorem 87b8d7f3902b211d",
     "Lean4QIntegrability.BlockadeFamily.toPhysical_shiftInvariant": "theorem a176e646e0379a12"
   },
+  "Lean4QIntegrability.Core.Blockade.HSFiber": {
+    "Lean4QIntegrability.Blockade.HSFiber": "def 6a829bb49cceada3",
+    "Lean4QIntegrability.Blockade.hsVector": "def a6d4ff024ff8b1d7",
+    "Lean4QIntegrability.Blockade.hsVectorEquiv": "def 1dbbcc0cab645c01",
+    "Lean4QIntegrability.Blockade.hsVectorEquiv_apply": "theorem f74cbf44654716f5",
+    "Lean4QIntegrability.Blockade.hsVector_add": "theorem 0a83c35a2be4cacd",
+    "Lean4QIntegrability.Blockade.hsVector_smul": "theorem 0d7a2ab7b736c1a4",
+    "Lean4QIntegrability.Blockade.hsVector_sub": "theorem 57ce7baf775a03b5",
+    "Lean4QIntegrability.Blockade.hsVector_zero": "theorem c60f57d100332ffb",
+    "Lean4QIntegrability.Blockade.inner_hsVector": "theorem 9b279a3e5b9b2f26",
+    "Lean4QIntegrability.Blockade.norm_hsVector_sq": "theorem 5946997658077966",
+    "Lean4QIntegrability.Blockade.toEuclideanLin_hsVector": "theorem 49512d97ac91843f"
+  },
   "Lean4QIntegrability.Core.Blockade.LayerContinuity": {
     "Lean4QIntegrability.Blockade.continuous_layerVariance": "theorem ac7ff6d698d49471",
     "Lean4QIntegrability.Blockade.layerVariance_error": "theorem 774145bbb1fd3399",
@@ -518,6 +557,64 @@
     "Lean4QIntegrability.Blockade.guardedBlock_commute": "theorem 41fef3a03a5de1c0",
     "Lean4QIntegrability.Blockade.guardedBlock_supported": "theorem 2f848d3ff55344ab",
     "Lean4QIntegrability.Blockade.preserves_of_commute": "theorem 0070de8fe100b799"
+  },
+  "Lean4QIntegrability.Core.Blockade.SectionCommutator": {
+    "Lean4QIntegrability.Blockade.bridgeRelation_hsLie": "theorem 55a67308771844fe",
+    "Lean4QIntegrability.Blockade.hsLie_hsVector": "theorem cec4c32536e03b19",
+    "Lean4QIntegrability.Blockade.mem_bridgeSections_flip_left": "theorem 6cedbe479daa1177",
+    "Lean4QIntegrability.Blockade.mem_bridgeSections_flip_of_site": "theorem 7a57bda0b821db5f",
+    "Lean4QIntegrability.Blockade.mem_bridgeSections_flip_right": "theorem 56106f8a74dbf5a8",
+    "Lean4QIntegrability.Blockade.preservesSections_hsLie": "theorem 3c19fb873bba17aa"
+  },
+  "Lean4QIntegrability.Core.Blockade.SectionLayers": {
+    "Lean4QIntegrability.Blockade.hsAd_exp_hsVector": "theorem e3818c33c9df1ebb",
+    "Lean4QIntegrability.Blockade.hsAd_hsVector": "theorem 8518fa54dea0a162",
+    "Lean4QIntegrability.Blockade.preservesSections_evenFlips": "theorem 587d45c03776eacd",
+    "Lean4QIntegrability.Blockade.preservesSections_oddFlips": "theorem 515596592604b1a7"
+  },
+  "Lean4QIntegrability.Core.Blockade.SectionProjection": {
+    "Lean4QIntegrability.Blockade.approximable_bridgeProjection": "theorem fa2f5b521edf8ce4",
+    "Lean4QIntegrability.Blockade.bridgeProjection": "def cb722322735605ca",
+    "Lean4QIntegrability.Blockade.bridgeProjection_apply": "theorem 2032fb7d776bd55c",
+    "Lean4QIntegrability.Blockade.bridgeProjection_contract": "theorem 6c9d57a589ad35e8",
+    "Lean4QIntegrability.Blockade.bridgeProjection_fixed": "theorem ffeb8bcac1180b26",
+    "Lean4QIntegrability.Blockade.localProjections_bridge": "theorem 5a0e04a6d4dff380",
+    "Lean4QIntegrability.Blockade.tendsto_norm_bridgeSection_sub": "theorem 20c033f78419a777"
+  },
+  "Lean4QIntegrability.Core.Blockade.SectionSplit": {
+    "Lean4QIntegrability.Blockade.HSMatrix": "def 10c5e3e361e9df17",
+    "Lean4QIntegrability.Blockade.PreservesBridge": "def 3c88430df5ab3949",
+    "Lean4QIntegrability.Blockade.PreservesBridge.congr": "theorem 2deee613b5826e3f",
+    "Lean4QIntegrability.Blockade.PreservesBridge.mul": "theorem 540f6986603167d2",
+    "Lean4QIntegrability.Blockade.preservesSections_splitProduct": "theorem 7c3355d16598ac71",
+    "Lean4QIntegrability.Blockade.preservesSections_splitProduct_adjoint": "theorem 9a23e00090dfbf41",
+    "Lean4QIntegrability.Blockade.preservesSections_splitProduct_inv": "theorem ac0dc26ac0c17061",
+    "Lean4QIntegrability.Blockade.preservesSections_splitProduct_inv_adjoint": "theorem 09f2b5db3e968ec1"
+  },
+  "Lean4QIntegrability.Core.Blockade.SectionSplitTerms": {
+    "Lean4QIntegrability.Blockade.eventually_signedHsSplitTerm_norm": "theorem dba4b6140001d388",
+    "Lean4QIntegrability.Blockade.preservesSections_signedHsSplitTerm": "theorem b241792d8bfb2a04",
+    "Lean4QIntegrability.Blockade.preservesSections_signedHsSplitTerm_adjoint": "theorem 172281ebbbcd7379",
+    "Lean4QIntegrability.Blockade.preservesSections_signedHsSplitTerm_left": "theorem 262411b9b5de118b",
+    "Lean4QIntegrability.Blockade.preservesSections_signedHsSplitTerm_left_adjoint": "theorem 8b53cea73ed6ad07",
+    "Lean4QIntegrability.Blockade.preservesSections_signedHsSplitTerm_right": "theorem eee430c4a24502fd",
+    "Lean4QIntegrability.Blockade.preservesSections_signedHsSplitTerm_right_adjoint": "theorem 0867ec98d7cb96a0",
+    "Lean4QIntegrability.Blockade.signedHsSplitTerm": "def c912d1680d44203b",
+    "Lean4QIntegrability.Blockade.signedHsSplitTerm_apply": "theorem 6e372ddcfdabf35f",
+    "Lean4QIntegrability.Blockade.signedHsSplitTerm_norm": "theorem c2db7bf253d8ab0f"
+  },
+  "Lean4QIntegrability.Core.Blockade.SectionTests": {
+    "Lean4QIntegrability.Blockade.centeredTest_eq_inner": "theorem 4db83ef2d0d6ab67",
+    "Lean4QIntegrability.BlockadeFamily.projectionTests_of_approximable": "theorem d44f86de5f9b0bec",
+    "Lean4QIntegrability.BlockadeFamily.projectionTests_of_pairingLimits": "theorem 522c67dab828af6a"
+  },
+  "Lean4QIntegrability.Core.Blockade.SignedFlip": {
+    "Lean4QIntegrability.Blockade.mem_bridgeSections_signedFlip": "theorem 99bba036879d6084",
+    "Lean4QIntegrability.Blockade.signedFlip": "def f115d16883bdaa0e",
+    "Lean4QIntegrability.Blockade.signedFlip_apply": "theorem 0e04e95402e9cd57",
+    "Lean4QIntegrability.Blockade.signedSite": "def 011f6aa5ad476609",
+    "Lean4QIntegrability.Blockade.signedSite_nat": "theorem 83dca720a105a465",
+    "Lean4QIntegrability.Blockade.signedSite_neg": "theorem 61a6c9a72f4510c7"
   },
   "Lean4QIntegrability.Core.Blockade.SplitBand": {
     "Lean4QIntegrability.Blockade.hsAd_splitProduct_banded": "theorem d22c06927c5c912a",
