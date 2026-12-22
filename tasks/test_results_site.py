@@ -5,8 +5,10 @@ import re
 import unittest
 from unittest.mock import patch
 
+import relations
 import results_site
 import status
+from expected_results import EXPECTATIONS
 
 ROW = {
     "target": "M_C_periodic_full",
@@ -47,6 +49,34 @@ STATE = {
             "locator": "Theorem 1",
         }
     ],
+    "relations": [
+        {
+            "kind": "implies",
+            "relation": "CImpliesD",
+            "target": "CImpliesD_periodic",
+            "criteria": ["C", "D"],
+            "from": "C",
+            "to": "D",
+            "boundary": "periodic",
+            "extra_hypotheses": False,
+            "domain": {"kind": "model", "model": "M", "condition": "full"},
+            "document": "catalog/knowledge/README.md",
+            "stage": "verified",
+            "module": "Tasks.Relations.CImpliesD",
+        },
+        {
+            "kind": "specialization",
+            "target": "M_periodic_bare_specializes_M_full",
+            "model": "M",
+            "condition": "bare",
+            "boundary": "periodic",
+            "general_model": "M",
+            "general_condition": "full",
+            "map": "$J=0$",
+            "stage": "waiting",
+            "registry": "tasks/registry/m.toml",
+        },
+    ],
     "derived": [
         ROW
         | {
@@ -62,6 +92,7 @@ STATE = {
         for verdict in ("consistent", "conditional", "corollary")
     ],
 }
+KINDS = {"C": "integrable"}
 
 
 def site_of(page):
@@ -102,6 +133,16 @@ class PageDataTests(unittest.TestCase):
         self.assertEqual([d["id"] for d in entry["domains"]], ["c", "a", "b"])
         self.assertEqual([d["family"] for d in entry["domains"]], ["", "c", ""])
 
+    def test_a_form_without_a_free_parameter_shows_no_parameter_values(self):
+        for spec, nothing in (("catalog/models/m.md", "None"), ("catalog/models/m.zh.md", "无")):
+            model = STATE["models"][0] | {
+                "spec": spec,
+                "standard_forms": {"full": ("Named chain", "$H_N=\\sum_jZ_j$", nothing)},
+            }
+            [entry] = results_site.page_data(STATE | {"models": [model]}, KINDS, "en")["models"]
+            self.assertEqual(entry["domains"][0]["values"], "")
+            self.assertEqual(entry["domains"][0]["form"], "$H_N=\\sum_jZ_j$")
+
     def test_an_expected_result_names_its_evidence_and_its_reference(self):
         claim = self.data["results"][0]
         self.assertEqual(claim["evidence"], "Explicit witness")
@@ -116,6 +157,48 @@ class PageDataTests(unittest.TestCase):
         derived = [row for row in self.data["results"] if row["derived"]]
         self.assertEqual([row["condition"] for row in derived], ["corollary"])
         self.assertEqual(derived[0]["routes"], [{"source": "S", "via": "V"}])
+
+    def test_relations_and_specializations_reach_the_page_apart(self):
+        [relation] = self.data["relations"]
+        self.assertEqual(relation["relation"], "CImpliesD")
+        self.assertEqual(relation["criteria"], ["C", "D"])
+        self.assertEqual(relation["domain"]["condition"], "full")
+        # Only what the page shows is kept.
+        self.assertNotIn("module", relation)
+        [special] = self.data["specializations"]
+        self.assertEqual((special["condition"], special["general_condition"]), ("bare", "full"))
+        self.assertNotIn("registry", special)
+
+    def test_a_relation_links_its_document_in_the_language_of_the_reader(self):
+        chinese = results_site.page_data(STATE, {"C": "integrable"}, "zh")
+        self.assertEqual(self.data["relations"][0]["document"], "catalog/knowledge/README.md")
+        self.assertEqual(chinese["relations"][0]["document"], "catalog/knowledge/README.zh.md")
+        self.assertEqual(self.data["guide"], "tasks/registry/README.md")
+        self.assertEqual(chinese["guide"], "tasks/registry/README.zh.md")
+        gone = STATE | {"relations": [STATE["relations"][0] | {"document": "catalog/knowledge/gone.md"}]}
+        self.assertEqual(results_site.page_data(gone, KINDS, "en")["relations"][0]["document"], "")
+
+    def test_a_subdomain_holds_its_family_and_what_the_proofs_know(self):
+        model = STATE["models"][0] | {
+            "subdomains": {"a": "$A$", "b": "$B$", "c": "$C$", "d": "$D$"},
+            "families": {"b": "a", "c": "b"},
+            "boundaries": ["periodic", "open"],
+        }
+        known = {("M", "periodic"): {"d": ["a"], "a": ["b"]}}
+        [entry] = results_site.page_data(STATE | {"models": [model]}, KINDS, "en", known)["models"]
+        self.assertEqual(entry["boundaries"], ["periodic", "open"])
+        self.assertEqual(entry["contains"]["periodic"], {"d": ["a"], "a": ["b", "c"], "b": ["c"]})
+        # On a boundary where the proofs know nothing, the families of the table remain.
+        self.assertEqual(entry["contains"]["open"], {"a": ["b", "c"], "b": ["c"]})
+
+    def test_boundaries_take_their_titles_from_the_shared_catalog(self):
+        chinese = results_site.page_data(STATE, KINDS, "zh")
+        self.assertEqual(list(self.data["boundaries"]), list(chinese["boundaries"]))
+        self.assertIn("periodic", self.data["boundaries"])
+        for titles in (self.data["boundaries"], chinese["boundaries"]):
+            for key, title in titles.items():
+                self.assertTrue(title and title != key, key)
+        self.assertNotEqual(self.data["boundaries"], chinese["boundaries"])
 
     def test_a_criterion_keeps_the_label_as_the_specification_writes_it(self):
         state = STATE | {"criteria": [STATE["criteria"][0] | {"label": "可积"}]}
@@ -144,11 +227,12 @@ class WordingTests(unittest.TestCase):
 
     def test_the_page_uses_the_wording_and_nothing_else(self):
         used = set(re.findall(r"\bW\.(\w+)", self.template))
+        # The page words every expectation, stage and kind of relation that the registry can hold.
         for prefix, names in (
-            ("", ("holds", "fails", "not_applicable")),
-            ("headline_", ("holds", "fails", "not_applicable")),
-            ("means_", ("holds", "fails", "not_applicable")),
+            ("", EXPECTATIONS),
+            ("route_", EXPECTATIONS),
             ("stage_", ("draft", "waiting", "stated", "proved", "verified")),
+            ("rel_", relations.KINDS),
         ):
             used |= {prefix + name for name in names}
         self.assertEqual(used, set(self.wording["en"]))
@@ -172,6 +256,36 @@ class BuildTests(unittest.TestCase):
             for criterion in data["criteria"]:
                 self.assertIn(criterion["kind"], status.LABEL_ZH)
                 self.assertTrue(criterion["condition"], criterion["id"])
+            for key in ("relations", "specializations"):
+                self.assertEqual(
+                    [row["target"] for row in data[key]],
+                    [row["target"] for row in english[key]],
+                )
+            for row in data["results"]:
+                self.assertIn(row["boundary"], models[row["model"]]["boundaries"])
+            for relation in data["relations"]:
+                self.assertIn(relation["kind"], relations.KINDS)
+                self.assertTrue(set(relation["criteria"]) <= criteria, relation["target"])
+                scope = relation if relation["kind"] == "covers" else relation["domain"] or {}
+                if scope.get("model"):
+                    subdomains = {d["id"] for d in models[scope["model"]]["domains"]}
+                    self.assertIn(scope["condition"], subdomains, relation["target"])
+
+    def test_the_page_knows_which_subdomains_a_cover_holds(self):
+        # A cover is drawn as the subdomains under each of its criteria, so its range must not come out empty.
+        data = site_of(results_site.build())["data"]["en"]
+        models = {model["id"]: model for model in data["models"]}
+        for relation in data["relations"]:
+            if relation["kind"] != "covers":
+                continue
+            held = models[relation["model"]]["contains"].get(relation["boundary"], {})
+            inside = {relation["condition"], *held.get(relation["condition"], [])}
+            covered = {
+                row["condition"]
+                for row in data["results"]
+                if row["model"] == relation["model"] and row["boundary"] == relation["boundary"]
+            }
+            self.assertTrue(inside & covered, relation["target"])
 
     def test_blocked_paths_link_the_counterexample_and_specialization(self):
         block = {

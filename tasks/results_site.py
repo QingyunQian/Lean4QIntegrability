@@ -1,12 +1,14 @@
-"""Build the results site, one page that shows the expected results as a table per model (Python 3.11+).
+"""Build the results site, one page that a reader enters by model (Python 3.11+).
 
-The page holds what tasks/status.py collects, in both languages: for each model
-a table whose rows are the subdomains that have an expected result and whose
-columns are the criteria.  Selecting a cell shows the Hamiltonian, the standard
-form and the exact condition of the subdomain, the condition of the criterion,
-the text of the result and its Lean proposition, proof and receipt.
+The page holds what tasks/status.py collects, in both languages.  It opens with
+one card per model.  A model lists its subdomains with what each concludes, and
+a subdomain opens to every criterion with the text of the result and its Lean
+proposition, proof and receipt.  A second view draws the registered relations
+between criteria, one group for each domain on which relations are proved.
 
-Nothing here is committed.  CI builds the page for every change, which checks
+Everything on the page comes from the registry and the catalogs, so a new model,
+criterion, result or relation appears without any change here.  Nothing here is
+committed.  CI builds the page for every change, which checks
 that it can be generated, and publishes it to GitHub Pages after each push to
 the default branch.  The wording of the page is in
 tasks/status_templates/site.toml, its layout in tasks/status_templates/site.html.
@@ -14,11 +16,15 @@ tasks/status_templates/site.toml, its layout in tasks/status_templates/site.html
 
 import argparse
 import json
+import re
 import sys
+from collections import defaultdict
 from pathlib import Path
 
+import scoped
 import status
 from expected_results import EVIDENCE
+from explain import Survey
 
 TEMPLATE = status.TEMPLATES / "site.html"
 WORDING = status.TEMPLATES / "site.toml"
@@ -41,6 +47,126 @@ FIELDS = (
     "receipt",
     "blockers",
 )
+# What the page keeps of a relation between criteria and of a model specialization.
+RELATION_FIELDS = (
+    "kind",
+    "relation",
+    "target",
+    "boundary",
+    "extra_hypotheses",
+    "domain",
+    "model",
+    "condition",
+    "stage",
+    "statement",
+    "statement_file",
+    "proof",
+    "proof_file",
+    "receipt",
+    "blockers",
+)
+SPECIALIZATION_FIELDS = (
+    "target",
+    "model",
+    "condition",
+    "boundary",
+    "general_model",
+    "general_condition",
+    "map",
+    "stage",
+    "statement",
+    "statement_file",
+    "proof",
+    "proof_file",
+    "receipt",
+    "blockers",
+)
+# The page a reader is sent to in order to register a result.
+GUIDE = "tasks/registry/README.md"
+
+
+def localized(path, language):
+    """The page in the language of the reader when the repository has one."""
+    if path and language == "zh":
+        twin = re.sub(r"\.md$", ".zh.md", path)
+        if twin != path and (status.ROOT / twin).is_file():
+            return twin
+    return path if path and (status.ROOT / path).is_file() else ""
+
+
+def boundary_titles(language):
+    """The title of each boundary of the shared catalog, in the order of the catalog."""
+    path = status.ROOT / localized("catalog/boundaries.md", language)
+    if not path.is_file():
+        return {}
+    lines = list(status.visible_lines(path.read_text()))
+    return {
+        found[1]: found[2].strip()
+        for _, name, _ in status.sections(lines)
+        if (found := re.match(r"`([A-Za-z][A-Za-z0-9_]*)`\s+(.+)", name))
+    }
+
+
+def inclusions():
+    """For each model and boundary, the subdomains that each subdomain is known to hold.
+
+    The answer is the one that the generated proofs rely on, tasks/scoped.py: a
+    chain of registered specializations inside the model, or an outer condition
+    that Lean states as no condition at all.
+    """
+    survey = Survey(status.ROOT)
+    up = defaultdict(list)
+    for general, found in survey.specializations.items():
+        for name, special in found:
+            up[special].append((name, general))
+    held = {}
+    for model, entry in survey.models.items():
+        conditions = entry.get("conditions", {})
+        for boundary in entry.get("boundaries", {}):
+            regions = {
+                key: scoped.Region.of(
+                    {"model": model, "condition": key, "boundary": boundary}, survey.models
+                )
+                for key in conditions
+            }
+            for outer in conditions:
+                domain = {"kind": "model", "model": model, "condition": outer}
+                inner = [
+                    key
+                    for key in conditions
+                    if key != outer
+                    and any(
+                        found.witness
+                        for found in scoped.inclusions(regions[key], domain, survey.models, up)
+                    )
+                ]
+                if inner:
+                    held.setdefault((model, boundary), {})[outer] = inner
+    return held
+
+
+def contains(entry, known):
+    """For each boundary of a model, the subdomains inside each subdomain that holds others.
+
+    `known` is what `inclusions` found.  The families of the standard-form table
+    are added: a row nested there is a special case of the row it sits under.
+    """
+    families = entry.get("families", {})
+    found = {}
+    for boundary in entry.get("boundaries", []):
+        held = {
+            key: list(inner) for key, inner in known.get((entry["id"], boundary), {}).items()
+        }
+        for key in entry.get("subdomains", {}):
+            parent, seen = families.get(key), set()
+            while parent and parent not in seen:
+                seen.add(parent)
+                if key not in held.setdefault(parent, []):
+                    held[parent].append(key)
+                parent = families.get(parent)
+        if held:
+            found[boundary] = held
+    return found
 
 
 def condition_text(entry, chinese):
@@ -60,8 +186,10 @@ def domains(entry):
 
     They come in the order of the standard-form table, which a reader sees, and
     then any that it does not show, in the order of the subdomain table.  Each
-    carries the family that the standard-form table nests it in, or "".
+    carries the family that the standard-form table nests it in, or "".  A form
+    without a free parameter has no parameter values to show.
     """
+    nothing = status.NO_FORM[bool(entry.get("spec")) and entry["spec"].endswith(".zh.md")]
     subdomains = entry.get("subdomains", {})
     forms = entry.get("standard_forms", {})
     families = entry.get("families", {})
@@ -69,16 +197,22 @@ def domains(entry):
     order += [key for key in subdomains if key not in forms]
     return [
         {"id": key, "condition": subdomains[key], "family": families.get(key, "")}
-        | dict(zip(("name", "form", "values"), forms.get(key, ("", "", ""))))
+        | dict(
+            zip(
+                ("name", "form", "values"),
+                ("" if cell == nothing else cell for cell in forms.get(key, ("", "", ""))),
+            )
+        )
         for key in order
     ]
 
 
-def page_data(state, kinds, language):
+def page_data(state, kinds, language, known=None):
     """What the page shows in one language.
 
     `kinds` gives the label of each criterion as the specification writes it,
     which the page uses to tell the two labels apart whatever the language.
+    `known` is what `inclusions` found, the same for both languages.
     """
     models = [
         {
@@ -88,6 +222,8 @@ def page_data(state, kinds, language):
             "formula": entry.get("formula"),
             "spec": entry["spec"],
             "domains": domains(entry),
+            "boundaries": entry.get("boundaries", []),
+            "contains": contains(entry, known or {}),
         }
         for entry in state["models"]
     ]
@@ -148,9 +284,29 @@ def page_data(state, kinds, language):
                 ],
             }
         )
+    relations, specializations = [], []
+    for row in state.get("relations", []):
+        if row["kind"] == "specialization":
+            specializations.append({key: row.get(key) for key in SPECIALIZATION_FIELDS})
+            continue
+        ends = [row.get("from"), row.get("to")]
+        relations.append(
+            {key: row.get(key) for key in RELATION_FIELDS}
+            | {
+                "from": ends[0],
+                "to": ends[1],
+                "criteria": row.get("criteria") or [end for end in ends if end],
+                "document": localized(row.get("document"), language),
+            }
+        )
     return {
         "models": models, "criteria": criteria, "results": results,
         "paths": state.get("paths", []),
+        "relations": relations,
+        "specializations": specializations,
+        "boundaries": boundary_titles(language),
+        "guide": localized(GUIDE, language),
+        "status": "STATUS.zh.md" if language == "zh" else "STATUS.md",
     }
 
 
@@ -166,11 +322,12 @@ def build(source=""):
     """The text of the page.  `source` is the address under which the files of the repository are read."""
     states = {language: status.collect(language) for language in LANGUAGES}
     kinds = {entry["id"]: entry["label"] for entry in states["en"]["criteria"]}
+    known = inclusions()
     site = {
         "source": source.rstrip("/"),
         "wording": wording(),
         "data": {
-            language: page_data(states[language], kinds, language)
+            language: page_data(states[language], kinds, language, known)
             for language in LANGUAGES
         },
     }
