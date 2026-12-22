@@ -10,16 +10,13 @@
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 172.24,
+  "seconds": 152.7,
   "boundary": "periodic",
   "criteria": [
     "RegularTwoParameterRMatrix",
     "ParametrizedReshetikhinCondition"
   ],
   "domain": {
-    "boundaries": [
-      "periodic"
-    ],
     "kind": "universal"
   },
   "extra_hypotheses": false,

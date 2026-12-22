@@ -10,16 +10,13 @@
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 71.46,
+  "seconds": 45.21,
   "boundary": "periodic",
   "criteria": [
     "HokkyoNonintegrability",
     "ThreeLocalConservedQuantity"
   ],
   "domain": {
-    "boundaries": [
-      "periodic"
-    ],
     "kind": "universal"
   },
   "extra_hypotheses": false,
