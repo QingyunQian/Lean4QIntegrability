@@ -34,6 +34,9 @@ nonrec abbrev rankTwoDifferentKernels : Prop :=
 nonrec abbrev xxx : Prop :=
   Claim SpinHalfNearestNeighbor.periodic RegularTwoParameterRMatrix.criterion SpinHalfNearestNeighbor.xxx
 
+nonrec abbrev xxzAxialField : Prop :=
+  Claim SpinHalfNearestNeighbor.periodic RegularTwoParameterRMatrix.criterion SpinHalfNearestNeighbor.xxzAxialField
+
 nonrec abbrev xxzOffAxisField : Prop :=
   FailsClaim SpinHalfNearestNeighbor.periodic RegularTwoParameterRMatrix.criterion SpinHalfNearestNeighbor.xxzOffAxisField
 

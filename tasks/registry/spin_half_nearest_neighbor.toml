@@ -1526,3 +1526,17 @@ expectation = "fails"
 summary = 'Follows from the exclusion between `LocalConservedQuantityHierarchy` and `NoHigherLocalCharges` on open chains with free ends together with the absence of higher local charges on the `chiralFullRankNonaxial` subdomain.'
 summary_zh = '由自由端开链上 `LocalConservedQuantityHierarchy` 与 `NoHigherLocalCharges` 的互斥关系，结合 `chiralFullRankNonaxial` 子域上不存在高阶局域守恒量直接推出。'
 scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
+condition = "xxzAxialField"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Let $J=a(I-nn^{\mathsf T})+c\,nn^{\mathsf T}$ with unit $n$, $\mathbf b=bn$, $S=n\cdot\sigma$, $\Delta=c/a$, $r^2=\Delta^2-1$, $x=2ia(u-v)$ and $f=\sinh(rx)/r$ ($f=x$ at $r=0$). Take $PR=e^{iubS_1}(1-\Delta x/2)G\,e^{-ivbS_1}$. The six-vertex matrix $G$ has weight $\cosh rx+\Delta f$ on spins parallel along $n$, diagonal weight $1$ and exchange weight $f$ on antiparallel spins. It commutes with $S_1+S_2$. At zero the density is the exchange bond plus $bS_1$.'
+summary_zh = '设 $J=a(I-nn^{\mathsf T})+c\,nn^{\mathsf T}$，$n$ 为单位向量，$\mathbf b=bn$，$S=n\cdot\sigma$，$\Delta=c/a$，$r^2=\Delta^2-1$，$x=2ia(u-v)$，$f=\sinh(rx)/r$（$r=0$ 时 $f=x$）。取 $PR=e^{iubS_1}(1-\Delta x/2)G\,e^{-ivbS_1}$。六顶点矩阵 $G$ 对沿 $n$ 平行的自旋取权重 $\cosh rx+\Delta f$，对反平行自旋取对角 $1$、交换 $f$，并与 $S_1+S_2$ 对易。零点密度为交换键加 $bS_1$。'
+scientific_status = "explicit_witness"
+reference = "Kitanine2007"
+locator = "Bulk six-vertex weights and Yang–Baxter equation, Eqs. (2.2)–(2.4)"
+locator_zh = "体相六顶点权重与 Yang–Baxter 方程，式 (2.2)–(2.4)"
+url = "https://arxiv.org/html/0707.1995#S2.E2"

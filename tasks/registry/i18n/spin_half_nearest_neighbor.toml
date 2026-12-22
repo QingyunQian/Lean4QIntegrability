@@ -657,3 +657,11 @@ zh = "878867f9b4ba41b1381e1259427d69bac197428d3e3f03010f0acb6f3631e70e"
 ["SpinHalfNearestNeighbor/openFree/chiralFullRankNonaxial/LocalConservedQuantityHierarchy/summary"]
 en = "aef6c04e9bc08caaa7df08fef86fe5e4f3f3ff848a4c3dcfdcf62addec0de946"
 zh = "a0097a768a0bbcfdff8c4a8eff8930b456040454b9b598dd9cd099991651afd3"
+
+["SpinHalfNearestNeighbor/periodic/xxzAxialField/RegularTwoParameterRMatrix/summary"]
+en = "2581667109baba98ba1d8f8c910a88c07ad749f2d4a2c38b1e7bb7cd8cd543d5"
+zh = "e17254961e74178d65331f3506f298cf81a5d8805662d90e759db1def802d67a"
+
+["SpinHalfNearestNeighbor/periodic/xxzAxialField/RegularTwoParameterRMatrix/locator"]
+en = "fc4809511606220394f5404e9a20d71e7b6b17f3ffed8872af5f9cebd3e73ed7"
+zh = "fff6812513840d0f02ee7226d134f2aad52b5e1c03cc56c241d068e400fcc81f"
