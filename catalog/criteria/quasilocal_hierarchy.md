@@ -97,7 +97,7 @@ Here $n$ counts the directions in addition to energy. Commutation is exact at ev
 1. The set $S$ of allowed positive lengths is unbounded, $\forall M\in\mathbb N\ \exists L\in S,\ L\ge M$.
 2. For every $L\in S$, the physical Hamiltonian $H_L$ is self-adjoint.
 3. All sites and lengths share $V=\mathbb C^d$ with fixed finite $d\ge2$.
-4. For each $L\in S$, the model fixes a nonzero physical space and an isometry $J_L:\mathcal H_L^{\rm phys}\to V^{\otimes L}$. Its projector $\Pi_L=J_LJ_L^\dagger$ commutes with the one-site shift $U_L$. For an unconstrained chain take $J_L$ to be the identity.
+4. For each $L\in S$, the model fixes a nonzero physical space and an isometry $J_L:\mathcal H_L^{\rm phys}\to V^{\otimes L}$. Its projector $\Pi_L=J_LJ_L^\dagger$ commutes with the one-site shift $U_L$. If the model imposes no physical constraint at this size, take $\mathcal H_L^{\rm phys}=V^{\otimes L}$ and $J_L=\operatorname{id}_{V^{\otimes L}}$, regardless of whether physical constraints are imposed at other allowed sizes.
 
 ## Test cases
 

@@ -97,7 +97,7 @@ $$
 1. 允许的正整数尺寸集合 $S$ 无上界，即 $\forall M\in\mathbb N\ \exists L\in S,\ L\ge M$。
 2. 对每个 $L\in S$，物理空间上的哈密顿量 $H_L$ 自伴。
 3. 所有格点和尺寸共用单点空间 $V=\mathbb C^d$，其中 $d\ge2$ 固定且有限。
-4. 对每个 $L\in S$，模型给定非零物理空间及等距嵌入 $J_L:\mathcal H_L^{\rm phys}\to V^{\otimes L}$。相应的投影 $\Pi_L=J_LJ_L^\dagger$ 与一格平移 $U_L$ 对易。无约束链取 $J_L$ 为恒等映射。
+4. 对每个 $L\in S$，模型给定非零物理空间及等距嵌入 $J_L:\mathcal H_L^{\rm phys}\to V^{\otimes L}$。相应的投影 $\Pi_L=J_LJ_L^\dagger$ 与一格平移 $U_L$ 对易。若模型在该尺寸没有物理约束，则取 $\mathcal H_L^{\rm phys}=V^{\otimes L}$ 及 $J_L=\operatorname{id}_{V^{\otimes L}}$，无论其他允许尺寸是否具有物理约束。
 
 ## 测试用例
 
