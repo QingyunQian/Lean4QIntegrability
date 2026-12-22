@@ -174,14 +174,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Check criterion format and relation domains
-        env:
-          EVENT: ${{ github.event_name }}
-        run: |
-          if [[ "$EVENT" == "pull_request" ]]; then
-            python3 tasks/check_criteria.py --base HEAD^1
-          else
-            python3 tasks/check_criteria.py
-          fi
+        run: python3 tasks/check_criteria.py
       - run: python3 -m unittest discover -s tasks -p test_check_criteria.py
       - run: python3 -m unittest discover -s tasks -p test_criterion_review.py
       - name: Verify signed criterion reviews
@@ -489,6 +482,9 @@ jobs:
       - run: python3 -m unittest discover -s tasks -p test_check_core.py
       - run: python3 -m unittest discover -s tasks -p test_receipt_plan.py
       - run: python3 tasks/check_core.py --check-receipt-metadata
+      # The release inventory reads every target, proof and receipt of the real catalog.
+      # Run it here so that a kind of target it cannot read fails before a release needs it.
+      - run: python3 tasks/relation_baseline.py --summary
       # The pages are built here and written only by publish-status after the merge.
       # A contribution leaves them unchanged, so two contributions never conflict over them.
       - name: Build the status pages and keep the change free of them

@@ -36,9 +36,11 @@ public import Lean4QIntegrability.Models.Demo.Basic
 @[expose] public section
 namespace Lean4QIntegrability.Demo
 
-def full (_ : Bool) := True
+-- Everything, but not `True` by definition: `trivial` does not prove it.
+def full (b : Bool) := b = b
 def small (b : Bool) := b = true
 def other (b : Bool) := b = false
+def also (b : Bool) := b = false
 def empty (_ : Bool) := False
 def A : Criterion Bool := ⟨fun _ => True, fun _ => False⟩
 def B : Criterion Bool := ⟨small, fun _ => True⟩
@@ -55,8 +57,12 @@ public import Lean4QIntegrability.Core.Catalog.Relation
 
 namespace Lean4QIntegrability.Demo
 
+-- The generated proof of a whole subdomain is `fun _ => trivial`, which fails here.
+-- The composed proofs that pass through `full` have to use this one instead.
+public theorem whole : ∀ b, full b := fun _ => rfl
+
 public theorem failed : FailsClaim periodic A full :=
-  ⟨⟨true, trivial⟩, fun _ _ => trivial, fun _ _ => id⟩
+  ⟨⟨true, rfl⟩, fun _ _ => trivial, fun _ _ => id⟩
 
 public theorem outside : NotApplicableClaim periodic C small :=
   ⟨⟨true, rfl⟩, fun _ h ho => Bool.false_ne_true (Eq.trans (Eq.symm ho) h)⟩
@@ -64,11 +70,19 @@ public theorem outside : NotApplicableClaim periodic C small :=
 public theorem absent : NotApplicableClaim periodic D other :=
   ⟨⟨false, rfl⟩, fun _ _ => id⟩
 
+-- No specialization leads from `also` to `full`. The triple reaches it only
+-- because the model registers `full` as its whole parameter space.
+public theorem failedAlso : FailsClaim periodic A also :=
+  ⟨⟨false, rfl⟩, fun _ _ => trivial, fun _ _ => id⟩
+
+public theorem outsideAlso : NotApplicableClaim periodic B also :=
+  ⟨⟨false, rfl⟩, fun _ h hb => Bool.false_ne_true (Eq.trans (Eq.symm h) hb)⟩
+
 public theorem edge : Model.Specializes periodic periodic small full id :=
-  .of_subset ⟨true, rfl⟩ fun _ _ => trivial
+  .of_subset ⟨true, rfl⟩ fun _ _ => rfl
 
 public theorem triple : Criterion.Covers [A, B, C] (Model.range periodic full) where
-  nonempty := ⟨true, true, trivial, rfl⟩
+  nonempty := ⟨true, true, rfl, rfl⟩
   covered := by
     rintro _ ⟨b, _, rfl⟩
     cases b
@@ -83,8 +97,8 @@ public theorem pair : Criterion.Covers [C, D] (Model.range periodic other) where
 
 -- The triple covers the whole region, but no single branch holds throughout.
 example : ¬ Claim periodic A full ∧ ¬ Claim periodic B full ∧ ¬ Claim periodic C full :=
-  ⟨fun h => h.satisfies true trivial, fun h => Bool.false_ne_true (h.applicable false trivial),
-    fun h => Bool.false_ne_true (Eq.symm (h.applicable true trivial))⟩
+  ⟨fun h => h.satisfies true rfl, fun h => Bool.false_ne_true (h.applicable false rfl),
+    fun h => Bool.false_ne_true (Eq.symm (h.applicable true rfl))⟩
 
 example : ¬ Criterion.Covers [A, B, C] (Model.range periodic empty) := by
   rintro ⟨⟨_, _, h, _⟩, _⟩
@@ -132,6 +146,7 @@ $$H_N = b I$$
 | `full` | $b=0,1$ | {t('Cover', '覆盖')} |
 | `small` | $b=1$ | {t('Specialization', '特化')} |
 | `other` | $b=0$ | {t('Pair', '二元覆盖')} |
+| `also` | $b=0$ | {t('Whole parameter space', '整个参数空间')} |
 | `empty` | $b=2$ | {t('Impossible', '不可能')} |
 
 ## {t('Test cases', '测试用例')}
@@ -187,9 +202,9 @@ def fixture(root):
     (model / "Conditions.lean").write_text(CONDITIONS)
     (root / "Lean4QIntegrability/Results/Demo.lean").write_text(PROOFS)
     (root / "catalog/models/demo.toml").write_text(
-        'id = "Demo"\nmodule = "Lean4QIntegrability.Models.Demo.Conditions"\n[boundaries]\n'
-        'periodic = "Demo.periodic"\n[conditions]\n'
-        + ''.join(f'{c} = "Demo.{c}"\n' for c in ("full", "other", "small", "empty"))
+        'id = "Demo"\nmodule = "Lean4QIntegrability.Models.Demo.Conditions"\nwhole = "full"\n'
+        '[boundaries]\nperiodic = "Demo.periodic"\n[conditions]\n'
+        + ''.join(f'{c} = "Demo.{c}"\n' for c in ("full", "other", "also", "small", "empty"))
     )
     for c in "ABCD":
         (root / f"catalog/criteria/{c.lower()}.toml").write_text(
@@ -205,7 +220,7 @@ def fixture(root):
     entries = [
         ("A", "fails", "full"), ("C", "not_applicable", "small"),
         ("D", "not_applicable", "other"), ("C", "holds", "other"),
-        ("C", "not_applicable", "empty"),
+        ("C", "not_applicable", "empty"), ("A", "fails", "also"), ("B", "not_applicable", "also"),
     ]
     (root / "tasks/registry/demo.toml").write_text(
         "".join(TASK.format(condition=r, expectation=v).replace("Charges", c) for c, v, r in entries)
@@ -217,7 +232,8 @@ def fixture(root):
     for target, term in {
         "Demo_A_periodic_full": "failed", "Demo_C_periodic_small": "outside",
         "Demo_D_periodic_other": "absent", "Demo_periodic_small_specializes_Demo_full": "edge",
-        "triple_periodic": "triple", "pair_periodic": "pair",
+        "Demo_A_periodic_also": "failedAlso", "Demo_B_periodic_also": "outsideAlso",
+        "triple_periodic": "triple", "pair_periodic": "pair", "Demo_whole_full": "whole",
     }.items():
         (root / f"verifier/targets/{target}.toml").write_text(
             f'proof = "Demo.{term}"\nproof_module = "Lean4QIntegrability.Results.Demo"\n'
@@ -229,6 +245,10 @@ COVERS = {
     "Demo_B_periodic_small": [
         "Demo_A_periodic_small", "Demo_C_periodic_small", "triple_periodic",
         "Demo_periodic_small_specializes_Demo_full",
+    ],
+    # The claim that `full` is everything is a premise, verified like the others.
+    "Demo_C_periodic_also": [
+        "Demo_A_periodic_also", "Demo_B_periodic_also", "triple_periodic", "Demo_whole_full",
     ],
 }
 
@@ -248,7 +268,7 @@ def check_pages(root, index, verified):
         for name, dependencies in COVERS.items():
             [row] = [r for r in results if r["target"] == name]
             assert row["proof"] == index[name]["proof"] and row["dependencies"] == dependencies
-            assert row["derived"] == (name == "Demo_B_periodic_small")
+            assert row["derived"] == (name != "Demo_C_periodic_other")
             if not row["derived"]:
                 assert row["summary"] == summary
             receipt = f"catalog/results/{name}.json"
@@ -278,7 +298,10 @@ def main():
         run(root, "tasks/generate.py", "--check")
         index = generate.targets(root)
         assert "Demo_B_periodic_full" not in index and "Demo_C_periodic_full" not in index
-        assert "Demo_B_periodic_empty" not in index
+        # The registrations alone state the conclusion on the empty subdomain. No
+        # proof reaches it: its specialization would need a parameter there.
+        assert index["Demo_B_periodic_empty"]["expectation"] == "holds"
+        assert "proof" not in index["Demo_B_periodic_empty"]
         assert index["Demo_C_periodic_other"]["scientific_status"] == "conjecture"
         survey = explain.Survey(root, index=index)
         for name, dependencies in COVERS.items():
@@ -286,6 +309,10 @@ def main():
             assert selected["term"] == index[name]["proof"]
             assert selected["derived"] == index[name]["derived"]
             assert index[name]["derived"]["dependencies"] == dependencies
+        # The registered proof of the whole subdomain replaces the generated one
+        # inside the composed proof, and the verifier checks both below.
+        assert "(Demo.whole) θ" in index["Demo_C_periodic_also"]["proof"]
+        assert "trivial" not in index["Demo_C_periodic_also"]["proof"]
         check_pages(root, index, verified=False)
 
         # Include the hand-written premises and the intermediate specialization.
@@ -296,6 +323,21 @@ def main():
                 assert json.loads((root / receipt).read_text())["derived"] == index[name]["derived"]
         run(root, "tasks/check_core.py", "--check-receipt-metadata")
         check_pages(root, index, verified=True)
+
+        # A subdomain that is not everything cannot be registered as the whole one.
+        # It has no registered proof, so the generated one stands and the verifier
+        # refuses it: the claim never has the receipt that a diagnostic asks for
+        # before it counts a containment as proved.
+        model = root / "catalog/models/demo.toml"
+        model.write_text(model.read_text().replace('whole = "full"', 'whole = "other"'))
+        run(root, "tasks/generate.py")
+        refused = subprocess.run(
+            [sys.executable, "verifier/check.py", "Demo_whole_other", "--self-test",
+             "--receipt", "catalog/results/Demo_whole_other.json"],
+            cwd=root, capture_output=True, text=True,
+        )
+        assert refused.returncode and "Type mismatch" in refused.stdout + refused.stderr
+        assert not (root / "catalog/results/Demo_whole_other.json").exists()
 
 
 if __name__ == "__main__":

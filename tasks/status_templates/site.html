@@ -666,9 +666,12 @@ function why(r) {
     };
     const through = name => REL[name] ? say(W.via_relation, {relation: sentence(REL[name])})
       : SPEC[name] ? say(W.via_specialization, {relation: specialCase(SPEC[name])}) : code(name);
+    // An exclusion gives `fails` only where the criterion applies: the relations that say it applies
+    // are part of the argument, and they come after the relation they complete.
+    const applies = name => say(W.via_scope, {relation: REL[name] ? sentence(REL[name]) : code(name)});
     h += '<p>' + esc(W.derived_intro) + (routes.length > 1 ? ' ' + say(W.derived_routes, {count: routes.length}) : '') + '</p><ul>' +
       routes.map(route => '<li>' + (route.sources || [route.source]).map(from).join(' ') + '<br>' +
-        [route.via, ...(route.chain || [])].map(through).join('<br>') + '</li>').join('') + '</ul>';
+        [...[route.via, ...(route.chain || [])].map(through), ...(route.scope || []).map(applies)].join('<br>') + '</li>').join('') + '</ul>';
   }
   const open = [...(r.gaps || []), ...(r.blockers || [])];
   if (open.length) h += '<p class="muted">' + esc(W.waiting_for) + open.map(rich).join(esc(W.separator)) + '</p>';

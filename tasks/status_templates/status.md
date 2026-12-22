@@ -112,13 +112,19 @@ Each registered relation has a Lean proposition of its own, proved and verified 
 
 {specializations}
 
+### Whole subdomains
+
+A model can register the subdomain that holds at every parameter value as `whole`. That claim is a Lean proposition of its own, and a proof that relies on it lists it as a premise. [Model guide](Lean4QIntegrability/Models/README.md)
+
+{wholes}
+
 ### Criterion relations
 
 {criterion_relations}
 
 ### Conclusions carried by relations
 
-Each row is a conclusion that a registered relation carries from a final expected result. When the conclusion is unregistered, a specialization or a forward implication without an explicit domain or extra hypotheses can generate a corollary. A cover requires proofs of containment and of the exclusions on the entire subdomain before it can generate a corollary. Every composed proof needs its own verification receipt. [How relations carry conclusions](tasks/registry/relations/README.md)
+Each row is a conclusion that a registered relation carries from a final expected result. When the conclusion is unregistered, a route that leaves nothing open generates a corollary: the domain of the relation contains the subdomain, the relation has no extra hypotheses, and registered relations give the applicability that a negative conclusion needs. A cover is read after the other relations give no new conclusion, and every other branch must have a negative conclusion. A corollary depends on the registrations only, not on which proofs exist. Every composed proof needs its own verification receipt. [How relations carry conclusions](tasks/registry/relations/README.md)
 
 {derived}
 

@@ -25,6 +25,7 @@ import scoped
 import status
 from expected_results import EVIDENCE
 from explain import Survey
+from relations import whole_targets
 
 TEMPLATE = status.TEMPLATES / "site.html"
 WORDING = status.TEMPLATES / "site.toml"
@@ -115,10 +116,11 @@ def inclusions(proved):
 
     The answer is the one that the generated proofs rely on, tasks/scoped.py.
     `contains` gives the subdomains known to lie in each subdomain: by a chain of
-    specializations inside the model, counting only those in `proved`, the targets
-    whose proof is verified, or because Lean states the outer condition as no
-    condition at all.  `whole` lists the subdomains of that second kind, which are
-    the whole model: any part of the model lies in them, named or not.
+    specializations inside the model, or because the model registers the outer
+    subdomain as its whole parameter space.  Both are claims with a target of their
+    own, and only those in `proved`, the targets whose proof is verified, count.
+    `whole` lists the subdomains of that second kind, which are the whole model:
+    any part of the model lies in them, named or not.
 
     The standard-form table of a model also nests its rows, but no review binds
     that table, so it groups the rows of the page and decides nothing here.
@@ -129,6 +131,9 @@ def inclusions(proved):
         for name, special in found:
             if name in proved:
                 up[special].append((name, general))
+    wholes = {
+        key: target for key, target in whole_targets(survey.models).items() if target in proved
+    }
     known = {}
     for model, entry in survey.models.items():
         conditions = entry.get("conditions", {})
@@ -148,7 +153,9 @@ def inclusions(proved):
                 def lies_in(region, steps):
                     return any(
                         found.witness
-                        for found in scoped.inclusions(region, domain, survey.models, steps)
+                        for found in scoped.inclusions(
+                            region, domain, survey.models, steps, wholes
+                        )
                     )
 
                 inner = [key for key in conditions if key != outer and lies_in(regions[key], up)]
@@ -300,6 +307,9 @@ def page_data(state, kinds, language, known=None):
                     {"source": route["source"], "via": route["via"]["target"]}
                     | ({"sources": route["sources"], "chain": route["chain"]}
                        if "sources" in route else {})
+                    # A `fails` also needs the criterion to apply. Without the
+                    # relations that say so the route would not be an argument.
+                    | ({"scope": route["scope"]} if route.get("scope") else {})
                     for route in row["routes"]
                     if not route["needs"]
                 ],
@@ -348,13 +358,12 @@ def build(source=""):
     """The text of the page.  `source` is the address under which the files of the repository are read."""
     states = {language: status.collect(language) for language in LANGUAGES}
     kinds = {entry["id"]: entry["label"] for entry in states["en"]["criteria"]}
-    known = inclusions(
-        {
-            row["target"]
-            for row in states["en"]["relations"]
-            if row["kind"] == "specialization" and row["stage"] == "verified"
-        }
-    )
+    # A specialization and a whole subdomain are claims of their own: only a verified one counts.
+    claims = [
+        *(row for row in states["en"]["relations"] if row["kind"] == "specialization"),
+        *states["en"]["wholes"],
+    ]
+    known = inclusions({row["target"] for row in claims if row["stage"] == "verified"})
     site = {
         "source": source.rstrip("/"),
         "wording": wording(),

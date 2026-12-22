@@ -14,10 +14,10 @@ from dataclasses import asdict
 
 import generate
 from catalog_paths import model_term, selected_proof
-from check_core import receipt_context, receipt_mismatches
+from check_core import expected_receipt, receipt_context, receipt_mismatches
 from proof_graph import independent_inputs, select
 from relations import GRAMMAR, SPECIALIZE
-from scoped import Region, trials
+from scoped import Region
 
 
 class Survey:
@@ -27,24 +27,21 @@ class Survey:
         self.registered = {
             task.target for task in generate.registered(root)[0] if not task.get("draft")
         }
-        # In particular, a bare registration for a missing proposition is
-        # not evidence for it. Generated terms are not roots either.
-        self.roots = {
-            k: v for k, v in generate.proofs(root).items() if k in self.index
-        }
         self.models = generate.catalog("models", root)
         self.criteria = generate.catalog("criteria", root)
         rows = generate.relations(root)[2]
         self.missing = {r["target"]: r["missing"] for r in rows if r["missing"]}
         results = {k: v for k, v in self.index.items() if "expectation" in v}
-        self.expectations = {k: v["expectation"] for k, v in results.items()}
+        # Read what the generator composes from, and construct none of it here: the
+        # trials start where discovery starts, so a final registration without a
+        # Lean proposition shows as a gap; a bare registration for a missing
+        # proposition is no evidence; and a draft keeps its own target.
+        chosen = generate.proof_search(root, rows=rows)
+        self.roots, self.routes = chosen.roots, chosen.routes
+        self.expectations, self.drafts = chosen.expectations, chosen.drafts
         self.choices = defaultdict(list)
-        self.routes = {}
-        for trial in trials(results, rows, self.models, registered=self.registered):
-            name = trial.target
-            self.choices[name].append(trial)
-            if name in results and trial.candidate.dependencies is not None:
-                self.routes[trial.candidate] = trial
+        for trial in chosen.found:
+            self.choices[trial.target].append(trial)
 
         # A proof found with a goal removed might use a different route
         # from the one verified for an intermediate result.
@@ -71,19 +68,8 @@ class Survey:
             return None
         if not isinstance(stored, dict) or not choice.get("proof_module"):
             return None
-        expected = {
-            **common, "target": name, "derived": None, "domain": None,
-            "checks": ["compareAt", "checkAxioms", "leanchecker --from-export"],
-            **choice,
-        }
-        # Compare logical fields independently of the scientific rationale.
-        # Older binary receipts give the endpoints only as from and to.
-        for key, value in entry.items():
-            if key in ("scientific_status", "proof", "proof_modules", "derived"):
-                continue
-            if key == "criteria" and "from" in entry and key not in stored:
-                continue
-            expected[key] = value
+        # The comparison of tasks/check_core.py, so the two never disagree.
+        expected = expected_receipt(common, name, entry, choice, stored)
         return None if receipt_mismatches(stored, expected) else path
 
     def _records(self, names, proofs):
@@ -170,7 +156,11 @@ class Survey:
                 })
             if step.extra_hypotheses:
                 gaps.append({"hypotheses": step.relation, "predicate": step.hypothesis})
-        stated = self.expectations.get(trial.target)
+        # A draft states no proposition, but a route that concludes otherwise is
+        # still a conflict of expectations. It has no receipt, so nothing is proved.
+        stated = self.expectations.get(trial.target) or self.drafts.get(
+            trial.target, {}
+        ).get("expectation")
         complete = route.dependencies is not None and not gaps
         status = "ready" if complete else "pending"
         counterexample, records = None, {}
@@ -222,7 +212,7 @@ class Survey:
             category = "registered" if target in self.registered else "corollary"
         elif choices:
             region, criterion = choices[0].region, choices[0].criterion
-            category = "unstated"
+            category = "draft" if target in self.drafts else "unstated"
         else:
             raise ValueError(f"unknown result target {target}")
 
@@ -247,7 +237,8 @@ class Survey:
             "category": category,
             **asdict(region),
             "criterion": criterion,
-            "expectation": entry.get("expectation"),
+            "expectation": entry.get("expectation")
+            or self.drafts.get(target, {}).get("expectation"),
             "current_proof": current,
             "candidates": [self._describe(t, proofs) for t in choices],
         }

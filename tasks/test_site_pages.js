@@ -95,6 +95,13 @@ function everyView() {
   const classified = shown.flatMap(m => run(`boundariesOf(${JSON.stringify(m.id)})`).filter(b => D.relations.some(r =>
     r.kind === 'covers' && r.stage === 'verified' && r.model === m.id && r.boundary === b && ((m.whole || {})[b] || []).includes(r.condition))));
   assert.equal(count(home, 'class="tag full"'), classified.length);
+  // A corollary reached through an exclusion says why the criterion applies there: one line for each
+  // relation that its routes name for that.
+  const applies = run('esc(W.via_scope)').split('{relation}')[0];
+  D.results.forEach((r, i) => {
+    const named = (r.routes || []).reduce((n, route) => n + (route.scope || []).length, 0);
+    if (r.derived) assert.equal(count(run(`why(D.results[${i}])`), applies), named, r.target);
+  });
   // Every result is under its model, boundary and subdomain, by the name of its target.
   for (const m of shown) {
     // A boundary that a relation on the model names has a page of its own, and an address with a

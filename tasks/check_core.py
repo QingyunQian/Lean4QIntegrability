@@ -448,6 +448,40 @@ def receipt_context(root):
     }
 
 
+# What a receipt does not attest of an index entry. The verifier writes the proof
+# in its own fields, the rationale and the origin of a corollary can change with the
+# proposition and its proof as they are, and `module` says only where the
+# proposition is written: a module can be split without renewing a receipt.
+UNATTESTED = ("scientific_status", "proof", "proof_modules", "derived", "origin", "module")
+CHECKS = ["compareAt", "checkAxioms", "leanchecker --from-export"]
+
+
+def expected_receipt(common, name, entry, choice, stored):
+    """What the receipt of a target must say of the current entry and selected proof.
+
+    The one comparison for this check and for tasks/explain.py: a receipt that one
+    of them accepts counts for the other. Only replay can check the export digests.
+    """
+    expected = {
+        **common,
+        "target": name,
+        # Only generated targets have a statement field in their receipt.
+        "statement": entry.get("statement"),
+        "derived": None,
+        "domain": None,
+        "checks": CHECKS,
+        **choice,
+    }
+    for key, value in entry.items():
+        if key in UNATTESTED:
+            continue
+        # Older binary receipts give the endpoints only as from and to.
+        if key == "criteria" and "from" in entry and key not in stored:
+            continue
+        expected[key] = value
+    return expected
+
+
 def receipt_mismatches(stored, expected):
     fields = [key for key, value in expected.items() if stored.get(key) != value]
     # Only the shape of these fields is known before exporting the proof.
@@ -485,8 +519,6 @@ def receipt_metadata_problems():
             continue
         registration = targets.get(name, {})
         entry = generated.get(name, {})
-        # Only generated targets have a statement field in their receipt.
-        expected = dict(common, target=name, statement=entry.get("statement"), derived=None)
         choice = selected_proof(registration, entry)
         if via := choice.get("derived"):
             source = f"composed proof from {via['from']} via {via['relation']}"
@@ -495,8 +527,7 @@ def receipt_metadata_problems():
         if not choice["proof_module"]:
             yield f"{source}: missing proof_module"
             continue
-        expected.update(choice)
-        fields = receipt_mismatches(stored, expected)
+        fields = receipt_mismatches(stored, expected_receipt(common, name, entry, choice, stored))
         if fields:
             yield f"{path}: check {', '.join(fields)} ({source})"
 

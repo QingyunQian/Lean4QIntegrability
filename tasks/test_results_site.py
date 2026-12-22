@@ -81,6 +81,7 @@ STATE = {
             "registry": "tasks/registry/m.toml",
         },
     ],
+    "wholes": [],
     "derived": [
         ROW
         | {
@@ -90,6 +91,8 @@ STATE = {
             "verdict": verdict,
             "routes": [
                 {"source": "S", "via": {"kind": "specialization", "target": "V"}, "needs": []},
+                {"source": "S", "via": {"kind": "excludes", "target": "X"}, "needs": [],
+                 "scope": ["Same"]},
                 {"source": "T", "via": {"kind": "implication", "target": "U"}, "needs": ["p"]},
             ],
         }
@@ -160,7 +163,12 @@ class PageDataTests(unittest.TestCase):
         # A conclusion that repeats a registered result or still needs a premise has no row.
         derived = [row for row in self.data["results"] if row["derived"]]
         self.assertEqual([row["condition"] for row in derived], ["corollary"])
-        self.assertEqual(derived[0]["routes"], [{"source": "S", "via": "V"}])
+        # An exclusion gives `fails` only where the criterion applies, so the
+        # relation that says it applies stays with the route.
+        self.assertEqual(
+            derived[0]["routes"],
+            [{"source": "S", "via": "V"}, {"source": "S", "via": "X", "scope": ["Same"]}],
+        )
 
     def test_relations_and_specializations_reach_the_page_apart(self):
         [relation] = self.data["relations"]
@@ -243,11 +251,14 @@ class PageDataTests(unittest.TestCase):
         with patch.object(results_site, "Survey", lambda root: self.survey("M", "ab")):
             found = results_site.inclusions({"M_periodic_b_specializes_M_a"})
         self.assertEqual(found["M", "periodic"]["whole"], [])
-        # tasks/scoped.py knows one condition that Lean states as no condition at all.
-        name = "SpinHalfNearestNeighbor"
-        with patch.object(results_site, "Survey", lambda root: self.survey(name, ["all", "x"])):
-            found = results_site.inclusions(set())
-        self.assertEqual(found[name, "periodic"], {"contains": {"all": ["x"]}, "whole": ["all"]})
+        # A model registers the subdomain that is its whole parameter space, whatever its name,
+        # and that claim counts once its own proof is verified.
+        whole = self.survey("M", ["every", "x"])
+        whole.models["M"]["whole"] = "every"
+        with patch.object(results_site, "Survey", lambda root: whole):
+            self.assertEqual(results_site.inclusions(set()), {})
+            found = results_site.inclusions({"M_whole_every"})
+        self.assertEqual(found["M", "periodic"], {"contains": {"every": ["x"]}, "whole": ["every"]})
 
     def test_a_criterion_carries_the_boundaries_that_it_allows(self):
         self.assertEqual(self.data["criteria"][0]["boundaries"], [])

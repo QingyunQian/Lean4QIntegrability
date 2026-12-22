@@ -19,7 +19,7 @@ The relation holds on each boundary separately. Both criteria currently have Lea
 
 ## Hypotheses
 
-There is no extra hypothesis. The proof below uses only the common scope of the two criteria and their criterion conditions.
+There are no extra hypotheses. The proof below uses only the common scope of the two criteria and their criterion conditions.
 
 ## Conclusion
 

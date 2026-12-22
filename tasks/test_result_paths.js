@@ -63,4 +63,12 @@ for (const [language, label] of [['en', 'Blocked'], ['zh', '受阻']]) {
     assert.ok(next > position);
     position = next;
   }
+  // A route to `fails` through an exclusion names what makes the criterion apply, after the relation.
+  const excluded = {source: 'positive', via: 'exclusion'};
+  const scoped = why({...D.results[0], derived: true, routes: [{...excluded, scope: ['sameScope']}]});
+  assert.ok(scoped.indexOf('<code>exclusion</code>') < scoped.indexOf('<code>sameScope</code>'));
+  assert.notEqual(
+    scoped.replace('<code>sameScope</code>', ''),
+    why({...D.results[0], derived: true, routes: [excluded]})
+  );
 }
