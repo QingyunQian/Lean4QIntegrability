@@ -15,6 +15,8 @@ Other relations are written only as theorems in the [knowledge base](../../../ca
 
 ## After registration
 
+For each listed boundary, the generator compares the `system` values of the available Lean mappings. Both models in a specialization must agree. In a criterion relation, every criterion and any model defining the domain must agree. The generator reports incompatible types and never inserts a conversion between `ChainFamily` and `PhysicalChainFamily`.
+
 Registration only records that someone asserts the relation. Once the required Lean declarations are in place, the generator writes a proposition per boundary, only on the boundaries that the domain lists. A relation counts as “verified” only when this proposition has a proof and a matching verification record. Registering the proof, running the verifier and the replay in CI follow the same requirements as for an expected result. [Submit a proof](../../../Lean4QIntegrability/Results/README.md)
 
 | Relation | Proposition | Verification target | Where the proof goes |

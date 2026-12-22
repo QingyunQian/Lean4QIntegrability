@@ -43,6 +43,7 @@ locator = "§ III"
 - **每条登记只对一种边界。** 结论对几种边界都成立时，每种边界各登记一条，依据可以不同。
 - **同一组模型、判据、子域和边界只有一条登记。** 所以同一个组合在三种预期中只取一种。
 - **边界须在判据设定表允许的范围内。** `not_applicable` 也不例外。边界不同的模型和判据在 Lean 中是不同的系统类型，无法写成一条命题，这样的组合不登记。除边界外，检查脚本不拿判据设定表去否决一条 `not_applicable`。
+- **模型和判据在该边界上须采用同一 Lean 系统类型。** 生成器从两者的目录映射中读取 `system`，省略时采用 `ChainFamily`。例如，模型登记的系统类型是 `PhysicalChainFamily .periodic` 时，判据也须接受 `PhysicalChainFamily .periodic`，即使预期为 `not_applicable`。不要在 `[[task]]` 中填写 `system`。
 - **`fails` 只否定这一条判据。** 横场 Ising 链上 `NoLocalCharges` 为 `fails`，并不给它「可积」标签。要有这个标签，仍须证明一条带该标签的判据。
 
 ## 选哪种依据

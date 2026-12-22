@@ -43,6 +43,7 @@ All three state that the subdomain is nonempty, and all three can be registered 
 - **An entry is about one boundary.** If the conclusion holds for several boundaries, register one entry per boundary. Their evidence may differ.
 - **One combination of model, criterion, subdomain and boundary has one entry.** So a combination takes exactly one of the three expectations.
 - **The boundary must be one that the settings table of the criterion allows.** A `not_applicable` entry is no exception. A model and a criterion on different boundaries are different system types in Lean and cannot share a proposition, so such a combination is not registered. Apart from the boundary, the checks do not use the settings table of the criterion to reject a `not_applicable`.
+- **The model and criterion must use the same Lean system on that boundary.** The generator reads `system` from their catalog mappings. It defaults to `ChainFamily`. For example, a model whose system is `PhysicalChainFamily .periodic` needs a criterion on `PhysicalChainFamily .periodic`, even for `not_applicable`. Leave `system` out of `[[task]]`.
 - **`fails` refutes this one criterion only.** A `fails` for `NoLocalCharges` on the transverse-field Ising chain does not label the chain integrable. That label still requires a proof of a criterion that carries it.
 
 ## Choose the kind of evidence

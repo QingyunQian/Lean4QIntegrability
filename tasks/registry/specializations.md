@@ -40,7 +40,7 @@ A specialization has no ID, no `summary`, no `scientific_status` and no draft. T
 2. The parameter map sends every parameter of the special subdomain into the general subdomain.
 3. For every parameter of the special subdomain and every allowed size, the two sides are equal operators on the same physical space.
 
-Item 3 requires the two sides to have the same on-site degrees of freedom, physical constraint and allowed sizes.
+Item 3 requires the two sides to have the same on-site degrees of freedom, physical constraint and allowed sizes. The generator checks that the two model mappings use the same `system` on the chosen boundary. For `PhysicalChainFamily`, the equality in `Model.Specializes` includes the basis labels and the embedding into the full-chain space.
 
 Equality is term by term. For example, the mixed-field Ising chain at $N=1$ and $J=g=h=1$ gives $-I-X-Z$ on the periodic chain and $-X-Z$ on the open chain, so the same parameters on the two boundaries do not form a specialization. An entry has a single `boundary`, and such a comparison cannot be written as one.
 

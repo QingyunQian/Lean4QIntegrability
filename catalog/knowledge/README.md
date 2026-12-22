@@ -60,7 +60,7 @@ boundaries = ["periodic"]
 | `[relation.domain]` | Give the domain `kind` and list at least one boundary in `boundaries`. Both criteria must allow every listed boundary |
 | `[relation.hypotheses]` | Only for `extra_hypotheses = true`. Give one line `<boundary ID> = "<Lean declaration>"` per listed boundary and name the Lean module in `module`. Omit predicates still to be written |
 
-**Domain.** `universal` includes all chain families on the listed shared boundaries. To restrict the assertion to a model subdomain, replace the domain table above with the following one. The model document must define the subdomain and list the chosen boundaries.
+**Domain.** On each listed shared boundary, `universal` includes every chain family of the Lean system type shared by the criteria. For example, two criteria on `PhysicalChainFamily .periodic` quantify over all families of that type. To restrict the assertion to a model subdomain, replace the domain table above with the following one. The model must use the same system type, and its document must define the subdomain and list the chosen boundaries.
 
 ```toml
 [relation.domain]
