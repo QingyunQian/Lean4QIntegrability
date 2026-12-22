@@ -25,8 +25,9 @@ statement.  This tool answers three questions about such a change.
    reports never serve as evidence of verification. A draft PR may defer
    downstream replays with --draft-receipts. Such a run cannot pass the gate.
    CI names the revision: see
-   the `core` job of .github/workflows/status.yml.  `--check` also resolves the
-   Lean names that the catalog pages and guides cite. Before installing Lean,
+   the `core` job of .github/workflows/status.yml.  `--check` also checks the
+   system and boundary of each Lean entry and resolves the Lean names that
+   the catalog pages and guides cite. Before installing Lean,
    CI uses `--check-receipt-metadata` to catch stale registrations and changes
    in a composed proof. Only replay checks the exports.
 3. Does Core still hold only what models and criteria share?  `--report` lists
@@ -176,8 +177,17 @@ def kind(entry):
     return entry.rsplit(" ", 1)[0].removeprefix("private ")
 
 
+def registered_type_checks():
+    """Check even a boundary with no result yet, using the declared Lean type."""
+    for folder, kind in (("models", "Model"), ("criteria", "Criterion")):
+        for entry in catalog(folder).values():
+            for boundary, declaration in entry["boundaries"].items():
+                system = f"{PREFIX}{entry['system']} .{boundary}"
+                yield f"noncomputable example : {PREFIX}{kind} ({system}) := {PREFIX}{declaration}"
+
+
 def current_interface():
-    (rows,) = lean(f"#core_interface {PREFIX}Core")
+    (rows,) = lean(f"#core_interface {PREFIX}Core", *registered_type_checks())
     return snapshot(rows)
 
 
@@ -958,7 +968,7 @@ def main():
     mode.add_argument(
         "--check",
         action="store_true",
-        help="reject a stale interface snapshot and unresolved Lean names in the documentation",
+        help="check the interface snapshot, registered system types and cited Lean names",
     )
     mode.add_argument(
         "--report",

@@ -17,7 +17,7 @@ Under `Lean4QIntegrability/Criteria/<Criterion>/`, give a `Criterion System`. It
 | Label, sources and rationale | None. They are not written in Lean. |
 
 - A criterion is formalized one boundary at a time. Locality depends on the contiguous intervals that the boundary defines, so a declaration is valid only for the boundary it is registered on. When the settings table lists several boundaries or says “Any”, you can complete some of the boundaries first. The others are listed under “Boundaries awaiting formalization” on the status page.
-- `System` must be the same as for the model to be paired on the same boundary. A chain with boundary `b` uses `ChainFamily b`, which carries the on-site dimension, the set of positive chain lengths that the model allows and the Hamiltonian at each allowed size. A criterion restricted to one on-site dimension states this in `applicable`, for example `H.dim = 2`. [Chain family](../Core/Lattice/Family.lean)
+- `System` must be the same as for the model to be paired on the same boundary. For boundary `b`, `ChainFamily b` carries the on-site dimension, the set of positive chain lengths that the model allows and the Hamiltonian on the full-chain space at each allowed size. A criterion using an embedding of the physical space takes `PhysicalChainFamily b`, whose Hamiltonian acts on that space. A criterion restricted to one on-site dimension states this in `applicable`, for example `H.dim = 2`. [Chain family](../Core/Lattice/Family.lean)
 - The order of the quantifiers must agree with the formula in the specification. For example, “every fixed range has a threshold” must keep its order in Lean: the range is chosen first, then the threshold.
 - When the criterion specification has “Test cases”, test each row after writing the formalization. In every case in the table, the Lean predicate should give the expected conclusion. A case that can be proved may be written as an `example` or a small lemma beside the criterion.
 - The terms that a criterion cites are defined in `Core/`, which the core developers maintain. A definition that only this criterion uses stays beside the criterion. A theorem about a criterion is not part of the criterion and goes in `Knowledge/`. Examples are a strategy for proving the criterion condition and an incompatibility between two criteria.
@@ -34,6 +34,8 @@ description = "For each fixed range, every conserved sum of local densities at a
 [boundaries]
 periodic = "NoLocalCharges.criterion"
 ```
+
+The optional top-level field `system` applies to every row of `[boundaries]`. Write `system = "PhysicalChainFamily"` before the first table for a criterion of type `Criterion (PhysicalChainFamily b)`. Omitting it means `system = "ChainFamily"`, as in the example. On a given boundary, the generator requires the same system for every criterion in a relation and for any model defining its domain. It applies the same check to each model and criterion pair, including derived results.
 
 `[boundaries]` maps each boundary ID to the Lean declaration of the criterion on this boundary. Each formalized boundary takes one row. When the settings table lists boundaries, only those boundaries can be registered here. The proposition of an expected result is generated only when the model and the criterion have both registered its boundary. A declaration for another boundary is never used in its place.
 
