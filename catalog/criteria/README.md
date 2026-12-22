@@ -55,9 +55,11 @@ When reformulating a published condition, consider explaining briefly in “Sour
 
 **Choosing the scope (recommended).** For each restriction on the on-site space, boundary, physical constraint or interaction range, identify where the definition uses it. If the same condition makes sense more generally, consider the broader scope. A feature of the motivating model or an assumption used in one proof belongs in the scope only if the criterion itself needs it.
 
-For example, a test that uses only consecutive intervals can follow the boundary specified by the model. A test that averages over cyclic translations also needs those translations to act on the physical space. This requirement concerns the space. Whether the Hamiltonian is translation invariant may itself be part of the condition being tested.
+For example, a test that uses only consecutive intervals can follow the boundary specified by the model. If the test averages an operator under cyclic translations acting directly on the physical space, those translations must preserve that space. If it first averages an operator on the full-chain space and then compresses the result to the physical space, the physical space need not be translation invariant. Whether the Hamiltonian is translation invariant may itself be part of the condition being tested.
 
 When extending a criterion, explain in “Sources and rationale” how the new condition applies to the original systems and whether the two conditions imply each other on the original scope. Recheck the test cases under the broader assumptions. If the change could alter the verdict for a system already in scope, describe the difference and consider a separate criterion.
+
+Even if the conditions agree on the original scope, newly admitted systems can invalidate existing `not_applicable` entries. Recheck those entries and any scope comparisons, implications, exclusions and covers involving the criterion.
 
 **Scope.** This is the “suppose” clause of the theorem. Give a settings table and numbered assumptions. Keep the five template rows in order and select values from the catalogs or the specified options.
 
@@ -69,7 +71,9 @@ When extending a criterion, explain in “Sources and rationale” how the new c
 | Physical constraint | “None”, “Any” or a one-sentence description of the allowed constraints | “None” restricts the criterion to unconstrained models |
 | Interaction range | “At most $r$ consecutive sites” or “Any” | Compare with the corresponding model setting |
 
-The last four rows correspond to rows of the model settings table. The checker rejects explicit conflicts in on-site degrees of freedom, boundaries or an unconstrained-space requirement. The model table gives the range of the whole family. A registered subdomain can set a longer-range coefficient to zero, in which case the checker prompts the reviewer to verify the effective range there. For constraints described in prose, the review after unblinding must address compatibility. Register an expected result only on a domain where the criterion applies at every parameter.
+The last four rows correspond to rows of the model settings table. The model table gives the range of the whole family. A registered subdomain can set a longer-range coefficient to zero, in which case the checker prompts the reviewer to verify the effective range there. For constraints described in prose, the review after unblinding must address compatibility.
+
+Register `holds` or `fails` only if the criterion applies throughout the subdomain. For these two kinds of entries, the checker rejects explicit conflicts in on-site degrees of freedom, boundaries or an unconstrained-space requirement. Register `not_applicable` only if the criterion applies nowhere on the subdomain and allows the chosen boundary.
 
 After the table, number the remaining assumptions to be proved individually in Lean, such as self-adjointness of each $H_N$, $H_N\in\mathcal L_{N,2}$ or translation invariance. Each assumption must have a definite truth value for a given chain family. The criterion is inapplicable to a model outside its scope.
 

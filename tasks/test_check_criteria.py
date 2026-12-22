@@ -495,6 +495,43 @@ class CriterionFormatTests(unittest.TestCase):
         self.assertIn("缺少必填二级标题「## Sources and rationale」", self.messages(source)[0])
         self.assertIn("章节「Scope」重复", self.messages(SPEC + "\n## Scope\n\n同上。\n")[0])
 
+    def test_current_constraint_prompt_is_rejected_but_other_brackets_are_allowed(self):
+        template = (ROOT / "catalog/templates/criterion.md").read_text(encoding="utf-8")
+        prompt = next(
+            line for line in template.splitlines() if line.startswith("| Physical constraint |")
+        )
+        source = SPEC.replace("| Physical constraint | None |", prompt)
+        self.assertEqual(self.messages(source), ["请替换模板占位内容。"])
+        self.assertEqual(self.messages(SPEC.replace("Theorem 1.", "Theorem 1 [2].")), [])
+
+    def test_previous_template_placeholders_are_only_allowed_in_drafts(self):
+        formula = SPEC.split("## Criterion condition\n\n")[1].splitlines()[0]
+        for filled, unfinished in [
+            (
+                formula,
+                "$$\n[Give one formula with all quantifiers in dependency order from left to right. "
+                "For multiple conditions, state “there exists … such that the following hold”, "
+                "then number the clauses.]\n$$",
+            ),
+            ("None", "[None, or the class of allowed constraints]"),
+            (
+                "每个 $H_N$ 自伴。",
+                "[An assumption beyond the settings table that must be proved separately, "
+                "for example that each $H_N$ is self-adjoint.]",
+            ),
+            (
+                "Example reference, Theorem 1.",
+                "[Give authors, references and a precise theorem, formula or section. "
+                "Cite a work by its key in the literature library, in backticks. Describe changes "
+                "to boundaries, sizes, quantifiers or normalization. Explain why the literature "
+                "calls models satisfying this criterion integrable or nonintegrable.]",
+            ),
+        ]:
+            with self.subTest(field=filled):
+                source = SPEC.replace(filled, unfinished)
+                self.assertEqual(self.messages(source), ["请替换模板占位内容。"])
+                self.assertEqual(self.messages("Specification status: incomplete.\n\n" + source), [])
+
     def test_test_cases_are_optional_and_tabulated(self):
         section = SPEC.split("## Test cases\n\n")[1].split("## Sources and rationale")[0]
         without = SPEC.replace("## Test cases\n\n" + section, "")

@@ -62,6 +62,19 @@ ANY = "Any"
 OPEN = "Undetermined"
 # Sample IDs of the template. A finished spec replaces every one of them.
 SAMPLES = ("siteId", "boundaryId", "termId", "CriterionName")
+# Drafts copied before the scope guidance may still contain these exact prompts.
+LEGACY_PLACEHOLDERS = {
+    "[Give one formula with all quantifiers in dependency order from left to right. "
+    "For multiple conditions, state “there exists … such that the following hold”, "
+    "then number the clauses.]",
+    "[None, or the class of allowed constraints]",
+    "[An assumption beyond the settings table that must be proved separately, "
+    "for example that each $H_N$ is self-adjoint.]",
+    "[Give authors, references and a precise theorem, formula or section. "
+    "Cite a work by its key in the literature library, in backticks. Describe changes "
+    "to boundaries, sizes, quantifiers or normalization. Explain why the literature "
+    "calls models satisfying this criterion integrable or nonintegrable.]",
+}
 TERM_CATALOG = ROOT / "catalog/terms.md"
 MODELS = ROOT / "catalog/models"
 TASKS = ROOT / "tasks/registry"
@@ -535,7 +548,9 @@ def check_catalog(
     if errors:
         yield from errors
         return
-    placeholders = set(PLACEHOLDER.findall(template.read_text(encoding="utf-8")))
+    placeholders = LEGACY_PLACEHOLDERS.union(
+        PLACEHOLDER.findall(template.read_text(encoding="utf-8"))
+    )
     criteria = {}
     seen = {}
     for path in specs(folder):
