@@ -12,6 +12,7 @@ public import Lean4QIntegrability.Core.Blockade.BridgeComparison
 public import Lean4QIntegrability.Core.Blockade.BridgeComponents
 public import Lean4QIntegrability.Core.Blockade.BridgeEmbedding
 public import Lean4QIntegrability.Core.Blockade.BridgeFaithful
+public import Lean4QIntegrability.Core.Blockade.BridgeLayerTransfer
 public import Lean4QIntegrability.Core.Blockade.BridgeNorm
 public import Lean4QIntegrability.Core.Blockade.BridgeOccupation
 public import Lean4QIntegrability.Core.Blockade.BridgeSimilarity
@@ -27,6 +28,7 @@ public import Lean4QIntegrability.Core.Blockade.LayerContinuity
 public import Lean4QIntegrability.Core.Blockade.LayerRate
 public import Lean4QIntegrability.Core.Blockade.LayerVariance
 public import Lean4QIntegrability.Core.Blockade.LocalityAdapter
+public import Lean4QIntegrability.Core.Blockade.ProjectionTests
 public import Lean4QIntegrability.Core.Blockade.Representative
 public import Lean4QIntegrability.Core.Blockade.SplitTerms
 public import Lean4QIntegrability.Core.Blockade.Symmetry
