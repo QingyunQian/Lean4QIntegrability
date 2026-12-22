@@ -1,0 +1,8 @@
+{
+  "payload": {
+    "subject_sha256": "4040ff33eb7b78cdafd5dbb45802d0a811365cac29c1ae11157135de8354b25d",
+    "reviewer": "Yupeng Wang（维护者本人裁决，Codex 按授权代签）",
+    "reason": "维护者确认两份独立重建对完整适用范围和判别条件的数学理解一致。五项结构差异来自合取分组。左 [5] 对应右 [5]、[6] 的正整数尺寸和无界性。左 [6] 对应右 [7] 的逐长度自伴性。比较下界 M 与实际长度 L 的取值域和依赖在对齐后均一致。左 [7]、[8] 对应右 [8] 的固定维数及物理嵌入。由左向右取 d 为模型单点空间的维数，反向由该空间唯一确定 d 并消去存在量词。两份均要求在每个无物理约束的允许尺寸采用完整张量积空间和恒等嵌入。完整命题双向等价，批准当前表述及复核回执。"
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAAPY3JpdGVyaW9uLWh1bWFuAAAAAAAAAAZzaGE1MTIAAABTAAAA\nC3NzaC1lZDI1NTE5AAAAQNvqjQsnTpARTkJOeQyvLm6HWygwXsAXBj7naYdDz6UBNP6jws\n2eso8s7NhWjI1m/96iER71So/nsutPNAcxlgc=\n-----END SSH SIGNATURE-----\n"
+}
