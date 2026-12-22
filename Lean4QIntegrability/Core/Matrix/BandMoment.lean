@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Data.Nat.Dist
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 /-! # A uniform rate for linear growth with exponential off-diagonal decay
@@ -133,6 +134,24 @@ public theorem bandFlowRate_nonneg (hC : 0 ≤ C) (a : ℝ) : 0 ≤ bandFlowRate
   have hsum : 0 ≤ ∑' d, moment a d := tsum_nonneg (moment_nonneg a)
   change 0 ≤ 4 * C * (∑' d, moment a d) * max 1 (a / 2)
   positivity
+
+/-- Closed form of the exponential propagation rate. -/
+public theorem bandFlowRate_eq (C : ℝ) (ha : 0 < a) :
+    bandFlowRate C a =
+      8 * C * max 1 (a / 2) * Real.exp (-(a / 2)) / (1 - Real.exp (-(a / 2))) ^ 3 := by
+  let q := Real.exp (-(a / 2))
+  have hq : q < 1 := Real.exp_lt_one_iff.mpr (neg_neg_of_pos (by positivity))
+  have hr : ‖q‖ < 1 := by rwa [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+  have h : ∑' d : ℕ, ((d : ℝ) + d ^ 2) * Real.exp (-(a / 2) * d) =
+      q / (1 - q) ^ 2 + q * (1 + q) / (1 - q) ^ 3 := by
+    simpa only [q, add_mul, mul_comm (-(a / 2)), Real.exp_nat_mul] using
+      ((hasSum_coe_mul_geometric_of_norm_lt_one hr).add
+        (hasSum_sq_mul_geometric_of_norm_lt_one hr)).tsum_eq
+  rw [bandFlowRate, h]
+  have hden := sub_pos.mpr hq
+  change _ = 8 * C * max 1 (a / 2) * q / (1 - q) ^ 3
+  field_simp
+  ring
 
 /-- The weighted change in a decaying kernel costs the norm and the
 first moment of the block masses. -/
