@@ -13,6 +13,8 @@ commit that passed gives the same result again. This command measures a change f
   of it, see `Scope.reach_page`, and its translation reaches none;
 - the directory of one boundary or one subdomain, in the review target or among the
   signed reports, reaches that review alone;
+- a new approval reaches its own review and others waiting on matching units,
+  while modifying or withdrawing an approval reaches all reviews;
 - a Lean module reaches the entries whose registered module imports it;
 - an entry of the literature library reaches the entries whose specification names it.
 
@@ -33,6 +35,7 @@ import argparse
 import json
 import subprocess
 import sys
+from functools import cached_property
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -298,20 +301,75 @@ class Scope:
             return own
         return [r for r in own if old[r] is None or old[r] != new[r]]
 
-    def reach_ledger(self, path):
-        """An approval added to the ledger is read with the report it was given for.
+    @cached_property
+    def ledger_reports(self):
+        """Signed reports whose findings a new approval may cover, read once per plan."""
+        from lean_review.pipeline import fingerprint
+        from model_review.signatures import authenticated
+        from model_review.storage import read
 
-        More approvals settle more reports and unsettle none. One that was changed or
-        removed can leave any report waiting, so it reaches every review.
+        reports = {}
+        for r in self.registrations:
+            envelope = read(report_folder(self.work, r) / "report.json")
+            reports[r] = fingerprint(envelope), authenticated(envelope, "lean-review")
+        return reports
+
+    @cached_property
+    def previous_units(self):
+        """Already approved unit digests cannot gain a first approval in this change."""
+        from lean_review import units
+
+        return units.reviewed(
+            entry for entry in units.entries(self.work)
+            if f"{LEDGER}/{entry['report_sha256']}.json" not in self.changed
+        )
+
+    def reach_ledger(self, path):
+        """Narrow only a new approval of a current report with a matching ledger copy.
+
+        The approval also reaches other reports awaiting the same content. An old
+        entry may outlive its report. A detached addition, any change or removal,
+        or anything we cannot verify here still calls for a full replay.
         """
-        if self.changed[path] != "A":
+        from lean_review import units
+        from model_review.storage import read
+
+        if self.changed[path] != "A" or PurePosixPath(path).parent != PurePosixPath(LEDGER):
             return [EVERY]
         try:
-            payload = json.loads((ROOT / path).read_text())["payload"]
-            found = self.of(payload["target"], boundary=payload["boundary"])
-        except (OSError, ValueError, KeyError, TypeError):
+            # Read only a selector until an exact registration is found. Unlike
+            # of(), an unknown selector cannot fall back to the other reports.
+            approval = read(self.work / units.LEDGER / PurePosixPath(path).name)["payload"]
+            if ("boundary" in approval) == ("condition" in approval):
+                return [EVERY]
+            owner = approval["target"], approval.get("boundary"), approval.get("condition")
+            if owner not in self.registrations:
+                return [EVERY]
+            sha, report = self.ledger_reports[owner]
+            field = "boundary" if owner[1] else "condition"
+            identity = {k: report[k] for k in ("target", field, "declaration")}
+            bound = units.system_units(report["result"]["binding"])
+            if path != f"{LEDGER}/{sha}.json" or approval["units"] != bound:
+                return [EVERY]
+            # decision checks the trusted human signature, report digest, identity
+            # and identical ledger copy. Replay still performs its own checks.
+            status = units.decision(
+                report_folder(self.work, owner), self.work, identity, sha, report["verdict"]["decision"]
+            )
+            if status != "human_approved":
+                return [EVERY]
+            reached = [owner]
+            added = set(bound.items()) - self.previous_units
+            for r, (_, other) in self.ledger_reports.items():
+                waiting = units.waits_on(other["verdict"])
+                if r == owner or not waiting or (report_folder(self.work, r) / "human.json").exists():
+                    continue
+                digests = units.system_units(other["result"]["binding"])
+                if any((unit, digests[unit]) in added for unit in waiting):
+                    reached.append(r)
+            return reached
+        except Exception:  # noqa: BLE001  A failed measurement must not skip validation.
             return [EVERY]
-        return found or [EVERY]
 
     @property
     def everything(self):
@@ -366,7 +424,6 @@ def replay(scope, base=None):
     the change was measured from.
     """
     import review_lean
-    from lean_review import conditions
 
     selected = scope.selected
     seen = set()
@@ -379,7 +436,7 @@ def replay(scope, base=None):
             name, boundary, scope.work, None, scope.base if base is None else base, seen
         )
         if boundary
-        else conditions.review(name, subdomain, scope.work, None, seen)
+        else review_lean.review_condition(name, subdomain, scope.work, None, seen)
         for name, boundary, subdomain in selected
     ]
     if "revise" in decisions:
