@@ -11,7 +11,7 @@
 | 对象 | 已登记 | 表述完整 | 已形式化 | 已有证明 | 已验收 |
 | --- | --- | --- | --- | --- | --- |
 | 模型 | 5 | 5 | 3 |  |  |
-| 判据 | 10 | 10 | 8 |  |  |
+| 判据 | 11 | 11 | 8 |  |  |
 | 预期结果 | 185 | 185 | 185 | 185 | 185 |
 | 模型之间的特化 | 9 | 9 | 9 | 9 | 9 |
 | 判据之间的关系 | 22 | 22 | 19 | 19 | 19 |
@@ -33,6 +33,7 @@
 
 这些判据的自然语言表述已完整，还没有 Lean 表述。写法见[提交判据的 Lean 表述](Lean4QIntegrability/Criteria/README.zh.md)。
 
+- [对易压缩局域守恒量层级](catalog/criteria/compressed_local_conserved_quantity_hierarchy.zh.md)（`CompressedLocalConservedQuantityHierarchy`）
 - [范围三和四的受限 Reshetikhin 条件](catalog/criteria/constrained_reshetikhin_condition.zh.md)（`ConstrainedReshetikhinCondition`）
 - [任意多个彼此对易的准局域守恒量](catalog/criteria/quasilocal_hierarchy.zh.md)（`QuasilocalHierarchy`）
 
@@ -62,6 +63,7 @@
 
 | 判据 | ID | 各边界的 Lean 声明 |
 | --- | --- | --- |
+| [对易压缩局域守恒量层级](catalog/criteria/compressed_local_conserved_quantity_hierarchy.zh.md) | `CompressedLocalConservedQuantityHierarchy` | 待形式化 |
 | [范围三和四的受限 Reshetikhin 条件](catalog/criteria/constrained_reshetikhin_condition.zh.md) | `ConstrainedReshetikhinCondition` | 待形式化 |
 | [广义 Reshetikhin 条件](catalog/criteria/generalized_reshetikhin_condition.zh.md) | `GeneralizedReshetikhinCondition` | `periodic` [`GeneralizedReshetikhinCondition.criterion`](Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Basic.lean) |
 | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md) | `LocalConservedQuantityHierarchy` | `periodic` [`LocalConservedQuantityHierarchy.periodic`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean)；`openFree` [`LocalConservedQuantityHierarchy.openFree`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean) |

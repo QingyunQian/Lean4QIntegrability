@@ -182,7 +182,7 @@ Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_
 
 Formulas and theorems are numbered as in: arXiv v1.
 
-Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_neighbor.md) · [Hierarchy of commuting local conserved quantities](../criteria/local_conserved_quantity_hierarchy.md) · [Absence of local conserved quantities beyond the interaction range](../criteria/no_higher_local_charges.md) · [Arbitrarily many commuting quasilocal conserved quantities](../criteria/quasilocal_hierarchy.md)
+Cited by: [Uniform nearest-neighbor spin-1/2 chain](../models/spin_half_nearest_neighbor.md) · [Hierarchy of commuting compressed local conserved quantities](../criteria/compressed_local_conserved_quantity_hierarchy.md) · [Hierarchy of commuting local conserved quantities](../criteria/local_conserved_quantity_hierarchy.md) · [Absence of local conserved quantities beyond the interaction range](../criteria/no_higher_local_charges.md) · [Arbitrarily many commuting quasilocal conserved quantities](../criteria/quasilocal_hierarchy.md)
 
 Expected results:
 - [`SpinHalfNearestNeighbor` × `isingTransverse` × `LocalConservedQuantityHierarchy` (`periodic`), § II after Theorem 1 and § III, Table 1](https://arxiv.org/html/2411.02163v1#S3)

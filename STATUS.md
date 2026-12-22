@@ -11,7 +11,7 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 | Object | Registered | Fully stated | Formalized | Proved | Verified |
 | --- | --- | --- | --- | --- | --- |
 | Models | 5 | 5 | 3 |  |  |
-| Criteria | 10 | 10 | 8 |  |  |
+| Criteria | 11 | 11 | 8 |  |  |
 | Expected results | 185 | 185 | 185 | 185 | 185 |
 | Model specializations | 9 | 9 | 9 | 9 | 9 |
 | Criterion relations | 22 | 22 | 19 | 19 | 19 |
@@ -33,6 +33,7 @@ These models have complete specifications and await Lean declarations. [Submit a
 
 These criteria have complete specifications and await Lean declarations. [Submit a Lean criterion](Lean4QIntegrability/Criteria/README.md)
 
+- [Hierarchy of commuting compressed local conserved quantities](catalog/criteria/compressed_local_conserved_quantity_hierarchy.md) (`CompressedLocalConservedQuantityHierarchy`)
 - [Constrained Reshetikhin condition for ranges three and four](catalog/criteria/constrained_reshetikhin_condition.md) (`ConstrainedReshetikhinCondition`)
 - [Arbitrarily many commuting quasilocal conserved quantities](catalog/criteria/quasilocal_hierarchy.md) (`QuasilocalHierarchy`)
 
@@ -62,6 +63,7 @@ A criterion specifies its scope and condition. Its label records whether the lit
 
 | Criterion | ID | Lean declaration by boundary |
 | --- | --- | --- |
+| [Hierarchy of commuting compressed local conserved quantities](catalog/criteria/compressed_local_conserved_quantity_hierarchy.md) | `CompressedLocalConservedQuantityHierarchy` | Awaiting formalization |
 | [Constrained Reshetikhin condition for ranges three and four](catalog/criteria/constrained_reshetikhin_condition.md) | `ConstrainedReshetikhinCondition` | Awaiting formalization |
 | [Generalized Reshetikhin condition](catalog/criteria/generalized_reshetikhin_condition.md) | `GeneralizedReshetikhinCondition` | `periodic` [`GeneralizedReshetikhinCondition.criterion`](Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Basic.lean) |
 | [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) | `LocalConservedQuantityHierarchy` | `periodic` [`LocalConservedQuantityHierarchy.periodic`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean); `openFree` [`LocalConservedQuantityHierarchy.openFree`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean) |

@@ -182,7 +182,7 @@
 
 公式和定理的编号依据：arXiv v1。
 
-引用它的表述：[均匀最近邻自旋 1/2 链](../models/spin_half_nearest_neighbor.zh.md) · [对易局域守恒量层级](../criteria/local_conserved_quantity_hierarchy.zh.md) · [无超出相互作用范围的局域守恒量](../criteria/no_higher_local_charges.zh.md) · [任意多个彼此对易的准局域守恒量](../criteria/quasilocal_hierarchy.zh.md)
+引用它的表述：[均匀最近邻自旋 1/2 链](../models/spin_half_nearest_neighbor.zh.md) · [对易压缩局域守恒量层级](../criteria/compressed_local_conserved_quantity_hierarchy.zh.md) · [对易局域守恒量层级](../criteria/local_conserved_quantity_hierarchy.zh.md) · [无超出相互作用范围的局域守恒量](../criteria/no_higher_local_charges.zh.md) · [任意多个彼此对易的准局域守恒量](../criteria/quasilocal_hierarchy.zh.md)
 
 引用它的预期结果：
 - [`SpinHalfNearestNeighbor` × `isingTransverse` × `LocalConservedQuantityHierarchy`（`periodic`），第 II 节定理 1 后的讨论及第 III 节表 1](https://arxiv.org/html/2411.02163v1#S3)

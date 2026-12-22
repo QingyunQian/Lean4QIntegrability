@@ -8,6 +8,20 @@ Criteria are grouped by label. A label records whether the literature calls mode
 
 ## Labeled integrable
 
+### [Hierarchy of commuting compressed local conserved quantities](compressed_local_conserved_quantity_hierarchy.md)
+
+`CompressedLocalConservedQuantityHierarchy` · Awaiting formalization
+
+On a finite-range chain family, test for mutually commuting conserved quantities of strictly increasing exact ranges measured after compression.
+
+$$
+W_{L,k}=\{J_L^\dagger A J_L:A\in\mathcal L_{L,k}\}.
+$$
+
+| Input | On-site degrees of freedom | Boundary | Physical constraint | Interaction range |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | Any | Any | Any | Any |
+
 ### [Constrained Reshetikhin condition for ranges three and four](constrained_reshetikhin_condition.md)
 
 `ConstrainedReshetikhinCondition` · Awaiting formalization

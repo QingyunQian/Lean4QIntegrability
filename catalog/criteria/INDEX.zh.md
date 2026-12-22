@@ -8,6 +8,20 @@
 
 ## 标为可积
 
+### [对易压缩局域守恒量层级](compressed_local_conserved_quantity_hierarchy.zh.md)
+
+`CompressedLocalConservedQuantityHierarchy` · 待形式化
+
+在有限程链族上，检验是否存在一列彼此对易、压缩后确切范围严格递增的守恒量。
+
+$$
+W_{L,k}=\{J_L^\dagger A J_L:A\in\mathcal L_{L,k}\}.
+$$
+
+| 输入 | 单点自由度 | 边界 | 物理约束 | 相互作用范围 |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | 任意 | 任意 | 任意 | 任意 |
+
 ### [范围三和四的受限 Reshetikhin 条件](constrained_reshetikhin_condition.zh.md)
 
 `ConstrainedReshetikhinCondition` · 待形式化
