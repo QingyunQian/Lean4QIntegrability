@@ -576,6 +576,12 @@
     "Lean4QIntegrability.Blockade.guardedBlock_supported": "theorem 2f848d3ff55344ab",
     "Lean4QIntegrability.Blockade.preserves_of_commute": "theorem 0070de8fe100b799"
   },
+  "Lean4QIntegrability.Core.Blockade.RingCombination": {
+    "Lean4QIntegrability.BlockadeFamily.EventuallyRingSum": "def 2d88236f580c0c67",
+    "Lean4QIntegrability.BlockadeFamily.EventuallyRingSum.realCombination": "theorem e299e50ec72dd527",
+    "Lean4QIntegrability.PhysicalChainFamily.eventually_realCombination_ne_scalar": "theorem 3693aecb95c0b22b",
+    "Lean4QIntegrability.PhysicalChainFamily.realCombination_ne_scalar": "theorem 6432c60fdc350469"
+  },
   "Lean4QIntegrability.Core.Blockade.RingPatch": {
     "Lean4QIntegrability.Blockade.RingPatch.diagonalDifference": "theorem 810f62f5546c6871",
     "Lean4QIntegrability.Blockade.RingPatch.near": "def d19a1b816adc6b71",
