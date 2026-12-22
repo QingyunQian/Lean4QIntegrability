@@ -46,7 +46,7 @@ Equivalently, writing $Z_{L,k}=\{Q\in W_{L,k}:[H_L,Q]=0\}$, the condition requir
 
 1. All sites and lengths share the on-site space $V=\mathbb C^d$ with fixed finite $d\ge2$.
 2. The set $S$ of allowed positive lengths is unbounded, $\forall m\in\mathbb N_0,\ \exists L\in S,\ L\ge m$.
-3. At every $L\in S$ the model specifies a nonzero physical space $\mathcal H_L^{\rm phys}$ and an isometric embedding $J_L$ into $V^{\otimes L}$. This includes the unconstrained chain with the identity embedding.
+3. At every $L\in S$ the model specifies a nonzero physical space $\mathcal H_L^{\rm phys}$ and an isometric embedding $J_L$ into $V^{\otimes L}$. Use the specified $J_L$ even when it is surjective. Any unitary onto the full chain is allowed, including a nonidentity unitary. An ordinary chain with no embedding specified is represented by the full tensor product with $J_L=I$.
 4. At every $L\in S$ the physical Hamiltonian $H_L$ is self-adjoint.
 5. There is a finite bound on the compressed range of $H_L$ at all sufficiently large allowed lengths, $\exists t,M\in\mathbb N_0,\ \forall L\in S,\ L\ge M\ \Longrightarrow\ H_L\in W_{L,t}$.
 

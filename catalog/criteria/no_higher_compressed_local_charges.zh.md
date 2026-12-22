@@ -46,7 +46,7 @@ $$
 
 1. 所有格点和链长共用单点空间 $V=\mathbb C^d$，其中 $d\ge2$ 固定且有限。
 2. 允许的正链长集合 $S$ 无上界，即 $\forall m\in\mathbb N_0,\ \exists L\in S,\ L\ge m$。
-3. 对每个 $L\in S$，模型给出非零物理空间 $\mathcal H_L^{\rm phys}$ 及其到 $V^{\otimes L}$ 的等距嵌入 $J_L$。这包括取恒等嵌入的无约束链。
+3. 对每个 $L\in S$，模型给出非零物理空间 $\mathcal H_L^{\rm phys}$ 及其到 $V^{\otimes L}$ 的等距嵌入 $J_L$。即使 $J_L$ 是满射，也按给定的嵌入计算。允许映到全链空间上的任意酉算符，包括非恒等酉算符。普通链未另行指定嵌入时，取完整张量积和 $J_L=I$。
 4. 对每个 $L\in S$，物理哈密顿量 $H_L$ 都自伴。
 5. 在所有充分大的允许链长上，$H_L$ 的压缩局域范围有统一有限上界，即 $\exists t,M\in\mathbb N_0,\ \forall L\in S,\ L\ge M\ \Longrightarrow\ H_L\in W_{L,t}$。
 
