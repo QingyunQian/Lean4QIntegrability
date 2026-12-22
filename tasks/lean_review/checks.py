@@ -7,7 +7,7 @@ from model_review.evaluate import require
 from review_catalogs import definitions, units
 from status import CODE, settings
 
-from . import packet, registry
+from . import packet, physical, registry
 from .packet import ALLOWED, ROOT, TARGETS, WORK, declaration, lean, mapping
 
 # The definitions of a model's check file that state the frozen reference: the field of
@@ -125,9 +125,26 @@ def basis_string(value, n, dim):
     )
 
 
+def basis_label(name, boundary, value, n, dim):
+    """Membership in the model basis, including the bond closing a ring."""
+    return basis_string(value, n, dim) and (
+        not physical.blockade(name, boundary) or (dim == 2 and physical.legal(value))
+    )
+
+
 def vector(labels, n, dim):
     require(basis_string(labels, n, dim), f"Invalid basis string for {n} sites of dimension {dim}")
     return "(![" + ", ".join(labels) + f"] : Fin {n} → Fin {dim})"
+
+
+def basis_vector(name, boundary, labels, n, dim):
+    if not physical.blockade(name, boundary):
+        return vector(labels, n, dim)
+    require(
+        basis_label(name, boundary, labels, n, dim),
+        f"Illegal periodic blockade label: {labels}",
+    )
+    return f"(⟨{vector(labels, n, dim)}, by decide⟩ : Blockade.Basis .{boundary} {n})"
 
 
 def size_proof(name, boundary, n):
@@ -143,12 +160,13 @@ def size_proof(name, boundary, n):
     return f"(by change 0 < {n}; decide)"
 
 
-def entry_term(name, entry, boundary, pars, n, row, column):
+def entry_term(name, entry, boundary, pars, n, row, column, size=None):
     """One matrix entry of a registered family in the computational basis."""
     dim, _ = site_basis(name)
     return (
         f"({entry}.family ({pars} : Parameters)).hamiltonian {n} "
-        f"{size_proof(name, boundary, n)}\n    {vector(row, n, dim)} {vector(column, n, dim)}"
+        f"{size or size_proof(name, boundary, n)}\n    "
+        f"{basis_vector(name, boundary, row, n, dim)} {basis_vector(name, boundary, column, n, dim)}"
     )
 
 
@@ -169,13 +187,26 @@ def reference_keys(name, boundary):
     of its row on the parameters."""
     if TARGETS[name] != "models":
         return ["applicable", "property"]
+    if physical.blockade(name, boundary):
+        return [
+            f"model_entry_{i}" for i, _ in enumerate(physical.entries(name, boundary), 1)
+        ]
     path = reference_path(name, boundary)
     return [path, *REFERENCE_PATHS[path][0]]
 
 
 def reference_theorem(name, boundary):
     """The theorem of a model's check file that ties its reference to the registered entry."""
+    if physical.blockade(name, boundary):
+        return "referenceEntry"
     return REFERENCE_PATHS[reference_path(name, boundary)][1]
+
+
+def reference_type(key):
+    """The binder of one frozen term, including each sampled matrix position."""
+    if match := re.fullmatch(r"model_entry_([1-9][0-9]*)", key):
+        return ("refEntry" + match[1], "Parameters → ℂ", True)
+    return REFERENCES[key]
 
 
 def reference_statement(name, entry, boundary, size=None):
@@ -187,6 +218,15 @@ def reference_statement(name, entry, boundary, size=None):
     stand in for either side. `size` replaces the proof that the size is allowed, for
     a statement that is printed and not compiled.
     """
+    if physical.blockade(name, boundary):
+        equations = []
+        for i, (n, row, col) in enumerate(physical.entries(name, boundary), 1):
+            term = entry_term(name, entry, boundary, "p", n, row, col, size)
+            equations.append(f"{term} = ReviewChecks.refEntry{i} p")
+        return (
+            "(p : Parameters) :\n    " + " ∧\n    ".join(equations),
+            "ReviewChecks.referenceEntry p",
+        )
     dim, _ = site_basis(name)
     located = registry.optional(name, "reference_entry", boundary)
     if located is None:
@@ -214,10 +254,12 @@ def author_statement(name, boundary):
     Inside the namespace of the checks, on the declaration that the model directory
     names after the boundary. The author chooses the proof that the size is allowed.
     """
-    n = (registry.optional(name, "reference_entry", boundary) or (1,))[0]
-    stated, _ = reference_statement(
-        name, boundary, boundary, f"<proof that {n} is an allowed size>"
-    )
+    if physical.blockade(name, boundary):
+        size = "(by allowed_size)"
+    else:
+        n = (registry.optional(name, "reference_entry", boundary) or (1,))[0]
+        size = f"<proof that {n} is an allowed size>"
+    stated, _ = reference_statement(name, boundary, boundary, size)
     return (
         f"theorem {reference_theorem(name, boundary)} "
         + stated.replace("ReviewChecks.", "")
@@ -280,7 +322,7 @@ def reference_definitions(name, reference, boundary):
             isinstance(term, str) and term.strip() and "\n" not in term,
             f"The frozen reference gives no single-line term {key}",
         )
-        declared, kind, noncomputable = REFERENCES[key]
+        declared, kind, noncomputable = reference_type(key)
         if key == "model_one_site":
             dim, _ = site_basis(name)
             kind = kind.format(dim=dim)
@@ -422,14 +464,35 @@ def base_checks(name, reference, cases, boundary="periodic"):
     spec = mapping(name)
     typename = "Model" if model else "Criterion"
     # Every registered chain has the system type of its boundary.
-    system = f"(ChainFamily .{boundary})"
+    system = f"({spec['system']} .{boundary})"
     entry = declaration(spec, boundary)
     source += f"\nopen Lean4QIntegrability\nnoncomputable example : {typename} {system} := {entry}\n"
     evidence = []
+    physical_checks = {}
     if model:
         # The theorems of the check file are stated on this declaration.
         checked = spec["id"] + "." + boundary
         source += f"example : {entry} = {checked} := rfl\n"
+        if physical.blockade(name, boundary):
+            positions = physical.entries(name, boundary, cases)
+            require(
+                positions == physical.entries(name, boundary),
+                "The sampled entries differ from the frozen upstream evidence",
+            )
+            guard = physical.embedding(entry)
+            lean(name, guard, boundary=boundary)
+            physical_checks = {
+                "embedding": guard,
+                "symbolic_cases": [
+                    {"n": n, "row": row, "column": col, "source": "sampled",
+                     "definition": f"ReviewChecks.refEntry{i}"}
+                    for i, (n, row, col) in enumerate(positions, 1)
+                ],
+            }
+            source += (
+                f"example (p : Parameters) (N : ℕ) : N ∈ ({entry}.family p).sizes ↔ "
+                "ReviewChecks.refSizes N := ReviewChecks.sizes p N\n"
+            )
         # The check file states the frozen terms. The runner states what they equal
         # on the registered declaration, and the theorem of the check file proves it.
         statement, proof = reference_statement(name, entry, boundary)
@@ -453,12 +516,13 @@ def base_checks(name, reference, cases, boundary="periodic"):
         return {
             "axioms": axioms,
             "exact_cases": evidence,
+            **physical_checks,
             "allowed_sizes": reference["allowed_sizes"],
             "reference": {
                 "theorem": theorem,
                 "statement": statement,
                 "definitions": {
-                    "ReviewChecks." + REFERENCES[key][0]: reference[key]
+                    "ReviewChecks." + reference_type(key)[0]: reference[key]
                     for key in reference_keys(name, boundary)
                 },
                 "axioms": axioms[theorem],

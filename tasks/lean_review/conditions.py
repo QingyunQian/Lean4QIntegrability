@@ -63,7 +63,7 @@ from .packet import (
 )
 from .pipeline import Pilot, core_vocabulary, fingerprint
 
-FORMAT = "lean-condition-v2"
+FORMAT = "lean-condition-v3"
 FOLDER = "conditions"
 CHECKS = ("condition", "sizes", "lean_crosswalk")
 STATUSES = ("match", "mismatch", "extension", "unclear")
@@ -82,12 +82,14 @@ TOOLS = (
     "checks.py",
     "evidence.py",
     "packet.py",
+    "physical.py",
     "pipeline.py",
     "registry.py",
     "sessions.py",
     "units.py",
 )
 SHARED = (
+    "tasks/catalog_paths.py",
     "tasks/review_catalogs.py",
     "tasks/model_review/evaluate.py",
     "tasks/model_review/signatures.py",
@@ -223,6 +225,7 @@ def binding(name, key, graph):
         "registration": {
             "id": spec["id"],
             "module": spec["module"],
+            "system": spec["system"],
             "condition": key,
             "sizes": size_set(name, key),
             "roots": [r["name"] for r in graph["roots"]],

@@ -22,6 +22,8 @@ class PolicyTests(unittest.TestCase):
     def test_a_report_binds_the_shared_tools_and_its_own_target_only(self):
         shared = set.intersection(*(set(policy(*report)) for report in REPORTS))
         self.assertIn("tasks/lean_review/pipeline.py", shared)
+        self.assertIn("tasks/catalog_paths.py", shared)
+        self.assertIn("tasks/lean_review/physical.py", shared)
         self.assertIn("tasks/lean_review/audit.md", shared)
         # The reports of one target, or of one family, share files below `targets/`.
         # What each may bind there is checked report by report.
@@ -89,6 +91,20 @@ class FamilyHooksTests(unittest.TestCase):
 
 
 class ArchivedReplayTests(unittest.TestCase):
+    def test_archived_report_cannot_approve_a_change_of_system(self):
+        # Test both a declaration and an individual subdomain, before looking
+        # for upstream evidence or extracting an archive.
+        for selection in ("periodic", "conditions/all"):
+            rules = {"tasks/lean_review/checks.py": "old rules"}
+            archive = {fingerprint(rules): ("0" * 40, {("demo", selection)})}
+            with (
+                self.subTest(selection=selection),
+                patch("lean_review_versions.ARCHIVES", archive),
+                patch("lean_review.packet.mapping", return_value={"system": "PhysicalChainFamily"}),
+                self.assertRaisesRegex(ValueError, "only valid for ChainFamily"),
+            ):
+                replay_pilot(ROOT, "demo", selection, ROOT, None, set(), rules)
+
     def test_unknown_policy_fails_before_loading_archive(self):
         with self.assertRaisesRegex(ValueError, "Unknown archived Lean policy"):
             replay_pilot(

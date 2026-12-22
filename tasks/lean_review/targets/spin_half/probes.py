@@ -2,7 +2,7 @@
 
 from model_review.evaluate import require
 
-from ...checks import basis_string, prove, site_basis
+from ...checks import basis_label, prove, site_basis
 from ...discrepancy import exact, upstream_integer
 from ...evidence import matrices
 from ...registry import settings
@@ -60,7 +60,7 @@ def model_probes(
     dim, _ = site_basis(name)
     integers = expected if isinstance(expected, list) else [expected]
     require(
-        basis_string(row, req["n"], dim) and basis_string(col, req["n"], dim)
+        all(basis_label(name, boundary, x, req["n"], dim) for x in (row, col))
         and len(integers) in (1, 2)
         and all(type(part) is int for part in integers),
         "Invalid matrix entry in candidate",

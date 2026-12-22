@@ -12,7 +12,7 @@ from model_review.signatures import authenticated, canonical, sign
 from model_review.storage import read, save
 from review_catalogs import catalog_text
 
-from . import proposals, registry, sessions
+from . import physical, proposals, registry, sessions
 from .checks import base_checks
 from .controls import controls
 from .discrepancy import settle
@@ -49,8 +49,8 @@ REFERENCE_CHECKED = (
     "reference, which definitions lists under their Lean names, and the kernel has "
     "checked its proof. The statement says nothing of a parameter value that fails a "
     "hypothesis it states, so compare each hypothesis with the specification as you "
-    "compare the terms. In coverage count the statement as a Lean theorem for the test "
-    "row or the matrix entry that it states."
+    "compare the terms. Count each matrix entry covered by this statement as checked "
+    "by Lean. Also inspect the full definition, including its behavior at other sizes."
 )
 
 
@@ -144,7 +144,8 @@ def criterion_reference_prompt(name, blocks, boundary):
         "specification": specification,
     }
     return (
-        (HERE / "reference-criterion.md").read_text().replace("BOUNDARY", boundary)
+        (HERE / "reference-criterion.md").read_text()
+        .replace("SYSTEM", mapping(name)["system"]).replace("BOUNDARY", boundary)
         + "\n"
         + json.dumps(material, ensure_ascii=False)
     )
@@ -355,6 +356,9 @@ class Pilot:
             reveal["reference_theorem"] = {
                 key: kernel["reference"][key] for key in ("statement", "definitions")
             } | {"kernel": REFERENCE_CHECKED}
+            if physical.blockade(name, boundary):
+                natural = {**natural, "basis": "blockade"}
+                reveal["checked_embedding"] = kernel["embedding"]
             # The specification above is the part written for this boundary. The other
             # entries of the model are left out, so that one more leaves this review valid.
             if boundary == "openFree":

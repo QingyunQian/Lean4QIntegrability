@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 
 import tomllib
+from catalog_paths import system_type
 from model_review.evaluate import require
 from model_review.packet import digest
 from review_catalogs import catalog_binding
@@ -62,7 +63,9 @@ SHARED = PREFIX + "Auxiliary."
 
 def mapping(name):
     path = ROOT / "catalog" / TARGETS[name] / (name + ".toml")
-    return tomllib.loads(path.read_text())
+    spec = tomllib.loads(path.read_text())
+    spec["system"] = system_type(spec, path)
+    return spec
 
 
 def declaration(spec, boundary="periodic"):
@@ -694,6 +697,7 @@ def binding(name, graph, boundary):
             "registration": {
                 "id": spec["id"],
                 "module": spec["module"],
+                "system": spec["system"],
                 "roots": [r["name"] for r in graph["roots"]],
             },
             "constants": constants(graph),

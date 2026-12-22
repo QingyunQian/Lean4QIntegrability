@@ -1418,7 +1418,7 @@ class ProposalTests(ReviewFixture):
             mutations=[SIGN, SELF_BOND, DOUBLE],
         )  # fmt: skip
         self.assertEqual(status, 0)
-        self.assertEqual(payload["format"], "lean-review-v9")
+        self.assertEqual(payload["format"], "lean-review-v10")
         self.assertEqual(payload["verdict"], {"decision": "pass", "findings": []})
         self.assertEqual(payload["result"]["unassigned_mutations"], [])
         # CASES holds the blind control alone. The other mutations need no row there.

@@ -12,7 +12,7 @@ CI 的 `lean-review` 任务按登记对象与边界重放签名报告。推送�
 
 [复核命令](../review_lean.py)使用仓库锁定的 Lean、Python 3.11+、OpenSSH 和 Docker。新盲读与揭题还需要可用的 Codex CLI。每个新会话在空目录中启动，运行者核对事件记录，只接受未调用工具的回答。判据的情形题在原盲读会话中继续，输入只给情形列。模型程序在项目已固定的无网络 Docker 镜像中运行。
 
-自旋 1/2 链的每个签发目标各用四个独立的 Codex CLI 会话编写一格点参照式、盲读原版、揭题复核及盲读变异版。程序在固定的 Docker 镜像中逐元比较一至三格点的重建矩阵。每条变异的补丁，以及揭题会话所提的每条变异对应到哪条补丁，记在各目标的[对象目录](targets/spin_half/)中。
+自旋 1/2 链的每个签发目标各用四个独立的 Codex CLI 会话编写符号参照式、盲读原版、揭题复核及盲读变异版。程序在固定的 Docker 镜像中逐元比较重建矩阵。普通链探测一至三个格点，周期阻塞链探测六至八个格点。每条变异的补丁，以及揭题会话所提的每条变异对应到哪条补丁，记在各目标的[对象目录](targets/spin_half/)中。
 
 在仓库根目录可运行与 CI 相同的检查。PR 的基线取目标分支提交，以下命令使用本地的 `origin/main`。需要 Git 历史来验证上游旧格式回执和变更前的判据声明。CI 只使用 [`tasks/trusted_keys.toml`](../trusted_keys.toml) 中的可信公钥，PR 读目标分支上的这份文件，重放过程中不调用模型。下面第一条命令把这些公钥载入当前 shell，不需要仓库的任何权限。
 
@@ -120,6 +120,7 @@ targets/spin_half/<模型>/
 | `FIELDS` | 共用 | 上游回执的参数名到 Lean 参数字段的对应，按构造子中字段的顺序 |
 | `FIELD_TYPES` | 共用 | 各字段的类型，写进参照会话的提示词 |
 | `parameters(req)` | 共用 | 把一组输入写成类型为 `Parameters` 的 Lean 项 |
+| `BASIS` | 共用 | 普通链省略。周期阻塞链填 `"blockade"`，模型登记的 `system` 须为 `"PhysicalChainFamily"` |
 | `DEFINITION` | 共用或边界 | 变异所修改的那个定义的名字，按 `<Model>/Basic.lean` 中 `def` 之后的写法，例如 `"hamiltonian"` |
 | `VARIANTS` | 共用或边界 | 哈密顿量的变异：变异名对应一对文字，即定义中被替换的原文和替换后的文字 |
 | `BLIND_CONTROL` | 边界 | 盲读对照所用的变异名 |
@@ -127,7 +128,7 @@ targets/spin_half/<模型>/
 
 各边界共用一个哈密顿量定义时，`DEFINITION` 和 `VARIANTS` 写在顶层的 `target.py`，变异只写一次。各边界各有自己的哈密顿量定义时，它们写在各自边界目录的 `target.py`。每条变异的补丁先在这种边界自己的 `VARIANTS` 中按名字查找，找不到再查共用的 `VARIANTS`。所以一种边界可以在自己的 `VARIANTS` 里增补变异而不改动顶层的 `target.py`，例如只在环上才有区别的「去掉一格点自键」，或揭题会话新提出的变异。
 
-**`CASES` 的用途。** 一条变异要由内核证出它改变了某个矩阵元。揭题会话的每条提议自带这样一个矩阵元，证明对应表把提议对应到一条变异后，内核就在提议自己的矩阵元上核验，这条变异不需要 `CASES` 的行。`CASES` 只为没有提议可依的变异给出矩阵元。盲读对照的变异在揭题之前就要用到，必须有一行：盲读变异版的重建程序在这一行的输入上核对，没有一行给出整个一格点矩阵的边界还以它为参照矩阵元。作者想另外核验的变异也可以各设一行，例如揭题会话没有提出的一种边界写法。`CASES` 的每一行和 `DOMAIN_VARIANTS` 的每条变异都记入报告的 `controls`。
+**`CASES` 的用途。** 一条变异要由内核证出它改变了某个矩阵元。揭题会话的每条提议自带这样一个矩阵元，证明对应表把提议对应到一条变异后，内核就在提议自己的矩阵元上核验，这条变异不需要 `CASES` 的行。`CASES` 只为没有提议可依的变异给出矩阵元。盲读对照的变异在揭题之前就要用到，必须有一行：盲读变异版的重建程序在这一行的输入上核对，普通链上没有一行给出整个一格点矩阵的边界还以它为参照矩阵元。作者想另外核验的变异也可以各设一行，例如揭题会话没有提出的一种边界写法。`CASES` 的每一行和 `DOMAIN_VARIANTS` 的每条变异都记入报告的 `controls`。
 
 **变异只作用于一个定义。** `VARIANTS` 中每条变异的原文须在 `DEFINITION` 所指定义的源码中恰好出现一次。这个定义的源码从顶格写着 `def <名字>` 的那一行算起，`def` 之前可以有属性和 `noncomputable` 等修饰词，到下一个顶格的非空行之前为止。它前面的文档注释不算在内。文件其余部分出现相同的文字不计数，也不会被替换，所以在同一个文件里再写一个各项相同的定义，不影响已有变异的补丁。定义体的每一行都要缩进，Lean 的惯用写法本来如此。顶格的行会结束这个定义，例如顶格的注释。找不到这个定义，或它在文件中出现不止一次，程序报错。
 
@@ -158,7 +159,7 @@ python3 tasks/review_lean.py plan --target mixed_field_ising --boundary openFree
 python3 tasks/review_lean.py plan --target mixed_field_ising --boundary openFree --write
 ```
 
-**提议怎样裁决。** 提议是一个对象，含 `change`（一句话说明对哈密顿量的一处改动）、`input`（探测约定下的一组输入 `n`、`boundary`、`parameters`，在本边界上，参数为整数，至多三个格点）、`row` 和 `column`（长度为 `n` 的基矢字符串）、`original` 和 `mutated`（这个矩阵元在改动前后的取值，整数或 `[实部, 虚部]`）以及 `reason`。审计回答被接受时逐条核对这个形式，不合格的回答使本次运行报错。对应到变异 `V` 的提议按下列步骤裁决，结果逐条记入报告的 `mutations`。
+**提议怎样裁决。** 提议是一个对象，含 `change`（一句话说明对哈密顿量的一处改动）、`input`（探测约定下的一组输入 `n`、`boundary`、`parameters`，在本边界上，参数为整数，普通链一至三个格点，周期阻塞链六至八个格点）、`row` 和 `column`（长度为 `n` 的基矢字符串）、`original` 和 `mutated`（这个矩阵元在改动前后的取值，整数或 `[实部, 虚部]`）以及 `reason`。审计回答被接受时逐条核对这个形式，不合格的回答使本次运行报错。对应到变异 `V` 的提议按下列步骤裁决，结果逐条记入报告的 `mutations`。
 
 1. 两份已签名的上游重建程序在提议的输入上运行，给出规格在这个矩阵元上的取值。
 2. 内核证明登记声明在这里取规格的值。证不出时，这是登记声明与规格之间的差异，与揭题会话的 `mismatch` 走同一条路：内核证出登记声明取的是提议的 `original` 这另一个值时退回修改，其余情形转领域审核者。作者在对应表中改换矩阵元不能绕过这一步。
@@ -177,7 +178,8 @@ python3 tasks/review_lean.py plan --target mixed_field_ising --boundary openFree
 | `allowed_size` | 可选的策略宏，位置同上，见「模型用例」 | 作者写。只有允许尺寸不是全体正整数的模型需要 |
 | `refOneSite` | `noncomputable def refOneSite : Parameters → (Fin 1 → Fin d) → (Fin 1 → Fin d) → ℂ :=` | `reference --write` 写入，工具逐字节核对。测试用例表在这种边界上有一行以符号形式给出整个一格点矩阵时使用，判定规则见「模型用例」 |
 | `refOneSiteHypothesis` | `def refOneSiteHypothesis : Parameters → Prop :=` | 同上，与 `refOneSite` 同时使用。它是那一行对参数的前提，没有前提时是 `fun (p : Parameters) => True` |
-| `refEntry` | `noncomputable def refEntry : Parameters → ℂ :=` | 同上。没有那样一行时使用，与 `refOneSite` 二者取一 |
+| `refEntry` | `noncomputable def refEntry : Parameters → ℂ :=` | 同上。普通链没有那样一行时使用，与 `refOneSite` 二者取一 |
+| `refEntry1`、`refEntry2` 等 | `noncomputable def refEntry1 : Parameters → ℂ :=` | 周期阻塞链的抽样行各有一个独立参照式，由 `reference --write` 按行号次序写入 |
 | `refSizes` | `def refSizes : ℕ → Prop :=` | 同上，每种边界都有 |
 | `sizes` | `theorem sizes (p : Parameters) (N : ℕ) : N ∈ (<边界>.family p).sizes ↔ refSizes N` | 作者证明。工具按文字核对陈述，内核检查证明 |
 | `oneSite` | `theorem oneSite (p : Parameters) (h : refOneSiteHypothesis p) (s t : Fin 1 → Fin d) : (<边界>.family p).hamiltonian 1 <尺寸证明> s t = refOneSite p s t` | 作者证明，使用 `refOneSite` 时需要。名称和参数顺序固定。运行者在文件末尾追加一条陈述在登记声明全名上的 `example`，以 `ReviewChecks.oneSite p h s t` 证出 |
@@ -349,7 +351,13 @@ example (p : Parameters) :
   ring
 ```
 
-**参照式走哪条路。** 模型在一种边界上的参照式有两种写法，由测试用例表决定，规则在 `pipeline.one_site_rows` 中。表中这种边界上恰有一行同时满足下列三条时，参照会话写出一格点矩阵；一行也没有时写出一个矩阵元；多于一行时运行报错，由文档作者合并。
+**周期阻塞链。** [物理基检查](physical.py)支持 `system = "PhysicalChainFamily"` 且对象共用表写明 `BASIS = "blockade"` 的周期模型。判据的参照提示和内核的类型检查也读取登记的 `system`，省略时使用 `ChainFamily`。复核工具在独立的 Lean 输入中核对模型的单点维数为 2，并要求在每组参数、每个允许的链长上，基标签恰是 `Blockade.Legal .periodic` 选出的位串，嵌入在定义上等于 `Blockade.inclusion .periodic`。类型本身携带等距证明。运行者在 `kernel.embedding` 记录这些检查。
+
+探测、变异和重建使用 $L=6,7,8$ 中允许的尺寸。位串按格点从 0 起，禁止相邻两位均为 1，包括首尾两位。输入是列。程序独立枚举合法基的字典序，分别有 18、29、47 个标签，核对两份上游重建和盲读重建的完整基，隐藏用例也要核对。Lean 用 `Blockade.Basis .periodic L` 直接索引，在每个矩阵元上证明行列均合法，并由 `allowed_size` 证明链长属于登记的允许尺寸。
+
+复核从已签名的上游审核抽取每个 `sampled` 行的尺寸、行和列，按文档顺序传给参照会话。会话根据「Hamiltonian」「Physical constraint」、单点基约定和参数类型独立推出每个矩阵元对所有参数成立的表达式，收不到抽样值和 Lean 实现。各单行项 `model_entry_1`、`model_entry_2` 等分别写成 `refEntry1`、`refEntry2` 等。`referenceEntry (p : Parameters)` 一次证明各式按顺序的合取。运行者按登记声明和原始坐标重建这条陈述，再交内核核对。`kernel.symbolic_cases` 列出每个位置及对应定义，原来的 `sampled` 仍按抽样证据保留，不计入 `kernel.exact_cases`。这些矩阵元只覆盖部分输入，揭题复核仍须比对整族定义。
+
+**普通链的参照式。** 普通链模型在一种边界上的参照式有两种写法，由测试用例表决定，规则在 `pipeline.one_site_rows` 中。表中这种边界上恰有一行同时满足下列三条时，参照会话写出一格点矩阵；一行也没有时写出一个矩阵元；多于一行时运行报错，由文档作者合并。
 
 1. 「$N$」一格是 `1`。
 2. 「Parameters」一格以 `Any` 开头，所以结果对一个范围内的参数成立，不是一个参数点上的数值。
@@ -589,7 +597,9 @@ theorem equivalent (p : Parameters) :
 
 ## 回执
 
-新签发的分边界 Lean 回执使用 `lean-review-v9`，它的文档摘要和对象目录都按边界计算，结果中的 `mutations` 逐条记录揭题会话所提变异的裁决，`kernel.reference` 记录参照式与登记声明之间由内核核对的陈述，`unreviewed_core` 项在待签批的单元定义开链时带有 `linear_interval` 字段。此前的格式是 `lean-review-v8`、`lean-review-v7` 和 `lean-review-v6`，参数子域的回执使用 `lean-condition-v2`，它的参照阶段多回答这一行允许的链长，结果中的 `kernel.sizes` 记录尺寸集合的核对；此前的格式是 `lean-condition-v1`。仍在使用的四份 `lean-review-v4` 回执在签名结果中另有一份影响面清单，重放时沿用签名时的清单。确认当前自然语言审核有效和重现签发当时的审核证据，是重放时分别执行的两项检查。
+新签发的分边界 Lean 回执使用 `lean-review-v10`，参数子域回执使用 `lean-condition-v3`。两者都绑定系统类型。此前签发的普通链回执用[归档规则](../lean_review_versions.py)重放，系统类型改成物理链时须重新复核。
+
+分边界报告沿用 `lean-review-v9` 的其他约定，它的文档摘要和对象目录都按边界计算，结果中的 `mutations` 逐条记录揭题会话所提变异的裁决，`kernel.reference` 记录参照式与登记声明之间由内核核对的陈述，`unreviewed_core` 项在待签批的单元定义开链时带有 `linear_interval` 字段。此前的格式是 `lean-review-v8`、`lean-review-v7` 和 `lean-review-v6`，较早的参数子域回执使用 `lean-condition-v2`，它的参照阶段多回答这一行允许的链长，结果中的 `kernel.sizes` 记录尺寸集合的核对；此前的格式是 `lean-condition-v1`。仍在使用的四份 `lean-review-v4` 回执在签名结果中另有一份影响面清单，重放时沿用签名时的清单。确认当前自然语言审核有效和重现签发当时的审核证据，是重放时分别执行的两项检查。
 
 | 回执 | 绑定 | 效果 |
 | --- | --- | --- |

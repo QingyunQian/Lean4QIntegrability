@@ -214,7 +214,9 @@ class SharedPromptTests(unittest.TestCase):
                 continue
             with self.subTest(name=name), patch.object(pipeline, "inspect", return_value=graph):
                 prompt = pipeline.reference_prompt(name, blocks, "openFree")
-            self.assertTrue(prompt.startswith(shared.replace("BOUNDARY", "openFree")))
+            system = pipeline.mapping(name)["system"]
+            expected = shared.replace("SYSTEM", system).replace("BOUNDARY", "openFree")
+            self.assertTrue(prompt.startswith(expected))
             self.assertIn("Chain.rangeLE", prompt)
             # The registered definition, its names and the generated helpers stay out.
             for hidden in ("hidden", "private", "_proof_", "Demo.Applicable", "## Test cases"):
@@ -233,7 +235,9 @@ class SharedPromptTests(unittest.TestCase):
                     self.assertFalse(hasattr(table, prompt), f"{name}/{boundary}: {prompt}")
                 material = {}
                 spin_half.reveal(name, material, boundary)
-                self.assertIn("at most three sites", material["probe_protocol"])
+                size = ("six, seven or eight" if getattr(table, "BASIS", None) == "blockade"
+                        else "at most three")
+                self.assertIn(size + " sites", material["probe_protocol"])
                 self.assertIn("[real part, imaginary part]", material["probe_protocol"])
                 self.assertIn("for every term its sign reversed", material["proposed_controls"])
 
