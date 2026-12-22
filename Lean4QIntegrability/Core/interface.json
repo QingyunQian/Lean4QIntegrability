@@ -665,6 +665,29 @@
     "Lean4QIntegrability.MatrixPath.log_hsAd": "theorem 87e7d20095302712",
     "Lean4QIntegrability.MatrixPath.log_hsAd_mulVec": "theorem 5541294bff1326e0"
   },
+  "Lean4QIntegrability.Core.Matrix.HSSplit": {
+    "Lean4QIntegrability.MatrixPath.hsAd_splitPositive": "theorem 5d743e19079e0797",
+    "Lean4QIntegrability.MatrixPath.hsAd_splitProduct": "theorem 96861621e4f58bcd",
+    "Lean4QIntegrability.MatrixPath.hsAd_splitTransport": "theorem 3ff8d7ddade41723",
+    "Lean4QIntegrability.MatrixPath.hsAd_splitUnitary": "theorem 64cd667fc50eef73",
+    "Lean4QIntegrability.MatrixPath.hsLie_log_splitPositive": "theorem 42b2c9f264b9cd0c",
+    "Lean4QIntegrability.MatrixPath.hsLie_transportedLog": "theorem e00dc320e1d8681d",
+    "Lean4QIntegrability.MatrixPath.hsLie_unitary": "theorem 70ee987b402278e4",
+    "Lean4QIntegrability.MatrixPath.transportedLog_hsLie_mulVec": "theorem ffc1da656f8e029e"
+  },
+  "Lean4QIntegrability.Core.Matrix.HSTransport": {
+    "Lean4QIntegrability.MatrixPath.Solves.hsAd_action": "theorem 438d1b1863d403b8",
+    "Lean4QIntegrability.MatrixPath.Solves.hsAd_transport": "theorem 34a591df10af7b04",
+    "Lean4QIntegrability.MatrixPath.contDiff_hsAd": "theorem d65619acb7c2d884",
+    "Lean4QIntegrability.MatrixPath.contDiff_hsAd_unitary": "theorem 8bd47d8eb118b2b6",
+    "Lean4QIntegrability.MatrixPath.deriv_hsAd_mul_inv": "theorem 179c19a217cf9d3f",
+    "Lean4QIntegrability.MatrixPath.generator_hsAd": "theorem f7b89bcd400f6433",
+    "Lean4QIntegrability.MatrixPath.hasDerivWithinAt_hsAd": "theorem 0e8c163b448ab565",
+    "Lean4QIntegrability.MatrixPath.hsAd_polar": "theorem 7d2950713c61bdb0",
+    "Lean4QIntegrability.MatrixPath.hsAd_sqrt": "theorem 463a575828847f1f",
+    "Lean4QIntegrability.MatrixPath.hsAd_transport": "theorem b106bc2e4b4b3819",
+    "Lean4QIntegrability.MatrixPath.kronAction": "private def 99bff12516ec2b5f"
+  },
   "Lean4QIntegrability.Core.Matrix.Intertwining": {
     "Lean4QIntegrability.MatrixPath.intertwine_cfc": "theorem 5683bbc4ab986b67",
     "Lean4QIntegrability.MatrixPath.intertwine_exp": "theorem 19430a96ed67f53c",
