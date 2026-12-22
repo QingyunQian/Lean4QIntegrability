@@ -2,12 +2,14 @@ module
 
 public import Lean4QIntegrability.Core.Catalog.Composition
 public import Lean4QIntegrability.Core.Catalog.Cover
+public import Lean4QIntegrability.Core.Blockade.BlockCount
+public import Lean4QIntegrability.Core.Blockade.BlockFrequency
 public import Lean4QIntegrability.Core.Blockade.BlockTrace
 public import Lean4QIntegrability.Core.Blockade.Commutator
 public import Lean4QIntegrability.Core.Blockade.CommutatorSharp
 public import Lean4QIntegrability.Core.Blockade.Counting
+public import Lean4QIntegrability.Core.Blockade.FlipLayer
 public import Lean4QIntegrability.Core.Blockade.LocalityAdapter
-public import Lean4QIntegrability.Core.Blockade.RegionSign
 public import Lean4QIntegrability.Core.Blockade.Representative
 public import Lean4QIntegrability.Core.Blockade.Symmetry
 public import Lean4QIntegrability.Core.Blockade.Thermodynamic
@@ -26,9 +28,8 @@ public import Lean4QIntegrability.Core.Lattice.Commutator
 public import Lean4QIntegrability.Core.Lattice.Current
 public import Lean4QIntegrability.Core.Lattice.Family
 public import Lean4QIntegrability.Core.Lattice.Tensor
-public import Lean4QIntegrability.Core.Matrix.Cancellation
 public import Lean4QIntegrability.Core.Matrix.LayerExchange
-public import Lean4QIntegrability.Core.Matrix.LogTrace
+public import Lean4QIntegrability.Core.Matrix.SplitBounds
 public import Lean4QIntegrability.Core.LocalCharge.Classification
 public import Lean4QIntegrability.Core.LocalCharge.Stability
 public import Lean4QIntegrability.Core.Physical.ChargeComparison
