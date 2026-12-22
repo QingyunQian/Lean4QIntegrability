@@ -5,6 +5,7 @@ public import Lean4QIntegrability.Core.Catalog.Cover
 public import Lean4QIntegrability.Core.Blockade.LocalityAdapter
 public import Lean4QIntegrability.Core.Blockade.Representative
 public import Lean4QIntegrability.Core.Blockade.Symmetry
+public import Lean4QIntegrability.Core.Blockade.Translation
 public import Lean4QIntegrability.Core.Catalog.NotApplicable
 public import Lean4QIntegrability.Core.Catalog.Relation
 public import Lean4QIntegrability.Core.Catalog.Scope
@@ -14,6 +15,7 @@ public import Lean4QIntegrability.Core.Lattice.Current
 public import Lean4QIntegrability.Core.Lattice.Family
 public import Lean4QIntegrability.Core.Lattice.Tensor
 public import Lean4QIntegrability.Core.Matrix.Cancellation
+public import Lean4QIntegrability.Core.Matrix.LayerExchange
 public import Lean4QIntegrability.Core.LocalCharge.Classification
 public import Lean4QIntegrability.Core.LocalCharge.Stability
 public import Lean4QIntegrability.Core.Physical.ChargeComparison
