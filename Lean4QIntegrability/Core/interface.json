@@ -111,6 +111,10 @@
     "Lean4QIntegrability.Blockade.vacancy_eq_compress_emptyAt": "theorem e5f048378feeabb2",
     "Lean4QIntegrability.Blockade.weight": "def 18a1d4b460cf34cc"
   },
+  "Lean4QIntegrability.Core.Blockade.Translation": {
+    "Lean4QIntegrability.Blockade.translation_oddFlips": "theorem e49d686a7427621e",
+    "Lean4QIntegrability.BlockadeFamily.toPhysical_translation": "theorem 4cb9e0e467298b03"
+  },
   "Lean4QIntegrability.Core.Catalog.Basic": {
     "Lean4QIntegrability.Claim": "structure d9eee7a0eefe172f",
     "Lean4QIntegrability.Claim.restrict": "theorem aeb4967b943c2332",
@@ -333,6 +337,13 @@
     "Lean4QIntegrability.MatrixPath.intertwine_log": "theorem 657aa3673b8f6dc7",
     "Lean4QIntegrability.MatrixPath.intertwine_polar": "theorem 01ebea861aabdd8b",
     "Lean4QIntegrability.MatrixPath.intertwine_sqrt": "theorem 80e3b5c1de57e086"
+  },
+  "Lean4QIntegrability.Core.Matrix.LayerExchange": {
+    "Lean4QIntegrability.MatrixPath.commute_transportedLog_of_swap": "theorem 3c9d542f198eb110",
+    "Lean4QIntegrability.MatrixPath.polar_star": "theorem ef5fe47da220a7e6",
+    "Lean4QIntegrability.MatrixPath.splitTransport_swap": "theorem 506b5610e234ccdb",
+    "Lean4QIntegrability.MatrixPath.splitUnitary_swap": "theorem 82f9b1e2c6917b2e",
+    "Lean4QIntegrability.MatrixPath.transportedLog_swap": "theorem 5a428a9ff7564a47"
   },
   "Lean4QIntegrability.Core.Matrix.Polar": {
     "Lean4QIntegrability.MatrixPath.Solves.unitary": "theorem 21b03f17a7d16116",
