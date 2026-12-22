@@ -14,6 +14,7 @@ public import Lean4QIntegrability.Core.Lattice.Family
 public import Lean4QIntegrability.Core.LocalCharge.Classification
 public import Lean4QIntegrability.Core.LocalCharge.Stability
 public import Lean4QIntegrability.Core.Physical.Locality
+public import Lean4QIntegrability.Core.Quasilocal.Charges
 public import Lean4QIntegrability.Core.Spin.Pauli
 public import Lean4QIntegrability.Criteria.GeneralizedReshetikhinCondition.Examples
 public import Lean4QIntegrability.Criteria.HokkyoNonintegrability.Examples
