@@ -4,6 +4,7 @@ public import Lean4QIntegrability.Core.Blockade.RingHierarchy
 public import Lean4QIntegrability.Core.Blockade.SectionBands
 public import Lean4QIntegrability.Core.Blockade.SectionGenerator
 public import Lean4QIntegrability.Core.Blockade.SectionTransport
+public import Lean4QIntegrability.Core.Blockade.SplitCell
 public import Lean4QIntegrability.Core.Blockade.SplitEnergyLimit
 public import Lean4QIntegrability.Core.Catalog.Composition
 public import Lean4QIntegrability.Core.Catalog.Cover
@@ -29,6 +30,7 @@ public import Lean4QIntegrability.Core.Blockade.CenteredBridge
 public import Lean4QIntegrability.Core.Blockade.Commutator
 public import Lean4QIntegrability.Core.Blockade.CommutatorSharp
 public import Lean4QIntegrability.Core.Blockade.Counting
+public import Lean4QIntegrability.Core.Blockade.FixedDensity
 public import Lean4QIntegrability.Core.Blockade.FlipRatio
 public import Lean4QIntegrability.Core.Blockade.FlipLayer
 public import Lean4QIntegrability.Core.Blockade.LayerContinuity
