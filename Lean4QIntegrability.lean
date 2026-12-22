@@ -1,5 +1,8 @@
 module
 
+public import Lean4QIntegrability.Core.Blockade.SectionBands
+public import Lean4QIntegrability.Core.Blockade.SectionGenerator
+public import Lean4QIntegrability.Core.Blockade.SectionTransport
 public import Lean4QIntegrability.Core.Catalog.Composition
 public import Lean4QIntegrability.Core.Catalog.Cover
 public import Lean4QIntegrability.Core.Blockade.BlockCount
@@ -19,6 +22,7 @@ public import Lean4QIntegrability.Core.Blockade.BridgeSimilarity
 public import Lean4QIntegrability.Core.Blockade.BridgeTranslation
 public import Lean4QIntegrability.Core.Blockade.BridgeTransport
 public import Lean4QIntegrability.Core.Blockade.BridgeVarianceLower
+public import Lean4QIntegrability.Core.Blockade.BridgeVarianceTest
 public import Lean4QIntegrability.Core.Blockade.CenteredBridge
 public import Lean4QIntegrability.Core.Blockade.Commutator
 public import Lean4QIntegrability.Core.Blockade.CommutatorSharp
@@ -32,6 +36,7 @@ public import Lean4QIntegrability.Core.Blockade.LocalityAdapter
 public import Lean4QIntegrability.Core.Blockade.ProjectionTests
 public import Lean4QIntegrability.Core.Blockade.Representative
 public import Lean4QIntegrability.Core.Blockade.RingCombination
+public import Lean4QIntegrability.Core.Blockade.RingQuasilocal
 public import Lean4QIntegrability.Core.Blockade.RingSumBracket
 public import Lean4QIntegrability.Core.Blockade.RingSumRange
 public import Lean4QIntegrability.Core.Blockade.SectionProjection
