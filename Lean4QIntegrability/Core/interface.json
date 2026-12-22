@@ -246,6 +246,30 @@
     "Lean4QIntegrability.Locality.exactRange_charges_iff": "theorem 04787d3fbc224c87",
     "Lean4QIntegrability.Locality.mem_charges": "theorem 3fb8299acc6df617"
   },
+  "Lean4QIntegrability.Core.LocalCharge.Classification": {
+    "Lean4QIntegrability.Locality.EventuallyTrivial": "def a3727070ecaaff2c",
+    "Lean4QIntegrability.Locality.SizeDependentCharge": "def 208ed5198c6d1b87",
+    "Lean4QIntegrability.Locality.UniformCharge": "def b82ab0c269a7b12e",
+    "Lean4QIntegrability.Locality.UniformCharge.not_eventuallyTrivial": "theorem b05dd80646104626",
+    "Lean4QIntegrability.Locality.charge_trichotomy": "theorem b743cee017f2e23c",
+    "Lean4QIntegrability.Locality.eventuallyTrivial_iff_dimension": "theorem 5ff8584e9b4ee98c",
+    "Lean4QIntegrability.Locality.sizeDependentCharge_iff": "theorem dc17ff0938c64caa",
+    "Lean4QIntegrability.Locality.sizeDependentCharge_iff_dimension": "theorem 12c234f53d227be4",
+    "Lean4QIntegrability.Locality.uniformCharge_iff_dimension": "theorem 02fe2d2982137b0c"
+  },
+  "Lean4QIntegrability.Core.LocalCharge.Dimension": {
+    "Lean4QIntegrability.Locality.HasNontrivialCharge": "def ed8e527262dc4bd0",
+    "Lean4QIntegrability.Locality.chargeDimension": "def 88576e2e264c325f",
+    "Lean4QIntegrability.Locality.chargeDimension_eq_finrank_sup": "theorem d4a511aba627b927",
+    "Lean4QIntegrability.Locality.chargeDimension_eq_zero_iff": "theorem 900ef01fd3045038",
+    "Lean4QIntegrability.Locality.chargeDimension_le": "theorem 28196f34f777208b",
+    "Lean4QIntegrability.Locality.chargeDimension_mono": "theorem fe6df3f83074f7c1",
+    "Lean4QIntegrability.Locality.chargeDimension_pos_iff": "theorem 45bee6400f884d08",
+    "Lean4QIntegrability.Locality.hasNontrivialCharge_iff": "theorem 5f7e099c76c1671e",
+    "Lean4QIntegrability.Locality.hasNontrivialCharge_mono": "theorem a3cb2c7126c6e6d8",
+    "Lean4QIntegrability.Locality.mem_trivialCharges": "theorem d1d335298e9abd12",
+    "Lean4QIntegrability.Locality.trivialCharges": "def 36fd2a3d3ac9845b"
+  },
   "Lean4QIntegrability.Core.LocalCharge.Stability": {
     "Lean4QIntegrability.Locality.not_stable_of_eventual_exactRange": "theorem 65244cfaca4f781c"
   },

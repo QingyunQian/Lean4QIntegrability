@@ -11,6 +11,7 @@ public import Lean4QIntegrability.Core.Catalog.Scope
 public import Lean4QIntegrability.Core.Catalog.Semantics
 public import Lean4QIntegrability.Core.Catalog.SizeRestriction
 public import Lean4QIntegrability.Core.Lattice.Family
+public import Lean4QIntegrability.Core.LocalCharge.Classification
 public import Lean4QIntegrability.Core.LocalCharge.Stability
 public import Lean4QIntegrability.Core.Spin.Pauli
 public import Lean4QIntegrability.Criteria.GeneralizedReshetikhinCondition.Examples
