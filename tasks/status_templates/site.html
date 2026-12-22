@@ -155,6 +155,7 @@ h2{font-size:19px;font-weight:650;margin:44px 0 14px;scroll-margin-top:70px}
 .res.h-int{background:var(--int-soft);color:var(--int-ink)}
 .res.h-non{background:var(--non-soft);color:var(--non-ink)}
 .res.un{background:none;border:1px dashed var(--base);font-weight:500;color:var(--ink-3)}
+.res.pend{background:none;border:1px dashed currentColor}
 .why{padding:4px 14px 14px;font-size:14px;color:var(--ink);border-top:1px solid var(--hair)}
 .why p{margin-top:10px}
 .why ul{margin:8px 0 0;padding-left:20px}
@@ -204,6 +205,8 @@ h2{font-size:19px;font-weight:650;margin:44px 0 14px;scroll-margin-top:70px}
 .g .e{fill:none;stroke:var(--line);stroke-width:1.6;pointer-events:none}
 .g .e.wait{stroke-dasharray:5 5;stroke:var(--line-2)}
 .g .e.der{stroke-dasharray:1.5 5;stroke-linecap:round}
+.g .plus circle{fill:var(--surface);stroke:var(--line-2);stroke-width:1.2}
+.g .plus path{fill:none;stroke:var(--ink);stroke-width:1.5}
 .g g.local .e{stroke-width:3}
 .g .hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}
 .g g:hover .e{stroke-width:2.8}
@@ -241,6 +244,7 @@ h2{font-size:19px;font-weight:650;margin:44px 0 14px;scroll-margin-top:70px}
 .covbar{display:flex;gap:3px;height:10px;margin:0 10px}
 .covbar i{border-radius:3px}
 .covbar .int{background:var(--int)}.covbar .non{background:var(--non)}.covbar .none{background:var(--base)}
+.covbar .mix{background:repeating-linear-gradient(135deg,var(--ink-2) 0 3px,transparent 3px 6px)}
 .covcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px 26px;margin:14px 10px 0}
 .cov .n{font-size:12.5px;color:var(--ink-2);margin:6px 0 7px}
 .covnote{margin:14px 10px 0;font-size:13.5px;color:var(--ink-2)}
@@ -429,27 +433,37 @@ const bname = b => D.boundaries[b] || b;
 const mname = m => M[m] ? M[m].title : m;
 const dom = (m, id) => M[m] && M[m].domains.find(d => d.id === id);
 const dname = (m, id) => (dom(m, id) || {}).name || id;
+// The boundaries of a model: those that its specification lists, and any that a result or a relation on
+// the model names, which a draft may do first. They come in the order of the shared catalog.
 function boundariesOf(m) {
-  const have = new Set(D.results.filter(r => r.model === m).map(r => r.boundary));
-  return [...new Set([...Object.keys(D.boundaries), ...(M[m].boundaries || [])].filter(b => have.has(b)).concat([...have]))];
+  const named = new Set([...(M[m].boundaries || []), ...D.results.filter(r => r.model === m).map(r => r.boundary),
+    ...D.relations.filter(r => r.model === m || (r.domain && r.domain.model === m)).map(r => r.boundary)].filter(Boolean));
+  const shared = Object.keys(D.boundaries);
+  return [...shared.filter(b => named.has(b)), ...[...named].filter(b => !shared.includes(b))];
 }
 const stageWord = stage => W['stage_' + stage] || stage;
 const verdictWord = v => ({int: W.verdict_integrable, non: W.verdict_nonintegrable, none: W.verdict_none})[v];
 const groupTitle = kind => kind === 'integrable' ? W.group_integrable : kind === 'nonintegrable' ? W.group_nonintegrable : W.group_other;
 
-// A subdomain is integrable once a criterion labelled integrable holds on it, and likewise nonintegrable.
-// Each conclusion keeps the stage of the proof that has come furthest.
+// Whether a result is a theorem: registered as holding and with its proof verified.
+const proved = r => !!r && r.expectation === 'holds' && r.stage === 'verified';
+// A subdomain is integrable once a criterion labelled integrable is verified to hold on it, and likewise
+// nonintegrable. A result that is registered and not verified yet is an expectation, not a conclusion:
+// `due` keeps it apart, with the stage it has reached, and it enters no count of conclusions.
 function verdict(m, b, d) {
-  const stage = {};
+  const done = {}, due = {};
   let any = false;
   for (const c of D.criteria) {
     const r = get(m, b, d, c.id);
     if (!r) continue;
     any = true;
     const k = TONE[c.kind];
-    if (r.expectation === 'holds' && k && !(RANK[stage[k]] >= RANK[r.stage])) stage[k] = r.stage;
+    if (!k || r.expectation !== 'holds') continue;
+    if (r.stage === 'verified') done[k] = true;
+    else if (!(RANK[due[k]] >= RANK[r.stage])) due[k] = r.stage;
   }
-  return {v: stage.int && stage.non ? 'both' : stage.int ? 'int' : stage.non ? 'non' : 'none', any, stage};
+  for (const k in done) delete due[k];
+  return {v: done.int && done.non ? 'both' : done.int ? 'int' : done.non ? 'non' : 'none', any, due};
 }
 const inside = (m, b, outer) => new Set(((M[m] && M[m].contains[b]) || {})[outer] || []);
 // The subdomains of a model in reading order, nested as its standard-form table nests them. One that
@@ -478,8 +492,8 @@ function leavesOf(m, b, outer) {
   return leaves(m, b).filter(x => x.d.id === outer || held.has(x.d.id));
 }
 function stats(m, b) {
-  const s = {int: 0, non: 0, both: 0, none: 0, total: 0};
-  leaves(m, b).forEach(x => { s[x.v]++; s.total++; });
+  const s = {int: 0, non: 0, both: 0, none: 0, total: 0, due: 0};
+  leaves(m, b).forEach(x => { s[x.v]++; s.total++; if (Object.keys(x.due).length) s.due++; });
   return s;
 }
 const covers = (m, b) => D.relations.filter(r => r.kind === 'covers' && r.model === m && r.boundary === b);
@@ -519,7 +533,7 @@ const document_ = r => linked(r.document, W.theorem_document);
 function counts(s) {
   const b = n => '<b>' + n + '</b>';
   return say(W.card_counts, {integrable: b(s.int + s.both), nonintegrable: b(s.non + s.both), none: b(s.none)}) +
-    (s.both ? ' · ' + say(W.card_both, {count: b(s.both)}) : '');
+    (s.both ? ' · ' + say(W.card_both, {count: b(s.both)}) : '') + (s.due ? ' · ' + say(W.card_due, {count: b(s.due)}) : '');
 }
 function home() {
   const shown = D.models.filter(m => D.results.some(r => r.model === m.id));
@@ -577,20 +591,31 @@ function modelPage(m, b) {
     ${others ? `<h2>${esc(W.other_models)}</h2><ul class="others">${others}</ul>` : ''}
     ${candidatePaths(D.paths.filter(p => p.model === m.id && (p.boundary || b) === b && !RES[p.target]), true)}`;
 }
+// An address may name a boundary that the model does not have. The page then says so: it never shows
+// the results of another boundary in its place.
+function noBoundary(m, asked) {
+  return `<div class="crumb"><a href="#/">${esc(W.nav_models)}</a> / ${esc(m.title)}</div>
+    <h1>${esc(m.title)}</h1>
+    <p class="lead">${say(W.no_boundary, {boundary: esc(bname(asked))})}</p>
+    <div class="seg">${boundariesOf(m.id).map(x => `<a href="${at('model', m.id, x)}">${esc(bname(x))}</a>`).join('')}</div>`;
+}
 const specialCase = (s, linked) => say(W.specialization_sentence, {
   special: region(s.model, s.condition, linked && s.boundary), general: region(s.general_model, s.general_condition, linked && s.boundary)});
 function basis(m, b, x) {
   if (!x.any) return `<span class="muted">${esc(W.basis_unregistered)}</span>`;
   const mine = D.criteria.filter(c => get(m, b, x.d.id, c.id));
-  if (x.v === 'none') return `<span class="muted">${say(W.basis_none, {count: mine.length})}</span>`;
-  const names = mine.filter(c => TONE[c.kind] && get(m, b, x.d.id, c.id).expectation === 'holds');
-  return `<span class="lbl">${esc(W.basis_holding)}</span>${names.map(c => esc(c.title)).join(esc(W.list_separator))}`;
+  const holding = mine.filter(c => TONE[c.kind] && get(m, b, x.d.id, c.id).expectation === 'holds');
+  if (!holding.length) return `<span class="muted">${say(W.basis_none, {count: mine.length})}</span>`;
+  const part = (label, list) => list.length ? `<span class="lbl">${esc(label)}</span>${list.map(c => esc(c.title)).join(esc(W.list_separator))}` : '';
+  const done = holding.filter(c => proved(get(m, b, x.d.id, c.id)));
+  return part(W.basis_holding, done) + (done.length && done.length < holding.length ? '<br>' : '') + part(W.basis_due, holding.filter(c => !done.includes(c)));
 }
-// The conclusion of a subdomain in words. A dashed outline says that its proof is not verified yet.
+// The conclusion of a subdomain in words. An expectation that is not verified yet is named as one, in a dashed outline.
 function pills(x) {
-  if (x.v === 'none') return `<span class="pill none">${esc(W.verdict_none)}</span>`;
-  return ['int', 'non'].filter(k => x.stage[k]).map(k => x.stage[k] === 'verified' ? `<span class="pill ${k}">${esc(verdictWord(k))}</span>`
-    : `<span class="pill ${k} pend" title="${esc(stageWord(x.stage[k]))}">${esc(verdictWord(k))}</span>`).join('');
+  const done = x.v === 'both' ? ['int', 'non'] : x.v === 'none' ? [] : [x.v], due = ['int', 'non'].filter(k => x.due[k]);
+  if (!done.length && !due.length) return `<span class="pill none">${esc(W.verdict_none)}</span>`;
+  return done.map(k => `<span class="pill ${k}">${esc(verdictWord(k))}</span>`).join('') + due.map(k =>
+    `<span class="pill ${k} pend" title="${esc(stageWord(x.due[k]))}">${esc(k === 'int' ? W.verdict_due_integrable : W.verdict_due_nonintegrable)}</span>`).join('');
 }
 // Candidates never become results: they stay out of every count and conclusion.
 function candidatePaths(paths, unstated = false) {
@@ -653,7 +678,7 @@ function detail(m, b, d) {
     return !of.length ? '' : `<div class="cg"><h4>${esc(groupTitle(kind))}</h4>${list.map(c => {
       const r = get(m, b, d.id, c.id);
       if (!r) return `<div class="cl unreg"><span class="cname">${esc(c.title)}</span><span class="res un">${esc(W.unregistered)}</span><span class="src">${esc(W.unregistered_note)}${dot(linked(D.guide, W.how_to_register))}</span><span></span></div>`;
-      const cls = r.expectation === 'holds' && TONE[kind] ? ' h-' + TONE[kind] : '';
+      const cls = (r.expectation === 'holds' && TONE[kind] ? ' h-' + TONE[kind] : '') + (r.stage === 'verified' ? '' : ' pend');
       const source = (r.derived ? W.corollary : r.evidence) + ' · ' + stageWord(r.stage);
       return `<details class="cl"><summary><span class="cname">${esc(c.title)}</span><span class="res${cls}">${esc(W[r.expectation] || r.expectation)}</span><span class="src">${esc(source)}</span><span class="chev">▶</span></summary>${why(r)}</details>`;
     }).join('')}${aside}</div>`;
@@ -765,6 +790,8 @@ function holdGraph(own, ctx, focus, showDerived) {
   [...I, ...X].forEach(e => {
     e.verified = e.rels.some(r => r.stage === 'verified');
     e.strong = e.rels.some(r => r.stage === 'verified' && !r.extra_hypotheses);
+    // No form of this relation does without extra hypotheses.
+    e.bound = e.rels.every(r => r.extra_hypotheses);
     e.stage = e.rels.reduce((best, r) => RANK[r.stage] > RANK[best] ? r.stage : best, e.rels[0].stage);
   });
   // Only verified implications without extra hypotheses may carry a derivation,
@@ -934,6 +961,7 @@ function layoutGraph(nodes, links) {
       if (i < l.chain.length - 1) pts.push([it.x + NW, it.y + dy]);
     });
     if (l.back) pts[0][0] += 3; else pts[pts.length - 1][0] -= 3;
+    l.mid = [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2];
     l.d = `M${pts[0][0]} ${pts[0][1].toFixed(1)}` + pts.slice(1).map((p, i) => {
       const q = pts[i], mx = ((p[0] + q[0]) / 2).toFixed(1);
       return i % 2 || Math.abs(p[1] - q[1]) < 0.5 ? `L${p[0]} ${p[1].toFixed(1)}` : `C${mx} ${q[1].toFixed(1)} ${mx} ${p[1].toFixed(1)} ${p[0]} ${p[1].toFixed(1)}`;
@@ -947,7 +975,7 @@ function drawGraph(g, p) {
   const paths = g.links.map(l => {
     const e = l.e, key = p + ':' + e.id;
     INFO[key] = e.rels.map(r => relCard(r)).join('') + (e.derived ? `<p class="ghint">${esc(W.derived_arrow_note)}</p>` : '');
-    return `<g data-info="${esc(key)}" data-a="${esc(l.from)}" data-b="${esc(l.to)}" class="${g.h.local && !e.ctx ? 'local' : ''}"><title>${esc(e.rels.map(plainSentence).join(W.separator))}</title><path class="hit" d="${l.d}"/><path class="e ${e.verified ? '' : 'wait'}${e.derived ? ' der' : ''}" d="${l.d}" marker-${l.back ? 'start' : 'end'}="url(#${e.verified ? 'arr' : 'arrw'})"/></g>`;
+    return `<g data-info="${esc(key)}" data-a="${esc(l.from)}" data-b="${esc(l.to)}" class="${g.h.local && !e.ctx ? 'local' : ''}"><title>${esc(e.rels.map(plainSentence).join(W.separator))}</title><path class="hit" d="${l.d}"/><path class="e ${e.verified ? '' : 'wait'}${e.derived ? ' der' : ''}" d="${l.d}" marker-${l.back ? 'start' : 'end'}="url(#${e.verified ? 'arr' : 'arrw'})"/>${e.bound && l.mid ? `<g class="plus" transform="translate(${l.mid[0].toFixed(1)} ${l.mid[1].toFixed(1)})"><circle r="7"/><path d="M-3.5 0H3.5M0 -3.5V3.5"/></g>` : ''}</g>`;
   }).join('');
   const nodes = g.nodes.map(n => nodeBox(g.h, n.id, ` style="left:${n.x}px;top:${(n.y - n.h / 2).toFixed(1)}px;width:${n.w}px;height:${n.h}px"`)).join('');
   const zone = g.tint === 'int' ? W.zone_integrable : g.tint === 'non' ? W.zone_nonintegrable : W.zone_mixed;
@@ -972,24 +1000,27 @@ function exclusionRows(h, edges, p) {
     <div class="xset">${list.sort((a, b) => order(a.other) - order(b.other)).map(({e, other}) => {
       const key = p + 'X:' + e.id;
       INFO[key] = e.rels.map(r => relCard(r)).join('') + (e.derived ? `<p class="ghint">${esc(W.derived_exclusion_note)}</p>` : '');
-      const state = [e.derived ? W.state_derived : stageWord(e.stage), h.local && !e.ctx ? W.state_local : '', W.theorem].filter(Boolean).join(' · ');
+      const state = [e.derived ? W.state_derived : stageWord(e.stage), e.bound ? W.state_extra : '', h.local && !e.ctx ? W.state_local : '', W.theorem].filter(Boolean).join(' · ');
       return `<div class="xitem${e.derived ? ' der' : ''}${e.verified ? '' : ' wait'}">${nodeBox(h, other)}<button class="thm" data-info="${esc(key)}">${esc(state)}</button></div>`;
     }).join('')}</div></div>`).join('')}</div>`;
 }
 
-// A cover as a partition: the subdomain on top, one column per criterion, and under each the listed
-// subdomains on which that criterion is the one that holds.
+// A cover: the subdomain on top, one column per criterion, and under each the listed subdomains on which
+// that criterion is verified to hold. A cover only says that one of its criteria holds everywhere, so two
+// of them may hold together: such a subdomain stands under each, and is named once more apart.
 function coverBlock(h, r) {
   const m = r.model, b = r.boundary, real = !!M[m];
   const list = real ? leavesOf(m, b, r.condition) : [];
-  const held = x => r.criteria.filter(c => (get(m, b, x.d.id, c) || {}).expectation === 'holds');
-  const groups = r.criteria.map(c => ({c, kind: TONE[crit(c).kind] || 'none', list: list.filter(x => held(x).length === 1 && held(x)[0] === c)}));
-  const extra = [{kind: 'none', title: W.cover_several, list: list.filter(x => held(x).length > 1)},
+  const held = x => r.criteria.filter(c => proved(get(m, b, x.d.id, c)));
+  const groups = r.criteria.map(c => ({c, kind: TONE[crit(c).kind] || 'none', list: list.filter(x => held(x).includes(c))}));
+  const extra = [{kind: 'mix', title: W.cover_several, list: list.filter(x => held(x).length > 1)},
     {kind: 'none', title: W.cover_nothing, list: list.filter(x => !held(x).length)}].filter(gr => gr.list.length);
+  // The bar divides the listed subdomains: those where one criterion alone holds, where several do, where none does yet.
+  const bar = [...groups.map(gr => ({kind: gr.kind, n: gr.list.filter(x => held(x).length === 1).length})), ...extra.map(gr => ({kind: gr.kind, n: gr.list.length}))];
   const chips = gr => `<div class="chips">${gr.list.map(x => `<a href="${at('model', m, b, x.d.id)}">${esc(x.d.name || x.d.id)}</a>`).join('')}</div>`;
   return `<div class="cov">
     <div class="covbrace"><span>${region(m, r.condition)}</span></div>
-    ${list.length ? `<div class="covbar">${[...groups, ...extra].filter(gr => gr.list.length).map(gr => `<i class="${gr.kind}" style="flex:${gr.list.length}"></i>`).join('')}</div>` : ''}
+    ${list.length ? `<div class="covbar">${bar.filter(part => part.n).map(part => `<i class="${part.kind}" style="flex:${part.n}"></i>`).join('')}</div>` : ''}
     <div class="covcols">${groups.map(gr => `<div>${nodeBox(h, gr.c, '', true)}${real ? `<p class="n">${say(W.cover_holds_on, {count: gr.list.length})}</p>${chips(gr)}` : ''}</div>`).join('')}
       ${extra.map(gr => `<div><p class="n"><b>${esc(gr.title)}</b> · ${say(W.cover_count, {count: gr.list.length})}</p>${chips(gr)}</div>`).join('')}</div>
     <p class="covnote">${esc(W.cover_note)}${exclusive(r) ? ' ' + esc(W.cover_exclusive) : ''}
@@ -1005,7 +1036,7 @@ function panel(s, p, focus) {
   h.local = s.kind === 'model' && ctx.length > 0;
   if (s.kind === 'model' && M[s.model]) {
     const list = s.condition ? leavesOf(s.model, s.boundary, s.condition) : leaves(s.model, s.boundary);
-    if (list.length) h.stat = id => say(W.node_stat, {count: list.filter(x => (get(s.model, s.boundary, x.d.id, id) || {}).expectation === 'holds').length, total: list.length});
+    if (list.length) h.stat = id => say(W.node_stat, {count: list.filter(x => proved(get(s.model, s.boundary, x.d.id, id))).length, total: list.length});
   }
   const count = kind => new Set(s.rels.filter(r => r.kind === kind).map(r => r.relation)).size;
   // A count of relations says how many of them are not verified, or are verified only under extra hypotheses.
@@ -1030,12 +1061,13 @@ function panel(s, p, focus) {
   const derived = h.hidden || o.der ? `<label><input type="checkbox" data-opt="der" data-scope="${esc(s.key)}"${o.der ? ' checked' : ''}>${o.der ? esc(W.derived_shown) : say(W.derived_hidden, {count: h.hidden})}</label>` : '';
   const overlay = general.length && s.rels.length ? `<div class="opts"><label><input type="checkbox" data-opt="ctx" data-scope="${esc(s.key)}"${o.ctx ? ' checked' : ''}>${esc(W.overlay)}</label></div>` : '';
   const thick = h.local && h.edges.some(e => e.kind === 'implies' && !e.ctx) ? ' ' + esc(W.block_implies_thick) : '';
+  const plus = imp.some(e => e.bound) ? ' ' + esc(W.block_implies_extra) : '';
   const byId = {};
   s.rels.forEach(r => (byId[r.relation] ??= {r, on: []}).on.push(r));
   ctx.forEach(r => (byId[r.relation] ??= {r, on: []}).on.push(r));
   const entries = Object.values(byId).filter(e => !focus || e.r.criteria.includes(focus));
   const body = [
-    pictures || derived ? `<h3>${esc(W.block_implies)}<small>${esc(W.block_implies_note)}${thick}</small></h3>${derived ? `<div class="opts">${derived}</div>` : ''}${pictures}<div class="info" id="info-${p}"></div>` : '',
+    pictures || derived ? `<h3>${esc(W.block_implies)}<small>${esc(W.block_implies_note)}${thick}${plus}</small></h3>${derived ? `<div class="opts">${derived}</div>` : ''}${pictures}<div class="info" id="info-${p}"></div>` : '',
     exc.length ? `<h3>${esc(W.block_excludes)}<small>${esc(W.block_excludes_note)}</small></h3>${exclusionRows(h, exc, p)}<div class="info" id="info-${p}X"></div>` : '',
     h.covers.length ? `<h3>${esc(W.block_covers)}<small>${esc(W.block_covers_note)}</small></h3>${h.covers.map(c => coverBlock(h, c.rels[0])).join('')}` : '',
   ].join('');
@@ -1059,8 +1091,9 @@ function criterionCard(focus) {
   const where = D.models.filter(m => D.results.some(r => r.model === m.id)).flatMap(m => boundariesOf(m.id).map(b => {
     const rs = D.results.filter(r => r.model === m.id && r.boundary === b && r.criterion === focus);
     if (!rs.length) return '';
-    const n = k => rs.filter(r => r.expectation === k).length;
-    return `<li><a href="${at('model', m.id, b)}"><b>${esc(m.title)} · ${esc(bname(b))}</b><span>${say(W.criterion_counts, {holds: n('holds'), fails: n('fails'), not_applicable: n('not_applicable')})}</span></a></li>`;
+    // Verified results by what they say, and apart from them the results that are not verified yet.
+    const n = k => rs.filter(r => r.expectation === k && r.stage === 'verified').length, open = rs.filter(r => r.stage !== 'verified').length;
+    return `<li><a href="${at('model', m.id, b)}"><b>${esc(m.title)} · ${esc(bname(b))}</b><span>${say(W.criterion_counts, {holds: n('holds'), fails: n('fails'), not_applicable: n('not_applicable')})}${open ? ' · ' + say(W.counts_unverified, {count: open}) : ''}</span></a></li>`;
   })).join('');
   return `<div class="ccard">${c.label ? `<span class="pill ${TONE[c.kind] || 'none'}">${say(W.label_pill, {label: esc(c.label)})}</span>` : ''}
     <h3>${esc(c.title)}</h3>${c.summary ? `<p>${rich(c.summary)}</p>` : ''}
@@ -1115,8 +1148,9 @@ function route() {
     app.innerHTML = criteriaPage(C[parts[1]] ? parts[1] : null);
     if (!fresh) scrollTo(0, y);
   } else {
-    const m = M[parts[1]], bs = boundariesOf(m.id), b = bs.includes(parts[2]) ? parts[2] : bs[0];
+    const m = M[parts[1]], bs = boundariesOf(m.id), b = parts[2] || bs[0];
     if (fresh) { view.filter = 'all'; view.q = ''; view.open = null; }
+    if (!bs.includes(b)) { app.innerHTML = noBoundary(m, b); scrollTo(0, 0); return; }
     const asked = parts[3] && items(m.id, b).some(x => !x.heading && x.d.id === parts[3]) ? parts[3] : null;
     if (asked) view.open = asked;
     const y = scrollY;
@@ -1137,10 +1171,16 @@ function refreshRows() {
 }
 function toggleRow(id) {
   const app = el('app');
+  const head = () => [...document.querySelectorAll('[data-row]')].find(x => x.dataset.row === id);
+  const was = head(), top = was ? was.getBoundingClientRect().top : null;
   view.open = view.open === id ? null : id;
   history.replaceState(null, '', view.open ? at('model', app.dataset.m, app.dataset.b, view.open) : at('model', app.dataset.m, app.dataset.b));
   lastHash = location.hash;
   refreshRows();
+  // The rows are drawn again, and another row may have closed above this one. It stays where the reader
+  // selected it, and keeps the focus of the keyboard.
+  const now = head();
+  if (now && top != null) { scrollBy(0, now.getBoundingClientRect().top - top); now.focus({preventScroll: true}); }
 }
 // The arrow or exclusion that was selected shows the theorem behind it under the pictures of its group.
 function showInfo(key) {
@@ -1177,7 +1217,11 @@ document.addEventListener('click', e => {
   const jump = e.target.closest('[data-jump]');
   if (jump) { e.preventDefault(); const to = el(jump.dataset.jump); if (to) to.scrollIntoView({block: 'start'}); return; }
   const info = e.target.closest('[data-info]');
-  if (info) showInfo(info.dataset.info);
+  if (info) return showInfo(info.dataset.info);
+  // A link to the address that is already open changes nothing for the browser. The page still goes there:
+  // the subdomain it names may be closed, scrolled away or hidden by the search.
+  const link = e.target.closest('a[href^="#/"]');
+  if (link && link.getAttribute('href') === location.hash) { e.preventDefault(); lastHash = null; route(); }
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'focus') { location.hash = e.target.value ? at('criteria', e.target.value) : at('criteria'); return; }

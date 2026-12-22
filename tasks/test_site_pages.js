@@ -45,6 +45,8 @@ const count = (body, mark) => body.split(mark).length - 1;
 // The headings of the groups of relations on a page, by the name of each group.
 const headings = body => Object.fromEntries(body.split('<section class="scope').slice(1).map(part =>
   [part.match(/id="scope-([^"]+)"/)[1], part.split('</header>')[0]]));
+// The whole of each group of relations on a page, by the name of the group.
+const headings2 = body => Object.fromEntries(body.split('<section class="scope').slice(1).map(part => [part.match(/id="scope-([^"]+)"/)[1], part]));
 // The relations among these that no boundary or domain has verified yet.
 const unverified = rows => new Set(rows.filter(r => r.stage !== 'verified').map(r => r.relation)).size;
 const at = (...parts) => '#/' + parts.map(encodeURIComponent).join('/');
@@ -71,14 +73,59 @@ function everyView() {
   for (const m of shown) assert.ok(home.includes(at('model', m.id)), m.id);
   // A model is called fully classified on a boundary only by a verified cover of a subdomain that is
   // proved to be the whole model, however many of the listed subdomains another cover holds.
+  // A conclusion is a verified theorem. A result that is registered and not verified is counted apart.
+  const kindOf = id => (D.criteria.find(c => c.id === id) || {}).kind;
+  const theorem = (m, b, d, kind) => D.results.some(r => r.model === m && r.boundary === b && r.condition === d &&
+    r.expectation === 'holds' && r.stage === 'verified' && kindOf(r.criterion) === kind);
+  const awaited = (m, b, d, kind) => !theorem(m, b, d, kind) && D.results.some(r => r.model === m && r.boundary === b && r.condition === d &&
+    r.expectation === 'holds' && r.stage !== 'verified' && kindOf(r.criterion) === kind);
+  const holdsOn = (m, b, d, c) => D.results.some(r => r.model === m && r.boundary === b && r.condition === d && r.criterion === c &&
+    r.expectation === 'holds' && r.stage === 'verified');
+  let due = 0;
+  for (const m of shown) for (const b of run(`boundariesOf(${JSON.stringify(m.id)})`)) {
+    const where = `${JSON.stringify(m.id)}, ${JSON.stringify(b)}`, ids = run(`leaves(${where}).map(x => x.d.id)`), s = run(`stats(${where})`);
+    const is = kind => ids.filter(d => theorem(m.id, b, d, kind));
+    assert.equal(s.int + s.both, is('integrable').length, where);
+    assert.equal(s.non + s.both, is('nonintegrable').length, where);
+    assert.equal(s.none, ids.filter(d => !theorem(m.id, b, d, 'integrable') && !theorem(m.id, b, d, 'nonintegrable')).length, where);
+    assert.equal(s.due, ids.filter(d => awaited(m.id, b, d, 'integrable') || awaited(m.id, b, d, 'nonintegrable')).length, where);
+    due += s.due;
+  }
+  assert.equal(home.includes(run('W.card_due').split('{count}')[1]), due > 0);
   const classified = shown.flatMap(m => run(`boundariesOf(${JSON.stringify(m.id)})`).filter(b => D.relations.some(r =>
     r.kind === 'covers' && r.stage === 'verified' && r.model === m.id && r.boundary === b && ((m.whole || {})[b] || []).includes(r.condition))));
   assert.equal(count(home, 'class="tag full"'), classified.length);
   // Every result is under its model, boundary and subdomain, by the name of its target.
   for (const m of shown) {
-    for (const b of run(`boundariesOf(${JSON.stringify(m.id)})`)) {
+    // A boundary that a relation on the model names has a page of its own, and an address with a
+    // boundary that the model does not have shows nothing of another boundary.
+    const all = run(`boundariesOf(${JSON.stringify(m.id)})`);
+    for (const r of D.relations) if (r.model === m.id || (r.domain && r.domain.model === m.id)) assert.ok(all.includes(r.boundary), r.target);
+    const nowhere = show(at('model', m.id, 'a boundary that nobody registered', (D.results.find(r => r.model === m.id) || {}).condition || ''));
+    for (const r of D.results) assert.ok(!nowhere.includes('<code>' + r.target + '</code>'), r.target);
+    for (const b of all) {
       const whole = show(at('model', m.id, b));
       boxes(whole, at('model', m.id, b));
+      const where = `${JSON.stringify(m.id)}, ${JSON.stringify(b)}`;
+      // The page of a boundary holds no result of another one, whichever subdomain is open.
+      const elsewhere = D.results.filter(r => r.model === m.id && r.boundary !== b);
+      for (const d of run(`leaves(${where}).map(x => x.d.id)`))
+        for (const r of elsewhere) assert.ok(!show(at('model', m.id, b, d)).includes(`<dd><code>${r.target}</code></dd>`), `${r.target} under ${b}`);
+      // Each box of a relation picture counts the subdomains on which its criterion is verified to hold.
+      const lists = run(`modelScopes(${where}).map(s => (s.condition ? leavesOf(s.model, s.boundary, s.condition) : leaves(s.model, s.boundary)).map(x => x.d.id))`);
+      for (const [, id, said] of whole.matchAll(/data-id="([^"]+)"[^>]*><span>[^<]*<\/span><small>([^<]*)<\/small>/g))
+        assert.ok(lists.some(ids => said === run(`say(W.node_stat, ${JSON.stringify({count: ids.filter(d => holdsOn(m.id, b, d, id)).length, total: ids.length})})`)),
+          `${id} under ${m.id}, ${b}: ${said}`);
+      // Under each criterion of a cover stand the subdomains on which it is verified to hold, also
+      // when another criterion of the cover holds there too.
+      D.relations.forEach((r, i) => {
+        if (r.kind !== 'covers' || r.model !== m.id || r.boundary !== b) return;
+        const ids = run(`leavesOf(${where}, ${JSON.stringify(r.condition)}).map(x => x.d.id)`);
+        const columns = [...run(`coverBlock({}, D.relations[${i}])`).split('<div class="covcols">')[1].matchAll(/data-id="([^"]+)"[\s\S]*?<p class="n">([\s\S]*?)<\/p>/g)];
+        assert.deepEqual(columns.map(found => found[1]), [...r.criteria], r.target);
+        for (const [, c, said] of columns)
+          assert.equal(said, run(`say(W.cover_holds_on, ${JSON.stringify({count: ids.filter(d => holdsOn(m.id, b, d, c)).length})})`), `${r.target}: ${c}`);
+      });
       // The relations of every chain that the pictures of a model take over are not all verified, and
       // the count of them says how many are not.
       const used = new Set(run(`[...usedOn(${JSON.stringify(m.id)}, ${JSON.stringify(b)})]`));
@@ -124,6 +171,18 @@ function everyView() {
     assert.equal(heading.includes(caveat(open)), open > 0, s.key);
     assert.equal(heading.includes(run('W.counts_unverified').split('{count}')[1]), open > 0, s.key);
   });
+  // An implication that holds only under extra hypotheses carries a mark on its arrow.
+  const drawn = run('Object.values(OPT).some(o => o.der)');
+  const derived = on => run(`for (const s of scopes()) (OPT[s.key] ??= {ctx: true, der: false}).der = ${on}`);
+  derived(true);
+  const marked = headings2(show(at('criteria')));
+  run('scopes()').forEach((s, i) => {
+    if (s.kind !== 'universal') return;
+    const pairs = new Map();
+    for (const r of s.rels) if (r.kind === 'implies') pairs.set(r.from + '>' + r.to, (pairs.get(r.from + '>' + r.to) ?? true) && !!r.extra_hypotheses);
+    assert.equal(count(marked['c' + i], 'class="plus"'), [...pairs.values()].filter(Boolean).length, s.key);
+  });
+  derived(drawn);
   const overlay = on => run(`for (const s of scopes()) (OPT[s.key] ??= {ctx: true, der: false}).ctx = ${on}`);
   for (const c of [null, ...D.criteria]) {
     const address = c ? at('criteria', c.id) : at('criteria');
@@ -201,6 +260,20 @@ function grow() {
     m.domains.push({id: 'inventedEmpty', condition: '$x=0$', family: '', name: '', form: '', values: ''});
     cover('inventedEmpty', 'waiting');
     (m.contains[one.boundary] ??= {})[condition] = m.domains.map(d => d.id).filter(id => id !== condition);
+    // The criteria of a cover may hold together: here two that are both verified on one subdomain.
+    const pair = D.results.filter(x => x.model === one.model && x.boundary === one.boundary && x.condition === condition &&
+      x.expectation === 'holds' && x.stage === 'verified').map(x => x.criterion);
+    if (pair.length > 1) {
+      const name = 'covers' + D.relations.length;
+      D.relations.push({kind: 'covers', relation: name, target: name, criteria: pair.slice(0, 2), boundary: one.boundary,
+        model: m.id, condition, extra_hypotheses: false, domain: null, stage: 'verified'});
+    }
+    // A relation may be registered on a boundary before any result is: the boundary still has its page.
+    const far = 'covers' + D.relations.length;
+    D.relations.push({kind: 'covers', relation: far, target: far, criteria: [LI[3][1], LN[2][1]], boundary: 'inventedRelationsOnly',
+      model: m.id, condition, extra_hypotheses: false, domain: null, stage: 'waiting'});
+    // An implication that is verified, and only under extra hypotheses.
+    rel('implies', LI[0][0], LI[1][0], {relation: 'inventedConditional', target: 'inventedConditional', stage: 'verified', extra_hypotheses: true});
     // A draft may name a boundary before the specification of its model lists it.
     D.results.push({...one, target: 'Invented_result_on_a_boundary_not_listed_yet', boundary: 'inventedBoundary'});
   }
@@ -216,5 +289,17 @@ for (const language of ['en', 'zh']) {
 for (const language of ['en', 'zh']) {
   run(`setLanguage(${JSON.stringify(language)})`);
   grow();
+  everyView();
+}
+// Today every registered result may be verified, and then nothing above tells a theorem from an
+// expectation. So once more with part of the results and of the relations set back to earlier stages.
+for (const language of ['en', 'zh']) {
+  run(`setLanguage(${JSON.stringify(language)})`);
+  const {D} = run('({D})');
+  const stages = ['draft', 'waiting', 'stated', 'proved'];
+  D.results.forEach((r, i) => { if (i % 3 === 0) r.stage = stages[(i / 3) % stages.length]; });
+  D.relations.forEach((r, i) => { if (i % 4 === 0) r.stage = 'waiting'; });
+  run('index()');
+  assert.ok(D.results.some(r => r.expectation === 'holds' && r.stage !== 'verified'));
   everyView();
 }

@@ -18,7 +18,7 @@ const page = vm.createContext({
 vm.runInContext(script, page);
 for (const [language, label] of [['en', 'Blocked'], ['zh', '受阻']]) {
   vm.runInContext(`setLanguage('${language}')`, page);
-  const {D, SITE, why, route} = vm.runInContext('({D, SITE, why, route})', page);
+  const {D, SITE, why, route, boundariesOf} = vm.runInContext('({D, SITE, why, route, boundariesOf})', page);
   // Keep testing the unstated branch even if every real target acquires a result.
   const target = 'test_unstated';
   const count = D.results.length;
@@ -27,21 +27,25 @@ for (const [language, label] of [['en', 'Blocked'], ['zh', '受阻']]) {
     note: 'Claim.specialize · NotApplicableClaim.not_fails',
     receipts: {outside: 'outside.json', special: 'special.json'},
   });
-  // A candidate to an unstated target stays below the subdomains of its model and adds no result.
+  // A candidate to an unstated target stays below the subdomains of its model, on the page of its
+  // boundary, and adds no result.
   const pages = new Map();
-  const model = id => {
-    if (!pages.has(id)) {
-      location.hash = '#/model/' + id;
+  const model = (id, boundary) => {
+    const address = '#/model/' + id + (boundary ? '/' + boundary : '');
+    if (!pages.has(address)) {
+      location.hash = address;
       route();
-      pages.set(id, elements.app.innerHTML);
+      pages.set(address, elements.app.innerHTML);
     }
-    return pages.get(id);
+    return pages.get(address);
   };
+  const other = boundariesOf(D.results[0].model).at(-1);
+  D.paths.push({...D.paths.at(-1), target: 'test_unstated_elsewhere', boundary: other});
   assert.equal(D.results.length, count);
   assert.ok(model(D.results[0].model).includes('NotApplicableClaim.not_fails'));
   const details = new Map(D.results.map(x => [x.target, why(x)]));
   for (const p of D.paths) {
-    const body = details.get(p.target) || model(p.model);
+    const body = details.get(p.target) || model(p.model, p.boundary);
     if (!details.has(p.target)) assert.ok(body.includes('<code>' + p.target + '</code>'));
     assert.ok(body.includes('<b>' + p.label + '</b>'));
     assert.ok(body.includes(p.inputs.map(name => '<code>' + name + '</code>').join(' → ')));
