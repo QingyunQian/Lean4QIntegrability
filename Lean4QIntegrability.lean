@@ -30,6 +30,9 @@ public import Lean4QIntegrability.Core.Blockade.LayerVariance
 public import Lean4QIntegrability.Core.Blockade.LocalityAdapter
 public import Lean4QIntegrability.Core.Blockade.ProjectionTests
 public import Lean4QIntegrability.Core.Blockade.Representative
+public import Lean4QIntegrability.Core.Blockade.SectionProjection
+public import Lean4QIntegrability.Core.Blockade.SectionSplitTerms
+public import Lean4QIntegrability.Core.Blockade.SectionTests
 public import Lean4QIntegrability.Core.Blockade.SplitEnergyAverage
 public import Lean4QIntegrability.Core.Blockade.SplitEnergyDecay
 public import Lean4QIntegrability.Core.Blockade.SplitTermControl
