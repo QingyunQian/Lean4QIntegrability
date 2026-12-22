@@ -49,35 +49,44 @@ $$
 
 The energy shift may depend on $L$. The exclusion fixes the range, so extending a three-site density by an identity cannot move it to the four-site case. Adding a density whose compressed sum vanishes, for instance a difference of translates, leaves the representation equation unchanged. Only the displayed forms of $h$ enter the commutators. It suffices to find one representing pair that passes the test.
 
-**Candidate.** For $q\in\mathcal A_r$ and $L\ge2r$, take $[A,B]=AB-BA$ on the full chain inside the compression. Use the line for the chosen $r$.
+**Uncorrected sum.** Fix $(r,h)\in\mathcal R(H)$. For $L\ge 2r$, form the commutators $[A,B]=AB-BA$ on the full chain before compression.
 
 $$
-Q_L(h,q)=
+K_L(h)=
 \begin{cases}
 \displaystyle\mathcal C_L\!\left(\sum_{j=0}^{L-1}
-  \big([h_j,h_{j+1}+h_{j+2}]+q_j\big)\right),&r=3,\\[4pt]
+  [h_j,h_{j+1}+h_{j+2}]\right),&r=3,\\[4pt]
 \displaystyle\mathcal C_L\!\left(\sum_{j=0}^{L-1}
-  \big([h_j,h_{j+1}+h_{j+2}+h_{j+3}]+q_j\big)\right),&r=4.
+  [h_j,h_{j+1}+h_{j+2}+h_{j+3}]\right),&r=4.
 \end{cases}
 $$
 
-The condition is
+Write $S_B=\{L\in S:L\ge B\}$. Define two predicates using operators on the physical space.
 
 $$
 \begin{aligned}
-&\exists (r,h)\in\mathcal R(H)\ \exists q\in\mathcal A_r\quad
-\exists B\in\mathbb N,\ B\ge2r\ \land\\
-&\quad \left(\forall L\in S,\ L\ge B\ \Longrightarrow
-\left([H_L,Q_L(h,q)]=0\ \land\ Q_L(h,q)\notin\mathcal D_{L,r}\right)\right).
+\mathsf{Higher}(H,r,h)
+&\iff \exists B_1\in\mathbb N,\ B_1\ge 2r\ \land\\
+&\qquad \bigl(\forall L\in S_{B_1},\ K_L(h)\notin\mathcal D_{L,r}\bigr),\\[4pt]
+\mathsf{Correctable}(H,r,h)
+&\iff \exists q\in\mathcal A_r,\ \exists B_2\in\mathbb N,\ B_2\ge 2r\ \land\\
+&\qquad \bigl(\forall L\in S_{B_2},\ [H_L,D_L(q)]=-[H_L,K_L(h)]\bigr).
 \end{aligned}
 $$
 
-Choose a single representing density and a single complex correction for all sufficiently large allowed rings. On every such ring the candidate must satisfy both requirements.
+The criterion condition is
 
-1. It commutes with the physical Hamiltonian.
-2. It has no representation of range at most $r$ in the space defined above. This also rules out every trivial conserved quantity (`trivialCharge`), since $\operatorname{span}_{\mathbb C}\{I_L,H_L\}\subseteq\mathcal D_{L,r}$.
+$$
+\exists (r,h)\in\mathcal R(H),\quad
+\mathsf{Higher}(H,r,h)\ \land\ \mathsf{Correctable}(H,r,h).
+$$
 
-Neither $q$ nor $Q_L(h,q)$ has to be self-adjoint. Changing $q$ by a density with vanishing compressed sum leaves the candidate unchanged.
+The same pair $(r,h)$ must satisfy both requirements.
+
+1. $\mathsf{Correctable}$ requires one complex density $q$ to solve the commutator equation on every sufficiently large allowed ring. For fixed $H,r,h$ each equation is linear in $q$.
+2. $\mathsf{Higher}$ requires the uncorrected sum to lie outside the whole space of range at most $r$ on every sufficiently large allowed ring. This excludes every trivial conserved quantity (`trivialCharge`) since $\operatorname{span}_{\mathbb C}\{I_L,H_L\}\subseteq\mathcal D_{L,r}$.
+
+For $q\in\mathcal A_r$ the corrected candidate is $Q_L(h,q)=K_L(h)+D_L(q)$. Neither $q$ nor $Q_L(h,q)$ has to be self-adjoint. Changing $q$ by a density with vanishing compressed sum leaves the candidate unchanged.
 
 ## Scope
 
@@ -99,15 +108,17 @@ Write $e_j$ for a physical basis vector with its only excitation at $j$, and put
 
 | Case | Expected result |
 | --- | --- |
-| $r=3,\ h=PXP,\ L\ge6$. Try $q=-U\otimes I$. | This correction is inadmissible. It can change two sites, whereas a word in $\mathcal A_3$ can change at most one. Indeed $\mathcal C_L([h_j,h_{j+1}])=\mathcal C_L(U_{j+1})$ and $[h_j,h_{j+2}]=0$. After summing over all translates that correction would give a zero candidate, which also fails clause 2. |
-| $r=3,\ L\ge6$. Test the matrix element from $e_1$ to $e_0$. | $\langle e_0\rvert Q_L(h,q)\lvert e_1\rangle=h_{12}^2$. Only successive flips through the vacuum contribute. Every member of $\mathcal D_{L,3}$ has zero there. |
-| $r=4,\ L\ge8$. Test the matrix element from $e_2$ to $e_0$. | $\langle e_0\rvert Q_L(h,q)\lvert e_2\rangle=g_{23}^2+(h_{12}+2g_{12})^2-(h_{12}+g_{12})^2$. The intermediate states are $e_1$, the vacuum and the state excited at both ends of the move, respectively. Every member of $\mathcal D_{L,4}$ changes sites only within an adjacent pair per term, so a nonzero entry certifies clause 2 on that ring. |
+| $r=3,\ h=PXP,\ L\ge6$. Try $q=-U\otimes I$. | This correction is inadmissible. It can change two sites, whereas a word in $\mathcal A_3$ can change at most one. Indeed $\mathcal C_L([h_j,h_{j+1}])=\mathcal C_L(U_{j+1})$ and $[h_j,h_{j+2}]=0$. Summing the proposed correction would cancel $K_L(h)$ and give the zero candidate in $\mathcal D_{L,3}$. |
+| $r=3,\ L\ge6,\ q\in\mathcal A_3$. Test the matrix element from $e_1$ to $e_0$. | $\langle e_0\rvert K_L(h)\lvert e_1\rangle=\langle e_0\rvert Q_L(h,q)\lvert e_1\rangle=h_{12}^2$. Only successive flips through the vacuum contribute. Every member of $\mathcal D_{L,3}$ has zero there. |
+| $r=4,\ L\ge8,\ q\in\mathcal A_4$. Test the matrix element from $e_2$ to $e_0$. | $\langle e_0\rvert K_L(h)\lvert e_2\rangle=\langle e_0\rvert Q_L(h,q)\lvert e_2\rangle=g_{23}^2+(h_{12}+2g_{12})^2-(h_{12}+g_{12})^2$. The intermediate states are $e_1$, the vacuum and the state excited at both ends of the move, respectively. Every member of $\mathcal D_{L,4}$ changes sites only within an adjacent pair per term, so a nonzero entry certifies $K_L(h)\notin\mathcal D_{L,4}$ on that ring. |
 
 ## Sources and rationale
 
 Corcoran, de Leeuw and Pozsgay (`Corcoran2025`, Section 4.3, Eqs. (87)–(89)) use commutation with the first higher conserved quantity as a necessary test in a Lax construction. The label follows their use of this test to identify candidates for integrability. A Lax construction and an infinite commuting family require further work.
 
 We take the real, reflection-symmetric Hamiltonian sums and the two formulas for the candidate from Eqs. (107)–(110) and (133)–(137). For corrections we explicitly use the outer-projector convention of Eqs. (42)–(45) with scalar terms allowed. We require the candidate to lie outside the entire space at the input range. The fixed density forms, the lower cutoff $2r$ and the uniform quantifiers specify a project version of the test. Equivalence to the classification in the paper is not assumed.
+
+The two predicates hold together if and only if there exist a single $q\in\mathcal A_r$ and a common threshold $B\ge 2r$ such that $[H_L,Q_L(h,q)]=0$ and $Q_L(h,q)\notin\mathcal D_{L,r}$ on every allowed ring at or above the threshold. Expand the commutator to get the linear equation. Adding $D_L(q)\in\mathcal D_{L,r}$ preserves membership and nonmembership in that linear space. A common threshold gives $B_1=B_2=B$, and conversely one can take $B=\max(B_1,B_2)$.
 
 For example, at $g_{23}=1$ the corrections in Eqs. (139) and (149) have representatives in $\mathcal A_4$ with the same compressed sums,
 

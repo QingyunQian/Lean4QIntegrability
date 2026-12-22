@@ -49,35 +49,44 @@ $$
 
 能量平移可随 $L$ 变化。排除较短范围后，三格密度在右侧补恒等算符也不能改用四格条件。压缩平移和为零的项不改变表示等式，平移前后相减的全差分即为一例。构造对易子时只允许上面给定的 $h$ 的形式，找到一组满足条件的代表即可。
 
-**候选算符。** 给定 $q\in\mathcal A_r$ 和 $L\ge2r$，压缩前先在全链空间中取对易子 $[A,B]=AB-BA$。按所选的 $r$ 取相应一行。
+**未修正的对易子之和。** 固定 $(r,h)\in\mathcal R(H)$。当 $L\ge 2r$ 时，压缩前先在全链空间中取对易子 $[A,B]=AB-BA$。
 
 $$
-Q_L(h,q)=
+K_L(h)=
 \begin{cases}
 \displaystyle\mathcal C_L\!\left(\sum_{j=0}^{L-1}
-  \big([h_j,h_{j+1}+h_{j+2}]+q_j\big)\right),&r=3,\\[4pt]
+  [h_j,h_{j+1}+h_{j+2}]\right),&r=3,\\[4pt]
 \displaystyle\mathcal C_L\!\left(\sum_{j=0}^{L-1}
-  \big([h_j,h_{j+1}+h_{j+2}+h_{j+3}]+q_j\big)\right),&r=4.
+  [h_j,h_{j+1}+h_{j+2}+h_{j+3}]\right),&r=4.
 \end{cases}
+$$
+
+记 $S_B=\{L\in S:L\ge B\}$。在物理空间上定义两个谓词。
+
+$$
+\begin{aligned}
+\mathsf{Higher}(H,r,h)
+&\iff \exists B_1\in\mathbb N,\ B_1\ge 2r\ \land\\
+&\qquad \bigl(\forall L\in S_{B_1},\ K_L(h)\notin\mathcal D_{L,r}\bigr),\\[4pt]
+\mathsf{Correctable}(H,r,h)
+&\iff \exists q\in\mathcal A_r,\ \exists B_2\in\mathbb N,\ B_2\ge 2r\ \land\\
+&\qquad \bigl(\forall L\in S_{B_2},\ [H_L,D_L(q)]=-[H_L,K_L(h)]\bigr).
+\end{aligned}
 $$
 
 判别条件为
 
 $$
-\begin{aligned}
-&\exists (r,h)\in\mathcal R(H)\ \exists q\in\mathcal A_r\quad
-\exists B\in\mathbb N,\ B\ge2r\ \land\\
-&\quad \left(\forall L\in S,\ L\ge B\ \Longrightarrow
-\left([H_L,Q_L(h,q)]=0\ \land\ Q_L(h,q)\notin\mathcal D_{L,r}\right)\right).
-\end{aligned}
+\exists (r,h)\in\mathcal R(H),\quad
+\mathsf{Higher}(H,r,h)\ \land\ \mathsf{Correctable}(H,r,h).
 $$
 
-选取一份代表密度和一份复修正密度，对所有充分大的允许周期环共用。每个这样的环上的候选算符须满足以下两项。
+同一对 $(r,h)$ 须同时满足以下两项。
 
-1. 与物理哈密顿量对易。
-2. 在上述空间中没有范围至多为 $r$ 的表示。由于 $\operatorname{span}_{\mathbb C}\{I_L,H_L\}\subseteq\mathcal D_{L,r}$，这也排除了所有平凡守恒量（`trivialCharge`）。
+1. $\mathsf{Correctable}$ 要求存在一份复修正密度 $q$，在所有充分大的允许环上满足对易子方程。固定 $H,r,h$ 后，每个方程都关于 $q$ 线性。
+2. $\mathsf{Higher}$ 要求在所有充分大的允许环上，未修正的对易子之和都没有范围至多为 $r$ 的表示。由于 $\operatorname{span}_{\mathbb C}\{I_L,H_L\}\subseteq\mathcal D_{L,r}$，这也排除了所有平凡守恒量（`trivialCharge`）。
 
-$q$ 和 $Q_L(h,q)$ 均无须自伴。给 $q$ 加上压缩平移和为零的密度不改变候选算符。
+对 $q\in\mathcal A_r$，修正后的候选算符为 $Q_L(h,q)=K_L(h)+D_L(q)$。$q$ 和 $Q_L(h,q)$ 均无须自伴。给 $q$ 加上压缩平移和为零的密度不改变候选算符。
 
 ## 适用范围
 
@@ -99,15 +108,17 @@ $q$ 和 $Q_L(h,q)$ 均无须自伴。给 $q$ 加上压缩平移和为零的密�
 
 | 情形 | 预期 |
 | --- | --- |
-| $r=3,\ h=PXP,\ L\ge6$，尝试 $q=-U\otimes I$。 | 此修正项不允许。它能改变两个格点，而 $\mathcal A_3$ 中的串至多改变一个格点。此时 $\mathcal C_L([h_j,h_{j+1}])=\mathcal C_L(U_{j+1})$，且 $[h_j,h_{j+2}]=0$。若允许此修正项，平移求和后会得到零候选算符，也不满足第 2 项。 |
-| $r=3,\ L\ge6$，检验从 $e_1$ 到 $e_0$ 的矩阵元。 | $\langle e_0\rvert Q_L(h,q)\lvert e_1\rangle=h_{12}^2$。只有经过真空态的连续两次翻转有贡献。$\mathcal D_{L,3}$ 中每个算符的此矩阵元均为零。 |
-| $r=4,\ L\ge8$，检验从 $e_2$ 到 $e_0$ 的矩阵元。 | $\langle e_0\rvert Q_L(h,q)\lvert e_2\rangle=g_{23}^2+(h_{12}+2g_{12})^2-(h_{12}+g_{12})^2$。三个中间态依次为 $e_1$、真空态及起点与终点均激发的态。$\mathcal D_{L,4}$ 中每项只可能改变一对相邻格点之内的状态，故该矩阵元非零足以验证此环上的第 2 项。 |
+| $r=3,\ h=PXP,\ L\ge6$，尝试 $q=-U\otimes I$。 | 此修正项不允许。它能改变两个格点，而 $\mathcal A_3$ 中的串至多改变一个格点。此时 $\mathcal C_L([h_j,h_{j+1}])=\mathcal C_L(U_{j+1})$，且 $[h_j,h_{j+2}]=0$。将所提修正项求和会抵消 $K_L(h)$，得到属于 $\mathcal D_{L,3}$ 的零候选算符。 |
+| $r=3,\ L\ge6,\ q\in\mathcal A_3$，检验从 $e_1$ 到 $e_0$ 的矩阵元。 | $\langle e_0\rvert K_L(h)\lvert e_1\rangle=\langle e_0\rvert Q_L(h,q)\lvert e_1\rangle=h_{12}^2$。只有经过真空态的连续两次翻转有贡献。$\mathcal D_{L,3}$ 中每个算符的此矩阵元均为零。 |
+| $r=4,\ L\ge8,\ q\in\mathcal A_4$，检验从 $e_2$ 到 $e_0$ 的矩阵元。 | $\langle e_0\rvert K_L(h)\lvert e_2\rangle=\langle e_0\rvert Q_L(h,q)\lvert e_2\rangle=g_{23}^2+(h_{12}+2g_{12})^2-(h_{12}+g_{12})^2$。三个中间态依次为 $e_1$、真空态及起点与终点均激发的态。$\mathcal D_{L,4}$ 中每项只可能改变一对相邻格点之内的状态，故该矩阵元非零足以在此环上验证 $K_L(h)\notin\mathcal D_{L,4}$。 |
 
 ## 来源与依据
 
 Corcoran、de Leeuw 和 Pozsgay（`Corcoran2025`，第 4.3 节，式 (87)–(89)）在 Lax 构造中把与首个高阶守恒量对易作为必要检验。标签沿用他们以此筛选可积候选模型的做法。Lax 构造与无穷对易族还需另行建立。
 
 实系数、反射对称的哈密顿量平移和及两种候选算符公式取自式 (107)–(110) 和 (133)–(137)。修正项明确采用式 (42)–(45) 的外侧投影约定，允许标量项。本文要求候选算符超出输入范围所对应的整个空间。固定的密度形式、链长下界 $2r$ 和统一量词规定了项目采用的版本。它与文献分类的等价性有待另证。
+
+两项合起来等价于选定一份 $q\in\mathcal A_r$ 和一个共同阈值 $B\ge 2r$，在所有达到阈值的允许环上要求 $[H_L,Q_L(h,q)]=0$ 和 $Q_L(h,q)\notin\mathcal D_{L,r}$。展开对易子就得到上述线性方程。加上 $D_L(q)\in\mathcal D_{L,r}$ 不改变算符是否属于该线性空间。有共同阈值时取 $B_1=B_2=B$，反过来可取 $B=\max(B_1,B_2)$。
 
 例如，$g_{23}=1$ 时，式 (139) 和 (149) 的修正项在 $\mathcal A_4$ 中分别有压缩平移和相同的代表
 
