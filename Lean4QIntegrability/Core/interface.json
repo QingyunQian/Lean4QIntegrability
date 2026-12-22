@@ -970,6 +970,27 @@
     "Lean4QIntegrability.MatrixPath.norm_sq_inv_sqrt_mul_le": "theorem 262445139a07486f",
     "Lean4QIntegrability.MatrixPath.norm_sq_sandwich_le": "theorem 79851d78c45531da"
   },
+  "Lean4QIntegrability.Core.Matrix.BandComparison": {
+    "Lean4QIntegrability.MatrixPath.BlockResolution.norm_sub_bandTruncation_flow_le": "theorem 03e57966eee248cc",
+    "Lean4QIntegrability.MatrixPath.comparisonAction": "private def 688ab5be5e7ac983",
+    "Lean4QIntegrability.MatrixPath.norm_flow_le_of_skew": "theorem e660d5db6ebb093f",
+    "Lean4QIntegrability.MatrixPath.norm_sub_flow_le_of_skew": "theorem 3e663a30e83c6a42"
+  },
+  "Lean4QIntegrability.Core.Matrix.BandCutoff": {
+    "Lean4QIntegrability.MatrixPath.BlockResolution.bandCutoff_hermitian": "theorem f06972c8b4ef0ce9",
+    "Lean4QIntegrability.MatrixPath.BlockResolution.bandCutoff_mul": "theorem 979b35b2596f86ef",
+    "Lean4QIntegrability.MatrixPath.BlockResolution.bandCutoff_range": "theorem 1a7575ca552257fa",
+    "Lean4QIntegrability.MatrixPath.BlockResolution.bandCutoff_range_apply": "theorem 68d7c4073aaa1c9c",
+    "Lean4QIntegrability.MatrixPath.BlockResolution.mul_bandCutoff": "theorem bec795d24a663794",
+    "Lean4QIntegrability.MatrixPath.BlockResolution.mul_bandCutoff_eq_zero": "theorem cfe382322f272bee",
+    "Lean4QIntegrability.MatrixPath.BlockResolution.norm_bandCutoff_le_one": "theorem e5d127f46cc08d7c",
+    "Lean4QIntegrability.MatrixPath.BlockResolution.norm_bandCutoff_sub_le": "theorem 77b5ff67788afc1f",
+    "Lean4QIntegrability.MatrixPath.BlockResolution.norm_bandCutoff_sub_le_of_fixed": "theorem 735f44ac25957590",
+    "Lean4QIntegrability.MatrixPath.BlockResolution.norm_conj_bandCutoff_sub_le": "theorem f852efd3037d7f5c",
+    "Lean4QIntegrability.MatrixPath.bandCutoff": "def 13d4f226f3c30f59",
+    "Lean4QIntegrability.MatrixPath.cutoffAction": "private def 2949c6f25ad5dc9b",
+    "Lean4QIntegrability.MatrixPath.cutoffTerm": "private def 0f7e92ea50d03ada"
+  },
   "Lean4QIntegrability.Core.Matrix.BandDecay": {
     "Lean4QIntegrability.MatrixPath.BlockResolution.block_decay": "theorem 9ca45e9c50f9a0cc",
     "Lean4QIntegrability.MatrixPath.BlockResolution.column_decay": "theorem ad6e8ea1e77de093",
@@ -993,6 +1014,14 @@
     "Lean4QIntegrability.MatrixPath.bandFlowRate_nonneg": "theorem 308200bcc09aaf36",
     "Lean4QIntegrability.MatrixPath.bandFlowRate_sum_le": "theorem d58612148e4529d1",
     "Lean4QIntegrability.MatrixPath.distanceMoment": "private def 56a1873c52756a08"
+  },
+  "Lean4QIntegrability.Core.Matrix.BandPicard": {
+    "Lean4QIntegrability.MatrixPath.BlockResolution.eventually_norm_sub_bandPicard_lt": "theorem c9ee653d04cc5ef6",
+    "Lean4QIntegrability.MatrixPath.BlockResolution.norm_sub_bandPicard_le": "theorem 87ed26c52c086a89",
+    "Lean4QIntegrability.MatrixPath.bandPicardError": "def ece62dcc2f9a6857",
+    "Lean4QIntegrability.MatrixPath.continuousOn_bandTruncation": "theorem 762c775dfc8350f0",
+    "Lean4QIntegrability.MatrixPath.eventually_bandPicardError_lt": "theorem 2b6262942a637f77",
+    "Lean4QIntegrability.MatrixPath.finitePicardAction": "private def 4dde97b1f503ab01"
   },
   "Lean4QIntegrability.Core.Matrix.BandPropagation": {
     "Lean4QIntegrability.MatrixPath.BlockResolution.inner_bandWeight_le": "theorem a1b42e71472498be",
@@ -1018,6 +1047,18 @@
     "Lean4QIntegrability.MatrixPath.BlockResolution.norm_bandWeight_star_splitTransport_le": "theorem 4b8261bb3ce8899f",
     "Lean4QIntegrability.MatrixPath.Solves.reverse_unitary": "theorem ddafb44678b4b1e5",
     "Lean4QIntegrability.MatrixPath.bandTransportAction": "private def f40aad07f92a986f"
+  },
+  "Lean4QIntegrability.Core.Matrix.BandTruncation": {
+    "Lean4QIntegrability.MatrixPath.BlockResolution.bandTruncation_skew": "theorem 7b782491d1e22264",
+    "Lean4QIntegrability.MatrixPath.BlockResolution.banded_bandTruncation": "theorem 4072b0cae20bb389",
+    "Lean4QIntegrability.MatrixPath.BlockResolution.block_bandTruncation": "theorem cac4a6b9b7958701",
+    "Lean4QIntegrability.MatrixPath.BlockResolution.norm_bandTruncation_le": "theorem a57f81a7796a9570",
+    "Lean4QIntegrability.MatrixPath.BlockResolution.norm_sub_bandTruncation_mul_bandWeight_le": "theorem 5ab45e0296541237",
+    "Lean4QIntegrability.MatrixPath.bandTailBound": "def 4b4ad2118505d6df",
+    "Lean4QIntegrability.MatrixPath.bandTailBound_nonneg": "theorem 1d1b81679a2dd773",
+    "Lean4QIntegrability.MatrixPath.bandTailRate": "def 3de02192af427af1",
+    "Lean4QIntegrability.MatrixPath.bandTailRate_pos": "theorem 560cff87fe258325",
+    "Lean4QIntegrability.MatrixPath.bandTruncation": "def 4a490734d16cc4ea"
   },
   "Lean4QIntegrability.Core.Matrix.BandVector": {
     "Lean4QIntegrability.MatrixPath.BlockResolution.hsSquared_le_of_bandWeight": "theorem d607a846532fe8bf",
@@ -1466,6 +1507,13 @@
     "Lean4QIntegrability.MatrixPath.splitUnitary_mem": "theorem 089a038269ada3f9",
     "Lean4QIntegrability.MatrixPath.transportedLog": "def f6138814b5dd3f64",
     "Lean4QIntegrability.MatrixPath.transportedLog_hermitian": "theorem 4bdaed921ffa47a8"
+  },
+  "Lean4QIntegrability.Core.Matrix.VectorPicard": {
+    "Lean4QIntegrability.MatrixPath.continuousOn_picardVector": "theorem 790671a0103deb7f",
+    "Lean4QIntegrability.MatrixPath.norm_sub_picardVector_le": "theorem 39f9d9f555f8664f",
+    "Lean4QIntegrability.MatrixPath.norm_sub_picardVector_le_of_skew": "theorem ddf83322b8546d5c",
+    "Lean4QIntegrability.MatrixPath.picardAction": "private def 4a1586293a225c2e",
+    "Lean4QIntegrability.MatrixPath.picardVector": "def 9ff32255ef0a9fa4"
   },
   "Lean4QIntegrability.Core.Matrix.WeightedLog": {
     "Lean4QIntegrability.MatrixPath.weighted_logSlope_apply_le": "theorem 599012e82551aaa1",
