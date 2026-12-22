@@ -51,7 +51,13 @@ Stable ID: `M`.
 | Interaction range | 2 consecutive sites |
 | Allowed sizes | $N\\ge1$ |
 """
-THEOREM = "# 一条定理\n\n稳定 ID 为 `Link`。\n\n## 结论\n\n结论。\n"
+THEOREM = (
+    "# 一条定理\n\n稳定 ID 为 `Link`。\n\n## Hypotheses\n\nThere are no extra hypotheses.\n\n## 结论\n\n结论。\n"
+)
+# The same theorem under two extra hypotheses.  `stated` picks the one that a mapping asks for.
+CONDITIONAL = THEOREM.replace(
+    "There are no extra hypotheses.", "Write $E$ for the space.\n\n1. **First.** For every $X\\in E$,\n\n   $$\n   X=0 .\n   $$\n\n2. Second."
+)
 BARE = """id = "Link"
 
 [relation]
@@ -60,6 +66,13 @@ from = "Example"
 to = "Other"
 extra_hypotheses = false
 """
+
+
+def stated(mapping):
+    """The document of the theorem `Link` whose section of hypotheses agrees with a mapping."""
+    return CONDITIONAL if "extra_hypotheses = true" in mapping else THEOREM
+
+
 SUBDOMAINS = """
 ## Parameters and subdomains
 
@@ -140,13 +153,69 @@ class CriterionFormatTests(unittest.TestCase):
     def messages(self, source, **kwargs):
         return [m for _, _, m in self.errors(example=source, **kwargs)]
 
-    def knowledge(self, mapping, **more):
-        """Errors for one theorem `Link` with its TOML, beside the criteria Example and Other."""
-        files = {"link.md": THEOREM, "link.toml": mapping} | {
+    def knowledge(self, mapping, warnings=None, **more):
+        """Errors for one theorem `Link` with its TOML, beside the criteria Example and Other.
+
+        The document lists two extra hypotheses when the mapping says that there are some.
+        """
+        files = {"link.md": stated(mapping), "link.toml": mapping} | {
             name.replace("_", ".", 1): source for name, source in more.items()
         }
         other = SPEC.replace("`Example`", "`Other`").replace("示例判据", "另一条判据")
-        return self.errors(example=SPEC, other=other, knowledge=files, model=MODEL + SUBDOMAINS)
+        return self.errors(
+            example=SPEC, other=other, knowledge=files, model=MODEL + SUBDOMAINS, warnings=warnings
+        )
+
+    def test_a_relation_document_states_its_extra_hypotheses_under_the_title_of_the_guide(self):
+        none, some = RELATION, RELATION.replace("= false", "= true")
+        said = lambda mapping, document, **more: [
+            (name, message) for name, _, message in self.knowledge(mapping, link_md=document, **more)
+        ]
+        section = lambda body, title="Hypotheses": THEOREM.replace(
+            "## Hypotheses\n\nThere are no extra hypotheses.", f"## {title}\n\n{body}"
+        )
+        self.assertEqual(said(none, THEOREM), [])
+        self.assertEqual(said(some, CONDITIONAL), [])
+        # A remark may follow the sentence, and a paragraph may introduce the list.
+        self.assertEqual(said(none, section("There are no extra hypotheses. The proof uses the scope alone.")), [])
+        # The results site finds the section by its title.
+        [(name, message)] = said(none, section("There are no extra hypotheses.", "Extra hypotheses"))
+        self.assertEqual(name, "link.md")
+        self.assertIn("标题须为「## Hypotheses」，现为「## Extra hypotheses」", message)
+        chinese = THEOREM.replace("## Hypotheses\n\nThere are no extra hypotheses.", "## 额外前提\n\n无额外前提。")
+        [(name, message)] = said(none, THEOREM, **{"link.zh_md": chinese})
+        self.assertEqual(name, "link.zh.md")
+        self.assertIn("标题须为「## 前提」，现为「## 额外前提」", message)
+        self.assertEqual(said(none, THEOREM, **{"link.zh_md": chinese.replace("额外前提\n", "前提\n")}), [])
+        [(_, message)] = said(none, THEOREM + "\n## Hypotheses\n\nThere are no extra hypotheses.\n")
+        self.assertIn("只允许一个「## Hypotheses」一节", message)
+        # The section agrees with what the mapping says of extra hypotheses.
+        [(_, message)] = said(some, THEOREM)
+        self.assertIn("`extra_hypotheses = true`，「## Hypotheses」一节却以“There are no extra hypotheses.”开头", message)
+        [(_, message)] = said(some, section("Both sides are injective."))
+        self.assertIn("须逐项编号列出额外前提", message)
+        [(_, message)] = said(some, section("1. First.\n\n3. Third."))
+        self.assertIn("从 1 起连续", message)
+        [(_, message)] = said(none, CONDITIONAL)
+        self.assertIn("须以“There are no extra hypotheses.”开头。列有额外前提时，请把 `extra_hypotheses` 改为 `true`。", message)
+        [(_, message)] = said(none, section("There are no extra hypotheses.\n\n1. Except this one."))
+        self.assertIn("写明没有额外前提，却列有编号项", message)
+        [(_, message)] = said(none, section("There is no extra hypothesis."))
+        self.assertIn("须以“There are no extra hypotheses.”开头", message)
+        [(_, message)] = said(COVER, section("Every chain is covered."))
+        self.assertIn("覆盖没有额外前提，「## Hypotheses」一节须以", message)
+        # The site shows the section as text, and a fenced block would not survive that.
+        [(_, message)] = said(some, section("1. First.\n\n   ```lean\n   theorem x : True\n   ```"))
+        self.assertIn("不能有围栏代码块", message)
+        # A relation with extra hypotheses has to state them; one without may leave the section out.
+        bare = "# 一条定理\n\n稳定 ID 为 `Link`。\n\n## 结论\n\n结论。\n"
+        [(_, message)] = said(some, bare)
+        self.assertIn("文档须有「## Hypotheses」一节", message)
+        warnings = []
+        self.assertEqual(self.knowledge(none, warnings, link_md=bare), [])
+        [(path, _, message)] = warnings
+        self.assertEqual(path.name, "link.md")
+        self.assertIn("没有「## Hypotheses」一节", message)
 
     def test_a_knowledge_mapping_names_its_document_and_its_criterion(self):
         self.assertEqual(self.knowledge('id = "Link"\nparent = "Example"\n'), [])
@@ -211,6 +280,7 @@ class CriterionFormatTests(unittest.TestCase):
             + second["again_toml"].replace("= false", "= true")
             + '\n[relation.hypotheses]\nperiodic = "Again.hyp"\n'
         )
+        second["again_md"] = CONDITIONAL.replace("Link", "Again")
         self.assertEqual(self.knowledge(RELATION, **second), [])
         # Until its predicates are written, a relation with extra hypotheses matches no other.
         second["again_toml"] = RELATION.replace("Link", "Again").replace("= false", "= true")
@@ -252,8 +322,8 @@ class CriterionFormatTests(unittest.TestCase):
             return self.errors(
                 example=any_boundary, other=any_boundary.replace("Example", "Other"),
                 model=MODEL + SUBDOMAINS,
-                knowledge={"a.md": THEOREM, "a.toml": a,
-                           "b.md": THEOREM.replace("Link", "Second"),
+                knowledge={"a.md": stated(a), "a.toml": a,
+                           "b.md": stated(b).replace("Link", "Second"),
                            "b.toml": b.replace("Link", "Second")},
             )
 

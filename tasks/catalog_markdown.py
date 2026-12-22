@@ -1,12 +1,21 @@
 """Markdown shared by catalogue checks, status pages and relation generation."""
 
 import re
+from typing import NamedTuple
 
 SPEC_ID = re.compile(r"^Stable ID: `([A-Za-z][A-Za-z0-9_]*)`", re.MULTILINE)
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 CODE = re.compile(r"`([^`]*)`")
 RULE = re.compile(r":?-+:?")
 SETTING = {False: "Setting", True: "设定"}
+# The section of a theorem document that states what a criterion relation needs beyond
+# its criteria, as catalog/knowledge/README.md asks for it.  The key says whether the
+# page is Chinese.
+HYPOTHESES = {False: "Hypotheses", True: "前提"}
+# How that section opens when the relation needs nothing more.
+NO_EXTRA_HYPOTHESES = {False: "There are no extra hypotheses.", True: "无额外前提。"}
+# A numbered item at the start of a line: an item of the list of the section itself.
+ITEM = re.compile(r"^(\d+)\. ")
 
 
 def visible_lines(source):
@@ -43,6 +52,38 @@ def sections(lines):
     headings = [(i, s[3:]) for i, s in enumerate(lines) if s.startswith("## ")]
     for (start, name), (end, _) in zip(headings, headings[1:] + [(len(lines), "")]):
         yield start + 1, name, lines[start + 1 : end]
+
+
+class Hypotheses(NamedTuple):
+    """One section of extra hypotheses, as `hypotheses` reads it."""
+
+    line: int  # of the heading
+    text: str  # the body, as the results site shows it
+    items: list  # the numbers of the numbered items, as written
+    none: bool  # whether it opens by saying that there are no extra hypotheses
+    code: bool  # whether it holds a fenced block, of which only a placeholder is visible
+
+
+def hypotheses(lines, *, chinese=False):
+    """How a theorem document states the extra hypotheses of its relation.
+
+    `lines` are the visible lines of the document.  Return one entry for each section
+    of the title that the guide gives: a document that follows the guide has exactly
+    one.  The check of the knowledge base and the results site both read the section
+    here, so what the check accepts is what the site shows.
+    """
+    return [
+        Hypotheses(
+            line,
+            text := "\n".join(body).strip(),
+            [int(found[1]) for text_line in body if (found := ITEM.match(text_line))],
+            text.startswith(NO_EXTRA_HYPOTHESES[chinese]),
+            # `visible_lines` stands this for each line inside a fence.
+            "    code" in body,
+        )
+        for line, name, body in sections(lines)
+        if name == HYPOTHESES[chinese]
+    ]
 
 
 def table_cells(line):
