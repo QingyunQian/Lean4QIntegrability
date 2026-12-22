@@ -546,6 +546,17 @@
     "Lean4QIntegrability.PhysicalChainFamily.ShiftedDensities.sum": "theorem 18ec6f5db7b29aba",
     "Lean4QIntegrability.PhysicalChainFamily.ql_iff_densityExpansion": "theorem 1692d28f90d87255"
   },
+  "Lean4QIntegrability.Core.Quasilocal.Translation": {
+    "Lean4QIntegrability.Physical.commute_centered_iff": "theorem c0f62fab3498a2e0",
+    "Lean4QIntegrability.PhysicalChainFamily.Charges.eventually_commute_translation": "theorem d93a38759149cdfe",
+    "Lean4QIntegrability.PhysicalChainFamily.Charges.exists_commuting_group": "theorem d5d1d1a58d59ed1f",
+    "Lean4QIntegrability.PhysicalChainFamily.QL.eventually_commute_translation": "theorem 97f68f6fe883d844",
+    "Lean4QIntegrability.PhysicalChainFamily.commute_centeredPerSite_iff": "theorem a2f26f7506fbdf72",
+    "Lean4QIntegrability.PhysicalChainFamily.translationAverage_centeredPerSite_eq_self_iff": "theorem 171ec1709320ce03",
+    "Lean4QIntegrability.PhysicalChainFamily.translationAverage_eq_self_iff": "theorem ee14a5d99e9beb28",
+    "Lean4QIntegrability.PhysicalChainFamily.translationAverage_idempotent": "theorem da1591a56f7a8442",
+    "Lean4QIntegrability.PhysicalChainFamily.translation_commute_average": "theorem d138b85d826ff765"
+  },
   "Lean4QIntegrability.Core.Spin.Basic": {
     "Lean4QIntegrability.Spin.Level": "def 0f7a6275ae300248",
     "Lean4QIntegrability.Spin.Mat": "def 593d37f79a805792",
