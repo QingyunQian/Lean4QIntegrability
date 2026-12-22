@@ -40,4 +40,29 @@ theorem blockVariance_error (h : m + 2 ≤ L) :
   rw [blockVariance_eq_average e o t ht h i]
   exact blockAverage_error h i _ (blockSquareEntry_nonneg e o t ht)
 
+/-- Taking the square root keeps the same relative error factor. The
+case of zero limiting variance requires no lower bound on the norm. -/
+theorem sqrt_blockVariance_error (h : m + 2 ≤ L) :
+    |Real.sqrt (blockVariance e o t ht L) - Real.sqrt (blockVarianceLimit e o t ht)| ≤
+      2 * |ψ / φ| ^ (L - (m + 2)) * Real.sqrt (blockVarianceLimit e o t ht) := by
+  let x := blockVariance e o t ht L
+  let y := blockVarianceLimit e o t ht
+  let c := 2 * |ψ / φ| ^ (L - (m + 2))
+  have hx : 0 ≤ x := blockVariance_nonneg e o t ht L
+  have hy : 0 ≤ y := blockVarianceLimit_nonneg e o t ht
+  have error : |x - y| ≤ c * y := blockVariance_error e o t ht h
+  change |Real.sqrt x - Real.sqrt y| ≤ c * Real.sqrt y
+  rcases hy.eq_or_lt with zero | pos
+  · have hz : x = 0 := by simpa [← zero] using error
+    simp [hz, ← zero]
+  apply le_of_mul_le_mul_right _ (Real.sqrt_pos.mpr pos)
+  calc
+    _ ≤ |Real.sqrt x - Real.sqrt y| * (Real.sqrt x + Real.sqrt y) :=
+      mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (Real.sqrt_nonneg _)) (abs_nonneg _)
+    _ = |x - y| := by
+      rw [← abs_of_nonneg (add_nonneg (Real.sqrt_nonneg x) (Real.sqrt_nonneg y)), ← abs_mul,
+        mul_comm (Real.sqrt x - Real.sqrt y), ← sq_sub_sq, Real.sq_sqrt hx, Real.sq_sqrt hy]
+    _ ≤ c * y := error
+    _ = _ := by rw [mul_assoc c, Real.mul_self_sqrt hy]
+
 end Lean4QIntegrability.Blockade
