@@ -277,6 +277,7 @@ def check_pages(root, index, verified):
             progress = f"[{label}]({receipt})" if verified else pending
             assert f"{progress} `{name}`" in markdown
     subprocess.run(["node", generate.ROOT / "tasks/test_result_paths.js", page], check=True)
+    subprocess.run(["node", generate.ROOT / "tasks/test_site_pages.js", page], check=True)
 
 
 def run(root, *args):

@@ -727,6 +727,8 @@ def path_rows(t, index):
                 ]))
             yield {
                 "model": report["model"],
+                # A target that is in no index has no boundary to report.
+                "boundary": report.get("boundary"),
                 "target": target,
                 "expectation": path["expectation"],
                 "inputs": path["inputs"],

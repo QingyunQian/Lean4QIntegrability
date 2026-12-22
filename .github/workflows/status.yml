@@ -530,6 +530,8 @@ jobs:
           SOURCE: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}
         run: python3 tasks/results_site.py --output "$RUNNER_TEMP/site" --source "$SOURCE"
       - run: node tasks/test_result_paths.js "$RUNNER_TEMP/site/index.html"
+      # Every view opens in both languages, also with several times the criteria and relations registered now.
+      - run: node tasks/test_site_pages.js "$RUNNER_TEMP/site/index.html"
       - uses: actions/upload-artifact@v4
         with:
           name: results-site

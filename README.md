@@ -8,7 +8,7 @@ Lean4QIntegrability formalizes the models and criteria studied in quantum integr
 
 We hope to turn the conclusions in the literature about integrability and nonintegrability into verified theorems, one at a time, and to let people and AI reach new conclusions faster on these precise propositions.
 
-**To see the results so far, open the [results site](https://rainshed.github.io/Lean4QIntegrability/).** For each model it first lists which familiar chains are integrable and which are nonintegrable, then gives a table. A row is a familiar chain with its Hamiltonian, a column is a criterion, and a cell says whether the criterion holds there and whether the proof is verified.
+**To see the results so far, open the [results site](https://rainshed.github.io/Lean4QIntegrability/).** Choose a model to read what each subdomain of its parameters concludes, with its Hamiltonian, the criteria that give the conclusion and whether each proof is verified. A second view draws the relations between criteria.
 
 ## Taking part
 
@@ -44,7 +44,7 @@ The verifier can confirm that a proof is valid. It cannot confirm that the propo
 
 Models, criteria, expected results and proofs all enter the repository one at a time through public submission and review. CI regenerates the pages below after each merge, so they always match the contents of the repository.
 
-- [Results site](https://rainshed.github.io/Lean4QIntegrability/): the place to read the results. Select a cell of a table to see the Hamiltonian, the parameter values, what the criterion tests and what the result says.
+- [Results site](https://rainshed.github.io/Lean4QIntegrability/): the place to read the results. Open a subdomain of a model to see every criterion there, what each result says and its Lean proposition, proof and receipt.
 - [Current status](STATUS.md): how far each model, criterion and expected result has come, and the work that is open.
 - [Model overview](catalog/models/INDEX.md) and [criterion overview](catalog/criteria/INDEX.md): everything in the catalog.
 - [Literature overview](catalog/references/INDEX.md): the works that the catalog cites, and who cites each of them.

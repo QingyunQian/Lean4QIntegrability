@@ -8,7 +8,7 @@ Lean4QIntegrability 用 [Lean 4](https://lean-lang.org/) 形式化量子可积�
 
 我们希望把文献中关于可积与不可积的结论逐条变成经过验收的定理，并让人和 AI 在这些精确的命题上更快得到新的结论。
 
-**想看已有的结果，请打开[结果总览](https://rainshed.github.io/Lean4QIntegrability/)。** 每个模型先列出哪些常见的链可积、哪些不可积，再给一张表：一行是一条常见的链和它的哈密顿量，一列是一条判据，一格写明判据在那里是否成立、证明是否已验收。
+**想看已有的结果，请打开[结果总览](https://rainshed.github.io/Lean4QIntegrability/)。** 先选一个模型，就能看到它的每个参数子域得出了什么结论，连同哈密顿量、给出结论的判据，以及每个证明是否已验收。另一个视图画出判据之间的关系。
 
 ## 参与
 
@@ -44,7 +44,7 @@ Lean4QIntegrability 用 [Lean 4](https://lean-lang.org/) 形式化量子可积�
 
 模型、判据、预期结果和证明都通过公开的提交和审核逐条进入仓库。下面的页面由 CI 在每次合并后重新生成，始终与仓库内容一致。
 
-- [结果总览](https://rainshed.github.io/Lean4QIntegrability/)：阅读结果的地方。选中表里的一格，可以看到哈密顿量、参数取值、判据检验什么，以及这条结果说了什么。
+- [结果总览](https://rainshed.github.io/Lean4QIntegrability/)：阅读结果的地方。点开模型的一个子域，可以看到每条判据在那里的结果、这条结果说了什么，以及它的 Lean 命题、证明和验收回执。
 - [当前状态](STATUS.zh.md)：每个模型、判据和预期结果走到了哪一步，以及可以认领的工作。
 - [模型一览](catalog/models/INDEX.zh.md)和[判据一览](catalog/criteria/INDEX.zh.md)：目录中的全部条目。
 - [文献一览](catalog/references/INDEX.zh.md)：目录引用的文献，以及谁引用了它们。
