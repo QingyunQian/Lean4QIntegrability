@@ -153,6 +153,13 @@ class CriterionFormatTests(unittest.TestCase):
     def messages(self, source, **kwargs):
         return [m for _, _, m in self.errors(example=source, **kwargs)]
 
+    def test_criterion_mapping_names_a_supported_system(self):
+        fields = 'system = "PhysicalChainFamily"\n[boundaries]\nperiodic = "Example.periodic"\n'
+        self.assertEqual(self.errors(example=SPEC, mapping=fields), [])
+        [(path, _, error)] = self.errors(example=SPEC, mapping=fields.replace("PhysicalChainFamily", "Other"))
+        self.assertEqual(path, "example.toml")
+        self.assertIn("`system`", error)
+
     def knowledge(self, mapping, warnings=None, **more):
         """Errors for one theorem `Link` with its TOML, beside the criteria Example and Other.
 

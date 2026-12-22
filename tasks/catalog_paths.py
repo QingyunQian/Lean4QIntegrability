@@ -59,6 +59,33 @@ def mappings(folder):
     )
 
 
+def system_type(mapping, where):
+    """The Lean family constructor shared by all boundaries of one registration."""
+    system = mapping.get("system", "ChainFamily")
+    if system not in ("ChainFamily", "PhysicalChainFamily"):
+        raise ValueError(
+            f"{where} 的 `system` 须为 `ChainFamily` 或 `PhysicalChainFamily`，"
+            "省略时采用 `ChainFamily`。"
+        )
+    if system == "PhysicalChainFamily" and mapping.get("sizes"):
+        raise ValueError(
+            f"{where} 的 `[sizes]` 需要 `Model.restrictSizes`，"
+            "它目前只接受 `ChainFamily`，不能用于 `PhysicalChainFamily`。"
+        )
+    return system
+
+
+def check_systems(boundary, *entries):
+    """Reject incompatible Lean declarations before building a proposition."""
+    known = [
+        (entry["id"], system_type(entry, entry["id"]))
+        for entry in entries if entry is not None and boundary in entry["boundaries"]
+    ]
+    if len({system for _, system in known}) > 1:
+        types = ", ".join(f"{key} ({system} .{boundary})" for key, system in known)
+        raise ValueError(f"incompatible Lean systems: {types}")
+
+
 def declarations(mapping, where):
     """The Lean declaration of each boundary that a model or criterion mapping covers.
 

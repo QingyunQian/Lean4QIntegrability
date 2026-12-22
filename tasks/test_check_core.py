@@ -811,6 +811,21 @@ class ReplayTests(unittest.TestCase):
 
 
 class LeanScriptTests(unittest.TestCase):
+    def test_the_script_checks_the_registered_system_even_without_claims(self):
+        mappings = {
+            "models": {"M": {"system": "PhysicalChainFamily", "boundaries": {"periodic": "M.ring"}}},
+            "criteria": {"C": {"system": "ChainFamily", "boundaries": {"openFree": "C.open"}}},
+        }
+        with (
+            mock.patch.object(check_core, "catalog", side_effect=mappings.__getitem__),
+            mock.patch.object(check_core, "lean", return_value=[[]]) as check,
+        ):
+            check_core.current_interface()
+        self.assertEqual(check.call_args.args[1:], (
+            f"noncomputable example : {P}Model ({P}PhysicalChainFamily .periodic) := {P}M.ring",
+            f"noncomputable example : {P}Criterion ({P}ChainFamily .openFree) := {P}C.open",
+        ))
+
     def test_the_script_imports_every_generated_proposition(self):
         # The root module imports none of them, and a proposition without a proof
         # is imported by nothing else.

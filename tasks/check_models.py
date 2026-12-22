@@ -6,7 +6,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from catalog_paths import english_path, unbuilt
+from catalog_paths import english_path, system_type, unbuilt
 from expected_results import read_file, registry_files
 from status import (
     CODE,
@@ -308,6 +308,10 @@ def check_catalog(
         mapping = english_path(path).with_suffix(".toml")
         if mapping.exists():
             registration = tomllib.loads(mapping.read_text(encoding="utf-8"))
+            try:
+                system_type(registration, mapping.name)
+            except ValueError as error:
+                yield mapping, 1, str(error)
             formal = registration.get("boundaries", {})
             for key in sorted(set(formal) - set(boundaries)):
                 yield (

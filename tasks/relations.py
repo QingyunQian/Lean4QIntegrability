@@ -12,7 +12,7 @@ The generator supplies the mappings and the boundary scopes of the criteria.
 import tomllib
 
 from catalog_markdown import SPEC_ID, scope_boundaries, visible_lines
-from catalog_paths import SIZE_RESTRICTION, mappings, model_term, specs
+from catalog_paths import SIZE_RESTRICTION, check_systems, mappings, model_term, specs
 from expected_results import IDENT
 
 KINDS = {
@@ -157,6 +157,7 @@ def specialization_proposition(entry, models):
     boundary = entry["boundary"]
     general_model, general_condition = entry.general
     ends = ((entry["model"], entry["condition"]), (general_model, general_condition))
+    check_systems(boundary, models.get(entry["model"]), models.get(general_model))
     missing, imports = [], [GRAMMAR]
     for model in dict.fromkeys(model for model, _ in ends):
         m = models.get(model)
@@ -239,6 +240,7 @@ def relation_propositions(relation, criteria, models=None):
     model, condition = domain.get("model"), domain.get("condition")
     mapping = (models or {}).get(model)
     for boundary in domain["boundaries"]:
+        check_systems(boundary, *ends, mapping)
         missing = [("criterion", key, key) for key, end in zip(keys, ends) if end is None]
         missing += [
             ("boundary", end["id"], boundary)

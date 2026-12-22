@@ -33,11 +33,13 @@ from catalog_paths import (
     RESTRICT,
     SIZE_RESTRICTION,
     TARGETS,
+    check_systems,
     declarations,
     mappings,
     model_term,
     proof_targets,
     size_sets,
+    system_type,
     whole_subdomain,
 )
 from expected_results import (
@@ -108,6 +110,7 @@ def catalog(kind, root=None):
             raise ValueError(
                 f"catalog/{kind}/{path.name}: `{key}` names a directory of generated relations and cannot be a model ID"
             )
+        entry["system"] = system_type(entry, f"catalog/{kind}/{path.name}")
         entry["boundaries"] = {
             identifier(boundary): identifier(declaration, True)
             for boundary, declaration in declarations(
@@ -414,6 +417,7 @@ def _results(root, rows=None):
         """State one proposition if everything it names has a Lean declaration."""
         model, criterion, condition, boundary = key
         m, c = models.get(model), criteria.get(criterion)
+        check_systems(boundary, m, c)
         # An expected result becomes a Lean proposition only once the model,
         # the criterion and the parameter domain all have Lean declarations.
         if m is None or c is None or condition not in m.get("conditions", {}):
