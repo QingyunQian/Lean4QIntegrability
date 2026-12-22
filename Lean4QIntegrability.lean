@@ -4,6 +4,7 @@ public import Lean4QIntegrability.Core.Catalog.Composition
 public import Lean4QIntegrability.Core.Catalog.Cover
 public import Lean4QIntegrability.Core.Blockade.BlockCount
 public import Lean4QIntegrability.Core.Blockade.BlockFrequency
+public import Lean4QIntegrability.Core.Blockade.BlockTrace
 public import Lean4QIntegrability.Core.Blockade.BlockVariance
 public import Lean4QIntegrability.Core.Blockade.BridgeEmbedding
 public import Lean4QIntegrability.Core.Blockade.Commutator
