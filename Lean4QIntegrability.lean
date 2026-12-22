@@ -44,10 +44,14 @@ public import Lean4QIntegrability.Core.Matrix.BalancedNorm
 public import Lean4QIntegrability.Core.Matrix.BandDecay
 public import Lean4QIntegrability.Core.Matrix.BandLog
 public import Lean4QIntegrability.Core.Matrix.BandRelative
+public import Lean4QIntegrability.Core.Matrix.BlockNorm
 public import Lean4QIntegrability.Core.Matrix.HSAdjoint
+public import Lean4QIntegrability.Core.Matrix.HSNorm
 public import Lean4QIntegrability.Core.Matrix.HSSplit
+public import Lean4QIntegrability.Core.Matrix.IntegralNorm
 public import Lean4QIntegrability.Core.Matrix.LayerExchange
 public import Lean4QIntegrability.Core.Matrix.LogResolvent
+public import Lean4QIntegrability.Core.Matrix.PolarDerivative
 public import Lean4QIntegrability.Core.Matrix.SplitBounds
 public import Lean4QIntegrability.Core.LocalCharge.Classification
 public import Lean4QIntegrability.Core.LocalCharge.Stability
