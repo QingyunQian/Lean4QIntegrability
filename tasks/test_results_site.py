@@ -2,7 +2,9 @@
 
 import json
 import re
+import tempfile
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -179,6 +181,26 @@ class PageDataTests(unittest.TestCase):
         self.assertEqual(chinese["guide"], "tasks/registry/README.zh.md")
         gone = STATE | {"relations": [STATE["relations"][0] | {"document": "catalog/knowledge/gone.md"}]}
         self.assertEqual(results_site.page_data(gone, KINDS, "en")["relations"][0]["document"], "")
+
+    def test_a_relation_spells_out_its_extra_hypotheses_from_its_document(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "t.md").write_text(
+                "# T\n\n## Statement\n\nS.\n\n## Hypotheses\n\n1. **First.** $x=1$\n\n2. Second.\n\n## Proof\n\nP.\n"
+            )
+            (root / "t.zh.md").write_text("# T\n\n## 表述\n\nS。\n\n## 前提\n\n1. **第一。** $x=1$\n\n## 证明\n\nP。\n")
+            (root / "bare.md").write_text("# T\n\n## Statement\n\nS.\n")
+            row = STATE["relations"][0] | {"extra_hypotheses": True, "document": "t.md"}
+            stated = row | {"hypothesis": {"module": "X", "declaration": "X.holds"}}
+            with patch.object(status, "ROOT", root):
+                page = lambda row, language: results_site.page_data(STATE | {"relations": [row]}, KINDS, language)["relations"][0]
+                self.assertEqual(page(row, "en")["hypotheses"], "1. **First.** $x=1$\n\n2. Second.")
+                self.assertEqual(page(row, "zh")["hypotheses"], "1. **第一。** $x=1$")
+                # The Lean predicate is named once the registry gives one.
+                self.assertEqual((page(row, "en")["hypothesis"], page(stated, "en")["hypothesis"]), ("", "X.holds"))
+                # A document without the section leaves the text out, and so does a relation without hypotheses.
+                self.assertEqual(page(row | {"document": "bare.md"}, "en")["hypotheses"], "")
+                self.assertEqual(page(row | {"extra_hypotheses": False}, "en")["hypotheses"], "")
 
     def test_a_subdomain_holds_only_what_the_proofs_know(self):
         model = STATE["models"][0] | {

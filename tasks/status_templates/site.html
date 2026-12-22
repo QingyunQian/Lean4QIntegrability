@@ -228,7 +228,8 @@ h2{font-size:19px;font-weight:650;margin:44px 0 14px;scroll-margin-top:70px}
 .xlink span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--surface);padding:0 7px;white-space:nowrap;font-size:12px;font-weight:600;color:var(--ex-ink)}
 .xset{display:flex;flex-wrap:wrap;gap:10px 12px;border-left:2px solid var(--ex);padding:4px 0 4px 16px}
 .xitem{display:flex;flex-direction:column;align-items:center;gap:3px;max-width:calc(var(--nw) + 40px)}
-.xitem.der .node,.xitem.wait .node{border-style:dashed}
+.xitem.wait .node{border-style:dashed}
+.xitem.der .node{border-style:dotted}
 .thm{font:inherit;font-size:11.5px;color:var(--ink-3);background:none;border:0;padding:0;cursor:pointer;text-align:center}
 .thm:hover,.thm.on{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 .ghint{font-size:13px;color:var(--ink-3);margin-top:8px}
@@ -240,6 +241,7 @@ h2{font-size:19px;font-weight:650;margin:44px 0 14px;scroll-margin-top:70px}
 .textlist>summary{cursor:pointer;color:var(--ink-2);font-size:13px}
 .cov{margin-top:22px}
 .covbrace{position:relative;height:14px;border:2px solid var(--cov);border-bottom:0;border-radius:10px 10px 0 0}
+.cov.due .covbrace{border-style:dashed}
 .covbrace span{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--surface);padding:0 12px;font-size:13px;font-weight:600;color:var(--cov-ink);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 .covbar{display:flex;gap:3px;height:10px;margin:0 10px}
 .covbar i{border-radius:3px}
@@ -269,6 +271,10 @@ h2{font-size:19px;font-weight:650;margin:44px 0 14px;scroll-margin-top:70px}
 a.integrable{color:var(--int-ink)} a.nonintegrable{color:var(--non-ink)}
 .why a.integrable,.why a.nonintegrable,.cover a.integrable,.cover a.nonintegrable{font-weight:600;text-decoration:none}
 .rel .sent em,.why em{font-style:normal;color:var(--ink-2)}
+.rel .hyp{margin-top:8px;padding:8px 12px;border-left:3px solid var(--line-2);background:var(--paper);border-radius:0 8px 8px 0;font-size:13.5px}
+.rel .hyp>b{font-size:12.5px;color:var(--ink-2)}
+.rel .hyp .lean{margin:6px 0 0;font-size:12.5px;color:var(--ink-2)}
+.rel .hyp .disp{overflow-x:auto}
 .rel .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:6px;font-size:12.5px;color:var(--ink-2)}
 footer{max-width:1180px;margin:0 auto;padding:0 24px 40px;font-size:12.5px;color:var(--ink-3)}
 
@@ -408,7 +414,7 @@ function index() {
         D.criteria.push({id: r.criterion, title: r.criterion, label: '', kind: '', summary: '', condition: '', spec: ''});
       const m = D.models.find(m => m.id === r.model);
       if (!m.domains.some(d => d.id === r.condition))
-        m.domains.push({id: r.condition, condition: r.domain || '', family: '', name: '', form: '', values: ''});
+        m.domains.push({id: r.condition, condition: r.domain || '', family: '', name: '', form: '', values: '', proposed: true});
     }
   }
   M = Object.fromEntries(D.models.map(m => [m.id, m]));
@@ -478,6 +484,9 @@ function items(m, b) {
     const vd = verdict(m, b, d.id);
     const heading = kids && !vd.any;
     if (!vd.any && !kids && inside(m, b, d.id).size) return;
+    // A subdomain that only a draft proposes is not part of the model yet. It is listed on the boundary
+    // of that draft, or where a relation names it, and on no other.
+    if (d.proposed && !vd.any && !D.relations.some(r => r.boundary === b && r.model === m && r.condition === d.id)) return;
     out.push({d, indent, heading, ...vd, parent});
     walk(d.id, heading ? indent : indent + 1);
   });
@@ -506,6 +515,11 @@ function exclusive(r) {
     x.criteria.includes(a) && x.criteria.includes(b) &&
     (!x.domain || x.domain.kind !== 'model' || (x.domain.model === r.model && x.domain.condition === r.condition)));
   return r.criteria.length > 1 && r.criteria.every((a, i) => r.criteria.slice(i + 1).every(b => pair(a, b)));
+}
+// What verified exclusions add to a cover. They alone say that at most one criterion holds; that exactly
+// one does also needs the cover itself to be verified.
+function exclusiveNote(r) {
+  return !exclusive(r) ? '' : ' ' + esc(r.stage === 'verified' ? W.cover_exclusive : W.cover_at_most);
 }
 
 // ---------- relations in words ----------
@@ -565,9 +579,10 @@ function home() {
 // ---------- a model ----------
 const view = {filter: 'all', q: '', open: null};
 function coverBanner(m, b, r) {
-  const words = say(W.cover_sentence, {boundary: esc(bname(b)), scope: say(W.scope_here, {subdomain: esc(dname(m.id, r.condition))}),
+  const done = r.stage === 'verified';
+  const words = say(done ? W.cover_sentence : W.cover_sentence_due, {boundary: esc(bname(b)), scope: say(W.scope_here, {subdomain: esc(dname(m.id, r.condition))}),
     criteria: joinList(r.criteria.map(clink), W.or)});
-  return `<div class="cover"><b>${esc(whole(r) ? W.cover_label_full : W.cover_label)}</b><p>${words}${exclusive(r) ? ' ' + esc(W.cover_exclusive) : ''}
+  return `<div class="cover${done ? '' : ' due'}"><b>${esc(whole(r) ? W.cover_label_full : done ? W.cover_label : W.cover_label_due)}</b><p>${words}${exclusiveNote(r)}
     <span class="meta">${stageTag(b, r.stage)} ${document_(r)} <a href="#" data-jump="mrel">${esc(W.cover_jump)}</a></span></p></div>`;
 }
 function modelPage(m, b) {
@@ -689,7 +704,7 @@ function detail(m, b, d) {
       ${family ? `<div><dd>${say(W.family, {name: esc(family.name || family.id)})}</dd></div>` : ''}
       ${d.form ? `<div><dt>${esc(W.col_form)}</dt><dd>${rich(d.form)}</dd></div>` : ''}
       ${d.values ? `<div><dt>${esc(W.parameter_values)}</dt><dd>${rich(d.values)}</dd></div>` : ''}
-      ${condition ? `<div><dt>${esc(W.exact_condition)} ${esc(W.exact_condition_note)}</dt><dd>${rich(condition)}${mine.some(r => r.domain_suggested) ? ' ' + esc(W.proposed) : ''}</dd></div>` : ''}
+      ${condition ? `<div><dt>${esc(W.exact_condition)} ${esc(W.exact_condition_note)}</dt><dd>${rich(condition)}${d.proposed || mine.some(r => r.domain_suggested) ? ' ' + esc(W.proposed) : ''}</dd></div>` : ''}
       <div><dt>${esc(W.subdomain_id)}</dt><dd>${code(m + '.' + d.id)}</dd></div></dl>
       ${linked(M[m].spec, W.model_link, 'more')}</div>
     <div>${groups}</div></div>`;
@@ -764,9 +779,18 @@ function linesOf(s, w) {
   return lines;
 }
 
+// The extra hypotheses of a relation, as its theorem document numbers them, and the Lean predicate that
+// states them once one is registered. Without the text the card still says that there are some.
+function hypotheses(r) {
+  if (!r.extra_hypotheses) return '';
+  const lean = r.hypothesis ? say(W.hypotheses_lean, {predicate: code(r.hypothesis)}) : esc(W.hypotheses_unstated);
+  return `<div class="hyp"><b>${esc(W.hypotheses_heading)}</b>${r.hypotheses ? `<div class="md">${md(r.hypotheses)}</div>` : `<p>${esc(W.hypotheses_elsewhere)}</p>`}<p class="lean">${lean}</p></div>`;
+}
 function relCard(r, on = [r]) {
   const one = on.length === 1 ? on[0] : null;
-  return `<div class="rel" data-relation="${esc(r.relation || r.target)}"><div class="sent">${sentence(r)}</div><div class="meta">${on.map(x => stageTag(x.boundary, x.stage)).join('')}
+  // A relation that no boundary shown here has verified is registered, not proved.
+  const due = on.every(x => x.stage !== 'verified') ? `<em class="due">${esc(W.rel_due)}</em> ` : '';
+  return `<div class="rel" data-relation="${esc(r.relation || r.target)}"><div class="sent">${due}${sentence(r)}</div>${hypotheses(r)}<div class="meta">${on.map(x => stageTag(x.boundary, x.stage)).join('')}
     ${document_(r)} ${one ? linked(one.statement_file, W.statement) : ''} ${one ? linked(one.receipt, W.receipt) : ''}</div></div>`;
 }
 const plainSentence = r => sentence(r, cname).replace(/<[^>]+>/g, '');
@@ -790,8 +814,10 @@ function holdGraph(own, ctx, focus, showDerived) {
   [...I, ...X].forEach(e => {
     e.verified = e.rels.some(r => r.stage === 'verified');
     e.strong = e.rels.some(r => r.stage === 'verified' && !r.extra_hypotheses);
-    // No form of this relation does without extra hypotheses.
-    e.bound = e.rels.every(r => r.extra_hypotheses);
+    // Whether the line that is drawn needs extra hypotheses. A verified relation is drawn solid, and it
+    // is free of them only when a verified form is: one that is merely registered without them does not
+    // lift the hypotheses from the one that is proved.
+    e.bound = e.verified ? !e.strong : e.rels.every(r => r.extra_hypotheses);
     e.stage = e.rels.reduce((best, r) => RANK[r.stage] > RANK[best] ? r.stage : best, e.rels[0].stage);
   });
   // Only verified implications without extra hypotheses may carry a derivation,
@@ -1018,12 +1044,12 @@ function coverBlock(h, r) {
   // The bar divides the listed subdomains: those where one criterion alone holds, where several do, where none does yet.
   const bar = [...groups.map(gr => ({kind: gr.kind, n: gr.list.filter(x => held(x).length === 1).length})), ...extra.map(gr => ({kind: gr.kind, n: gr.list.length}))];
   const chips = gr => `<div class="chips">${gr.list.map(x => `<a href="${at('model', m, b, x.d.id)}">${esc(x.d.name || x.d.id)}</a>`).join('')}</div>`;
-  return `<div class="cov">
+  return `<div class="cov${r.stage === 'verified' ? '' : ' due'}">
     <div class="covbrace"><span>${region(m, r.condition)}</span></div>
     ${list.length ? `<div class="covbar">${bar.filter(part => part.n).map(part => `<i class="${part.kind}" style="flex:${part.n}"></i>`).join('')}</div>` : ''}
     <div class="covcols">${groups.map(gr => `<div>${nodeBox(h, gr.c, '', true)}${real ? `<p class="n">${say(W.cover_holds_on, {count: gr.list.length})}</p>${chips(gr)}` : ''}</div>`).join('')}
       ${extra.map(gr => `<div><p class="n"><b>${esc(gr.title)}</b> · ${say(W.cover_count, {count: gr.list.length})}</p>${chips(gr)}</div>`).join('')}</div>
-    <p class="covnote">${esc(W.cover_note)}${exclusive(r) ? ' ' + esc(W.cover_exclusive) : ''}
+    <p class="covnote">${esc(r.stage === 'verified' ? W.cover_note : W.cover_note_due)}${exclusiveNote(r)}
       <span class="meta">${stageTag(b, r.stage)} ${document_(r)}</span></p></div>`;
 }
 
@@ -1139,7 +1165,8 @@ function route() {
   INFO = {};
   chrome(page);
   app.style.setProperty('--nw', NW + 'px');
-  const key = page + '/' + (page === 'model' ? parts[1] + '/' + (parts[2] || '') : '');
+  // The page of a model on its first boundary is one page, whether or not the address names the boundary.
+  const key = page + '/' + (page === 'model' ? parts[1] + '/' + (parts[2] || boundariesOf(parts[1])[0]) : '');
   const fresh = key !== last;
   last = key;
   if (page === 'home') app.innerHTML = home();

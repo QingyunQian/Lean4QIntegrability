@@ -83,6 +83,9 @@ SPECIALIZATION_FIELDS = (
 )
 # The page a reader is sent to in order to register a result.
 GUIDE = "tasks/registry/README.md"
+# The section of a theorem document that numbers the extra hypotheses of a relation,
+# as catalog/knowledge/README.md asks for it.  The key says whether the page is Chinese.
+HYPOTHESES = {False: "Hypotheses", True: "前提"}
 
 
 def localized(path, language):
@@ -165,6 +168,22 @@ def proved_part(entry, known, part):
         if value := known.get((entry["id"], boundary), {}).get(part):
             found[boundary] = value
     return found
+
+
+def hypotheses_text(document):
+    """The Markdown of the section of a theorem document that lists its extra hypotheses.
+
+    A document without the section gives "", and the page then only says that the
+    relation needs extra hypotheses and links the document.
+    """
+    if not document:
+        return ""
+    lines = list(status.visible_lines((status.ROOT / document).read_text()))
+    title = HYPOTHESES[document.endswith(".zh.md")]
+    for _, name, body in status.sections(lines):
+        if name == title:
+            return "\n".join(body).strip()
+    return ""
 
 
 def condition_text(entry, chinese):
@@ -292,13 +311,18 @@ def page_data(state, kinds, language, known=None):
             specializations.append({key: row.get(key) for key in SPECIALIZATION_FIELDS})
             continue
         ends = [row.get("from"), row.get("to")]
+        document = localized(row.get("document"), language)
         relations.append(
             {key: row.get(key) for key in RELATION_FIELDS}
             | {
                 "from": ends[0],
                 "to": ends[1],
                 "criteria": row.get("criteria") or [end for end in ends if end],
-                "document": localized(row.get("document"), language),
+                "document": document,
+                # What a relation needs beyond its two criteria: the text of the
+                # document, and the Lean predicate once one is registered.
+                "hypotheses": hypotheses_text(document) if row.get("extra_hypotheses") else "",
+                "hypothesis": (row.get("hypothesis") or {}).get("declaration", ""),
             }
         )
     return {

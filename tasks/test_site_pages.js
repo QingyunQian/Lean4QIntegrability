@@ -103,10 +103,37 @@ function everyView() {
     for (const r of D.relations) if (r.model === m.id || (r.domain && r.domain.model === m.id)) assert.ok(all.includes(r.boundary), r.target);
     const nowhere = show(at('model', m.id, 'a boundary that nobody registered', (D.results.find(r => r.model === m.id) || {}).condition || ''));
     for (const r of D.results) assert.ok(!nowhere.includes('<code>' + r.target + '</code>'), r.target);
+    // The page of a model on its first boundary is one page with or without the boundary in its
+    // address, so what the reader typed into the search is still there after a row opens.
+    show(at('model', m.id));
+    run('view.q = "kept"');
+    show(at('model', m.id, all[0]));
+    assert.equal(run('view.q'), 'kept', m.id);
+    run('view.q = ""');
     for (const b of all) {
       const whole = show(at('model', m.id, b));
       boxes(whole, at('model', m.id, b));
       const where = `${JSON.stringify(m.id)}, ${JSON.stringify(b)}`;
+      // A subdomain that only drafts propose is listed on the boundaries of those drafts, or where a
+      // relation names it, and it keeps its mark there.
+      for (const d of run(`leaves(${where}).map(x => x.d.id)`)) {
+        const on = D.results.filter(r => r.model === m.id && r.condition === d);
+        if (!on.length || !on.every(r => r.domain_suggested)) continue;
+        assert.ok(on.some(r => r.boundary === b) || D.relations.some(r => r.model === m.id && r.condition === d && r.boundary === b), `${d} under ${b}`);
+        assert.ok(show(at('model', m.id, b, d)).includes(run('esc(W.proposed)')), `${d} under ${b}`);
+      }
+      // A cover says that one of its criteria holds everywhere only once it is verified, and that
+      // exactly one does only when the exclusions between them are verified as well.
+      D.relations.forEach((r, i) => {
+        if (r.kind !== 'covers' || r.model !== m.id || r.boundary !== b) return;
+        const done = r.stage === 'verified', apart = run(`exclusive(D.relations[${i}])`);
+        for (const said of [run(`coverBanner(${where}, D.relations[${i}])`), run(`coverBlock({}, D.relations[${i}])`)]) {
+          assert.equal(said.includes(run('esc(W.cover_exclusive)')), done && apart, r.target);
+          assert.equal(said.includes(run('esc(W.cover_at_most)')), !done && apart, r.target);
+          assert.equal(said.includes(run('esc(W.cover_sentence_due)').split('{criteria}')[1]), !done, r.target);
+          assert.equal(/class="cov(er)? due"/.test(said), !done, r.target);
+        }
+      });
       // The page of a boundary holds no result of another one, whichever subdomain is open.
       const elsewhere = D.results.filter(r => r.model === m.id && r.boundary !== b);
       for (const d of run(`leaves(${where}).map(x => x.d.id)`))
@@ -178,10 +205,35 @@ function everyView() {
   const marked = headings2(show(at('criteria')));
   run('scopes()').forEach((s, i) => {
     if (s.kind !== 'universal') return;
-    const pairs = new Map();
-    for (const r of s.rels) if (r.kind === 'implies') pairs.set(r.from + '>' + r.to, (pairs.get(r.from + '>' + r.to) ?? true) && !!r.extra_hypotheses);
-    assert.equal(count(marked['c' + i], 'class="plus"'), [...pairs.values()].filter(Boolean).length, s.key);
+    // What is verified decides: a form that is only registered without the hypotheses does not lift them.
+    const bound = kind => {
+      const pairs = new Map();
+      for (const r of s.rels) if (r.kind === kind) {
+        const pair = kind === 'implies' ? r.from + '>' + r.to : [r.from, r.to].sort().join('|');
+        pairs.set(pair, [...(pairs.get(pair) || []), r]);
+      }
+      return [...pairs.values()].filter(rows => rows.some(r => r.stage === 'verified')
+        ? !rows.some(r => r.stage === 'verified' && !r.extra_hypotheses) : rows.every(r => r.extra_hypotheses)).length;
+    };
+    assert.equal(count(marked['c' + i], 'class="plus"'), bound('implies'), s.key);
+    const rows = [...marked['c' + i].matchAll(/<button class="thm"[^>]*>([^<]*)<\/button>/g)].map(found => found[1]);
+    assert.equal(rows.filter(state => state.includes(run('esc(W.state_extra)'))).length, bound('excludes'), s.key);
   });
+  // A relation with extra hypotheses spells them out where its document lists them, names the Lean
+  // predicate once there is one, and is not worded as proved before it is verified.
+  const listed = show(at('criteria'));
+  for (const r of D.relations) {
+    const card = listed.split(`data-relation="${r.relation || r.target}"`)[1].split('<div class="meta">')[0];
+    assert.equal(card.includes('class="hyp"'), !!r.extra_hypotheses, r.target);
+    if (!r.extra_hypotheses) continue;
+    assert.equal(card.includes(run('esc(W.hypotheses_elsewhere)')), !r.hypotheses, r.target);
+    assert.equal(card.includes(run('esc(W.hypotheses_unstated)')), !r.hypothesis, r.target);
+    if (r.hypothesis) assert.ok(card.includes(r.hypothesis), r.target);
+  }
+  for (const [relation, rows] of Map.groupBy(D.relations, r => r.relation || r.target)) {
+    const card = listed.split(`data-relation="${relation}"`)[1].split('<div class="meta">')[0];
+    assert.equal(card.includes(run('esc(W.rel_due)')), rows.every(r => r.stage !== 'verified'), relation);
+  }
   derived(drawn);
   const overlay = on => run(`for (const s of scopes()) (OPT[s.key] ??= {ctx: true, der: false}).ctx = ${on}`);
   for (const c of [null, ...D.criteria]) {
@@ -276,7 +328,27 @@ function grow() {
     rel('implies', LI[0][0], LI[1][0], {relation: 'inventedConditional', target: 'inventedConditional', stage: 'verified', extra_hypotheses: true});
     // A draft may name a boundary before the specification of its model lists it.
     D.results.push({...one, target: 'Invented_result_on_a_boundary_not_listed_yet', boundary: 'inventedBoundary'});
+    // A relation that is verified under extra hypotheses and also registered, not yet proved, without
+    // them: the hypotheses stay on what is drawn as verified. Once as an implication, once as an exclusion.
+    const [u, v, w] = [make('integrable'), make('integrable'), make('nonintegrable')];
+    for (const [kind, a, b] of [['implies', u, v], ['excludes', u, w]]) {
+      rel(kind, a, b, {relation: kind + 'UnderHypotheses', target: kind + 'UnderHypotheses', stage: 'verified', extra_hypotheses: true,
+        hypotheses: '1. **Invented hypothesis.** The operator satisfies\n\n   $$\n   x=1 .\n   $$', hypothesis: 'Invented.' + kind + 'Hypothesis'});
+      rel(kind, a, b, {stage: 'waiting'});
+    }
+    // A cover that is not verified, of two criteria that are verified to exclude each other.
+    const [x, y] = [make('integrable'), make('nonintegrable')];
+    rel('excludes', x, y, {stage: 'verified', boundary: one.boundary});
+    const due = 'covers' + D.relations.length;
+    D.relations.push({kind: 'covers', relation: due, target: due, criteria: [x, y], boundary: one.boundary,
+      model: m.id, condition, extra_hypotheses: false, domain: null, stage: 'proved'});
+    assert.ok(run(`exclusive(D.relations[${D.relations.length - 1}])`));
+    // A draft may also propose a subdomain. It belongs to the boundary of the draft alone.
+    D.results.push({...one, target: 'Invented_draft_on_a_proposed_subdomain', condition: 'inventedProposed', domain: '$y=1$',
+      domain_suggested: true, stage: 'draft'});
   }
+  // The page gives a result its place once, when it first reads the data: have it read them again.
+  D.indexed = false;
   run('index()');
   // With the derived arrows drawn as well, which is the busiest a picture gets.
   run('for (const s of scopes()) OPT[s.key] = {ctx: true, der: true}');
