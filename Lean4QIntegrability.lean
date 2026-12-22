@@ -16,6 +16,7 @@ public import Lean4QIntegrability.Core.Blockade.Commutator
 public import Lean4QIntegrability.Core.Blockade.CommutatorSharp
 public import Lean4QIntegrability.Core.Blockade.Counting
 public import Lean4QIntegrability.Core.Blockade.FlipLayer
+public import Lean4QIntegrability.Core.Blockade.LayerContinuity
 public import Lean4QIntegrability.Core.Blockade.LayerRate
 public import Lean4QIntegrability.Core.Blockade.LayerVariance
 public import Lean4QIntegrability.Core.Blockade.LocalityAdapter
@@ -39,8 +40,10 @@ public import Lean4QIntegrability.Core.Lattice.Family
 public import Lean4QIntegrability.Core.Lattice.Tensor
 public import Lean4QIntegrability.Core.Matrix.HSAdjoint
 public import Lean4QIntegrability.Core.Matrix.HSNorm
+public import Lean4QIntegrability.Core.Matrix.HSSplit
 public import Lean4QIntegrability.Core.Matrix.IntegralNorm
 public import Lean4QIntegrability.Core.Matrix.LayerExchange
+public import Lean4QIntegrability.Core.Matrix.LogResolvent
 public import Lean4QIntegrability.Core.Matrix.SplitBounds
 public import Lean4QIntegrability.Core.LocalCharge.Classification
 public import Lean4QIntegrability.Core.LocalCharge.Stability
