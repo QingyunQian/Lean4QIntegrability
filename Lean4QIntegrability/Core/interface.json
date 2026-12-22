@@ -9,6 +9,9 @@
     "Lean4QIntegrability.Blockade.periodic_seam": "theorem 9cf0bc9168d9f455",
     "Lean4QIntegrability.BlockadeFamily": "structure 7d30940da77f25a7"
   },
+  "Lean4QIntegrability.Core.Blockade.BlockTrace": {
+    "Lean4QIntegrability.Blockade.hsSquared_transportedLog_sum": "theorem b77cb55097fdd8be"
+  },
   "Lean4QIntegrability.Core.Blockade.Commutator": {
     "Lean4QIntegrability.Blockade.compress_lie_of_commute_left": "theorem ea932f8952fdfa39",
     "Lean4QIntegrability.Blockade.conjTranspose_mem_localSpace": "theorem ac45575e90e21ddc",
