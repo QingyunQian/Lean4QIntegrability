@@ -36,6 +36,18 @@ The project uses multiple mathematical meanings of integrability. A criterion de
 
 **Opening line.** Copy the template. Use lowercase letters, digits and underscores for the filename, as in `no_local_charges.md`. Pick a stable ID unique within the catalog, such as `NoLocalCharges`. Write “Stable ID: `NoLocalCharges`. Label: nonintegrable.” The two labels are “integrable” and “nonintegrable”. Follow the label with a one-sentence summary on the same line. If any detail is open, keep “Specification status: incomplete.” and name the open question on that line. Remove it when complete.
 
+**Writing for formalization (recommended).** Among equivalent formulations, prefer one that lets a reader reconstruct the scope and the criterion condition as two predicates without guessing any conventions. It can help to define the condition at a fixed chain length first, then quantify over lengths. Specify the space on which each operator acts, which witnesses may vary with length and which bounds must be uniform. A specification requires no Lean code.
+
+For example, let $S$ be the allowed lengths, $D$ the space of correction densities and $P(N,q)$ the condition that density $q$ satisfies a given equation at length $N$. To require one correction density to work at all sufficiently large allowed lengths, write
+
+$$
+\exists q\in D,\ \exists B\in\mathbb N,\ \forall N\in S,\quad N\ge B\ \Longrightarrow\ P(N,q).
+$$
+
+The weaker condition $\exists B\in\mathbb N,\ \forall N\in S,\ N\ge B\ \Longrightarrow\ \exists q\in D,\ P(N,q)$ allows a separate choice at each length. Suppose $S$ contains arbitrarily large odd and even lengths. If the only solution at every odd length is $q_1$ and the only solution at every even length is $q_2\ne q_1$, only the weaker condition holds.
+
+When reformulating a published condition, consider explaining briefly in “Sources and rationale” why each version implies the other under the stated assumptions. If only one implication is known, describe the change and its direction. Keep extra assumptions used by a particular proof out of the original criterion’s scope.
+
 **Criterion condition.** This is the “if” clause of the theorem. Give two things.
 
 1. Formula. Write a displayed formula with all quantifiers in dependency order from left to right, for example $\forall k\ \exists B(k)\ \forall N\ge B(k)\ \forall Q\ldots$. An existentially quantified quantity may depend on those to its left and must work uniformly for those to its right. Keep the same order in Lean. State the property behind the label directly, without using the word “integrable” in the formula. When there are several conditions, introduce the witness and list the conditions it must satisfy as numbered clauses. Keep clause numbers stable after merging: expected results refer to them by number.

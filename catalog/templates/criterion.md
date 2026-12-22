@@ -11,7 +11,7 @@ Specification status: incomplete.
 ## Criterion condition
 
 $$
-[Give one formula with all quantifiers in dependency order from left to right. For multiple conditions, state “there exists … such that the following hold”, then number the clauses.]
+[Give one formula with all quantifiers in dependency order from left to right. Among equivalent formulations, prefer one that makes clear which quantities are fixed and which may vary with chain length. For multiple conditions, state “there exists … such that the following hold”, then number the clauses.]
 $$
 
 [Restate the condition in words. For catalog notation, include the term ID in parentheses, for example (`termId`). Define additional notation here.]
