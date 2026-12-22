@@ -39,6 +39,7 @@ public import Lean4QIntegrability.Core.Lattice.Current
 public import Lean4QIntegrability.Core.Lattice.Family
 public import Lean4QIntegrability.Core.Lattice.Tensor
 public import Lean4QIntegrability.Core.Matrix.HSAdjoint
+public import Lean4QIntegrability.Core.Matrix.HSSplit
 public import Lean4QIntegrability.Core.Matrix.LayerExchange
 public import Lean4QIntegrability.Core.Matrix.SplitBounds
 public import Lean4QIntegrability.Core.LocalCharge.Classification
