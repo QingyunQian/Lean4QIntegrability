@@ -365,6 +365,14 @@
     "Lean4QIntegrability.Blockade.guardedBlock_supported": "theorem 2f848d3ff55344ab",
     "Lean4QIntegrability.Blockade.preserves_of_commute": "theorem 0070de8fe100b799"
   },
+  "Lean4QIntegrability.Core.Blockade.SplitTerms": {
+    "Lean4QIntegrability.Blockade.hsSplitTerm": "def da629216fa29150e",
+    "Lean4QIntegrability.Blockade.hsSplitTerm_mul_inv": "theorem 937575fafd351f97",
+    "Lean4QIntegrability.Blockade.inv_mul_hsSplitTerm": "theorem 29ea30a257589c76",
+    "Lean4QIntegrability.Blockade.splitProductTerm": "def 21d1d06d3bcb713b",
+    "Lean4QIntegrability.Blockade.sum_hsSplitTerm": "theorem 677aa0ff5cc3e2fe",
+    "Lean4QIntegrability.Blockade.sum_splitProductTerm": "theorem 9d0f896a48e29f15"
+  },
   "Lean4QIntegrability.Core.Blockade.Symmetry": {
     "Lean4QIntegrability.Blockade.chirality": "def ecaf49f7bc838652",
     "Lean4QIntegrability.Blockade.chirality_flip": "theorem 108f85bf4516fe7e",
@@ -868,6 +876,11 @@
     "Lean4QIntegrability.MatrixPath.log_hsAd": "theorem 87e7d20095302712",
     "Lean4QIntegrability.MatrixPath.log_hsAd_mulVec": "theorem 5541294bff1326e0"
   },
+  "Lean4QIntegrability.Core.Matrix.HSConjugate": {
+    "Lean4QIntegrability.MatrixPath.hsLie_conjugate": "theorem 19d602910d555acf",
+    "Lean4QIntegrability.MatrixPath.hsLie_conjugate_mul_hsAd": "theorem 9610239fb53a0e7a",
+    "Lean4QIntegrability.MatrixPath.hsLie_sum": "theorem bfcb073ab7330dd8"
+  },
   "Lean4QIntegrability.Core.Matrix.HSNorm": {
     "Lean4QIntegrability.MatrixPath.hsAd_norm_le": "theorem 78713fce88a4d505",
     "Lean4QIntegrability.MatrixPath.hsLie_norm_le": "theorem 47209d67c208a69d"
@@ -1015,6 +1028,9 @@
     "Lean4QIntegrability.MatrixPath.splitPositive_of_commute": "theorem 60e8ed95309daa43",
     "Lean4QIntegrability.MatrixPath.transportedLog_bounds": "theorem eed93a89ffb8aaf1",
     "Lean4QIntegrability.MatrixPath.transportedLog_norm_sub_le": "theorem 4b357ca0a368b896"
+  },
+  "Lean4QIntegrability.Core.Matrix.SplitDerivative": {
+    "Lean4QIntegrability.MatrixPath.hasDerivAt_splitProduct": "theorem f819c867284d4644"
   },
   "Lean4QIntegrability.Core.Matrix.SplitIncrement": {
     "Lean4QIntegrability.MatrixPath.hsSquared_log_add_smul_le": "theorem 370042b94b3afe26",
