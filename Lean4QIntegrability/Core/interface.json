@@ -1698,6 +1698,10 @@
     "Lean4QIntegrability.PhysicalChainFamily.translation_pow": "theorem f6fa5e27fad0b2cc",
     "Lean4QIntegrability.PhysicalChainFamily.translation_unitary": "theorem ad120362a9604b5f"
   },
+  "Lean4QIntegrability.Core.Quasilocal.ApproxFlow": {
+    "Lean4QIntegrability.LocalProjections.approxFlowAction": "private def aed764a679861b85",
+    "Lean4QIntegrability.LocalProjections.approximable_flow": "theorem ae37ecf435928e69"
+  },
   "Lean4QIntegrability.Core.Quasilocal.ApproxIntegral": {
     "Lean4QIntegrability.InnerLimits.integral_tests": "theorem 5e3b9a09a5fc52dd",
     "Lean4QIntegrability.LocalProjections.integral": "theorem b32d0f982417989a"
@@ -1709,6 +1713,11 @@
     "Lean4QIntegrability.InnerLimits": "def 37d6dce89271b4c6",
     "Lean4QIntegrability.InnerLimits.bounded": "theorem c200fd35e58cf315",
     "Lean4QIntegrability.InnerLimits.tendsto_inner": "theorem 439d05f5392b2eaa"
+  },
+  "Lean4QIntegrability.Core.Quasilocal.ApproxPicard": {
+    "Lean4QIntegrability.LocalProjections.approxPicardAction": "private def b830c8166ef3cb3b",
+    "Lean4QIntegrability.LocalProjections.approximable_intervalIntegral": "theorem 3a2b13283b3c2a5e",
+    "Lean4QIntegrability.LocalProjections.approximable_picardVector": "theorem 9fbabce883ca09b7"
   },
   "Lean4QIntegrability.Core.Quasilocal.Approximation": {
     "Lean4QIntegrability.Approximable": "def f67f3558f0244df9",
@@ -1758,6 +1767,16 @@
     "Lean4QIntegrability.PhysicalChainFamily.densitySum": "def bcc8986eed64c9a2",
     "Lean4QIntegrability.PhysicalChainFamily.embedDensity": "def eb3955777355be81",
     "Lean4QIntegrability.PhysicalChainFamily.ql_of_centered_zero": "theorem 0dfdf6ee13758fc5"
+  },
+  "Lean4QIntegrability.Core.Quasilocal.Energy": {
+    "Lean4QIntegrability.Physical.centered_smul": "theorem d18231b2b9dd0361",
+    "Lean4QIntegrability.Physical.normalizedTrace_smul": "theorem 374f959ade82e4cd",
+    "Lean4QIntegrability.PhysicalChainFamily.Charges.hermitian": "theorem 480cbb14dcc4fd0b",
+    "Lean4QIntegrability.PhysicalChainFamily.Charges.of_energy": "theorem c11fab33e2587819",
+    "Lean4QIntegrability.PhysicalChainFamily.PositiveVariance.real_smul": "theorem 29325cf1112a3c7f",
+    "Lean4QIntegrability.PhysicalChainFamily.charges_zero_iff": "theorem d0f3d63c35a0494a",
+    "Lean4QIntegrability.PhysicalChainFamily.independent_one_iff": "theorem b10ecd9bcfb02cbd",
+    "Lean4QIntegrability.PhysicalChainFamily.variancePerSite_real_smul": "theorem ef7051d792c44b54"
   },
   "Lean4QIntegrability.Core.Quasilocal.Layers": {
     "Lean4QIntegrability.PhysicalChainFamily.AveragedLayers": "structure d938903e7440dbae",

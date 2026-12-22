@@ -73,10 +73,12 @@ public import Lean4QIntegrability.Core.Matrix.SplitBounds
 public import Lean4QIntegrability.Core.LocalCharge.Classification
 public import Lean4QIntegrability.Core.LocalCharge.Stability
 public import Lean4QIntegrability.Core.Physical.ChargeComparison
+public import Lean4QIntegrability.Core.Quasilocal.ApproxFlow
 public import Lean4QIntegrability.Core.Quasilocal.ApproxIntegral
 public import Lean4QIntegrability.Core.Quasilocal.SectionSolve
 public import Lean4QIntegrability.Core.Quasilocal.Charges
 public import Lean4QIntegrability.Core.Quasilocal.Completion
+public import Lean4QIntegrability.Core.Quasilocal.Energy
 public import Lean4QIntegrability.Core.Quasilocal.Preserving
 public import Lean4QIntegrability.Core.Quasilocal.Translation
 public import Lean4QIntegrability.Core.Spin.Pauli
