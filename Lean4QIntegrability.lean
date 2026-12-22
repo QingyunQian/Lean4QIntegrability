@@ -18,6 +18,7 @@ public import Lean4QIntegrability.Core.Blockade.BridgeOccupation
 public import Lean4QIntegrability.Core.Blockade.BridgeSimilarity
 public import Lean4QIntegrability.Core.Blockade.BridgeTranslation
 public import Lean4QIntegrability.Core.Blockade.BridgeTransport
+public import Lean4QIntegrability.Core.Blockade.BridgeVarianceLower
 public import Lean4QIntegrability.Core.Blockade.CenteredBridge
 public import Lean4QIntegrability.Core.Blockade.Commutator
 public import Lean4QIntegrability.Core.Blockade.CommutatorSharp
