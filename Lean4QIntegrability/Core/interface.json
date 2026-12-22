@@ -789,9 +789,23 @@
     "Lean4QIntegrability.Blockade.exists_splitEnergyTerm_decay": "theorem 6e2acda27063ecc8",
     "Lean4QIntegrability.Blockade.exists_splitEnergyTerm_weight": "theorem 1131d89d41d789c4"
   },
+  "Lean4QIntegrability.Core.Blockade.SplitEnergyLimit": {
+    "Lean4QIntegrability.Blockade.approxAction_signedPolarTerm": "theorem 10037c9c2eb55580",
+    "Lean4QIntegrability.Blockade.splitGeneratorPreserves": "theorem acc33cbee3b136d0",
+    "Lean4QIntegrability.BlockadeFamily.ql_transportedLog": "theorem d5ae87a8a58eca08"
+  },
   "Lean4QIntegrability.Core.Blockade.SplitEnergyTerm": {
     "Lean4QIntegrability.Blockade.splitEnergyTerm": "def b8edd90f4c83b132",
     "Lean4QIntegrability.Blockade.sum_splitEnergyTerm": "theorem fe015b2764781e89"
+  },
+  "Lean4QIntegrability.Core.Blockade.SplitEnergyTests": {
+    "Lean4QIntegrability.Blockade.hsVector_signedSplitEnergyTerm": "theorem 62085d9f0374a891",
+    "Lean4QIntegrability.Blockade.pairingLimits_splitEnergyPair": "theorem 2a1d5f737247fd4c",
+    "Lean4QIntegrability.Blockade.signedSplitEnergyTerm": "def c483dd6b800eecd6",
+    "Lean4QIntegrability.Blockade.signedSplitEnergyTerm_apply": "theorem 32323c51158301cc",
+    "Lean4QIntegrability.Blockade.splitEnergyPair": "def d0979e8a130e2ed5",
+    "Lean4QIntegrability.Blockade.splitEnergyPair_eq": "theorem ab4ddcae7afd6f03",
+    "Lean4QIntegrability.BlockadeFamily.ql_transportedLog_of_pairingLimits": "theorem 18ea1dd7a84af7e9"
   },
   "Lean4QIntegrability.Core.Blockade.SplitGenerator": {
     "Lean4QIntegrability.Blockade.exists_split_generator_decay": "theorem 166aae7e8db50cb2",
@@ -813,6 +827,17 @@
     "Lean4QIntegrability.Blockade.splitPositiveTerm_hermitian": "theorem b168712f56f3ee59",
     "Lean4QIntegrability.Blockade.sum_splitLogTerm": "theorem 312b324f0b3467b6",
     "Lean4QIntegrability.Blockade.sum_splitPositiveTerm": "theorem 2b515259c400622a"
+  },
+  "Lean4QIntegrability.Core.Blockade.SplitLogApprox": {
+    "Lean4QIntegrability.Blockade.approximable_signedSplitLogTerm": "theorem d192f4dadd9c15a3",
+    "Lean4QIntegrability.Blockade.approximable_splitLogTerm": "theorem 327f9b3c17a726bf",
+    "Lean4QIntegrability.Blockade.direction": "private def 955f8f7897641190",
+    "Lean4QIntegrability.Blockade.logContribution": "private def 3439220c8bc573f2",
+    "Lean4QIntegrability.Blockade.signedSplitLogTerm": "def dc97588ba417f126",
+    "Lean4QIntegrability.Blockade.signedSplitLogTerm_apply": "theorem 64637be54a92bdff",
+    "Lean4QIntegrability.Blockade.siteColumn": "private def 9fce28e8baa5fa98",
+    "Lean4QIntegrability.Blockade.siteRatio": "private def 4ad10ad3642a8bb2",
+    "Lean4QIntegrability.Blockade.splitLogApproxAction": "private def 8352bb2e8b7dd8aa"
   },
   "Lean4QIntegrability.Core.Blockade.SplitLogBound": {
     "Lean4QIntegrability.Blockade.norm_twoLayerFlip_le": "theorem 7768f09a928f3276",
@@ -838,6 +863,11 @@
     "Lean4QIntegrability.Blockade.exists_splitLogTerm_decay": "theorem d392198e9ab80334",
     "Lean4QIntegrability.Blockade.splitLogTerm_weighted": "theorem d4d4224268c533a5",
     "Lean4QIntegrability.Blockade.splitLogTerm_weighted_cell": "theorem 8aa09796b4817837"
+  },
+  "Lean4QIntegrability.Core.Blockade.SplitQuasilocal": {
+    "Lean4QIntegrability.Blockade.pairingLimits_signedSplitEnergyTerm": "theorem 1f93264f4dba6359",
+    "Lean4QIntegrability.Blockade.pairingLimits_splitEnergyPair_of_preserves": "theorem 307e79b535f4fcbd",
+    "Lean4QIntegrability.BlockadeFamily.ql_transportedLog_of_preserves": "theorem a532039dea0541ca"
   },
   "Lean4QIntegrability.Core.Blockade.SplitRatios": {
     "Lean4QIntegrability.Blockade.dressedFlip": "def d04bdf7a08fada3a",
