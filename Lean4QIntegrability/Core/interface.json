@@ -9,6 +9,27 @@
     "Lean4QIntegrability.Blockade.periodic_seam": "theorem 9cf0bc9168d9f455",
     "Lean4QIntegrability.BlockadeFamily": "structure 7d30940da77f25a7"
   },
+  "Lean4QIntegrability.Core.Blockade.BlockCount": {
+    "Lean4QIntegrability.Blockade.blockCount": "def c62f069858a72e79",
+    "Lean4QIntegrability.Blockade.blockCount_eq": "theorem 76c299aae2bca161",
+    "Lean4QIntegrability.Blockade.blockInterior": "def 0fbedb6b6c408d42",
+    "Lean4QIntegrability.Blockade.blockLabel": "def 6390e36a6a315304",
+    "Lean4QIntegrability.Blockade.blockLabel_legal": "theorem 82eecb9ec914a98a",
+    "Lean4QIntegrability.Blockade.card_endpoints": "theorem 5287a10deca6ef4b",
+    "Lean4QIntegrability.Blockade.cut": "private def df6e4c0be763b274",
+    "Lean4QIntegrability.Blockade.sum_blockLabel": "theorem 7056387fee2d8efa"
+  },
+  "Lean4QIntegrability.Core.Blockade.BlockFrequency": {
+    "Lean4QIntegrability.Blockade.blockWeight": "def 50133ea1cdb858d3",
+    "Lean4QIntegrability.Blockade.blockWeight_pos_iff": "theorem 48517ae6901481f7",
+    "Lean4QIntegrability.Blockade.bridgeCount_eq_fib": "theorem 4282d84ea9aeb08d",
+    "Lean4QIntegrability.Blockade.periodicCount_eq_golden": "theorem bf7e0ce2fabaccf8",
+    "Lean4QIntegrability.Blockade.sum_blockWeight": "theorem 39aa65963fca7c2c",
+    "Lean4QIntegrability.Blockade.tendsto_blockAverage": "theorem ea876074829f3833",
+    "Lean4QIntegrability.Blockade.tendsto_blockFrequency": "theorem 6049f860a8959548",
+    "Lean4QIntegrability.Blockade.tendsto_endpointFrequency": "theorem f28ced1a9634f212",
+    "Lean4QIntegrability.Blockade.tendsto_periodicCount_div_golden": "theorem 423a87edced1a681"
+  },
   "Lean4QIntegrability.Core.Blockade.Commutator": {
     "Lean4QIntegrability.Blockade.compress_lie_of_commute_left": "theorem ea932f8952fdfa39",
     "Lean4QIntegrability.Blockade.conjTranspose_mem_localSpace": "theorem ac45575e90e21ddc",
