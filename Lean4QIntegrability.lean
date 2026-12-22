@@ -99,6 +99,7 @@ public import Lean4QIntegrability.Core.Quasilocal.ApproxIntegral
 public import Lean4QIntegrability.Core.Quasilocal.SectionSolve
 public import Lean4QIntegrability.Core.Quasilocal.Charges
 public import Lean4QIntegrability.Core.Quasilocal.Completion
+public import Lean4QIntegrability.Core.Quasilocal.Covariance
 public import Lean4QIntegrability.Core.Quasilocal.Energy
 public import Lean4QIntegrability.Core.Quasilocal.Preserving
 public import Lean4QIntegrability.Core.Quasilocal.Translation

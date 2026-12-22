@@ -2208,6 +2208,19 @@
     "Lean4QIntegrability.PhysicalChainFamily.ql_iff_averagedLayers": "theorem 0499533db7b3fb1e",
     "Lean4QIntegrability.PhysicalChainFamily.translationAverage_sub": "theorem 07776a07ae5e3783"
   },
+  "Lean4QIntegrability.Core.Quasilocal.Covariance": {
+    "Lean4QIntegrability.PhysicalChainFamily.Independent.eventually_posDef": "theorem b21be5b8b9dd0efb",
+    "Lean4QIntegrability.PhysicalChainFamily.covarianceMatrix": "def 949a948f5c93c109",
+    "Lean4QIntegrability.PhysicalChainFamily.covarianceMatrix_apply": "theorem 694b70702707c3cf",
+    "Lean4QIntegrability.PhysicalChainFamily.covarianceMatrix_isHermitian": "theorem 42ac17fe8a8e4b87",
+    "Lean4QIntegrability.PhysicalChainFamily.covarianceMatrix_tendsto_iff": "theorem 6e3b3512e9413c56",
+    "Lean4QIntegrability.PhysicalChainFamily.covariancePerSite_comm": "theorem 9fc3625d9430188a",
+    "Lean4QIntegrability.PhysicalChainFamily.eventually_posDef_of_positiveVariance": "theorem 6e1b068e29b677a8",
+    "Lean4QIntegrability.PhysicalChainFamily.independent_iff_covariance_limit": "theorem 887775094fd749b7",
+    "Lean4QIntegrability.PhysicalChainFamily.positiveVariance_iff_covariance_limit": "theorem 7f68f2ce3a021959",
+    "Lean4QIntegrability.PhysicalChainFamily.variancePerSite_eq_dotProduct": "theorem 753ca10fe2118639",
+    "Lean4QIntegrability.PhysicalChainFamily.variancePerSite_tendsto_of_covariance": "theorem 6e943c773dafff58"
+  },
   "Lean4QIntegrability.Core.Quasilocal.Density": {
     "Lean4QIntegrability.PhysicalChainFamily.DensityConverges": "def 0065f3e4a40208ef",
     "Lean4QIntegrability.PhysicalChainFamily.DensityFamily": "def c34ab8e56f1eec98",
@@ -2305,6 +2318,18 @@
     "Lean4QIntegrability.PhysicalChainFamily.translationAverage_eq_self_iff": "theorem ee14a5d99e9beb28",
     "Lean4QIntegrability.PhysicalChainFamily.translationAverage_idempotent": "theorem da1591a56f7a8442",
     "Lean4QIntegrability.PhysicalChainFamily.translation_commute_average": "theorem d138b85d826ff765"
+  },
+  "Lean4QIntegrability.Core.Quasilocal.UniformVariance": {
+    "Lean4QIntegrability.Physical.centered_add": "theorem 54f2d85fca041e28",
+    "Lean4QIntegrability.PhysicalChainFamily.Independent.eventually_ne_scalar": "theorem 1a3a2d17ce381ea7",
+    "Lean4QIntegrability.PhysicalChainFamily.Independent.uniformHsSquared": "theorem 9e176998f4a8959c",
+    "Lean4QIntegrability.PhysicalChainFamily.Independent.uniformVariance": "theorem 546ec502a6acadf6",
+    "Lean4QIntegrability.PhysicalChainFamily.covariancePerSite": "def 1e504d5f28e666cb",
+    "Lean4QIntegrability.PhysicalChainFamily.covariancePerSite_eq": "theorem 98cdae60a41c78f3",
+    "Lean4QIntegrability.PhysicalChainFamily.eventually_ne_scalar_of_positive": "theorem 51b4b7020431ac9f",
+    "Lean4QIntegrability.PhysicalChainFamily.exists_covariancePerSite_limit": "theorem f1c7238499a81628",
+    "Lean4QIntegrability.PhysicalChainFamily.uniformVariance_of_positive": "theorem 5a835068ced992b2",
+    "Lean4QIntegrability.PhysicalChainFamily.variancePerSite_combination": "theorem 524a94dbf28477ac"
   },
   "Lean4QIntegrability.Core.Spin.Basic": {
     "Lean4QIntegrability.Spin.Level": "def 0f7a6275ae300248",
