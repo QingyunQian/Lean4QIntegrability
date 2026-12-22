@@ -8,8 +8,10 @@ public import Lean4QIntegrability.Core.Blockade.BlockFrequency
 public import Lean4QIntegrability.Core.Blockade.BlockTrace
 public import Lean4QIntegrability.Core.Blockade.BlockVariance
 public import Lean4QIntegrability.Core.Blockade.BlockVarianceError
+public import Lean4QIntegrability.Core.Blockade.BridgeComponents
 public import Lean4QIntegrability.Core.Blockade.BridgeEmbedding
 public import Lean4QIntegrability.Core.Blockade.BridgeNorm
+public import Lean4QIntegrability.Core.Blockade.BridgeSimilarity
 public import Lean4QIntegrability.Core.Blockade.BridgeTranslation
 public import Lean4QIntegrability.Core.Blockade.BridgeTransport
 public import Lean4QIntegrability.Core.Blockade.CenteredBridge
@@ -23,6 +25,7 @@ public import Lean4QIntegrability.Core.Blockade.LayerRate
 public import Lean4QIntegrability.Core.Blockade.LayerVariance
 public import Lean4QIntegrability.Core.Blockade.LocalityAdapter
 public import Lean4QIntegrability.Core.Blockade.Representative
+public import Lean4QIntegrability.Core.Blockade.SplitTerms
 public import Lean4QIntegrability.Core.Blockade.Symmetry
 public import Lean4QIntegrability.Core.Blockade.Thermodynamic
 public import Lean4QIntegrability.Core.Blockade.Translation
@@ -42,6 +45,7 @@ public import Lean4QIntegrability.Core.Lattice.Family
 public import Lean4QIntegrability.Core.Lattice.Tensor
 public import Lean4QIntegrability.Core.Matrix.BalancedNorm
 public import Lean4QIntegrability.Core.Matrix.BandDecay
+public import Lean4QIntegrability.Core.Matrix.BandLog
 public import Lean4QIntegrability.Core.Matrix.BandRelative
 public import Lean4QIntegrability.Core.Matrix.BandTransport
 public import Lean4QIntegrability.Core.Matrix.BlockNorm
