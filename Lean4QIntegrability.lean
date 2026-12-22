@@ -2,6 +2,8 @@ module
 
 public import Lean4QIntegrability.Core.Catalog.Composition
 public import Lean4QIntegrability.Core.Catalog.Cover
+public import Lean4QIntegrability.Core.Blockade.Representative
+public import Lean4QIntegrability.Core.Blockade.Symmetry
 public import Lean4QIntegrability.Core.Catalog.NotApplicable
 public import Lean4QIntegrability.Core.Catalog.Relation
 public import Lean4QIntegrability.Core.Catalog.Scope
