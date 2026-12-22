@@ -10,7 +10,7 @@
 
 | 对象 | 已登记 | 表述完整 | 已形式化 | 已有证明 | 已验收 |
 | --- | --- | --- | --- | --- | --- |
-| 模型 | 3 | 3 | 3 |  |  |
+| 模型 | 4 | 4 | 3 |  |  |
 | 判据 | 8 | 8 | 8 |  |  |
 | 预期结果 | 185 | 185 | 185 | 185 | 185 |
 | 模型之间的特化 | 9 | 9 | 9 | 9 | 9 |
@@ -21,6 +21,12 @@
 模型和判据按边界逐一形式化。模型的「已形式化」指至少一种边界已有 Lean 声明。每种边界的进度见「模型」和「判据」表的「各边界的 Lean 声明」一栏，已有 Lean 表述但还缺声明的边界列在「待形式化的边界」。
 
 ## 下一步可以做什么
+
+### 待形式化的模型
+
+这些模型的自然语言表述已完整，还没有 Lean 表述。写法见[提交模型的 Lean 表述](Lean4QIntegrability/Models/README.zh.md)。
+
+- [相互作用至多跨四个格点的 Rydberg 阻塞链](catalog/models/rydberg_blockade4.zh.md)（`RydbergBlockade4`）
 
 ### 待形式化的关系
 
@@ -34,6 +40,7 @@
 
 | 模型 | ID | 各边界的 Lean 声明 |
 | --- | --- | --- |
+| [相互作用至多跨四个格点的 Rydberg 阻塞链](catalog/models/rydberg_blockade4.zh.md) | `RydbergBlockade4` | 待形式化 |
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `SpinHalfNearestNeighbor` | `periodic` [`SpinHalfNearestNeighbor.periodic`](Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean)；`openFree` [`SpinHalfNearestNeighbor.openFree`](Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean) |
 | [均匀最近邻自旋 1 链](catalog/models/spin_one_nearest_neighbor.zh.md) | `SpinOneNearestNeighbor` | `openFree` [`SpinOneNearestNeighbor.openFree`](Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean)；`periodic` [`SpinOneNearestNeighbor.periodic`](Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean) |
 | [XXZ 链](catalog/models/xxz.zh.md) | `XXZ` | `periodic` [`XXZ.periodic`](Lean4QIntegrability/Models/XXZ/Basic.lean)；`openFree` [`XXZ.openFree`](Lean4QIntegrability/Models/XXZ/Basic.lean) |

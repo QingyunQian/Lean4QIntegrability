@@ -25,6 +25,14 @@ Expected results:
 - [`SpinHalfNearestNeighbor` × `isingMixed` × `NoHigherLocalCharges` (`openFree`), § V.A, Eqs. (130)–(132)](https://arxiv.org/pdf/2307.16703v3#page=10)
 - [`SpinHalfNearestNeighbor` × `isingMixed` × `LocalConservedQuantityHierarchy` (`openFree`), § V.A, Eqs. (130)–(132)](https://arxiv.org/pdf/2307.16703v3#page=10)
 
+## Corcoran et al. 2025
+
+`Corcoran2025` · Luke Corcoran, Marius de Leeuw and Balázs Pozsgay. *Integrable models on Rydberg atom chains*. SciPost Physics 18, 139 (2025). · [doi:10.21468/SciPostPhys.18.4.139](https://doi.org/10.21468/SciPostPhys.18.4.139) · [arXiv:2405.15848](https://arxiv.org/abs/2405.15848)
+
+Formulas and theorems are numbered as in: arXiv v3.
+
+Cited by: [Rydberg blockade chain with interactions on up to four sites](../models/rydberg_blockade4.md)
+
 ## de Leeuw et al. 2020
 
 `deLeeuw2020` · Marius de Leeuw, Chiara Paletta, Anton Pribytok, Ana L. Retore and Paul Ryan. *Classifying nearest-neighbour interactions and deformations of AdS*. Physical Review Letters 125, 031604 (2020). · [doi:10.1103/PhysRevLett.125.031604](https://doi.org/10.1103/PhysRevLett.125.031604) · [arXiv:2003.04332](https://arxiv.org/abs/2003.04332)
@@ -50,6 +58,14 @@ Expected results:
 Formulas and theorems are numbered as in: arXiv v2.
 
 Cited by: [Generalized Reshetikhin condition](../criteria/generalized_reshetikhin_condition.md)
+
+## Fendley et al. 2004
+
+`Fendley2004` · Paul Fendley, K. Sengupta and Subir Sachdev. *Competing density-wave orders in a one-dimensional hard-boson model*. Physical Review B 69, 075106 (2004). · [doi:10.1103/PhysRevB.69.075106](https://doi.org/10.1103/PhysRevB.69.075106) · [arXiv:cond-mat/0309438](https://arxiv.org/abs/cond-mat/0309438)
+
+Formulas and theorems are numbered as in: arXiv v2.
+
+Cited by: [Rydberg blockade chain with interactions on up to four sites](../models/rydberg_blockade4.md)
 
 ## Grabowski & Mathieu 1995
 

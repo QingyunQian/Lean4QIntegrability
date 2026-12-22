@@ -4,6 +4,25 @@ English | [中文](INDEX.zh.md)
 
 After each merge, CI runs `python3 tasks/status.py --write` to generate this page from the model specifications in this directory. It is for browsing only. Each entry quotes the linked specification, which is the authoritative statement. To add a model, see [Submitting a model specification](README.md). Progress is tracked in [Current status](../../STATUS.md).
 
+## [Rydberg blockade chain with interactions on up to four sites](rydberg_blockade4.md)
+
+`RydbergBlockade4` · Awaiting formalization
+
+This spin-1/2 chain combines flips, hopping and density interactions under a nearest-neighbor blockade.
+
+$$
+H_L=\sum_j\mathcal C_L\!\left(
+ a f_j+b f_j Z_{j-2}+b f_j Z_{j+2}
+ +u n_j+v n_j n_{j+2}+w n_j n_{j+3}+k p_j
+\right).
+$$
+
+| On-site degrees of freedom | Boundary | Physical constraint | Interaction range | Allowed sizes |
+| --- | --- | --- | --- | --- |
+| `spinHalf` | `periodic` | Two neighboring sites cannot both be excited. | 4 consecutive sites | $L\ge6$ |
+
+Subdomains: `all`, `diagonal`, `hardBoson`, `pxp`, `rsos`, `rangeFour`, `constrainedXXZ`, `doubleGolden`
+
 ## [Uniform nearest-neighbor spin-1/2 chain](spin_half_nearest_neighbor.md)
 
 `SpinHalfNearestNeighbor` · Lean declaration: `periodic` [`SpinHalfNearestNeighbor.periodic`](../../Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean); `openFree` [`SpinHalfNearestNeighbor.openFree`](../../Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean)

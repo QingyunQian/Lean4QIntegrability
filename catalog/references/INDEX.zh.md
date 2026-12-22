@@ -25,6 +25,14 @@
 - [`SpinHalfNearestNeighbor` × `isingMixed` × `NoHigherLocalCharges`（`openFree`），§ V.A, Eqs. (130)–(132)](https://arxiv.org/pdf/2307.16703v3#page=10)
 - [`SpinHalfNearestNeighbor` × `isingMixed` × `LocalConservedQuantityHierarchy`（`openFree`），§ V.A, Eqs. (130)–(132)](https://arxiv.org/pdf/2307.16703v3#page=10)
 
+## Corcoran 等 2025
+
+`Corcoran2025` · Luke Corcoran、Marius de Leeuw、Balázs Pozsgay. *Integrable models on Rydberg atom chains*. SciPost Physics 18, 139 (2025). · [doi:10.21468/SciPostPhys.18.4.139](https://doi.org/10.21468/SciPostPhys.18.4.139) · [arXiv:2405.15848](https://arxiv.org/abs/2405.15848)
+
+公式和定理的编号依据：arXiv v3。
+
+引用它的表述：[相互作用至多跨四个格点的 Rydberg 阻塞链](../models/rydberg_blockade4.zh.md)
+
 ## de Leeuw 等 2020
 
 `deLeeuw2020` · Marius de Leeuw、Chiara Paletta、Anton Pribytok、Ana L. Retore、Paul Ryan. *Classifying nearest-neighbour interactions and deformations of AdS*. Physical Review Letters 125, 031604 (2020). · [doi:10.1103/PhysRevLett.125.031604](https://doi.org/10.1103/PhysRevLett.125.031604) · [arXiv:2003.04332](https://arxiv.org/abs/2003.04332)
@@ -50,6 +58,14 @@
 公式和定理的编号依据：arXiv v2。
 
 引用它的表述：[广义 Reshetikhin 条件](../criteria/generalized_reshetikhin_condition.zh.md)
+
+## Fendley 等 2004
+
+`Fendley2004` · Paul Fendley、K. Sengupta、Subir Sachdev. *Competing density-wave orders in a one-dimensional hard-boson model*. Physical Review B 69, 075106 (2004). · [doi:10.1103/PhysRevB.69.075106](https://doi.org/10.1103/PhysRevB.69.075106) · [arXiv:cond-mat/0309438](https://arxiv.org/abs/cond-mat/0309438)
+
+公式和定理的编号依据：arXiv v2。
+
+引用它的表述：[相互作用至多跨四个格点的 Rydberg 阻塞链](../models/rydberg_blockade4.zh.md)
 
 ## Grabowski & Mathieu 1995
 

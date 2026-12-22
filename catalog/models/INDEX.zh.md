@@ -4,6 +4,25 @@
 
 每次合并后，CI 运行 `python3 tasks/status.py --write`，根据本目录的模型文档生成本页，请勿手工修改。它只供浏览，各条目摘自所链接的模型文档，数学内容以原文档为准。添加模型见[提交模型的自然语言表述](README.zh.md)，进度见[当前状态](../../STATUS.zh.md)。
 
+## [相互作用至多跨四个格点的 Rydberg 阻塞链](rydberg_blockade4.zh.md)
+
+`RydbergBlockade4` · 待形式化
+
+这条自旋 1/2 链在最近邻阻塞约束下包含翻转、跃迁和密度相互作用。
+
+$$
+H_L=\sum_j\mathcal C_L\!\left(
+ a f_j+b f_j Z_{j-2}+b f_j Z_{j+2}
+ +u n_j+v n_j n_{j+2}+w n_j n_{j+3}+k p_j
+\right).
+$$
+
+| 单点自由度 | 边界 | 物理约束 | 相互作用范围 | 允许尺寸 |
+| --- | --- | --- | --- | --- |
+| `spinHalf` | `periodic` | 相邻两个格点不能同时激发。 | 4 个连续格点 | $L\ge6$ |
+
+子域：`all`、`diagonal`、`hardBoson`、`pxp`、`rsos`、`rangeFour`、`constrainedXXZ`、`doubleGolden`
+
 ## [均匀最近邻自旋 1/2 链](spin_half_nearest_neighbor.zh.md)
 
 `SpinHalfNearestNeighbor` · Lean 声明：`periodic` [`SpinHalfNearestNeighbor.periodic`](../../Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean)；`openFree` [`SpinHalfNearestNeighbor.openFree`](../../Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean)
