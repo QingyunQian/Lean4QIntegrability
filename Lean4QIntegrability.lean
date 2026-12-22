@@ -36,6 +36,7 @@ public import Lean4QIntegrability.Core.Blockade.LayerVariance
 public import Lean4QIntegrability.Core.Blockade.LocalityAdapter
 public import Lean4QIntegrability.Core.Blockade.ProjectionTests
 public import Lean4QIntegrability.Core.Blockade.Representative
+public import Lean4QIntegrability.Core.Blockade.RingCombination
 public import Lean4QIntegrability.Core.Blockade.RingQuasilocal
 public import Lean4QIntegrability.Core.Blockade.RingSumBracket
 public import Lean4QIntegrability.Core.Blockade.RingSumRange
