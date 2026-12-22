@@ -48,7 +48,9 @@ def bridgeRegion : Phys .periodic L :=
 theorem bridgeRegion_local : bridgeRegion h i D ∈ localSpace .periodic L (m + 2) := by
   exact ⟨_, Chain.embed_shift_mem_rangeLE h le_rfl (Finset.mem_univ i) (bridgeDensity D), rfl⟩
 
-private theorem outside_iff (x y : Bits L) :
+/-- Agreement off the interior is agreement outside the whole segment
+together with equality of its two marked endpoints. -/
+theorem bridgeExterior_iff (x y : Bits L) :
     ((∀ k, (∀ j, Chain.shift i h j ≠ k) → x k = y k) ∧
       x i = y i ∧ x (Chain.offset i (m + 1)) = y (Chain.offset i (m + 1))) ↔
       ∀ k, (∀ j : Fin m, Chain.offset i (j.val + 1) ≠ k) → x k = y k := by
@@ -88,14 +90,14 @@ theorem bridgeRegion_apply (x y : Basis .periodic L) :
   have zero : Chain.shift i h 0 = i := Fin.ext (by simp [Nat.mod_eq_of_lt i.isLt])
   rw [bridgeRegion, compress_apply, Op.embed_apply, bridgeDensity, Matrix.of_apply]
   simp only [Function.comp_apply, zero, ← ite_and]
-  exact if_congr (outside_iff h i x.val y.val) rfl rfl
+  exact if_congr (bridgeExterior_iff h i x.val y.val) rfl rfl
 
 variable (x : Basis .periodic L)
 
 private theorem bridgeRegion_entry (u v : BlockBasis i m x) :
     bridgeRegion h i D (extendBridge h i x u) (extendBridge h i x v) =
       D (x.val i) (x.val (Chain.offset i (m + 1))) u v := by
-  have endpoints := ((outside_iff h i _ _).mpr (extendBridge_outside h i x u)).2
+  have endpoints := ((bridgeExterior_iff h i _ _).mpr (extendBridge_outside h i x u)).2
   have inner (w : BlockBasis i m x) :
       blockInterior i m (extendBridge h i x w).val = w.val :=
     funext (extendBridge_inside h i x w)
