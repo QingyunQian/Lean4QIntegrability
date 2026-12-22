@@ -5,6 +5,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.Ring
+import Lean4QIntegrability.Core.Matrix.Intertwining
 
 /-! # Directional contributions to an averaged logarithm
 
@@ -131,6 +132,49 @@ theorem weighted_vec_averagedLogTerm_normalized_le
       Real.sqrt (Fintype.card ι) * (2 * R + 3 * L) := by
   refine (weighted_vec_averagedLogTerm_le hs hp hx hV ht small right left).trans_eq ?_
   ring
+
+/-- Equivariance of the logarithmic differential under an invertible
+change of basis preserving the positive matrix. -/
+theorem intertwine_logVelocity {A U Y Z : Matrix ι ι ℂ}
+    (hp : A.PosDef) (unit : IsUnit U) (comm : Commute U A) (eq : U * Y = Z * U) :
+    U * logVelocity A Y = logVelocity A Z * U := by
+  have h := (hsAd_posDef hp).isHermitian
+  have aux : hsAd A * hsAd U = hsAd U * hsAd A := by
+    rw [← hsAd_mul, ← hsAd_mul, comm.eq]
+  have c := intertwine_cfc h h aux logSlope
+  have inv := Matrix.mul_nonsing_inv U ((Matrix.isUnit_iff_isUnit_det U).mp unit)
+  have inv' := Matrix.nonsing_inv_mul U ((Matrix.isUnit_iff_isUnit_det U).mp unit)
+  have z : hsAd U *ᵥ Y.vec = Z.vec := by
+    rw [hsAd_mulVec, eq, mul_assoc, inv, mul_one]
+  have conj : U * logVelocity A Y * U⁻¹ = logVelocity A Z := by
+    apply Matrix.vec_inj.mp
+    rw [← hsAd_mulVec, vec_logVelocity, vec_logVelocity,
+      Matrix.mulVec_mulVec, ← c, ← Matrix.mulVec_mulVec, z]
+  rw [← conj, mul_assoc _ U⁻¹ U, inv', mul_one]
+
+/-- A symmetry of the path takes one averaged contribution to the other. -/
+theorem intertwine_averagedLogTerm {U : Matrix ι ι ℂ} {Y : ℝ → Matrix ι ι ℂ}
+    (hs : Continuous S) (hp : ∀ u, (S u).PosDef) (hx : Continuous X) (hy : Continuous Y)
+    (unit : IsUnit U) (comm : ∀ u, Commute U (S u)) (eq : ∀ u, U * X u = Y u * U)
+    (ht : 0 ≤ t) :
+    U * averagedLogTerm S X t = averagedLogTerm S Y t * U := by
+  have inv := continuous_segment_inverse hs hp
+  have hc : Continuous (fun u => logVelocity (S u) (X u * (S u)⁻¹)) :=
+    continuous_logVelocity hs hp (hx.mul inv)
+  have hc' : Continuous (fun u => logVelocity (S u) (Y u * (S u)⁻¹)) :=
+    continuous_logVelocity hs hp (hy.mul inv)
+  rw [averagedLogTerm, averagedLogTerm, intervalIntegral.integral_of_le ht,
+    intervalIntegral.integral_of_le ht, ← integral_Icc_eq_integral_Ioc,
+    ← integral_Icc_eq_integral_Ioc, Matrix.mul_smul, Matrix.smul_mul,
+    ← integral_const_mul_of_integrable hc.integrableOn_Icc,
+    ← integral_mul_const_of_integrable hc'.integrableOn_Icc]
+  congr 1
+  refine setIntegral_congr_fun measurableSet_Icc fun u _ => intertwine_logVelocity
+    (hp u) unit (comm u) ?_
+  have hi : Commute U (S u)⁻¹ := by
+    rw [Matrix.nonsing_inv_eq_ringInverse, Ring.inverse_of_isUnit (hp u).isStrictlyPositive.isUnit]
+    exact Commute.units_inv_right (comm u)
+  rw [← mul_assoc, eq u, mul_assoc, hi.eq, ← mul_assoc]
 
 end
 end Lean4QIntegrability.MatrixPath
