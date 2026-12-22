@@ -171,4 +171,34 @@ theorem card_endpoints (h : m + 2 ≤ L) (i : Fin L) (a z : Fin 2) :
   intro b _ hb
   simp [f, hb]
 
+/-- A legal replacement of the interior word preserves every exterior
+bit, including both endpoint bits. -/
+theorem exists_blockExtension (h : m + 2 ≤ L) (i : Fin L) (x : Basis .periodic L)
+    (w : Bits m) (ok : LegalBridge (x.val i) (x.val (Chain.offset i (m + 1))) w) :
+    ∃ y : Basis .periodic L, blockInterior i m y.val = w ∧
+      ∀ k : Fin L, (∀ j : Fin m, Chain.offset i (j.val + 1) ≠ k) → y.val k = x.val k := by
+  let n := L - (m + 2)
+  have len : m + 1 + (n + 1) = L := by unfold n; omega
+  let z := Chain.offset i (m + 1)
+  obtain ⟨y, eq⟩ := (cut_bijective i len).surjective
+    ((x.val i, w, x.val z), blockInterior z n x.val)
+  simp only [cut, z, Prod.mk.injEq] at eq
+  obtain ⟨⟨first, inner, last⟩, exterior⟩ := eq
+  have legal : Legal .periodic y := by
+    rw [cut_legal_iff i len, first, inner, last, exterior]
+    exact ⟨ok, ((cut_legal_iff i len x.val).mp x.property).2⟩
+  refine ⟨⟨y, legal⟩, inner, ?_⟩
+  apply (split_ring i len (fun k =>
+    (∀ j : Fin m, Chain.offset i (j.val + 1) ≠ k) → y k = x.val k)).mpr
+  have zero (p : Fin L) : Chain.offset p 0 = p := Fin.ext (by simp [Nat.mod_eq_of_lt p.isLt])
+  constructor
+  · intro k hk
+    cases k using Fin.cases with
+    | zero => rw [Fin.val_zero, zero]; exact first
+    | succ j => exact (hk j rfl).elim
+  · intro k _
+    cases k using Fin.cases with
+    | zero => rw [Fin.val_zero, zero]; exact last
+    | succ j => exact congrFun exterior j
+
 end Lean4QIntegrability.Blockade
