@@ -53,6 +53,12 @@ When reformulating a published condition, consider explaining briefly in “Sour
 1. Formula. Write a displayed formula with all quantifiers in dependency order from left to right, for example $\forall k\ \exists B(k)\ \forall N\ge B(k)\ \forall Q\ldots$. An existentially quantified quantity may depend on those to its left and must work uniformly for those to its right. Keep the same order in Lean. State the property behind the label directly, without using the word “integrable” in the formula. When there are several conditions, introduce the witness and list the conditions it must satisfy as numbered clauses. Keep clause numbers stable after merging: expected results refer to them by number.
 2. Restatement. Express the condition in one or two sentences. For notation from the [terminology catalog](../terms.md), add the term ID in parentheses, for example “$k$-local conserved quantity (`localCharge`)”. Reserve backticks in this section for term IDs so the checker can verify their registration. Define any other notation here. The terminology catalog holds only core vocabulary, so a submission adds no entries to it.
 
+**Choosing the scope (recommended).** For each restriction on the on-site space, boundary, physical constraint or interaction range, identify where the definition uses it. If the same condition makes sense more generally, consider the broader scope. A feature of the motivating model or an assumption used in one proof belongs in the scope only if the criterion itself needs it.
+
+For example, a test that uses only consecutive intervals can follow the boundary specified by the model. A test that averages over cyclic translations also needs those translations to act on the physical space. This requirement concerns the space. Whether the Hamiltonian is translation invariant may itself be part of the condition being tested.
+
+When extending a criterion, explain in “Sources and rationale” how the new condition applies to the original systems and whether the two conditions imply each other on the original scope. Recheck the test cases under the broader assumptions. If the change could alter the verdict for a system already in scope, describe the difference and consider a separate criterion.
+
 **Scope.** This is the “suppose” clause of the theorem. Give a settings table and numbered assumptions. Keep the five template rows in order and select values from the catalogs or the specified options.
 
 | Setting | Source of values | Meaning |
