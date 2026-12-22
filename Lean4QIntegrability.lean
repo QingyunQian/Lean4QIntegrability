@@ -12,6 +12,7 @@ public import Lean4QIntegrability.Core.Blockade.BridgeComparison
 public import Lean4QIntegrability.Core.Blockade.BridgeComponents
 public import Lean4QIntegrability.Core.Blockade.BridgeEmbedding
 public import Lean4QIntegrability.Core.Blockade.BridgeFaithful
+public import Lean4QIntegrability.Core.Blockade.BridgeLayerTransfer
 public import Lean4QIntegrability.Core.Blockade.BridgeNorm
 public import Lean4QIntegrability.Core.Blockade.BridgeOccupation
 public import Lean4QIntegrability.Core.Blockade.BridgeSimilarity
@@ -27,7 +28,10 @@ public import Lean4QIntegrability.Core.Blockade.LayerContinuity
 public import Lean4QIntegrability.Core.Blockade.LayerRate
 public import Lean4QIntegrability.Core.Blockade.LayerVariance
 public import Lean4QIntegrability.Core.Blockade.LocalityAdapter
+public import Lean4QIntegrability.Core.Blockade.ProjectionTests
 public import Lean4QIntegrability.Core.Blockade.Representative
+public import Lean4QIntegrability.Core.Blockade.SplitEnergyAverage
+public import Lean4QIntegrability.Core.Blockade.SplitTermControl
 public import Lean4QIntegrability.Core.Blockade.SplitTerms
 public import Lean4QIntegrability.Core.Blockade.Symmetry
 public import Lean4QIntegrability.Core.Blockade.Thermodynamic
@@ -53,6 +57,7 @@ public import Lean4QIntegrability.Core.Matrix.BandLog
 public import Lean4QIntegrability.Core.Matrix.BandPicard
 public import Lean4QIntegrability.Core.Matrix.BandRelative
 public import Lean4QIntegrability.Core.Matrix.BandTransport
+public import Lean4QIntegrability.Core.Matrix.BandVector
 public import Lean4QIntegrability.Core.Matrix.BlockNorm
 public import Lean4QIntegrability.Core.Matrix.HSAdjoint
 public import Lean4QIntegrability.Core.Matrix.HSNorm
@@ -61,6 +66,7 @@ public import Lean4QIntegrability.Core.Matrix.IntegralNorm
 public import Lean4QIntegrability.Core.Matrix.LayerExchange
 public import Lean4QIntegrability.Core.Matrix.LogResolvent
 public import Lean4QIntegrability.Core.Matrix.PolarDerivative
+public import Lean4QIntegrability.Core.Matrix.PolarGenerator
 public import Lean4QIntegrability.Core.Matrix.PolarIntegral
 public import Lean4QIntegrability.Core.Matrix.SplitBounds
 public import Lean4QIntegrability.Core.LocalCharge.Classification
