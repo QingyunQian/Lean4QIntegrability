@@ -55,6 +55,7 @@ public import Lean4QIntegrability.Core.Matrix.IntegralNorm
 public import Lean4QIntegrability.Core.Matrix.LayerExchange
 public import Lean4QIntegrability.Core.Matrix.LogResolvent
 public import Lean4QIntegrability.Core.Matrix.PolarDerivative
+public import Lean4QIntegrability.Core.Matrix.PolarGenerator
 public import Lean4QIntegrability.Core.Matrix.PolarIntegral
 public import Lean4QIntegrability.Core.Matrix.SplitBounds
 public import Lean4QIntegrability.Core.LocalCharge.Classification
