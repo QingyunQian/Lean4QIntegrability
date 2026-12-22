@@ -141,14 +141,14 @@ private theorem change_erased {s : Finset (Fin L)} (hi : i ∉ s) (hU : U.val i 
   · simp [hi, hU]
 
 /-- Möbius sum over a specified subset of the common sites. -/
-private def diff (S : Finset (Fin L)) (X Y : Basis .periodic L) (Q : Phys .periodic L) : ℂ :=
+private def partialWordCoeff (S : Finset (Fin L)) (X Y : Basis .periodic L) (Q : Phys .periodic L) : ℂ :=
   ∑ s ∈ S.powerset, (-1 : ℂ) ^ s.card * Q (eraseSites X s) (eraseSites Y s)
 
 omit [NeZero L] in
 private theorem diff_insert {S : Finset (Fin L)} (hi : i ∉ S) (X Y : Basis .periodic L)
     (Q : Phys .periodic L) :
-    diff (insert i S) X Y Q = diff S X Y Q - diff S (eraseSites X {i}) (eraseSites Y {i}) Q := by
-  unfold diff
+    partialWordCoeff (insert i S) X Y Q = partialWordCoeff S X Y Q - partialWordCoeff S (eraseSites X {i}) (eraseSites Y {i}) Q := by
+  unfold partialWordCoeff
   rw [Finset.sum_powerset_insert hi, sub_eq_add_neg]
   congr 1
   rw [← Finset.sum_neg_distrib]
@@ -161,7 +161,7 @@ private theorem diff_insert {S : Finset (Fin L)} (hi : i ∉ S) (X Y : Basis .pe
 omit [NeZero L] in
 private theorem diff_remove {S : Finset (Fin L)} (hi : i ∉ S) (hU : U.val i = 1)
     (Y : Basis .periodic L) (Q : Phys .periodic L) :
-    diff S U Y (flip .periodic i * Q) = diff S (eraseSites U {i}) Y Q := by
+    partialWordCoeff S U Y (flip .periodic i * Q) = partialWordCoeff S (eraseSites U {i}) Y Q := by
   apply Finset.sum_congr rfl
   intro s hs
   have no := Finset.notMem_of_mem_powerset_of_notMem hs hi
@@ -170,7 +170,7 @@ private theorem diff_remove {S : Finset (Fin L)} (hi : i ∉ S) (hU : U.val i = 
 omit [NeZero L] in
 private theorem diff_restore {S : Finset (Fin L)} (hi : i ∉ S) (hU : U.val i = 1)
     (Y : Basis .periodic L) (Q : Phys .periodic L) :
-    diff S (eraseSites U {i}) Y (flip .periodic i * Q) = diff S U Y Q := by
+    partialWordCoeff S (eraseSites U {i}) Y (flip .periodic i * Q) = partialWordCoeff S U Y Q := by
   apply Finset.sum_congr rfl
   intro s hs
   have no := Finset.notMem_of_mem_powerset_of_notMem hs hi
@@ -192,7 +192,7 @@ private theorem common_right (X Y : Basis .periodic L) (i : Fin L) :
 
 omit [NeZero L] in
 private theorem atomCoeffs_legal (Q : Phys .periodic L) (X Y : Basis .periodic L) :
-    atomCoeffs Q X.val Y.val = diff (commonSites X Y) X Y Q := by
+    atomCoeffs Q X.val Y.val = partialWordCoeff (commonSites X Y) X Y Q := by
   rw [atomCoeffs, atomCoeff_of_legal X.property Y.property]
   rfl
 
@@ -212,7 +212,7 @@ theorem wordCoeff_flip_mul_11 (hu : U.val i = 1) (hv : V.val i = 1) (Q : Phys .p
     wordCoeff U V (flip .periodic i * Q) =
       atomCoeffs Q (update U.val i 0) V.val - atomCoeffs Q U.val (update V.val i 0) := by
   have both : i ∈ commonSites U V := mem_commonSites.mpr ⟨hu, hv⟩
-  change diff (commonSites U V) U V _ = _
+  change partialWordCoeff (commonSites U V) U V _ = _
   rw [← Finset.insert_erase both, diff_insert (Finset.notMem_erase _ _),
     diff_remove (Finset.notMem_erase _ _) hu, diff_restore (Finset.notMem_erase _ _) hu,
     ← clear_one, ← clear_one, atomCoeffs_legal, atomCoeffs_legal, common_left, common_right]
@@ -245,10 +245,10 @@ theorem wordCoeff_flip_mul_01 (hl : 2 ≤ L) (hu : U.val i = 0) (hv : V.val i = 
     have hx : X.val i = 1 := update_self ..
     have erased : eraseSites X {i} = U := restore_site hu legal
     have insert : commonSites X V = insert i (commonSites U V) := insert_common hu hv legal
-    change diff (commonSites U V) U V _ = atomCoeffs Q X.val V.val + _
+    change partialWordCoeff (commonSites U V) U V _ = atomCoeffs Q X.val V.val + _
     rw [ite_eq_left free, atomCoeffs_legal, insert, diff_insert no, erased,
       ← clear_one, atomCoeffs_legal, common_right, Finset.erase_eq_of_notMem no, sub_add_cancel]
-    exact (congrArg (fun z => diff (commonSites U V) z V (flip .periodic i * Q))
+    exact (congrArg (fun z => partialWordCoeff (commonSites U V) z V (flip .periodic i * Q))
       erased.symm).trans (diff_restore no hx _ Q)
   · have bad := mt (update_legal_iff hl i U).mp free
     rw [ite_eq_right free, add_zero, atomCoeffs, atomCoeff_eq_zero_of_not_legal_left bad,
@@ -268,10 +268,10 @@ Their signs factor out when passing to the remaining sites. -/
 private theorem forced_sites {T C : Finset (Fin L)} (sub : T ⊆ C)
     (X Y : Basis .periodic L) (A : Phys .periodic L)
     (zero : ∀ s ⊆ C, ¬ T ⊆ s → A (eraseSites X s) (eraseSites Y s) = 0) :
-    diff C X Y A = (-1 : ℂ) ^ T.card * diff (C \ T) (eraseSites X T) (eraseSites Y T) A := by
+    partialWordCoeff C X Y A = (-1 : ℂ) ^ T.card * partialWordCoeff (C \ T) (eraseSites X T) (eraseSites Y T) A := by
   have dis {s} (h : s ∈ (C \ T).powerset) : Disjoint T s :=
     Finset.disjoint_sdiff.mono_right (Finset.mem_powerset.mp h)
-  unfold diff
+  unfold partialWordCoeff
   rw [Finset.mul_sum]
   symm
   refine Finset.sum_of_injOn (fun s => T ∪ s) ?_ ?_ ?_ ?_
@@ -291,7 +291,7 @@ private theorem forced_sites {T C : Finset (Fin L)} (sub : T ⊆ C)
 
 private theorem empty_no_numbers (hl : 2 ≤ L) (hu : U.val i = 0) (hv : V.val i = 0)
     (no : i - 1 ∉ commonSites U V ∧ i + 1 ∉ commonSites U V) (Q : Phys .periodic L) :
-    diff (commonSites U V) U V (flip .periodic i * Q) =
+    partialWordCoeff (commonSites U V) U V (flip .periodic i * Q) =
       atomCoeffs Q (update U.val i 1) V.val := by
   have hi : i ∉ commonSites U V := by simp [hu]
   by_cases h : Legal .periodic (update U.val i 1)
@@ -302,7 +302,7 @@ private theorem empty_no_numbers (hl : 2 ≤ L) (hu : U.val i = 0) (hv : V.val i
       by_cases e : j = i <;> simp [e, X, hv]
     change _ = atomCoeffs Q X.val V.val
     rw [atomCoeffs_legal, eq]
-    exact (congrArg (fun z => diff (commonSites U V) z V (flip .periodic i * Q))
+    exact (congrArg (fun z => partialWordCoeff (commonSites U V) z V (flip .periodic i * Q))
       (restore_site hu h).symm).trans (diff_restore hi hx _ Q)
   · rw [atomCoeffs, atomCoeff_eq_zero_of_not_legal_left h, LinearMap.zero_apply]
     apply Finset.sum_eq_zero
@@ -314,7 +314,7 @@ private theorem empty_no_numbers (hl : 2 ≤ L) (hu : U.val i = 0) (hv : V.val i
       using mt (update_legal_iff hl i U).mpr h
 
 /-- With the identity at the target site, every neighboring number letter must
-be erased. Their count determines the sign; an illegal source contributes zero. -/
+be erased. Their count determines the sign. An illegal source contributes zero. -/
 theorem wordCoeff_flip_mul_00 (hl : 2 ≤ L) (hu : U.val i = 0) (hv : V.val i = 0)
     (Q : Phys .periodic L) :
     let T := adjacentNumbers i U.val V.val
@@ -341,7 +341,7 @@ theorem wordCoeff_flip_mul_00 (hl : 2 ≤ L) (hu : U.val i = 0) (hv : V.val i = 
     intro h
     obtain ⟨both, out⟩ := Finset.mem_sdiff.mp h
     exact out (mem_adjacentNumbers.mpr ⟨adj, mem_commonSites.mp both⟩)
-  change diff (commonSites U V) U V _ = _
+  change partialWordCoeff (commonSites U V) U V _ = _
   rw [forced_sites sub U V _ zero, ← clear_common]
   have site : i ∉ T := by simp [T, hu]
   exact congrArg ((-1 : ℂ) ^ T.card * ·) (empty_no_numbers hl

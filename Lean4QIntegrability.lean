@@ -6,6 +6,7 @@ public import Lean4QIntegrability.Core.Blockade.LocalityAdapter
 public import Lean4QIntegrability.Core.Blockade.Representative
 public import Lean4QIntegrability.Core.Blockade.Symmetry
 public import Lean4QIntegrability.Core.Blockade.Translation
+public import Lean4QIntegrability.Core.Blockade.WordCommutator
 public import Lean4QIntegrability.Core.Blockade.WordInterval
 public import Lean4QIntegrability.Core.Catalog.NotApplicable
 public import Lean4QIntegrability.Core.Catalog.Relation

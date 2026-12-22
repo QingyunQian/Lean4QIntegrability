@@ -1,5 +1,6 @@
 module
 
+public import Lean4QIntegrability.Core.Blockade.WordBasis
 public import Lean4QIntegrability.Core.Blockade.WordFlip
 public import Mathlib.Algebra.Ring.Commute
 import Mathlib.Tactic.Ring
@@ -62,6 +63,16 @@ theorem sum_flipCoeff_eq_zero (hl : 2 ≤ L) {Q : Phys .periodic L}
     (comm : Commute (pxp .periodic L) Q) (U V : Basis .periodic L) :
     ∑ i, flipCoeff i (atomCoeffs Q) U.val V.val = 0 := by
   rw [← wordCoeff_pxp_lie hl, Ring.lie_def, comm.eq, sub_self, map_zero]
+
+/-- The local equations are also sufficient, by uniqueness of the word coefficients. -/
+theorem commute_pxp_iff_flipCoeff (hl : 2 ≤ L) (Q : Phys .periodic L) :
+    Commute (pxp .periodic L) Q ↔
+      ∀ U V : Basis .periodic L, ∑ i, flipCoeff i (atomCoeffs Q) U.val V.val = 0 := by
+  refine ⟨fun h => sum_flipCoeff_eq_zero hl h, fun zero => ?_⟩
+  change pxp .periodic L * Q = Q * pxp .periodic L
+  apply wordCoeff_ext
+  intro U V
+  rw [← sub_eq_zero, ← map_sub, ← Ring.lie_def, wordCoeff_pxp_lie hl, zero]
 
 end
 end Lean4QIntegrability.Blockade

@@ -136,6 +136,14 @@
     "Lean4QIntegrability.Blockade.word_apply": "theorem 10119dc6397bfbf6",
     "Lean4QIntegrability.Blockade.word_apply_self": "theorem 42f7f51e3144fe34"
   },
+  "Lean4QIntegrability.Core.Blockade.WordAction": {
+    "Lean4QIntegrability.Blockade.adjacentNumbers": "def a4e4547997170208",
+    "Lean4QIntegrability.Blockade.atomCoeffs": "def 2e360d5fbf10ac94",
+    "Lean4QIntegrability.Blockade.flipCoeff": "def 33b26c1b591893c6",
+    "Lean4QIntegrability.Blockade.instDecidableVacantNeighbors": "def d0d338b5438d147a",
+    "Lean4QIntegrability.Blockade.mem_adjacentNumbers": "theorem 345ac5856850d15e",
+    "Lean4QIntegrability.Blockade.vacantNeighbors": "def 48c3a50c992fc9df"
+  },
   "Lean4QIntegrability.Core.Blockade.WordBasis": {
     "Lean4QIntegrability.Blockade.sum_wordCoeff_word": "theorem c46a4f84adfb0d47",
     "Lean4QIntegrability.Blockade.wordBasis": "def 3d84a6e0ab3e3f0e",
@@ -167,6 +175,25 @@
     "Lean4QIntegrability.Blockade.wordCoeff": "def e3a28993bb116b57",
     "Lean4QIntegrability.Blockade.wordCoeff_apply": "theorem a951682e5f0b6ca6",
     "Lean4QIntegrability.Blockade.wordCoeff_eq_zero_of_unused": "theorem ab2640cfdad5efff"
+  },
+  "Lean4QIntegrability.Core.Blockade.WordCommutator": {
+    "Lean4QIntegrability.Blockade.adjacentNumbers_symm": "theorem bfc84617bb1752be",
+    "Lean4QIntegrability.Blockade.commute_pxp_iff_flipCoeff": "theorem da026fad99574fb4",
+    "Lean4QIntegrability.Blockade.sum_flipCoeff_eq_zero": "theorem 9d68de883d51bd38",
+    "Lean4QIntegrability.Blockade.wordCoeff_flip_lie": "theorem 0b8f92565c7d0fca",
+    "Lean4QIntegrability.Blockade.wordCoeff_pxp_lie": "theorem 0e3b958ad6d15aa7"
+  },
+  "Lean4QIntegrability.Core.Blockade.WordFlip": {
+    "Lean4QIntegrability.Blockade.Legal.vacantNeighbors": "theorem 5d512ce3ad515465",
+    "Lean4QIntegrability.Blockade.atomCoeffs_transpose": "theorem 5e33236aad9219b8",
+    "Lean4QIntegrability.Blockade.flip_mul_entry": "theorem d49bb6911587a05c",
+    "Lean4QIntegrability.Blockade.flip_transpose": "theorem 8ed2d9fc22718942",
+    "Lean4QIntegrability.Blockade.partialWordCoeff": "private def 75abbb97458f90b4",
+    "Lean4QIntegrability.Blockade.wordCoeff_flip_mul_00": "theorem 4812a5c2f14517b5",
+    "Lean4QIntegrability.Blockade.wordCoeff_flip_mul_01": "theorem c28969016c5db23d",
+    "Lean4QIntegrability.Blockade.wordCoeff_flip_mul_10": "theorem ed936875d9dc2676",
+    "Lean4QIntegrability.Blockade.wordCoeff_flip_mul_11": "theorem 1d294ee6cc34ba0f",
+    "Lean4QIntegrability.Blockade.wordCoeff_transpose": "theorem bee9f5f6454fb7ec"
   },
   "Lean4QIntegrability.Core.Blockade.WordInterval": {
     "Lean4QIntegrability.Blockade.Covered.endpoints": "theorem 9ce0e0dba08f2b5e",
