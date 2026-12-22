@@ -8,8 +8,10 @@ public import Lean4QIntegrability.Core.Blockade.BlockFrequency
 public import Lean4QIntegrability.Core.Blockade.BlockTrace
 public import Lean4QIntegrability.Core.Blockade.BlockVariance
 public import Lean4QIntegrability.Core.Blockade.BlockVarianceError
+public import Lean4QIntegrability.Core.Blockade.BridgeComponents
 public import Lean4QIntegrability.Core.Blockade.BridgeEmbedding
 public import Lean4QIntegrability.Core.Blockade.BridgeNorm
+public import Lean4QIntegrability.Core.Blockade.BridgeSimilarity
 public import Lean4QIntegrability.Core.Blockade.BridgeTranslation
 public import Lean4QIntegrability.Core.Blockade.BridgeTransport
 public import Lean4QIntegrability.Core.Blockade.CenteredBridge
