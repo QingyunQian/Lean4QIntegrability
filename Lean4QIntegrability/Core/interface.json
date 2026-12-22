@@ -214,6 +214,20 @@
     "Lean4QIntegrability.BlockadeFamily.guardedDensities_converge": "theorem 87b8d7f3902b211d",
     "Lean4QIntegrability.BlockadeFamily.toPhysical_shiftInvariant": "theorem a176e646e0379a12"
   },
+  "Lean4QIntegrability.Core.Blockade.LayerCut": {
+    "Lean4QIntegrability.Blockade.Tiling.commute_flips_of_parity": "theorem 5f66a28595defe49",
+    "Lean4QIntegrability.Blockade.Tiling.hsSquared_sum_flips_le": "theorem b5c5840eb32270e5",
+    "Lean4QIntegrability.Blockade.Tiling.layerNorm": "def 9342d675ed9ca0f8",
+    "Lean4QIntegrability.Blockade.Tiling.layerNorm_sub_le": "theorem e4610c8b6c6a7523",
+    "Lean4QIntegrability.Blockade.Tiling.layerNorm_univ": "theorem b5cf96dfaa051767",
+    "Lean4QIntegrability.Blockade.Tiling.sum_hermitian": "theorem 575a32012116ae5a"
+  },
+  "Lean4QIntegrability.Core.Blockade.LayerVariance": {
+    "Lean4QIntegrability.Blockade.exists_transported_flips_limit": "theorem 5c9b1633ba2f2acf",
+    "Lean4QIntegrability.Blockade.hsSquared_transported_flips_bounds": "theorem 38043f9d9d6dda0e",
+    "Lean4QIntegrability.Blockade.trace_transported_flips": "theorem 149f07bcd4825f16",
+    "Lean4QIntegrability.BlockadeFamily.positiveVariance_transported_flips": "theorem ee89756f5dc3e2e1"
+  },
   "Lean4QIntegrability.Core.Blockade.Locality": {
     "Lean4QIntegrability.Blockade.localSpace": "def 86a27770e4ede0a4",
     "Lean4QIntegrability.Blockade.localSpace_mono": "theorem 5ff498000057dafa",
@@ -287,6 +301,36 @@
     "Lean4QIntegrability.Blockade.trace_pxp_sq": "theorem e54e867fb94a8a50",
     "Lean4QIntegrability.Blockade.trace_sum_flip_mul": "theorem 7a2060dfbddd887f",
     "Lean4QIntegrability.BlockadeFamily.positiveVariance_pxp": "theorem 32799e19e3721bbd"
+  },
+  "Lean4QIntegrability.Core.Blockade.TiledVariance": {
+    "Lean4QIntegrability.Blockade.Tiling.blockNorm": "def e9822adb42f8bf6a",
+    "Lean4QIntegrability.Blockade.Tiling.errorBound": "def 765ad07efc8fadb4",
+    "Lean4QIntegrability.Blockade.Tiling.evenSites": "def d734e19c079e95c3",
+    "Lean4QIntegrability.Blockade.Tiling.exists_norm_limit": "theorem b47010d87a03791b",
+    "Lean4QIntegrability.Blockade.Tiling.fullNorm": "def ed3039750e520f8d",
+    "Lean4QIntegrability.Blockade.Tiling.hsSquared_tiled": "theorem e5d2abb48600a58d",
+    "Lean4QIntegrability.Blockade.Tiling.layerNorm_tiled": "theorem 56f1cba4bf737082",
+    "Lean4QIntegrability.Blockade.Tiling.norm_error": "theorem 4e69af991e9f74ab",
+    "Lean4QIntegrability.Blockade.Tiling.oddSites": "def 81e3e9f977c7ea28",
+    "Lean4QIntegrability.Blockade.Tiling.tendsto_blockNorm": "theorem 891243f2cc3ed64c",
+    "Lean4QIntegrability.Blockade.Tiling.tendsto_errorBound": "theorem e449e1bfe0023360"
+  },
+  "Lean4QIntegrability.Core.Blockade.Tiling": {
+    "Lean4QIntegrability.Blockade.Tiling.disjoint": "theorem 6d84bc5b815df86b",
+    "Lean4QIntegrability.Blockade.Tiling.filter_sites": "theorem fd6925a61b29aecb",
+    "Lean4QIntegrability.Blockade.Tiling.mark": "def 174ad1e46fa56676",
+    "Lean4QIntegrability.Blockade.Tiling.mark_le": "theorem bd804d9c34759a75",
+    "Lean4QIntegrability.Blockade.Tiling.missing_card": "theorem 2732933bfe054dce",
+    "Lean4QIntegrability.Blockade.Tiling.ordered": "theorem f6c17d1291dc2637",
+    "Lean4QIntegrability.Blockade.Tiling.separate_sites": "theorem 919849ba0b2ce2d1",
+    "Lean4QIntegrability.Blockade.Tiling.separated": "theorem b0bad3448325a05b",
+    "Lean4QIntegrability.Blockade.Tiling.site": "def 692dc3c5febef892",
+    "Lean4QIntegrability.Blockade.Tiling.site_even_iff": "theorem b25fdf1e5d1683bb",
+    "Lean4QIntegrability.Blockade.Tiling.site_val": "theorem 59037b15ad848810",
+    "Lean4QIntegrability.Blockade.Tiling.sites": "def 26df8c9fe08f74c4",
+    "Lean4QIntegrability.Blockade.Tiling.sites_card": "theorem 29cec453f1d97439",
+    "Lean4QIntegrability.Blockade.Tiling.sum_site": "theorem 30edb1aa589ba5d5",
+    "Lean4QIntegrability.Blockade.Tiling.sum_sites": "theorem 86bdd16c6ab6b975"
   },
   "Lean4QIntegrability.Core.Blockade.Translation": {
     "Lean4QIntegrability.Blockade.translation_oddFlips": "theorem e49d686a7427621e",
