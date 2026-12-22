@@ -31,6 +31,7 @@ public import Lean4QIntegrability.Core.Blockade.LocalityAdapter
 public import Lean4QIntegrability.Core.Blockade.ProjectionTests
 public import Lean4QIntegrability.Core.Blockade.Representative
 public import Lean4QIntegrability.Core.Blockade.SplitEnergyAverage
+public import Lean4QIntegrability.Core.Blockade.SplitEnergyDecay
 public import Lean4QIntegrability.Core.Blockade.SplitTermControl
 public import Lean4QIntegrability.Core.Blockade.SplitTerms
 public import Lean4QIntegrability.Core.Blockade.Symmetry
