@@ -31,7 +31,7 @@ Expected results:
 
 Formulas and theorems are numbered as in: arXiv v3.
 
-Cited by: [Rydberg blockade chain with interactions on up to four sites](../models/rydberg_blockade4.md)
+Cited by: [Rydberg blockade chain with interactions on up to four sites](../models/rydberg_blockade4.md) · [Constrained Reshetikhin condition for ranges three and four](../criteria/constrained_reshetikhin_condition.md)
 
 ## de Leeuw et al. 2020
 

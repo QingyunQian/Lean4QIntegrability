@@ -8,6 +8,22 @@
 
 ## 标为可积
 
+### [范围三和四的受限 Reshetikhin 条件](constrained_reshetikhin_condition.zh.md)
+
+`ConstrainedReshetikhinCondition` · 待形式化
+
+在周期 Rydberg 阻塞链上，检验哈密顿量密度的对易子之和能否加上修正项，成为范围严格更大的守恒量。
+
+$$
+I^{\otimes s},\qquad P,\qquad PP,\qquad
+P\otimes A\otimes P\quad
+(1\le m\le s-2,\ A\in\operatorname{End}((\mathbb C^2)^{\otimes m})).
+$$
+
+| 输入 | 单点自由度 | 边界 | 物理约束 | 相互作用范围 |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | `spinHalf` | `periodic` | 最近邻阻塞，包括首尾相接的键 | 至多 4 个连续格点 |
+
 ### [广义 Reshetikhin 条件](generalized_reshetikhin_condition.zh.md)
 
 `GeneralizedReshetikhinCondition` · Lean 声明：`periodic` [`GeneralizedReshetikhinCondition.criterion`](../../Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Basic.lean)

@@ -8,6 +8,22 @@ Criteria are grouped by label. A label records whether the literature calls mode
 
 ## Labeled integrable
 
+### [Constrained Reshetikhin condition for ranges three and four](constrained_reshetikhin_condition.md)
+
+`ConstrainedReshetikhinCondition` · Awaiting formalization
+
+On a periodic Rydberg blockade chain, test whether a sum of commutators of Hamiltonian densities admits a correction that makes it a conserved quantity of strictly higher range.
+
+$$
+I^{\otimes s},\qquad P,\qquad PP,\qquad
+P\otimes A\otimes P\quad
+(1\le m\le s-2,\ A\in\operatorname{End}((\mathbb C^2)^{\otimes m})).
+$$
+
+| Input | On-site degrees of freedom | Boundary | Physical constraint | Interaction range |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | `spinHalf` | `periodic` | Nearest-neighbor blockade, including the closing bond | At most 4 consecutive sites |
+
 ### [Generalized Reshetikhin condition](generalized_reshetikhin_condition.md)
 
 `GeneralizedReshetikhinCondition` · Lean declaration: `periodic` [`GeneralizedReshetikhinCondition.criterion`](../../Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Basic.lean)

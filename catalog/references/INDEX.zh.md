@@ -31,7 +31,7 @@
 
 公式和定理的编号依据：arXiv v3。
 
-引用它的表述：[相互作用至多跨四个格点的 Rydberg 阻塞链](../models/rydberg_blockade4.zh.md)
+引用它的表述：[相互作用至多跨四个格点的 Rydberg 阻塞链](../models/rydberg_blockade4.zh.md) · [范围三和四的受限 Reshetikhin 条件](../criteria/constrained_reshetikhin_condition.zh.md)
 
 ## de Leeuw 等 2020
 
