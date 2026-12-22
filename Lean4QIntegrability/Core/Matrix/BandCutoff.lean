@@ -21,7 +21,7 @@ variable {P : Fin n → Matrix ι ι ℂ} {A : Matrix ι ι ℂ} {K : ℝ}
 local notation "T" => Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι)
 
 /-- Linear cutoff before label `N`. The support assertion uses `0 < N`. -/
-public noncomputable def bandCutoff (P : Fin n → Matrix ι ι ℂ) (N : ℕ) : Matrix ι ι ℂ :=
+@[expose] public noncomputable def bandCutoff (P : Fin n → Matrix ι ι ℂ) (N : ℕ) : Matrix ι ι ℂ :=
   ∑ i, max (0 : ℝ) (1 - (i.val : ℝ) / N) • P i
 
 private theorem weight_le_one (i N : ℕ) : max (0 : ℝ) (1 - (i : ℝ) / N) ≤ 1 :=
@@ -35,6 +35,21 @@ public theorem BlockResolution.mul_bandCutoff (hP : BlockResolution P) (N : ℕ)
   · intro j _ ne
     rw [mul_smul_comm, hP.mul, ite_eq_right ne.symm, smul_zero]
   · simp
+
+public theorem BlockResolution.bandCutoff_mul (hP : BlockResolution P) (N : ℕ)
+    (i : Fin n) :
+    bandCutoff P N * P i = max (0 : ℝ) (1 - (i.val : ℝ) / N) • P i := by
+  rw [bandCutoff, Finset.sum_mul, Finset.sum_eq_single i]
+  · rw [smul_mul_assoc, hP.mul_self]
+  · intro j _ ne
+    rw [smul_mul_assoc, hP.mul, ite_eq_right ne, smul_zero]
+  · simp
+
+public theorem BlockResolution.bandCutoff_hermitian (hP : BlockResolution P) (N : ℕ) :
+    (bandCutoff P N).IsHermitian := by
+  rw [bandCutoff, Matrix.IsHermitian, Matrix.conjTranspose_sum]
+  exact Finset.sum_congr rfl fun i _ =>
+    ((hP.hermitian i).smul (IsSelfAdjoint.all (max (0 : ℝ) (1 - (i.val : ℝ) / N)))).eq
 
 public theorem BlockResolution.mul_bandCutoff_eq_zero (hP : BlockResolution P)
     (hN : 0 < N) {i : Fin n} (hi : N ≤ i.val) :
@@ -71,6 +86,11 @@ public theorem BlockResolution.norm_bandCutoff_le_one (hP : BlockResolution P) (
 
 private theorem mul_action (M Q : Matrix ι ι ℂ) (z : EuclideanSpace ℂ ι) :
     T (M * Q) z = T M (T Q z) := by rw [map_mul]; rfl
+
+public theorem BlockResolution.bandCutoff_range_apply (hP : BlockResolution P) (hN : 0 < N)
+    (x : EuclideanSpace ℂ ι) :
+    T (∑ i : Fin n with i.val < N, P i) (T (bandCutoff P N) x) = T (bandCutoff P N) x := by
+  rw [← mul_action, hP.bandCutoff_range hN]
 
 /-- A vector supported up to radius `r` changes by at most `r / N` in relative norm. -/
 public theorem BlockResolution.norm_bandCutoff_sub_le (hP : BlockResolution P)
