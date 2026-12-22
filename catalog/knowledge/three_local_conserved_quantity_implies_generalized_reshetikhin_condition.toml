@@ -1,0 +1,16 @@
+id = "ThreeLocalConservedQuantityImpliesGeneralizedReshetikhinCondition"
+description = "On periodic rings, under injectivity of the strict two-site interaction at both ends and two-local uniqueness, a Hermitian local conserved quantity of exact range three at every sufficiently large allowed length implies the generalized Reshetikhin condition."
+module = "Lean4QIntegrability.Criteria.HokkyoNonintegrability.Basic"
+
+[relation]
+kind = "implies"
+from = "ThreeLocalConservedQuantity"
+to = "GeneralizedReshetikhinCondition"
+extra_hypotheses = true
+
+[relation.domain]
+kind = "universal"
+boundaries = ["periodic"]
+
+[relation.hypotheses]
+periodic = "HokkyoNonintegrability.Applicable"

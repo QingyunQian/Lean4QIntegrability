@@ -1,0 +1,40 @@
+{
+  "target": "ThreeLocalConservedQuantityImpliesGeneralizedReshetikhinCondition_periodic",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "353bb7c41bc1d334583d20ca33f9d33e82860f03eaf5d393035ccda21bdf22da",
+  "proof_sha256": "d230497898f02a77c43dcc817f160e3014ec177c5dbd5137627e3d7308b2af0d",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 78.9,
+  "boundary": "periodic",
+  "criteria": [
+    "ThreeLocalConservedQuantity",
+    "GeneralizedReshetikhinCondition"
+  ],
+  "domain": {
+    "kind": "universal"
+  },
+  "extra_hypotheses": true,
+  "from": "ThreeLocalConservedQuantity",
+  "hypothesis": {
+    "declaration": "HokkyoNonintegrability.Applicable",
+    "module": "Lean4QIntegrability.Criteria.HokkyoNonintegrability.Basic"
+  },
+  "kind": "implies",
+  "module": "Lean4QIntegrability.Tasks.Relations.ThreeLocalConservedQuantityImpliesGeneralizedReshetikhinCondition",
+  "relation": "ThreeLocalConservedQuantityImpliesGeneralizedReshetikhinCondition",
+  "statement": "Tasks.Relations.ThreeLocalConservedQuantityImpliesGeneralizedReshetikhinCondition.periodic",
+  "to": "GeneralizedReshetikhinCondition",
+  "proof_module": "Lean4QIntegrability.Results.Relations.ThreeLocalConservedQuantityImpliesGeneralizedReshetikhinCondition.Periodic",
+  "proof": "Lean4QIntegrability.Results.Relations.ThreeLocalConservedQuantityImpliesGeneralizedReshetikhinCondition.periodic",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
