@@ -2,7 +2,7 @@
 
 English | [中文](quasilocal_hierarchy.zh.md)
 
-Stable ID: `QuasilocalHierarchy`. Label: integrable. On blockaded rings, test for arbitrarily many commuting quasilocal conserved quantities that together with energy are thermodynamically independent.
+Stable ID: `QuasilocalHierarchy`. Label: integrable. On periodic chains, test for arbitrarily many commuting quasilocal conserved quantities that together with energy are thermodynamically independent.
 
 ## Criterion condition
 
@@ -14,7 +14,9 @@ For every positive integer $n$, there must be $n$ additional conserved quantitie
 
 If $m$ counts all directions including energy, then $m=n+1$. Quantifying over all $n\ge1$ is equivalent to quantifying over all $m\ge2$.
 
-Let $H=(H_L)_{L\in S}$ be a chain family (`chainFamily`). At length $L$ the physical basis consists of binary words with no adjacent ones, including across the seam. Write $T_L$ for translation by one site to the right and $I_L$ for the physical identity. All limits are taken over the full set $S$ of allowed lengths as $L\to\infty$. Write $S_B=\{L\in S:L\ge B\}$.
+Let $H=(H_L)_{L\in S}$ be a chain family (`chainFamily`). All limits are taken over the full set $S$ of allowed lengths as $L\to\infty$. Write $S_B=\{L\in S:L\ge B\}$.
+
+Use the on-site space $V=\mathbb C^d$ and the model's isometric embedding $J_L:\mathcal H_L^{\rm phys}\to V^{\otimes L}$. Denote the physical identity by $I_L$ and the physical projector on the full chain by $\Pi_L=J_LJ_L^\dagger$. Let $U_L$ shift the full chain one site to the right around the ring. Since $[\Pi_L,U_L]=0$ in the scope below, $T_L=J_L^\dagger U_LJ_L$ is unitary and $T_L^L=I_L$.
 
 For physical operators at length $L$, use the normalized trace, centering, squared normalized Hilbert–Schmidt norm and translation average
 
@@ -27,13 +29,10 @@ $$
 \end{aligned}
 $$
 
-**Local matrices.** For each integer $r\ge0$, let $W_r$ consist of the binary words on $-r,\ldots,r$ with no adjacent ones inside this interval. The first and last sites are not joined. Let $\mathcal A_r$ be the complex matrices indexed by $W_r$ whose entries vanish whenever the row and column words differ at either endpoint. In particular $\mathcal A_0$ consists of diagonal matrices.
-
-Put $R_L=\lfloor L/2\rfloor$. For $0\le r<R_L$, read the interval $I=(-r,\ldots,r)$ modulo $L$ in the indicated order. For $d\in\mathcal A_r$ and legal ring words $x,y$, define
+**Local matrices.** For each integer $r\ge0$, take $\mathcal A_r=\operatorname{End}(V^{\otimes(2r+1)})$. Put $R_L=\lfloor L/2\rfloor$. For $0\le r<R_L$ and $M\in\mathcal A_r$, let $\operatorname{Embed}_{r,L}(M)$ act by $M$ on the sites $-r,\ldots,r$ in this order modulo $L$ and by the identity elsewhere. Its compression to the physical space is
 
 $$
-\langle y\rvert\iota_{r,L}(d)\lvert x\rangle
-=\mathbf 1_{\{y_{I^c}=x_{I^c}\}}\,d(y_I,x_I).
+\iota_{r,L}(M)=J_L^\dagger\operatorname{Embed}_{r,L}(M)J_L.
 $$
 
 **Additive quasilocality of one family.** For an operator family $A=(A_L)_{L\in S}$ put $X_L=\widehat{A_L}/L$. Write $\mathsf{QL}(A)$ if there exist
@@ -57,7 +56,7 @@ $$
 \end{aligned}
 $$
 
-The first limit is entrywise at fixed $r$. Values with $r\ge R_L$ can be set to zero since they are unused at length $L$ and affect only finitely many lengths for that $r$. The real constants $K,\rho$ and the threshold $B$ may depend on $A$ but are uniform in length and radius. The last bound allows a remainder supported on the whole ring.
+The first limit is entrywise for the chosen representatives $d_{r,L}$ at fixed $r$, in a fixed product basis. The norm bounds apply to the physical operators after compression. Values with $r\ge R_L$ can be set to zero since they are unused at length $L$ and affect only finitely many lengths for that $r$. The real constants $K,\rho$ and the threshold $B$ may depend on $A$ but are uniform in length and radius. The last bound allows a remainder supported on the whole ring.
 
 **Positive limiting variance per site.** For a self-adjoint family $A$ on $S$ put $V_L(A)=\tau_L((\widehat{A_L})^2)/L$. Define
 
@@ -90,13 +89,15 @@ Here $n$ counts the directions in addition to energy. Commutation is exact at ev
 | Setting | Value |
 | --- | --- |
 | Input | `chainFamily` |
-| On-site degrees of freedom | `spinHalf` |
+| On-site degrees of freedom | Any |
 | Boundary | `periodic` |
-| Physical constraint | Nearest-neighbor blockade on the full set of allowed ring words |
+| Physical constraint | Unconstrained or invariant under translation by one site |
 | Interaction range | Any |
 
 1. The set $S$ of allowed positive lengths is unbounded, $\forall M\in\mathbb N\ \exists L\in S,\ L\ge M$.
 2. For every $L\in S$, the physical Hamiltonian $H_L$ is self-adjoint.
+3. All sites and lengths share $V=\mathbb C^d$ with fixed finite $d\ge2$.
+4. For each $L\in S$, the model fixes a nonzero physical space and an isometry $J_L:\mathcal H_L^{\rm phys}\to V^{\otimes L}$. Its projector $\Pi_L=J_LJ_L^\dagger$ commutes with the one-site shift $U_L$. For an unconstrained chain take $J_L$ to be the identity.
 
 ## Test cases
 
@@ -107,15 +108,23 @@ Here $n$ counts the directions in addition to energy. Commutation is exact at ev
 | A proposed group is linearly independent on every allowed ring but one direction $a$ satisfies $\lVert\widehat{Q_{a,L}}\rVert_{2,L}=o(\sqrt L)$. | This group fails clause 3. For the coordinate vector at $a$ the variance per site is $\lVert\widehat{Q_{a,L}}\rVert_{2,L}^2/L$, which tends to zero. |
 | For one fixed nonzero coefficient vector of a proposed group, the variance per site tends to $1$ and $2$ along two unbounded subsequences of allowed lengths. | This group fails clause 3. The two positive limits disagree. |
 | $L=7$ lies above the threshold for a proposed density expansion. Which radii contribute to $D_L$ and what is the bound on the squared norm of the remainder? | $R_L=3$, so $D_L$ uses $r=0,1,2$. The remainder on the whole ring has squared norm at most $K\rho^3$. |
+| On unconstrained rings with $d=3$, set $Z=\operatorname{diag}(-1,0,1)$ and $Q_{a,L}=\sum_{j=0}^{L-1}Z_jZ_{j+a+1}$ for $0\le a\le n$, with indices modulo $L$ and $Q_0=H$. | For every $n\ge1$ this group passes. The operators are real diagonal. For $L\ge2(n+2)$ each direction uses just the layer $Z_0 Z_{a+1}$ at radius $a+1$, with $K=\tfrac{4}{9}\rho^{-(a+1)}$. All unordered site pairs in the sums are distinct, so the product trace and $\operatorname{Tr} Z=0$ give $V_L(\sum_a v_a Q_a)=\tfrac{4}{9}\sum_a v_a^2$. |
+| At each allowed length the physical space is spanned by a single product vector $u^{\otimes L}$ with $\lVert u\rVert=1$. | The projector commutes with translation. The condition fails already at $n=1$ because all physical operators are scalar and centering gives zero. |
 
 ## Sources and rationale
 
-This project adapts the translation sums and exponential Hilbert–Schmidt decay studied by Ilievski, Medenjak, Prosen and Zadnik on tensor-product lattices. We weight legal ring words uniformly, keep both endpoints fixed and take a limit at each fixed radius. Layers may depend on length and need not be orthogonal. [`Ilievski2016`, Sec. 2.1, Eqs. (2.2)–(2.9)](https://arxiv.org/pdf/1603.00440v2#page=7)
+This project adapts the translation sums and exponential Hilbert–Schmidt decay studied by Ilievski, Medenjak, Prosen and Zadnik on tensor-product lattices. We use the normalized physical trace, allow layers to depend on length without requiring mutual orthogonality and require local limits at fixed radius. Locality refers to the chosen embedding and compression, even for a global constraint. [`Ilievski2016`, Sec. 2.1, Eqs. (2.2)–(2.9)](https://arxiv.org/pdf/1603.00440v2#page=7)
+
+**Nearest-neighbor blockade.** For $d=2$ take the physical basis of all binary ring words without adjacent ones, including across the seam, and the inclusion in the product basis. The shift permutes this basis. The condition is equivalent here to using matrices on binary interval words without adjacent ones inside the interval, with zero entries between words differing at either endpoint. Extend such matrices by zero on forbidden words to obtain full local matrices with the same physical action.
+
+Conversely, given general representatives, construct an endpoint-preserving decomposition with threshold $B'=\max(B,2)$ and zero layer at radius zero. For $r+1<R_L$, restrict $I_V\otimes d_{r,L}\otimes I_V$ to the allowed words of the enlarged interval at radius $r+1$. The new endpoints stay fixed and all matrix elements between physical words are unchanged. Both conversions preserve entrywise limits at fixed radius. Each shifted layer has squared norm at most $(K/\rho)\rho^{r+1}$. For $L\in S_{B'}$, move the translation average of the layer at $R_L-1$ into the whole-ring remainder. By contractivity and the triangle inequality, the new remainder has norm at most $\sqrt K(\rho^{R_L/2}+\rho^{(R_L-1)/2})$. Thus $K'=K(1+\rho^{-1/2})^2$ works for all layers and the remainder with the same $\rho$.
 
 For each direction the norm bound $Ce^{-\mu r}$ with $C,\mu>0$ and the squared norm bound $K\rho^r$ are equivalent. Take $K=C^2,\ \rho=e^{-2\mu}$ or, conversely, $C=\sqrt K,\ \mu=-\tfrac12\log\rho$. Taking a common threshold or extending witnesses to shorter rings affects only finitely many lengths and leaves all limits unchanged.
 
 With final density $z_L$ on the whole ring, dividing the translation sum by the length gives $X_L=\mathbb E_L(D_L+z_L)$. Translation averaging is idempotent and, as an average of unitary conjugations, cannot increase the normalized Hilbert–Schmidt norm. Thus $X_L$ is translation invariant and the remainder $\mathbb E_L(z_L)$ obeys the same bound. Conversely, taking $z_L=X_L-\mathbb E_L(D_L)$ recovers the equality by translation invariance.
 
 For self-adjoint families $A,B$, cyclicity of the trace gives the covariance per site as $(V_L(A+B)-V_L(A)-V_L(B))/2$. The scalar limits thus determine all limiting covariance entries. With $\chi$ the resulting matrix, the limiting variance per site of a combination is $v^{\mathsf T}\chi v$. Hence the scalar test is equivalent to convergence of the covariance matrix per site to a strictly positive definite matrix.
+
+On rings with nearest-neighbor blockade, fix $n$ and convert the local matrices in either direction separately for each of the $n+1$ families, allowing each its own bounds. Take the maximum of their thresholds and the commutation threshold for this group. The operators $Q_a$ themselves are unchanged, so self-adjointness, pairwise commutation and the variance of every fixed real combination are preserved. This proves equivalence for each $n$ and hence for the full hierarchy.
 
 Sanatani, Chiba and Shiraishi discuss infinitely many local conserved quantities in the thermodynamic limit as a characterization of integrability for short-range systems. Here the integrable label refers to the existence of arbitrarily large finite groups under the stated quasilocality and independence tests. It makes no claim about determining the full spectrum. [`Sanatani2026b`, Sec. IV](https://arxiv.org/pdf/2411.02163v1#page=4)
