@@ -632,11 +632,20 @@
   "Lean4QIntegrability.Core.Blockade.RingBridge": {
     "Lean4QIntegrability.Blockade.ringSum_eq_sum_bridgeRegion": "theorem 2c0ad425e2e4e048"
   },
+  "Lean4QIntegrability.Core.Blockade.RingCharges": {
+    "Lean4QIntegrability.BlockadeFamily.EventuallyRingSum.positiveVariance_iff": "theorem abeb7abf8cf95bb5",
+    "Lean4QIntegrability.BlockadeFamily.EventuallyRingSum.ql": "theorem 1d9c9374529748d9",
+    "Lean4QIntegrability.BlockadeFamily.charges_of_exact_ringSums": "theorem ccaa56ceb52e4a1c",
+    "Lean4QIntegrability.BlockadeFamily.independent_of_exact_ringSums": "theorem fc958b7bf092c763"
+  },
   "Lean4QIntegrability.Core.Blockade.RingCombination": {
     "Lean4QIntegrability.BlockadeFamily.EventuallyRingSum": "def 2d88236f580c0c67",
     "Lean4QIntegrability.BlockadeFamily.EventuallyRingSum.realCombination": "theorem e299e50ec72dd527",
     "Lean4QIntegrability.PhysicalChainFamily.eventually_realCombination_ne_scalar": "theorem 3693aecb95c0b22b",
     "Lean4QIntegrability.PhysicalChainFamily.realCombination_ne_scalar": "theorem 6432c60fdc350469"
+  },
+  "Lean4QIntegrability.Core.Blockade.RingHierarchy": {
+    "Lean4QIntegrability.BlockadeFamily.charges_of_ring_densities": "theorem 04b1a90a9c1f3285"
   },
   "Lean4QIntegrability.Core.Blockade.RingPatch": {
     "Lean4QIntegrability.Blockade.RingPatch.diagonalDifference": "theorem 810f62f5546c6871",
@@ -689,6 +698,11 @@
     "Lean4QIntegrability.Blockade.ringTranslate_ringSum": "theorem b446a5ad88b4bc5c",
     "Lean4QIntegrability.Blockade.rotateBasis": "def 4b14908df1608746",
     "Lean4QIntegrability.Blockade.rotateBasis_apply": "theorem 2d107f9515aaf28e"
+  },
+  "Lean4QIntegrability.Core.Blockade.RingVariance": {
+    "Lean4QIntegrability.Blockade.exists_ringVariance": "theorem 40b1bee5dcda986c",
+    "Lean4QIntegrability.Blockade.ringSum_scalar_iff": "theorem 3fe939f73b3483d9",
+    "Lean4QIntegrability.Blockade.ringVariance": "def 4dd12b9948aba3fb"
   },
   "Lean4QIntegrability.Core.Blockade.SectionBands": {
     "Lean4QIntegrability.Blockade.sectionBands_bridge": "theorem 1438c4d721a5c1da"
