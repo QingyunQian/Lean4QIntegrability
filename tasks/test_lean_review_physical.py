@@ -95,6 +95,9 @@ class PhysicalTests(ChainFixture):
         with patch.object(pipeline, "inspect", return_value={"declarations": []}):
             prompt = pipeline.criterion_reference_prompt(NAME, blocks, BOUNDARY)
         self.assertIn("fun H : PhysicalChainFamily .periodic =>", prompt)
+        audit = (packet.HERE / "audit.md").read_text()
+        self.assertIn("the positive field of the registered family", audit)
+        self.assertNotIn("ChainFamily.positive", audit)
         with self.assertRaisesRegex(ValueError, "periodic blockade"):
             physical.blockade(NAME, "openFree")
         self.mapping.write_text(self.mapping.read_text().removeprefix(SYSTEM))
