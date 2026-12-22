@@ -783,6 +783,9 @@
     "Lean4QIntegrability.MatrixPath.intertwine_polar": "theorem 01ebea861aabdd8b",
     "Lean4QIntegrability.MatrixPath.intertwine_sqrt": "theorem 80e3b5c1de57e086"
   },
+  "Lean4QIntegrability.Core.Matrix.IntervalCalculus": {
+    "Lean4QIntegrability.MatrixPath.cfc_integral_Icc": "theorem e61ee6e65e732d8a"
+  },
   "Lean4QIntegrability.Core.Matrix.LayerExchange": {
     "Lean4QIntegrability.MatrixPath.commute_transportedLog_of_swap": "theorem 3c9d542f198eb110",
     "Lean4QIntegrability.MatrixPath.polar_star": "theorem ef5fe47da220a7e6",
@@ -802,6 +805,23 @@
     "Lean4QIntegrability.MatrixPath.hsSquared_real_smul": "theorem 2c8ca4618a626c71",
     "Lean4QIntegrability.MatrixPath.increment": "private def ab943423451a4375",
     "Lean4QIntegrability.MatrixPath.pathLog": "private def 38dfc2a275abfe89"
+  },
+  "Lean4QIntegrability.Core.Matrix.LogResolvent": {
+    "Lean4QIntegrability.MatrixPath.cfc_logSlope_eq_integral": "theorem 356b51ca2615b402",
+    "Lean4QIntegrability.MatrixPath.logSlope_eq_integral": "theorem 0f642e34be62f30f",
+    "Lean4QIntegrability.MatrixPath.vec_deriv_log": "theorem b6763700ed9c6318"
+  },
+  "Lean4QIntegrability.Core.Matrix.LogSecant": {
+    "Lean4QIntegrability.MatrixPath.cfc_logSlope_mul_sub": "theorem aff0600bfab93a87",
+    "Lean4QIntegrability.MatrixPath.continuousOn_logSlope": "theorem dca1c21944794534",
+    "Lean4QIntegrability.MatrixPath.hasDerivAt_log": "theorem d1a4d16e0a72ba76",
+    "Lean4QIntegrability.MatrixPath.logSlope": "def 982ab52625be740f",
+    "Lean4QIntegrability.MatrixPath.logSlope_mul_sub": "theorem 2b0ecb248abe6098",
+    "Lean4QIntegrability.MatrixPath.logSlope_one": "theorem d57e1788d3cef5e2",
+    "Lean4QIntegrability.MatrixPath.logVelocity": "def b39b8c87eb09d4c9",
+    "Lean4QIntegrability.MatrixPath.log_kronecker_ratio": "theorem 229c77d80aca9323",
+    "Lean4QIntegrability.MatrixPath.log_sub_eq_logSlope": "theorem dd4966080fa31537",
+    "Lean4QIntegrability.MatrixPath.vec_logVelocity": "theorem 8a4c8915b51f2453"
   },
   "Lean4QIntegrability.Core.Matrix.LogTrace": {
     "Lean4QIntegrability.MatrixPath.log_splitPositive_anticommute": "theorem 9d352d5509ca33bb",
