@@ -291,6 +291,31 @@
     "Lean4QIntegrability.Locality.existsUnique_isInteractionRange": "theorem 02d5d4a896e29f2d",
     "Lean4QIntegrability.Locality.isInteractionRange_iff": "theorem 26575afbeed4419c"
   },
+  "Lean4QIntegrability.Core.Matrix.Evolution": {
+    "Lean4QIntegrability.MatrixPath.Solves": "def 46328d8d8ee2a300",
+    "Lean4QIntegrability.MatrixPath.Solves.continuousOn": "theorem 0652243b03bff2c5",
+    "Lean4QIntegrability.MatrixPath.Solves.eqOn": "theorem 031e3a63a7ec67f5",
+    "Lean4QIntegrability.MatrixPath.exists_solves": "theorem 8b49a92744a722e3"
+  },
+  "Lean4QIntegrability.Core.Matrix.Polar": {
+    "Lean4QIntegrability.MatrixPath.Solves.unitary": "theorem 21b03f17a7d16116",
+    "Lean4QIntegrability.MatrixPath.contDiff_polar": "theorem 10a865f6eb5df35d",
+    "Lean4QIntegrability.MatrixPath.continuous_generator": "theorem ab27a7cff789f59f",
+    "Lean4QIntegrability.MatrixPath.exists_unitary_transport": "theorem af70570fda8c6057",
+    "Lean4QIntegrability.MatrixPath.generator": "def 32ee999a7017c5a2",
+    "Lean4QIntegrability.MatrixPath.generator_skew": "theorem 7191e5667b858c62",
+    "Lean4QIntegrability.MatrixPath.polar": "def 7bc334be4344bda1",
+    "Lean4QIntegrability.MatrixPath.polar_unitary": "theorem e1e985c65b8fdc0a",
+    "Lean4QIntegrability.MatrixPath.posDef_mul_star": "theorem bd5d554e1cd5de09",
+    "Lean4QIntegrability.MatrixPath.transport": "def cb037c39ac9b2f31",
+    "Lean4QIntegrability.MatrixPath.transport_eqOn": "theorem e14f16aa5e2b63d9",
+    "Lean4QIntegrability.MatrixPath.transport_solves": "theorem 39c4cadc782e556d",
+    "Lean4QIntegrability.MatrixPath.transport_unitary": "theorem 19bf5b10599faf97"
+  },
+  "Lean4QIntegrability.Core.Matrix.PositivePath": {
+    "Lean4QIntegrability.MatrixPath.contDiff_sqrt": "theorem 973246565eaa1e0b",
+    "Lean4QIntegrability.MatrixPath.eq_zero_of_anticommute": "theorem 0f2f2151d52b5153"
+  },
   "Lean4QIntegrability.Core.Physical.Adapters": {
     "Lean4QIntegrability.BlockadeFamily.toPhysical": "def 5f96f6f7187ff88d",
     "Lean4QIntegrability.BlockadeFamily.toPhysical_compress": "theorem 26ab0a5edac695dd",
