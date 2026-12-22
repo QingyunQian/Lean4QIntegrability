@@ -96,6 +96,11 @@ The format checks read these lines, so they must have exactly this form.
 | conserved quantity | 守恒量 | Do not write “conserved charge” or 守恒荷 in prose. 正文不写「守恒荷」。 |
 | $k$-local conserved quantity | $k$ 局域守恒量 | |
 | trivial; nontrivial | 平凡；非平凡 | |
+| nearest-neighbor blockade | 最近邻阻塞 | |
+| imaginary time | 虚时 | |
+| continuous transport | 连续输运 | |
+| quasilocal | 准局域 | |
+| occupation number | 占据数 | |
 | finite-range | 有限程 | |
 | density; range (of a density) | 密度；范围 | |
 | span | 张成 | |

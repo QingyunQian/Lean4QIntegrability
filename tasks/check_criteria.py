@@ -189,6 +189,11 @@ def check_expected_results(tasks, criteria, models, warnings=None):
                 reasons.append("判据要求无物理约束，而模型有约束")
             limit = criterion.get("Interaction range")
             span = leading_integer(model.get("Interaction range", ""))
+            if limit is not None and span is None and warnings is not None:
+                warnings.append((
+                    path, number_in_file,
+                    f"{where}：模型未给出统一有限跨度，请核对子域上的相互作用范围与判据上限 {limit}。"
+                ))
             if limit is not None and span is not None and span > limit:
                 note = f"模型的相互作用范围 {span} 超过判据的上限 {limit}"
                 if task.get("condition") == "all":

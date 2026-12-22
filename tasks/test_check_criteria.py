@@ -550,6 +550,17 @@ class CriterionFormatTests(unittest.TestCase):
                 messages = self.messages(SPEC.replace(old, new))
                 self.assertTrue(any(expected in m for m in messages), messages)
 
+    def test_whole_ring_requires_range_review_only_for_a_bounded_criterion(self):
+        model = MODEL.replace("2 consecutive sites", "Defined on the whole ring")
+        warnings = []
+        self.assertEqual(self.errors(example=SPEC, model=model, task=TASK, warnings=warnings), [])
+        self.assertTrue(any("未给出统一有限跨度" in msg and "上限 2" in msg
+                            for _, _, msg in warnings))
+        warnings.clear()
+        any_range = SPEC.replace("At most 2 consecutive sites", "Any")
+        self.assertEqual(self.errors(example=any_range, model=model, task=TASK, warnings=warnings), [])
+        self.assertEqual(warnings, [])
+
     def test_expected_results_stay_inside_the_scope_of_the_criterion(self):
         self.assertEqual(self.errors(example=SPEC, model=MODEL, task=TASK), [])
         for old, new, expected in [
