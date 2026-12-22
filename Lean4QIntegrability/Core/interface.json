@@ -267,6 +267,42 @@
     "Lean4QIntegrability.Locality.existsUnique_isInteractionRange": "theorem 02d5d4a896e29f2d",
     "Lean4QIntegrability.Locality.isInteractionRange_iff": "theorem 26575afbeed4419c"
   },
+  "Lean4QIntegrability.Core.Physical.Adapters": {
+    "Lean4QIntegrability.BlockadeFamily.toPhysical": "def 5f96f6f7187ff88d",
+    "Lean4QIntegrability.BlockadeFamily.toPhysical_compress": "theorem 26ab0a5edac695dd",
+    "Lean4QIntegrability.BlockadeFamily.toPhysical_hamiltonian": "theorem 1204a0ddaf958fc3",
+    "Lean4QIntegrability.BlockadeFamily.toPhysical_localSpace": "theorem 5cbe0d8cc50fd09e",
+    "Lean4QIntegrability.ChainFamily.toPhysical": "def d354bbd0103ba3f8",
+    "Lean4QIntegrability.ChainFamily.toPhysical_compress": "theorem 861a18c13ec13013",
+    "Lean4QIntegrability.ChainFamily.toPhysical_hamiltonian": "theorem 15fd05ff9b423cdf",
+    "Lean4QIntegrability.ChainFamily.toPhysical_localSpace": "theorem 498b3bc583fe5d7a"
+  },
+  "Lean4QIntegrability.Core.Physical.Compression": {
+    "Lean4QIntegrability.Physical.compress": "def 995f6b7df5bffd6f",
+    "Lean4QIntegrability.Physical.compress_apply": "theorem c6e77e30365777b9",
+    "Lean4QIntegrability.Physical.compress_conjTranspose": "theorem c50a07dd99cda60c",
+    "Lean4QIntegrability.Physical.compress_extend": "theorem d24c648f4c09cab0",
+    "Lean4QIntegrability.Physical.compress_hermitian": "theorem a3616101f051f8d4",
+    "Lean4QIntegrability.Physical.compress_id": "theorem fd8843dc56f2f8d8",
+    "Lean4QIntegrability.Physical.compress_mul": "theorem d14134424aac347d",
+    "Lean4QIntegrability.Physical.compress_one": "theorem bd49eb7a868452c9",
+    "Lean4QIntegrability.Physical.projector": "def 867415deb3e53875",
+    "Lean4QIntegrability.Physical.projector_hermitian": "theorem 5063cc97601085b4",
+    "Lean4QIntegrability.Physical.projector_mul_self": "theorem 72fa9206b24485d2"
+  },
+  "Lean4QIntegrability.Core.Physical.Family": {
+    "Lean4QIntegrability.Physical.Basis": "def e1d48ce08739aef6",
+    "Lean4QIntegrability.Physical.Labels": "inductive c452b1433e839b08",
+    "Lean4QIntegrability.Physical.instDecidableEqBasis": "def 0baf03faa407b0b6",
+    "Lean4QIntegrability.Physical.instFintypeBasis": "def 583c4dd430803be3",
+    "Lean4QIntegrability.PhysicalChainFamily": "structure e15b6733655736ad",
+    "Lean4QIntegrability.PhysicalChainFamily.Basis": "def d622a2c45f0e5c0d",
+    "Lean4QIntegrability.PhysicalChainFamily.Phys": "def d4fdf36050cea04e",
+    "Lean4QIntegrability.PhysicalChainFamily.compress": "def a3765fdd77875968",
+    "Lean4QIntegrability.PhysicalChainFamily.localSpace": "def 5855ffdf456cb820",
+    "Lean4QIntegrability.PhysicalChainFamily.localSpace_mono": "theorem 014ce25154ec645b",
+    "Lean4QIntegrability.PhysicalChainFamily.one_mem_localSpace": "theorem b9447cb1dfbb453a"
+  },
   "Lean4QIntegrability.Core.Spin.Basic": {
     "Lean4QIntegrability.Spin.Level": "def 0f7a6275ae300248",
     "Lean4QIntegrability.Spin.Mat": "def 593d37f79a805792",
