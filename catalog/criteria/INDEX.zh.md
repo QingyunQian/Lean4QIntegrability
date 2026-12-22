@@ -169,6 +169,20 @@ $$
 | --- | --- | --- | --- | --- |
 | `chainFamily` | 任意 | `periodic` | 无 | 至多 2 个连续格点 |
 
+### [无高阶压缩局域守恒量](no_higher_compressed_local_charges.zh.md)
+
+`NoHigherCompressedLocalCharges` · 待形式化
+
+对每个固定的范围上界，检验链长充分大时该上界内的所有压缩局域守恒量是否都能在相互作用范围内表示。
+
+$$
+W_{L,k}=\{J_L^\dagger A J_L:A\in\mathcal L_{L,k}\}.
+$$
+
+| 输入 | 单点自由度 | 边界 | 物理约束 | 相互作用范围 |
+| --- | --- | --- | --- | --- |
+| `chainFamily` | 任意 | 任意 | 任意 | 任意 |
+
 ### [无超出相互作用范围的局域守恒量](no_higher_local_charges.zh.md)
 
 `NoHigherLocalCharges` · Lean 声明：`periodic` [`NoHigherLocalCharges.periodic`](../../Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean)；`openFree` [`NoHigherLocalCharges.openFree`](../../Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean)

@@ -11,7 +11,7 @@
 | 对象 | 已登记 | 表述完整 | 已形式化 | 已有证明 | 已验收 |
 | --- | --- | --- | --- | --- | --- |
 | 模型 | 5 | 5 | 3 |  |  |
-| 判据 | 11 | 11 | 8 |  |  |
+| 判据 | 12 | 12 | 8 |  |  |
 | 预期结果 | 185 | 185 | 185 | 185 | 185 |
 | 模型之间的特化 | 9 | 9 | 9 | 9 | 9 |
 | 判据之间的关系 | 22 | 22 | 19 | 19 | 19 |
@@ -35,6 +35,7 @@
 
 - [对易压缩局域守恒量层级](catalog/criteria/compressed_local_conserved_quantity_hierarchy.zh.md)（`CompressedLocalConservedQuantityHierarchy`）
 - [范围三和四的受限 Reshetikhin 条件](catalog/criteria/constrained_reshetikhin_condition.zh.md)（`ConstrainedReshetikhinCondition`）
+- [无高阶压缩局域守恒量](catalog/criteria/no_higher_compressed_local_charges.zh.md)（`NoHigherCompressedLocalCharges`）
 - [任意多个彼此对易的准局域守恒量](catalog/criteria/quasilocal_hierarchy.zh.md)（`QuasilocalHierarchy`）
 
 ### 待形式化的关系
@@ -78,6 +79,7 @@
 | 判据 | ID | 各边界的 Lean 声明 |
 | --- | --- | --- |
 | [Hokkyo 不可积性判据](catalog/criteria/hokkyo_nonintegrability.zh.md) | `HokkyoNonintegrability` | `periodic` [`HokkyoNonintegrability.criterion`](Lean4QIntegrability/Criteria/HokkyoNonintegrability/Basic.lean) |
+| [无高阶压缩局域守恒量](catalog/criteria/no_higher_compressed_local_charges.zh.md) | `NoHigherCompressedLocalCharges` | 待形式化 |
 | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md) | `NoHigherLocalCharges` | `periodic` [`NoHigherLocalCharges.periodic`](Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean)；`openFree` [`NoHigherLocalCharges.openFree`](Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean) |
 
 ## 预期结果

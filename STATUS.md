@@ -11,7 +11,7 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 | Object | Registered | Fully stated | Formalized | Proved | Verified |
 | --- | --- | --- | --- | --- | --- |
 | Models | 5 | 5 | 3 |  |  |
-| Criteria | 11 | 11 | 8 |  |  |
+| Criteria | 12 | 12 | 8 |  |  |
 | Expected results | 185 | 185 | 185 | 185 | 185 |
 | Model specializations | 9 | 9 | 9 | 9 | 9 |
 | Criterion relations | 22 | 22 | 19 | 19 | 19 |
@@ -35,6 +35,7 @@ These criteria have complete specifications and await Lean declarations. [Submit
 
 - [Hierarchy of commuting compressed local conserved quantities](catalog/criteria/compressed_local_conserved_quantity_hierarchy.md) (`CompressedLocalConservedQuantityHierarchy`)
 - [Constrained Reshetikhin condition for ranges three and four](catalog/criteria/constrained_reshetikhin_condition.md) (`ConstrainedReshetikhinCondition`)
+- [Absence of compressed local conserved quantities beyond the interaction range](catalog/criteria/no_higher_compressed_local_charges.md) (`NoHigherCompressedLocalCharges`)
 - [Arbitrarily many commuting quasilocal conserved quantities](catalog/criteria/quasilocal_hierarchy.md) (`QuasilocalHierarchy`)
 
 ### Relations awaiting formalization
@@ -78,6 +79,7 @@ A criterion specifies its scope and condition. Its label records whether the lit
 | Criterion | ID | Lean declaration by boundary |
 | --- | --- | --- |
 | [Hokkyo nonintegrability criterion](catalog/criteria/hokkyo_nonintegrability.md) | `HokkyoNonintegrability` | `periodic` [`HokkyoNonintegrability.criterion`](Lean4QIntegrability/Criteria/HokkyoNonintegrability/Basic.lean) |
+| [Absence of compressed local conserved quantities beyond the interaction range](catalog/criteria/no_higher_compressed_local_charges.md) | `NoHigherCompressedLocalCharges` | Awaiting formalization |
 | [Absence of local conserved quantities beyond the interaction range](catalog/criteria/no_higher_local_charges.md) | `NoHigherLocalCharges` | `periodic` [`NoHigherLocalCharges.periodic`](Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean); `openFree` [`NoHigherLocalCharges.openFree`](Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean) |
 
 ## Expected results
