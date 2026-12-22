@@ -98,19 +98,17 @@ For $q\in\mathcal A_r$ the corrected candidate is $Q_L(h,q)=K_L(h)+D_L(q)$. Neit
 | Physical constraint | Nearest-neighbor blockade, including the closing bond |
 | Interaction range | At most 4 consecutive sites |
 
-1. The allowed positive sizes are unbounded, $\forall M\in\mathbb N,\ \exists L\in S,\ L\ge M$.
-2. Every $H_L$ with $L\in S$ is self-adjoint.
-3. $\mathcal R(H)\ne\varnothing$. At least one of the two forms represents the family on every allowed ring of length at least $2r$ for its range $r$.
+1. The allowed positive sizes are unbounded, $\forall M\in\mathbb N,\ \exists L\in S,\ L\ge M$. The criterion tests the given chain family $H$ directly. It need not arise from a single parameter choice in a prescribed model.
+2. For every $L\in S$, $H_L$ is self-adjoint and satisfies the four-site bound $H_L\in\mathcal L^{\mathrm{phys}}_{L,4}$ in the compressed local space (`compressedLocalSpace`).
+3. $\mathcal R(H)\ne\varnothing$. The same pair $(r,h)$ represents the family on every allowed ring with $L\ge2r$. For $L<2r$, the four-site bound in item 2 still applies, with no requirement that $H_L$ be a sum of translates of a density.
 
 ## Test cases
 
-Write $e_j$ for a physical basis vector with its only excitation at $j$, and put $U=i(XY-YX)/2$ on two sites.
-
 | Case | Expected result |
 | --- | --- |
-| $r=3,\ h=PXP,\ L\ge6$. Try $q=-U\otimes I$. | This correction is inadmissible. It can change two sites, whereas a word in $\mathcal A_3$ can change at most one. Indeed $\mathcal C_L([h_j,h_{j+1}])=\mathcal C_L(U_{j+1})$ and $[h_j,h_{j+2}]=0$. Summing the proposed correction would cancel $K_L(h)$ and give the zero candidate in $\mathcal D_{L,3}$. |
-| $r=3,\ L\ge6,\ q\in\mathcal A_3$. Test the matrix element from $e_1$ to $e_0$. | $\langle e_0\rvert K_L(h)\lvert e_1\rangle=\langle e_0\rvert Q_L(h,q)\lvert e_1\rangle=h_{12}^2$. Only successive flips through the vacuum contribute. Every member of $\mathcal D_{L,3}$ has zero there. |
-| $r=4,\ L\ge8,\ q\in\mathcal A_4$. Test the matrix element from $e_2$ to $e_0$. | $\langle e_0\rvert K_L(h)\lvert e_2\rangle=\langle e_0\rvert Q_L(h,q)\lvert e_2\rangle=g_{23}^2+(h_{12}+2g_{12})^2-(h_{12}+g_{12})^2$. The intermediate states are $e_1$, the vacuum and the state excited at both ends of the move, respectively. Every member of $\mathcal D_{L,4}$ changes sites only within an adjacent pair per term, so a nonzero entry certifies $K_L(h)\notin\mathcal D_{L,4}$ on that ring. |
+| $r=3,\ h=PXP,\ L\ge6$. Let $U=i(XY-YX)/2$ on two sites. Is $q=-U\otimes I$ an admissible correction, and what does it do to $K_L(h)$? | This correction is inadmissible. It can change two sites, whereas a word in $\mathcal A_3$ can change at most one. Indeed $\mathcal C_L([h_j,h_{j+1}])=\mathcal C_L(U_{j+1})$ and $[h_j,h_{j+2}]=0$. Summing the proposed correction would cancel $K_L(h)$ and give the zero candidate in $\mathcal D_{L,3}$. |
+| $r=3,\ L\ge6,\ q\in\mathcal A_3$. Let $e_j$ be the physical basis vector with its only excitation at site $j$. Compute the matrix elements of $K_L(h)$ and $Q_L(h,q)$ from $e_1$ to $e_0$. | $\langle e_0\rvert K_L(h)\lvert e_1\rangle=\langle e_0\rvert Q_L(h,q)\lvert e_1\rangle=h_{12}^2$. Only successive flips through the vacuum contribute. Every member of $\mathcal D_{L,3}$ has zero there. |
+| $r=4,\ L\ge8,\ q\in\mathcal A_4$. Let $e_j$ be the physical basis vector with its only excitation at site $j$. Compute the matrix elements of $K_L(h)$ and $Q_L(h,q)$ from $e_2$ to $e_0$. | $\langle e_0\rvert K_L(h)\lvert e_2\rangle=\langle e_0\rvert Q_L(h,q)\lvert e_2\rangle=g_{23}^2+(h_{12}+2g_{12})^2-(h_{12}+g_{12})^2$. The intermediate states are $e_1$, the vacuum and the state excited at both ends of the move, respectively. Every member of $\mathcal D_{L,4}$ changes sites only within an adjacent pair per term, so a nonzero entry certifies $K_L(h)\notin\mathcal D_{L,4}$ on that ring. |
 
 ## Sources and rationale
 

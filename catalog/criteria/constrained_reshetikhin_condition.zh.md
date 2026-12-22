@@ -98,19 +98,17 @@ $$
 | 物理约束 | 最近邻阻塞，包括首尾相接的键 |
 | 相互作用范围 | 至多 4 个连续格点 |
 
-1. 允许的正链长无上界，即 $\forall M\in\mathbb N,\ \exists L\in S,\ L\ge M$。
-2. 对每个 $L\in S$，$H_L$ 都自伴。
-3. $\mathcal R(H)\ne\varnothing$。存在一个范围 $r$ 和一份固定的代表密度，适用于所有链长至少为 $2r$ 的允许周期环。
+1. 允许的正链长无上界，即 $\forall M\in\mathbb N,\ \exists L\in S,\ L\ge M$。判据直接检验给定的链族 $H$，无须由某个预先指定的模型取一组固定参数生成该链族。
+2. 对每个 $L\in S$，$H_L$ 都自伴，并满足压缩局域空间（`compressedLocalSpace`）中的四格上界 $H_L\in\mathcal L^{\mathrm{phys}}_{L,4}$。
+3. $\mathcal R(H)\ne\varnothing$。同一对 $(r,h)$ 须代表所有 $L\ge2r$ 的允许周期环上的哈密顿量。对 $L<2r$ 的允许环，仍要求满足第 2 项的四格上界，无须将 $H_L$ 写成密度平移和。
 
 ## 测试用例
 
-用 $e_j$ 表示只在格点 $j$ 有激发的物理基矢，令两格算符 $U=i(XY-YX)/2$。
-
 | 情形 | 预期 |
 | --- | --- |
-| $r=3,\ h=PXP,\ L\ge6$，尝试 $q=-U\otimes I$。 | 此修正项不允许。它能改变两个格点，而 $\mathcal A_3$ 中的串至多改变一个格点。此时 $\mathcal C_L([h_j,h_{j+1}])=\mathcal C_L(U_{j+1})$，且 $[h_j,h_{j+2}]=0$。将所提修正项求和会抵消 $K_L(h)$，得到属于 $\mathcal D_{L,3}$ 的零候选算符。 |
-| $r=3,\ L\ge6,\ q\in\mathcal A_3$，检验从 $e_1$ 到 $e_0$ 的矩阵元。 | $\langle e_0\rvert K_L(h)\lvert e_1\rangle=\langle e_0\rvert Q_L(h,q)\lvert e_1\rangle=h_{12}^2$。只有经过真空态的连续两次翻转有贡献。$\mathcal D_{L,3}$ 中每个算符的此矩阵元均为零。 |
-| $r=4,\ L\ge8,\ q\in\mathcal A_4$，检验从 $e_2$ 到 $e_0$ 的矩阵元。 | $\langle e_0\rvert K_L(h)\lvert e_2\rangle=\langle e_0\rvert Q_L(h,q)\lvert e_2\rangle=g_{23}^2+(h_{12}+2g_{12})^2-(h_{12}+g_{12})^2$。三个中间态依次为 $e_1$、真空态及起点与终点均激发的态。$\mathcal D_{L,4}$ 中每项只可能改变一对相邻格点之内的状态，故该矩阵元非零足以在此环上验证 $K_L(h)\notin\mathcal D_{L,4}$。 |
+| $r=3,\ h=PXP,\ L\ge6$，令两格算符 $U=i(XY-YX)/2$。允许以 $q=-U\otimes I$ 作修正密度吗？它对 $K_L(h)$ 有什么作用？ | 此修正项不允许。它能改变两个格点，而 $\mathcal A_3$ 中的串至多改变一个格点。此时 $\mathcal C_L([h_j,h_{j+1}])=\mathcal C_L(U_{j+1})$，且 $[h_j,h_{j+2}]=0$。将所提修正项求和会抵消 $K_L(h)$，得到属于 $\mathcal D_{L,3}$ 的零候选算符。 |
+| $r=3,\ L\ge6,\ q\in\mathcal A_3$，用 $e_j$ 表示只在格点 $j$ 有激发的物理基矢。计算 $K_L(h)$ 和 $Q_L(h,q)$ 从 $e_1$ 到 $e_0$ 的矩阵元。 | $\langle e_0\rvert K_L(h)\lvert e_1\rangle=\langle e_0\rvert Q_L(h,q)\lvert e_1\rangle=h_{12}^2$。只有经过真空态的连续两次翻转有贡献。$\mathcal D_{L,3}$ 中每个算符的此矩阵元均为零。 |
+| $r=4,\ L\ge8,\ q\in\mathcal A_4$，用 $e_j$ 表示只在格点 $j$ 有激发的物理基矢。计算 $K_L(h)$ 和 $Q_L(h,q)$ 从 $e_2$ 到 $e_0$ 的矩阵元。 | $\langle e_0\rvert K_L(h)\lvert e_2\rangle=\langle e_0\rvert Q_L(h,q)\lvert e_2\rangle=g_{23}^2+(h_{12}+2g_{12})^2-(h_{12}+g_{12})^2$。三个中间态依次为 $e_1$、真空态及起点与终点均激发的态。$\mathcal D_{L,4}$ 中每项只可能改变一对相邻格点之内的状态，故该矩阵元非零足以在此环上验证 $K_L(h)\notin\mathcal D_{L,4}$。 |
 
 ## 来源与依据
 
