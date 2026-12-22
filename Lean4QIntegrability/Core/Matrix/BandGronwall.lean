@@ -21,7 +21,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ℕ}
 variable {P : Fin n → Matrix ι ι ℂ} {A : ℝ → Matrix ι ι ℂ}
 variable {x : ℝ → EuclideanSpace ℂ ι} {B K s t₀ : ℝ}
 
-local notation "T" => Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι)
+local notation (name := gronwallAction) "T" => Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι)
 
 private theorem real_smul_action (M : Matrix ι ι ℂ) (r : ℝ) (z : EuclideanSpace ℂ ι) :
     T (r • M) z = r • T M z := by

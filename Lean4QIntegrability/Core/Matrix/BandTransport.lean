@@ -18,7 +18,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ℕ}
 variable {P : Fin n → Matrix ι ι ℂ} {C a s B t₀ : ℝ}
 variable {A V : ℝ → Matrix ι ι ℂ}
 
-local notation "T" => Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι)
+local notation (name := bandTransportAction) "T" => Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι)
 
 private theorem reverse_time (hs : s ∈ Icc 0 B) :
     MapsTo (fun u => s - u) (Icc 0 s) (Icc 0 B) :=

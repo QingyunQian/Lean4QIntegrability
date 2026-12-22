@@ -16,25 +16,25 @@ namespace Lean4QIntegrability.MatrixPath
 
 variable {n : ℕ} {C a t : ℝ}
 
-private noncomputable def moment (a : ℝ) (d : ℕ) : ℝ :=
+private noncomputable def distanceMoment (a : ℝ) (d : ℕ) : ℝ :=
   ((d : ℝ) + d ^ 2) * Real.exp (-(a / 2) * d)
 
-private theorem moment_nonneg (a : ℝ) (d : ℕ) : 0 ≤ moment a d := by
-  unfold moment
+private theorem moment_nonneg (a : ℝ) (d : ℕ) : 0 ≤ distanceMoment a d := by
+  unfold distanceMoment
   positivity
 
-private theorem moment_summable (ha : 0 < a) : Summable (moment a) := by
+private theorem moment_summable (ha : 0 < a) : Summable (distanceMoment a) := by
   have h : 0 < a / 2 := by positivity
-  unfold moment
+  unfold distanceMoment
   simpa only [add_mul, pow_one] using
     (Real.summable_pow_mul_exp_neg_nat_mul 1 h).add
       (Real.summable_pow_mul_exp_neg_nat_mul 2 h)
 
 private theorem sum_dist_le (ha : 0 < a) (i : Fin n) :
-    (∑ j : Fin n, moment a (Nat.dist i.val j.val)) ≤ 2 * ∑' d, moment a d := by
+    (∑ j : Fin n, distanceMoment a (Nat.dist i.val j.val)) ≤ 2 * ∑' d, distanceMoment a d := by
   let f := fun j : Fin n => Nat.dist i.val j.val
   have part (s : Finset (Fin n)) (hinj : Set.InjOn f ↑s) :
-      ∑ j ∈ s, moment a (f j) ≤ ∑' d, moment a d := by
+      ∑ j ∈ s, distanceMoment a (f j) ≤ ∑' d, distanceMoment a d := by
     rw [← Finset.sum_image hinj]
     exact (moment_summable ha).sum_le_tsum _ (fun _ _ => moment_nonneg _ _)
   rw [← Finset.sum_filter_add_sum_filter_not _ (fun j : Fin n => j.val ≤ i.val), two_mul]
@@ -101,19 +101,19 @@ private theorem term_bound (hC : 0 ≤ C) (ht : 0 ≤ t) (small : t ≤ a / 2)
     (i j : ℕ) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     |Real.exp (t * ((i : ℝ) - j)) - 1| *
       (C * (1 + (i : ℝ) + j) * Real.exp (-a * Nat.dist i j)) * x * y ≤
-      C * t * (moment a (Nat.dist i j) * ((1 + (i : ℝ)) * x ^ 2 + (1 + (j : ℝ)) * y ^ 2)) := by
+      C * t * (distanceMoment a (Nat.dist i j) * ((1 + (i : ℝ)) * x ^ 2 + (1 + (j : ℝ)) * y ^ 2)) := by
   have first := mul_le_mul_of_nonneg_right (exp_delta_decay (i := i) (j := j) ht small)
     (by positivity : 0 ≤ C * (1 + (i : ℝ) + j) * x * y)
   have second := mul_le_mul_of_nonneg_left (two_labels i j x y)
     (by positivity : 0 ≤ C * t * Nat.dist i j * Real.exp (-(a / 2) * Nat.dist i j))
-  unfold moment
+  unfold distanceMoment
   linarith only [first, second]
 
 private theorem sum_moments (ha : 0 < a) (d : Fin n → ℝ) (hd : ∀ i, 0 ≤ d i) :
-    ∑ i, ∑ j, moment a (Nat.dist i.val j.val) * (d i + d j) ≤
-      4 * (∑' r, moment a r) * (∑ i, d i) := by
-  let f := fun i j : Fin n => moment a (Nat.dist i.val j.val)
-  have left : ∑ i, ∑ j, f i j * d i ≤ (2 * ∑' r, moment a r) * (∑ i, d i) := by
+    ∑ i, ∑ j, distanceMoment a (Nat.dist i.val j.val) * (d i + d j) ≤
+      4 * (∑' r, distanceMoment a r) * (∑ i, d i) := by
+  let f := fun i j : Fin n => distanceMoment a (Nat.dist i.val j.val)
+  have left : ∑ i, ∑ j, f i j * d i ≤ (2 * ∑' r, distanceMoment a r) * (∑ i, d i) := by
     rw [Finset.mul_sum]
     refine Finset.sum_le_sum fun i _ => ?_
     rw [← Finset.sum_mul]
@@ -127,12 +127,12 @@ private theorem sum_moments (ha : 0 < a) (d : Fin n → ℝ) (hd : ∀ i, 0 ≤ 
   linarith only [left]
 
 /-- A propagation rate independent of the number and ranks of the blocks. -/
-public noncomputable def bandFlowRate (C a : ℝ) : ℝ :=
+@[expose] public noncomputable def bandFlowRate (C a : ℝ) : ℝ :=
   4 * C * (∑' d : ℕ, ((d : ℝ) + d ^ 2) * Real.exp (-(a / 2) * d)) * max 1 (a / 2)
 
 public theorem bandFlowRate_nonneg (hC : 0 ≤ C) (a : ℝ) : 0 ≤ bandFlowRate C a := by
-  have hsum : 0 ≤ ∑' d, moment a d := tsum_nonneg (moment_nonneg a)
-  change 0 ≤ 4 * C * (∑' d, moment a d) * max 1 (a / 2)
+  have hsum : 0 ≤ ∑' d, distanceMoment a d := tsum_nonneg (moment_nonneg a)
+  change 0 ≤ 4 * C * (∑' d, distanceMoment a d) * max 1 (a / 2)
   positivity
 
 /-- Closed form of the exponential propagation rate. -/
@@ -173,7 +173,7 @@ public theorem bandFlowRate_sum_le (hC : 0 ≤ C) (ha : 0 < a) (ht : 0 ≤ t)
   refine first.trans ?_
   simp only [← Finset.mul_sum]
   apply (mul_le_mul_of_nonneg_left s (mul_nonneg hC ht)).trans
-  let k := 4 * C * (∑' r, moment a r)
+  let k := 4 * C * (∑' r, distanceMoment a r)
   have hk : 0 ≤ k := mul_nonneg (by positivity) (tsum_nonneg (moment_nonneg a))
   have h1 : k * t ≤ bandFlowRate C a :=
     mul_le_mul_of_nonneg_left (small.trans (le_max_right _ _)) hk

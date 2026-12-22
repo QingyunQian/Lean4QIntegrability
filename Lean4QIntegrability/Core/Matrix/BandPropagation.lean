@@ -14,7 +14,7 @@ open scoped Matrix.Norms.L2Operator
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ℕ}
 variable {P : Fin n → Matrix ι ι ℂ} {C a t : ℝ}
 
-local notation "T" => Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι)
+local notation (name := bandPropagationAction) "T" => Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι)
 
 private theorem real_adjoint (M : Matrix ι ι ℂ) (x y : EuclideanSpace ℂ ι) :
     inner ℝ (T M x) y = inner ℝ x (T (star M) y) := by
