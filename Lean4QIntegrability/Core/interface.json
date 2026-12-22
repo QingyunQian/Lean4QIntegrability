@@ -224,6 +224,18 @@
     "Lean4QIntegrability.Blockade.wordCoeff_totalOccupation_lie": "theorem 42fde813cc86a3f3",
     "Lean4QIntegrability.Blockade.wordCoeff_weightedOccupation_lie": "theorem 08e6a42886551670"
   },
+  "Lean4QIntegrability.Core.Blockade.WordPairAction": {
+    "Lean4QIntegrability.Blockade.atom_mul_occupation": "theorem 66d11f944ff64329",
+    "Lean4QIntegrability.Blockade.occupationPair_atom_lie": "theorem 1fa18803b43efc8d",
+    "Lean4QIntegrability.Blockade.occupation_atom_lie": "theorem 6dc24feb13089972",
+    "Lean4QIntegrability.Blockade.occupation_mul_atom": "theorem 42ddee25b7e494cc"
+  },
+  "Lean4QIntegrability.Core.Blockade.WordPairOccupation": {
+    "Lean4QIntegrability.Blockade.atomCoeff_occupationPair_lie": "theorem 490bd323fbe5ad48",
+    "Lean4QIntegrability.Blockade.wordCoeff_mul_occupation": "theorem f72847bfba333471",
+    "Lean4QIntegrability.Blockade.wordCoeff_occupationPair_lie": "theorem 7e5a07672d1afeef",
+    "Lean4QIntegrability.Blockade.wordCoeff_occupation_mul": "theorem df8f56558e7ff16a"
+  },
   "Lean4QIntegrability.Core.Catalog.Basic": {
     "Lean4QIntegrability.Claim": "structure d9eee7a0eefe172f",
     "Lean4QIntegrability.Claim.restrict": "theorem aeb4967b943c2332",

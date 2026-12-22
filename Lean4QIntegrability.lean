@@ -9,6 +9,8 @@ public import Lean4QIntegrability.Core.Blockade.Translation
 public import Lean4QIntegrability.Core.Blockade.WordCommutator
 public import Lean4QIntegrability.Core.Blockade.WordInterval
 public import Lean4QIntegrability.Core.Blockade.WordOccupation
+public import Lean4QIntegrability.Core.Blockade.WordPairAction
+public import Lean4QIntegrability.Core.Blockade.WordPairOccupation
 public import Lean4QIntegrability.Core.Catalog.NotApplicable
 public import Lean4QIntegrability.Core.Catalog.Relation
 public import Lean4QIntegrability.Core.Catalog.Scope
