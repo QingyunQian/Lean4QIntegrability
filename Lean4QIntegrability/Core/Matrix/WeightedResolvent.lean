@@ -33,6 +33,18 @@ private theorem segment_posDef (hA : A.PosDef) (hu : u ∈ Icc (0 : ℝ) 1) :
   exact (Matrix.PosDef.one.smul (sub_pos.mpr lt)).add_posSemidef
     (hA.posSemidef.smul hu.1)
 
+/-- The inverse is continuous up to each endpoint of the positive segment. -/
+theorem affineResolvent_continuousOn (hA : A.PosDef) :
+    ContinuousOn (affineResolvent A) (Icc (0 : ℝ) 1) := by
+  let M (u : ℝ) := (1 - u) • (1 : Matrix ι ι ℂ) + u • A
+  have eq : affineResolvent A = Ring.inverse ∘ M :=
+    funext fun u => Matrix.nonsing_inv_eq_ringInverse _
+  rw [eq]
+  intro u hu
+  have unit : IsUnit (M u) := (segment_posDef hA hu).isStrictlyPositive.isUnit
+  have inv : ContinuousAt Ring.inverse (M u) := NormedRing.inverse_continuousAt unit.unit
+  exact (inv.comp (show ContinuousAt M u by unfold M; fun_prop)).continuousWithinAt
+
 private theorem inv_mul {M : Matrix ι ι ℂ} (h : IsUnit M) : M⁻¹ * M = 1 :=
   Matrix.nonsing_inv_mul M ((Matrix.isUnit_iff_isUnit_det M).mp h)
 
