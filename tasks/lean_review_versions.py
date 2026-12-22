@@ -76,11 +76,28 @@ ARCHIVES.update({
     digest: (BASIS_REVIEW_COMMIT, {entry}) for entry, digest in BASIS_REVIEW_POLICIES.items()
 })
 
+# The last reports issued with the full-chain reviewer. The older per-object
+# policies above have the same archive layout, including subdomain receipts.
+FULL_CHAIN_COMMIT = "9a46e1403689bd72796f07b428de775a2259492b"
+FULL_CHAIN_POLICIES = {
+    ("regular_two_parameter_r_matrix", "periodic"): "187c5d22c6383b42be52baebf316db0a625a68aa33f5c5468a07bf2cbcd9b6d6",
+    ("spin_half_nearest_neighbor", "conditions/all"): "77e1d8230525a485e20d940a40872f9e79a0bbf6a6a4e1639382a50c07c659c5",
+    ("spin_one_nearest_neighbor", "conditions/freeSpins"): "c652aa6635d35d8090a1697c4a17fa47dd92cbe5c75667e43cea06a3d5d07c45",
+    ("spin_one_nearest_neighbor", "conditions/rankOneCommonProjector"): "c9d09c2fdef1917831232294da5abb8221c7f61d9a20b014a5db16c4ee47a0d7",
+    ("spin_one_nearest_neighbor", "conditions/rankOneNoCommonProjector"): "ce70d06f88b5701630a8ce3f8136bc4ea8ec0ed91fb087dcb0d91f1b780479df",
+    ("spin_one_nearest_neighbor", "openFree"): "51735b25a9617e965a4bdbdb3b47f80d369162cd43dd4bc9ffc5904bbcd268cf",
+    ("spin_one_nearest_neighbor", "periodic"): "5af9be7162fd423b32754c3ef98d5f2a7cccd8fdba1793f802f2a1c3f4c9455c",
+}
+ARCHIVES.update({
+    digest: (FULL_CHAIN_COMMIT, {entry}) for entry, digest in FULL_CHAIN_POLICIES.items()
+})
+PER_OBJECT_POLICIES = set(BASIS_REVIEW_POLICIES.values()) | set(FULL_CHAIN_POLICIES.values())
+
 
 def predates_subdomain_reviews(rules):
     from lean_review.pipeline import fingerprint
 
-    return rules is not None and fingerprint(rules) not in BASIS_REVIEW_POLICIES.values()
+    return rules is not None and fingerprint(rules) not in PER_OBJECT_POLICIES
 
 
 def published_pilot(name, boundary, work):
@@ -125,13 +142,21 @@ def check_target_files(root, name, selection, signed):
 
 
 def replay_pilot(root, name, boundary, work, base, seen, policy, approval_sha=None):
+    from catalog_paths import system_type
     from lean_review.evidence import upstream
+    from lean_review.packet import mapping
     from lean_review.pipeline import fingerprint
 
     expected = fingerprint(policy)
     require(expected in ARCHIVES, "Unknown archived Lean policy")
     commit, targets = ARCHIVES[expected]
     require((name, boundary) in targets, "Target outside archived Lean policy")
+    # Archived reviewers predate the system field. Do not let a change of
+    # family acquire the old declaration's approval, even for a subdomain.
+    require(
+        system_type(mapping(name), name) == "ChainFamily",
+        f"{name}: archived review is only valid for ChainFamily",
+    )
     upstream(name)
     with tempfile.TemporaryDirectory(prefix="lean-review-v4-") as tmp:
         tree = Path(tmp)
@@ -152,7 +177,7 @@ def replay_pilot(root, name, boundary, work, base, seen, policy, approval_sha=No
         # the archived command line still imports them. They come from the same commit.
         # So does this table: the one of today lists the report, and the archived
         # command line would hand it on to an archive once more.
-        if (name, boundary) in BASIS_REVIEW_POLICIES and expected == BASIS_REVIEW_POLICIES[name, boundary]:
+        if expected in PER_OBJECT_POLICIES:
             check_target_files(root, name, boundary, policy)
             # Restore the complete historical reviewer, including target discovery.
             # A subdomain manifest lists the check file but not its enclosing model tables.

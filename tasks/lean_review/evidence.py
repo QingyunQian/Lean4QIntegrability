@@ -10,6 +10,7 @@ from model_review.gate import check_one
 from model_review.runner import execute
 from model_review.storage import read
 
+from . import physical
 from .packet import ROOT, TARGETS, document_path
 
 
@@ -75,6 +76,9 @@ def matrices(report, blind, aliases, *, boundary="periodic", replay=True, extra=
         else:
             outputs = recorded
         third = execute(blind["code"], request)
+        if report.get("basis") == "blockade":
+            for output in [*outputs, third]:
+                physical.check_basis(original["n"], output["basis"])
         comparisons = [
             compare(case, [outputs[0], outputs[1]]),
             compare(case, [outputs[0], third]),

@@ -43,7 +43,8 @@ import json
 
 from model_review.evaluate import require
 
-from ...checks import basis_string, entry_term, prove, scalar, site_basis
+from ... import physical
+from ...checks import basis_label, entry_term, prove, scalar, site_basis
 from ...controls import each, patch_definition, patches
 from ...packet import declaration, mapping, module_source
 from ...pipeline import one_site_row, one_site_rows, proof_plan
@@ -93,13 +94,29 @@ def reference_entry(name, boundary):
 
 
 def reference_prompt(name, blocks, boundary):
-    located = reference_entry(name, boundary)
     dim, catalog = site_basis(name)
     basis = (
         "Character i of a basis string is the state of site i, counted from 0. "
         "In <r|H|c> the string r is the row and c the column. "
         f"Use the ordered on-site basis in this specification:\n{catalog}\n"
     )
+    if physical.blockade(name, boundary):
+        positions = "\n".join(
+            f"model_entry_{i}: n={n}, row={row}, column={col}"
+            for i, (n, row, col) in enumerate(physical.entries(name, boundary), 1)
+        )
+        return (
+            "You are an independent reference author. Use only the specification and "
+            "type information below. No tools. Return only a JSON object with "
+            "allowed_sizes, rationale and one field for each matrix entry listed below. "
+            "Derive each entry of the compressed Hamiltonian on this periodic chain for "
+            "all real parameters. Each model_entry_i is a single-line Lean term of type "
+            "Parameters → ℂ beginning 'fun (p : Parameters) =>'. Use explicit complex casts. "
+            "The fields are " + settings(name, boundary).FIELD_TYPES + ".\n"
+            + basis + positions + "\n\n## Hamiltonian\n\n" + blocks["Hamiltonian"]
+            + "\n\n## Physical constraint\n\n" + blocks["Physical constraint"]
+        )
+    located = reference_entry(name, boundary)
     if located is not None:
         n, row, column = located
         return (
@@ -194,13 +211,18 @@ def preflight(name, boundary):
         f"{name}/{boundary}: CASES has no row for the blind control {table.BLIND_CONTROL}",
     )
     dim, _ = site_basis(name)
+    sizes = physical.probe_sizes(name, boundary)
     for variant, (request, row, column, _, _) in cases.items():
         require(
             request["boundary"] == boundary,
             f"{name}/{boundary}: the case of {variant} is on another boundary",
         )
         require(
-            all(basis_string(label, request["n"], dim) for label in (row, column)),
+            type(request["n"]) is int and request["n"] in sizes,
+            f"{name}/{boundary}: invalid probe size in the case of {variant}",
+        )
+        require(
+            all(basis_label(name, boundary, label, request["n"], dim) for label in (row, column)),
             f"{name}/{boundary}: invalid basis string in the case of {variant}",
         )
     assigned = {
@@ -221,7 +243,8 @@ def entry_source(name, req, row, col, expected, rejected=None):
     spec = mapping(name)
     # An entry is stated on the declaration that the model registers for the boundary.
     require(
-        boundary in spec.get("boundaries", ()) and type(n) is int and n in (1, 2, 3),
+        boundary in spec.get("boundaries", ()) and type(n) is int
+        and n in physical.probe_sizes(name, boundary),
         "Invalid probe size/boundary",
     )
     pars = settings(name, boundary).parameters(req)
@@ -279,13 +302,21 @@ def controls(name, boundary):
 
 def reveal(name, material, boundary):
     table = settings(name, boundary)
+    sizes = "at most three"
+    constraint = ""
+    if physical.blockade(name, boundary):
+        sizes = "six, seven or eight"
+        constraint = (
+            "Use only physical basis labels, with no adjacent ones even across the "
+            "closing bond. The column is the input. "
+        )
     material["probe_protocol"] = (
-        "Give a new integer input at an allowed size of at most three sites, with the "
+        f"Give a new integer input at an allowed size of {sizes} sites, with the "
         "original protocol keys "
         + ", ".join(table.FIELDS)
         + ". For a site profile supply an array of length n. State row and column as "
         f"strings of n site labels, each a digit from 0 to {site_basis(name)[0] - 1}. "
-        "Give the matrix entry as an integer, or as [real part, "
+        + constraint + "Give the matrix entry as an integer, or as [real part, "
         "imaginary part] with integer parts when it is not real. Choose the size and the "
         "entry so that the terms that the published test rows constrain least contribute "
         "to it."

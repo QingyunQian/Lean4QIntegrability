@@ -19,8 +19,8 @@ from model_review.packet import digest
 from model_review.signatures import authenticated, canonical
 from model_review.storage import read, save
 
-from . import registry, sessions
-from .checks import basis_string, prove, site_basis
+from . import physical, registry, sessions
+from .checks import basis_label, prove, site_basis
 from .controls import each, patches
 from .discrepancy import REFUTED, finding, settle
 from .packet import ROOT
@@ -56,23 +56,24 @@ def number(value):
 def entry_fault(name, found, boundary):
     """Why an object names no matrix entry on this boundary, or None when it names one.
 
-    The input is a request of the probe protocol: n, boundary and parameters, at one
-    to three sites. The row and the column are basis strings of length n.
+    The input names a size of the probe protocol, a boundary and parameters.
+    The row and the column are physical basis strings of length n.
     """
     request = found.get("input")
     if not isinstance(request, dict) or set(request) != {"n", "boundary", "parameters"}:
         return "input is an object with n, boundary and parameters"
     n = request["n"]
-    if type(n) is not int or not 1 <= n <= 3:
-        return "n is an integer from 1 to 3"
+    sizes = physical.probe_sizes(name, boundary)
+    if type(n) is not int or n not in sizes:
+        return f"n is an integer from {min(sizes)} to {max(sizes)}"
     if request["boundary"] != boundary:
         return f"the input is on the boundary {boundary} under review"
     if not isinstance(request["parameters"], dict):
         return "parameters is an object"
     dim, _ = site_basis(name)
     for key in ("row", "column"):
-        if not basis_string(found.get(key), n, dim):
-            return f"{key} is a string of {n} digits from 0 to {dim - 1}"
+        if not basis_label(name, boundary, found.get(key), n, dim):
+            return f"{key} is a string of {n} digits from 0 to {dim - 1} in the physical basis"
     return None
 
 

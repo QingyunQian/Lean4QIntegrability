@@ -9,8 +9,8 @@ import math
 
 from model_review.evaluate import require, scalar
 
-from . import registry
-from .checks import basis_string, prove, site_basis
+from . import physical, registry
+from .checks import basis_label, prove, site_basis
 from .evidence import matrices
 
 CONFIRMED, REFUTED, UNVERIFIED = "confirmed", "refuted", "unverified"
@@ -93,7 +93,9 @@ def claim(name, check, boundary):
         return None, f"The discrepancy is not on the registered boundary {boundary}."
     row, column = found.get("row"), found.get("column")
     dim, _ = site_basis(name)
-    if not all(basis_string(x, request["n"], dim) for x in (row, column)):
+    if request["n"] not in physical.probe_sizes(name, boundary):
+        return None, "The discrepancy is outside the reviewed probe sizes."
+    if not all(basis_label(name, boundary, x, request["n"], dim) for x in (row, column)):
         return None, "The discrepancy needs a row and a column as basis strings."
     return (request, row, column, found.get("registered")), None
 
