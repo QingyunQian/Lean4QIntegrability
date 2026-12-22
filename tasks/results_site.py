@@ -23,6 +23,7 @@ from pathlib import Path
 
 import scoped
 import status
+from catalog_markdown import hypotheses
 from expected_results import EVIDENCE
 from explain import Survey
 from relations import whole_targets
@@ -84,9 +85,6 @@ SPECIALIZATION_FIELDS = (
 )
 # The page a reader is sent to in order to register a result.
 GUIDE = "tasks/registry/README.md"
-# The section of a theorem document that numbers the extra hypotheses of a relation,
-# as catalog/knowledge/README.md asks for it.  The key says whether the page is Chinese.
-HYPOTHESES = {False: "Hypotheses", True: "前提"}
 
 
 def localized(path, language):
@@ -181,16 +179,14 @@ def hypotheses_text(document):
     """The Markdown of the section of a theorem document that lists its extra hypotheses.
 
     A document without the section gives "", and the page then only says that the
-    relation needs extra hypotheses and links the document.
+    relation needs extra hypotheses and links the document.  The check of the knowledge
+    base reads the section with the same function, and refuses such a document.
     """
     if not document:
         return ""
     lines = list(status.visible_lines((status.ROOT / document).read_text()))
-    title = HYPOTHESES[document.endswith(".zh.md")]
-    for _, name, body in status.sections(lines):
-        if name == title:
-            return "\n".join(body).strip()
-    return ""
+    stated = hypotheses(lines, chinese=document.endswith(".zh.md"))
+    return stated[0].text if len(stated) == 1 else ""
 
 
 def condition_text(entry, chinese):

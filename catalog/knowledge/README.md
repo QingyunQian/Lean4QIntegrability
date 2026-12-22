@@ -85,6 +85,8 @@ Two opposite `implies` statements identify only the sets where the criteria hold
 
 **Extra hypotheses.** Each must have a truth value for a given chain family. Combine them into one predicate of type `System → Prop` per boundary in the directory `Lean4QIntegrability/Criteria/<Criterion>/` of the criterion at the `from` end. Enter only declaration names in the table. Put parameter restrictions in the model subdomain. If the statement also requires another criterion to hold, write it as an ordinary theorem and omit `[relation]`.
 
+**The “Hypotheses” section of the document.** The results site shows this section when a reader opens a relation with extra hypotheses, and finds it by its title. Head it `## Hypotheses` in the English document and `## 前提` in the Chinese one, once in each. With extra hypotheses, list them as one numbered list, each item on a line of its own that opens with `1. `, `2. ` and so on. A paragraph may introduce the notation before the list and a remark may follow it. Without extra hypotheses, and for a cover, open the section with “There are no extra hypotheses.”, which is 「无额外前提。」 in Chinese. A remark may follow. Write formulas as `$...$` or `$$...$$`, and use no fenced code block in this section. The CI job `criterion-review` checks the section against `extra_hypotheses` in both languages.
+
 **The rationale lives in the document.** The “Sources and rationale” section states which of the following kinds of rationale applies.
 
 | Rationale | Evidence the document provides |

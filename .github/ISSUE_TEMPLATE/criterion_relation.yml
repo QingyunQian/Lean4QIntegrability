@@ -52,7 +52,7 @@ body:
     id: hypotheses
     attributes:
       label: 额外前提
-      description: 逐项编号列出，每项都要能对一个给定的链族判断真假，可使用 LaTeX。蕴含关系中，结论判据的适用范围比条件判据多出的要求也写在这里。没有时填“无”。覆盖没有额外前提，也填“无”。
+      description: 逐项编号列出，每项都要能对一个给定的链族判断真假，可使用 LaTeX。蕴含关系中，结论判据的适用范围比条件判据多出的要求也写在这里。没有时填“无”。覆盖没有额外前提，也填“无”。写成文档时，这一节的标题是「前提」，英文为 “Hypotheses”。
     validations:
       required: true
   - type: dropdown
