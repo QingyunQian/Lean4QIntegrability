@@ -315,6 +315,11 @@
     "Lean4QIntegrability.Locality.existsUnique_isInteractionRange": "theorem 02d5d4a896e29f2d",
     "Lean4QIntegrability.Locality.isInteractionRange_iff": "theorem 26575afbeed4419c"
   },
+  "Lean4QIntegrability.Core.Matrix.Cancellation": {
+    "Lean4QIntegrability.MatrixPath.splitPositive_eq_one_iff": "theorem 7e56b00d448564e0",
+    "Lean4QIntegrability.MatrixPath.splitPositive_inj": "theorem 5fe98ad1c0e55332",
+    "Lean4QIntegrability.MatrixPath.transportedLog_eq_zero_iff": "theorem c63444f00f9b1bfc"
+  },
   "Lean4QIntegrability.Core.Matrix.Evolution": {
     "Lean4QIntegrability.MatrixPath.Solves": "def 46328d8d8ee2a300",
     "Lean4QIntegrability.MatrixPath.Solves.continuousOn": "theorem 0652243b03bff2c5",
