@@ -6,6 +6,7 @@ public import Lean4QIntegrability.Core.Blockade.LocalityAdapter
 public import Lean4QIntegrability.Core.Blockade.Representative
 public import Lean4QIntegrability.Core.Blockade.Symmetry
 public import Lean4QIntegrability.Core.Blockade.Translation
+public import Lean4QIntegrability.Core.Blockade.WordInterval
 public import Lean4QIntegrability.Core.Catalog.NotApplicable
 public import Lean4QIntegrability.Core.Catalog.Relation
 public import Lean4QIntegrability.Core.Catalog.Scope
@@ -21,6 +22,7 @@ public import Lean4QIntegrability.Core.LocalCharge.Stability
 public import Lean4QIntegrability.Core.Physical.ChargeComparison
 public import Lean4QIntegrability.Core.Quasilocal.Charges
 public import Lean4QIntegrability.Core.Quasilocal.Preserving
+public import Lean4QIntegrability.Core.Quasilocal.Translation
 public import Lean4QIntegrability.Core.Spin.Pauli
 public import Lean4QIntegrability.Criteria.GeneralizedReshetikhinCondition.Examples
 public import Lean4QIntegrability.Criteria.HokkyoNonintegrability.Examples
