@@ -23,7 +23,7 @@ from check_models import (
     settings,
 )
 from catalog_markdown import HYPOTHESES, NO_EXTRA_HYPOTHESES, hypotheses, sections
-from catalog_paths import english_path, mappings, unbuilt
+from catalog_paths import english_path, mappings, system_type, unbuilt
 from expected_results import hint, read_file, registry_files
 from relations import (
     COVER_FIELDS,
@@ -695,6 +695,10 @@ def check_catalog(
         registration = (
             tomllib.loads(mapping.read_text(encoding="utf-8")) if mapping.exists() else {}
         )
+        try:
+            system_type(registration, mapping.name)
+        except ValueError as error:
+            yield mapping, 1, str(error)
         if scope.get("Boundary"):
             formal = registration.get("boundaries", {})
             for boundary in sorted(set(formal) - set(scope["Boundary"])):

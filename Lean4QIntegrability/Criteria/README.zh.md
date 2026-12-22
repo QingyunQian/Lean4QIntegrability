@@ -17,7 +17,7 @@
 | 标签、来源与依据 | 无，不写进 Lean |
 
 - 判据按边界逐一形式化。局域性依赖边界规定的连续区间，所以一个声明只对它登记的边界有效。设定表列出多种边界或填“任意”的判据，可以先完成一部分边界，其余边界列在状态页的「待形式化的边界」。
-- `System` 须与同一种边界上要配对的模型相同。边界为 `b` 的链使用 `ChainFamily b`，它携带单点维数、模型指定的正链长集合及各允许尺寸的哈密顿量。只适用于某个单点维数的判据在 `applicable` 中写明这一限制，例如 `H.dim = 2`。[链族](../Core/Lattice/Family.lean)
+- `System` 须与同一种边界上要配对的模型相同。对边界 `b`，`ChainFamily b` 携带单点维数、模型指定的正链长集合及各允许尺寸上作用于全链空间的哈密顿量。使用物理空间嵌入的判据接受 `PhysicalChainFamily b`，其中的哈密顿量作用在该物理空间上。只适用于某个单点维数的判据在 `applicable` 中写明这一限制，例如 `H.dim = 2`。[链族](../Core/Lattice/Family.lean)
 - 量词顺序要与自然语言表述的公式一致。例如“每个固定范围都有阈值”在 Lean 中须保留先取范围、再取阈值的顺序。
 - 判据文档有「测试用例」时，写完后逐行测试：在表中的每种情形下，Lean 谓词应给出预期的结论。能证明的情形可以写成 `example` 或小引理放在判据旁边。
 - 判据引用的术语定义在 `Core/` 中，由核心开发者维护。只有这条判据用到的定义放在判据旁边。关于判据的定理不属于判据本身，放进 `Knowledge/`，例如证明判别条件的路线，或两条判据之间的不相容。
@@ -34,6 +34,8 @@ description = "For each fixed range, every conserved sum of local densities at a
 [boundaries]
 periodic = "NoLocalCharges.criterion"
 ```
+
+可选的顶层字段 `system` 适用于 `[boundaries]` 的每一行。类型为 `Criterion (PhysicalChainFamily b)` 的判据，在第一个表之前写 `system = "PhysicalChainFamily"`。像上例那样省略时，默认采用 `system = "ChainFamily"`。在给定边界上，生成器要求一条关系中的全部判据和限定其作用域的模型使用同一系统类型。每一对模型与判据都要通过同样的检查，包括推论中的配对。
 
 `[boundaries]` 把边界 ID 映射到判据在这种边界上的 Lean 声明，每种已形式化的边界占一行。设定表列出了边界时，这里只能登记其中的边界。预期结果只在模型和判据都登记了它的边界时生成命题，另一种边界的声明不会被拿来代替。
 

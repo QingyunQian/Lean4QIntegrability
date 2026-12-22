@@ -57,6 +57,7 @@ boundary = "periodic"
 general = "Demo.generic"
 """
 RESTRICTED = "(Model.restrictSizes Demo.periodic Demo.staggeredSizes)"
+PHYSICAL = 'system = "PhysicalChainFamily"\n'
 
 
 class SizeSetTests(unittest.TestCase):
@@ -189,6 +190,21 @@ class SizeSetTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "invalid Lean identifier"):
             generate.catalog("models", self.root)
+
+    def test_physical_sizes_cannot_use_the_ordinary_chain_restriction(self):
+        (self.root / "catalog/models/demo.toml").write_text(PHYSICAL + MODEL)
+        with self.assertRaisesRegex(ValueError, r"demo.toml.*\[sizes\].*Model.restrictSizes"):
+            generate.targets(self.root)
+
+    def test_cross_system_specialization_is_refused_even_with_a_parameter_map(self):
+        other = MODEL.split("[sizes]")[0].replace("Demo", "Other")
+        (self.root / "catalog/models/other.toml").write_text(PHYSICAL + other)
+        self.register(
+            SPECIALIZATION.replace("Demo.generic", "Other.generic")
+            + 'map = "f"\nmap_lean = {module = "Lib.Maps", declaration = "Demo.f"}\n'
+        )
+        with self.assertRaisesRegex(ValueError, "Demo .*ChainFamily .*Other .*PhysicalChainFamily"):
+            generate.relations(self.root)
 
 
 class ProofGraphTests(unittest.TestCase):
@@ -365,6 +381,63 @@ class ScopeTrialTests(unittest.TestCase):
             f'[relation.domain]\nkind = "model"\nmodel = "Demo"\ncondition = "{region}"\n'
             f'boundaries = ["{boundary}"]\n'
         )
+
+    def physical(self, *criteria, model=False):
+        if model:
+            self.model.write_text(PHYSICAL + self.model.read_text().split("[sizes]")[0])
+        for key in criteria:
+            path = self.root / f"catalog/criteria/{key}.toml"
+            path.write_text(PHYSICAL + path.read_text())
+
+    def test_ordinary_chain_is_the_default_and_unknown_systems_are_rejected(self):
+        self.register(self.result("A"))
+        before = generate.render(self.root)
+        self.model.write_text('system = "ChainFamily"\n' + self.model.read_text())
+        self.assertEqual(before, generate.render(self.root))
+        for system in ('"BlockadeFamily"', '"PhysicalChainFamily .periodic"', '["ChainFamily"]'):
+            with self.subTest(system=system):
+                self.model.write_text(f"system = {system}\n" + MODEL)
+                with self.assertRaisesRegex(ValueError, "demo.toml.*system"):
+                    generate.targets(self.root)
+
+    def test_cross_system_claims_require_an_explicit_common_view(self):
+        self.physical("A")
+        for expectation in ("holds", "fails", "not_applicable"):
+            with self.subTest(expectation=expectation):
+                self.register(self.result("A", expectation))
+                with self.assertRaisesRegex(
+                    ValueError, r"Demo \(ChainFamily \.periodic\).*A \(PhysicalChainFamily \.periodic\)"
+                ):
+                    generate.targets(self.root)
+
+    def test_mixed_systems_in_a_relation_or_its_domain_are_rejected(self):
+        self.physical("B")
+        self.relation("AB", "excludes", "A", "B")
+        with self.assertRaisesRegex(ValueError, "A .*ChainFamily .*B .*PhysicalChainFamily"):
+            generate.relations(self.root)
+        self.physical("A")
+        self.relation("AB", "same_scope", "A", "B", condition="generic")
+        with self.assertRaisesRegex(ValueError, "B .*PhysicalChainFamily .*Demo .*ChainFamily"):
+            generate.relations(self.root)
+        self.physical(model=True)
+        self.cover()
+        with self.assertRaisesRegex(ValueError, "C .*ChainFamily .*Demo .*PhysicalChainFamily"):
+            generate.relations(self.root)
+
+    def test_physical_exclusion_composes_only_with_applicability(self):
+        self.physical("A", "B", model=True)
+        source, goal = "Demo_A_periodic_generic", "Demo_B_periodic_generic"
+        self.register(self.result("A"))
+        self.relation("AB", "excludes", "A", "B")
+        self.prove(source, "AB_periodic")
+        self.assertNotIn(goal, generate.targets(self.root))
+        self.relation("Common", "same_scope", "A", "B")
+        self.prove("Common_periodic")
+        item = generate.targets(self.root)[goal]
+        self.assertEqual(item["expectation"], "fails")
+        self.assertEqual(item["derived"]["dependencies"], [source, "AB_periodic", "Common_periodic"])
+        self.assertIn("Claim.excludeOn", item["proof"])
+        self.assertIn("P.Common_periodic", item["proof"])
 
     def test_mixed_cover_pulls_back_to_restricted_sizes_and_preserves_custom_target(self):
         self.cover()

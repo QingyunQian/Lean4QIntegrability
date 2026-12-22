@@ -85,6 +85,17 @@ class ModelFormatTests(unittest.TestCase):
     def test_complete_math_only_model(self):
         self.assertEqual(self.errors(example=SPEC), [])
 
+    def test_model_mapping_names_a_supported_system(self):
+        fields = 'system = "PhysicalChainFamily"\n[boundaries]\nperiodic = "Example.periodic"\n'
+        self.assertEqual(self.errors(example=SPEC, mapping=fields), [])
+        for mapping in (
+            fields.replace("PhysicalChainFamily", "Other"),
+            fields + '[conditions]\neven = "Example.even"\n[sizes]\neven = "Example.sizes"',
+        ):
+            [(path, _, error)] = self.errors(example=SPEC, mapping=mapping)
+            self.assertEqual(path, "example.toml")
+            self.assertIn("PhysicalChainFamily", error)
+
     def test_the_directory_guide_is_not_a_model(self):
         self.assertEqual(self.errors(example=SPEC, README="# 提交模型\n"), [])
 
