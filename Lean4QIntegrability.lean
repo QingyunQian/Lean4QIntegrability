@@ -1,5 +1,8 @@
 module
 
+public import Lean4QIntegrability.Core.Blockade.SectionBands
+public import Lean4QIntegrability.Core.Blockade.SectionGenerator
+public import Lean4QIntegrability.Core.Blockade.SectionTransport
 public import Lean4QIntegrability.Core.Catalog.Composition
 public import Lean4QIntegrability.Core.Catalog.Cover
 public import Lean4QIntegrability.Core.Blockade.BlockCount
