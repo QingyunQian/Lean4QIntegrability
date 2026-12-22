@@ -280,7 +280,7 @@ python3 tasks/review_lean.py sections --base HEAD
    ```
 
 2. **模型回执。** 文档的定义章节变了，按[模型表述复核](../model_review/README.md)重新签发模型回执。Lean 复核以现行的模型回执为前置条件，重签之后已有边界冻结的 Lean 证据照常沿用，见上文「前置条件」。
-3. **Lean 声明。** 按[提交模型的 Lean 表述](../../Lean4QIntegrability/Models/README.zh.md)「以边界为参数」。哈密顿量和链族已经以边界为参数时，新增一个具名声明，类型为 `Model (ChainFamily .<边界>)`。已有的定义把边界写死时，为新边界另写定义。两种情况都不改已有边界的声明和它依赖的定义。在 TOML 的 `[boundaries]` 加一行，在模型文档「Lean correspondence」里新边界的小节写明登记的声明。运行 `lake build --wfail`、`python3 tasks/check_models.py` 和 `python3 tasks/generate.py`。此时 `sections` 把新边界列为新登记。
+3. **Lean 声明。** 按[提交模型的 Lean 表述](../../Lean4QIntegrability/Models/README.zh.md)「以边界为参数」。哈密顿量和链族已经以边界为参数时，为新边界新增一个具名模型声明。沿用映射顶层的 `system`，省略时声明的类型为 `Model (ChainFamily .<边界>)`。已有的定义把边界写死时，为新边界另写定义。两种情况都不改已有边界的声明和它依赖的定义。在 TOML 的 `[boundaries]` 加一行，在模型文档「Lean correspondence」里新边界的小节写明登记的声明。运行 `lake build --wfail`、`python3 tasks/check_models.py` 和 `python3 tasks/generate.py`。此时 `sections` 把新边界列为新登记。
 4. **对象目录。** 新增 `boundaries/<边界>/`，放这种边界的 `target.py` 和内容为 `{"mutations": {}}` 的 `proof_plan.json`，见「模型的对象目录」。`target.py` 给出 `BLIND_CONTROL` 和 `CASES`，盲读对照的变异在 `CASES` 中须有一行。顶层的 `target.py` 不改，新边界自己的变异写进它目录里的 `target.py`。`Checks.lean` 在下一步写。
 5. **签发新边界的报告。** 第一次 `run` 冻结参照式后返回 3，用 `reference --write` 生成 `Checks.lean` 并补全证明，再 `run`。裁决为 `needs_proof` 时用 `plan --write` 列出提议，在 `proof_plan.json` 中逐条对应后再 `run`。需要时由领域审核者 `approve`。新边界是 `openFree` 而 `catalog/boundaries.md#openFree` 或 `Chain.lean` 的现行摘要还没有人签批过时，报告为此转人工，签批即核对线性区间，见「复用 `Core/`」。
 
@@ -391,7 +391,7 @@ theorem referenceEntry (p : Parameters) :
 
 参照会话只读设置表的「允许尺寸」一行，把尺寸集合写成类型为 `ℕ → Prop` 的 Lean 项并冻结。检查文件把这一项原样记为 `refSizes`，再证明 `N ∈ (periodic.family p).sizes ↔ refSizes N`。引理证出后，登记的尺寸集合与文档的允许尺寸恰好相等，`sizes` 项由它裁决。证不出说明两者不同，修正 Lean 定义或文档后再复核。
 
-`ChainFamily` 的 `positive` 字段要求登记的尺寸全为正。辅助定义 `hamiltonian p N` 可以对所有自然数有定义，它在登记尺寸之外的取值不属于登记的模型，不逐模型核对。短链上局域项怎样求和由边界目录和 `Chain.productSum` 决定，每个模型用一格点和两格点的用例引理核对。自旋 1/2 链另有「去掉一格点自键」和「两格点只计一次」两类变异。
+链族的 `positive` 字段要求登记的尺寸全为正。辅助定义 `hamiltonian p N` 可以对所有自然数有定义，它在登记尺寸之外的取值不属于登记的模型，不逐模型核对。对用 `Chain.productSum` 求和的普通链，按边界目录核对短链上的局域项计数。允许一格点或两格点时，可用对应的用例引理核对。自旋 1/2 链还可用「去掉一格点自键」和「两格点只计一次」两类变异。
 
 ### 参数域用例
 
@@ -403,7 +403,7 @@ theorem referenceEntry (p : Parameters) :
 
 三项都是 `match` 且用到的 `Core/` 和目录单元都已签批时，回执自动通过。任何一项不是 `match` 都转领域审核者，这一步不会自动退回。三项都是 `match`、只因单元尚未签批而转人工的回执，在这些单元于别处获批后重放即了结，规则与边界报告相同，见「复用 `Core/`」。等价证不出说明谓词与文档不同，修正其中一方后再签发。
 
-**限制链长的子域。** 子域表的一行可以只允许一部分链长，例如「只取偶数链长」。谓词的类型是 `Parameters → Prop`，只约束参数，表达不了这样的限制。这时模型在 `Conditions.lean` 里另写一个类型为 `Set ℕ` 的尺寸集合，在 TOML 的 `[sizes]` 表中登记，键是子域 ID：
+**限制链长的子域。** `[sizes]` 目前只适用于 `ChainFamily`。若 `PhysicalChainFamily` 模型的所有参数都受同一链长限制，应直接写在链族的 `sizes` 字段中。普通链的子域表可以有一行只允许一部分链长，例如「只取偶数链长」。谓词的类型是 `Parameters → Prop`，只约束参数，表达不了这样的限制。这时模型在 `Conditions.lean` 里另写一个类型为 `Set ℕ` 的尺寸集合，在 TOML 的 `[sizes]` 表中登记，键是子域 ID：
 
 ```toml
 [conditions]

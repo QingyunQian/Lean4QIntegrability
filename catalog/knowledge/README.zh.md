@@ -60,7 +60,7 @@ boundaries = ["periodic"]
 | `[relation.domain]` | 写明作用域的 `kind`，用 `boundaries` 列出至少一种边界，两条判据都须允许每种边界 |
 | `[relation.hypotheses]` | 只在 `extra_hypotheses = true` 时填写。按列出的边界各写一行 `<boundary ID> = "<Lean declaration>"`，以 `module` 指明声明所在的 Lean 模块。未写好的谓词可暂缺 |
 
-**作用域。** `universal` 包含所列公用边界上全部链族。要把断言限于某个模型子域，将上面的作用域表换成下表。模型文档须定义该子域并列出所选边界。
+**作用域。** 在所列每种公用边界上，`universal` 包含各判据共用的 Lean 系统类型下的全部链族。例如，两条判据都接受 `PhysicalChainFamily .periodic` 时，量词遍历该类型的全部链族。要把断言限于某个模型子域，将上面的作用域表换成下表。模型须采用同一系统类型，模型文档须定义该子域并列出所选边界。
 
 ```toml
 [relation.domain]
