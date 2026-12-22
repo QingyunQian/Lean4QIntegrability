@@ -1511,6 +1511,31 @@
     "Lean4QIntegrability.PhysicalChainFamily.translation_pow": "theorem f6fa5e27fad0b2cc",
     "Lean4QIntegrability.PhysicalChainFamily.translation_unitary": "theorem ad120362a9604b5f"
   },
+  "Lean4QIntegrability.Core.Quasilocal.ApproxIntegral": {
+    "Lean4QIntegrability.InnerLimits.integral_tests": "theorem 5e3b9a09a5fc52dd",
+    "Lean4QIntegrability.LocalProjections.integral": "theorem b32d0f982417989a"
+  },
+  "Lean4QIntegrability.Core.Quasilocal.ApproxLimit": {
+    "Lean4QIntegrability.Approximable.exists_limit": "theorem 494e025af0f8f2ab",
+    "Lean4QIntegrability.Approximable.smul_tendsto": "theorem 185f0c1ec5316e7d",
+    "Lean4QIntegrability.Approximable.tendsto_map": "theorem d300731dce920c90",
+    "Lean4QIntegrability.InnerLimits": "def 37d6dce89271b4c6",
+    "Lean4QIntegrability.InnerLimits.bounded": "theorem c200fd35e58cf315",
+    "Lean4QIntegrability.InnerLimits.tendsto_inner": "theorem 439d05f5392b2eaa"
+  },
+  "Lean4QIntegrability.Core.Quasilocal.Approximation": {
+    "Lean4QIntegrability.Approximable": "def f67f3558f0244df9",
+    "Lean4QIntegrability.Approximable.add": "theorem d49bea6367b4a79e",
+    "Lean4QIntegrability.Approximable.bounded": "theorem bc489855079ce72b",
+    "Lean4QIntegrability.Approximable.congr": "theorem 39e774b40b4d7a66",
+    "Lean4QIntegrability.Approximable.map": "theorem 31a69f7b853f4e45",
+    "Lean4QIntegrability.Approximable.of_approx": "theorem e387313cb73eeba1",
+    "Lean4QIntegrability.Approximable.of_mem": "theorem 49939826f3b1171c",
+    "Lean4QIntegrability.Approximable.smul": "theorem 557dc0afcb0ad55e",
+    "Lean4QIntegrability.Approximable.sub": "theorem 0f4897418898a067",
+    "Lean4QIntegrability.Approximable.sum": "theorem 0be946ecfe561efc",
+    "Lean4QIntegrability.Approximable.zero": "theorem 4e3f2bcb1c98b01a"
+  },
   "Lean4QIntegrability.Core.Quasilocal.Charges": {
     "Lean4QIntegrability.PhysicalChainFamily.Charges": "def 89dced46fce2a3d9",
     "Lean4QIntegrability.PhysicalChainFamily.Charges.dropLast": "theorem b0b2352d49eb01b7",
@@ -1558,6 +1583,14 @@
     "Lean4QIntegrability.PhysicalChainFamily.LayerFamily": "def 94925ba68b7080c2",
     "Lean4QIntegrability.PhysicalChainFamily.densityConverges_const": "theorem b52d50cfa2dc38ec"
   },
+  "Lean4QIntegrability.Core.Quasilocal.LocalProjections": {
+    "Lean4QIntegrability.InnerLimits.tests": "theorem c026b9d00a81a4f6",
+    "Lean4QIntegrability.LocalProjections": "structure 517587fe253016e6",
+    "Lean4QIntegrability.LocalProjections.norm_sub_le": "theorem 46ab58a45e276538",
+    "Lean4QIntegrability.LocalProjections.of_tail": "theorem faf9103044ee725d",
+    "Lean4QIntegrability.LocalProjections.tail": "theorem 0766d1f71d59a06c",
+    "Lean4QIntegrability.PairingLimits": "def 9e4bd95568f33147"
+  },
   "Lean4QIntegrability.Core.Quasilocal.Preserving": {
     "Lean4QIntegrability.BlockadeFamily.guardedDensities_expansion": "theorem 444e7b61fd1c203a",
     "Lean4QIntegrability.BlockadeFamily.guardedDensities_preserving": "theorem cb89a0cdcf19cdb9",
@@ -1567,6 +1600,22 @@
     "Lean4QIntegrability.PhysicalChainFamily.PreservingDensities.mem_preservingLocality": "theorem 7e1a69167a24b152",
     "Lean4QIntegrability.PhysicalChainFamily.compress_densityRepresentative": "theorem ef0bfd8eceaf30ad",
     "Lean4QIntegrability.PhysicalChainFamily.densityRepresentative": "def fb266e929a0492b8"
+  },
+  "Lean4QIntegrability.Core.Quasilocal.SectionSolve": {
+    "Lean4QIntegrability.SectionTransfer.residual": "theorem caabdb54498c2109",
+    "Lean4QIntegrability.SectionTransfer.solve": "theorem 809f3b9b85668a5c"
+  },
+  "Lean4QIntegrability.Core.Quasilocal.SectionTransfer": {
+    "Lean4QIntegrability.Coherent": "def 0fe3e1fea6b7f037",
+    "Lean4QIntegrability.HasLocalLifts": "def a4349475dd058d35",
+    "Lean4QIntegrability.PreservesSections": "def 44a2be74140be612",
+    "Lean4QIntegrability.PreservesSections.add": "theorem 1565023f489163fb",
+    "Lean4QIntegrability.PreservesSections.comp": "theorem 454b7846cf7dae93",
+    "Lean4QIntegrability.PreservesSections.id": "theorem 8048e6488fb44cf6",
+    "Lean4QIntegrability.PreservesSections.mem": "theorem 2e4cecfa455915bd",
+    "Lean4QIntegrability.PreservesSections.smul": "theorem 8877381f52518df7",
+    "Lean4QIntegrability.SectionRelation": "def a1fa6128e3e2553f",
+    "Lean4QIntegrability.SectionTransfer": "structure 243087210f689091"
   },
   "Lean4QIntegrability.Core.Quasilocal.Transfer": {
     "Lean4QIntegrability.PhysicalChainFamily.DensityExpansion": "def c8ba081b735617ba",
