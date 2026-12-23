@@ -1453,7 +1453,7 @@ criterion = "NoHigherLocalCharges"
 condition = "rankTwoDifferentKernels"
 boundary = "openFree"
 expectation = "holds"
-summary = 'On open chains with free ends and rank-two exchange $J$ with distinct null lines, let $h_j$ be the two-site exchange bond on sites $(j,j+1)$ and $C^{(k)}$ the $k$-site nested commutator of consecutive bonds. Leading order-$(k+1)$ commutator equations force every top range-$k$ density into a scalar multiple $c\,C^{(k)}$. Consecutive window differences at order $k$ project into the three-site obstruction quotient, where the cofactor gap separates the exchange double commutator from the adjacent-bond commutator $[h_0,h_1]$ and forces $c=0$ for every $k\ge3$.'
+summary = 'On open chains with free ends and rank-two exchange $J$ with distinct null lines, let $h_j$ be the exchange bond on $(j,j+1)$ and $C^{(k)}$ the $k$-site nested bond commutator. Leading $(k+1)$-order equations force any top range-$k$ density into $c\,C^{(k)}$. Window differences at order $k$ project to the three-site obstruction quotient, where the cofactor gap separates the exchange double commutator from $[h_0,h_1]$ and forces $c=0$ for every $k\ge3$.'
 summary_zh = '在具有不同左右零线的秩二交换 $J$ 的自由端开链上，记 $h_j$ 为格点 $(j,j+1)$ 上的两格点交换键，$C^{(k)}$ 为相邻交换键的 $k$ 格点嵌套对易子。主导 $(k+1)$ 阶对易方程迫使每个最高范围 $k$ 密度成为标量倍 $c\,C^{(k)}$。在 $k$ 阶取相邻窗口差分并投影至三格点障碍商，余子式间隙将交换双重对易子与相邻键对易子 $[h_0,h_1]$ 分离，从而对每个 $k\ge3$ 迫使 $c=0$。'
 scientific_status = "explicit_witness"
 
@@ -1473,7 +1473,7 @@ criterion = "NoHigherLocalCharges"
 condition = "xyzNonzeroField"
 boundary = "openFree"
 expectation = "holds"
-summary = 'On open chains with free ends, invertible simple-spectrum symmetric exchange $J$ and any nonzero uniform field produce a nonzero field torque on $J$. With $h_j$ the two-site exchange bond on sites $(j,j+1)$ and $C^{(k)}$ the $k$-site nested bond commutator, open-chain extension recursion fixes every top range-$k$ density into $c\,C^{(k)}$ and reduces order $k$ to the three-site obstruction quotient, where invertibility and trace orthogonality of the torque against $J^{-1}$ separate the field obstruction from the adjacent-bond commutator $[h_0,h_1]$ and force $c=0$ for every $k\ge3$.'
+summary = 'On open chains with free ends, invertible simple-spectrum symmetric exchange $J$ and any nonzero uniform field produce a nonzero field torque on $J$. With $h_j$ the exchange bond on $(j,j+1)$ and $C^{(k)}$ the $k$-site nested bond commutator, extension recursion forces top range-$k$ densities into $c\,C^{(k)}$ and reduces order $k$ to the three-site obstruction quotient, where trace orthogonality of the torque against $J^{-1}$ separates it from $[h_0,h_1]$ and forces $c=0$ for every $k\ge3$.'
 summary_zh = '在自由端开链上，可逆单谱对称交换 $J$ 与任意非零均匀磁场对 $J$ 产生非零力矩。记 $h_j$ 为格点 $(j,j+1)$ 上的两格点交换键，$C^{(k)}$ 为 $k$ 格点嵌套键对易子，开链扩张递推将每个最高范围 $k$ 密度固定为 $c\,C^{(k)}$ 并将 $k$ 阶方程约化到三格点障碍商，其中可逆性与力矩对 $J^{-1}$ 的迹正交性将磁场障碍与相邻键对易子 $[h_0,h_1]$ 分离，从而对每个 $k\ge3$ 迫使 $c=0$。'
 scientific_status = "explicit_witness"
 
@@ -1493,7 +1493,7 @@ criterion = "NoHigherLocalCharges"
 condition = "xxzOffAxisField"
 boundary = "openFree"
 expectation = "holds"
-summary = 'On open chains with free ends, invertible XXZ exchange $J$ with an off-axis uniform field produces a nonzero field torque on $J$. With $h_j$ the two-site exchange bond on sites $(j,j+1)$ and $C^{(k)}$ the $k$-site nested bond commutator, open-chain extension recursion fixes every top range-$k$ density into $c\,C^{(k)}$ and reduces order $k$ to the three-site obstruction quotient, where invertibility and trace orthogonality of the torque against $J^{-1}$ separate the field obstruction from the adjacent-bond commutator $[h_0,h_1]$ and force $c=0$ for every $k\ge3$.'
+summary = 'On open chains with free ends, invertible XXZ exchange $J$ with an off-axis uniform field produces a nonzero field torque on $J$. With $h_j$ the exchange bond on $(j,j+1)$ and $C^{(k)}$ the $k$-site nested bond commutator, extension recursion forces top range-$k$ densities into $c\,C^{(k)}$ and reduces order $k$ to the three-site obstruction quotient, where trace orthogonality of the torque against $J^{-1}$ separates it from $[h_0,h_1]$ and forces $c=0$ for every $k\ge3$.'
 summary_zh = '在自由端开链上，可逆 XXZ 交换 $J$ 与偏轴均匀磁场对 $J$ 产生非零力矩。记 $h_j$ 为格点 $(j,j+1)$ 上的两格点交换键，$C^{(k)}$ 为 $k$ 格点嵌套键对易子，开链扩张递推将每个最高范围 $k$ 密度固定为 $c\,C^{(k)}$ 并将 $k$ 阶方程约化到三格点障碍商，其中可逆性与力矩对 $J^{-1}$ 的迹正交性将磁场障碍与相邻键对易子 $[h_0,h_1]$ 分离，从而对每个 $k\ge3$ 迫使 $c=0$。'
 scientific_status = "explicit_witness"
 
@@ -1513,7 +1513,7 @@ criterion = "NoHigherLocalCharges"
 condition = "chiralFullRankNonaxial"
 boundary = "openFree"
 expectation = "holds"
-summary = 'On open chains with free ends, let $J$ be an invertible chiral exchange that is either nonnormal, or normal with a nonaxial uniform field, and let $h_j$ be the two-site exchange bond on $(j,j+1)$ and $C^{(k)}$ the $k$-site nested bond commutator. Open-chain extension recursion reduces every top range-$k$ density to $c\,C^{(k)}$ and order $k$ to the three-site obstruction quotient: nonnormality of $J$ separates the exchange double commutator from the adjacent-bond commutator $[h_0,h_1]$ on the middle-identity slice, while a nonaxial field separates the torque class via trace orthogonality against $J^{-1}$, forcing $c=0$ for every $k\ge3$.'
+summary = 'On open chains with free ends, let invertible chiral $J$ be nonnormal, or normal with a nonaxial field, with bond $h_j$ on $(j,j+1)$ and $k$-site nested commutator $C^{(k)}$. Extension recursion fixes top range-$k$ densities to $c\,C^{(k)}$ and reduces order $k$ to the three-site quotient: nonnormal $J$ separates the double commutator from $[h_0,h_1]$ on the middle-identity slice, while a nonaxial field separates via $J^{-1}$ trace orthogonality, forcing $c=0$ for $k\ge3$.'
 summary_zh = '在自由端开链上，设可逆手性交换矩阵 $J$ 要么非正规，要么正规且配有偏轴均匀磁场；记 $h_j$ 为 $(j,j+1)$ 上的两格点交换键，$C^{(k)}$ 为 $k$ 格点嵌套键对易子。开链扩张递推将每个最高范围 $k$ 密度约化为 $c\,C^{(k)}$，并将 $k$ 阶约化至三格点障碍商：$J$ 非正规时在中间恒等切片上将交换双重对易子与相邻键对易子 $[h_0,h_1]$ 分离，磁场偏轴时则借由对 $J^{-1}$ 的迹正交性分离力矩障碍类，从而对每个 $k\ge3$ 迫使 $c=0$。'
 scientific_status = "explicit_witness"
 
@@ -1534,7 +1534,7 @@ condition = "xxzAxialField"
 boundary = "periodic"
 expectation = "holds"
 summary = 'Let $J=a(I-nn^{\mathsf T})+c\,nn^{\mathsf T}$ with unit $n$, $\mathbf b=bn$, $S=n\cdot\sigma$, $\Delta=c/a$, $r^2=\Delta^2-1$, $x=2ia(u-v)$ and $f=\sinh(rx)/r$ ($f=x$ at $r=0$). Take $PR=e^{iubS_1}(1-\Delta x/2)G\,e^{-ivbS_1}$. The six-vertex matrix $G$ has weight $\cosh rx+\Delta f$ on spins parallel along $n$, diagonal weight $1$ and exchange weight $f$ on antiparallel spins. It commutes with $S_1+S_2$. At zero the density is the exchange bond plus $bS_1$.'
-summary_zh = '设 $J=a(I-nn^{\mathsf T})+c\,nn^{\mathsf T}$，$n$ 为单位向量，$\mathbf b=bn$，$S=n\cdot\sigma$，$\Delta=c/a$，$r^2=\Delta^2-1$，$x=2ia(u-v)$，$f=\sinh(rx)/r$（$r=0$ 时 $f=x$）。取 $PR=e^{iubS_1}(1-\Delta x/2)G\,e^{-ivbS_1}$。六顶点矩阵 $G$ 对沿 $n$ 平行的自旋取权重 $\cosh rx+\Delta f$，对反平行自旋取对角 $1$、交换 $f$，并与 $S_1+S_2$ 对易。零点密度为交换键加 $bS_1$。'
+summary_zh = '设 $J=a(I-nn^{\mathsf T})+c\,nn^{\mathsf T}$（单位向量 $n$），$\mathbf b=bn$，$S=n\cdot\sigma$，$\Delta=c/a$，$r^2=\Delta^2-1$，$x=2ia(u-v)$，$f=\sinh(rx)/r$（$r=0$ 时 $f=x$）。取 $PR=e^{iubS_1}(1-\Delta x/2)G\,e^{-ivbS_1}$。$G$ 对沿 $n$ 平行自旋取权重 $\cosh rx+\Delta f$，反平行取对角 $1$、交换 $f$，与 $S_1+S_2$ 对易；零点密度为交换键加 $bS_1$。'
 scientific_status = "explicit_witness"
 reference = "Kitanine2007"
 locator = "Bulk six-vertex weights and Yang–Baxter equation, Eqs. (2.2)–(2.4)"
