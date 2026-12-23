@@ -177,3 +177,13 @@ expectation = "fails"
 summary = 'The exchange $Z\otimes Z$ with potential $X$ witnesses nonemptiness. The nonzero strict interaction $u=c S^n\otimes S^n$ puts every family in scope. Adjacent copies of $u$ commute, so for every two-site correction the candidate charge has range at most two. No common projector is needed for this argument.'
 summary_zh = '取交换项 $Z\otimes Z$ 和单点势 $X$ 可证子域非空。非零严格相互作用 $u=c S^n\otimes S^n$ 使每个链族都在适用范围内。相邻键上的 $u$ 对易，故无论如何选取两格点修正，候选守恒量的范围都至多为二。此论证不需要公共投影。'
 scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "rankOneNoCommonProjector"
+boundary = "periodic"
+expectation = "fails"
+summary = 'On this subdomain, put $A=S^n$, $V=U+W$, $P_\pm=(A^2\pm A)/2$, $Q=A^2-2I/3$. At $N=3$, any bond density is $cA\otimes A+U\otimes I+I\otimes W+sI$ ($c\ne0$, traceless Hermitian $U,W$). Probing with $A\otimes M\otimes A$ and $Q\otimes N\otimes I+I\otimes Q\otimes N$ ($M=P_\beta(U-W)P_\alpha$, $N=P_\beta VP_\alpha$, $\alpha\ne\beta$) forces $[A,U-W]=[A,V]=0$ and common projector $P_+$.'
+summary_zh = '设 $A=S^n$、$V=U+W$、$P_\pm=(A^2\pm A)/2$、$Q=A^2-2I/3$。由 $N=3$ 得键密度 $cA\otimes A+U\otimes I+I\otimes W+sI$（$c\ne0$，$U,W$ 无迹厄米）。取 $M=P_\beta(U-W)P_\alpha$、$N=P_\beta VP_\alpha$（$\alpha\ne\beta$），以 $A\otimes M\otimes A$ 与 $Q\otimes N\otimes I+I\otimes Q\otimes N$ 探测，得 $[A,U-W]=[A,V]=0$ 及公共投影 $P_+$。'
+scientific_status = "explicit_witness"
