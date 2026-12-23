@@ -89,3 +89,7 @@ zh = "7a190fa05ea226c0902ea8f4bd13c7137e8c76e39211ecedf2cd8c93f221164f"
 ["XXZ/periodic/zeroField/RegularTwoParameterRMatrix/locator"]
 en = "fc4809511606220394f5404e9a20d71e7b6b17f3ffed8872af5f9cebd3e73ed7"
 zh = "fff6812513840d0f02ee7226d134f2aad52b5e1c03cc56c241d068e400fcc81f"
+
+["XXZ/openFree/zeroField/LocalConservedQuantityHierarchy/summary"]
+en = "310532d2eb4db81465c0f43cdf01533e567e9fcaeb35e985201f58f6fcb48b24"
+zh = "d6e46c6126754bd92dfa010d98023b08deb4d6a09c5b3c2ea78d0767c8c21046"

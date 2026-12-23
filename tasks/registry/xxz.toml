@@ -280,3 +280,13 @@ reference = "Kitanine2007"
 locator = "Bulk six-vertex weights and Yang–Baxter equation, Eqs. (2.2)–(2.4)"
 locator_zh = "体相六顶点权重与 Yang–Baxter 方程，式 (2.2)–(2.4)"
 url = "https://arxiv.org/html/0707.1995#S2.E2"
+
+[[task]]
+model = "XXZ"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "zeroField"
+boundary = "openFree"
+expectation = "holds"
+summary = 'For every real $\Delta$ and zero field, the open free-end XXZ chain coincides identically at every length $N\ge1$ with the diagonal spin-1/2 chain $J=\operatorname{diag}(1,1,\Delta)$, $\mathbf b=0$. The formal-power-series open Sklyanin double-row transfer matrix yields mutually commuting Hermitian charges of exact range $2a+2$ for all $a\ge1$ and $N\ge4a+4$, exceeding the interaction range ($r=2$).'
+summary_zh = '对任意实数 $\Delta$ 与零场，自由端开链 XXZ 在任意长度 $N\ge1$ 上均与对角自旋 1/2 链 $J=\operatorname{diag}(1,1,\Delta)$、$\mathbf b=0$ 完全重合。形式幂级数开链 Sklyanin 双行转移矩阵对所有 $a\ge1$ 及 $N\ge4a+4$ 给出两两对易自伴守恒量族，确切范围为 $2a+2$，严格大于相互作用范围（$r=2$）。'
+scientific_status = "explicit_witness"
