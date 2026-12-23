@@ -665,3 +665,19 @@ zh = "e17254961e74178d65331f3506f298cf81a5d8805662d90e759db1def802d67a"
 ["SpinHalfNearestNeighbor/periodic/xxzAxialField/RegularTwoParameterRMatrix/locator"]
 en = "fc4809511606220394f5404e9a20d71e7b6b17f3ffed8872af5f9cebd3e73ed7"
 zh = "fff6812513840d0f02ee7226d134f2aad52b5e1c03cc56c241d068e400fcc81f"
+
+["SpinHalfNearestNeighbor/openFree/xyzZeroField/LocalConservedQuantityHierarchy/summary"]
+en = "6c673837d8fd5f5469905377b4f1facb96b21aaad12d154e17899f1cccd56f6d"
+zh = "b5df5a5eebb3f81d7a339f9904d00c99eed0de25367c0092cca17323f319c11f"
+
+["SpinHalfNearestNeighbor/openFree/xxx/LocalConservedQuantityHierarchy/summary"]
+en = "60527a47f402221ad43e19b17db02211d65b4de4f41fe5c66fba805e649a7b76"
+zh = "51a75437dff7db9793f6b10a2f3a176a3348ced544ab5484cf30a28a67f49765"
+
+["SpinHalfNearestNeighbor/openFree/xxzAxialField/LocalConservedQuantityHierarchy/summary"]
+en = "f97b50a7f41f886f2b3306f8042f1129985e8ef3b4467d46d5cc3f08b39ea3cf"
+zh = "97a4f1034356524fc255a66773d34020880b2827646b406ac797bf9e6b74bf61"
+
+["SpinHalfNearestNeighbor/openFree/chiralFullRankAxial/LocalConservedQuantityHierarchy/summary"]
+en = "d8a8ae31b1366bda25ea97d215237fb1836205e8f2818542321933a5ff158fb6"
+zh = "670de547379d89862fb10e27357010c63180a6749f09eb4dfba8e35bfcc47f28"
