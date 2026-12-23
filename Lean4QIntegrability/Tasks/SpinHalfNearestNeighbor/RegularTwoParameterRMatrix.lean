@@ -46,6 +46,9 @@ nonrec abbrev xyInPlaneComponent : Prop :=
 nonrec abbrev xyzNonzeroField : Prop :=
   FailsClaim SpinHalfNearestNeighbor.periodic RegularTwoParameterRMatrix.criterion SpinHalfNearestNeighbor.xyzNonzeroField
 
+nonrec abbrev xyzZeroField : Prop :=
+  Claim SpinHalfNearestNeighbor.periodic RegularTwoParameterRMatrix.criterion SpinHalfNearestNeighbor.xyzZeroField
+
 end periodic
 
 end Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.RegularTwoParameterRMatrix

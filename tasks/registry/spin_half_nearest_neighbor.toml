@@ -1540,3 +1540,13 @@ reference = "Kitanine2007"
 locator = "Bulk six-vertex weights and Yang–Baxter equation, Eqs. (2.2)–(2.4)"
 locator_zh = "体相六顶点权重与 Yang–Baxter 方程，式 (2.2)–(2.4)"
 url = "https://arxiv.org/html/0707.1995#S2.E2"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
+condition = "xyzZeroField"
+boundary = "periodic"
+expectation = "holds"
+summary = 'In principal axes, $J=\operatorname{diag}(x,y,t)$ with $x,y,t,x+y\ne0$ and $\mathbf b=0$. Set $\alpha=x+y$, $g=(x-y)/\alpha$, $z=2t/\alpha$. On the analytic curve $A^2+b^2-1-g^2A^2b^2=2zAb$ near $(1,0)$ with $b_d=(b_1A_2-A_1b_2)/(1-g^2A_1b_1A_2b_2)$ and $b_k=i\alpha u_k$, take $PR=\frac{2}{A(b_d)+1}PV(A(b_d),b_d)$. It satisfies the braid Yang–Baxter equation and differentiates to the bond density.'
+summary_zh = '主轴下 $J=\operatorname{diag}(x,y,t)$（$x,y,t,x+y\ne0$），$\mathbf b=0$。令 $\alpha=x+y$，$g=(x-y)/\alpha$，$z=2t/\alpha$。在 $(1,0)$ 附近曲线 $A^2+b^2-1-g^2A^2b^2=2zAb$ 上取 $b_d=(b_1A_2-A_1b_2)/(1-g^2A_1b_1A_2b_2)$ 及 $b_k=i\alpha u_k$，令 $PR=\frac{2}{A(b_d)+1}PV(A(b_d),b_d)$。它满足辫子 Yang–Baxter 方程，导数给出键密度。'
+scientific_status = "explicit_witness"
