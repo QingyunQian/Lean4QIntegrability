@@ -665,3 +665,7 @@ zh = "e17254961e74178d65331f3506f298cf81a5d8805662d90e759db1def802d67a"
 ["SpinHalfNearestNeighbor/periodic/xxzAxialField/RegularTwoParameterRMatrix/locator"]
 en = "fc4809511606220394f5404e9a20d71e7b6b17f3ffed8872af5f9cebd3e73ed7"
 zh = "fff6812513840d0f02ee7226d134f2aad52b5e1c03cc56c241d068e400fcc81f"
+
+["SpinHalfNearestNeighbor/periodic/chiralFullRankAxial/RegularTwoParameterRMatrix/summary"]
+en = "ae19c746d6278ee2b9b23ac48a7a3f49d2de599e8b22ace0cd2b3c470d397cda"
+zh = "1bcce8608db29078ae5ec89755628d1a966ce890cb8f43051d6caf8f5b403908"
