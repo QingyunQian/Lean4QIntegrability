@@ -13,6 +13,9 @@ namespace periodic
 nonrec abbrev chiralFullRankNonaxial : Prop :=
   FailsClaim SpinHalfNearestNeighbor.periodic RegularTwoParameterRMatrix.criterion SpinHalfNearestNeighbor.chiralFullRankNonaxial
 
+nonrec abbrev chiralPlanarNormalField : Prop :=
+  Claim SpinHalfNearestNeighbor.periodic RegularTwoParameterRMatrix.criterion SpinHalfNearestNeighbor.chiralPlanarNormalField
+
 nonrec abbrev chiralRankOneInPlaneField : Prop :=
   FailsClaim SpinHalfNearestNeighbor.periodic RegularTwoParameterRMatrix.criterion SpinHalfNearestNeighbor.chiralRankOneInPlaneField
 
@@ -28,6 +31,9 @@ nonrec abbrev isingLongitudinal : Prop :=
 nonrec abbrev isingMixed : Prop :=
   FailsClaim SpinHalfNearestNeighbor.periodic RegularTwoParameterRMatrix.criterion SpinHalfNearestNeighbor.isingMixed
 
+nonrec abbrev isingTransverse : Prop :=
+  Claim SpinHalfNearestNeighbor.periodic RegularTwoParameterRMatrix.criterion SpinHalfNearestNeighbor.isingTransverse
+
 nonrec abbrev rankTwoDifferentKernels : Prop :=
   FailsClaim SpinHalfNearestNeighbor.periodic RegularTwoParameterRMatrix.criterion SpinHalfNearestNeighbor.rankTwoDifferentKernels
 
@@ -42,6 +48,9 @@ nonrec abbrev xxzOffAxisField : Prop :=
 
 nonrec abbrev xyInPlaneComponent : Prop :=
   FailsClaim SpinHalfNearestNeighbor.periodic RegularTwoParameterRMatrix.criterion SpinHalfNearestNeighbor.xyInPlaneComponent
+
+nonrec abbrev xyNormalField : Prop :=
+  Claim SpinHalfNearestNeighbor.periodic RegularTwoParameterRMatrix.criterion SpinHalfNearestNeighbor.xyNormalField
 
 nonrec abbrev xyzNonzeroField : Prop :=
   FailsClaim SpinHalfNearestNeighbor.periodic RegularTwoParameterRMatrix.criterion SpinHalfNearestNeighbor.xyzNonzeroField

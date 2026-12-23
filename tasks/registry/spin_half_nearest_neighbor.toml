@@ -1540,3 +1540,33 @@ reference = "Kitanine2007"
 locator = "Bulk six-vertex weights and Yang–Baxter equation, Eqs. (2.2)–(2.4)"
 locator_zh = "体相六顶点权重与 Yang–Baxter 方程，式 (2.2)–(2.4)"
 url = "https://arxiv.org/html/0707.1995#S2.E2"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
+condition = "isingTransverse"
+boundary = "periodic"
+expectation = "holds"
+summary = 'In an oriented frame where the exchange axis is $X$ and the field is along $Z$, the bond matches $(J_++\gamma)XX+(J_+-\gamma)YY+D(XY-YX)+\frac h2(Z_1+Z_2)$ with $J_+=\gamma\ne0$ and $D=0$. The zero-singularity eight-vertex B braid $C(u,v)=D_q(X)^{-1}F(u,v)$ with $r^2=h^2-4J_+^2$, $m^2=4\gamma^2$ and elliptic addition coordinate $X=\operatorname{addX}(u,-v)$ is analytic near $(0,0)$, satisfies the braid Yang–Baxter equation and yields the shifted bond density at zero.'
+summary_zh = '在定向坐标系中取交换轴为 $X$、磁场沿 $Z$，则键密度化为 $(J_++\gamma)XX+(J_+-\gamma)YY+D(XY-YX)+\frac h2(Z_1+Z_2)$，其中 $J_+=\gamma\ne0$、$D=0$。取 $r^2=h^2-4J_+^2$、$m^2=4\gamma^2$ 与椭圆加法坐标 $X=\operatorname{addX}(u,-v)$，无奇点八顶点 B 辫子 $C(u,v)=D_q(X)^{-1}F(u,v)$ 在 $(0,0)$ 附近解析，满足辫子 Yang–Baxter 方程，零点导数给出移位键密度。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
+condition = "xyNormalField"
+boundary = "periodic"
+expectation = "holds"
+summary = 'In an oriented frame where the null axis and field lie along $Z$, the bond matches $(J_++\gamma)XX+(J_+-\gamma)YY+D(XY-YX)+\frac h2(Z_1+Z_2)$ with $D=0$ and $(J_+,\gamma)\ne0$. The zero-singularity eight-vertex B braid $C(u,v)=D_q(X)^{-1}F(u,v)$ with $r^2=h^2-4J_+^2$, $m^2=4\gamma^2$ and $X=\operatorname{addX}(u,-v)$ is analytic near $(0,0)$, satisfies the braid Yang–Baxter equation and yields the shifted bond density at zero.'
+summary_zh = '在定向坐标系中使零轴与磁场沿 $Z$，则键密度化为 $(J_++\gamma)XX+(J_+-\gamma)YY+D(XY-YX)+\frac h2(Z_1+Z_2)$，其中 $D=0$、$(J_+,\gamma)\ne0$。取 $r^2=h^2-4J_+^2$、$m^2=4\gamma^2$ 与 $X=\operatorname{addX}(u,-v)$，无奇点八顶点 B 辫子 $C(u,v)=D_q(X)^{-1}F(u,v)$ 在 $(0,0)$ 附近解析，满足辫子 Yang–Baxter 方程，零点导数给出移位键密度。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
+condition = "chiralPlanarNormalField"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Putting the common null axis and field along $Z$ and diagonalizing the symmetric planar block gives $(J_++\gamma)XX+(J_+-\gamma)YY+D(XY-YX)+\frac h2(Z_1+Z_2)$ with $(J_+,\gamma,D)\ne0$. The zero-singularity eight-vertex B braid $C(u,v)=D_q(X)^{-1}F(u,v)$ with $r^2=h^2-4J_+^2$, $m^2=4\gamma^2$ and $X=\operatorname{addX}(u,-v)$ is analytic near $(0,0)$, satisfies the braid Yang–Baxter equation and yields the shifted bond density at zero.'
+summary_zh = '将公共零轴与磁场置于 $Z$ 方向并对角化平面对称块后，键密度化为 $(J_++\gamma)XX+(J_+-\gamma)YY+D(XY-YX)+\frac h2(Z_1+Z_2)$，其中 $(J_+,\gamma,D)\ne0$。取 $r^2=h^2-4J_+^2$、$m^2=4\gamma^2$ 与 $X=\operatorname{addX}(u,-v)$，无奇点八顶点 B 辫子 $C(u,v)=D_q(X)^{-1}F(u,v)$ 在 $(0,0)$ 附近解析，满足辫子 Yang–Baxter 方程，零点导数给出移位键密度。'
+scientific_status = "explicit_witness"
