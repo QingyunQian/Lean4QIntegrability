@@ -26,7 +26,7 @@ PR 中快照的 diff 就是这次改动的含义清单。新增一行是新增�
 
 ## 下游的确认
 
-**文档中的 Lean 名字。** `--check` 从三份共用目录、模型和判据文档的「Lean correspondence」/「Lean 对照」部分以及 `Lean4QIntegrability/*/README` 中取出行内代码开头的标识符，要求它是一个 Lean 声明或命名空间。带点的名字都检查；不带点的名字只在讲 Lean 对照的部分检查，并且只检查首字母大写、长度至少为 2 的词。模型和判据文档中的名字可以相对于该条目的命名空间书写。Core 改名后没有同步的文档会在这里失败。
+**文档中的 Lean 名字。** `--check` 从三份共用目录、模型和判据文档的「Lean correspondence」/「Lean 对照」部分以及 `Lean4QIntegrability/*/README` 中取出行内代码开头的标识符，要求它是一个 Lean 声明或命名空间。带点的名字都检查；不带点的名字只在讲 Lean 对照的部分检查，并且只检查首字母大写、长度至少为 2 的词。模型和判据文档中的名字可以相对于该条目的命名空间书写，也可以相对于它登记的系统类型的命名空间书写：`ChainFamily` 或 `PhysicalChainFamily`，登记中省略 `system` 时为 `ChainFamily`。例如登记为 `PhysicalChainFamily` 的判据可以直接写 `Charges.mono`。只存在于另一个条目或另一种系统类型下的短名仍然不能通过。Core 改名后没有同步的文档会在这里失败。
 
 **安装 Lean 前的预检。** `python3 tasks/check_core.py --check-receipt-metadata` 只需 Python，核对所有验收记录与登记、推论生成器选定的证明、工具链、依赖清单和反例对照。即使没有编辑某条推论的记录，新增前提也可能改变它采用的证明。预检只检查导出摘要的格式，摘要的值仍由 `--receipts` 重放核对。CI 的 `status` 任务执行这项预检。各项轻量检查成功后才启动 Lean，网站预览的上传可以并行进行，合并仍需等预览成功。
 
