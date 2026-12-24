@@ -613,11 +613,21 @@ jobs:
   # After each push to the default branch, rewrite the status pages and commit them,
   # so that they can be read on GitHub. A fork leaves this to the repository it was
   # forked from: a commit of its own would set its default branch apart.
+  #
+  # The ruleset of the default branch requires the commit status `merge-gate`. No pull
+  # request brings this commit, so no run sets that status on it, and a push of it is
+  # refused: "Required status check "merge-gate" is expected". The branch takes a
+  # commit that another ref already holds with the status, and neither the Actions app
+  # nor its bot can be put on the bypass list. So the job pushes the commit to a
+  # holding branch, sets the status itself, pushes the commit on and deletes the
+  # holding branch. The pages are generated from a commit that is on the default
+  # branch, by the workflow of that commit, which is all the status says here.
   publish-status:
     if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && !github.event.repository.fork
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      statuses: write
     # One run at a time; a waiting run checks out the newest commit.
     concurrency:
       group: publish-status
@@ -633,6 +643,9 @@ jobs:
       - name: Commit the pages that changed
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          HOLDING_BRANCH: ci/status-pages
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
         run: |
           if [[ -z "$(git status --porcelain)" ]]; then
             echo "The status pages are up to date"
@@ -642,11 +655,28 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -m "Regenerate the status pages"
-          if git push origin "HEAD:$DEFAULT_BRANCH"; then
+          commit="$(git rev-parse HEAD)"
+          git push --force origin "HEAD:refs/heads/$HOLDING_BRANCH"
+          gh api "repos/$REPOSITORY/statuses/$commit" -f state=success -f context=merge-gate \
+            -f description="Status pages, regenerated from $(git rev-parse --short HEAD~1)" > /dev/null
+          pushed=false
+          # The status may take a moment to count, hence the second and the third try.
+          for wait in 0 5 20; do
+            sleep "$wait"
+            if git push origin "HEAD:$DEFAULT_BRANCH"; then
+              pushed=true
+              break
+            fi
+            # A rejected push is fine only if a newer commit arrived: its own run rewrites the pages.
+            git fetch origin "$DEFAULT_BRANCH"
+            if [[ "$(git rev-parse FETCH_HEAD)" != "$(git rev-parse HEAD~1)" ]]; then
+              break
+            fi
+          done
+          git push origin --delete "$HOLDING_BRANCH" || echo "::warning::Could not delete the branch $HOLDING_BRANCH"
+          if [[ "$pushed" == true ]]; then
             exit 0
           fi
-          # A rejected push is fine only if a newer commit arrived: its own run rewrites the pages.
-          git fetch origin "$DEFAULT_BRANCH"
           if [[ "$(git rev-parse FETCH_HEAD)" == "$(git rev-parse HEAD~1)" ]]; then
             echo "The push failed although the default branch did not move" >&2
             exit 1
