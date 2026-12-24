@@ -13,9 +13,16 @@ name: merge-gate-hold
 # the workflow `merge-gate` moves the status on, after a run of `status`.
 #
 # `pull_request_target` starts this workflow from the target branch whatever the pull
-# request changed, also before a first contribution is approved to run. It may write,
-# and for that reason it checks out nothing, uses no action and puts no value of the
-# pull request into a command: the commit reaches the script through the environment.
+# request changed. It may write, and for that reason it checks out nothing, uses no
+# action and puts no value of the pull request into a command: the commit reaches the
+# script through the environment.
+#
+# GitHub blocks `pull_request_target` on a public repository unless a policy of the
+# repository allows it. The Actions policy "Allow pull_request_target for
+# merge-gate-hold only", under Settings > Actions > Policies, allows the event for
+# this file and for no other. Without that policy a run of this workflow fails to
+# start: it runs no job, sets no status and shows on no pull request, only in the
+# Actions tab. Another workflow that needs the event needs a policy of its own.
 #
 # `edited` is among the events because a pull request can be moved to the default
 # branch from another one, and that changes no commit.
