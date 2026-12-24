@@ -23,6 +23,7 @@ from pathlib import Path
 
 import tomllib
 
+import check_core
 import check_criteria
 import check_i18n
 import check_models
@@ -95,6 +96,14 @@ def unsigned():
     try:
         return check_relations.unapproved(found, check_relations.approved())
     except (ValueError, KeyError, TypeError, OSError):
+        return None
+
+
+def stale_receipts():
+    """Receipt metadata mismatches against current registrations, or None if unavailable."""
+    try:
+        return sorted(check_core.receipt_metadata_problems())
+    except (OSError, ValueError, KeyError, TypeError):
         return None
 
 
@@ -217,7 +226,26 @@ def main():
         for name, digest in waiting.items():
             say(f"  {name.removeprefix(check_relations.PREFIX)}  {digest}")
         say("  这不是登记的错误。贡献者不运行签批命令，在 PR 中写明等待签批即可。")
+
+    # 8. Receipt metadata against the current registrations and composed proofs.
+    # A new proof or switched corollary still needs verifier/check.py after prepare.py,
+    # so mismatches are reported here without failing this step; CI enforces them via
+    # `python3 tasks/check_core.py --check-receipt-metadata`.
+    receipt_problems = stale_receipts()
+    if receipt_problems:
+        say(
+            f"验证收据：有 {len(receipt_problems)} 份收据缺失或元数据已过时，"
+            "提交前请运行 verifier/check.py 生成或续签，并用 "
+            "python3 tasks/check_core.py --check-receipt-metadata 核对："
+        )
+        for problem in receipt_problems:
+            say(f"  {problem}")
+
+    if waiting:
         say("\n登记无误，可以提交。合并前还需维护者签批，见上文。")
+        return 0
+    if receipt_problems:
+        say("\n登记无误。提交前请先补齐或续签上述验证收据。")
         return 0
     say("\n全部通过，可以提交。")
     return 0

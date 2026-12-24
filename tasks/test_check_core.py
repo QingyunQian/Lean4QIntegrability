@@ -632,6 +632,16 @@ class ReceiptMetadataTests(unittest.TestCase):
                 run.assert_not_called()
                 self.assertEqual(self.path.read_bytes(), before)
 
+    def test_prepare_reports_stale_receipt_metadata(self):
+        import prepare
+
+        self.check(proof="imply (@old) (@oldRelation)", proof_module=["Old"])
+        problems = prepare.stale_receipts()
+        self.assertEqual(len(problems), 1)
+        self.assertIn("T.json: check proof, proof_module", problems[0])
+        self.check(proof=self.receipt["proof"], proof_module=self.receipt["proof_module"])
+        self.assertEqual(prepare.stale_receipts(), [])
+
 
 class ReachedReceiptTests(unittest.TestCase):
     """Which receipts a change replays."""
