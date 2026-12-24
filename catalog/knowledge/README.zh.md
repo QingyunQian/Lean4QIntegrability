@@ -100,7 +100,7 @@ boundaries = ["periodic"]
 
 **生成的命题。** 生成器只在列出的边界上生成 `Tasks.Relations.<id>.<boundary>`，验收目标名为 `<id>_<boundary>`。两端判据及所引用的模型和子域都须有对应的 Lean 声明。`extra_hypotheses = true` 的关系还要等该边界的谓词登记到 `[relation.hypotheses]`。此前它在[当前状态](../../STATUS.zh.md#关系)中显示为等待，并注明缺哪一项。证明放在 `Lean4QIntegrability/Results/Relations/<id>/`，登记和验收的步骤与预期结果的证明相同。依据为猜想的关系可以一直没有证明，只有通过验收的关系才算已验收。[提交证明](../../Lean4QIntegrability/Results/README.zh.md)
 
-命题用到的定义和前提谓词须有维护者的签批，CI 的 `relations` 任务在签批前失败。`python3 tasks/prepare.py` 在结尾列出等待签批的项目。这不是登记的错误，在 PR 中写明等待签批即可。贡献者不运行签批命令。[签批](../../tasks/registry/relations/README.zh.md#定义和前提谓词的签批)
+命题用到的定义和前提谓词须有维护者的签批。签批前 CI 的 `relations` 任务把它们列为等待项，PR 不能合并。`python3 tasks/prepare.py` 在结尾列出等待签批的项目。这不是登记的错误，在 PR 中写明等待签批即可。贡献者不运行签批命令。[签批](../../tasks/registry/relations/README.zh.md#定义和前提谓词的签批)
 
 关系怎样把一条预期结果传到另一条判据，以及推得的结论与已有登记不同时怎么判断，见[关系怎样传递结论](../../tasks/registry/relations/README.zh.md)。
 

@@ -1,10 +1,17 @@
 """Regression tests for the files a report binds and for the replay of archived reports."""
 
+import io
+import json
+import runpy
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+import lean_review_versions
+from awaiting import Stale, Unsigned, handed_back
 from lean_review import conditions, registry
 from lean_review.packet import REVIEW_BOUNDARIES, ROOT, TARGETS
 from lean_review.pipeline import fingerprint
@@ -151,9 +158,71 @@ class ArchivedReplayTests(unittest.TestCase):
             check.parent.mkdir(parents=True)
             check.write_text("changed")
             with patch.object(conditions, "check_file", return_value=check):
-                with self.assertRaisesRegex(ValueError, "target files changed"):
+                # The report carries a trusted signature and no longer covers the
+                # file, so only a maintainer can issue it again.
+                with self.assertRaisesRegex(Stale, "target files changed"):
                     check_target_files(root, "example", "conditions/active",
                                        {check.relative_to(root).as_posix(): "earlier digest"})
+
+    def drive(self, refusal):
+        """Run the driver as the command of a replay, with a review that raises `refusal`."""
+        rules = {"tasks/lean_review/checks.py": "old rules"}
+        with TemporaryDirectory() as tmp:
+            output = Path(tmp) / "driver.json"
+            request = ["demo", "conditions/all", tmp, None, [], fingerprint(rules), str(output), None]
+            with (
+                patch.object(conditions, "policy", return_value=rules),
+                patch.object(conditions, "review", side_effect=refusal),
+                patch.object(sys, "stdin", io.StringIO(json.dumps(request))),
+                self.assertRaises(type(refusal)),
+            ):
+                runpy.run_path(lean_review_versions.__file__, run_name="__main__")
+            return json.loads(output.read_text()) if output.exists() else None
+
+    def test_the_driver_hands_back_why_an_archived_replay_waits(self):
+        self.assertEqual(
+            self.drive(ValueError("Stale report: the frozen stages now give another report")),
+            {"waits": "stale", "message": "Stale report: the frozen stages now give another report"},
+        )
+        self.assertEqual(
+            self.drive(Unsigned("缺少 catalog/reviews/demo.json")),
+            {"waits": "unsigned", "message": "缺少 catalog/reviews/demo.json"},
+        )
+        # A refusal that is the author's leaves nothing, and the command just fails.
+        self.assertIsNone(self.drive(ValueError("Checks.lean:12:4: error: unsolved goals")))
+        self.assertIsNone(self.drive(KeyError("payload")))
+
+    def test_a_replay_raises_what_its_command_handed_back(self):
+        rules = {"tasks/lean_review/checks.py": "old rules"}
+        archive = {fingerprint(rules): ("HEAD", {("demo", "periodic")})}
+        run = subprocess.run
+        said = {}
+
+        def command(args, *rest, **options):
+            # `check_output` reaches Git through the same function.
+            if args[0] != sys.executable:
+                return run(args, *rest, **options)
+            if said:
+                Path(args[1]).with_suffix(".json").write_text(json.dumps(said))
+            raise subprocess.CalledProcessError(1, args)
+
+        def replay():
+            with (
+                patch("lean_review_versions.ARCHIVES", archive),
+                patch("lean_review.packet.mapping", return_value={}),
+                patch("lean_review.evidence.upstream"),
+                patch("lean_review_versions.subprocess.run", command),
+            ):
+                replay_pilot(ROOT, "demo", "periodic", ROOT, None, set(), rules)
+
+        said.update(waits="stale", message="Stale report: x")
+        with self.assertRaisesRegex(Stale, "Stale report: x"):
+            replay()
+        # A command that failed and said nothing stays the failure of a command.
+        said.clear()
+        with self.assertRaises(subprocess.CalledProcessError):
+            replay()
+        handed_back(Path("no such file"))
 
     def test_archived_impact_survives_new_registrations(self):
         signed = {
