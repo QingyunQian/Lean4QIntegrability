@@ -19,6 +19,13 @@ tells four results apart and shows each as the commit status `merge-gate`.
 keeps a pull request from merging as a failed one does, and says that it is no fault
 of the author.
 
+The status is pending from the start. A ruleset that requires `merge-gate` takes a
+check run of that name for the status where the commit has none, and any job called
+`merge-gate` leaves such a check run, also one that a pull request adds to a
+workflow. Where the commit has both, both must pass. The workflow `merge-gate-hold`
+therefore sets the status to pending when a pull request is opened and whenever its
+head changes, before any run reports, and no job of this repository bears the name.
+
 The pull request also gets one of two labels, so that either side can list what it
 has to act on: `waiting-on-review` while the status is pending and
 `waiting-on-author` while it is a failure. One comment says the same in words. It is

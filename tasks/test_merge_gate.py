@@ -459,5 +459,90 @@ class StatusWorkflowTests(unittest.TestCase):
         )
 
 
+class HoldWorkflowTests(unittest.TestCase):
+    """The workflow that sets the first, pending status takes nothing from a pull request."""
+
+    def setUp(self):
+        self.text = (WORKFLOWS / "merge-gate-hold.yml").read_text()
+        self.code = "\n".join(
+            line for line in self.text.splitlines() if not line.lstrip().startswith("#")
+        )
+
+    def test_it_starts_from_the_target_branch_on_every_change_of_head_or_target(self):
+        # `edited` covers a pull request that is moved to the default branch.
+        self.assertIn(
+            "on:\n  pull_request_target:\n"
+            "    types: [opened, synchronize, reopened, edited]\n",
+            self.code,
+        )
+        # No other event starts it.
+        events = self.code.split("\non:\n")[1].split("\npermissions:")[0]
+        self.assertEqual(re.findall(r"^  (\w+):$", events, re.MULTILINE), ["pull_request_target"])
+        self.assertIn(
+            "    if: ${{ github.event.pull_request.base.ref"
+            " == github.event.repository.default_branch }}\n",
+            self.code,
+        )
+
+    def test_it_runs_nothing_but_its_own_script(self):
+        # No checkout and no action: nothing of the pull request is on the runner.
+        self.assertFalse(re.search(r"^\s+(?:- )?uses:", self.code, re.MULTILINE))
+        self.assertNotIn("checkout", self.code)
+        self.assertEqual(len(re.findall(r"^\s+run: ", self.code, re.MULTILINE)), 1)
+
+    def test_no_command_holds_a_value_of_the_pull_request(self):
+        script = self.code.split("        run: |\n")[1]
+        self.assertNotIn("${{", script)
+        used = set(re.findall(r"github\.event\.([\w.]+)", self.code))
+        self.assertEqual(
+            used,
+            {"pull_request.base.ref", "repository.default_branch", "pull_request.head.sha"},
+        )
+        # The one value that reaches the script is the ID of the head commit.
+        env = self.code.split("        env:\n")[1].split("        run: |\n")[0]
+        self.assertEqual(
+            sorted(line.strip() for line in env.splitlines()),
+            [
+                "COMMIT: ${{ github.event.pull_request.head.sha }}",
+                "GH_TOKEN: ${{ github.token }}",
+                "REPOSITORY: ${{ github.repository }}",
+            ],
+        )
+
+    def test_it_may_only_set_a_commit_status(self):
+        self.assertIn("\npermissions: {}\n", self.code)
+        granted = re.search(r"    permissions:\n((?:      .*\n)+)", self.code).group(1)
+        self.assertEqual(granted, "      statuses: write\n")
+
+    def test_it_only_ever_sets_pending_and_leaves_a_status_that_is_there(self):
+        script = self.code.split("        run: |\n")[1]
+        self.assertEqual(re.findall(r"-f state=(\w+)", script), ["pending"])
+        self.assertIn("-f context=merge-gate", script)
+        self.assertLess(script.index('if [[ "$said" != "0" ]]'), script.index("-f state=pending"))
+        self.assertIn('select(.context == "merge-gate")', script)
+
+
+class NameOfTheStatusTests(unittest.TestCase):
+    """A job leaves a check run of its name, and the ruleset takes that for the status."""
+
+    def test_no_job_of_any_workflow_is_called_like_the_status(self):
+        from merge_status import CONTEXT
+
+        seen = 0
+        for path in sorted(WORKFLOWS.glob("*.yml")):
+            code = path.read_text().split("\njobs:\n", 1)[1]
+            ids = re.findall(r"^  ([\w-]+):\s*$", code, re.MULTILINE)
+            names = [
+                name.strip().strip("\"'")
+                for name in re.findall(r"^    name: (.*)$", code, re.MULTILINE)
+            ]
+            self.assertTrue(ids, path.name)
+            seen += len(ids)
+            for name in (*ids, *names):
+                with self.subTest(workflow=path.name, job=name):
+                    self.assertNotEqual(name, CONTEXT)
+        self.assertGreater(seen, 15)
+
+
 if __name__ == "__main__":
     unittest.main()
