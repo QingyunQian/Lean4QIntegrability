@@ -1,20 +1,27 @@
-"""The check for the default branch to require, and that the workflow gives it every job.
+"""The job that sums up the others, and that the workflow gives it every job.
 
 A pull request was once merged an hour before any of its jobs started, and GitHub
 counts a job that was skipped because another one failed as passed. These cases hold
-the rule of the gate and compare it with the workflow file.
+the rule of the job and compare it with the workflow file.
+
+The job also records what a pull request waits for that only a maintainer can sign.
+It passes then, and the workflow `merge-gate` keeps the commit status of that name
+pending, see tasks/test_merge_status.py. The cases at the end hold what that
+workflow must never do, since it may write.
 """
 
 import json
 import re
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from merge_gate import SCOPED, main, refusals
+from merge_gate import SCOPED, SIGNED, awaited, main, refusals, result
 
-WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/status.yml"
-GATE = "merge-gate"
+WORKFLOWS = Path(__file__).resolve().parents[1] / ".github/workflows"
+WORKFLOW = WORKFLOWS / "status.yml"
+GATE = "checks"
 # The jobs that publish after a merge: one writes the status pages to the default
 # branch, the other deploys the results site. No pull request runs them.
 AFTER_MERGE = {"publish-status", "publish-site"}
@@ -111,8 +118,11 @@ class RuleTests(unittest.TestCase):
             with mock.patch("builtins.print") as printed:
                 main()
                 self.assertIn("Superseded push", printed.call_args.args[0])
-            # Isolate the push-only rule from the PR receipt requirement.
+            # Isolate the push-only rule from the PR receipt requirement, and from
+            # the outputs that the signed jobs of a pull request have.
             states["core"]["outputs"]["receipt_status"] = "passed"
+            for job in SIGNED:
+                states[job]["outputs"]["awaiting"] = "[]"
             with (
                 mock.patch.dict(
                     "os.environ", NEEDS=json.dumps(states), GITHUB_EVENT_NAME="pull_request"
@@ -134,6 +144,146 @@ class RuleTests(unittest.TestCase):
             refusals(needs({"status": "failure", "relations": "cancelled"})),
             ["relations: cancelled", "status: failure"],
         )
+
+
+def waiting(states, job, *items):
+    """Give the job the output `awaiting`, as the check of a pull request writes it."""
+    rows = [{"item": item, "reason": reason} for item, reason in items]
+    states[job]["outputs"]["awaiting"] = json.dumps(rows)
+    return rows
+
+
+class AwaitingTests(unittest.TestCase):
+    def run_main(self, states, event):
+        """Run the check. Returns what it printed and the record it wrote, if any."""
+        with tempfile.TemporaryDirectory() as folder:
+            record = Path(folder, "merge-gate.json")
+            with (
+                mock.patch.dict(
+                    "os.environ",
+                    NEEDS=json.dumps(states),
+                    GITHUB_EVENT_NAME=event,
+                    GITHUB_BASE_REF="main" if event == "pull_request" else "",
+                    MERGE_GATE_RESULT=str(record),
+                ),
+                mock.patch("builtins.print") as printed,
+            ):
+                try:
+                    main()
+                finally:
+                    self.printed = "\n".join(str(call.args[0]) for call in printed.call_args_list)
+            return json.loads(record.read_text()) if record.exists() else None
+
+    def passed(self, results=None):
+        """A pull request: each signed job that ran says what it waits for, here nothing."""
+        states = needs(results)
+        states["core"]["outputs"] = {"receipt_status": "passed"}
+        for job in SIGNED:
+            if states[job]["result"] == "success":
+                states[job]["outputs"]["awaiting"] = "[]"
+        return states
+
+    def test_a_job_that_waits_passed_and_is_recorded(self):
+        states = self.passed()
+        rows = waiting(states, "criterion-review", ("some_criterion", "unsigned"))
+        more = waiting(states, "lean-review", ("some_criterion/periodic", "stale"),
+                       ("model/conditions/all", "approval"))  # fmt: skip
+        waiting(states, "relations")
+        # Waiting is no refusal: nothing is left to the author.
+        self.assertEqual(refusals(states, pull_request=True), [])
+        # A job that waits for nothing is left out.
+        self.assertEqual(awaited(states), {"criterion-review": rows, "lean-review": more})
+        record = self.run_main(states, "pull_request")
+        self.assertEqual(
+            record,
+            {
+                "version": 1,
+                # The branch that the pull request targets, as GitHub names it to the run.
+                "base": "main",
+                "awaiting": {"criterion-review": rows, "lean-review": more},
+                "refused": [],
+            },
+        )
+        self.assertIn("3 item(s) wait for the signature of a maintainer", self.printed)
+        self.assertIn("criterion-review: some_criterion, no signed review yet", self.printed)
+        self.assertNotIn("All ", self.printed)
+
+    def test_nothing_waits_outside_a_pull_request(self):
+        for event in ("push", "schedule", "workflow_dispatch"):
+            with self.subTest(event=event):
+                states = needs()
+                waiting(states, "knowledge", ("Some.lemma", "approval"))
+                with self.assertRaisesRegex(SystemExit, "Only a pull request may wait.*knowledge"):
+                    self.run_main(states, event)
+                # And no other event leaves a record for the workflow `merge-gate`.
+                self.assertIsNone(self.run_main(needs(), event))
+
+    def test_a_record_is_written_when_nothing_waits_and_when_a_job_failed(self):
+        self.assertEqual(
+            self.run_main(self.passed(), "pull_request"),
+            {"version": 1, "base": "main", "awaiting": {}, "refused": []},
+        )
+        self.assertIn("jobs passed or had nothing to read", self.printed)
+        states = self.passed({"lean": "failure"})
+        states["core"]["outputs"] = {"receipt_status": "partial"}
+        rows = waiting(states, "model-review", ("model", "unsigned"))
+        with self.assertRaisesRegex(SystemExit, "may not merge"):
+            self.run_main(states, "pull_request")
+        self.assertEqual(
+            result(states, pull_request=True, base="main"),
+            {
+                "version": 1,
+                "base": "main",
+                "awaiting": {"model-review": rows},
+                "refused": [
+                    {"job": "core", "result": "draft"},
+                    {"job": "lean", "result": "failure"},
+                ],
+            },
+        )
+        # The lines of the log are the ones from before the record existed.
+        self.assertEqual(
+            refusals(states, pull_request=True),
+            ["core: draft receipts deferred. Mark the PR ready for review.", "lean: failure"],
+        )
+
+    def test_a_malformed_output_fails_the_check(self):
+        for text in ("{", '"all"', '[{"item": "a"}]', '[{"item": "a b", "reason": "unsigned"}]',
+                     '[{"item": "a", "reason": "later"}]'):  # fmt: skip
+            with self.subTest(text=text):
+                states = self.passed()
+                states["relations"]["outputs"]["awaiting"] = text
+                with self.assertRaisesRegex(SystemExit, "relations: malformed output"):
+                    self.run_main(states, "pull_request")
+
+    def test_a_signed_job_that_passed_without_saying_what_it_waits_for_is_refused(self):
+        # The output was not wired to the step, or the step ran without the option.
+        for job in SIGNED:
+            with self.subTest(job=job):
+                states = self.passed()
+                del states[job]["outputs"]["awaiting"]
+                with self.assertRaisesRegex(SystemExit, f"{job}: passed without the output"):
+                    self.run_main(states, "pull_request")
+                states[job]["outputs"]["awaiting"] = ""
+                with self.assertRaisesRegex(SystemExit, f"{job}: passed without the output"):
+                    self.run_main(states, "pull_request")
+        # A job that `scope` skipped ran no check and has nothing to say.
+        states = self.passed({"lean": "skipped", "core": "skipped", "knowledge": "skipped",
+                              "lean-review": "skipped"})  # fmt: skip
+        states["scope"]["outputs"] = {"lean": "false", "lean_review": "false"}
+        self.assertEqual(
+            self.run_main(states, "pull_request"),
+            {"version": 1, "base": "main", "awaiting": {}, "refused": []},
+        )
+        # No other event gives the option, so no job has the output there.
+        self.assertEqual(awaited(needs()), {})
+        self.assertIsNone(self.run_main(needs(), "push"))
+
+    def test_only_the_signed_jobs_are_read(self):
+        states = self.passed()
+        waiting(states, "status", ("anything", "unsigned"))
+        self.assertEqual(awaited(states), {})
+        self.assertEqual(set(SIGNED) - set(states), set())
 
 
 class WorkflowTests(unittest.TestCase):
@@ -216,6 +366,36 @@ class WorkflowTests(unittest.TestCase):
                 with self.subTest(job=name):
                     self.assertNotIn("    if:", block)
 
+    def test_each_signed_job_reports_what_it_waits_for_on_a_pull_request_only(self):
+        for job in SIGNED:
+            with self.subTest(job=job):
+                block = self.jobs[job]
+                step = re.search(r"awaiting: \$\{\{ steps\.(\w+)\.outputs\.awaiting \}\}", block)
+                self.assertIsNotNone(step)
+                self.assertIn(f"        id: {step.group(1)}\n", block)
+                lines = block.splitlines()
+                passed = [n for n, line in enumerate(lines) if "--awaiting" in line]
+                self.assertEqual(len(passed), 1)
+                self.assertIn('--awaiting "$GITHUB_OUTPUT"', lines[passed[0]])
+                # The option stands under the test for a pull request and nowhere else.
+                test = max(n for n in range(passed[0]) if lines[n].lstrip().startswith("if [["))
+                self.assertEqual(lines[test].strip(), 'if [[ "$EVENT" == "pull_request" ]]; then')
+        for job in set(self.jobs) - set(SIGNED):
+            self.assertNotIn("--awaiting", self.jobs[job])
+
+    def test_the_gate_uploads_its_record_of_a_pull_request(self):
+        block = self.jobs[GATE]
+        self.assertIn("MERGE_GATE_RESULT: ${{ runner.temp }}/merge-gate.json", block)
+        self.assertIn(
+            "        if: ${{ !cancelled() && github.event_name == 'pull_request' }}\n"
+            "        with:\n"
+            "          name: merge-gate-${{ github.run_attempt }}\n"
+            "          path: ${{ runner.temp }}/merge-gate.json\n",
+            block,
+        )
+        # The name `merge-gate` belongs to the commit status, so no job has it.
+        self.assertNotIn("merge-gate", self.jobs)
+
     def test_a_fork_publishes_nothing(self):
         # A fork has no Pages site to deploy to, and a commit of regenerated status
         # pages would set its default branch apart from the one it was forked from.
@@ -223,6 +403,60 @@ class WorkflowTests(unittest.TestCase):
             with self.subTest(job=name):
                 condition = re.search(r"^    if: (.*)$", self.jobs[name], re.MULTILINE)
                 self.assertIn("!github.event.repository.fork", condition.group(1))
+
+
+class StatusWorkflowTests(unittest.TestCase):
+    """The workflow that may write never runs or interpolates what a pull request sent."""
+
+    def setUp(self):
+        self.text = (WORKFLOWS / "merge-gate.yml").read_text()
+        self.code = "\n".join(
+            line for line in self.text.splitlines() if not line.lstrip().startswith("#")
+        )
+
+    def test_it_starts_from_the_default_branch_after_a_run_of_status(self):
+        self.assertTrue(WORKFLOW.read_text().startswith("name: status\n"))
+        self.assertIn(
+            "on:\n  workflow_run:\n    workflows: [status]\n    types: [completed]\n", self.code
+        )
+        self.assertNotIn("pull_request_target", self.code)
+        self.assertIn("    if: ${{ github.event.workflow_run.event == 'pull_request' }}\n", self.code)
+
+    def test_it_checks_out_no_commit_of_the_pull_request(self):
+        self.assertEqual(self.code.count("actions/checkout@"), 1)
+        self.assertNotIn("ref:", self.code)
+        self.assertNotIn("repository:", self.code)
+        self.assertIn("persist-credentials: false", self.code)
+        # The record is unpacked outside the checkout.
+        self.assertIn("path: ${{ runner.temp }}/merge-gate\n", self.code)
+
+    def test_no_command_holds_a_value_of_the_run(self):
+        # A value of the run reaches a command only through the environment. The name
+        # of a branch is chosen by the author of a pull request.
+        commands = re.findall(r"^\s+run: (.*)$", self.code, re.MULTILINE)
+        self.assertEqual(len(commands), 1)
+        self.assertNotIn("${{", commands[0])
+        used = set(re.findall(r"github\.event\.workflow_run\.([\w.]+)", self.code))
+        self.assertEqual(
+            used, {"event", "id", "run_attempt", "head_branch", "head_repository.full_name"}
+        )
+        named = [line for line in self.code.splitlines() if "head_" in line]
+        self.assertEqual(len(named), 1)
+        self.assertTrue(named[0].startswith("  group: merge-gate-"))
+
+    def test_it_holds_only_the_permissions_it_uses(self):
+        self.assertIn("\npermissions: {}\n", self.code)
+        granted = re.search(r"    permissions:\n((?:      .*\n)+)", self.code).group(1)
+        self.assertEqual(
+            dict(line.strip().split(": ") for line in granted.splitlines()),
+            {
+                "contents": "read",
+                "actions": "read",
+                "statuses": "write",
+                "pull-requests": "write",
+                "issues": "write",
+            },
+        )
 
 
 if __name__ == "__main__":

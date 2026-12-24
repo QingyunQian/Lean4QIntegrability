@@ -11,12 +11,12 @@ en = "9251673671c8e817ba64787ef43b5a253e43a28f41b36af7fac122df6fc3aaa7"
 zh = "218c24db5235c33d6f629ae7b5f6d6156eaec18678048c2b7881d72fa97982f5"
 
 ["/contributing-to-lean4qintegrability/checks-that-need-a-signature"]
-en = "42444b7f4881b4da0a50bd70b85b95b409a1dc60a3c1aeab7efea542cd08133f"
-zh = "51793e540214824b4a34b86eaf6c28f07a103e54b5156267aa13926911e09b0f"
+en = "10d8d5f860524a6ece9e2d2ad5d6aac6bd6f26af6b2331e4ee54f353b6ac49a7"
+zh = "406858c1edd007a9452f751f6859838f600a0cf149236480c66d6e02a84fa0db"
 
 ["/contributing-to-lean4qintegrability/pull-requests-and-merging"]
-en = "cee01f359a617f14380edaa0f5243ea798695670de1702df43ba154fe31b7dd6"
-zh = "1e89ec390e9295496aa9a091f52022466316b6d8c85246ad251314dd6eaf8b61"
+en = "8705bb3bfbb46a3aaa0550f36db7e16ea58a7aa8ced996cdc897f720f74e3047"
+zh = "3ac38827b894bceb4a43ff04146363b1b7fed387b7fe46051bc5f449b3e7afc0"
 
 ["/contributing-to-lean4qintegrability/pull-requests-and-merging/one-lane-for-each-pr"]
 en = "8c0896a83f51c5c42fb56115a06a2ea116ba3c6713524bcfd01f8386145092ca"

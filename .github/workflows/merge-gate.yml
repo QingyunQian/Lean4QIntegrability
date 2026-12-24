@@ -1,0 +1,55 @@
+name: merge-gate
+
+# Sets the commit status `merge-gate` of a pull request once its run of the workflow
+# `status` is complete, together with one of the labels `waiting-on-review` and
+# `waiting-on-author` and one comment. See tasks/merge_status.py.
+#
+# A pull request runs `status` with a token that may only read, so that run cannot
+# say this itself. This workflow may write, and for that reason it never runs the
+# code of a pull request: `workflow_run` starts it from the default branch, it checks
+# out that branch, and it reads what the run recorded as data. Nothing of the pull
+# request, such as the name of its branch, is put into a command.
+on:
+  workflow_run:
+    workflows: [status]
+    types: [completed]
+
+permissions: {}
+
+# One at a time for each branch, so that the status of a later run is set last.
+concurrency:
+  group: merge-gate-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  report:
+    if: ${{ github.event.workflow_run.event == 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      statuses: write
+      pull-requests: write
+      issues: write
+    steps:
+      # The default branch, not the commit of the pull request.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The record is kept outside the checkout. A run that failed early has none.
+      - name: Fetch what the run recorded
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: merge-gate-${{ github.event.workflow_run.run_attempt }}
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/merge-gate
+      - name: Set the commit status, the labels and the comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: python3 tasks/merge_status.py --run "$RUN" --result "$RUNNER_TEMP/merge-gate/merge-gate.json"

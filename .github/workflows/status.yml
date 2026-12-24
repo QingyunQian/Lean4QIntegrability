@@ -29,6 +29,15 @@ concurrency:
 # The public keys that verify a signature are read from tasks/trusted_keys.toml. A
 # pull request reads the file from HEAD^1, so a change that it makes to the file does
 # not let it sign for itself. Every other run reads the file of the commit it checks.
+#
+# Five jobs pass only once a maintainer has signed: model-review, criterion-review,
+# lean-review, relations and knowledge. On a pull request each of them is given
+# --awaiting and then passes while a signature is all that is missing, and records
+# what it waits for as its output `awaiting`, see tasks/awaiting.py. A failed job
+# thus asks something of the author. The job `checks` collects these outputs,
+# and the workflow `merge-gate` sets the commit status of the same name from them:
+# pending while the pull request waits, so that it cannot merge. Every other event
+# runs the checks without the option, and nothing may wait there.
 jobs:
   # What a pull request needs of the jobs that install Lean. They are skipped when it
   # changes nothing they read, lean-review replays only the reviews it reaches, see
@@ -135,6 +144,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      awaiting: ${{ steps.signed.outputs.awaiting }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -146,6 +157,7 @@ jobs:
       - run: python3 -m unittest discover -s tasks -p test_model_review.py
       - run: python3 -m unittest discover -s tasks -p test_review_catalogs.py
       - name: Verify signed model reviews
+        id: signed
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
@@ -160,11 +172,17 @@ jobs:
           fi
           keys=$(python3 tasks/trusted_keys.py --event "$EVENT")
           eval "$keys"
-          python3 tasks/review_models.py check --base "$base"
+          check=(python3 tasks/review_models.py check --base "$base")
+          if [[ "$EVENT" == "pull_request" ]]; then
+            check+=(--awaiting "$GITHUB_OUTPUT")
+          fi
+          "${check[@]}"
   criterion-review:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      awaiting: ${{ steps.signed.outputs.awaiting }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -178,6 +196,7 @@ jobs:
       - run: python3 -m unittest discover -s tasks -p test_check_criteria.py
       - run: python3 -m unittest discover -s tasks -p test_criterion_review.py
       - name: Verify signed criterion reviews
+        id: signed
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
@@ -185,14 +204,15 @@ jobs:
           keys=$(python3 tasks/trusted_keys.py --event "$EVENT")
           eval "$keys"
           if [[ "$EVENT" == "pull_request" ]]; then
-            python3 tasks/review_criteria.py check --base "$(git rev-parse HEAD^1)"
+            python3 tasks/review_criteria.py check --base "$(git rev-parse HEAD^1)" --awaiting "$GITHUB_OUTPUT"
           elif [[ -z "$BEFORE" || "$BEFORE" =~ ^0+$ ]]; then
             python3 tasks/review_criteria.py check
           else
             python3 tasks/review_criteria.py check --base "$BEFORE"
           fi
   # Start Lean only after the Python checks succeed. The site preview can
-  # upload in parallel, and merge-gate still requires it.
+  # upload in parallel, and `checks` still requires it. A review that only waits for
+  # a signature has succeeded, so the Lean jobs of such a pull request run.
   lean:
     needs: [scope, bilingual-docs, model-format, references, model-review, criterion-review, relations, status]
     if: ${{ success() && needs.scope.outputs.lean != 'false' }}
@@ -227,6 +247,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       deferred_to: ${{ steps.batch.outputs.by }}
+      awaiting: ${{ steps.replay.outputs.awaiting }}
     permissions:
       contents: read
       actions: read
@@ -282,9 +303,10 @@ jobs:
           # out from then on. The declaration of a criterion is still compared with
           # the commit before the push, which its crosswalk was issued against. A run
           # of a night or by hand replays every review, and so does a push that finds
-          # no such commit.
+          # no such commit. Only a pull request may hold a review that waits for a
+          # signature, and it replays its reviews one at a time to tell them apart.
           if [[ "$EVENT" == "pull_request" ]]; then
-            python3 tasks/replay_changed_reviews.py --base "$base"
+            python3 tasks/replay_changed_reviews.py --base "$base" --awaiting "$GITHUB_OUTPUT"
             exit 0
           fi
           verified=""
@@ -422,6 +444,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      awaiting: ${{ steps.signed.outputs.awaiting }}
     steps:
       # Two commits: the keys of a pull request are read from the parent of the test merge.
       - uses: actions/checkout@v4
@@ -437,16 +461,23 @@ jobs:
       - run: python3 -m unittest discover -s tasks -p test_check_knowledge.py
       # The snapshot is current and every shared declaration has a signed approval.
       - name: Check additions to Knowledge
+        id: signed
         env:
           EVENT: ${{ github.event_name }}
         run: |
           keys=$(python3 tasks/trusted_keys.py --event "$EVENT")
           eval "$keys"
-          python3 tasks/check_knowledge.py --check
+          check=(python3 tasks/check_knowledge.py --check)
+          if [[ "$EVENT" == "pull_request" ]]; then
+            check+=(--awaiting "$GITHUB_OUTPUT")
+          fi
+          "${check[@]}"
   relations:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      awaiting: ${{ steps.signed.outputs.awaiting }}
     steps:
       # Two commits: the keys of a pull request are read from the parent of the test merge.
       - uses: actions/checkout@v4
@@ -459,12 +490,17 @@ jobs:
       - run: python3 -m unittest discover -s tasks -p test_check_relations.py
       # Each definition and hypothesis predicate behind a relation proposition has a signed approval.
       - name: Check the approvals behind relation propositions
+        id: signed
         env:
           EVENT: ${{ github.event_name }}
         run: |
           keys=$(python3 tasks/trusted_keys.py --event "$EVENT")
           eval "$keys"
-          python3 tasks/check_relations.py --check
+          check=(python3 tasks/check_relations.py --check)
+          if [[ "$EVENT" == "pull_request" ]]; then
+            check+=(--awaiting "$GITHUB_OUTPUT")
+          fi
+          "${check[@]}"
   status:
     runs-on: ubuntu-latest
     permissions:
@@ -536,11 +572,16 @@ jobs:
         with:
           name: results-site
           path: ${{ runner.temp }}/site
-  # The one check for the default branch to require, so it runs whatever became of
-  # the others. GitHub counts a skipped job as passed, and a job is skipped both when scope
-  # found nothing for it to read and when a job it needs failed. tasks/merge_gate.py
-  # tells the two apart. A new job joins `needs` here, and a test fails until it does.
-  merge-gate:
+  # Whether every other job passed, so it runs whatever became of the others. GitHub
+  # counts a skipped job as passed, and a job is skipped both when scope found nothing
+  # for it to read and when a job it needs failed. tasks/merge_gate.py tells the two
+  # apart. A new job joins `needs` here, and a test fails until it does.
+  #
+  # On a pull request the job also records which reviews wait for a signature. It
+  # passes then, since nothing is left to the author, and the pull request still may
+  # not merge: the workflow `merge-gate` reads the record and sets the commit status
+  # `merge-gate`, which is the one check for the default branch to require, to pending.
+  checks:
     if: ${{ always() }}
     needs: [scope, bilingual-docs, model-format, references, model-review, criterion-review, lean, lean-review, core, knowledge, relations, status, results-site]
     runs-on: ubuntu-latest
@@ -554,11 +595,21 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 -m unittest discover -s tasks -p test_merge_gate.py
+      - run: python3 -m unittest discover -s tasks -p test_awaiting.py
+      - run: python3 -m unittest discover -s tasks -p test_merge_status.py
       - run: python3 -m unittest discover -s tasks -p test_last_verified.py
       - name: Require every other check
         env:
           NEEDS: ${{ toJSON(needs) }}
+          MERGE_GATE_RESULT: ${{ runner.temp }}/merge-gate.json
         run: python3 tasks/merge_gate.py
+      # What the workflow `merge-gate` reads. A run can be attempted again, and an
+      # artifact keeps its name, so each attempt uploads its own.
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        with:
+          name: merge-gate-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/merge-gate.json
   # After each push to the default branch, rewrite the status pages and commit them,
   # so that they can be read on GitHub. A fork leaves this to the repository it was
   # forked from: a commit of its own would set its default branch apart.

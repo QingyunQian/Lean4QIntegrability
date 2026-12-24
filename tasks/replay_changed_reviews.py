@@ -28,6 +28,18 @@ criterion with the one at `--base`, the commit just before the change: the cross
 of a criterion names the declaration it was issued against, and a criterion that
 changed twice since an older commit would name another one.
 
+With `--awaiting FILE` the reviews are replayed one at a time, and one that does not
+pass is told to wait when only a maintainer can supply what it lacks, see `waits` and
+tasks/awaiting.py. The command then exits with status 0 while the others pass and
+appends the list to FILE. A pull request is checked in this way. Without the option
+the first review that does not pass ends the replay, as on the default branch.
+
+A review waits only for an error that is known to mean so, see `replayed` in
+tasks/awaiting.py. Every other error fails the job, as it did before reviews could
+wait. A report that is replayed with the tools of an earlier commit, see
+tasks/lean_review_versions.py, is replayed by a command of its own, which hands the
+reason back in a file.
+
 This file is no review tool that a signed report binds, see `policy` in review_lean.py.
 """
 
@@ -38,10 +50,15 @@ import sys
 from functools import cached_property
 from pathlib import Path, PurePosixPath
 
+from awaiting import REASONS, Unsigned, entry, record, replayed, trusted
+
 ROOT = Path(__file__).resolve().parent.parent
+# What ends a replay with a message and no traceback.
+CAUGHT = (OSError, ValueError, TypeError, KeyError, IndexError, subprocess.SubprocessError)
 EVERY = "every review"
 LIBRARY = "catalog/references/references.bib"
-LEDGER = "catalog/lean_reviews/approved_units"
+REPORTS = "catalog/lean_reviews"
+LEDGER = REPORTS + "/approved_units"
 # Read by every replay: the Lean toolchain and its dependencies.
 BUILD = ("lean-toolchain", "lake-manifest.json", "lakefile.toml")
 # Where nothing is read by a replay. `verifier/` and the task registry only feed the
@@ -415,13 +432,87 @@ def sessions(folder):
     return found
 
 
-def replay(scope, base=None):
+def waits(outcome):
+    """Why a review that did not pass waits for a maintainer, or None.
+
+    `outcome` is the decision of the replay, or the error that stopped it.
+
+    - A sound report whose verdict asks for a person waits for an approval, and so
+      does one whose approval on file was signed for another report.
+    - A review that lacks a signed stage or its report has not been issued, or not to
+      the end: a maintainer runs it on.
+    - A stage or a report with a trusted signature that no longer covers what it was
+      issued for is issued again.
+    - The receipt of the model or the criterion, which every replay checks first,
+      says the same of itself by the class of its error, see tasks/awaiting.py.
+
+    Everything else is left to the author and fails: a verdict that asks for a
+    change or for a proof, a check file that does not state the frozen reference or
+    that Lean rejects, a table of the review target that cannot be read, a file
+    without a trusted signature. `replay` adds two cases that this function cannot
+    see, see `removes` and `asks_the_author`.
+    """
+    if isinstance(outcome, str):
+        return "approval" if outcome == "human" else None
+    return replayed(outcome)
+
+
+def removes(scope, registration):
+    """Whether the change removes a signed file that the replay of this review reads.
+
+    A review that lacks such a file was issued, and is not one that waits to be: the
+    author restores the file. The checks of the receipts hold the same rule, see
+    `reason` in tasks/awaiting.py.
+    """
+    name = registration[0]
+    folder = report_folder(PurePosixPath(REPORTS), registration).as_posix() + "/"
+    upstream = {
+        f"{base}/{name}{end}" for base in UPSTREAM.values() for end in (".json", ".human.json")
+    }
+    return any(
+        status == "D" and (path.startswith(folder) or path in upstream)
+        for path, status in scope.changed.items()
+    )
+
+
+def asks_the_author(folder):
+    """Whether the report on file ends in a verdict that asks its author for a change.
+
+    The replay refuses an approval that was signed for another report in the same
+    words whether the report of today asks for a person or for a change. Only the
+    first waits for a maintainer.
+    """
+    try:
+        verdict = json.loads((folder / "report.json").read_text())["payload"]["verdict"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+    return verdict in ("revise", "needs_proof")
+
+
+def missing_receipt(scope, name):
+    """The receipt of a model that is not on file, relative to the repository, or None.
+
+    The replay reads this file before it checks it, see `upstream` in
+    tasks/lean_review/evidence.py, which every signed report binds. A model without
+    a receipt would end the replay with the error of a missing file, as any other
+    missing file does. A criterion says it by the class of its error.
+    """
+    path = f"{UPSTREAM['models']}/{name}.json"
+    return path if scope.category[name] == "models" and not (ROOT / path).is_file() else None
+
+
+def replay(scope, base=None, waiting=None):
     """Replay the selected reviews as `review_lean.py check` replays all of them.
 
     The sessions of the reviews that are not replayed count as seen, so a session
     that a changed report shares with an unchanged one is still refused. `base` is the
     commit that a replay compares a criterion declaration with, by default the one
     the change was measured from.
+
+    `waiting` is a list that receives the reviews that wait for a maintainer. With
+    it, a review that does not pass leaves the others to be replayed, and the status
+    is 0 when each of them passes or waits. Without it the first error ends the
+    replay.
     """
     import review_lean
 
@@ -431,17 +522,63 @@ def replay(scope, base=None):
         if r not in selected:
             seen.update(sessions(report_folder(scope.work, r)))
     review_lean.command(["lake", "build", "--wfail"])
-    decisions = [
-        review_lean.review_target(
-            name, boundary, scope.work, None, scope.base if base is None else base, seen
-        )
-        if boundary
-        else review_lean.review_condition(name, subdomain, scope.work, None, seen)
-        for name, boundary, subdomain in selected
-    ]
+    decisions = []
+    for registration in selected:
+        name, boundary, subdomain = registration
+        absent = missing_receipt(scope, name) if waiting is not None else None
+        if absent:
+            decisions.append(Unsigned(f"缺少 {absent}，请在双盲重建及审计后签发回执"))
+            print(f"{label(registration)}: {decisions[-1]}", flush=True)
+            continue
+        try:
+            decision = (
+                review_lean.review_target(
+                    name, boundary, scope.work, None, scope.base if base is None else base, seen
+                )
+                if boundary
+                else review_lean.review_condition(name, subdomain, scope.work, None, seen)
+            )
+        except CAUGHT as error:
+            if waiting is None:
+                raise
+            decision = error
+            print(f"{label(registration)}: {type(error).__name__}: {error}", flush=True)
+        decisions.append(decision)
+    if waiting is not None:
+        left = []
+        for registration, decision in zip(selected, decisions, strict=True):
+            if isinstance(decision, str) and decision in review_lean.DONE:
+                continue
+            why = waits(decision)
+            if why and not isinstance(decision, str):
+                folder = report_folder(scope.work, registration)
+                if removes(scope, registration) or (why == "approval" and asks_the_author(folder)):
+                    why = None
+            if why:
+                waiting.append(entry(label(registration), why))
+                print(f"{label(registration)}: waits for a maintainer, {REASONS[why]}")
+            else:
+                left.append(decision)
+        if not left:
+            return 0
+        return 2 if all(decision == "needs_proof" for decision in left) else 1
     if "revise" in decisions:
         return 1
     return 0 if all(d in review_lean.DONE for d in decisions) else 2
+
+
+def replay_everything(scope, base, waiting):
+    """What `review_lean.py check` does, one review at a time.
+
+    A change of a review tool, of the toolchain or of the workflow reaches every
+    review. A pull request that makes one can still hold reviews that wait, and
+    `check` ends at the first of them.
+    """
+    import review_lean
+
+    review_lean.command([sys.executable, "tasks/generate.py", "--check"])
+    review_lean.command([sys.executable, "tasks/status.py", "--check"])
+    return replay(scope, base, waiting)
 
 
 def plan(base):
@@ -473,6 +610,12 @@ def main():
     parser.add_argument(
         "--output", type=Path, help="With --plan, append lean_review=true or false here"
     )
+    parser.add_argument(
+        "--awaiting",
+        type=Path,
+        help="Replay one review at a time. When signatures are all that is missing, exit "
+        "with status 0 and append the line awaiting=<JSON> here, see tasks/awaiting.py",
+    )
     args = parser.parse_args()
     def commit(name):
         return git("rev-parse", "--verify", "--end-of-options", name + "^{commit}").strip()
@@ -480,7 +623,10 @@ def main():
     base = commit(args.base)
     check = [sys.executable, "tasks/review_lean.py", "check", "--base", base]
     if args.all:
-        return subprocess.call(check, cwd=ROOT)
+        status = subprocess.call(check, cwd=ROOT)
+        if args.awaiting:
+            record(args.awaiting, [])
+        return status
     scope, failure = plan(commit(args.since) if args.since else base)
     if scope is None:
         print(f"The change could not be measured, so every review is replayed. {failure}")
@@ -494,22 +640,25 @@ def main():
             with args.output.open("a") as out:
                 out.write(f"lean_review={'true' if needed else 'false'}\n")
         return 0
-    if scope is None or scope.everything:
-        return subprocess.call(check, cwd=ROOT)
-    if not scope.selected:
-        return 0
-    return replay(scope, base)
+    waiting = None
+    if args.awaiting:
+        trusted("LEAN_REVIEW_PUBLIC_KEY", "LEAN_HUMAN_PUBLIC_KEY")
+        waiting = []
+    if scope is None or (scope.everything and waiting is None):
+        status = subprocess.call(check, cwd=ROOT)
+    elif scope.everything:
+        status = replay_everything(scope, base, waiting)
+    elif not scope.selected:
+        status = 0
+    else:
+        status = replay(scope, base, waiting)
+    if args.awaiting:
+        record(args.awaiting, waiting)
+    return status
 
 
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except (
-        OSError,
-        ValueError,
-        TypeError,
-        KeyError,
-        IndexError,
-        subprocess.SubprocessError,
-    ) as error:
+    except CAUGHT as error:
         sys.exit(f"Lean review failed: {error}")
