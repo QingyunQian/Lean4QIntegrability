@@ -1,0 +1,50 @@
+name: merge-gate-hold
+
+# Sets the commit status `merge-gate` of a pull request to pending as soon as the pull
+# request is opened or its head changes, so that the head never lacks the status.
+#
+# The ruleset of the default branch requires `merge-gate` and cannot tell a commit
+# status from a check run: a job called `merge-gate`, in any workflow, leaves a check
+# run of that name, and where the commit has no status the check run is taken for it.
+# Where it has both, both must pass. A pull request may change the workflows that its
+# own run uses, and a token of a fork cannot set a commit status. So a pull request
+# could add such a job and remove the workflow `status`, after which nothing would set
+# the status. With the status already there and pending, the job changes nothing: only
+# the workflow `merge-gate` moves the status on, after a run of `status`.
+#
+# `pull_request_target` starts this workflow from the target branch whatever the pull
+# request changed, also before a first contribution is approved to run. It may write,
+# and for that reason it checks out nothing, uses no action and puts no value of the
+# pull request into a command: the commit reaches the script through the environment.
+#
+# `edited` is among the events because a pull request can be moved to the default
+# branch from another one, and that changes no commit.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+jobs:
+  hold:
+    if: ${{ github.event.pull_request.base.ref == github.event.repository.default_branch }}
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      # A status that is already there stays: it is from a run of `status` on this
+      # commit, or from an earlier event of this workflow.
+      - name: Hold the commit until its checks have reported
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: |
+          said="$(gh api "repos/$REPOSITORY/commits/$COMMIT/statuses?per_page=100" --jq '[.[] | select(.context == "merge-gate")] | length')"
+          if [[ "$said" != "0" ]]; then
+            echo "The commit already has the status"
+            exit 0
+          fi
+          gh api "repos/$REPOSITORY/statuses/$COMMIT" -f state=pending -f context=merge-gate \
+            -f description="Waiting for the checks of this commit" > /dev/null
+          echo "Set to pending"
