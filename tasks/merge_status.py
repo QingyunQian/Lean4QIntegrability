@@ -25,6 +25,9 @@ check run of that name for the status where the commit has none, and any job cal
 workflow. Where the commit has both, both must pass. The workflow `merge-gate-hold`
 therefore sets the status to pending when a pull request is opened and whenever its
 head changes, before any run reports, and no job of this repository bears the name.
+That workflow starts on `pull_request_target`, which GitHub blocks on a public
+repository unless an Actions policy of the repository allows it; the workflow says
+which policy that is.
 
 The pull request also gets one of two labels, so that either side can list what it
 has to act on: `waiting-on-review` while the status is pending and
