@@ -992,9 +992,6 @@ def collect(language="zh"):
         }
         if not draft and not blockers:
             claim["statement"] = statement
-            claim["statement_file"] = lean_path(
-                generate.statement_module(model, criterion, boundary, condition)
-            )
         claims.append(claim)
     # A specialization refers to subdomains and a boundary that the model specs define.
     specializations = []
@@ -1053,6 +1050,8 @@ def collect(language="zh"):
         }
 
     for claim in claims:
+        if claim["statement"]:
+            claim["statement_file"] = lean_path(index[claim["target"]]["module"])
         # A draft states no proposition, so no proof is its proof: a proof under
         # the same target name belongs to whatever proposition is stated there.
         claim.update(

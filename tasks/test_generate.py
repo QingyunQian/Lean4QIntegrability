@@ -2,8 +2,10 @@
 
 import io
 import json
+import shutil
 import sys
 import unittest
+from copy import deepcopy
 from dataclasses import replace
 from itertools import permutations
 from pathlib import Path
@@ -118,11 +120,39 @@ class SizeSetTests(unittest.TestCase):
         ((_, text),) = generate.render(self.root)[0].items()
         self.assertNotIn(SIZE_RESTRICTION, text)
 
+    def test_layout_rejects_unknown_ids_invalid_modes_and_duplicates(self):
+        for text, problem in (
+            ('Wrong.Charges = "target"', "unknown model"),
+            ('Demo.Wrong = "target"', "unknown criterion"),
+            ('Demo.Charges = "periodic"', "must be criterion"),
+            ('Demo.Charges = ["target"]', "must be criterion"),
+            ('Demo = "target"', "table of criteria"),
+            ('Demo.Charges = "target"\nDemo.Charges = "boundary"', generate.LAYOUT),
+        ):
+            with self.subTest(text=text):
+                (self.root / generate.LAYOUT).write_text(text)
+                with self.assertRaisesRegex(ValueError, problem):
+                    generate.render(self.root)
+
+    def test_layout_is_local_to_a_model_and_preserves_the_default(self):
+        (self.root / "catalog/models/other.toml").write_text(MODEL.replace("Demo", "Other"))
+        task = TASK.format(condition="generic", expectation="holds")
+        self.register(task, task.replace("Demo", "Other"))
+        baseline = generate.targets(self.root)
+        (self.root / generate.LAYOUT).write_text(
+            'Demo.Charges = "target"\nOther.Charges = "criterion"\n'
+        )
+        index = generate.targets(self.root)
+        other = "Other_Charges_periodic_generic"
+        self.assertEqual(index[other], baseline[other])
+        self.assertTrue(index["Demo_Charges_periodic_generic"]["module"].endswith(".Periodic.Generic"))
+        self.assertEqual(generate.targets(self.root, layout={}), baseline)
+
     def test_boundary_modules_preserve_names_and_isolate_new_propositions(self):
         (self.root / "catalog/criteria/charges.toml").write_text(
             CRITERION + 'openFree = "Charges.openFree"\n'
         )
-        self.enterContext(patch.object(generate, "SPLIT_BOUNDARIES", {("Demo", "Charges")}))
+        (self.root / generate.LAYOUT).write_text('Demo.Charges = "boundary"\n')
         task = TASK.format(condition="generic", expectation="holds")
         self.register(task, task.replace("periodic", "openFree"))
         files, index = generate.render(self.root)
@@ -148,8 +178,8 @@ class SizeSetTests(unittest.TestCase):
         self.assertIn(f"public import {SIZE_RESTRICTION}\n", updated[opened])
         self.assertNotIn(SIZE_RESTRICTION, updated[periodic])
 
-    @patch.object(generate, "SPLIT_TARGETS", {"Charges"})
     def test_target_modules_preserve_siblings_and_export_corollaries(self):
+        (self.root / generate.LAYOUT).write_text('Demo.Charges = "target"\n')
         task = TASK.format(condition="generic", expectation="holds")
         self.register(task)
         original, old = generate.render(self.root)
@@ -174,40 +204,46 @@ class SizeSetTests(unittest.TestCase):
             self.assertIn(f"nonrec abbrev {condition} : Prop", leaf)
         self.assertEqual(check_core.restated(old, index), {"Demo_Charges_periodic_staggered"})
 
-    @patch.object(generate, "SPLIT_TARGETS", {"Charges"})
-    def test_only_a_proof_with_the_narrow_import_avoids_sibling_replays(self):
-        first = TASK.format(condition="generic", expectation="holds")
-        self.register(first)
-        before, old = generate.render(self.root)
-        self.register(first, TASK.format(condition="staggered", expectation="holds"))
-        files, index = generate.render(self.root)
-        changed = [str(p.relative_to(self.root)) for p in files if before.get(p) != files[p]]
-        for path, text in files.items():
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text)
-            for module in check_core.IMPORT.findall(text):
-                dep = generate.module_file(self.root, module)
-                dep.parent.mkdir(parents=True, exist_ok=True)
-                dep.touch()
+    def test_benchmark_applies_the_local_layout_to_both_archived_snapshots(self):
+        (self.root / generate.LAYOUT).write_text('Demo.Charges = "target"\n')
 
-        key = "Demo_Charges_periodic_generic"
-        proof = "Lean4QIntegrability.Results.Demo"
-        path = generate.module_file(self.root, proof)
-        path.parent.mkdir(parents=True)
-        path.write_text(
-            "public import Lean4QIntegrability.Tasks.Demo.Charges\n"
-            f"example : {old[key]['statement']} := by trivial\n"
-        )
-        proved = {name: [row["module"]] for name, row in index.items()}
-        proved[key].append(proof)
-        new = check_core.restated(old, index)
-        self.assertEqual(check_core.reached_receipts(changed, proved, new, self.root), set(index))
-        benchmark_boundaries.narrow_imports(self.root, index, by_target=True)
-        self.assertIn(f"public import {old[key]['module']}\n", path.read_text())
-        self.assertEqual(check_core.reached_receipts(changed, proved, new, self.root), new)
+        def archive(revision, root):
+            shutil.copytree(self.root, root)
+            (root / generate.LAYOUT).unlink()  # Both snapshots predate the layout file.
+            keys = ["generic"] if revision == "base" else ["generic", "staggered"]
+            (root / "tasks/registry/demo.toml").write_text(
+                "\n".join(TASK.format(condition=c, expectation="holds") for c in keys)
+            )
+            files, index = generate.render(root)
+            for path, text in files.items():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text)
+                for module in check_core.IMPORT.findall(text):
+                    dep = generate.module_file(root, module)
+                    dep.parent.mkdir(parents=True, exist_ok=True)
+                    dep.touch()
+            (root / TARGETS).mkdir(parents=True)
+            for name, row in index.items():
+                proof = "Lean4QIntegrability.Results." + name
+                (root / TARGETS / f"{name}.toml").write_text(
+                    f'proof = "P.{name}"\nproof_module = "{proof}"\n'
+                )
+                path = generate.module_file(root, proof)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(
+                    f"public import {row['module']}\nexample : {row['statement']} := by trivial\n"
+                )
 
-    @patch.object(generate, "SPLIT_TARGETS", {"Charges"})
+        self.enterContext(patch.object(generate, "ROOT", self.root))
+        self.enterContext(patch.object(benchmark_boundaries, "extract", archive))
+        self.enterContext(patch.object(benchmark_boundaries, "revision", lambda ref: ref))
+        plans = benchmark_boundaries.benchmark("head", base="base", by_target=True)
+        added = {"Demo_Charges_periodic_staggered"}
+        both = added | {"Demo_Charges_periodic_generic"}
+        self.assertEqual(plans, (both, both, added))
+
     def test_target_modules_reject_colliding_filenames(self):
+        (self.root / generate.LAYOUT).write_text('Demo.Charges = "target"\n')
         model = self.root / "catalog/models/demo.toml"
         model.write_text(MODEL.replace("[conditions]", '[conditions]\nGeneric = "Demo.other"'))
         self.register(*(TASK.format(condition=c, expectation="holds") for c in ("Generic", "generic")))
@@ -441,6 +477,50 @@ class ScopeTrialTests(unittest.TestCase):
                 **selected_proof(proofs.get(name, {}), row),
             }
             (self.root / f"catalog/results/{name}.json").write_text(json.dumps(data))
+
+    def test_migration_accepts_only_the_configured_split_and_expected_imports(self):
+        key, other = "Demo_A_periodic_generic", "Demo_A_periodic_staggered"
+        self.register(self.result("A"), self.result("A", "not_applicable", "staggered"))
+        self.prove(key)
+        self.record(key)
+        before = relation_baseline.snapshot(self.root)
+        (self.root / generate.LAYOUT).write_text('Demo.A = "target"\n')
+        after = relation_baseline.snapshot(self.root)
+        with self.assertRaisesRegex(ValueError, "no configured split"):
+            relation_baseline.migration_snapshots(self.root, "B")
+        layout = relation_baseline.migration_snapshots(self.root, "A")
+        self.assertEqual(relation_baseline.reconcile(before, after)["status"], "failed")
+        report = relation_baseline.reconcile(before, after, layout=layout)
+        self.assertEqual(report["status"], "inventory")
+        self.assertEqual(set(report["modules_moved"]), {key, other})
+        self.assertEqual(set(report["field_changes"][key]["targets"]), {"module", "imports"})
+        self.assertEqual(list(report["field_changes"][key]["proofs"]), ["imports"])
+        self.assertNotIn(SIZE_RESTRICTION, after["targets"][key]["imports"])
+        self.assertIn(SIZE_RESTRICTION, after["targets"][other]["imports"])
+
+        for section, field, value in (
+            ("targets", "module", "Lib.Other"),
+            ("targets", "imports", ["Lib.Other"]),
+            ("targets", "imports", []),
+            ("targets", "proposition", "Claim M C P"),
+            ("proofs", "proof", "Other.proof"),
+            ("proofs", "imports", [after["targets"][key]["module"], "Lib.Other"]),
+            ("receipts", "proof_sha256", "c" * 64),
+        ):
+            with self.subTest(section=section, field=field, value=value):
+                altered = deepcopy(after)
+                altered[section][key][field] = value
+                report = relation_baseline.reconcile(before, altered, layout=layout)
+                self.assertEqual(report["status"], "failed")
+                self.assertIn(section, report["problems"]["after_layout"])
+                self.assertIn(field, report["field_changes"][key][section])
+        changed = deepcopy(after)
+        changed["paths"][key] = [{"source": "Other"}]
+        report = relation_baseline.reconcile(before, changed, layout=layout)
+        self.assertIn("paths", report["problems"]["after_layout"])
+        before["targets"][key]["imports"].append("Lib.Unexpected")
+        report = relation_baseline.reconcile(before, after, layout=layout)
+        self.assertIn("targets", report["problems"]["before_layout"])
 
     def cover(self, criteria="ABC", *, name="triple", region="generic", boundary="periodic"):
         (self.root / f"catalog/knowledge/{name}.toml").write_text(

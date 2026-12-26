@@ -730,15 +730,15 @@ class ExpectedResultTests(unittest.TestCase):
 
     def test_a_split_statement_links_to_its_boundary_module(self):
         self.formalize({"periodic": "M.model"}, {"periodic": "C.criterion"})
-        with patch.object(generate, "SPLIT_BOUNDARIES", {("M", "C")}):
-            claim = self.claim(ENTRY)
-            files, index = generate.render()
+        (self.root / generate.LAYOUT).write_text('M.C = "boundary"\n')
+        claim = self.claim(ENTRY)
+        files, index = generate.render()
         self.assertEqual(claim["statement_file"], "Lean4QIntegrability/Tasks/M/C/Periodic.lean")
         self.assertIn(self.root / claim["statement_file"], files)
         self.assertEqual(claim["statement"], index[claim["target"]]["statement"])
 
-    @patch.object(generate, "SPLIT_TARGETS", {"C"})
     def test_status_links_to_the_specific_target_on_each_boundary(self):
+        (self.root / generate.LAYOUT).write_text('M.C = "target"\n')
         self.formalize(
             {"periodic": "M.model", "openFree": "M.open"},
             {"periodic": "C.criterion", "openFree": "C.open"},

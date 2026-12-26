@@ -79,6 +79,24 @@ python3 verifier/check.py TARGET --submission-export "$work_dir/submission.ndjso
   --receipt "$work_dir/external.json"
 ```
 
+## 迁移生成的命题
+
+[模块布局](../../tasks/statement_layout.toml)按模型分表，表中用判据名作键。默认值 `criterion` 让同一模型、同一判据的命题共用一个文件。设为 `boundary` 可按边界拆分，设为 `target` 可让每个目标独占一个文件。两种拆分都保留原判据模块的导入路径和声明名。
+
+要核对从共用判据模块拆出的命题，先在基线提交上保存清单，再到采用新布局的分支重新生成命题并比对清单。
+
+```sh
+# Base
+python3 tasks/relation_baseline.py > /tmp/before.json
+
+# Branch
+python3 tasks/generate.py
+python3 tasks/generate.py --check
+python3 tasks/relation_baseline.py --reconcile /tmp/before.json --layout-migration RegularTwoParameterRMatrix
+```
+
+检查会重建旧布局，推算拆分应当改变哪些命题导入，分别列出模块迁移和字段变化。命题、导入、证明选择、候选路径或验收记录的其他变化都会使比对失败。不带 `--layout-migration` 时，移动模块仍会使比对失败。比对只核对清单，验收记录仍由 CI 重放。
+
 ## 合并之后
 
 维护者核对 PR 中的目标与发布版本，并在本地重放证明。若要调整命题的假设或内容，先让相关的表述和命题接受审核，再对新目标验收。通过验收的 JSON 放入 `catalog/results/`，重新生成状态页后该条预期结果显示为已验收。

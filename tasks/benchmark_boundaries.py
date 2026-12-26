@@ -17,7 +17,6 @@ import subprocess
 import tarfile
 import tempfile
 from pathlib import Path
-from unittest.mock import patch
 
 import check_core
 import generate
@@ -35,12 +34,13 @@ def narrow_imports(root, index, *, by_target=False):
     """Simulate moving explicit statement references to their generated modules."""
     leaves = {}
     for row in index.values():
-        if by_target:
-            if row.get("criterion") in generate.SPLIT_TARGETS:
-                parent = row["module"].rsplit(".", 2)[0]
-                leaves.setdefault(parent, {})[row["statement"]] = row["module"]
-        elif (row.get("model"), row.get("criterion")) in generate.SPLIT_BOUNDARIES:
-            parent = row["module"].rsplit(".", 1)[0]
+        if "criterion" not in row:
+            continue
+        parent = f"Lean4QIntegrability.Tasks.{row['model']}.{row['criterion']}"
+        depth = row["module"].count(".") - parent.count(".")
+        if by_target and depth == 2:
+            leaves.setdefault(parent, {})[row["statement"]] = row["module"]
+        elif not by_target and depth == 1:
             leaves.setdefault(parent, {})[row["boundary"]] = row["module"]
     for path in (root / "Lean4QIntegrability/Results").rglob("*.lean"):
         text = path.read_text()
@@ -90,28 +90,28 @@ def revision(commit):
 
 def benchmark(commit, *, base=None, by_target=False):
     commit = revision(commit)
-    # Keep the older boundary split in both snapshots of the target experiment.
-    # The historical boundary benchmark predates the target split altogether.
-    layout = "SPLIT_TARGETS" if by_target else "SPLIT_BOUNDARIES"
-    targets = generate.SPLIT_TARGETS if by_target else set()
-    with patch.object(generate, "SPLIT_TARGETS", targets), tempfile.TemporaryDirectory() as tmp:
+    # Apply the local layout even to revisions from before the configuration file.
+    # The older boundary experiment predates the target split altogether.
+    layout = generate.statement_layout(generate.ROOT)
+    boundaries = {pair: mode for pair, mode in layout.items() if mode == "boundary"}
+    before, after = (boundaries, layout) if by_target else ({}, boundaries)
+    with tempfile.TemporaryDirectory() as tmp:
         roots = [Path(tmp) / side for side in ("base", "head")]
         extract(revision(base) if base else commit + "^1", roots[0])
         extract(commit, roots[1])
-        with patch.object(generate, layout, set()):
-            for root in roots:
-                for path, text in generate.render(root)[0].items():
-                    if not path.is_file() or path.read_text() != text:
-                        raise ValueError(
-                            f"The local generator cannot reproduce {path.relative_to(root)} "
-                            f"in the original layout of the {root.name} revision"
-                        )
-            unsplit = [generate.targets(root) for root in roots]
-            original = selected(*roots, *unsplit)
-
-        indexes = [generate.targets(root) for root in roots]
         for root in roots:
-            for path, text in generate.render(root)[0].items():
+            for path, text in generate.render(root, layout=before)[0].items():
+                if not path.is_file() or path.read_text() != text:
+                    raise ValueError(
+                        f"The local generator cannot reproduce {path.relative_to(root)} "
+                        f"in the original layout of the {root.name} revision"
+                    )
+        unsplit = [generate.targets(root, layout=before) for root in roots]
+        original = selected(*roots, *unsplit)
+
+        indexes = [generate.targets(root, layout=after) for root in roots]
+        for root in roots:
+            for path, text in generate.render(root, layout=after)[0].items():
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text)
         compatible = selected(*roots, *indexes)

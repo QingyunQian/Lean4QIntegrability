@@ -86,6 +86,7 @@ class ScopeTests(unittest.TestCase):
             "catalog/lean_reviews/x/report.json",
             "Lean4QIntegrability/Criteria/A.lean",
             "tasks/registry/demo.toml",
+            "tasks/statement_layout.toml",
             "verifier/targets/demo.toml",
             ".github/workflows/status.yml",
             "lakefile.toml",

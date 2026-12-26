@@ -79,6 +79,24 @@ python3 verifier/check.py TARGET --submission-export "$work_dir/submission.ndjso
   --receipt "$work_dir/external.json"
 ```
 
+## Moving generated statements
+
+The [module layout](../../tasks/statement_layout.toml) uses a table per model and a key per criterion. With `criterion` (the default), all statements for the pair share one file. Use `boundary` to separate the boundaries or `target` for one file per target. Both splits preserve the original criterion import and declaration names.
+
+To check a split from shared criterion modules, save the inventory on the base revision first. On the branch with the new layout, regenerate the statements and compare both inventories.
+
+```sh
+# Base
+python3 tasks/relation_baseline.py > /tmp/before.json
+
+# Branch
+python3 tasks/generate.py
+python3 tasks/generate.py --check
+python3 tasks/relation_baseline.py --reconcile /tmp/before.json --layout-migration RegularTwoParameterRMatrix
+```
+
+The check reconstructs the old layout and predicts which statement imports the split should change. It reports module moves and field changes separately. Any other change to a proposition, import, proof choice, candidate path or verification record fails this comparison. Without `--layout-migration`, moving a module still fails the comparison. The inventory check leaves the verification replays to CI.
+
 ## After the merge
 
 A maintainer checks the target and the release version in the PR and replays the proof locally. To adjust the hypotheses or the content of a proposition, first have the affected specifications and propositions reviewed, then verify the new target. The JSON that passes verification goes in `catalog/results/`, and after the status page is regenerated the expected result is shown as verified.

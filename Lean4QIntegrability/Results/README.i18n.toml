@@ -22,6 +22,10 @@ zh = "ebbe2a5d854583b7f45d8e9af9d49c58d441c2934b20a46e0eca691400ed06c4"
 en = "85d41f95fa5ea68e514f9c37fb46ddfded9c5e4028b3b1a5dfad9ec1c4cc8526"
 zh = "9059f205b6d85be2ae953c0416325ed995dd5decd1373d98fef4ca5a87e44608"
 
+["/submit-a-proof/moving-generated-statements"]
+en = "129e2d775089f010d8a127611ba368fa03eed2dfa8daf3c2c51687406d315d70"
+zh = "ddbec8949eacfa3adff42120ef1e178d8e584dae13a8ec14205817f822d596e6"
+
 ["/submit-a-proof/after-the-merge"]
 en = "9b8411b0622875782f9e8f5abd7cd530fb7587a49bbb1a61d4542cad7dc609b2"
 zh = "ec749821677b46ccd3252a94a4b829eadafdff3df0fc9c76749680534c0e0261"
