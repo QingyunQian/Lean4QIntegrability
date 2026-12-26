@@ -732,6 +732,13 @@ def check_receipts(base, jobs=None, *, plan_only=False, record=None, draft=False
             results={},
         )
     if plan_only:
+        for name in selected:
+            if reasons.get(name, {}).get("derived"):
+                print(
+                    f"Derived proof for {name} changed; check or renew its receipt if stale:\n"
+                    f"  python3 verifier/check.py {name} --self-test --receipt {RESULTS}{name}.json",
+                    file=sys.stderr,
+                )
         return stale, orphans
     waiting = [name for name in selected if name not in deferred]
     if deferred:
