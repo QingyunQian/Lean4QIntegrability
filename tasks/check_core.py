@@ -507,25 +507,32 @@ def receipt_mismatches(stored, expected):
 
 
 def proof_header_imports(text):
-    """Read the import header only, skipping line and nested block comments."""
-    depth = 0
-    line_comment = after_import = False
-    for match in re.finditer(r"/-|-/|--|\n|[\w.']+|\S", text):
-        token = match[0]
-        if line_comment:
-            line_comment = token != "\n"
-        elif depth:
-            depth += (token == "/-") - (token == "-/")
-        elif token == "--":
-            line_comment = True
-        elif token == "/-":
+    """Read only the import header, including quoted module components."""
+    header = re.compile(r"--[^\n]*|/-|(?:[\w'.]|«[^»\n]*»)+|\S")
+    block_marker = re.compile(r"/-|-/")
+    after_import = False
+    start = 0
+    while match := header.search(text, start):
+        token, start = match[0], match.end()
+        if token.startswith("--"):
+            continue
+        if token == "/-":
+            # In a block comment, -- is ordinary text. Its last hyphen
+            # can be the start of the closing delimiter in e.g. /- title --/.
             depth = 1
-        elif token in ("\n", "module", "prelude", "public", "private", "meta", "all"):
+            while depth:
+                marker = block_marker.search(text, start)
+                if not marker:
+                    return
+                start = marker.end()
+                depth += 1 if marker[0] == "/-" else -1
+        elif token in ("module", "prelude", "public", "private", "meta", "all"):
             continue
         elif token == "import":
             after_import = True
         elif after_import:
-            yield token
+            # Strip quotes on simple identifiers only. «A.B» is one component.
+            yield re.sub(r"«([\w']+)»", r"\1", token)
             after_import = False
         else:
             break
@@ -549,8 +556,6 @@ def proof_import_problems(root, generated):
         return
     for path in sorted((root / PROOFS).rglob("*.lean")):
         text = path.read_text()
-        if not any(parent in text for parent in leaves):
-            continue
         for parent in sorted(set(proof_header_imports(text)) & leaves.keys()):
             choices = leaves[parent]
             # Qualified references narrow the suggestions. A local namespace can

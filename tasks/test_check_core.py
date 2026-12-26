@@ -743,6 +743,22 @@ class ProofImportTests(unittest.TestCase):
         )
         self.assertEqual(list(check_core.proof_import_problems(self.root, self.index)), [])
 
+    def test_comments_and_quoted_identifiers_do_not_hide_aggregate_imports(self):
+        for banner, module in (
+            ("/- banner --/\nmodule\n", self.parent),
+            ("/- /- inner --/ outer -/\nmodule\n", self.parent),
+            ("module\nimport «Init»\n", self.parent),
+            ("module\n", self.parent.replace("Demo", "«Demo»")),
+        ):
+            with self.subTest(banner=banner, module=module):
+                self.path.write_text(f"{banner}public import {module}\n")
+                problem, = check_core.proof_import_problems(self.root, self.index)
+                self.assertIn(self.parent, problem)
+
+    def test_quoted_component_with_a_dot_is_not_a_namespace_path(self):
+        self.path.write_text(f"module\nimport {P}Tasks.«Demo.C»\n")
+        self.assertEqual(list(check_core.proof_import_problems(self.root, self.index)), [])
+
     def test_without_qualified_names_lists_the_possible_leaves(self):
         self.path.write_text(f"  import /- comment -/ {self.parent}\n")
         problem, = check_core.proof_import_problems(self.root, self.index)
