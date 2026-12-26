@@ -11,8 +11,17 @@ namespace Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.ThreeLocalConservedQu
 
 namespace periodic
 
+nonrec abbrev blumeCapel : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.blumeCapel
+
+nonrec abbrev classicalIsing : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.classicalIsing
+
 nonrec abbrev freeSpins : Prop :=
   NotApplicableClaim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.freeSpins
+
+nonrec abbrev quadraticIsing : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.quadraticIsing
 
 nonrec abbrev rankOneCommonProjector : Prop :=
   Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.rankOneCommonProjector

@@ -73,3 +73,35 @@ zh = "36757106d1d36ef3b524b88d7abba280c0b64017b064e0bf2159732eb333f70e"
 ["SpinOneNearestNeighbor/periodic/rankOneNoCommonProjector/ParametrizedReshetikhinCondition/summary"]
 en = "2290d56b046b0ac134da24f66deffcac5213738443225001f0bc63be45a3ef2e"
 zh = "1f9b7510181716c35ef7a85f9280db6d2570c97b693690eef7232b3146f083c1"
+
+["SpinOneNearestNeighbor/periodic/classicalDiagonal/LocalConservedQuantityHierarchy/summary"]
+en = "9f3266875d6e252a8542b2d89b2694a047561297a30bebe472d241a1e39b73a6"
+zh = "e68b98d84e05e2524abc6d7c7a0b2f1b7794804255d3934d256de7c1e89cdc8c"
+
+["SpinOneNearestNeighbor/periodic/minimalMotzkinI/LocalConservedQuantityHierarchy/summary"]
+en = "4c1accdf68c77ea8a1e0c320b6ff7cc5321509dff632bb6be79d6dd78722b956"
+zh = "cdc8301dfe31de859bb511027851f24813a551fefe74a550eb3074d25c2c8648"
+
+["SpinOneNearestNeighbor/periodic/minimalMotzkinII/LocalConservedQuantityHierarchy/summary"]
+en = "16b746b0299f93c4f8b6b7d40aa349fe211527fcd98a2e64807e750f03bf8175"
+zh = "2d9dadc536bcfd459ec8e17a22b9cde3daa3a26bfae3ba584dcc44af1c168ae7"
+
+["SpinOneNearestNeighbor/openFree/classicalDiagonal/LocalConservedQuantityHierarchy/summary"]
+en = "9f3266875d6e252a8542b2d89b2694a047561297a30bebe472d241a1e39b73a6"
+zh = "e68b98d84e05e2524abc6d7c7a0b2f1b7794804255d3934d256de7c1e89cdc8c"
+
+["SpinOneNearestNeighbor/openFree/minimalMotzkinI/LocalConservedQuantityHierarchy/summary"]
+en = "4c1accdf68c77ea8a1e0c320b6ff7cc5321509dff632bb6be79d6dd78722b956"
+zh = "cdc8301dfe31de859bb511027851f24813a551fefe74a550eb3074d25c2c8648"
+
+["SpinOneNearestNeighbor/openFree/minimalMotzkinII/LocalConservedQuantityHierarchy/summary"]
+en = "16b746b0299f93c4f8b6b7d40aa349fe211527fcd98a2e64807e750f03bf8175"
+zh = "2d9dadc536bcfd459ec8e17a22b9cde3daa3a26bfae3ba584dcc44af1c168ae7"
+
+["SpinOneNearestNeighbor/periodic/classicalDiagonal/ReshetikhinCondition/summary"]
+en = "ce955e4992d8b2969df281747d4e407dfd62d75817231630cb1aa01378133b50"
+zh = "2d8fc00cc81fc96e1c42d3e3f55896f69a5ef63cf8f90f3fc3fc254f8e487148"
+
+["SpinOneNearestNeighbor/periodic/kitaevD/HokkyoNonintegrability/summary"]
+en = "70a4a49bd5b873936a7b2d3642275c157a2a154912e6d9720d744a60549bf49d"
+zh = "cdbd132d048cc2abda6b7de07ecc8c140ec344b11ed3617035cd9b4810239a0b"
