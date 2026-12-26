@@ -1453,8 +1453,8 @@ criterion = "NoHigherLocalCharges"
 condition = "rankTwoDifferentKernels"
 boundary = "openFree"
 expectation = "holds"
-summary = 'On open chains with free ends and rank-two exchange $J$ with distinct null lines, let $h_j$ be the exchange bond on $(j,j+1)$ and $C^{(k)}$ the $k$-site nested bond commutator. Leading $(k+1)$-order equations force any top range-$k$ density into $c\,C^{(k)}$. Window differences at order $k$ project to the three-site obstruction quotient, where the cofactor gap separates the exchange double commutator from $[h_0,h_1]$ and forces $c=0$ for every $k\ge3$.'
-summary_zh = '在具有不同左右零线的秩二交换 $J$ 的自由端开链上，记 $h_j$ 为格点 $(j,j+1)$ 上的两格点交换键，$C^{(k)}$ 为相邻交换键的 $k$ 格点嵌套对易子。主导 $(k+1)$ 阶对易方程迫使每个最高范围 $k$ 密度成为标量倍 $c\,C^{(k)}$。在 $k$ 阶取相邻窗口差分并投影至三格点障碍商，余子式间隙将交换双重对易子与相邻键对易子 $[h_0,h_1]$ 分离，从而对每个 $k\ge3$ 迫使 $c=0$。'
+summary = 'On a free-end open chain, let the rank-two exchange $J$ have distinct left and right null lines. Let $h_j$ be the bond on $(j,j+1)$ and $C^{(k)}$ the $k$-site nested commutator of consecutive bonds. The order-$(k+1)$ equations force each top range-$k$ density to be $c\,C^{(k)}$. Project consecutive window differences at order $k$ to the three-site obstruction quotient. The cofactor gap separates the exchange double commutator from $[h_0,h_1]$, forcing $c=0$ for every $k\ge3$.'
+summary_zh = '在自由端开链上，设秩二交换矩阵 $J$ 的左右零线不同。记 $h_j$ 为 $(j,j+1)$ 上的交换键，$C^{(k)}$ 为相邻键的 $k$ 格点嵌套对易子。$(k+1)$ 阶方程迫使每个最高范围 $k$ 密度为 $c\,C^{(k)}$。在 $k$ 阶将相邻窗口的差分投影到三格点障碍商，利用余子式间隙将交换双重对易子与 $[h_0,h_1]$ 分离，从而对每个 $k\ge3$ 得 $c=0$。'
 scientific_status = "explicit_witness"
 
 [[task]]
@@ -1473,8 +1473,8 @@ criterion = "NoHigherLocalCharges"
 condition = "xyzNonzeroField"
 boundary = "openFree"
 expectation = "holds"
-summary = 'On open chains with free ends, invertible simple-spectrum symmetric exchange $J$ and any nonzero uniform field produce a nonzero field torque on $J$. With $h_j$ the exchange bond on $(j,j+1)$ and $C^{(k)}$ the $k$-site nested bond commutator, extension recursion forces top range-$k$ densities into $c\,C^{(k)}$ and reduces order $k$ to the three-site obstruction quotient, where trace orthogonality of the torque against $J^{-1}$ separates it from $[h_0,h_1]$ and forces $c=0$ for every $k\ge3$.'
-summary_zh = '在自由端开链上，可逆单谱对称交换 $J$ 与任意非零均匀磁场对 $J$ 产生非零力矩。记 $h_j$ 为格点 $(j,j+1)$ 上的两格点交换键，$C^{(k)}$ 为 $k$ 格点嵌套键对易子，开链扩张递推将每个最高范围 $k$ 密度固定为 $c\,C^{(k)}$ 并将 $k$ 阶方程约化到三格点障碍商，其中可逆性与力矩对 $J^{-1}$ 的迹正交性将磁场障碍与相邻键对易子 $[h_0,h_1]$ 分离，从而对每个 $k\ge3$ 迫使 $c=0$。'
+summary = 'On a free-end open chain, an invertible symmetric exchange $J$ with simple spectrum and any nonzero uniform field produce a nonzero torque on $J$. Let $h_j$ be the bond on $(j,j+1)$ and $C^{(k)}$ the $k$-site nested bond commutator. Extension recursion gives top range-$k$ densities $c\,C^{(k)}$. In the order-$k$ three-site obstruction quotient, invertibility and trace orthogonality of the torque to $J^{-1}$ separate the field obstruction from $[h_0,h_1]$, forcing $c=0$ for every $k\ge3$.'
+summary_zh = '在自由端开链上，可逆单谱对称交换矩阵 $J$ 与任意非零均匀磁场对 $J$ 产生非零力矩。记 $h_j$ 为 $(j,j+1)$ 上的交换键，$C^{(k)}$ 为 $k$ 格点嵌套键对易子。扩张递推给出最高范围 $k$ 密度 $c\,C^{(k)}$。在 $k$ 阶三格点障碍商中，可逆性及力矩与 $J^{-1}$ 的迹正交性将磁场障碍与 $[h_0,h_1]$ 分离，从而对每个 $k\ge3$ 得 $c=0$。'
 scientific_status = "explicit_witness"
 
 [[task]]
@@ -1493,8 +1493,8 @@ criterion = "NoHigherLocalCharges"
 condition = "xxzOffAxisField"
 boundary = "openFree"
 expectation = "holds"
-summary = 'On open chains with free ends, invertible XXZ exchange $J$ with an off-axis uniform field produces a nonzero field torque on $J$. With $h_j$ the exchange bond on $(j,j+1)$ and $C^{(k)}$ the $k$-site nested bond commutator, extension recursion forces top range-$k$ densities into $c\,C^{(k)}$ and reduces order $k$ to the three-site obstruction quotient, where trace orthogonality of the torque against $J^{-1}$ separates it from $[h_0,h_1]$ and forces $c=0$ for every $k\ge3$.'
-summary_zh = '在自由端开链上，可逆 XXZ 交换 $J$ 与偏轴均匀磁场对 $J$ 产生非零力矩。记 $h_j$ 为格点 $(j,j+1)$ 上的两格点交换键，$C^{(k)}$ 为 $k$ 格点嵌套键对易子，开链扩张递推将每个最高范围 $k$ 密度固定为 $c\,C^{(k)}$ 并将 $k$ 阶方程约化到三格点障碍商，其中可逆性与力矩对 $J^{-1}$ 的迹正交性将磁场障碍与相邻键对易子 $[h_0,h_1]$ 分离，从而对每个 $k\ge3$ 迫使 $c=0$。'
+summary = 'On a free-end open chain, an invertible XXZ exchange $J$ and an off-axis uniform field produce a nonzero torque on $J$. Let $h_j$ be the bond on $(j,j+1)$ and $C^{(k)}$ the $k$-site nested bond commutator. Extension recursion gives top range-$k$ densities $c\,C^{(k)}$. In the order-$k$ three-site obstruction quotient, invertibility and trace orthogonality of the torque to $J^{-1}$ separate the field obstruction from $[h_0,h_1]$, forcing $c=0$ for every $k\ge3$.'
+summary_zh = '在自由端开链上，可逆 XXZ 交换矩阵 $J$ 与偏轴均匀磁场对 $J$ 产生非零力矩。记 $h_j$ 为 $(j,j+1)$ 上的交换键，$C^{(k)}$ 为 $k$ 格点嵌套键对易子。扩张递推给出最高范围 $k$ 密度 $c\,C^{(k)}$。在 $k$ 阶三格点障碍商中，可逆性及力矩与 $J^{-1}$ 的迹正交性将磁场障碍与 $[h_0,h_1]$ 分离，从而对每个 $k\ge3$ 得 $c=0$。'
 scientific_status = "explicit_witness"
 
 [[task]]
@@ -1513,8 +1513,8 @@ criterion = "NoHigherLocalCharges"
 condition = "chiralFullRankNonaxial"
 boundary = "openFree"
 expectation = "holds"
-summary = 'On open chains with free ends, let invertible chiral $J$ be nonnormal, or normal with a nonaxial field, with bond $h_j$ on $(j,j+1)$ and $k$-site nested commutator $C^{(k)}$. Extension recursion fixes top range-$k$ densities to $c\,C^{(k)}$ and reduces order $k$ to the three-site quotient: nonnormal $J$ separates the double commutator from $[h_0,h_1]$ on the middle-identity slice, while a nonaxial field separates via $J^{-1}$ trace orthogonality, forcing $c=0$ for $k\ge3$.'
-summary_zh = '在自由端开链上，设可逆手性交换矩阵 $J$ 要么非正规，要么正规且配有偏轴均匀磁场；记 $h_j$ 为 $(j,j+1)$ 上的两格点交换键，$C^{(k)}$ 为 $k$ 格点嵌套键对易子。开链扩张递推将每个最高范围 $k$ 密度约化为 $c\,C^{(k)}$，并将 $k$ 阶约化至三格点障碍商：$J$ 非正规时在中间恒等切片上将交换双重对易子与相邻键对易子 $[h_0,h_1]$ 分离，磁场偏轴时则借由对 $J^{-1}$ 的迹正交性分离力矩障碍类，从而对每个 $k\ge3$ 迫使 $c=0$。'
+summary = 'With free ends, let invertible chiral $J$ be nonnormal or normal with a nonaxial uniform field. Let $h_j$ be the bond on $(j,j+1)$ and $C^{(k)}$ the $k$-site nested bond commutator. Extension recursion gives top range-$k$ densities $c\,C^{(k)}$. In the order-$k$ three-site obstruction quotient, nonnormality separates the exchange double commutator from $[h_0,h_1]$ on the middle-identity slice. An off-axis field separates the torque class by $J^{-1}$ trace orthogonality. So $c=0$ for $k\ge3$.'
+summary_zh = '在自由端开链上，设可逆手性交换矩阵 $J$ 非正规，或正规且配有偏轴均匀磁场。记 $h_j$ 为 $(j,j+1)$ 上的交换键，$C^{(k)}$ 为 $k$ 格点嵌套键对易子。扩张递推给出最高范围 $k$ 密度 $c\,C^{(k)}$。在 $k$ 阶三格点障碍商中，非正规性在中间格点为恒等的切片上将交换双重对易子与 $[h_0,h_1]$ 分离。偏轴磁场则借助与 $J^{-1}$ 的迹正交性分离力矩障碍类。两种情形均对 $k\ge3$ 迫使 $c=0$。'
 scientific_status = "explicit_witness"
 
 [[task]]
@@ -1533,10 +1533,50 @@ criterion = "RegularTwoParameterRMatrix"
 condition = "xxzAxialField"
 boundary = "periodic"
 expectation = "holds"
-summary = 'Let $J=a(I-nn^{\mathsf T})+c\,nn^{\mathsf T}$ with unit $n$, $\mathbf b=bn$, $S=n\cdot\sigma$, $\Delta=c/a$, $r^2=\Delta^2-1$, $x=2ia(u-v)$ and $f=\sinh(rx)/r$ ($f=x$ at $r=0$). Take $PR=e^{iubS_1}(1-\Delta x/2)G\,e^{-ivbS_1}$. The six-vertex matrix $G$ has weight $\cosh rx+\Delta f$ on spins parallel along $n$, diagonal weight $1$ and exchange weight $f$ on antiparallel spins. It commutes with $S_1+S_2$. At zero the density is the exchange bond plus $bS_1$.'
-summary_zh = '设 $J=a(I-nn^{\mathsf T})+c\,nn^{\mathsf T}$（单位向量 $n$），$\mathbf b=bn$，$S=n\cdot\sigma$，$\Delta=c/a$，$r^2=\Delta^2-1$，$x=2ia(u-v)$，$f=\sinh(rx)/r$（$r=0$ 时 $f=x$）。取 $PR=e^{iubS_1}(1-\Delta x/2)G\,e^{-ivbS_1}$。$G$ 对沿 $n$ 平行自旋取权重 $\cosh rx+\Delta f$，反平行取对角 $1$、交换 $f$，与 $S_1+S_2$ 对易；零点密度为交换键加 $bS_1$。'
+summary = 'For a unit vector $n$, set $J=a(I-nn^{\mathsf T})+c\,nn^{\mathsf T}$, $\mathbf b=bn$, $S=n\cdot\sigma$, $\Delta=c/a$, $r^2=\Delta^2-1$, $x=2ia(u-v)$ and $f=\sinh(rx)/r$ ($f=x$ at $r=0$). Take $PR=e^{iubS_1}(1-\Delta x/2)G\,e^{-ivbS_1}$. The six-vertex matrix $G$ gives spins parallel along $n$ weight $\cosh rx+\Delta f$ and antiparallel spins diagonal weight $1$ and exchange weight $f$. It commutes with $S_1+S_2$. The density at zero is the exchange bond plus $bS_1$.'
+summary_zh = '取单位向量 $n$，令 $J=a(I-nn^{\mathsf T})+c\,nn^{\mathsf T}$，$\mathbf b=bn$，$S=n\cdot\sigma$，$\Delta=c/a$，$r^2=\Delta^2-1$，$x=2ia(u-v)$，$f=\sinh(rx)/r$（$r=0$ 时 $f=x$）。取 $PR=e^{iubS_1}(1-\Delta x/2)G\,e^{-ivbS_1}$。六顶点矩阵 $G$ 对沿 $n$ 平行自旋取 $\cosh rx+\Delta f$，反平行取对角 $1$、交换 $f$，与 $S_1+S_2$ 对易。零点密度为交换键加 $bS_1$。'
 scientific_status = "explicit_witness"
 reference = "Kitanine2007"
 locator = "Bulk six-vertex weights and Yang–Baxter equation, Eqs. (2.2)–(2.4)"
 locator_zh = "体相六顶点权重与 Yang–Baxter 方程，式 (2.2)–(2.4)"
 url = "https://arxiv.org/html/0707.1995#S2.E2"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "xyzZeroField"
+boundary = "openFree"
+expectation = "holds"
+summary = 'In the principal-axis frame, $H_N$ has diagonal exchange $(x,y,t)$ with $x,y\ne0$, $x+y\ne0$, and zero field. The formal-power-series open eight-vertex Sklyanin double-row transfer matrix gives mutually commuting Hermitian charges of exact range $2a+2$ for all $a\ge1$ and $N\ge4a+4$, exceeding the interaction range ($r\le2$).'
+summary_zh = '在主轴标架下，$H_N$ 具有对角交换 $(x,y,t)$（$x,y\ne0$，$x+y\ne0$）且为零场。形式幂级数开链八顶点 Sklyanin 双行转移矩阵给出对所有 $a\ge1$ 及 $N\ge4a+4$ 均成立的两两对易自伴守恒量族，其确切范围为 $2a+2$，严格大于相互作用范围（$r\le2$）。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "xxx"
+boundary = "openFree"
+expectation = "holds"
+summary = 'Choose $Z$ along the uniform field (any axis at zero field), giving isotropic exchange $a(X_jX_{j+1}+Y_jY_{j+1}+Z_jZ_{j+1})$ ($a\ne0$) and field $b_zZ_j$. At $g=0$, the formal-power-series open Sklyanin double-row transfer matrix commutes with total $Z$ spin and yields mutually commuting Hermitian charges of exact range $2k+2$ for all $k\ge1$ and $N\ge4k+4$, exceeding the interaction range ($r\le2$).'
+summary_zh = '沿均匀磁场方向取 $Z$ 轴（零场时任选），得到各向同性交换 $a(X_jX_{j+1}+Y_jY_{j+1}+Z_jZ_{j+1})$（$a\ne0$）与磁场 $b_zZ_j$。在 $g=0$ 处，形式幂级数开链 Sklyanin 双行转移矩阵与总 $Z$ 自旋对易，对所有 $k\ge1$ 及 $N\ge4k+4$ 给出两两对易自伴守恒量族，确切范围为 $2k+2$，大于相互作用范围（$r\le2$）。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "xxzAxialField"
+boundary = "openFree"
+expectation = "holds"
+summary = 'In the physical frame, $H_N$ has uniaxial diagonal exchange $(x,x,t)$ ($x\ne0$) and axial field $b_zZ_j$. At $g=0$, the formal-power-series open Sklyanin double-row transfer matrix commutes with total $Z$ spin, yielding mutually commuting Hermitian charges of exact range $2a+2$ for all $a\ge1$ and $N\ge4a+4$, exceeding the interaction range ($r\le2$).'
+summary_zh = '在物理标架下，$H_N$ 具有单轴对角交换 $(x,x,t)$（$x\ne0$）与轴向场 $b_zZ_j$。在 $g=0$ 处，形式幂级数开链 Sklyanin 双行转移矩阵与总 $Z$ 自旋对易，对所有 $a\ge1$ 及 $N\ge4a+4$ 给出两两对易自伴守恒量族，确切范围为 $2a+2$，大于相互作用范围（$r\le2$）。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "chiralFullRankAxial"
+boundary = "openFree"
+expectation = "holds"
+summary = 'Rotate to the canonical chiral axial-field frame with parameters $(x,d,K,b)$ and $d\ne0$. Let $J=\sqrt{x^2+d^2}$ and $\omega=(x+id)/J$. The site-dependent diagonal unitary $\bigotimes_{j=0}^{N-1}\mathrm{diag}(1,\omega^j)$ maps the axial XXZ open chain $(J,J,K,b)$ to the chiral chain, preserving locality, Hermiticity, and commutation, and transports the open Sklyanin hierarchy of exact ranges $2a+2$ for $a\ge1$ and $N\ge4a+4$.'
+summary_zh = '旋至典范手性轴向场标架 $(x,d,K,b)$（$d\ne0$），记 $J=\sqrt{x^2+d^2}$、$\omega=(x+id)/J$。格点依赖的对角酉变换 $\bigotimes_{j=0}^{N-1}\mathrm{diag}(1,\omega^j)$ 将轴向 XXZ 开链 $(J,J,K,b)$ 映射为手性链，保持局域性、自伴性与对易性，从而将开链 Sklyanin 层级搬运过去，得到 $a\ge1$、$N\ge4a+4$ 处确切范围为 $2a+2$ 的守恒量族。'
+scientific_status = "explicit_witness"

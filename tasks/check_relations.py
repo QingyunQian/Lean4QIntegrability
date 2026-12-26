@@ -14,6 +14,10 @@ Two kinds of Lean text in it have none, and a maintainer signs for them here.
 no signed approval covers at its current digest.  `--approve` signs the ones
 that are still missing and appends the record.  Nothing here runs Lean: the
 interface snapshot is kept current by tasks/check_core.py.
+
+A missing approval is nothing that the author of a pull request can supply.  With
+`--awaiting FILE` the check therefore passes while approvals are all that is
+missing and records them in FILE, see tasks/awaiting.py.
 """
 
 import argparse
@@ -23,6 +27,7 @@ import sys
 from pathlib import Path
 
 import generate
+from awaiting import entry, record as record_awaiting
 from catalog_paths import RESTRICT
 from relations import KINDS, RANGE, WITH_HYP
 from model_review import signatures
@@ -144,6 +149,12 @@ def main():
     parser.add_argument(
         "--key", type=Path, help="with --approve: the maintainer's private signing key"
     )
+    parser.add_argument(
+        "--awaiting",
+        type=Path,
+        help="with --check: when an approval is all that is missing, exit with status 0 "
+        "and append the line awaiting=<JSON> to this file, see tasks/awaiting.py",
+    )
     args = parser.parse_args()
     found = units(generate.relations()[2], interface())
     if args.approve:
@@ -169,7 +180,16 @@ def main():
             "tasks/registry/relations/README.md and signs with --approve.",
             file=sys.stderr,
         )
+        if args.awaiting:
+            record_awaiting(
+                args.awaiting,
+                [entry(name.removeprefix(PREFIX), "approval") for name in missing],
+            )
+            print("Nothing else is missing, and nothing here is left to the author.")
+            return 0
         return 1
+    if args.awaiting:
+        record_awaiting(args.awaiting, [])
     print(f"Relation propositions: {len(found)} definition(s) and predicate(s) approved.")
     return 0
 

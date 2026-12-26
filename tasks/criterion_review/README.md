@@ -2,6 +2,8 @@
 
 每份新增、修改或从草稿转完整的判据都要复核。运行者在 CI 外准备两个隔离会话和一个揭题会话，使用 Python 3.11+、Git 和支持 Ed25519 签名的 OpenSSH。CI 离线复算回执裁决。贡献者只需提交判据 Markdown。[填写规范](../../catalog/criteria/README.md) · [盲审交付格式](blind.md) · [揭题审核格式](audit.md)
 
+完整条目还须通过 [收录评估](../admission_review/README.md)。格式检查后可并行启动独立会话。盲重建和揭题会话均不读取评估报告。数学复核自动通过时，收录仍需审核人明确签批。
+
 ## 运行一次
 
 以下命令在仓库根目录执行。`base` 填本次 PR 的目标分支基线，与 CI 的比较基线一致。`--base` 接受任何能解析为提交的 Git 引用：分支名、标签或提交 ID，例如 `origin/main`。每条命令先用 Git 把它解析一次，此后只用完整的提交 ID，解析不出提交的引用报错。下面先取出提交 ID 再传给各条命令，这样分支在揭题和签发之间移动时，两步比较的仍是同一个基线。本地尚未提交的修改可以用 `HEAD`。复核运行者持有 `REVIEW_KEY` 指向的私钥，`CRITERION_REVIEW_PUBLIC_KEY` 为对应公钥的单行文本。人工裁决另用 `HUMAN_KEY` 和 `CRITERION_HUMAN_PUBLIC_KEY`。CI 信任的公钥记在 [`tasks/trusted_keys.toml`](../trusted_keys.toml)，`eval "$(python3 tasks/trusted_keys.py)"` 把它们载入当前 shell，本地校验回执不需要仓库的任何权限。
@@ -73,6 +75,8 @@ python3 tasks/review_criteria.py approve "$name" --key "$HUMAN_KEY" --reviewer "
 
 ## CI 与启用
 
-CI 信任的公钥 CRITERION_REVIEW_PUBLIC_KEY 和 CRITERION_HUMAN_PUBLIC_KEY 记在 `tasks/trusted_keys.toml`。PR 按目标分支上的这份文件校验，它对文件的改动不影响自身的检查。管理员将 criterion-review 设为合并前必过检查，保护工作流和校验器。签发操作使用受信任版本的工具。私钥由项目运行者和人工审核者分别保管。
+CI 信任的公钥 CRITERION_REVIEW_PUBLIC_KEY 和 CRITERION_HUMAN_PUBLIC_KEY 记在 `tasks/trusted_keys.toml`。PR 按目标分支上的这份文件校验，它对文件的改动不影响自身的检查。管理员将提交状态 `merge-gate` 设为合并前必过检查，它汇总包括 criterion-review 在内的全部检查，并保护工作流和校验器。签发操作使用受信任版本的工具。私钥由项目运行者和人工审核者分别保管。
 
 CI 按变更前的 Git 提交选取本次改动，也校验已有回执。没有变更的旧条目可在首次修改时补审。复核章节或提示词变化后，绑定旧版本的回执失效。公共目录变化后，只有依赖被改动单元的回执失效。三份目录或提示词变化时检查全部完整判据，证据齐全仍可自动通过。新分支首次 push 无基线时盘点全部完整判据。运行 `python3 tasks/review_criteria.py check` 可在本地做同样的全量盘点。
+
+PR 上有三种情况只有维护者能补上，不算失败：判据还没有回执；带有可信签名的回执不再覆盖判据当前的内容，需要重新签发，无论它来自基线还是由维护者推送到 PR 的分支；回执等待人工裁决，或者已签名的人工决定不再覆盖新回执。这时 criterion-review 显示通过，把它们记为等待项，提交状态 `merge-gate` 保持等待，PR 不能合并，见[等待项的规则](../awaiting.py)。其余情况仍使检查失败，由作者处理：判据文档自身有误，裁决为退回修改，回执或人工决定没有可信签名，或者被本次改动删除。在默认分支上和本地不带 `--awaiting` 运行时，等待项同样算失败。

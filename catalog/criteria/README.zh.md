@@ -108,6 +108,8 @@ python3 tasks/status.py
 
 缺少必填小节或带有「表述状态：待补全」的判据，在状态页列为「待写成严谨表述」。
 
+完整表述还需经过 [收录评估](../../tasks/admission_review/README.md)。PR 评论展示已签名的 GPT 评估报告，区分收录前必须解决的问题、建议改进和后续研究。展开论证即可核对来源和适用条件。审核人结合数学复核结果决定是否收录，并在接受时签批。`admission-review` 等待报告和人工签批，投稿人无需运行评估。
+
 ## 合并之后
 
 表述完整的判据出现在[当前状态](../../STATUS.zh.md)的「待形式化的判据」中，任何人都可以认领。[提交判据的 Lean 表述](../../Lean4QIntegrability/Criteria/README.zh.md) · [提交预期结果](../../tasks/registry/README.zh.md)

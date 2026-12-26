@@ -13,6 +13,9 @@ namespace periodic
 nonrec abbrev freeSpins : Prop :=
   Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.freeSpins
 
+nonrec abbrev rankOneNoCommonProjector : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.rankOneNoCommonProjector
+
 end periodic
 
 end Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.ParametrizedReshetikhinCondition

@@ -420,6 +420,142 @@ class CriterionReviewTests(unittest.TestCase):
         self.assertIn("需要修改", self.cli("check", status=1))
         self.cli(*approve, status=1)
 
+    def test_a_pull_request_waits_for_what_only_a_maintainer_signs(self):
+        out = self.root / "step-output"
+
+        def check(status=0, base=None):
+            """Check as CI checks a pull request. Returns the output and what waits."""
+            out.unlink(missing_ok=True)
+            said = self.cli(
+                "check", "--base", base or self.base, "--awaiting", out, status=status
+            )
+            if not out.exists():
+                return said, None
+            (line,) = out.read_text().splitlines()
+            return said, json.loads(line.removeprefix("awaiting="))
+
+        def commit():
+            git(self.root, "add", ".")
+            git(self.root, "-c", "user.name=Test", "-c", "user.email=t@example.org",
+                "commit", "-qm", "next")  # fmt: skip
+            return git(self.root, "rev-parse", "HEAD").strip()
+
+        receipt = self.root / FOLDER / f"{NAME}.json"
+        # No receipt yet: the criterion waits for a runner, and the job passes.
+        said, waits = check()
+        self.assertEqual(waits, [{"item": NAME, "reason": "unsigned"}])
+        self.assertIn("不需要作者修改", said)
+        self.assertIn(f"缺少 {FOLDER}/{NAME}.json", said)
+        # Without the option nothing may wait, as on the default branch.
+        strict = self.cli("check", "--base", self.base, status=1)
+        self.assertIn(f"缺少 {FOLDER}/{NAME}.json", strict)
+        self.assertNotIn("复核失败", strict)
+        # A mistake on the page itself is the author's, also while no receipt exists:
+        # the check fails before it comes to the receipt.
+        page = self.doc.read_text()
+        self.doc.write_text(page.replace("Stable ID: `", "Stable ID: `other`\n\nStable ID: `", 1))
+        said, waits = check(status=1)
+        self.assertIsNone(waits)
+        self.assertIn("唯一的稳定 ID", said)
+        self.doc.write_text(page)
+        # A receipt whose verdict asks for a person waits for the approval.
+        other = answer()
+        other["property"] = binder(
+            "exists", "B", "Nat", [],
+            binder("forall", "k", "Nat", [], {"op": "atom", "text": "P(@k,@B)"}),
+        )  # fmt: skip
+        seals, _, audit = self.materials(other)
+        audit["model"] = "gpt-6.2-astra"
+        audit["checks"]["structure:property"].update(status="different", evidence="取 P(k,B) 为 k≤B。")
+
+        def issue():
+            payload = report(self.root, NAME, seals, audit, self.base)
+            save(receipt, sign(payload, self.keys["review"], REVIEW))
+            return payload["result"]["decision"]
+
+        self.assertEqual(issue(), "human")
+        said, waits = check()
+        self.assertEqual(waits, [{"item": NAME, "reason": "approval"}])
+        self.assertIn("等待人工裁决，共 1 项", said)
+        self.cli("approve", NAME, "--key", self.keys["human"], "--reviewer", "领域审核",
+                 "--reason", "核查第三行量词，第二个会话将依赖方向读反")  # fmt: skip
+        said, waits = check()
+        self.assertEqual(waits, [])
+        self.assertIn("人工裁决通过", said)
+        # The receipt came with the change, as when a maintainer pushed it to the
+        # branch, and the author changed the statement afterwards. It carries a
+        # trusted signature, and only a maintainer can issue it again.
+        self.doc.write_text(SOURCE.replace("`Beta2021`。", "`Beta2021`，第 2 节。"))
+        said, waits = check()
+        self.assertEqual(waits, [{"item": NAME, "reason": "stale"}])
+        self.assertIn("过期", said)
+        self.doc.write_text(page)
+        self.assertEqual(check()[1], [])
+        # A literature library that cannot be read is the author's to correct. The
+        # receipt beside it is not called stale for that.
+        library = self.root / "catalog/references/references.bib"
+        kept = library.read_text()
+        library.write_text("@misc{Doe2020,\n  title = {Unclosed\n")
+        said, waits = check(status=1)
+        self.assertIsNone(waits)
+        self.assertNotIn("过期", said)
+        library.write_text(kept)
+        self.assertEqual(check()[1], [])
+        signed = commit()
+        self.assertEqual(check(base=signed)[1], [])
+        # A verdict that asks for a change is the author's to act on.
+        audit["checks"]["property"]["status"] = "error"
+        self.assertEqual(issue(), "revise")
+        said, waits = check(status=1, base=signed)
+        self.assertIsNone(waits)
+        self.assertIn("复核失败", said)
+        self.assertIn("需要修改", said)
+        audit["checks"]["property"]["status"] = "match"
+        # A new receipt that the decision on file no longer covers waits for a new one.
+        audit["checks"]["structure:property"]["evidence"] = "取 P(k,B) 为 k≤B，逐 k 可行。"
+        self.assertEqual(issue(), "human")
+        said, waits = check(base=signed)
+        self.assertEqual(waits, [{"item": NAME, "reason": "approval"}])
+        self.assertIn("人工决定已过期", said)
+        # A decision that the change itself wrote and that does not verify is wrong.
+        decision = receipt.with_name(f"{NAME}.human.json")
+        written = read(decision)
+        written["payload"]["reason"] = "另一条理由"
+        save(decision, written)
+        said, waits = check(status=1, base=signed)
+        self.assertIsNone(waits)
+        self.assertIn("复核失败", said)
+        self.cli("approve", NAME, "--key", self.keys["human"], "--reviewer", "领域审核",
+                 "--reason", "核查第三行量词，第二个会话将依赖方向读反")  # fmt: skip
+        signed = commit()
+        self.assertEqual(check(base=signed)[1], [])
+        # A later change that the signed receipt does not cover makes it stale: the
+        # author has changed the statement, and the review is issued again.
+        self.doc.write_text(SOURCE.replace("`Beta2021`。", "`Beta2021`，第 2 节。"))
+        said, waits = check(base=signed)
+        self.assertEqual(waits, [{"item": NAME, "reason": "stale"}])
+        self.assertIn("过期", said)
+        self.assertIn("过期", self.cli("check", "--base", signed, status=1))
+        # A receipt that the change itself rewrote and that does not verify is wrong.
+        original = read(receipt)
+        altered = copy.deepcopy(original)
+        altered["payload"]["audit"]["model"] = "changed"
+        save(receipt, altered)
+        said, waits = check(status=1, base=signed)
+        self.assertIsNone(waits)
+        self.assertIn("签名无效", said)
+        # So is one that the change removed.
+        receipt.unlink()
+        said, waits = check(status=1, base=signed)
+        self.assertIsNone(waits)
+        self.assertIn("复核失败", said)
+        save(receipt, original)
+        # Nothing waits on the word of a run that was given no public key.
+        with patch.dict(os.environ, CRITERION_REVIEW_PUBLIC_KEY=""):
+            said, waits = check(status=1, base=signed)
+        self.assertIsNone(waits)
+        self.assertIn("CRITERION_REVIEW_PUBLIC_KEY", said)
+
     def test_only_complete_astra_equivalence_can_clear_structural_differences(self):
         other = answer()
         other["applicable"] = {"op": "and", "args": [other["applicable"]] * 2}

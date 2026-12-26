@@ -6,12 +6,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+from awaiting import Awaiting, record, trusted
 from check_criteria import registration_summary
 from criterion_review.gate import (
     FOLDER,
     HUMAN,
     REVIEW,
-    AwaitingHuman,
     check,
     frozen,
     report,
@@ -33,6 +33,9 @@ from model_review.storage import read, save
 from status import ROOT
 
 
+WAITING = "判据复核无误，以下各项等待维护者签发回执或签批，不需要作者修改："
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
@@ -42,6 +45,12 @@ def main():
         "--base",
         help="PR 基线的 Git 提交，可以是分支名、标签或提交 ID，先解析为完整的提交 ID；"
         "省略时盘点全部完整判据",
+    )
+    gate.add_argument(
+        "--awaiting",
+        type=Path,
+        help="只差维护者的签名时以状态 0 退出，并把等待的各项以 awaiting=<JSON> 一行"
+        "追加到这个文件，见 tasks/awaiting.py；CI 只在 PR 上使用",
     )
     cmds = {
         k: commands.add_parser(k)
@@ -81,7 +90,18 @@ def main():
     args = parser.parse_args()
     root = args.root.resolve()
     if args.command == "check":
-        check(root, args.base)
+        if args.awaiting:
+            trusted("CRITERION_REVIEW_PUBLIC_KEY", "CRITERION_HUMAN_PUBLIC_KEY")
+        try:
+            check(root, args.base)
+        except Awaiting as pending:
+            if not args.awaiting:
+                raise
+            record(args.awaiting, pending.items)
+            print(f"{WAITING}\n{pending}")
+            return 0
+        if args.awaiting:
+            record(args.awaiting, [])
         return 0
     name = args.name
     path = root / document(root, name)
@@ -131,8 +151,8 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except AwaitingHuman as pending:
-        sys.exit(f"判据复核无误，等待人工裁决：\n{pending}")
+    except Awaiting as pending:
+        sys.exit(f"{WAITING}\n{pending}")
     except (
         ValueError,
         KeyError,
