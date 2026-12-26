@@ -492,6 +492,81 @@ For the classical chains the raw bond in $\mathcal N_j$ uses $JZ\otimes Z+bZ^2\o
 
 ### Parameter subdomains
 
+| [Predicate](../../Lean4QIntegrability/Models/SpinOneNearestNeighbor/Conditions.lean) | Lean correspondence |
+| --- | --- |
+| `nonsymmetricExchange` | Compares the full oriented matrix $K$ with its transpose and requires inequality. |
+| `symmetricMultipolar` | Requires symmetry and negates `bilinear`, so at least one nonzero entry has a row or column of index $3$ or higher in Lean. |
+| `symmetricBilinear` | Requires symmetry and `bilinear`, which confines exchange to the first three rows and columns. |
+| `u1` | `zRotation` rotates the ordered planes $(1,2),(8,7),(4,6)$ by $t,t,2t$. For every real $t$, `rotationFixes` tests $RKR^{\mathsf T}=K$ and $Rv=v$. |
+| `symmetricBilinearU1` | For symmetric bilinear exchange, requires `rotationFixes` for every real angle, acting on both indices of $K$ and on $v$. |
+| `symmetricBilinearZ2NotU1` | For symmetric bilinear exchange, `fixesAngleNotAll` requires invariance at $\pi$ and a real angle that changes $(K,v)$. |
+| `symmetricBilinearOther` | For symmetric bilinear exchange, `breaksBoth` requires each of $\pi,2\pi/3$ to change $(K,v)$. |
+| `symmetricMultipolarU1` | For symmetric exchange with a quadrupole coupling, requires `rotationFixes` for every real angle, acting on both indices of $K$ and on $v$. |
+| `symmetricMultipolarZ2NotU1` | For symmetric exchange with a quadrupole coupling, `fixesAngleNotAll` requires invariance at $\pi$ and a real angle that changes $(K,v)$. |
+| `symmetricMultipolarZ3NotU1` | For symmetric exchange with a quadrupole coupling, `fixesAngleNotAll` requires invariance at $2\pi/3$ and a real angle that changes $(K,v)$. |
+| `symmetricMultipolarOther` | For symmetric exchange with a quadrupole coupling, `breaksBoth` requires each of $\pi,2\pi/3$ to change $(K,v)$. |
+| `nonsymmetricExchangeU1` | For nonsymmetric exchange, requires `rotationFixes` for every real angle, acting on both indices of $K$ and on $v$. |
+| `nonsymmetricExchangeZ2NotU1` | For nonsymmetric exchange, `fixesAngleNotAll` requires invariance at $\pi$ and a real angle that changes $(K,v)$. |
+| `nonsymmetricExchangeZ3NotU1` | For nonsymmetric exchange, `fixesAngleNotAll` requires invariance at $2\pi/3$ and a real angle that changes $(K,v)$. |
+| `nonsymmetricExchangeOther` | For nonsymmetric exchange, `breaksBoth` requires each of $\pi,2\pi/3$ to change $(K,v)$. |
+| `blbqD` | `blbqExchange` puts $y/3$ in the fifth diagonal slot. `onlyV5` permits a potential only at Lean index $4$. |
+| `blbq` | Uses `blbqExchange` with arbitrary real $x,y$ and requires the full potential vector to vanish. |
+| `blbqDNegative` | Excludes $x=y$ for every field. When `p.v 4` vanishes it also excludes $x=-y,-3y$. |
+| `blbqNegative` | Sets the potential to zero and excludes all three values $x=-3y,-y,y$ in `blbqExchange`. |
+| `heisenbergD` | Scales `blbqExchange 1 0` by a nonzero real number and imposes `onlyV5`. |
+| `heisenberg` | Scales `blbqExchange 1 0` by a nonzero real number and sets the potential to zero. |
+| `akltD` | Scales `blbqExchange 5 1` by a nonzero real number and imposes `onlyV5`. |
+| `aklt` | Scales `blbqExchange 5 1` by a nonzero real number and sets the potential to zero. |
+| `ulsD` | Scales `blbqExchange 1 1` by a nonzero real number and imposes `onlyV5`. |
+| `uls` | Scales `blbqExchange 1 1` by a nonzero real number and sets the potential to zero. |
+| `tb` | Scales `blbqExchange (-3) 1` by a nonzero real number and sets the potential to zero. |
+| `tbDNonzero` | Scales `blbqExchange (-3) 1` by a nonzero real number. Only `p.v 4` is nonzero in the potential. |
+| `pureBiquadratic` | Scales `blbqExchange (-1) 1` by a nonzero real number and sets the potential to zero. |
+| `pureBiquadraticDNonzero` | Scales `blbqExchange (-1) 1` by a nonzero real number. Only `p.v 4` is nonzero in the potential. |
+| `axialTR` | Equates the pairs in the three ordered planes $(1,2),(8,7),(4,6)$, with a minus sign on each reversed off-diagonal entry. `onlyV5` restricts the potential. |
+| `axialReal` | `axialExchange` repeats $b,d,e/2$ in the three planes and puts $a,c$ at positions $3,5$. The potential obeys `onlyV5`. |
+| `hyc1` | `isSign` is imposed independently on the three signs. `scaledAxial` also multiplies the free $h_0$ by the common nonzero scale. |
+| `hyc2` | `scaledAxial` uses $-1/2,-s/2,s/2$ for the unscaled $a,b,d$ and sets the potential to zero. |
+| `hyc3` | `scaledAxial` uses $-1,s/2,-s/2$ for the unscaled $a,b,d$ and sets the potential to zero. |
+| `hyc4` | Forms $\phi$ with `Real.sqrt` and uses `scaledAxial` with unscaled potential $(\phi-3)/(18\phi)$. |
+| `hyc5` | `scaledAxial` uses the opposite amplitudes $-s\sqrt2/4,s\sqrt2/4$ and multiplies $1/36$ by the same scale. |
+| `hyc6` | Excludes both $x=\pm1/2$ and passes the six functions of $s,x$ to `scaledAxial`, with potential coefficient $4(1-x^2)/9$ before scaling. |
+| `sw1` | Beyond `activeDipoles`, $K_{55}$ must be nonzero and both quadrupole pairs must vanish. |
+| `sw2` | Beyond `activeDipoles`, $K_{55}$ and $(K_{44},K_{46})$ must be nonzero and $(K_{88},K_{87})$ must vanish. |
+| `sw3` | Beyond `activeDipoles`, $K_{55}$ must vanish and both quadrupole pairs must be nonzero. |
+| `sw4` | Beyond `activeDipoles`, $K_{55}$ and $(K_{88},K_{87})$ must be nonzero and $(K_{44},K_{46})$ must vanish. |
+| `sw5` | Beyond `activeDipoles`, only $(K_{44},K_{46})$ is nonzero among the three quadrupole channels. |
+| `sw6` | Beyond `activeDipoles`, only $(K_{88},K_{87})$ is nonzero among the three quadrupole channels. |
+| `wkl` | Requires $x>0$ and $x\ne1$. The fifth diagonal entry and `p.v 4` both use denominator $9x$. |
+| `zf` | `scaledAxial` takes $e=-1$ before scaling. The scale must be nonzero, and $x$ ranges over all real numbers. |
+| `izerginKorepin` | Sets $t=\lambda/\cosh(3\eta)$ with $\lambda\eta\ne0$. `orientedBlocks` reverses the signs of both mixed couplings, and `diagonalField` retains only the fifth potential coefficient. |
+| `colorConserving` | Reconstructs $K$ from three pairs of real coefficients and the four independent entries on indices $3,5$. `diagonalPotential` restricts the field to those same indices. |
+| `fkm1` | `realBlocks` sets $K_{35}=-1/(6t)$ and $K_{53}=-t/6$ separately. `diagonalField` uses both components of the potential. |
+| `perkSchultz` | Allows either sign of nonzero $q$. `orientedBlocks` gives opposite entries $K_{35},K_{53}$, and the potential vanishes. |
+| `ulsDiagonal` | Scales `blbqExchange 1 1` by $J/2$ for nonzero $J$ and allows both coefficients of `diagonalPotential`. |
+| `xxc` | The diagonal exchange and `diagonalField` have the same fifth coefficient $-2\lambda x/9$, with $\lambda\ne0$. |
+| `tlQ` | Requires $q>0$ and writes $q^{-2}$ as $1/q^2$. The first two arguments of `orientedBlocks` have opposite signs. |
+| `kmz4` | Fixes four diagonal entries at $-1/2$ and varies only the second argument of `diagonalField`. |
+| `freeMotzkin` | Uses a fixed diagonal matrix and `diagonalField` with $K_{55}=v_5=-2/9$. |
+| `fullMotzkin` | The nonzero parameter $g$ sets the mixed entries of `orientedBlocks` to $K_{18}=g/4$ and $K_{35}=g/12$ in the forward direction. |
+| `areaMotzkin` | For nonzero $t$, `orientedBlocks` uses $K_{18}=t/4$ and $K_{35}=(2t^2-1)/12$. The fifth field coefficient is $-t^2/3$. |
+| `minimalMotzkinI` | `realBlocks` uses the same negative mixed entries in both orientations. `diagonalField` sets $v_3=1/3$. |
+| `minimalMotzkinII` | `realBlocks` uses the same positive mixed entries in both orientations. `diagonalField` sets $v_3=-1/3$. |
+| `minimalMotzkinInt` | `orientedBlocks` sets $K_{18}=-K_{81}=1/4$ and $K_{35}=-K_{53}=1/12$. `diagonalField` sets $v_3=0$. |
+| `kitaev` | `singleChannel p 0 1` keeps only the directed entry $K_{12}$. It must be nonzero, and the potential vanishes. |
+| `kitaevD` | Requires nonzero $K_{12}$ with `singleChannel p 0 1` and permits an arbitrary fifth potential coefficient via `onlyV5`. |
+| `quadraticIsing` | `singleChannel p 2 2` isolates $K_{33}$. Its product with `p.v 3` must be nonzero. The only other allowed field is `p.v 4`. |
+| `classicalDiagonal` | Limits both exchange indices and the potential index to Lean indices $2,4$, allowing both cross terms independently. |
+| `classicalIsing` | Requires a single nonzero exchange at Lean indices $(2,2)$ and permits only `p.v 2` in the potential. |
+| `blumeCapel` | Requires a single nonzero exchange at Lean indices $(2,2)$. `diagonalPotential` allows $v_3,v_5$ independently. |
+| `beg` | Requires nonzero `p.K 4 4` and leaves `p.K 2 2` free. `diagonalPotential` allows $v_3,v_5$ independently. |
+| `potts` | `clockSymm` sums the outer products of `clockP` and `clockQ` with themselves. The nonzero scale enters the exchange and $v_5$ with opposite signs. |
+| `chiralPotts` | `clockSkew` uses $qp^{\mathsf T}-pq^{\mathsf T}$. The constraint uses $a,b$ while the potential and exchange use $a/3,b/3$, respectively. |
+| `superintegrablePotts` | Weights `clockSkew` by $1/\sqrt3$ relative to `clockSymm`. `diagonalField` sets $(v_3,v_5)=(-\lambda,\lambda)$ independently of the positive $l$. |
+| `rankTwoEqualMagnitude` | Requires rank two for `dipoleBlock` under $B$. In `equalMagnitudeTest`, $\operatorname{tr}J=0$ tests opposite eigenvalues and $(\operatorname{tr}J)^2=2\operatorname{tr}(J^2)$ tests equal ones, since the difference of the right and left sides is $(\lambda_1-\lambda_2)^2$. |
+| `rankTwoUnequalMagnitude` | Requires rank two for `dipoleBlock` under $B$ and negates `equalMagnitudeTest`. The trace is $\lambda_1+\lambda_2$ and $2\operatorname{tr}(J^2)-(\operatorname{tr}J)^2=(\lambda_1-\lambda_2)^2$, so both sum and difference must be nonzero. |
+| `rankThree` | Under $B$, applies `Matrix.rank` to `dipoleBlock`, the leading $3\times3$ submatrix, and requires rank three. |
+
 `freeSpins` requires $K=0$. Under $B$ only the dipole block can be nonzero, and rank zero makes that block vanish. The potential is unrestricted.
 
 `rankOneCommonProjector` writes $K=c n n^{\mathsf T}$ with real $c\ne0$ and a real unit vector $n$ extended by five zeros. This is the spectral form of a symmetric rank-one dipole block, with either sign of the eigenvalue. The operator `axis` is $S^n$. A Hermitian idempotent distinct from zero and the identity is precisely a nontrivial orthogonal projector. It must commute with both `axis` and `potential`.
