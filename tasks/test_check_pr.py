@@ -121,6 +121,8 @@ class LaneTests(unittest.TestCase):
             LEAN + "Tasks/XXZ/ReshetikhinCondition.lean",
             "Lean4QIntegrability.lean",
             "catalog/reviews/xxz.json",
+            "catalog/admissions/models/xxz.md",
+            "catalog/admissions/criteria/example.human.json",
             "catalog/lean_reviews/xxz/periodic/report.json",
             "catalog/relation_reviews/approvals.json",
             "catalog/references/references.bib",

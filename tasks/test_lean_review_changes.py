@@ -102,6 +102,8 @@ class ReachTests(unittest.TestCase):
             "catalog/models/demo_chain.i18n.toml",
             "catalog/criteria/demo_criterion.zh.md",
             "catalog/reviews/other_chain.json",
+            "catalog/admissions/models/demo_chain.md",
+            "catalog/admissions/criteria/demo_criterion.human.json",
             # The propositions of the tasks import the models, and no model imports them.
             "Lean4QIntegrability.lean",
             "Lean4QIntegrability/Tasks/DemoChain_DemoCriterion_periodic.lean",

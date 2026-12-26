@@ -2,6 +2,8 @@
 
 每份新增、修改或从草稿转完整的判据都要复核。运行者在 CI 外准备两个隔离会话和一个揭题会话，使用 Python 3.11+、Git 和支持 Ed25519 签名的 OpenSSH。CI 离线复算回执裁决。贡献者只需提交判据 Markdown。[填写规范](../../catalog/criteria/README.md) · [盲审交付格式](blind.md) · [揭题审核格式](audit.md)
 
+完整条目还须通过 [收录评估](../admission_review/README.md)。格式检查后可并行启动独立会话。盲重建和揭题会话均不读取评估报告。数学复核自动通过时，收录仍需审核人明确签批。
+
 ## 运行一次
 
 以下命令在仓库根目录执行。`base` 填本次 PR 的目标分支基线，与 CI 的比较基线一致。`--base` 接受任何能解析为提交的 Git 引用：分支名、标签或提交 ID，例如 `origin/main`。每条命令先用 Git 把它解析一次，此后只用完整的提交 ID，解析不出提交的引用报错。下面先取出提交 ID 再传给各条命令，这样分支在揭题和签发之间移动时，两步比较的仍是同一个基线。本地尚未提交的修改可以用 `HEAD`。复核运行者持有 `REVIEW_KEY` 指向的私钥，`CRITERION_REVIEW_PUBLIC_KEY` 为对应公钥的单行文本。人工裁决另用 `HUMAN_KEY` 和 `CRITERION_HUMAN_PUBLIC_KEY`。CI 信任的公钥记在 [`tasks/trusted_keys.toml`](../trusted_keys.toml)，`eval "$(python3 tasks/trusted_keys.py)"` 把它们载入当前 shell，本地校验回执不需要仓库的任何权限。

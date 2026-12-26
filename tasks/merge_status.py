@@ -82,7 +82,7 @@ WORKFLOW = ".github/workflows/status.yml"
 # The job of that workflow that fails whenever another one does, under its name of
 # today and the one it had before the commit status took the name `merge-gate`.
 SUMMARY = ("checks", "merge-gate")
-# A longer record is not read. One of 200 items for each of five jobs is far smaller.
+# A longer record is not read. One of 200 items for each of six jobs is far smaller.
 SIZE = 200_000
 # The description of a commit status may be this long.
 DESCRIPTION = 140
@@ -308,14 +308,27 @@ def description(found):
     return text if len(text) <= DESCRIPTION else text[: DESCRIPTION - 3] + "..."
 
 
-def table(waiting, language):
+def table(waiting, language, site, commit):
     """The items that wait, one row each."""
     head = ("| Check | Item | Waits for |", "| 检查 | 项目 | 等待 |")[language]
-    rows = [
-        f"| `{job}` | `{row['item']}` | {WAITS[row['reason']][language]} |"
-        for job, items in waiting.items()
-        for row in items
-    ]
+    rows = []
+    for job, items in waiting.items():
+        for row in items:
+            item, why = row["item"], row["reason"]
+            label = f"`{item}`"
+            action = WAITS[why][language]
+            if job == "admission-review":
+                action = {
+                    "unsigned": ("a signed admission report", "维护者生成并签署收录评估报告"),
+                    "stale": ("an updated admission report", "维护者重新评估并签署报告"),
+                    "approval": ("a human admission decision", "审核人阅读报告并签署收录决定"),
+                }[why][language]
+            # Use only validated catalog names in URLs. Never quote model output here.
+            if job == "admission-review" and why == "approval" and re.fullmatch(
+                r"(models|criteria)/[a-z][a-z0-9_]*", item
+            ):
+                label = f"[{label}]({site}/blob/{commit}/catalog/admissions/{item}.md)"
+            rows.append(f"| `{job}` | {label} | {action} |")
     return "\n".join([head, "| --- | --- | --- |", *rows])
 
 
@@ -398,8 +411,8 @@ def comment(found, commit, run, site):
                 "此外，下列各项在等待维护者，不需要你修改：\n\n",
             )
         )
-        english += "\n\n" + lead[0] + table(waiting, 0) + f"\n\nSee [Checks that need a signature]({site}{GUIDE})."
-        chinese += "\n\n" + lead[1] + table(waiting, 1) + f"\n\n见[需要签名的检查]({site}{GUIDE_ZH})。"
+        english += "\n\n" + lead[0] + table(waiting, 0, site, commit) + f"\n\nSee [Checks that need a signature]({site}{GUIDE})."
+        chinese += "\n\n" + lead[1] + table(waiting, 1, site, commit) + f"\n\n见[需要签名的检查]({site}{GUIDE_ZH})。"
     return "\n\n".join([MARKER, english, "---", chinese]) + "\n"
 
 

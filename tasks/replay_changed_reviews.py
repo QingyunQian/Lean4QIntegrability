@@ -263,7 +263,7 @@ class Scope:
             ]
         # The receipts of proofs under `results` are replayed by check_core.py. No
         # review reads them: a review settles a statement, and a proof changes none.
-        if kind in ("templates", "knowledge", "references", "results"):
+        if kind in ("templates", "knowledge", "references", "results", "admissions"):
             return []
         if kind in ("models", "criteria") and len(parts) == 2:
             name = entry_name(path)

@@ -81,6 +81,8 @@ python3 tasks/status.py
 
 新增、修改或从草稿转为完整的表述，还须通过 `model-review`。复核运行者用两个隔离的大语言模型会话盲重建，逐行复算测试用例，再比较未公开输入下的有序基和全矩阵。回执同时记录歧义、内部一致性和文献对应关系。CI 验证签名、文件摘要及裁决。特殊边界、原创模型、文献无法核对或存在差异、两次重建不一致、作者对歧义有异议时转人工。修改公共目录需要人工审批并重新核对所有完整模型。[运行、签发与人工裁决](../../tasks/model_review/README.md)
 
+完整表述还需经过 [收录评估](../../tasks/admission_review/README.md)。复核运行者将独立的 GPT 评估报告附在 PR 中。审核人结合数学复核结果决定是否收录，并在接受时签批。`admission-review` 等待报告和人工签批，投稿人无需运行评估。
+
 ## 合并之后
 
 模型出现在[当前状态](../../STATUS.zh.md)的「待形式化的模型」中，任何人都可以认领。[提交模型的 Lean 表述](../../Lean4QIntegrability/Models/README.zh.md) · [提交预期结果](../../tasks/registry/README.zh.md)

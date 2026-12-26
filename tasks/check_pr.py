@@ -82,6 +82,7 @@ RULES = (
     ("STATUS.md", None),
     ("catalog/references/", None),
     ("catalog/reviews/", None),
+    ("catalog/admissions/", None),
     ("catalog/criterion_reviews/", None),
     ("catalog/lean_reviews/", None),
     ("catalog/relation_reviews/", None),

@@ -47,6 +47,7 @@ python3 tasks/status.py --json
 - 通过表单投稿时，维护者或认领者可以代为整理成 PR，并在 PR 上链接原 Issue、注明提出者。
 - 完整模型表述的新增和修改经过格式检查、两次独立盲重建和来源核对。盲重建指一个只看到表述的独立会话把模型重写成程序。复核运行者在 PR 中附签名回执，记录复核的输入和结论。需要人工裁决的条件见[模型复核流程](tasks/model_review/README.md)。审核者把领域意见留在同一个 PR。
 - 完整判据表述的新增和修改经过格式检查、两次独立的谓词盲重建和揭题审核。复核运行者在 PR 中附签名回执。证据齐全且一致即可自动通过。需要人工裁决的条件见[判据复核流程](tasks/criterion_review/README.md)。
+- 新增或修订完整表述时，维护者开展独立的[收录评估](tasks/admission_review/README.md)，可与数学复核并行。GPT 调查文献、相关条目和形式化方案，建议供审核人参考。审核人阅读报告和数学复核结果，决定是否收录，署名签批并写明理由。仅改译文或 Lean 对照时原收录决定仍有效。
 - CI 的 `lean-review` 检查对照已审核的英文表述，重放每个已登记 Lean 表述的签名复核记录：每个模型和判据的每种登记边界，以及有回执的每个参数子域。PR 只重放其改动涉及的复核记录，合并后再重放全部。新增 Lean 登记须在同一个 PR 中补齐复核，即每种登记边界的对象目录和签名回执。[Lean 表述复核流程](tasks/lean_review/README.md)
 - 提交模型或判据的 Lean 表述的 PR 不修改共用的复核工具，包括同族复核对象共用的文件。提交暴露出它们的缺陷时，修复单独提交一个 PR，带回归测试，并先于该提交合并。这样签发回执的工具不是提交者改过的。
 
@@ -61,6 +62,7 @@ python3 tasks/status.py --json
 | 带额外前提的判据关系 | `relations` | 维护者签批前提谓词及上述尚未签批的定义 |
 | 完整的模型表述 | `model-review` | 复核运行者签发回执。复核要求人工裁决时，另加领域审核者的签批 |
 | 完整的判据表述 | `criterion-review` | 同上 |
+| 完整模型或判据表述的收录 | `admission-review` | 复核运行者签署评估报告，审核人签署收录决定 |
 | 模型或判据的 Lean 表述，含每种边界和每个参数子域 | `lean-review` | 同上 |
 | `Lean4QIntegrability/Knowledge/` 中新增的声明 | `knowledge` | 维护者签批 |
 
@@ -91,7 +93,7 @@ python3 tasks/status.py --json
 | 基建 | 其余的文件：`tasks/` 和 `verifier/` 中的程序，`.github/`，各指南和模板，同族复核对象共用的文件 | 维护者审代码 |
 | 共用的 Lean 库 | `Lean4QIntegrability/Core/` 和 `Lean4QIntegrability/Knowledge/` | 维护者，单独一个 PR |
 
-- **跟随改动的文件不算通道。** 它们是 `Lean4QIntegrability/Tasks/` 下生成的命题、根模块 `Lean4QIntegrability.lean`、签名回执和签批、文献库的条目、[知识库](catalog/knowledge/README.zh.md)首页的定理列表，以及重新签发的已有验收记录。
+- **跟随改动的文件不算通道。** 它们是 `Lean4QIntegrability/Tasks/` 下生成的命题、根模块 `Lean4QIntegrability.lean`、收录评估报告、签名回执和签批、文献库的条目、[知识库](catalog/knowledge/README.zh.md)首页的定理列表，以及重新签发的已有验收记录。
 - **一个目标跨两条通道时，拆成先后两个 PR。** 例如先在模型文档和 `Conditions.lean` 中加一个子域（陈述），合并后再登记预期结果并提交证明（结果）。带额外前提的判据关系同样如此：前提谓词放在判据的目录下，属于陈述。
 - **确实拆不开时由维护者放行。** 例如新增一种关系，它的定义、工具和指南互相依赖。维护者给 PR 加上 `lane-exception` 标签，`pr-format` 把通道一项改为提示。
 - **通道之内的规模。** 结果通道的一个 PR 针对一个模型上的一条判据，子域数量不限。陈述通道的一个 PR 针对一个模型或一条判据。PR 中手写证明的目标属于多条判据，或改动超过 30 个文件时，`pr-format` 给出提示，不拦截。
