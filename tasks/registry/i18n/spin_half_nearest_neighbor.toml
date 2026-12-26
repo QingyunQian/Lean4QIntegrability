@@ -614,6 +614,10 @@ zh = "ca120b4d34637f95ce093272a5774cdd05c2b47bd892f85365c87c8c655d2724"
 en = "e632838c5cce1480b6a693fbffa32b4f6d88f2302269dba6101156b680b37ebb"
 zh = "ca120b4d34637f95ce093272a5774cdd05c2b47bd892f85365c87c8c655d2724"
 
+["SpinHalfNearestNeighbor/periodic/xyzZeroField/RegularTwoParameterRMatrix/summary"]
+en = "93a13d10ec3b4e11ca8325361013500151385d9ba6d2cc01b69acd1c7423bc80"
+zh = "cdad314e801cf453e1ac624de6b065c6cb99d114407c22ce4d53c3751f8a1c33"
+
 ["SpinHalfNearestNeighbor/periodic/xyzNonzeroField/RegularTwoParameterRMatrix/summary"]
 en = "e632838c5cce1480b6a693fbffa32b4f6d88f2302269dba6101156b680b37ebb"
 zh = "ca120b4d34637f95ce093272a5774cdd05c2b47bd892f85365c87c8c655d2724"
