@@ -423,6 +423,21 @@ class RuleTests(Case):
         self.assertTrue(text.startswith("Failed: ?, aaaa"))
         self.assertTrue(text.endswith("..."))
 
+    def test_only_a_report_waiting_for_a_human_gets_a_link(self):
+        site = "https://github.com/one/project"
+        for item, why, linked in (
+            ("models/xxz", "approval", True),
+            ("criteria/my_test", "approval", True),
+            ("models/xxz", "unsigned", False),
+            ("models/xxz", "stale", False),
+            ("models/../foo", "approval", False),
+        ):
+            rows = [{"item": item, "reason": why}]
+            record = dict(WAITING, awaiting={"admission-review": rows})
+            body = comment(decide("success", PASSED, record, False), COMMIT, ADDRESS, site)
+            link = f"{site}/blob/{COMMIT}/catalog/admissions/{item}.md"
+            self.assertEqual(body.count(link), 2 if linked else 0)
+
     def test_the_comment_says_it_in_both_languages(self):
         record = dict(WAITING, awaiting={
             "criterion-review": [ROW],

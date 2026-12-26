@@ -5,7 +5,7 @@ found that the change touches nothing the job reads, or a job that it needs fail
 This check lets the first case pass and refuses the second, together with every job
 that failed or was cancelled.
 
-Five jobs pass only once a maintainer has signed, see `SIGNED`. On a pull request
+Six jobs pass only once a maintainer has signed, see `SIGNED`. On a pull request
 each of them passes while a signature is all that is missing and names what it waits
 for in its output `awaiting`, see tasks/awaiting.py. Nothing is then left for the
 author to do, so this check passes too. The pull request may still not merge: the
@@ -33,7 +33,7 @@ SCOPED = {
     "lean-review": "lean_review",
 }
 # The jobs that verify what a maintainer signed. Each of them has the output `awaiting`.
-SIGNED = ("model-review", "criterion-review", "lean-review", "knowledge", "relations")
+SIGNED = ("model-review", "criterion-review", "admission-review", "lean-review", "knowledge", "relations")
 # The version of the file that MERGE_GATE_RESULT names.
 VERSION = 1
 # What `refused` says of a job besides the result that GitHub gave it.

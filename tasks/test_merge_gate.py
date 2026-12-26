@@ -32,6 +32,7 @@ PREFLIGHT = {
     "references",
     "model-review",
     "criterion-review",
+    "admission-review",
     "relations",
     "status",
 }

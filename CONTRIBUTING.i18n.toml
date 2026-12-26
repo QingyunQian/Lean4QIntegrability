@@ -7,20 +7,20 @@ en = "771739e9c22c474a5764704bc5724e83208f0fb1135d0b828afa4de86572cf0f"
 zh = "ac8396cb90aa912c444abd9e34334bfc638b306cb12cb55b92c48e70a2f95582"
 
 ["/contributing-to-lean4qintegrability/general-conventions"]
-en = "9251673671c8e817ba64787ef43b5a253e43a28f41b36af7fac122df6fc3aaa7"
-zh = "218c24db5235c33d6f629ae7b5f6d6156eaec18678048c2b7881d72fa97982f5"
+en = "bb275632a98f9ca365b010be8bfa91e8922788273a543adbde9a354b829d1030"
+zh = "936de3da76dea7e19cc5822ee99c325ac7efa30a1495b932bac8470f8bd2150d"
 
 ["/contributing-to-lean4qintegrability/checks-that-need-a-signature"]
-en = "10d8d5f860524a6ece9e2d2ad5d6aac6bd6f26af6b2331e4ee54f353b6ac49a7"
-zh = "406858c1edd007a9452f751f6859838f600a0cf149236480c66d6e02a84fa0db"
+en = "2b8ad4593537cc88e226a623c8f9f38a38e1774bfa55f65bffd2fc610d2dbfec"
+zh = "8f36dab3dd02bd07ddadef8352d3f62d26896b749997bdf80d716806843dd58f"
 
 ["/contributing-to-lean4qintegrability/pull-requests-and-merging"]
 en = "7f1d8fc2d5087497235ed71c39c204d3061509b9f4ef9fdee539f281e36b17d1"
 zh = "5e237e01d474bfd42bd7f06c7e3d27298cc054e95eda2cae95f43d216aa232fd"
 
 ["/contributing-to-lean4qintegrability/pull-requests-and-merging/one-lane-for-each-pr"]
-en = "8c0896a83f51c5c42fb56115a06a2ea116ba3c6713524bcfd01f8386145092ca"
-zh = "ec4d6f9f3a70349d5788fc7ad5cb408d0c7cbd549fee64d63d4af77674ed5a16"
+en = "5fc9508ce77113300fc0da9286fec209fefe9f677c2dd2b56c26fc0898e102ff"
+zh = "a974e72f02c1c9c249cc15a7b3f385c4b15b41206d885e36612240e572203ca0"
 
 ["/contributing-to-lean4qintegrability/pull-requests-and-merging/titles"]
 en = "bce9230518d2e9bed57696c91c7ed625de4bcfde4fca2e20fb6f00f457189fb0"
