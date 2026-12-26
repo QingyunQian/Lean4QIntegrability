@@ -17,3 +17,7 @@ zh = "9c6eeb7e3684d3abf30ce6068cc46fa68b25f6327853486a2230127adb65be3d"
 ["/arbitrarily-many-commuting-quasilocal-conserved-quantities/sources-and-rationale"]
 en = "6a7807bc1f58db8b48f93e898ce66ddae9a487485d5379c470175d5f5d03614a"
 zh = "c2a127213ef9722a2d36ebb92ca4c6e2aeb1445c4fde7830fd398d5d773cef40"
+
+["/arbitrarily-many-commuting-quasilocal-conserved-quantities/lean-correspondence"]
+en = "d718e7d30b95ce8008fdda3f809c8eae1867f9f0e167b51d300c3e73e821a1d8"
+zh = "0f1437d14d5e2fe471a1a2eb43249703d959a25b79383fe18b01a64c6c439eea"

@@ -98,3 +98,23 @@ Enej Ilievski、Marko Medenjak、Tomaž Prosen 和 Lenart Zadnik 采用中心化
 本次修订替换了原来针对周期链的密度与方差检验。即使在普通环上，结论也可能改变。上例中的标量哈密顿量满足本判据，但其中心化能量在每个链长上的方差都为零，因此不满足旧判据。这里不主张本判据与文献中的密度表述等价。
 
 Mizuki Sanatani、Yuuya Chiba 和 Naoto Shiraishi 讨论了短程系统在热力学极限中的无穷多个局域守恒量，以及这些守恒量能否确定本征态的问题。[`Sanatani2026b`，第 IV 节](https://arxiv.org/html/2411.02163v1#S4) 本判据据此采用可积标签，表示在上述逼近界下存在任意多个线性独立、彼此对易的方向。判据不对能否区分全部本征态作出断言。
+
+## Lean 对照
+
+[Lean 定义](../../Lean4QIntegrability/Criteria/QuasilocalHierarchy/Basic.lean)
+
+| 自然语言表述 | Lean 声明 |
+| --- | --- |
+| 适用范围 | `PhysicalChainFamily` 给出正链长、固定单点维数和指定的等距嵌入。`Applicable` 要求允许链长无上界、哈密顿量自伴、单点维数至少为二，且每个允许链长上的物理空间都有非空的基。 |
+| 量词 | 对每个 $n\ge1$，`Satisfies` 先选定 $K>0$、$0<\rho<1$ 和 $B$，再对每个允许链长 $L\ge B$ 选取空间。 |
+| 第 1、2 项 | `Witness` 要求自伴算符组成的实线性子空间包含 $I_L,H_L$。两个维数都用 $\mathbb R$ 上的 `Module.finrank` 计算，并用 `Commute` 检验空间中的算符是否两两对易。 |
+| 第 3 项 | `Witness` 要求每个成员 $A$ 都用同一组 $K,\rho$ 满足 `Approximable`。对每个 $k\ge0$，逼近算符 $D$ 可以取复线性空间 `H.localSpace L hL k` 中的任意成员，包括与 $H_L$ 不对易的算符。 |
+| 边界 | `QuasilocalHierarchy.periodic` 和 `QuasilocalHierarchy.openFree` 使用同一判据，区间按各自的边界条件选取。 |
+
+`Physical.hsSquared` 给出归一化 Hilbert–Schmidt 范数的平方，`Physical.centered` 给出 $\widehat A$。Lean 采用下式。
+
+$$
+\lVert A-D\rVert_{2,L}^2\le K\rho^k\lVert\widehat A\rVert_{2,L}^2.
+$$
+
+在上述适用范围内，归一化 Hilbert–Schmidt 范数是有限维空间上的范数。子空间 $W_{L,k}$ 闭，因此存在最近的 $D$。取该算符并将第 3 项的界平方，得到 $K=C^2$ 和 $\rho=e^{-2\mu}$。反过来，对任意见证都有 $\delta_{L,k}(A)\le\lVert A-D\rVert_{2,L}$。两边开平方即得第 3 项，其中 $C=\sqrt K$，$\mu=-\frac12\log\rho$。
