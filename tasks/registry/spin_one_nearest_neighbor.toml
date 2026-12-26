@@ -447,3 +447,153 @@ model = "SpinOneNearestNeighbor"
 condition = "uls"
 boundary = "periodic"
 general = "SpinOneNearestNeighbor.ulsD"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "hyc2"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Take the exchange density $h=B(K)$, since $V=0$. For both signs $s=\pm1$ the double commutator equals $2\lambda^2(h_{23}-h_{12})$, so the two-site witness is $F=2\lambda^2h$.'
+summary_zh = '取交换密度 $h=B(K)$，因单点势 $V=0$，其周期和即为哈密顿量。对 $s=\pm1$ 两种符号，双重对易子均为 $2\lambda^2(h_{23}-h_{12})$，故两格点见证可取 $F=2\lambda^2h$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "hyc3"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Take $h=B(K)$ and let $D$ be its diagonal part in the product basis. For both signs $s=\pm1$, the witness $F=2\lambda^2(2h-D)$ gives $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$.'
+summary_zh = '取 $h=B(K)$，记 $D$ 为它在乘积基下的对角部分。对 $s=\pm1$ 两种符号，见证 $F=2\lambda^2(2h-D)$ 均满足 $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "hyc4"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Take $h=B(K)+(V\otimes I+I\otimes V)/2$, $C=[h_{12}+h_{23},[h_{12},h_{23}]]$ and $A=\operatorname{Tr}_1(C)/3$. With $F=A+(\operatorname{Tr}_1(A)/3)\otimes I$, reducing the entries using $u=\sqrt{\phi}$ and $u^4=u^2+1$ gives $C=F_{23}-F_{12}$ for both signs.'
+summary_zh = '取 $h=B(K)+(V\otimes I+I\otimes V)/2$、$C=[h_{12}+h_{23},[h_{12},h_{23}]]$ 和 $A=\operatorname{Tr}_1(C)/3$。令 $F=A+(\operatorname{Tr}_1(A)/3)\otimes I$，用 $u=\sqrt{\phi}$ 和 $u^4=u^2+1$ 化简矩阵元，两种符号下均得到 $C=F_{23}-F_{12}$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "hyc5"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Split the potential equally between the endpoints in $h=B(K)+(V\otimes I+I\otimes V)/2$. Write $C=[h_{12}+h_{23},[h_{12},h_{23}]]$ and $A=\operatorname{Tr}_1(C)/3$. For $s=\pm1$, the witness $F=A+(\operatorname{Tr}_1(A)/3)\otimes I$ gives $C=F_{23}-F_{12}$.'
+summary_zh = '将单点势平分到两端，取 $h=B(K)+(V\otimes I+I\otimes V)/2$。记 $C=[h_{12}+h_{23},[h_{12},h_{23}]]$、$A=\operatorname{Tr}_1(C)/3$。对 $s=\pm1$，见证 $F=A+(\operatorname{Tr}_1(A)/3)\otimes I$ 均满足 $C=F_{23}-F_{12}$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "hyc6"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Take $h=B(K)+(V\otimes I+I\otimes V)/2$, $C=[h_{12}+h_{23},[h_{12},h_{23}]]$ and $A=\operatorname{Tr}_1(C)/3$. With $F=A+(\operatorname{Tr}_1(A)/3)\otimes I$, the identity $C=F_{23}-F_{12}$ holds coefficient by coefficient in $x$ for both signs $s=\pm1$.'
+summary_zh = '取 $h=B(K)+(V\otimes I+I\otimes V)/2$、$C=[h_{12}+h_{23},[h_{12},h_{23}]]$ 和 $A=\operatorname{Tr}_1(C)/3$。令 $F=A+(\operatorname{Tr}_1(A)/3)\otimes I$，则等式 $C=F_{23}-F_{12}$ 两端关于 $x$ 的各次幂系数在 $s=\pm1$ 两种情形下均相等。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "zf"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For $h=B(K)+(V\otimes I+I\otimes V)/2$ set $C=[h_{12}+h_{23},[h_{12},h_{23}]]$ and $A=\operatorname{Tr}_1(C)/3$. The witness $F=A+(\operatorname{Tr}_1(A)/3)\otimes I$ gives $C=F_{23}-F_{12}$ as a polynomial identity in $x$, including $x=\pm1/2$.'
+summary_zh = '对 $h=B(K)+(V\otimes I+I\otimes V)/2$，记 $C=[h_{12}+h_{23},[h_{12},h_{23}]]$、$A=\operatorname{Tr}_1(C)/3$。取见证 $F=A+(\operatorname{Tr}_1(A)/3)\otimes I$，则 $C=F_{23}-F_{12}$ 是关于 $x$ 的多项式恒等式，包含 $x=\pm1/2$ 两点。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "xxc"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Let $h=B(K)+(V\otimes I+I\otimes V)/2$ and let $D$ be its diagonal part in the product basis. For every real $x$, take $F=\lambda^2(2h+(x^2-1)(h-D))$. Then $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$.'
+summary_zh = '取 $h=B(K)+(V\otimes I+I\otimes V)/2$，记 $D$ 为它在乘积基下的对角部分。对任意实数 $x$，取 $F=\lambda^2(2h+(x^2-1)(h-D))$，则 $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "perkSchultz"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Let $h=B(K)$ be the directed bond density and $D$ its diagonal part in the product basis. For either sign of $q\ne0$, the witness $F=2\lambda^2(h+(q-q^{-1})^2(h-D)/9)$ gives $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$.'
+summary_zh = '取有向键密度 $h=B(K)$，记 $D$ 为它在乘积基下的对角部分。对任意实数 $q\ne0$，见证 $F=2\lambda^2(h+(q-q^{-1})^2(h-D)/9)$ 均满足 $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "tlQ"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For the directed density $h=B(K)+(V\otimes I+I\otimes V)/2$ set $C=[h_{12}+h_{23},[h_{12},h_{23}]]$ and $A=\operatorname{Tr}_1(C)/3$. With $F=A+(\operatorname{Tr}_1(A)/3)\otimes I$, the Laurent polynomial identity $C=F_{23}-F_{12}$ holds for every $q>0$.'
+summary_zh = '对有向键密度 $h=B(K)+(V\otimes I+I\otimes V)/2$，记 $C=[h_{12}+h_{23},[h_{12},h_{23}]]$、$A=\operatorname{Tr}_1(C)/3$。取见证 $F=A+(\operatorname{Tr}_1(A)/3)\otimes I$，则洛朗多项式恒等式 $C=F_{23}-F_{12}$ 对每个 $q>0$ 都成立。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "potts"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Write $B=B(K)$ and take $h=B+(V\otimes I+I\otimes V)/2$. The two-site witness $F=3\lambda^2 B+[V\otimes I,[I\otimes V,B]]/4$ gives $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$.'
+summary_zh = '记 $B=B(K)$，取 $h=B+(V\otimes I+I\otimes V)/2$。两格点见证 $F=3\lambda^2 B+[V\otimes I,[I\otimes V,B]]/4$ 满足 $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "chiralPotts"
+boundary = "periodic"
+expectation = "fails"
+summary = 'The strict interaction $u=B(K)$ is nonzero since $\lambda l\ne0$ and the clock coupling acts on the two independent generators $P=X+T_4/\sqrt2$ and $Q=Y-T_6/\sqrt2$ by a scaled rotation. Thus the criterion applies. Since $[P,Q]=0$, adjacent strict bonds commute. Every two-site correction leaves the candidate charge of range at most two.'
+summary_zh = '严格相互作用 $u=B(K)$ 非零，因 $\lambda l\ne0$，且时钟耦合在两个线性无关的生成元 $P=X+T_4/\sqrt2$、$Q=Y-T_6/\sqrt2$ 上是旋转矩阵的非零倍数，故判据适用。由 $[P,Q]=0$ 知相邻严格键对易，任意两格点修正所得的候选守恒量范围都至多为二。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "chiralPotts"
+boundary = "periodic"
+expectation = "not_applicable"
+summary = 'Every periodic density has strict interaction $u=B(K)$ built from the commuting generators $P=X+T_4/\sqrt2$ and $Q=Y-T_6/\sqrt2$. The nonzero traceless matrix $P$ satisfies $[u,P\otimes I]=0$, violating injectivity at the first endpoint.'
+summary_zh = '每个周期键密度的严格相互作用 $u=B(K)$ 都由彼此对易的生成元 $P=X+T_4/\sqrt2$ 和 $Q=Y-T_6/\sqrt2$ 构成。非零无迹矩阵 $P$ 满足 $[u,P\otimes I]=0$，故第一个端点不满足单射性。'
+scientific_status = "explicit_witness"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "uls"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.perkSchultz"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "tb"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.hyc6"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "pureBiquadratic"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.hyc2"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "freeMotzkin"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.xxc"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "potts"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.chiralPotts"
