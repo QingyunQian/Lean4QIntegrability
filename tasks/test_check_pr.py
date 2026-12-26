@@ -79,6 +79,8 @@ class LaneTests(unittest.TestCase):
 
     def test_the_shared_lean_library_is_a_lane_of_its_own(self):
         self.assertEqual(lane(LEAN + "Core/Catalog/Basic.lean"), LIBRARY)
+        self.assertIsNone(lane("catalog/core_reviews/123/review.json"))
+        self.assertIsNone(lane("catalog/core_reviews/123/review.md"))
         self.assertEqual(lane(LEAN + "Knowledge/Pauli/Window.lean"), LIBRARY)
 
     def test_tools_guides_and_anything_unlisted_are_infrastructure(self):
