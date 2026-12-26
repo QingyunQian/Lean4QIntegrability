@@ -319,11 +319,14 @@ def unread(path):
 
     The unit tests, the guides with the records of their translations, and the task
     registry, whose rows a submission adds as it adds the directory of its entry.
+    The Core architecture review runs separately and supplies no Lean review input.
     """
     return (
         path.name.startswith(("test_", "README"))
         or path.name.endswith(".i18n.toml")
         or REGISTRY in path.parents
+        or path == PurePosixPath("tasks/review_core.py")
+        or PurePosixPath("tasks/core_review") in path.parents
     )
 
 

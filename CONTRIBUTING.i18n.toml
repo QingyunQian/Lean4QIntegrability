@@ -10,9 +10,13 @@ zh = "ac8396cb90aa912c444abd9e34334bfc638b306cb12cb55b92c48e70a2f95582"
 en = "bb275632a98f9ca365b010be8bfa91e8922788273a543adbde9a354b829d1030"
 zh = "936de3da76dea7e19cc5822ee99c325ac7efa30a1495b932bac8470f8bd2150d"
 
+["/contributing-to-lean4qintegrability/what-belongs-in-core"]
+en = "24db3d0a7e9ee8f0d502016907e39cd1cd8cecb011435153ce41592b55a795f1"
+zh = "b27352ae16da35152671fd7a1705972e9d155811d29a4a59947bb70e80dd0115"
+
 ["/contributing-to-lean4qintegrability/checks-that-need-a-signature"]
-en = "2b8ad4593537cc88e226a623c8f9f38a38e1774bfa55f65bffd2fc610d2dbfec"
-zh = "8f36dab3dd02bd07ddadef8352d3f62d26896b749997bdf80d716806843dd58f"
+en = "5b676b2383384ec481b26af02dc28c3d4eedbf7f5be57eb8bf13ab5e447b1dbc"
+zh = "f92d405acf8d4331100b8a4ddf12220c1346514ae29530f064fe4d847a33c9e2"
 
 ["/contributing-to-lean4qintegrability/pull-requests-and-merging"]
 en = "7f1d8fc2d5087497235ed71c39c204d3061509b9f4ef9fdee539f281e36b17d1"

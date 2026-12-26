@@ -31,6 +31,7 @@ PREFLIGHT = {
     "model-format",
     "references",
     "model-review",
+    "core-review",
     "criterion-review",
     "admission-review",
     "relations",

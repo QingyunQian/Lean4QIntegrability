@@ -86,7 +86,7 @@ FORMAT = ".github/workflows/pr.yml"
 # The job of that workflow that fails whenever another one does, under its name of
 # today and the one it had before the commit status took the name `merge-gate`.
 SUMMARY = ("checks", "merge-gate")
-# A longer record is not read. One of 200 items for each of six jobs is far smaller.
+# A longer record is not read. One of 200 items for each signed job is far smaller.
 SIZE = 200_000
 # The description of a commit status may be this long.
 DESCRIPTION = 140

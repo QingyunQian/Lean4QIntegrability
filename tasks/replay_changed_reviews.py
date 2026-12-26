@@ -261,9 +261,9 @@ class Scope:
                 if any(f"`{key}`" in document for key in self.library)
                 for r in self.of(name)
             ]
-        # The receipts of proofs under `results` are replayed by check_core.py. No
-        # review reads them: a review settles a statement, and a proof changes none.
-        if kind in ("templates", "knowledge", "references", "results", "admissions"):
+        # Proof receipts, admission decisions and Core architecture decisions
+        # have their own checks. None approves a unit of a Lean review.
+        if kind in ("templates", "knowledge", "references", "results", "admissions", "core_reviews"):
             return []
         if kind in ("models", "criteria") and len(parts) == 2:
             name = entry_name(path)

@@ -51,6 +51,14 @@ Leave these pages out of your change, so that two open pull requests never confl
 - The `lean-review` CI check replays the signed review of every registered Lean formalization against its reviewed English specification: each registered boundary of each model and criterion, and each parameter subdomain that has a receipt. A pull request replays only the reviews whose files it changes, and every review is replayed again after the merge. A new Lean registration needs review coverage in the same PR: the directory of review settings and the signed receipts of every registered boundary. [Lean formalization review](tasks/lean_review/README.md)
 - A PR that submits the Lean formalization of a model or a criterion leaves the shared review tools unchanged, including the files that a family of review targets shares. When a submission shows a defect in them, fix it in a separate PR with a regression test and merge that PR first, so that the receipts of the submission are issued by tools that its author did not change.
 
+## What belongs in Core
+
+1. **Keep Core small.** Core holds the grammar of propositions, definitions shared by model and criterion specifications, and the basic properties needed to use those interfaces. Name the users and explain why the change belongs here. A companion draft PR can demonstrate a need before its users merge.
+2. **Start from a proof goal.** Submit definitions, lemmas and tools for a particular proof with that proof in `Results/`. Defer tools without a concrete use.
+3. **Share proof tools in one place.** A separate PR for tools shared by many proofs may put them in `Results/` and list the proofs. Maintainers decide whether to collect an independent mathematical result in `Knowledge/`.
+
+For a Core change, describe the need, the users and any change in meaning or compatibility. A maintainer chooses an LLM for an independent [architecture review](tasks/core_review/README.md) outside CI. The six questions are for the reviewer. The recommendation is advisory. A maintainer reads the report and signs a decision with reasons before merging. CI checks both signatures and that they still cover the change.
+
 ## Checks that need a signature
 
 Some checks pass only once the PR holds a signed receipt or a signed approval. The private keys are held by the person running the review and by the domain reviewers, who are all maintainers at present. A contributor does not run the commands that issue a receipt or sign an approval.
@@ -63,7 +71,8 @@ Some checks pass only once the PR holds a signed receipt or a signed approval. T
 | A complete model specification | `model-review` | The person running the review issues the receipt. A domain reviewer adds an approval when the review requires a human decision |
 | A complete criterion specification | `criterion-review` | The same |
 | Admission of a complete model or criterion specification | `admission-review` | The review runner signs the report and a human reviewer signs the admission decision |
-| The Lean formalization of a model or a criterion, with each boundary and each parameter subdomain | `lean-review` | The same |
+| The Lean formalization of a model or a criterion, with each boundary and each parameter subdomain | `lean-review` | The review runner signs the report. A domain reviewer adds an approval when the review requires a human decision |
+| Changes under `Lean4QIntegrability/Core/` or to its imports in the root module | `core-review` | The review runner signs the report. A maintainer must also approve the change |
 | A declaration added to `Lean4QIntegrability/Knowledge/` | `knowledge` | A maintainer approves it |
 
 To submit a contribution that needs a signature, open the PR as usual and say in its description which checks are waiting for one. While a signature is all that is missing, these checks pass, and the output of each check says what is missing. The PR still cannot merge: the commit status `merge-gate` stays pending and names what it waits for, a comment on the PR says the same, and the PR gets the label `waiting-on-review`. Nothing is then left for you to change. A check that fails asks for a change by you, and the PR gets the label `waiting-on-author`. A maintainer runs the review and pushes the signed receipts and approvals to the branch of the PR, so keep the option “Allow edits by maintainers” on the PR page. A fork owned by an organization does not offer it. A maintainer then continues on a branch of the main repository, in a new PR that links the original one and credits the contributor.

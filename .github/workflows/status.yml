@@ -30,8 +30,9 @@ concurrency:
 # pull request reads the file from HEAD^1, so a change that it makes to the file does
 # not let it sign for itself. Every other run reads the file of the commit it checks.
 #
-# Six jobs pass only once a maintainer has signed: model-review, criterion-review, admission-review,
-# lean-review, relations and knowledge. On a pull request each of them is given
+# Seven jobs wait for signatures from maintainers. They are core-review, model-review,
+# criterion-review, admission-review, lean-review, relations and knowledge.
+# On a pull request each of them is given
 # --awaiting and then passes while a signature is all that is missing, and records
 # what it waits for as its output `awaiting`, see tasks/awaiting.py. A failed job
 # thus asks something of the author. The job `checks` collects these outputs,
@@ -175,6 +176,37 @@ jobs:
             check+=(--awaiting "$GITHUB_OUTPUT")
           fi
           "${check[@]}"
+  core-review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      awaiting: ${{ steps.signed.outputs.awaiting }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m unittest discover -s tasks -p test_core_review.py
+      - name: Verify the Core architecture review and human approval
+        id: signed
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          keys=$(python3 tasks/trusted_keys.py --event "$EVENT")
+          eval "$keys"
+          check=(python3 tasks/review_core.py check)
+          if [[ "$EVENT" == "pull_request" ]]; then
+            check+=(--base HEAD^1 --pr "$PR" --awaiting "$GITHUB_OUTPUT")
+          elif [[ "$EVENT" == "push" && "$BEFORE" != "" && ! "$BEFORE" =~ ^0+$ ]]; then
+            check+=(--base "$BEFORE")
+          fi
+          "${check[@]}"
   criterion-review:
     runs-on: ubuntu-latest
     permissions:
@@ -243,7 +275,7 @@ jobs:
   # upload in parallel, and `checks` still requires it. A review that only waits for
   # a signature has succeeded, so the Lean jobs of such a pull request run.
   lean:
-    needs: [scope, bilingual-docs, model-format, references, model-review, criterion-review, admission-review, relations, status]
+    needs: [scope, bilingual-docs, model-format, references, model-review, core-review, criterion-review, admission-review, relations, status]
     if: ${{ success() && needs.scope.outputs.lean != 'false' }}
     runs-on: ubuntu-latest
     steps:
@@ -265,7 +297,7 @@ jobs:
           eval "$keys"
           python3 tasks/test_cover_lean.py
   lean-review:
-    needs: [scope, bilingual-docs, model-format, references, model-review, criterion-review, admission-review, relations, status]
+    needs: [scope, bilingual-docs, model-format, references, model-review, core-review, criterion-review, admission-review, relations, status]
     if: ${{ success() && needs.scope.outputs.lean_review != 'false' }}
     # Keep every waiting ticket until it can check commit order. Replacing
     # the pending job by arrival time could lose the newest push. A rerun
@@ -373,7 +405,7 @@ jobs:
           fi
           python3 tasks/rehearse_submission.py --base "$base"
   core:
-    needs: [scope, bilingual-docs, model-format, references, model-review, criterion-review, admission-review, relations, status]
+    needs: [scope, bilingual-docs, model-format, references, model-review, core-review, criterion-review, admission-review, relations, status]
     if: ${{ success() && needs.scope.outputs.lean != 'false' }}
     concurrency:
       group: status-core-${{ github.event_name == 'push' && github.run_attempt == '1' && github.ref || github.run_id }}
@@ -468,7 +500,7 @@ jobs:
           name: receipt-replay-${{ github.run_attempt }}
           path: ${{ runner.temp }}/receipt-replay.json
   knowledge:
-    needs: [scope, bilingual-docs, model-format, references, model-review, criterion-review, admission-review, relations, status]
+    needs: [scope, bilingual-docs, model-format, references, model-review, core-review, criterion-review, admission-review, relations, status]
     if: ${{ success() && needs.scope.outputs.lean != 'false' }}
     runs-on: ubuntu-latest
     permissions:
@@ -612,7 +644,7 @@ jobs:
   # `merge-gate`, which is the one check for the default branch to require, to pending.
   checks:
     if: ${{ always() }}
-    needs: [scope, bilingual-docs, model-format, references, model-review, criterion-review, admission-review, lean, lean-review, core, knowledge, relations, status, results-site]
+    needs: [scope, bilingual-docs, model-format, references, model-review, core-review, criterion-review, admission-review, lean, lean-review, core, knowledge, relations, status, results-site]
     runs-on: ubuntu-latest
     permissions:
       contents: read
