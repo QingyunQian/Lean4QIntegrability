@@ -21,6 +21,7 @@ from model_review.gate import (
 )
 from model_review.signatures import ROLES, authenticated, canonical, sign
 from model_review.storage import read, save
+from review_sections import section_digests
 from status import ROOT
 
 FOLDER = Path("catalog/admissions")
@@ -46,7 +47,16 @@ def subject(root, kind, name):
     # Changing how a blind session is prompted does not change an admission.
     data = (model if kind == "model" else criterion).binding(root, name)
     inputs = {k: data[k] for k in ("sections", "catalogs", "references")}
-    return {"item": item, "input_sha256": model.digest(canonical(inputs))}
+    return {
+        "item": item,
+        "input_sha256": model.digest(canonical(inputs)),
+        "sections_sha256": model.digest(canonical(data["sections"])),
+    }
+
+
+def section_hash(kind, source):
+    titles = (model if kind == "model" else criterion).REVIEWED
+    return model.digest(canonical(section_digests(source, titles)))
 
 
 def files(root, item):
@@ -76,9 +86,15 @@ def verified(root, kind, current):
     report, receipt, _ = files(root, current["item"])
     if not receipt.is_file():
         raise Unsigned("等待复核运行者生成并签署收录评估")
-    data = authenticated(read(receipt), f"{kind}-admission-review")
+    require(report.is_file(), "评估报告缺失")
+    return verify_bytes(kind, current, read(receipt), report.read_bytes())
+
+
+def verify_bytes(kind, current, envelope, content):
+    """Also used by the trusted PR publisher after the input check has passed."""
+    data = authenticated(envelope, f"{kind}-admission-review")
     require(
-        report.is_file() and model.digest(report.read_bytes()) == data["report_sha256"],
+        model.digest(content) == data["report_sha256"],
         "评估报告缺失或与签名不符",
     )
     require(

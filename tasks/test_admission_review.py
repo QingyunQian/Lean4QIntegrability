@@ -20,9 +20,20 @@ ROOT = admission.ROOT
 def response(kind, advice="不建议收录"):
     return {
         "summary": "摘要",
-        "questions": "应否收录？",
+        "questions": [],
+        "blockers": [],
+        "research": [],
         "assessment": {
-            key: {"finding": "结论 | 依据", "action": "建议", "details": "详细论证"}
+            key: {
+                "finding": "结论 | 依据",
+                "level": "建议改进",
+                "action": "建议",
+                "details": "详细论证",
+                "ids": [],
+                "evidence": [
+                    {"kind": "猜想或未知", "claim": "未知", "source": "", "locator": ""}
+                ],
+            }
             for key in runner.topics(kind)
         },
         "recommendation": advice,
@@ -48,7 +59,7 @@ class AdmissionTests(unittest.TestCase):
                 )
 
     def setUp(self):
-        self.enterContext(patch.dict(os.environ, self.pub))
+        self.enterContext(patch.dict(os.environ, self.pub, GITHUB_ACTIONS=""))
         self.enterContext(patch("builtins.print"))
         self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.root = self.tmp / "repo"
@@ -84,7 +95,7 @@ class AdmissionTests(unittest.TestCase):
         self.item = runner.FOLDERS[kind] + "/example"
         self.doc = self.write(
             f"catalog/{self.item}.md",
-            "# Example\n\nStable ID: `Example`.\n\n## "
+            "# Example\n\nStable ID: `Example`. Label: integrable.\n\n## "
             + ("Hamiltonian" if kind == "model" else "Criterion condition")
             + "\n\nExample formula\n",
         )
@@ -99,9 +110,10 @@ from pathlib import Path
 args = sys.argv[1:]
 assert args[0] == 'exec' and '--ephemeral' in args and '--ignore-user-config' in args
 assert 'web_search="live"' in args and 'default_permissions="study"' in args
-assert 'model_reasoning_effort="ultra"' in args and 'gpt-6.3-astra' in args
+assert 'model_reasoning_effort="xhigh"' in args and 'gpt-6.3-astra' in args
 assert 'HUMAN_KEY' not in os.environ and 'REVIEW_KEY' not in os.environ
 assert Path('catalog/{self.item}.md').is_file() and 'catalog/{self.item}.md' in sys.stdin.read()
+assert Path("PROJECT_STATUS.jsonl").is_file()
 assert not any(Path(p).exists() for p in ['.git', 'catalog/reviews', 'catalog/criterion_reviews',
  'catalog/admissions', 'catalog/models/AGENTS.md', 'catalog/models/link.md', '.codex', 'tasks/private.py'])
 spec = json.loads(Path(args[args.index('--output-schema')+1]).read_text())
@@ -256,6 +268,13 @@ print(json.dumps(dict(type='item.completed', item=dict(type='web_search'))))
         (self.root / "catalog/models/link.md").symlink_to(self.doc)
         self.run_review()
 
+    def test_ci_cannot_start_an_assessment(self):
+        with (
+            patch.dict(os.environ, GITHUB_ACTIONS="true"),
+            self.assertRaisesRegex(ValueError, "CI"),
+        ):
+            runner.generate(self.root, "model", "example")
+
     def test_missing_topics_and_missing_search_are_not_signed(self):
         self.entry("model")
         answer = response(self.kind)
@@ -282,3 +301,197 @@ print(json.dumps(dict(type='item.completed', item=dict(type='web_search'))))
         target = dest / self.doc.relative_to(self.root)
         target.parent.mkdir(parents=True)
         target.write_bytes(self.doc.read_bytes())
+
+    def test_summary_separates_decisions_improvements_and_research(self):
+        def render(answer):
+            return runner.render("model", "example", answer, "2026-12-26")
+
+        answer = response("model", "按原文收录")
+        answer["research"] = [
+            {
+                "proposition": "更广泛的结果",
+                "evidence": "猜想",
+                "status": "未登记",
+                "value": "推广",
+                "priority": "高",
+            }
+        ]
+        text = render(answer)
+        self.assertIn("无须额外裁决", text)
+        self.assertIn("后续研究建议", text)
+        self.assertIn("猜想或未知", text)
+        self.assertIn("建议改进", text)
+        self.assertLess(text.index("按原文收录"), text.index("逐项评估"))
+        self.assertLess(text.index("<details>"), text.index("详细论证"))
+        for change in (
+            {"summary": "长" * 500},
+            {"questions": ["？"] * 4},
+            {"recommendation": "修改后收录"},
+            {"blockers": ["有歧义"]},
+        ):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                render(answer | change)
+        row = answer["assessment"]["形式化"]
+        row["level"] = "收录前必须解决"
+        with self.assertRaisesRegex(ValueError, "必要修改"):
+            render(answer)
+        self.assertIn(
+            "有歧义",
+            render(answer | {"recommendation": "修改后收录", "blockers": ["有歧义"]}),
+        )
+
+    def test_ids_locations_links_and_evidence_must_check_out(self):
+        self.entry("criterion")
+        answer = response("criterion")
+        row = answer["assessment"]["文献应用"]
+        row["ids"] = ["Example"]
+        row["details"] = "[判据](catalog/criteria/example.md#scope)"
+        rows = [
+            {"id": "Example", "spec": "catalog/criteria/example.md"},
+            {
+                "target": "Proved",
+                "receipt": "catalog/results/Proved.json",
+                "stage": "verified",
+            },
+            {
+                "target": "Pending",
+                "stage": "proved",
+                "registry": "tasks/registry/example.toml",
+            },
+        ]
+
+        def render():
+            return runner.render(
+                "criterion", "example", answer, "today", rows=rows, root=self.root
+            )
+
+        proof = {
+            "kind": "Lean 已验证",
+            "source": "Proved",
+            "claim": "成立",
+            "locator": "",
+        }
+        paper = {
+            "kind": "文献证明",
+            "source": "https://example.org/paper",
+            "claim": "成立",
+            "locator": "定理 1",
+        }
+        row["evidence"] = [proof, paper]
+        text = render()
+        self.assertIn("../../../catalog/results/Proved.json", text)
+        self.assertIn("../../../catalog/criteria/example.md#scope", text)
+        self.assertIn("[定理 1](https://example.org/paper)", text)
+        for invalid in (
+            {"evidence": [proof | {"source": "Pending"}]},
+            {"evidence": [paper | {"locator": ""}]},
+            {"evidence": [paper | {"source": "javascript:invalid"}]},
+            {"details": "[缺失](catalog/models/missing.md)"},
+            {"details": "[越界](../../../../private)"},
+            {"ids": ["Missing"]},
+        ):
+            with (
+                self.subTest(invalid=invalid),
+                patch.dict(row, invalid),
+                self.assertRaises(ValueError),
+            ):
+                render()
+
+    def test_status_snapshot_checks_proofs_but_never_shares_raw_receipts(self):
+        materials = self.tmp / "public"
+        rows = runner.snapshot(ROOT, materials)
+        self.assertFalse((materials / "catalog/results").exists())
+        self.assertFalse((materials / "verifier").exists())
+        self.assertFalse(
+            (materials / "Lean4QIntegrability/Knowledge/approvals.json").exists()
+        )
+        facts = {row["target"]: row for row in rows if row.get("target")}
+        for criterion, outcome in (
+            ("NoHigherLocalCharges", "holds"),
+            ("LocalConservedQuantityHierarchy", "fails"),
+        ):
+            target = f"XXZ_{criterion}_openFree_staggeredField"
+            self.assertEqual(facts[target]["stage"], "verified")
+            self.assertEqual(facts[target]["expectation"], outcome)
+            self.assertEqual(facts[target]["receipt"], f"catalog/results/{target}.json")
+        self.assertTrue(any(r.get("kind") == "specialization" for r in rows))
+        self.assertTrue(any(r["group"] == "knowledge" for r in rows))
+        self.assertTrue(any(r.get("relation") for r in rows))
+
+    def test_only_current_signed_reports_appear_in_one_pr_comment(self):
+        import base64
+
+        from merge_status import report
+        from test_merge_status import COMMIT, NOTHING, PASSED, REPOSITORY, RUN, GitHub
+
+        self.entry("criterion")
+        self.run_review()
+        original = self.report.read_text()
+        files = [
+            str(p.relative_to(self.root)) for p in (self.report, self.receipt, self.doc)
+        ]
+        jobs = PASSED + [{"name": "admission-review", "conclusion": "success"}]
+        github = GitHub(jobs=jobs, files=files)
+
+        def api(method, path, body=None, **query):
+            if method == "GET" and "/contents/" in path:
+                self.assertEqual(query, {"ref": COMMIT})
+                data = (self.root / path.split("/contents/")[1]).read_bytes()
+                return {
+                    "type": "file",
+                    "encoding": "base64",
+                    "content": base64.b64encode(data).decode(),
+                }
+            return github(method, path, body, **query)
+
+        def run(reason=None):
+            github.written.clear()
+            wait = (
+                {"admission-review": [{"item": self.item, "reason": reason}]}
+                if reason
+                else {}
+            )
+            save(self.tmp / "status.json", dict(NOTHING, awaiting=wait))
+            report(REPOSITORY, RUN, self.tmp / "status.json", api)
+            (comment,) = github.own_comments()
+            return comment
+
+        body = run("approval")
+        self.assertIn("不建议收录", body)
+        self.assertIn("详细论证与文献依据", body)
+        self.assertIn(f"/blob/{COMMIT}/catalog/admissions/{self.item}.md", body)
+        self.assertEqual(github.status()["state"], "pending")
+        self.assertNotIn("详细论证", run("stale"))
+        self.decide()
+        self.assertIn("不建议收录", run())
+        self.assertEqual(github.status()["state"], "success")
+        self.assertEqual(github.written[0][0], "PATCH")
+        self.report.write_text(original + "tampered")
+        self.assertNotIn("不建议收录", run())
+        self.report.write_text(original)
+        self.doc.write_text(self.doc.read_text() + "different")
+        self.assertNotIn("不建议收录", run())
+
+    def test_comment_uses_commit_urls_and_limits_long_reports(self):
+        from admission_review.publication import append_reports
+
+        key = "catalog/admissions/models/a.md"
+        page = "# 评估\n\n推荐\n\n## 逐项评估\n\n[正文](../../../catalog/models/a.md#scope) @owner"
+        body = append_reports(
+            "gate",
+            {
+                key: page
+                + "\n<details><summary>展开</summary>\n"
+                + "长" * 68000
+                + "\n</details>"
+            },
+            "https://site",
+            "abc",
+            12,
+        )
+        self.assertIn("https://site/blob/abc/catalog/models/a.md#scope", body)
+        self.assertIn("https://site/blob/abc/" + key, body)
+        self.assertIn("https://site/commits/abc/" + key, body)
+        self.assertIn("https://site/pull/12/files#diff-", body)
+        self.assertNotIn("@owner", body)
+        self.assertLess(len(body), 65536)

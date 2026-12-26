@@ -108,7 +108,7 @@ New, modified and newly completed criteria must also pass `criterion-review`. Tw
 
 Criteria missing required sections or marked “Specification status: incomplete.” appear under “Criteria needing a rigorous specification” on the status page.
 
-Complete specifications also undergo [admission review](../../tasks/admission_review/README.md). The review runner attaches an independent GPT report to the PR. A human reviewer considers it alongside the mathematical review and signs the decision to accept the entry. The `admission-review` check waits for both the report and human approval. Contributors need not run the assessment.
+Complete specifications also undergo [admission review](../../tasks/admission_review/README.md). The PR comment displays the signed GPT report. It separates issues to resolve before admission from optional improvements and future research. Expand the evidence to check sources and assumptions. A human reviewer considers it alongside the mathematical review and signs the decision to accept the entry. The `admission-review` check waits for both the report and human approval. Contributors need not run the assessment.
 
 ## After the merge
 

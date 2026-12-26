@@ -60,6 +60,13 @@ class ScopeTests(unittest.TestCase):
         self.write("catalog/reviews/new_chain.human.json")
         self.assertFalse(self.build())
 
+    def test_only_admission_documents_skip_the_build(self):
+        for suffix in ("md", "json", "human.json"):
+            self.write(f"catalog/admissions/models/chain.{suffix}")
+        self.assertFalse(self.build())
+        self.write("catalog/admissions/criteria/chain.lean")
+        self.assertTrue(self.build())
+
     def test_a_translation_keeps_the_lean_names_that_core_resolves(self):
         self.write(ZH, "新译文。\n" + TEXT)
         self.write("catalog/models/chain.i18n.toml")

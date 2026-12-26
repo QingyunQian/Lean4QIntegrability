@@ -81,7 +81,7 @@ python3 tasks/status.py
 
 New, modified and newly completed specifications must also pass `model-review`. The reviewer runs two blind reconstructions in isolated language-model sessions, recomputes each test row, then compares ordered bases and complete matrices for undisclosed inputs. The receipt records ambiguities, internal consistency and correspondence to the literature. CI verifies signatures, file digests and the decision. Special boundaries, original models, unavailable or discrepant sources, disagreements between reconstructions and disputed ambiguities go to human review. A change to a shared catalog requires human approval and rechecking all complete models. [Running reviews, signing and adjudication](../../tasks/model_review/README.md)
 
-Complete specifications also undergo [admission review](../../tasks/admission_review/README.md). The review runner attaches an independent GPT report to the PR. A human reviewer considers it alongside the mathematical review and signs the decision to accept the entry. The `admission-review` check waits for both the report and human approval. Contributors need not run the assessment.
+Complete specifications also undergo [admission review](../../tasks/admission_review/README.md). The PR comment displays the signed GPT report. It separates issues to resolve before admission from optional improvements and future research. Expand the evidence to check sources and assumptions. A human reviewer considers it alongside the mathematical review and signs the decision to accept the entry. The `admission-review` check waits for both the report and human approval. Contributors need not run the assessment.
 
 ## After the merge
 

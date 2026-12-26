@@ -23,6 +23,11 @@ RECEIPT = re.compile(
 
 def natural_language(path, base, root):
     """Whether this change can skip the three builds. A mapping change never can."""
+    if re.fullmatch(
+        r"catalog/admissions/(?:criteria|models)/[a-z][a-z0-9_]*\.(?:md|(?:human\.)?json)",
+        path,
+    ):
+        return True
     if path == "catalog/references/references.bib":
         return True
     if match := RECEIPT.fullmatch(path):
