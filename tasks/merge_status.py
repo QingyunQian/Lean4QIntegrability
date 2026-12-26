@@ -241,8 +241,14 @@ def changed(call, repository, base, commit):
 
 def failed(jobs):
     """The names of the jobs that did not pass, without the one that sums them up."""
+    def label(job):
+        name = str(job.get("name", ""))
+        if re.fullmatch(r"core / (?:plan|verify|replay \([0-3]\))", name):
+            return "core"
+        return name if JOB.fullmatch(name) else "?"
+
     names = {
-        job["name"] if JOB.fullmatch(str(job.get("name"))) else "?"
+        label(job)
         for job in jobs
         if job.get("conclusion") not in ("success", "skipped", "neutral", None)
     }

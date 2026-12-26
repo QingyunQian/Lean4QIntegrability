@@ -298,6 +298,9 @@ class WorkflowTests(unittest.TestCase):
         blocks = re.split(r"^  [\w-]+:\n", body, flags=re.MULTILINE)[1:]
         self.jobs = dict(zip(names, blocks, strict=True))
 
+        self.assertIn("uses: ./.github/workflows/core.yml", self.jobs["core"])
+        self.jobs["core"] += (WORKFLOWS / "core.yml").read_text()
+
     def dependencies(self, job):
         listed = re.search(r"^    needs: \[(.*)\]$", self.jobs[job], re.MULTILINE)
         self.assertIsNotNone(listed)
@@ -358,9 +361,12 @@ class WorkflowTests(unittest.TestCase):
             "github.run_attempt == '1' && vars.CI_DRAFT_RECEIPTS == 'true' }}",
             block,
         )
-        self.assertIn('if [[ "$DRAFT_RECEIPTS" == "true" ]]; then replay+=(--draft-receipts) fi', block)
+        self.assertEqual(
+            block.count('if [[ "$DRAFT_RECEIPTS" == "true" ]]; then args+=(--draft-receipts); fi'), 3
+        )
+        self.assertIn("receipt_status: value: ${{ jobs.verify.outputs.receipt_status }}", block)
         self.assertIn("receipt_status: ${{ steps.receipts.outputs.receipt_status }}", block)
-        self.assertIn('"receipt_status=" + .status', block)
+        self.assertIn('tasks/receipt_shards.py combine "$report" >> "$GITHUB_OUTPUT"', block)
 
     def test_metadata_before_lean_and_site_upload_outside_preflight(self):
         checks = self.jobs["status"]
