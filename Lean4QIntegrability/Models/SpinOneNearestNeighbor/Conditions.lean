@@ -1,7 +1,7 @@
 module
 
 public import Lean4QIntegrability.Models.SpinOneNearestNeighbor.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.Trace
 
@@ -25,11 +25,7 @@ def symmetricBilinear (p : Parameters) : Prop := p.K = p.K.transpose ∧ bilinea
 
 /-- The planes in catalog order are (1,2), (8,7) and (4,6).
 The reversed order of the last two coordinates changes the signs in that block. -/
-noncomputable def zRotation (t : ℝ) : Matrix (Fin 8) (Fin 8) ℝ :=
-  let c := Real.cos t
-  let s := Real.sin t
-  let c₂ := Real.cos (2 * t)
-  let s₂ := Real.sin (2 * t)
+noncomputable def rotationBlocks (c s c₂ s₂ : ℝ) : Matrix (Fin 8) (Fin 8) ℝ :=
   !![c, -s, 0, 0,  0, 0,   0,  0;
      s, c,  0, 0,  0, 0,   0,  0;
      0, 0,  1, 0,  0, 0,   0,  0;
@@ -39,24 +35,36 @@ noncomputable def zRotation (t : ℝ) : Matrix (Fin 8) (Fin 8) ℝ :=
      0, 0,  0, 0,  0, 0,   c,  s;
      0, 0,  0, 0,  0, 0,   -s, c]
 
+noncomputable def zRotation (t : ℝ) : Matrix (Fin 8) (Fin 8) ℝ :=
+  rotationBlocks (Real.cos t) (Real.sin t) (Real.cos (2 * t)) (Real.sin (2 * t))
+
+/-- The first two planes turn by π and the third by 2π. -/
+noncomputable def halfTurn : Matrix (Fin 8) (Fin 8) ℝ :=
+  rotationBlocks (-1) 0 1 0
+
+/-- The first two planes turn by 2π/3 and the third by 4π/3. -/
+noncomputable def thirdTurn : Matrix (Fin 8) (Fin 8) ℝ :=
+  rotationBlocks (-1 / 2) (Real.sqrt 3 / 2) (-1 / 2) (-Real.sqrt 3 / 2)
+
 /-- Apply the same rotation to both indices of the bond and to the potential index. -/
-def rotationFixes (p : Parameters) (t : ℝ) : Prop :=
-  let R := zRotation t
+def fixesCoefficients (p : Parameters) (R : Matrix (Fin 8) (Fin 8) ℝ) : Prop :=
   R * p.K * R.transpose = p.K ∧ R.mulVec p.v = p.v
+
+def rotationFixes (p : Parameters) (t : ℝ) : Prop := fixesCoefficients p (zRotation t)
 
 def u1 (p : Parameters) : Prop := ∀ t : ℝ, rotationFixes p t
 
-def fixesAngleNotAll (p : Parameters) (t : ℝ) : Prop :=
-  rotationFixes p t ∧ ∃ s : ℝ, ¬rotationFixes p s
+def fixesAngleNotAll (p : Parameters) (R : Matrix (Fin 8) (Fin 8) ℝ) : Prop :=
+  fixesCoefficients p R ∧ ∃ s : ℝ, ¬rotationFixes p s
 
 def breaksBoth (p : Parameters) : Prop :=
-  ¬rotationFixes p Real.pi ∧ ¬rotationFixes p (2 * Real.pi / 3)
+  ¬fixesCoefficients p halfTurn ∧ ¬fixesCoefficients p thirdTurn
 
 def symmetricBilinearU1 (p : Parameters) : Prop :=
   symmetricBilinear p ∧ u1 p
 
 def symmetricBilinearZ2NotU1 (p : Parameters) : Prop :=
-  symmetricBilinear p ∧ fixesAngleNotAll p Real.pi
+  symmetricBilinear p ∧ fixesAngleNotAll p halfTurn
 
 def symmetricBilinearOther (p : Parameters) : Prop :=
   symmetricBilinear p ∧ breaksBoth p
@@ -65,10 +73,10 @@ def symmetricMultipolarU1 (p : Parameters) : Prop :=
   symmetricMultipolar p ∧ u1 p
 
 def symmetricMultipolarZ2NotU1 (p : Parameters) : Prop :=
-  symmetricMultipolar p ∧ fixesAngleNotAll p Real.pi
+  symmetricMultipolar p ∧ fixesAngleNotAll p halfTurn
 
 def symmetricMultipolarZ3NotU1 (p : Parameters) : Prop :=
-  symmetricMultipolar p ∧ fixesAngleNotAll p (2 * Real.pi / 3)
+  symmetricMultipolar p ∧ fixesAngleNotAll p thirdTurn
 
 def symmetricMultipolarOther (p : Parameters) : Prop :=
   symmetricMultipolar p ∧ breaksBoth p
@@ -77,10 +85,10 @@ def nonsymmetricExchangeU1 (p : Parameters) : Prop :=
   nonsymmetricExchange p ∧ u1 p
 
 def nonsymmetricExchangeZ2NotU1 (p : Parameters) : Prop :=
-  nonsymmetricExchange p ∧ fixesAngleNotAll p Real.pi
+  nonsymmetricExchange p ∧ fixesAngleNotAll p halfTurn
 
 def nonsymmetricExchangeZ3NotU1 (p : Parameters) : Prop :=
-  nonsymmetricExchange p ∧ fixesAngleNotAll p (2 * Real.pi / 3)
+  nonsymmetricExchange p ∧ fixesAngleNotAll p thirdTurn
 
 def nonsymmetricExchangeOther (p : Parameters) : Prop :=
   nonsymmetricExchange p ∧ breaksBoth p
