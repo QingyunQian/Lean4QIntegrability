@@ -2,6 +2,8 @@ module
 
 public import Lean4QIntegrability.Criteria.QuasilocalHierarchy.Basic
 
+@[expose] public section
+
 namespace Lean4QIntegrability.QuasilocalHierarchy
 
 open Physical
@@ -15,8 +17,8 @@ example [Nonempty (H.Basis L hL)] (z : ℂ) (K ρ : ℝ) :
   refine ⟨_, (H.localSpace L hL k).smul_mem z (H.one_mem_localSpace L hL k), ?_⟩
   simp [centered_scalar, hsSquared, normalizedTrace]
 
--- A common exact range r permits any decay ratio. Below r use the trace scalar.
-private theorem approximable_of_local {r : ℕ} {A : H.Phys L hL}
+/-- A common exact range r permits any decay ratio. Below r use the trace scalar. -/
+theorem approximable_of_local {r : ℕ} {A : H.Phys L hL}
     (localA : A ∈ H.localSpace L hL r) {ρ : ℝ} (pos : 0 < ρ) (lt : ρ < 1) :
     Approximable H L hL (ρ ^ r)⁻¹ ρ A := by
   intro k
