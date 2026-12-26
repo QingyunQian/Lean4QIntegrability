@@ -28,6 +28,7 @@ VERIFYING = {
     "model-review",
     "core-review",
     "criterion-review",
+    "admission-review",
     "lean",
     "lean-review",
     "knowledge",

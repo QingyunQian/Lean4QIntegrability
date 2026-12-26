@@ -1,7 +1,7 @@
 """What a check of signed reviews waits for that no author can supply (Python 3.11+).
 
-Six jobs of the workflow pass only once a maintainer has signed: core-review, model-review,
-criterion-review, lean-review, relations and knowledge. Until then nothing is wrong
+Seven jobs of the workflow wait for signatures. These are core-review, model-review,
+criterion-review, admission-review, lean-review, relations and knowledge. Until then nothing is wrong
 with a pull request and nothing is left for its author to do. A failed job would say
 the opposite, so each of these checks tells three results apart.
 

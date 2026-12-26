@@ -13,12 +13,14 @@ import unittest
 import urllib.error
 from pathlib import Path
 
+from check_pr import format_receipt
 from merge_gate import SIGNED
 from merge_status import (
     BOT,
+    COMPARED,
     CONTEXT,
     DESCRIPTION,
-    COMPARED,
+    FORMAT,
     MARKER,
     ON_AUTHOR,
     ON_REVIEW,
@@ -30,6 +32,7 @@ from merge_status import (
     guarded,
     read_result,
     report,
+    select_status,
 )
 
 REPOSITORY, RUN, COMMIT, BASE = "owner/project", 77, "c0ffee1234567890", "ba5e1234567890"
@@ -52,22 +55,31 @@ class GitHub:
         self.run = {
             "event": "pull_request",
             "path": WORKFLOW,
+            "id": RUN,
             "status": "completed",
             "conclusion": conclusion,
             "head_sha": COMMIT,
             "head_branch": "add-criterion",
-            "head_repository": {"owner": {"login": "someone"}},
+            "head_repository": {"id": 3, "owner": {"login": "someone"}},
             "run_attempt": 2,
             "html_url": ADDRESS,
         } | run
         self.pull = {
             "number": 12,
+            "title": "Specify A",
+            "body": "test description",
             "state": "open",
             "base": {"ref": "main", "sha": BASE},
             "head": {"sha": COMMIT, "repo": {"full_name": head}},
             "author_association": author,
             "labels": [{"name": name} for name in labels],
         }
+        self.format = dict(self.run, id=88, path=FORMAT, status="completed",
+                           conclusion="success", run_attempt=1, html_url=ADDRESS + "f")
+        self.format_jobs = [{"name": "pr-format", "conclusion": "success"}]
+        key = format_receipt(12, "main", self.pull["title"], self.pull["body"], labels)
+        self.artifacts = [{"name": "pr-format-1-" + key}]
+        self.runs = [self.run, self.format]
         # What the pull request is when it is read again, after its files were listed.
         self.later = self.pull
         self.jobs = list(jobs)
@@ -88,6 +100,16 @@ class GitHub:
                 return {"default_branch": "main"}
             if path == f"/actions/runs/{RUN}":
                 return self.run
+            if path == "/actions/runs/88":
+                return self.format
+            if path == "/actions/runs":
+                assert query["event"] == "pull_request"
+                assert query["head_sha"] == self.run["head_sha"]
+                return {"workflow_runs": self.page(self.runs, query)}
+            if path == "/actions/runs/88/attempts/1/jobs":
+                return {"jobs": self.page(self.format_jobs, query)}
+            if path == "/actions/runs/88/artifacts":
+                return {"artifacts": self.page(self.artifacts, query)}
             if path == "/pulls":
                 return [self.pull]
             if path == f"/actions/runs/{RUN}/attempts/2/jobs":
@@ -156,6 +178,106 @@ class Case(unittest.TestCase):
         else:
             self.record(data)
         return report(REPOSITORY, RUN, self.result, github)
+
+
+class FormatTests(Case):
+    def test_either_workflow_uses_the_latest_status_of_this_head(self):
+        github = GitHub()
+        for key, value in (
+            ("path", ".github/workflows/custom.yml"),
+            ("head_repository", {"id": 9}),
+            ("head_branch", "other"),
+            ("event", "push"),
+            ("head_sha", "other"),
+        ):
+            github.runs.append(dict(github.run, id=100, **{key: value}))
+        for trigger in (RUN, 88):
+            self.assertEqual(select_status(REPOSITORY, trigger, github), (RUN, 2))
+        github.runs.append(dict(github.run, id=99, status="in_progress"))
+        self.assertIsNone(select_status(REPOSITORY, 88, github))
+        github.runs[-1]["status"] = "completed"
+        self.assertEqual(select_status(REPOSITORY, 88, github), (99, 2))
+        self.assertIn("earlier run", self.report(github))
+        self.assertFalse(github.written)
+
+    def test_a_rerun_cannot_publish_another_attempts_record(self):
+        github = GitHub()
+        self.record(NOTHING)
+        report(REPOSITORY, RUN, self.result, github, downloaded_attempt=1)
+        self.assertFalse(github.written)
+
+    def test_a_failed_format_blocks_then_a_text_only_fix_restores_the_original_decision(
+        self,
+    ):
+        for data, expected in ((NOTHING, "success"), (WAITING, "pending")):
+            github = GitHub()
+            github.format["conclusion"] = "failure"
+            self.report(github, data)
+            self.assertEqual(github.status()["state"], "failure")
+            self.assertEqual(github.status()["description"], "Failed: pr-format")
+            self.assertEqual(github.status()["target_url"], github.format["html_url"])
+            self.assertEqual(github.labels(), {ON_AUTHOR})
+            github.written.clear()
+            github.format["conclusion"] = "success"
+            self.report(github, data)
+            self.assertEqual(github.status()["state"], expected)
+            self.assertEqual(
+                github.labels(), set() if expected == "success" else {ON_REVIEW}
+            )
+
+    def test_the_format_receipt_must_still_describe_the_pull_request(self):
+        for change in (
+            {"title": "different"},
+            {"body": "edited"},
+            {"labels": [{"name": "lane-exception"}]},
+        ):
+            with self.subTest(change=change):
+                github = GitHub()
+                github.moved(**change)
+                self.report(github)
+                self.assertEqual(github.status()["state"], "pending")
+                self.assertIn("pr-format", github.status()["description"])
+                self.assertFalse(github.labels())
+                self.assertFalse(github.own_comments())
+        github = GitHub(labels=["lane-exception"])
+        github.moved(labels=[])
+        self.report(github)
+        self.assertEqual(github.status()["state"], "pending")
+
+    def test_no_missing_skipped_cancelled_or_stale_format_success(self):
+        for case in (
+            "missing",
+            "skipped",
+            "cancelled",
+            "running",
+            "expired",
+            "old_attempt",
+        ):
+            with self.subTest(case=case):
+                github = GitHub()
+                if case == "missing":
+                    github.runs.remove(github.format)
+                elif case == "skipped":
+                    github.format_jobs[0]["conclusion"] = "skipped"
+                elif case == "cancelled":
+                    github.format["conclusion"] = "cancelled"
+                elif case == "running":
+                    github.runs.append(
+                        dict(github.format, id=111, status="in_progress")
+                    )
+                elif case == "expired":
+                    github.artifacts[0]["expired"] = True
+                else:
+                    github.artifacts[0]["name"] = github.artifacts[0]["name"].replace(
+                        "-1-", "-2-"
+                    )
+                self.report(github)
+                self.assertNotEqual(github.status()["state"], "success")
+
+    def test_a_successful_format_cannot_clear_a_failure_of_status(self):
+        github = GitHub("failure", [{"name": "core", "conclusion": "failure"}])
+        self.report(github)
+        self.assertEqual(github.status()["description"], "Failed: core")
 
 
 class RecordTests(Case):
@@ -300,6 +422,21 @@ class RuleTests(Case):
         self.assertLessEqual(len(text), DESCRIPTION)
         self.assertTrue(text.startswith("Failed: ?, aaaa"))
         self.assertTrue(text.endswith("..."))
+
+    def test_only_a_report_waiting_for_a_human_gets_a_link(self):
+        site = "https://github.com/one/project"
+        for item, why, linked in (
+            ("models/xxz", "approval", True),
+            ("criteria/my_test", "approval", True),
+            ("models/xxz", "unsigned", False),
+            ("models/xxz", "stale", False),
+            ("models/../foo", "approval", False),
+        ):
+            rows = [{"item": item, "reason": why}]
+            record = dict(WAITING, awaiting={"admission-review": rows})
+            body = comment(decide("success", PASSED, record, False), COMMIT, ADDRESS, site)
+            link = f"{site}/blob/{COMMIT}/catalog/admissions/{item}.md"
+            self.assertEqual(body.count(link), 2 if linked else 0)
 
     def test_the_comment_says_it_in_both_languages(self):
         record = dict(WAITING, awaiting={

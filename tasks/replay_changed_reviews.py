@@ -261,9 +261,9 @@ class Scope:
                 if any(f"`{key}`" in document for key in self.library)
                 for r in self.of(name)
             ]
-        # Proof receipts and Core architecture decisions have their own checks.
-        # Neither changes a statement or approves a unit of a Lean review.
-        if kind in ("templates", "knowledge", "references", "results", "core_reviews"):
+        # Proof receipts, admission decisions and Core architecture decisions
+        # have their own checks. None approves a unit of a Lean review.
+        if kind in ("templates", "knowledge", "references", "results", "admissions", "core_reviews"):
             return []
         if kind in ("models", "criteria") and len(parts) == 2:
             name = entry_name(path)

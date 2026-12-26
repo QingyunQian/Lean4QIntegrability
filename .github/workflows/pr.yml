@@ -30,8 +30,18 @@ jobs:
       # The title and the description are written by the author of the pull request.
       # They reach the script through the environment and are never part of a command.
       - name: Check the lane, the title and the description
+        id: format
         env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_FORMAT_RECEIPT: ${{ runner.temp }}/pr-format
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
           PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
         run: python3 tasks/check_pr.py --base HEAD^1
+      # The gate checks the name against the current PR without reading or
+      # executing anything uploaded by this job.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pr-format-${{ github.run_attempt }}-${{ steps.format.outputs.receipt }}
+          path: ${{ runner.temp }}/pr-format
+          if-no-files-found: error

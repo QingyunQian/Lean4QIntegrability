@@ -4,11 +4,11 @@ The workflow `status` checks a pull request with a token that may only read, and
 pull request from a fork gets no other. Its jobs can therefore only pass or fail, and
 a pull request that waits for the signature of a maintainer would look like one that
 is wrong. This script is run by the workflow `merge-gate` instead, which starts when
-a run of `status` is complete, runs the code of the default branch and may write. It
+either `status` or `pr` reports, runs the code of the default branch and may write. It
 tells four results apart and shows each as the commit status `merge-gate`.
 
 - `failure`: a job failed, so the author has something to change.
-- `pending`: nothing is left to the author, and the pull request waits for a
+- `pending`: a check is running or the pull request waits for a
   maintainer. Either the run named reviews that are not signed yet, see
   tasks/awaiting.py, or the change touches the workflow or the check tools, or the
   run itself waits to be approved.
@@ -32,8 +32,8 @@ which policy that is.
 The pull request also gets one of two labels, so that either side can list what it
 has to act on: `waiting-on-review` while the status is pending and
 `waiting-on-author` while it is a failure. One comment says the same in words. It is
-written when the pull request first waits for a maintainer and is edited in place
-from then on, so that it never says what is no longer true.
+written when a maintainer is needed or an admission report is available. The
+report is verified against the head and updated in the same comment.
 
 What is trusted. Whether a job failed is read from GitHub. What the run waits for is
 read from the file that tasks/merge_gate.py wrote in that run. The run executed the
@@ -74,15 +74,19 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from admission_review import publication
 from awaiting import valid
+from check_pr import format_receipt
 from merge_gate import DRAFT, SIGNED, VERSION
+from trusted_keys import load as trusted_keys
 
 CONTEXT = "merge-gate"
 WORKFLOW = ".github/workflows/status.yml"
+FORMAT = ".github/workflows/pr.yml"
 # The job of that workflow that fails whenever another one does, under its name of
 # today and the one it had before the commit status took the name `merge-gate`.
 SUMMARY = ("checks", "merge-gate")
-# A longer record is not read. One of 200 items for each of five jobs is far smaller.
+# A longer record is not read. One of 200 items for each signed job is far smaller.
 SIZE = 200_000
 # The description of a commit status may be this long.
 DESCRIPTION = 140
@@ -298,6 +302,7 @@ def description(found):
         text = "Failed: " + ", ".join(found["failed"])
     else:
         text = {
+            "format": "Waiting for pr-format on the current title, description and lane exception",
             "approve": "A maintainer has to approve the run of the checks",
             "cancelled": "The checks were cancelled. Run them again",
             "draft": "Draft. Its receipts are replayed once it is marked ready for review",
@@ -308,14 +313,27 @@ def description(found):
     return text if len(text) <= DESCRIPTION else text[: DESCRIPTION - 3] + "..."
 
 
-def table(waiting, language):
+def table(waiting, language, site, commit):
     """The items that wait, one row each."""
     head = ("| Check | Item | Waits for |", "| 检查 | 项目 | 等待 |")[language]
-    rows = [
-        f"| `{job}` | `{row['item']}` | {WAITS[row['reason']][language]} |"
-        for job, items in waiting.items()
-        for row in items
-    ]
+    rows = []
+    for job, items in waiting.items():
+        for row in items:
+            item, why = row["item"], row["reason"]
+            label = f"`{item}`"
+            action = WAITS[why][language]
+            if job == "admission-review":
+                action = {
+                    "unsigned": ("a signed admission report", "维护者生成并签署收录评估报告"),
+                    "stale": ("an updated admission report", "维护者重新评估并签署报告"),
+                    "approval": ("a human admission decision", "审核人阅读报告并签署收录决定"),
+                }[why][language]
+            # Only a verified report can be quoted separately below.
+            if job == "admission-review" and why == "approval" and re.fullmatch(
+                r"(models|criteria)/[a-z][a-z0-9_]*", item
+            ):
+                label = f"[{label}]({site}/blob/{commit}/catalog/admissions/{item}.md)"
+            rows.append(f"| `{job}` | {label} | {action} |")
     return "\n".join([head, "| --- | --- | --- |", *rows])
 
 
@@ -398,9 +416,9 @@ def comment(found, commit, run, site):
                 "此外，下列各项在等待维护者，不需要你修改：\n\n",
             )
         )
-        english += "\n\n" + lead[0] + table(waiting, 0) + f"\n\nSee [Checks that need a signature]({site}{GUIDE})."
-        chinese += "\n\n" + lead[1] + table(waiting, 1) + f"\n\n见[需要签名的检查]({site}{GUIDE_ZH})。"
-    return "\n\n".join([MARKER, english, "---", chinese]) + "\n"
+        english += "\n\n" + lead[0] + table(waiting, 0, site, commit) + f"\n\nSee [Checks that need a signature]({site}{GUIDE})."
+        chinese += "\n\n" + lead[1] + table(waiting, 1, site, commit) + f"\n\n见[需要签名的检查]({site}{GUIDE_ZH})。"
+    return f"{MARKER}\n\n{english}\n\n---\n\n{chinese}\n"
 
 
 def label(state):
@@ -437,7 +455,7 @@ def set_labels(call, repository, pull, state):
 
 
 def set_comment(call, repository, pull, found, body):
-    """Edit the comment in place. Write it when the pull request first waits for a maintainer."""
+    """Keep one comment for the waiting list and any verified reports."""
     issue = f"/repos/{repository}/issues/{pull['number']}/comments"
     own = [
         row
@@ -448,11 +466,107 @@ def set_comment(call, repository, pull, found, body):
     if own:
         if own[-1]["body"] != body:
             call("PATCH", f"/repos/{repository}/issues/comments/{own[-1]['id']}", {"body": body})
-    elif found["state"] == "pending" or found["awaiting"]:
+    elif found["state"] == "pending" or found["awaiting"] or found.get("reports"):
         call("POST", issue, {"body": body})
 
 
-def report(repository, run_id, result, call=call):
+def latest_runs(call, repository, trigger):
+    """Latest runs for this head, regardless of which completion arrived last.
+
+    A fork can have the same branch name and commit as another repository. The
+    pull_requests list can be empty even for a PR run. Match the repository,
+    branch and SHA, then check the base in the record and the PR in the receipt.
+    """
+    latest = {}
+    runs = pages(
+        call,
+        f"/repos/{repository}/actions/runs",
+        key="workflow_runs",
+        event="pull_request",
+        head_sha=trigger["head_sha"],
+        limit=1000,
+    )
+    for run in [*runs, trigger]:
+        path = run["path"]
+        if (
+            path not in (WORKFLOW, FORMAT)
+            or run["event"] != "pull_request"
+            or run["head_sha"] != trigger["head_sha"]
+            or run["head_branch"] != trigger["head_branch"]
+            or (run.get("head_repository") or {}).get("id")
+            != trigger["head_repository"]["id"]
+        ):
+            continue
+        if path not in latest or run["id"] >= latest[path]["id"]:
+            latest[path] = run
+    return latest
+
+
+def select_status(repository, run_id, call=call):
+    """Choose the status artifact to download even when only the PR text changed."""
+    trigger = call("GET", f"/repos/{repository}/actions/runs/{run_id}")
+    if (
+        trigger.get("event") != "pull_request"
+        or trigger.get("path") not in (WORKFLOW, FORMAT)
+        or not trigger.get("head_repository")
+        or not trigger.get("head_branch")
+    ):
+        return None
+    run = latest_runs(call, repository, trigger).get(WORKFLOW)
+    if run and run["status"] == "completed":
+        return run["id"], run["run_attempt"]
+    return None
+
+
+def format_result(call, repository, run):
+    """Return the PR check outcome and the receipts of this attempt. Read only names."""
+    if not run or run["status"] != "completed":
+        return "pending", set()
+    if run["conclusion"] != "success":
+        return run["conclusion"], set()
+    path = f"/repos/{repository}/actions/runs/{run['id']}"
+    attempt = run["run_attempt"]
+    jobs = pages(call, f"{path}/attempts/{attempt}/jobs", key="jobs")
+    if not any(j["name"] == "pr-format" and j["conclusion"] == "success" for j in jobs):
+        return "failure", set()
+    artifacts = pages(call, f"{path}/artifacts", key="artifacts")
+    return "success", {a["name"] for a in artifacts if not a.get("expired")}
+
+
+def include_format(found, pull, run, outcome, receipts):
+    """A format failure blocks even a PR waiting for signatures. Neither workflow
+    can clear the other's failure, and no stale success can release a changed PR.
+    """
+    if found["state"] in ("failure", "error"):
+        return found
+    if outcome == "action_required":
+        return found | {"state": "pending", "kind": "approve"}
+    if outcome == "success":
+        key = format_receipt(
+            pull["number"],
+            pull["base"]["ref"],
+            pull["title"],
+            pull["body"],
+            [label["name"] for label in pull["labels"]],
+        )
+        if f"pr-format-{run['run_attempt']}-{key}" in receipts:
+            return found
+        outcome = "pending"
+    if outcome == "pending":
+        return found | {
+            "state": "pending",
+            "kind": "format",
+            "url": (run or {}).get("html_url"),
+        }
+    return found | {
+        "state": "failure",
+        "kind": "failed",
+        "failed": ["pr-format"],
+        "url": run["html_url"],
+    }
+
+
+def report(repository, run_id, result, call=call, *, downloaded_attempt=None):
     """Read the run and set the status, the labels and the comment. Returns what it says."""
     run = call("GET", f"/repos/{repository}/actions/runs/{run_id}")
     if run.get("event") != "pull_request" or run.get("path") != WORKFLOW:
@@ -480,12 +594,25 @@ def report(repository, run_id, result, call=call):
     if record is not None and record["base"] != default:
         return f"The run checked a pull request into another branch than {default}, nothing to set"
     attempt = run.get("run_attempt") or 1
+    latest = latest_runs(call, repository, run)
+    if latest[WORKFLOW]["id"] != run_id or downloaded_attempt not in (None, attempt):
+        return "The downloaded record belongs to an earlier run or attempt, nothing to set"
+    formatting = latest.get(FORMAT)
+    outcome, receipts = format_result(call, repository, formatting)
     jobs = pages(
         call, f"/repos/{repository}/actions/runs/{run_id}/attempts/{attempt}/jobs", key="jobs"
+    )
+    publish = record is not None and any(
+        j.get("name") == "admission-review" and j.get("conclusion") == "success" for j in jobs
     )
     said = []
     for pull in sorted(pulls, key=lambda pull: pull["number"]):
         paths = changed(call, repository, pull["base"]["sha"], commit)
+        reports = {}
+        if publish:
+            reports = publication.reports(
+                call, repository, commit, paths, record["awaiting"].get("admission-review", [])
+            )
         # The pull request is read again, with its labels as they are now: only one
         # that is still open at this commit and into this branch gets the status.
         pull = call("GET", f"/repos/{repository}/pulls/{pull['number']}")
@@ -497,9 +624,18 @@ def report(repository, run_id, result, call=call):
             continue
         tools = (paths is None or guarded(paths)) and not trusted(pull, repository)
         found = decide(run.get("conclusion"), jobs, record, tools)
+        found = include_format(found, pull, formatting, outcome, receipts)
+        found["reports"] = reports
         said.append((pull, found))
     if not said:
         return f"The pull request moved on from {commit[:7]} or from {default}, nothing to set"
+    site = os.environ.get("GITHUB_SERVER_URL", "https://github.com") + "/" + repository
+    # Publish the signed assessment before a successful status can allow merging.
+    for pull, found in said:
+        if found["reports"] and found["kind"] != "format":
+            body = comment(found, commit, found.get("url", run.get("html_url")), site)
+            body = publication.append_reports(body, found["reports"], site, commit, pull["number"])
+            set_comment(call, repository, pull, found, body)
     # One commit has one status. Two pull requests seldom share a head, and then the
     # one that is further from merging decides.
     worst = max((found for _, found in said), key=lambda found: ORDER.index(found["state"]))
@@ -510,13 +646,17 @@ def report(repository, run_id, result, call=call):
             "state": worst["state"],
             "context": CONTEXT,
             "description": description(worst),
-            "target_url": run.get("html_url"),
+            "target_url": worst.get("url") or run.get("html_url"),
         },
     )
-    site = os.environ.get("GITHUB_SERVER_URL", "https://github.com") + "/" + repository
     for pull, found in said:
+        # A check still running is not a request for a maintainer signature.
+        if found["kind"] == "format":
+            continue
         set_labels(call, repository, pull, found["state"])
-        body = comment(found, commit, run.get("html_url"), site)
+        if found["reports"]:
+            continue
+        body = comment(found, commit, found.get("url", run.get("html_url")), site)
         set_comment(call, repository, pull, found, body)
     return "\n".join(
         f"#{pull['number']}: {found['state']}, {description(found)}" for pull, found in said
@@ -525,9 +665,11 @@ def report(repository, run_id, result, call=call):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--run", type=int, required=True, help="the ID of the run of `status`")
+    parser.add_argument("--run", type=int, required=True, help="the triggering or selected run ID")
+    parser.add_argument("--select", action="store_true", help="select the status artifact")
+    parser.add_argument("--attempt", type=int, help="the downloaded status attempt")
     parser.add_argument(
-        "--result", type=Path, required=True, help="the record that the run uploaded, if any"
+        "--result", type=Path, help="the record that the run uploaded, if any"
     )
     parser.add_argument(
         "--repository", default=os.environ.get("GITHUB_REPOSITORY"), help="owner/name"
@@ -539,13 +681,28 @@ def main():
     if not args.repository:
         sys.exit("Name the repository with --repository or GITHUB_REPOSITORY")
 
+    if args.select:
+        selected = select_status(args.repository, args.run)
+        if selected:
+            print(f"id={selected[0]}")
+            print(f"attempt={selected[1]}")
+        return
+    if not args.result:
+        parser.error("--result is required unless selecting a run")
+
+    # Keys come exclusively from this workflow's default-branch checkout.
+    for name, value in trusted_keys().items():
+        if name in ("MODEL_REVIEW_PUBLIC_KEY", "CRITERION_REVIEW_PUBLIC_KEY"):
+            os.environ[name] = value
+
     def read_only(method, path, body=None, **query):
         if method == "GET":
             return call(method, path, body, **query)
         print(f"{method} {path}\n{json.dumps(body, ensure_ascii=False, indent=2)}")
         return None
 
-    print(report(args.repository, args.run, args.result, read_only if args.dry_run else call))
+    print(report(args.repository, args.run, args.result, read_only if args.dry_run else call,
+                 downloaded_attempt=args.attempt))
 
 
 if __name__ == "__main__":
