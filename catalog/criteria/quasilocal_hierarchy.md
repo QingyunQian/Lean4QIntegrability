@@ -98,3 +98,23 @@ This project proposes the relative distance bound on an entire commuting space. 
 This revision replaces the earlier periodic density and variance tests. Even on ordinary rings the verdict can change. The scalar Hamiltonian above passes here and has zero centered energy variance at every length, which ruled it out previously. We claim no equivalence with the density formulation in the literature.
 
 Mizuki Sanatani, Yuuya Chiba and Naoto Shiraishi discuss infinitely many local conserved quantities in the thermodynamic limit for short-range systems and the further issue of whether they determine eigenstates. [`Sanatani2026b`, Sec. IV](https://arxiv.org/html/2411.02163v1#S4) This motivates the integrable label here for arbitrarily many independent commuting directions under the stated approximation bound. The criterion makes no claim about resolving all eigenstates.
+
+## Lean correspondence
+
+[Lean definitions](../../Lean4QIntegrability/Criteria/QuasilocalHierarchy/Basic.lean)
+
+| Specification | Lean declaration |
+| --- | --- |
+| Scope | `PhysicalChainFamily` supplies positive lengths, a fixed on-site dimension and the given isometries. `Applicable` requires unbounded lengths, self-adjoint Hamiltonians, dimension at least two per site and a nonempty physical basis at every allowed length. |
+| Quantifiers | For each $n\ge1$, `Satisfies` chooses $K>0$, $0<\rho<1$ and $B$ before choosing a space at each allowed $L\ge B$. |
+| Clauses 1 and 2 | `Witness` requires a real subspace of self-adjoint operators containing $I_L,H_L$. It uses `Module.finrank` over $\mathbb R$ for both dimensions and `Commute` for every pair in the space. |
+| Clause 3 | `Witness` requires `Approximable` for every member $A$ with the same $K,\rho$. For each $k\ge0$, the approximant $D$ may be any member of the complex space `H.localSpace L hL k`, including operators that do not commute with $H_L$. |
+| Boundary | `QuasilocalHierarchy.periodic` and `QuasilocalHierarchy.openFree` use the same criterion with the intervals of their respective boundaries. |
+
+`Physical.hsSquared` gives the squared normalized Hilbert–Schmidt norm and `Physical.centered` gives $\widehat A$. Lean uses the bound
+
+$$
+\lVert A-D\rVert_{2,L}^2\le K\rho^k\lVert\widehat A\rVert_{2,L}^2.
+$$
+
+On the stated scope, the normalized Hilbert–Schmidt norm is a norm on a finite-dimensional space. The subspace $W_{L,k}$ is closed, so a nearest $D$ exists. Choosing it and squaring clause 3 gives $K=C^2$ and $\rho=e^{-2\mu}$. Conversely, $\delta_{L,k}(A)\le\lVert A-D\rVert_{2,L}$ for any witness. Taking square roots gives clause 3 with $C=\sqrt K$ and $\mu=-\frac12\log\rho$.

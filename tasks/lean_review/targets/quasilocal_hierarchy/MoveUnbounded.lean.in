@@ -1,0 +1,10 @@
+namespace ReviewChecks
+
+theorem emptySizesInside (b : Boundary) :
+    Applicable (emptySizes b) ∧ ¬ Satisfies (emptySizes b) := by
+  refine ⟨⟨fun _ hL => False.elim hL, le_rfl, fun _ hL => False.elim hL⟩, ?_⟩
+  intro h
+  obtain ⟨L, hL, _⟩ := h.1 0
+  exact hL
+
+end ReviewChecks
