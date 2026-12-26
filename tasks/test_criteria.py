@@ -737,6 +737,28 @@ class ExpectedResultTests(unittest.TestCase):
         self.assertIn(self.root / claim["statement_file"], files)
         self.assertEqual(claim["statement"], index[claim["target"]]["statement"])
 
+    @patch.object(generate, "SPLIT_TARGETS", {"C"})
+    def test_status_links_to_the_specific_target_on_each_boundary(self):
+        self.formalize(
+            {"periodic": "M.model", "openFree": "M.open"},
+            {"periodic": "C.criterion", "openFree": "C.open"},
+        )
+        self.register(ENTRY + ENTRY.replace('"periodic"', '"openFree"'))
+        files, index = generate.render()
+        claims = status.collect()["claims"]
+        self.assertEqual(len(claims), 2)
+        for claim in claims:
+            module = index[claim["target"]]["module"]
+            self.assertEqual(claim["statement_file"], module.replace(".", "/") + ".lean")
+            self.assertIn(self.root / claim["statement_file"], files)
+        self.assertEqual(
+            {entry["module"] for entry in index.values()},
+            {
+                "Lean4QIntegrability.Tasks.M.C.Periodic.All",
+                "Lean4QIntegrability.Tasks.M.C.OpenFree.All",
+            },
+        )
+
     def test_one_subdomain_on_two_boundaries_gives_two_propositions(self):
         self.formalize(
             {"periodic": "M.model", "openFree": "M.open"},

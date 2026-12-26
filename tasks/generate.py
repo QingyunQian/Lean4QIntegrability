@@ -388,19 +388,22 @@ def compose(index, chosen):
         )
 
 
-# Keep the Lean names stable while letting a proof import only the boundary it
-# uses. Limit the migration to these two families until their replays are measured.
+# Keep declaration names stable. Narrow imports to one boundary or, for the
+# R-matrix pilot, one target so adding a sibling leaves existing proofs alone.
+SPLIT_TARGETS = {"RegularTwoParameterRMatrix"}
 SPLIT_BOUNDARIES = {
     ("SpinHalfNearestNeighbor", "NoHigherLocalCharges"),
     ("SpinHalfNearestNeighbor", "LocalConservedQuantityHierarchy"),
 }
 
 
-def statement_module(model, criterion, boundary):
+def statement_module(model, criterion, boundary, condition):
     """The module to import or link to for a registered or derived statement."""
     namespace = f"Lean4QIntegrability.Tasks.{model}.{criterion}"
-    if (model, criterion) in SPLIT_BOUNDARIES:
-        return namespace + "." + boundary[0].upper() + boundary[1:]
+    if criterion in SPLIT_TARGETS or (model, criterion) in SPLIT_BOUNDARIES:
+        namespace += "." + boundary[0].upper() + boundary[1:]
+    if criterion in SPLIT_TARGETS:
+        namespace += "." + condition[0].upper() + condition[1:]
     return namespace
 
 
@@ -409,6 +412,7 @@ def _results(root, rows=None):
     models, criteria = catalog("models", root), catalog("criteria", root)
     entries, _ = registered(root)
     grouped = defaultdict(lambda: defaultdict(dict))
+    leaves = {}
     index = {}
     # Every conclusion that can start a route, stated in Lean or not.
     nodes = {}
@@ -427,7 +431,12 @@ def _results(root, rows=None):
         # is never substituted.
         if boundary not in m["boundaries"] or boundary not in c["boundaries"]:
             return None
-        module = statement_module(model, criterion, boundary)
+        module = statement_module(model, criterion, boundary, condition)
+        if criterion in SPLIT_TARGETS:
+            # Distinct Lean identifiers can name the same file on a case-insensitive volume.
+            previous = leaves.setdefault(module.casefold(), key)
+            if previous != key:
+                raise ValueError(f"target module collision: {previous} and {key}")
         # A subdomain that admits some chain lengths only reads the model at those.
         grouped[model, criterion, module][boundary][condition] = " ".join(
             (
@@ -508,7 +517,7 @@ def render(root=None, *, rows=None):
         if namespace != module:
             exports[namespace].append(module)
         files[module_file(root, module)] = source(namespace, imports, targets)
-    # Old imports still expose all boundaries. The verifier always uses the leaf.
+    # Old imports still expose all targets. The verifier always uses the leaf.
     for namespace, modules in exports.items():
         files[module_file(root, namespace)] = "\n".join(header(modules)) + "\n"
     return files, index

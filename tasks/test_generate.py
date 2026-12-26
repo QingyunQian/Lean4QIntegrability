@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import benchmark_boundaries
 import check_core
 import explain
 import generate
@@ -146,6 +147,72 @@ class SizeSetTests(unittest.TestCase):
         self.assertEqual(updated[umbrella], files[umbrella])
         self.assertIn(f"public import {SIZE_RESTRICTION}\n", updated[opened])
         self.assertNotIn(SIZE_RESTRICTION, updated[periodic])
+
+    @patch.object(generate, "SPLIT_TARGETS", {"Charges"})
+    def test_target_modules_preserve_siblings_and_export_corollaries(self):
+        task = TASK.format(condition="generic", expectation="holds")
+        self.register(task)
+        original, old = generate.render(self.root)
+        # Specialization adds a corollary on the same boundary, with restricted sizes.
+        self.register(task, SPECIALIZATION)
+        files, index = generate.render(self.root)
+        parent = "Lean4QIntegrability.Tasks.Demo.Charges"
+        umbrella = generate.module_file(self.root, parent)
+        generic = generate.module_file(self.root, parent + ".Periodic.Generic")
+        special = generate.module_file(self.root, parent + ".Periodic.Staggered")
+        self.assertEqual(set(files), {umbrella, generic, special})
+        self.assertEqual(original[generic], files[generic])
+        self.assertNotIn(SIZE_RESTRICTION, files[generic])
+        self.assertIn(SIZE_RESTRICTION, files[special])
+        self.assertNotIn("nonrec abbrev", files[umbrella])
+        for condition in ("generic", "staggered"):
+            entry = index["Demo_Charges_periodic_" + condition]
+            self.assertEqual(entry["statement"], f"Tasks.Demo.Charges.periodic.{condition}")
+            self.assertIn(f"public import {entry['module']}\n", files[umbrella])
+            leaf = files[generate.module_file(self.root, entry["module"])]
+            self.assertEqual(leaf.count("nonrec abbrev "), 1)
+            self.assertIn(f"nonrec abbrev {condition} : Prop", leaf)
+        self.assertEqual(check_core.restated(old, index), {"Demo_Charges_periodic_staggered"})
+
+    @patch.object(generate, "SPLIT_TARGETS", {"Charges"})
+    def test_only_a_proof_with_the_narrow_import_avoids_sibling_replays(self):
+        first = TASK.format(condition="generic", expectation="holds")
+        self.register(first)
+        before, old = generate.render(self.root)
+        self.register(first, TASK.format(condition="staggered", expectation="holds"))
+        files, index = generate.render(self.root)
+        changed = [str(p.relative_to(self.root)) for p in files if before.get(p) != files[p]]
+        for path, text in files.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+            for module in check_core.IMPORT.findall(text):
+                dep = generate.module_file(self.root, module)
+                dep.parent.mkdir(parents=True, exist_ok=True)
+                dep.touch()
+
+        key = "Demo_Charges_periodic_generic"
+        proof = "Lean4QIntegrability.Results.Demo"
+        path = generate.module_file(self.root, proof)
+        path.parent.mkdir(parents=True)
+        path.write_text(
+            "public import Lean4QIntegrability.Tasks.Demo.Charges\n"
+            f"example : {old[key]['statement']} := by trivial\n"
+        )
+        proved = {name: [row["module"]] for name, row in index.items()}
+        proved[key].append(proof)
+        new = check_core.restated(old, index)
+        self.assertEqual(check_core.reached_receipts(changed, proved, new, self.root), set(index))
+        benchmark_boundaries.narrow_imports(self.root, index, by_target=True)
+        self.assertIn(f"public import {old[key]['module']}\n", path.read_text())
+        self.assertEqual(check_core.reached_receipts(changed, proved, new, self.root), new)
+
+    @patch.object(generate, "SPLIT_TARGETS", {"Charges"})
+    def test_target_modules_reject_colliding_filenames(self):
+        model = self.root / "catalog/models/demo.toml"
+        model.write_text(MODEL.replace("[conditions]", '[conditions]\nGeneric = "Demo.other"'))
+        self.register(*(TASK.format(condition=c, expectation="holds") for c in ("Generic", "generic")))
+        with self.assertRaisesRegex(ValueError, "target module collision"):
+            generate.render(self.root)
 
     def test_a_specialization_is_stated_on_the_model_each_side_reads(self):
         self.register(SPECIALIZATION)

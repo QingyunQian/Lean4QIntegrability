@@ -993,7 +993,7 @@ def collect(language="zh"):
         if not draft and not blockers:
             claim["statement"] = statement
             claim["statement_file"] = lean_path(
-                generate.statement_module(model, criterion, boundary)
+                generate.statement_module(model, criterion, boundary, condition)
             )
         claims.append(claim)
     # A specialization refers to subdomains and a boundary that the model specs define.

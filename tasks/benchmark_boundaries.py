@@ -1,8 +1,11 @@
-"""Compare receipt plans before and after splitting the two spin-half task modules.
+"""Compare receipt plans before and after splitting task modules.
 
-Run e.g. python3 tasks/benchmark_boundaries.py 40385bb 6691fa6 217e666 cff557a.
-Each historical merge is measured from its first parent, assuming that parent
-passed. Apply the same layout to both snapshots to measure steady-state impact.
+    python3 tasks/benchmark_boundaries.py --by-target --base 6bad4810 28e19c96 855957c9 e6f1c0f8
+
+Without --by-target, measure the older boundary split. In either mode use
+a checkout whose generator can reproduce the unsplit files of both revisions.
+Each change is measured from its first parent or the specified common base.
+Apply the same layout to both snapshots to measure steady-state impact.
 The local generator and import graph select targets. This benchmark does not
 execute archived code or verify proofs. CI still replays every selected receipt.
 """
@@ -28,11 +31,15 @@ def extract(commit, root):
         tree.extractall(root, filter="data")
 
 
-def narrow_imports(root, index):
-    """Simulate migrating results that explicitly name exactly one boundary."""
+def narrow_imports(root, index, *, by_target=False):
+    """Simulate moving explicit statement references to their generated modules."""
     leaves = {}
     for row in index.values():
-        if (row.get("model"), row.get("criterion")) in generate.SPLIT_BOUNDARIES:
+        if by_target:
+            if row.get("criterion") in generate.SPLIT_TARGETS:
+                parent = row["module"].rsplit(".", 2)[0]
+                leaves.setdefault(parent, {})[row["statement"]] = row["module"]
+        elif (row.get("model"), row.get("criterion")) in generate.SPLIT_BOUNDARIES:
             parent = row["module"].rsplit(".", 1)[0]
             leaves.setdefault(parent, {})[row["boundary"]] = row["module"]
     for path in (root / "Lean4QIntegrability/Results").rglob("*.lean"):
@@ -42,10 +49,15 @@ def narrow_imports(root, index):
             if line not in text:
                 continue
             name = parent.removeprefix("Lean4QIntegrability.")
-            boundaries = set(re.findall(re.escape(name) + r"\.(\w+)\.", text))
-            if len(boundaries) == 1:
-                module = modules[boundaries.pop()]
-                text = text.replace(line, f"public import {module}\n")
+            if by_target:
+                keys = set(re.findall(re.escape(name) + r"\.\w+\.\w+\b", text))
+            else:
+                keys = set(re.findall(re.escape(name) + r"\.(\w+)\.", text))
+                if len(keys) != 1:
+                    continue
+            if keys and keys <= modules.keys():
+                imports = sorted(modules[key] for key in keys)
+                text = text.replace(line, "".join(f"public import {m}\n" for m in imports))
                 path.write_text(text)
 
 
@@ -68,21 +80,32 @@ def selected(base, head, old, new):
     return set(proved) if reached is None else reached
 
 
-def benchmark(commit):
-    commit = subprocess.check_output(
+def revision(commit):
+    return subprocess.check_output(
         ["git", "rev-parse", "--verify", "--end-of-options", commit + "^{commit}"],
         cwd=generate.ROOT,
         text=True,
     ).strip()
-    with tempfile.TemporaryDirectory() as tmp:
+
+
+def benchmark(commit, *, base=None, by_target=False):
+    commit = revision(commit)
+    # Keep the older boundary split in both snapshots of the target experiment.
+    # The historical boundary benchmark predates the target split altogether.
+    layout = "SPLIT_TARGETS" if by_target else "SPLIT_BOUNDARIES"
+    targets = generate.SPLIT_TARGETS if by_target else set()
+    with patch.object(generate, "SPLIT_TARGETS", targets), tempfile.TemporaryDirectory() as tmp:
         roots = [Path(tmp) / side for side in ("base", "head")]
-        extract(commit + "^1", roots[0])
+        extract(revision(base) if base else commit + "^1", roots[0])
         extract(commit, roots[1])
-        with patch.object(generate, "SPLIT_BOUNDARIES", set()):
+        with patch.object(generate, layout, set()):
             for root in roots:
                 for path, text in generate.render(root)[0].items():
-                    if path.read_text() != text:
-                        raise ValueError(f"{path} does not match the original layout")
+                    if not path.is_file() or path.read_text() != text:
+                        raise ValueError(
+                            f"The local generator cannot reproduce {path.relative_to(root)} "
+                            f"in the original layout of the {root.name} revision"
+                        )
             unsplit = [generate.targets(root) for root in roots]
             original = selected(*roots, *unsplit)
 
@@ -93,15 +116,18 @@ def benchmark(commit):
                 path.write_text(text)
         compatible = selected(*roots, *indexes)
         for root, index in zip(roots, indexes):
-            narrow_imports(root, index)
+            narrow_imports(root, index, by_target=by_target)
         migrated = selected(*roots, *indexes)
         return original, compatible, migrated
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--by-target", action="store_true", help="measure the R-matrix split")
+    parser.add_argument("--base", help="compare each revision to this commit")
     parser.add_argument("commits", nargs="+")
     args = parser.parse_args()
     print("commit  original  split  split+proof-imports")
-    for revision in args.commits:
-        print(revision, *map(len, benchmark(revision)))
+    for commit in args.commits:
+        plans = benchmark(commit, base=args.base, by_target=args.by_target)
+        print(commit, *map(len, plans), flush=True)
