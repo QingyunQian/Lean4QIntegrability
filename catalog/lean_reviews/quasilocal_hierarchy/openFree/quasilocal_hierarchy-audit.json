@@ -1,0 +1,267 @@
+{
+  "payload": {
+    "stage": "quasilocal_hierarchy-audit",
+    "parent": "73d2ee49533c033ca9b861a4fe45390703e79eae97757f33d7a63983003f31a5",
+    "prompt_sha256": "429eb86cd3f0b96cfff0a30ecba697f1166a11a490d737fde0406eb97579ca40",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b48e-8f85-70f1-a498-007cfa511295",
+    "answer": {
+      "checks": {
+        "applicable": {
+          "status": "match",
+          "location": "Scope 1–4; PhysicalChainFamily.mk; Applicable",
+          "evidence": "The family carries positive allowed lengths, one finite site dimension, physical matrices and the specified isometries. Applicable checks unboundedness, Hermiticity at every allowed length, d ≥ 2 and a nonempty physical basis at every allowed length.",
+          "left_to_right": "Choose coordinates on each physical space, retaining its embedding as J. Each of the four scope assumptions supplies the corresponding field or predicate.",
+          "right_to_left": "Read the lengths from sizes, the common site space from Fin dim, and the physical space from Basis. Nonempty gives positive dimension and J†J = I gives the required isometry."
+        },
+        "property": {
+          "status": "match",
+          "location": "Criterion condition; Satisfies; Witness; Approximable",
+          "evidence": "One real subspace per qualifying length contains I and H, meets the actual real dimension bound, consists of pairwise commuting Hermitian operators and satisfies the bound for every member at every natural range.",
+          "left_to_right": "Choose a nearest compressed approximant in the finite-dimensional physical Hilbert–Schmidt space. Square its bound with K = C² and ρ = exp(−2μ). Use the same threshold and subspace.",
+          "right_to_left": "For each member and range, the distance is at most the error of the Lean witness. Take square roots with C = √K and μ = −log(ρ)/2. The Hermitian-members clause makes the real submodule a permitted space."
+        },
+        "negation": {
+          "status": "match",
+          "location": "Both natural negations; blind.negation; Satisfies",
+          "evidence": "One fixed n defeats every choice of constants and cutoff. For each choice, a single allowed length beyond the cutoff defeats every candidate space there.",
+          "left_to_right": "At that length, discard spaces failing a structural clause. In each remaining space the violating member and range have distance strictly above the bound, so every compressed approximant violates the squared bound.",
+          "right_to_left": "If all approximants violate the bound for a given member and range, the nearest one does too, giving strict failure for the distance. If no structurally qualifying space exists, that length already defeats every candidate."
+        },
+        "uniformity": {
+          "status": "match",
+          "location": "Satisfies outer binders; Witness final conjunct; Approximable",
+          "evidence": "The constants and cutoff precede L. They cover the entire chosen real space, including H and combinations with length-dependent coefficients. The approximant follows both the operator and the range.",
+          "left_to_right": "For each n, carry the published triple into Satisfies after converting its two real constants. Choose the published space separately at each qualifying length.",
+          "right_to_left": "Extract one triple for the fixed family and n. The subsequent binders cannot change it with L, A or k. Separate n may use unrelated spaces."
+        },
+        "core": {
+          "status": "match",
+          "location": "Boundary.starts; Chain.shift, offset, rangeLE; Op.embed; PhysicalChainFamily.localSpace; Physical.compress, normalizedTrace, centered, hsSquared",
+          "evidence": "For block length m ≤ min(k,L), openFree requires j+m ≤ L, so the modulo in offset never wraps a block site. Op.embed tests equality off the block. localSpace maps the complex span by X ↦ J†XJ. normalizedTrace divides the physical trace by the physical basis cardinality.",
+          "left_to_right": "An operator supported in an allowed interval is its block matrix embedded with identity outside. Its linear combinations therefore lie in rangeLE, and their specified compressions lie in localSpace. The real trace of A†A divided by physical dimension gives the squared published norm.",
+          "right_to_left": "Every rangeLE generator is identity or an allowed block embedding. At range zero the empty block supplies only scalars, and J†J = I preserves them. The map imposes no image-preservation or commutation test. centered subtracts exactly τ(A)I."
+        },
+        "clause_placement": {
+          "status": "match",
+          "location": "criterion; Criterion.mk, applicable, property",
+          "evidence": "The first component is Applicable and the second is Satisfies. The cutoff occurs only in the second component.",
+          "left_to_right": "Put the all-length scope tests in the first projection and the eventual hierarchy requirement in the second.",
+          "right_to_left": "Projecting the registered pair returns the two predicates separately. In particular a zero physical space below the cutoff still defeats applicability."
+        },
+        "typed_scope": {
+          "status": "match",
+          "location": "Scope settings; registered_boundaries.openFree; type of QuasilocalHierarchy.openFree",
+          "evidence": "The registered type is Criterion (PhysicalChainFamily .openFree), the openFree instance of the published boundary binder. Neither component imposes a Hamiltonian range bound.",
+          "left_to_right": "Fix openFree, retain the model's physical Hamiltonians and J, and encode its finite physical spaces using full or selected labels.",
+          "right_to_left": "The family type fixes the reviewed boundary. Its matrices, labels and isometries determine an instance of the published physical-chain data."
+        },
+        "degeneracy": {
+          "status": "match",
+          "location": "Witness dimension conjunct; Applicable final conjunct",
+          "evidence": "On scope the real span of I,H has dimension one for scalar H and two otherwise. A one-dimensional physical space has only one Hermitian direction.",
+          "left_to_right": "The published dimension excess becomes n + finrank(span ℝ {1,H}) ≤ finrank V, including H = 0. Nonzero physical dimension gives Nonempty Basis.",
+          "right_to_left": "Subtract the actual trivial-span dimension to obtain at least n further directions. Arbitrarily late one-dimensional spaces defeat n = 1, whereas even one empty basis defeats applicability."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Aliases D0–D5; reference.applicable and reference.property; blind trees",
+          "evidence": "D5 specializes D4 to openFree. D4 pairs D0 with D2. D2 chooses spaces satisfying D3, which calls D1 for every member. The reference uses an infimum and the blind reconstruction expands the compressed approximant into a full-space preimage.",
+          "left_to_right": "A minimizing D in the reference is in the image of compression, so take a local preimage X and use K = C², ρ = exp(−2μ) in D1.",
+          "right_to_left": "The reconstructed J†XJ is a D1 witness. Its error bounds the reference infimum from above. The supplied graph establishes the definitions; the norm conversion is a mathematical argument, not a supplied Lean equivalence theorem."
+        },
+        "0:structure:applicable.domain": {
+          "status": "match",
+          "location": "Tree 0 applicable root",
+          "evidence": "chainFamily is instantiated at openFree.",
+          "left_to_right": "Represent the openFree family using its sizes, physical bases, J and Hamiltonians.",
+          "right_to_left": "Read those fields as the fixed openFree chain family."
+        },
+        "0:structure:applicable.body": {
+          "status": "match",
+          "location": "Tree 0 scope conjuncts; PhysicalChainFamily.mk; D0",
+          "evidence": "The reconstruction groups Hermiticity and basis inhabitation by length. Positivity, tensor coordinates and isometry are family data.",
+          "left_to_right": "Use dim = d, the given J or the ordinary-chain identity, and a basis element at each nonzero allowed length. Supply the same unboundedness witnesses.",
+          "right_to_left": "Split the pointwise conjunction. Fin L → Fin dim indexes the stipulated tensor basis, Nonempty yields the lower dimension bound, and isometry gives the upper bound. The family stores J even when it is unitary."
+        },
+        "0:structure:property.domain": {
+          "status": "match",
+          "location": "Tree 0 property root",
+          "evidence": "The local spaces use the fixed family boundary.",
+          "left_to_right": "Specialize the published property to openFree and pass that family's data to D2.",
+          "right_to_left": "Interpret the D2 input with its openFree intervals and its own J and H."
+        },
+        "0:structure:property.body": {
+          "status": "match",
+          "location": "Tree 0 definitions and hierarchy; D1–D3",
+          "evidence": "The first tree expands definitions before its quantifiers. Core implements those definitions. Increasing the range retains all previous generators. The blind tree expands the image witness and distributes universal member tests.",
+          "left_to_right": "At every allowed L ≥ B, take the same V. Choose a nearest D for each A,k, take a local preimage, and square with K = C², ρ = exp(−2μ). All three constants can be selected together for fixed H,n.",
+          "right_to_left": "Combine the member tests into Hermiticity, pairwise commutation and approximation on V. The compressed witness bounds the infimum. Taking square roots recovers the bound with the same allowed-length guard."
+        },
+        "1:structure:applicable.domain": {
+          "status": "match",
+          "location": "Tree 1 applicable root",
+          "evidence": "The tree's boundary binder includes the registered openFree instance.",
+          "left_to_right": "Encode the fixed openFree model and parameter choice by the resulting family of physical matrices and isometries.",
+          "right_to_left": "Use the typed family as the openFree instance of the scope."
+        },
+        "1:structure:applicable.body": {
+          "status": "match",
+          "location": "Tree 1 scope settings and existential d; D0 and family fields",
+          "evidence": "The common d is stored once. Full and selected finite labels index physical coordinates, while the separately stored J specifies the embedding. Range and physical constraints introduce no further D0 tests.",
+          "left_to_right": "Use the common d as dim. A space of dimension p ≤ d^L can be labeled by p basis strings, with the actual embedding written in those coordinates. Use full labels and identity J for an ordinary unspecified embedding.",
+          "right_to_left": "Choose d = H.dim. The constructor supplies positive lengths and J†J = I. D0 supplies d ≥ 2, unboundedness, Hermiticity and physical basis elements. Together they give the tree's scope premises."
+        },
+        "1:structure:property.domain": {
+          "status": "match",
+          "location": "Tree 1 property root",
+          "evidence": "Both properties concern the physical family at openFree.",
+          "left_to_right": "Hold the boundary fixed at openFree when forming each W.",
+          "right_to_left": "The typed input supplies that same boundary for every range and length."
+        },
+        "1:structure:property.body.domain": {
+          "status": "match",
+          "location": "Tree 1 dimension-excess binder",
+          "evidence": "Both domains are the positive naturals.",
+          "left_to_right": "Pass the requested n with its proof 1 ≤ n.",
+          "right_to_left": "Apply the guarded natural binder to each positive integer n."
+        },
+        "1:structure:property.body.body.domain": {
+          "status": "match",
+          "location": "Tree 1 prefactor binder",
+          "evidence": "Both domains are positive finite reals; the blind prefactor multiplies squared norms.",
+          "left_to_right": "Set K = C² > 0.",
+          "right_to_left": "Set C = √K > 0."
+        },
+        "1:structure:property.body.body.body.domain": {
+          "status": "match",
+          "location": "Tree 1 decay binder",
+          "evidence": "A strictly positive exponential rate corresponds bijectively to a squared-error ratio strictly between zero and one.",
+          "left_to_right": "Take ρ = exp(−2μ), so ρ^k = exp(−2μk).",
+          "right_to_left": "Take μ = −log(ρ)/2 > 0, so exp(−μk) = √(ρ^k)."
+        },
+        "1:structure:property.body.body.body.depends": {
+          "status": "match",
+          "location": "Tree 1 decay dependence",
+          "evidence": "The additional listed dependency is an existential prefactor already chosen for the same H,n.",
+          "left_to_right": "Choose ρ from μ, ignoring K.",
+          "right_to_left": "For fixed H,n choose the witnessed K and its ρ together. Their converted pair depends only on H,n."
+        },
+        "1:structure:property.body.body.body.body.domain": {
+          "status": "match",
+          "location": "Tree 1 cutoff domain",
+          "evidence": "Both cutoff domains include zero.",
+          "left_to_right": "Use the same nonnegative integer B as a Lean natural.",
+          "right_to_left": "Use the Lean natural as the published nonnegative cutoff."
+        },
+        "1:structure:property.body.body.body.body.depends": {
+          "status": "match",
+          "location": "Tree 1 cutoff dependence",
+          "evidence": "The blind cutoff may refer to earlier existential constants. All three precede the universal length.",
+          "left_to_right": "Reuse the published cutoff for the converted constants.",
+          "right_to_left": "Select K,ρ,B as one successful triple for H,n. Its B works before any L is given."
+        },
+        "1:structure:property.body.body.body.body.body.domain": {
+          "status": "match",
+          "location": "Tree 1 length binder and adjacent guards",
+          "evidence": "The effective domain on both sides is S ∩ {L | B ≤ L}.",
+          "left_to_right": "Given L ≥ B and h : L ∈ S, instantiate the published allowed-length binder and discharge its cutoff premise.",
+          "right_to_left": "For an allowed L satisfying B ≤ L, instantiate the cutoff-restricted binder and provide membership."
+        },
+        "1:structure:property.body.body.body.body.body.depends": {
+          "status": "match",
+          "location": "Tree 1 length dependence",
+          "evidence": "The tree indexes the first length restriction by H and the reconstruction indexes it by B. The adjacent guard supplies the other restriction.",
+          "left_to_right": "For fixed H,B, every length admitted by the reconstructed pair of guards belongs to S(H) and is at least B.",
+          "right_to_left": "Every published qualifying length supplies both guards for the same H,B. The witness may then depend on the length in either formulation."
+        },
+        "1:structure:property.body.body.body.body.body.body": {
+          "status": "match",
+          "location": "Tree 1 guarded witness and optimal D; blind witness; D1 and D3",
+          "evidence": "The length guards commute. A real submodule with all members Hermitian represents a real space of self-adjoint operators. A nearest point exists in the finite-dimensional compressed subspace.",
+          "left_to_right": "After discharging both guards, use the same V, its real dimensions and pairwise commutation. For each member and range lift the tree's minimizing D to a rangeLE preimage and square the inequality.",
+          "right_to_left": "Restrict V to the Hermitian ambient space without changing its members or real dimension. Project each A onto W to obtain the tree's optimal D. Its error is at most that of the blind witness, so the square-root bound holds."
+        },
+        "probe:case-79": {
+          "status": "match",
+          "location": "Test row k = 0; probe case-79",
+          "evidence": "The probe identifies the correct scalar and its error. Necessity follows from orthogonal projection, beyond the probe's stated sufficiency.",
+          "left_to_right": "For scalar z, the squared error is ‖Â‖² + |τ(A)−z|². The minimum is ‖Â‖² and is zero for scalar A.",
+          "right_to_left": "A nonscalar member has positive centered norm, forcing K ≥ 1 at zero range, hence C ≥ 1. The independent dimension-excess binder starts at one."
+        },
+        "probe:case-80": {
+          "status": "match",
+          "location": "Fixed-range witness row; probe case-80",
+          "evidence": "The probe's ρ = 1/2, K = 2^r realizes one instance of the published any-rate bound.",
+          "left_to_right": "For any μ > 0 choose ρ = exp(−2μ), K = ρ^(−r). For s ≥ r take D = A; for s < r take D = τ(A)I and use Kρ^s ≥ 1.",
+          "right_to_left": "Taking roots gives C = exp(μr). The conclusion holds for the fixed n; the full property requires such witnesses for each n."
+        },
+        "probe:case-81": {
+          "status": "match",
+          "location": "Scalar spin-ring row; probe case-81",
+          "evidence": "The probe agrees with the ring prediction and identifies its separate registration. Its open-chain calculation is an analogue.",
+          "left_to_right": "For L ≥ n the orthogonal generators I,Z₀,…,Zₙ₋₁ span n+1 commuting Hermitian directions in W₁ and contain scalar H.",
+          "right_to_left": "The fixed-range bound proves the predicted success of this construction. The ring itself is outside the openFree input type."
+        },
+        "probe:case-82": {
+          "status": "match",
+          "location": "Perturbed-generator ring row; probe case-82",
+          "evidence": "The probe correctly rejects the proposed span. The displayed generators pass with C = μ = 1: at intermediate ranges Q has error at most exp(−L) using H, and its centered norm is at least one.",
+          "left_to_right": "The span contains P = exp(L)(Q−H). Each proper interval misses a traceless Z factor, so P has squared distance one at k = L−1.",
+          "right_to_left": "The squared bound would require 1 ≤ Kρ^(L−1) along unbounded lengths. This excludes this witness, while additional single-site Z operators give other witnesses for H = Z₀. The ring row belongs to its own registration."
+        },
+        "probe:case-83": {
+          "status": "match",
+          "location": "String-energy ring row; probe case-83",
+          "evidence": "Every witness must contain the long string when H = P. The probe gives the published failure at n = 1 and the corresponding open-chain calculation.",
+          "left_to_right": "At range L−1 the squared error for P is at least one for every candidate, regardless of its other members.",
+          "right_to_left": "Choose a qualifying L beyond any cutoff with Kρ^(L−1) < 1. This defeats all candidates at once. Long range is permitted by scope; the labeled ring is separately registered."
+        },
+        "probe:case-84": {
+          "status": "match",
+          "location": "Zero or one-dimensional physical-space row; probe case-84",
+          "evidence": "The probe places the two failures in their respective components.",
+          "left_to_right": "Zero dimension gives an empty basis at an allowed length. At a one-dimensional length the Hermitian line has dimension one, while n = 1 requires at least two.",
+          "right_to_left": "No cutoff repairs the failed applicability conjunct. If one-dimensional lengths are unbounded, no property cutoff avoids their dimension obstruction."
+        },
+        "probe:contrast": {
+          "status": "match",
+          "location": "Probe contrast; test rows for Q and P",
+          "evidence": "The same string is forced by closure of one proposed span in case 82 and by mandatory energy membership in every span in case 83.",
+          "left_to_right": "With H = Z₀, testing Q alone misses the rescaled difference P; a different witness can omit it.",
+          "right_to_left": "With H = P, changing the witness cannot remove P. Its error at L−1 defeats the property. These ring examples give no discrepancy in the original openFree entry."
+        }
+      },
+      "candidate": {
+        "family": "All positive openFree lengths, full qubit spaces, J = I and H_L = Σ_{j=0}^{L−1} Z_j.",
+        "applicable": true,
+        "property": true,
+        "derivation": "The lengths are unbounded and all energies are Hermitian. For each n use B = n+1. The real span of I and all L single-site Z operators has dimension L+1 ≥ n+2 by trace orthogonality. It contains the nonscalar energy and commutes pairwise. Take K = 1, ρ = 1/2: the trace scalar gives equality at k = 0 and every member is exactly local for k ≥ 1."
+      },
+      "mutations": [
+        {
+          "change": "Fix the property cutoff at B = 0.",
+          "discriminating_test": "Use the candidate family. The original property is true and the changed property is false.",
+          "reason": "At L = 1 and n = 1, a witness containing H = Z must have dimension at least three. Every Hermitian matrix commuting with Z is diagonal, giving only two real dimensions."
+        },
+        {
+          "change": "Choose the positive prefactor K after the qualifying length L.",
+          "discriminating_test": "Take all positive open qubit lengths, J = I and H_L = Z^{⊗L}. The original property is false and the changed property is true.",
+          "reason": "The mandatory energy has squared distance one at L−1, defeating every uniform K,ρ. For the change, use ρ = 1/2, B = n+1, K_L = 2^L and the full real diagonal space of dimension 2^L ≥ n+2. The trace scalar works for k < L and every operator is exactly representable for k ≥ L."
+        },
+        {
+          "change": "Move the all-allowed-length nonempty-basis conjunct from applicability to the property.",
+          "discriminating_test": "Take open qubit chains at all positive lengths with zero physical space at L = 1, full space thereafter, canonical embeddings and H = 0. Original (applicable, property) = (false, true); changed pair = (true, false).",
+          "reason": "The zero-space embedding is isometric on its domain and its zero Hamiltonian is Hermitian. The original property can use B = max(2,n) and n single-site Z operators thereafter. The moved conjunct detects the empty basis in the other projection."
+        }
+      ],
+      "coverage": [
+        "Case 79, openFree. The declarations give the scalar space at zero range and the physical trace normalization. Orthogonal projection proves the closest scalar, scalar vanishing and the necessary prefactor. The supplied probe is analytical; no row-specific Lean theorem or numerical run is supplied.",
+        "Case 80, openFree. Core gives range monotonicity and scalar inclusion. The two choices of approximant prove the any-rate statement mathematically. The probe illustrates one squared-error rate; it supplies neither a numerical run nor a Lean theorem for the row.",
+        "Cases 81–83 are published for rings and belong to the periodic review. Their supplied probes agree respectively on success, failure of one span and failure of every span. The openFree analogues are mathematical calculations, not kernel tests of the ring rows.",
+        "Case 84, openFree. The empty-basis conclusion follows directly from Applicable. The one-dimensional obstruction uses the mathematical dimension of the Hermitian scalar line and unbounded recurrence. The supplied probe is analytical; no numerical result or row-specific Lean theorem is given."
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBTdt9An4SuB7eLrdQiSGET1dD2Fni19wduzT\njGg6iYy/YYemMuTXRjcXH1kGw2/mdBVtf0hOPkixLLPX+jpEIJ\n-----END SSH SIGNATURE-----\n"
+}
