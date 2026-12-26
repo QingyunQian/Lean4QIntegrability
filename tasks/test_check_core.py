@@ -632,15 +632,70 @@ class ReceiptMetadataTests(unittest.TestCase):
                 run.assert_not_called()
                 self.assertEqual(self.path.read_bytes(), before)
 
-    def test_prepare_reports_stale_receipt_metadata(self):
+    def prepare_output(self, *args, waiting=()):
         import prepare
 
+        # Run the CLI against the receipt fixture without checking the real catalogue.
+        out = io.StringIO()
+        with (
+            mock.patch("sys.argv", ["prepare.py", *args]),
+            mock.patch.object(prepare, "prepare_registration", return_value=0) as register,
+            mock.patch.object(prepare.trusted_keys, "load", return_value={}),
+            mock.patch.object(prepare, "unsigned", return_value=waiting),
+            contextlib.redirect_stdout(out),
+        ):
+            self.assertEqual(prepare.main(), 0)
+        register.assert_called_once_with(write="--check" not in args)
+        return out.getvalue()
+
+    def test_prepare_reports_stale_receipt_metadata(self):
         self.check(proof="imply (@old) (@oldRelation)", proof_module=["Old"])
-        problems = prepare.stale_receipts()
-        self.assertEqual(len(problems), 1)
-        self.assertIn("T.json: check proof, proof_module", problems[0])
+        output = self.prepare_output("--check")
+        self.assertIn("T.json: check proof, proof_module", output)
+        self.assertIn("--check-receipt-metadata", output)
+        self.assertNotIn("可以提交", output)
         self.check(proof=self.receipt["proof"], proof_module=self.receipt["proof_module"])
-        self.assertEqual(prepare.stale_receipts(), [])
+        self.assertIn("全部通过，可以提交", self.prepare_output("--check"))
+
+    def test_prepare_stops_on_registration_errors_before_checking_receipts(self):
+        import prepare
+
+        with (
+            mock.patch("sys.argv", ["prepare.py", "--check"]),
+            mock.patch.object(prepare, "prepare_registration", return_value=1),
+            mock.patch.object(check_core, "receipt_metadata_problems") as receipts,
+        ):
+            self.assertEqual(prepare.main(), 1)
+            receipts.assert_not_called()
+
+    def test_prepare_keeps_receipt_work_separate_from_maintainer_approval(self):
+        waiting = {P + "Model.Specializes": "structure aaaa"}
+        output = self.prepare_output(waiting=waiting)
+        self.assertIn("T.json: missing receipt", output)
+        self.assertNotIn("可以提交", output)
+        summary = output.splitlines()[-1]
+        self.assertIn("提交前", summary)
+        self.assertIn("收据", summary)
+        self.assertIn("维护者签批", summary)
+        self.check()
+        self.assertIn("可以提交", self.prepare_output(waiting=waiting))
+        self.assertNotIn("全部通过", self.prepare_output(waiting=None))
+
+    def test_prepare_reports_unavailable_receipt_check(self):
+        (self.root / "lake-manifest.json").unlink()
+        output = self.prepare_output("--check")
+        self.assertIn("lake-manifest.json", output)
+        self.assertIn("--check-receipt-metadata", output)
+        self.assertNotIn("全部通过", output)
+        self.assertNotIn("可以提交", output)
+
+    def test_prepare_explains_how_to_resolve_an_orphan(self):
+        self.check()
+        self.generated.clear()
+        output = self.prepare_output("--check")
+        self.assertIn("T.json: no registered or composed proof", output)
+        self.assertIn("移除失效收据", output)
+        self.assertNotIn("可以提交", output)
 
 
 class ReachedReceiptTests(unittest.TestCase):
