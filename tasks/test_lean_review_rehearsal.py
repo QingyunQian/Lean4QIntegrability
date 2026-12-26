@@ -161,6 +161,51 @@ class RehearsalTests(unittest.TestCase):
             ["tasks/registered.py", "tasks/lean_review/latest.py"],
         )
 
+    def test_independent_checks_and_publishing_do_not_rehearse_a_submission(self):
+        for path in (
+            "tasks/review_admission.py",
+            "tasks/admission_review/model.md",
+            "tasks/admission_review/runner.py",
+            "tasks/check_pr.py",
+            "tasks/merge_gate.py",
+            "tasks/merge_status.py",
+            "tasks/lean_build_scope.py",
+            "tasks/check_relations.py",
+            "tasks/results_site.py",
+            "tasks/status_templates/site.html",
+            "tasks/status_templates/site.toml",
+            "tasks/test_merge_gate.py",
+            "tasks/test_site_pages.js",
+        ):
+            self.write(path)
+        self.commit()
+        self.assertEqual(rehearse_submission.tool_changes(self.base), [])
+        status, printed = self.main("--base", self.base)
+        self.assertEqual(status, 0)
+        self.assertIn("rehearsal skipped", printed)
+
+        # A mixed change still reaches every shared tool, including new files
+        # whose names look like tests or guides but are bound by review_lean.policy.
+        shared = [
+            "tasks/lean_review/audit.md",
+            "tasks/model_review/blind.md",
+            "tasks/criterion_review/audit.md",
+            "tasks/lean_review/test_helper.py",
+            "tasks/lean_review/README-extra.md",
+            "tasks/awaiting.py",
+            "tasks/trusted_keys.toml",
+            "tasks/new_tool.py",
+        ]
+        for path in shared:
+            self.write(path)
+        self.commit()
+        self.assertCountEqual(rehearse_submission.tool_changes(self.base), shared)
+
+    def test_moving_a_tool_to_an_unread_path_still_reaches_the_old_path(self):
+        self.git("mv", "tasks/review_lean.py", "tasks/check_pr.py")
+        self.commit()
+        self.assertEqual(rehearse_submission.tool_changes(self.base), ["tasks/review_lean.py"])
+
     def test_the_tables_of_a_boundary_make_no_entry(self):
         # As in the registry, a `target.py` below `boundaries/` makes no directory the
         # own directory of an entry.

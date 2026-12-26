@@ -68,8 +68,6 @@ UNREAD = ("docs/", "verifier/", ".github/ISSUE_TEMPLATE/", ".github/pull_request
 UNREAD_AT_TOP = (".md", ".i18n.toml", "LICENSE", ".gitignore")
 # In a specification directory: the contribution guide and the generated overview.
 UNREAD_PAGES = ("README", "INDEX")
-# Files under `tasks/` that are no review tool and still need the job: its unit tests.
-TESTS = "tasks/test_"
 # Reviews read the English specification. The translation and the record of the pair
 # belong to the bilingual check.
 TRANSLATION = (".zh.md", ".i18n.toml")
@@ -180,7 +178,6 @@ class Scope:
         self.changed = changes(base)
         # A review tool is defined once, by the rehearsal of a submission.
         self.tools = rehearse_submission.tool_changes(base)
-        self.tests = [p for p in self.changed if p.startswith(TESTS)]
         self.folders = {
             name: folder.relative_to(ROOT).as_posix()
             for name, folder in registry.FOLDERS.items()
@@ -246,11 +243,14 @@ class Scope:
             if inner[0] == "conditions" and len(inner) > 1:
                 return self.of(name, subdomain=inner[1].split(".")[0])
             return self.of(name)
-        # A test, a guide, the task registry, or the directory of a withdrawn entry.
+        # An unrelated task, a test, a guide, the registry or a withdrawn entry.
         return []
 
     def reach_catalog(self, path, parts):
         kind = parts[0]
+        if path == "catalog/relation_reviews/approvals.json":
+            # Only check_relations.py reads these signatures.
+            return []
         if path == LIBRARY:
             # A specification cites a work by its key in backticks.
             if self.library is None:
@@ -401,7 +401,10 @@ class Scope:
     @property
     def needed(self):
         """Whether the job has anything to do: a replay, the rehearsal or its tests."""
-        return bool(self.reasons or self.tools or self.tests)
+        # Match the test suite run by lean-review in status.yml.
+        return bool(self.reasons or self.tools) or any(
+            p.startswith("tasks/test_lean_review") and p.endswith(".py") for p in self.changed
+        )
 
     def describe(self):
         lines = []
