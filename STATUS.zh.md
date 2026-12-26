@@ -11,7 +11,7 @@
 | 对象 | 已登记 | 表述完整 | 已形式化 | 已有证明 | 已验收 |
 | --- | --- | --- | --- | --- | --- |
 | 模型 | 5 | 5 | 3 |  |  |
-| 判据 | 12 | 12 | 8 |  |  |
+| 判据 | 12 | 12 | 9 |  |  |
 | 预期结果 | 195 | 195 | 195 | 195 | 195 |
 | 模型之间的特化 | 9 | 9 | 9 | 9 | 9 |
 | 判据之间的关系 | 22 | 22 | 19 | 19 | 19 |
@@ -36,7 +36,6 @@
 - [对易压缩局域守恒量层级](catalog/criteria/compressed_local_conserved_quantity_hierarchy.zh.md)（`CompressedLocalConservedQuantityHierarchy`）
 - [范围三和四的受限 Reshetikhin 条件](catalog/criteria/constrained_reshetikhin_condition.zh.md)（`ConstrainedReshetikhinCondition`）
 - [无高阶压缩局域守恒量](catalog/criteria/no_higher_compressed_local_charges.zh.md)（`NoHigherCompressedLocalCharges`）
-- [任意多个彼此对易的准局域守恒量](catalog/criteria/quasilocal_hierarchy.zh.md)（`QuasilocalHierarchy`）
 
 ### 待形式化的关系
 
@@ -69,7 +68,7 @@
 | [广义 Reshetikhin 条件](catalog/criteria/generalized_reshetikhin_condition.zh.md) | `GeneralizedReshetikhinCondition` | `periodic` [`GeneralizedReshetikhinCondition.criterion`](Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Basic.lean) |
 | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md) | `LocalConservedQuantityHierarchy` | `periodic` [`LocalConservedQuantityHierarchy.periodic`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean)；`openFree` [`LocalConservedQuantityHierarchy.openFree`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean) |
 | [参数化 Reshetikhin 条件](catalog/criteria/parametrized_reshetikhin_condition.zh.md) | `ParametrizedReshetikhinCondition` | `periodic` [`ParametrizedReshetikhinCondition.criterion`](Lean4QIntegrability/Criteria/ParametrizedReshetikhinCondition/Basic.lean) |
-| [任意多个彼此对易的准局域守恒量](catalog/criteria/quasilocal_hierarchy.zh.md) | `QuasilocalHierarchy` | 待形式化 |
+| [任意多个彼此对易的准局域守恒量](catalog/criteria/quasilocal_hierarchy.zh.md) | `QuasilocalHierarchy` | `periodic` [`QuasilocalHierarchy.periodic`](Lean4QIntegrability/Criteria/QuasilocalHierarchy/Basic.lean)；`openFree` [`QuasilocalHierarchy.openFree`](Lean4QIntegrability/Criteria/QuasilocalHierarchy/Basic.lean) |
 | [双参数正则 R 矩阵](catalog/criteria/regular_two_parameter_r_matrix.zh.md) | `RegularTwoParameterRMatrix` | `periodic` [`RegularTwoParameterRMatrix.criterion`](Lean4QIntegrability/Criteria/RegularTwoParameterRMatrix/Basic.lean) |
 | [Reshetikhin 条件](catalog/criteria/reshetikhin_condition.zh.md) | `ReshetikhinCondition` | `periodic` [`ReshetikhinCondition.criterion`](Lean4QIntegrability/Criteria/ReshetikhinCondition/Basic.lean) |
 | [确切范围为三的局域守恒量](catalog/criteria/three_local_conserved_quantity.zh.md) | `ThreeLocalConservedQuantity` | `periodic` [`ThreeLocalConservedQuantity.criterion`](Lean4QIntegrability/Criteria/ThreeLocalConservedQuantity/Basic.lean) |

@@ -87,7 +87,7 @@ $$
 
 ### [任意多个彼此对易的准局域守恒量](quasilocal_hierarchy.zh.md)
 
-`QuasilocalHierarchy` · 待形式化
+`QuasilocalHierarchy` · Lean 声明：`periodic` [`QuasilocalHierarchy.periodic`](../../Lean4QIntegrability/Criteria/QuasilocalHierarchy/Basic.lean)；`openFree` [`QuasilocalHierarchy.openFree`](../../Lean4QIntegrability/Criteria/QuasilocalHierarchy/Basic.lean)
 
 在边界任意给定的链族上，检验能否找到任意多个彼此对易的守恒量，使它们与恒等算符、能量共同张成的整个实线性空间都能由压缩后的局域算符以统一的指数精度逼近。
 

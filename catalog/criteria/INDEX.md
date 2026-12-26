@@ -87,7 +87,7 @@ $$
 
 ### [Arbitrarily many commuting quasilocal conserved quantities](quasilocal_hierarchy.md)
 
-`QuasilocalHierarchy` · Awaiting formalization
+`QuasilocalHierarchy` · Lean declaration: `periodic` [`QuasilocalHierarchy.periodic`](../../Lean4QIntegrability/Criteria/QuasilocalHierarchy/Basic.lean); `openFree` [`QuasilocalHierarchy.openFree`](../../Lean4QIntegrability/Criteria/QuasilocalHierarchy/Basic.lean)
 
 On a chain family with any fixed boundary, test for arbitrarily many commuting conserved quantities whose entire real span with the identity and energy admits uniform exponential approximation by local operators after compression.
 
