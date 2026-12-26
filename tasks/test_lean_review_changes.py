@@ -42,7 +42,6 @@ def scope(changed, tools=(), library=(), *, work=None, registrations=None):
     made.stated = {}
     made.changed = dict(changed)
     made.tools = list(tools)
-    made.tests = [p for p in made.changed if p.startswith(replay_changed_reviews.TESTS)]
     made.folders = {
         "demo_chain": TARGET,
         "demo_criterion": "tasks/lean_review/targets/demo_criterion",
@@ -222,10 +221,22 @@ class ReachTests(unittest.TestCase):
                 self.assertEqual(self.reached(unknown, "A"), EVERY)
                 self.assertEqual(self.reached(LEDGER + "/cc.json", "A"), EVERY)
 
-    def test_a_test_needs_the_job_and_no_replay(self):
-        found = scope({"tasks/test_lean_review.py": "M"})
-        self.assertEqual(found.selected, [])
-        self.assertTrue(found.needed)
+    def test_only_the_jobs_own_tests_need_it_without_a_replay(self):
+        for path in ("tasks/test_lean_review.py", "tasks/test_lean_review_scope.py"):
+            with self.subTest(path=path):
+                found = scope({path: "M"})
+                self.assertEqual(found.selected, [])
+                self.assertTrue(found.needed)
+        other = {
+            "tasks/test_check_pr.py": "M",
+            "tasks/test_merge_gate.py": "A",
+            "tasks/test_site_pages.js": "D",
+            "catalog/relation_reviews/approvals.json": "M",
+        }
+        self.assertFalse(scope(other).needed)
+        change = {**other, "Lean4QIntegrability/Core/Lattice/Chain.lean": "M"}
+        self.assertEqual(scope(change).selected, [CRITERION])
+        self.assertEqual(self.reached("catalog/relation_reviews/unknown.json"), EVERY)
 
     def test_the_description_names_each_review_and_what_reached_it(self):
         path = TARGET + "/boundaries/openFree/Checks.lean"
