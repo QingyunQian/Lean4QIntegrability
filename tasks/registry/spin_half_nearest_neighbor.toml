@@ -1334,6 +1334,16 @@ summary_zh = '秩一非对称交换给出相互作用范围二。在开链上，
 [[task]]
 model = "SpinHalfNearestNeighbor"
 criterion = "RegularTwoParameterRMatrix"
+condition = "chiralFullRankAxial"
+boundary = "periodic"
+expectation = "holds"
+summary = 'In an oriented frame $J=\begin{pmatrix}x&d&0\\-d&x&0\\0&0&K\end{pmatrix}$ ($d\ne0$), $\mathbf b=(0,0,b)$. With $r=\sqrt{x^2+d^2}$, $\omega=(x+id)/r$, $\Delta=K/r$ and $q^2=\Delta^2-1$, twisting the six-vertex antiparallel weights by $\omega,\omega^{-1}$ keeps the braid Yang–Baxter equation and commutes with $Z_1+Z_2$; dressing by $e^{iubZ_1}\cdots e^{-ivbZ_1}$ gives an entire regular witness matching the bond density at $0$.'
+summary_zh = '在定向标架中 $J=\begin{pmatrix}x&d&0\\-d&x&0\\0&0&K\end{pmatrix}$（$d\ne0$），$\mathbf b=(0,0,b)$。令 $r=\sqrt{x^2+d^2}$、$\omega=(x+id)/r$、$\Delta=K/r$、$q^2=\Delta^2-1$，将六顶点反平行交换权重按 $\omega,\omega^{-1}$ 扭转仍保持 Yang–Baxter 方程且与 $Z_1+Z_2$ 对易；再由 $e^{iubZ_1}\cdots e^{-ivbZ_1}$ 修饰即得 $0$ 处密度匹配键密度的整正则解。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
 condition = "chiralFullRankNonaxial"
 boundary = "periodic"
 expectation = "fails"
@@ -1543,10 +1553,40 @@ url = "https://arxiv.org/html/0707.1995#S2.E2"
 
 [[task]]
 model = "SpinHalfNearestNeighbor"
-criterion = "RegularTwoParameterRMatrix"
-condition = "chiralFullRankAxial"
-boundary = "periodic"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "xyzZeroField"
+boundary = "openFree"
 expectation = "holds"
-summary = 'In an oriented frame $J=\begin{pmatrix}x&d&0\\-d&x&0\\0&0&K\end{pmatrix}$ ($d\ne0$), $\mathbf b=(0,0,b)$. With $r=\sqrt{x^2+d^2}$, $\omega=(x+id)/r$, $\Delta=K/r$ and $q^2=\Delta^2-1$, twisting the six-vertex antiparallel weights by $\omega,\omega^{-1}$ keeps the braid Yang–Baxter equation and commutes with $Z_1+Z_2$; dressing by $e^{iubZ_1}\cdots e^{-ivbZ_1}$ gives an entire regular witness matching the bond density at $0$.'
-summary_zh = '在定向标架中 $J=\begin{pmatrix}x&d&0\\-d&x&0\\0&0&K\end{pmatrix}$（$d\ne0$），$\mathbf b=(0,0,b)$。令 $r=\sqrt{x^2+d^2}$、$\omega=(x+id)/r$、$\Delta=K/r$、$q^2=\Delta^2-1$，将六顶点反平行交换权重按 $\omega,\omega^{-1}$ 扭转仍保持 Yang–Baxter 方程且与 $Z_1+Z_2$ 对易；再由 $e^{iubZ_1}\cdots e^{-ivbZ_1}$ 修饰即得 $0$ 处密度匹配键密度的整正则解。'
+summary = 'In the principal-axis frame, $H_N$ has diagonal exchange $(x,y,t)$ with $x,y\ne0$, $x+y\ne0$, and zero field. The formal-power-series open eight-vertex Sklyanin double-row transfer matrix gives mutually commuting Hermitian charges of exact range $2a+2$ for all $a\ge1$ and $N\ge4a+4$, exceeding the interaction range ($r\le2$).'
+summary_zh = '在主轴标架下，$H_N$ 具有对角交换 $(x,y,t)$（$x,y\ne0$，$x+y\ne0$）且为零场。形式幂级数开链八顶点 Sklyanin 双行转移矩阵给出对所有 $a\ge1$ 及 $N\ge4a+4$ 均成立的两两对易自伴守恒量族，其确切范围为 $2a+2$，严格大于相互作用范围（$r\le2$）。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "xxx"
+boundary = "openFree"
+expectation = "holds"
+summary = 'Choose $Z$ along the uniform field (any axis at zero field), giving isotropic exchange $a(X_jX_{j+1}+Y_jY_{j+1}+Z_jZ_{j+1})$ ($a\ne0$) and field $b_zZ_j$. At $g=0$, the formal-power-series open Sklyanin double-row transfer matrix commutes with total $Z$ spin and yields mutually commuting Hermitian charges of exact range $2k+2$ for all $k\ge1$ and $N\ge4k+4$, exceeding the interaction range ($r\le2$).'
+summary_zh = '沿均匀磁场方向取 $Z$ 轴（零场时任选），得到各向同性交换 $a(X_jX_{j+1}+Y_jY_{j+1}+Z_jZ_{j+1})$（$a\ne0$）与磁场 $b_zZ_j$。在 $g=0$ 处，形式幂级数开链 Sklyanin 双行转移矩阵与总 $Z$ 自旋对易，对所有 $k\ge1$ 及 $N\ge4k+4$ 给出两两对易自伴守恒量族，确切范围为 $2k+2$，大于相互作用范围（$r\le2$）。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "xxzAxialField"
+boundary = "openFree"
+expectation = "holds"
+summary = 'In the physical frame, $H_N$ has uniaxial diagonal exchange $(x,x,t)$ ($x\ne0$) and axial field $b_zZ_j$. At $g=0$, the formal-power-series open Sklyanin double-row transfer matrix commutes with total $Z$ spin, yielding mutually commuting Hermitian charges of exact range $2a+2$ for all $a\ge1$ and $N\ge4a+4$, exceeding the interaction range ($r\le2$).'
+summary_zh = '在物理标架下，$H_N$ 具有单轴对角交换 $(x,x,t)$（$x\ne0$）与轴向场 $b_zZ_j$。在 $g=0$ 处，形式幂级数开链 Sklyanin 双行转移矩阵与总 $Z$ 自旋对易，对所有 $a\ge1$ 及 $N\ge4a+4$ 给出两两对易自伴守恒量族，确切范围为 $2a+2$，大于相互作用范围（$r\le2$）。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "chiralFullRankAxial"
+boundary = "openFree"
+expectation = "holds"
+summary = 'Rotate to the canonical chiral axial-field frame with parameters $(x,d,K,b)$ and $d\ne0$. Let $J=\sqrt{x^2+d^2}$ and $\omega=(x+id)/J$. The site-dependent diagonal unitary $\bigotimes_{j=0}^{N-1}\mathrm{diag}(1,\omega^j)$ maps the axial XXZ open chain $(J,J,K,b)$ to the chiral chain, preserving locality, Hermiticity, and commutation, and transports the open Sklyanin hierarchy of exact ranges $2a+2$ for $a\ge1$ and $N\ge4a+4$.'
+summary_zh = '旋至典范手性轴向场标架 $(x,d,K,b)$（$d\ne0$），记 $J=\sqrt{x^2+d^2}$、$\omega=(x+id)/J$。格点依赖的对角酉变换 $\bigotimes_{j=0}^{N-1}\mathrm{diag}(1,\omega^j)$ 将轴向 XXZ 开链 $(J,J,K,b)$ 映射为手性链，保持局域性、自伴性与对易性，从而将开链 Sklyanin 层级搬运过去，得到 $a\ge1$、$N\ge4a+4$ 处确切范围为 $2a+2$ 的守恒量族。'
 scientific_status = "explicit_witness"

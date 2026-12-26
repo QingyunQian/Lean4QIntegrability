@@ -4,6 +4,14 @@
 
 每次合并后，CI 运行 `python3 tasks/status.py --write`，根据文献库 [references.bib](references.bib) 以及引用它的表述和预期结果生成本页，请勿手工修改。它只供浏览，每篇文献列在引用它所用的键名之下。添加文献见[文献库](README.zh.md)，进度见[当前状态](../../STATUS.zh.md)。
 
+## Alcaraz & Stroganov 2002
+
+`Alcaraz2002` · F. C. Alcaraz、Yu. G. Stroganov. *The Finite Size SU(3) Perk–Schultz Model with Deformation Parameter $q=\exp(2\pi i/3)$*. Journal of Physics A: Mathematical and General 35, 3805–3820 (2002). · [doi:10.1088/0305-4470/35/17/301](https://doi.org/10.1088/0305-4470/35/17/301) · [arXiv:cond-mat/0201354](https://arxiv.org/abs/cond-mat/0201354)
+
+公式和定理的编号依据：arXiv v2。
+
+引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md)
+
 ## Brockmann 等 2013
 
 `Brockmann2013` · Michael Brockmann、Andreas Klümper、Vadim Ohanyan. *Exact description of magnetoelectric effect in the spin-1/2 XXZ chain with Dzyaloshinskii–Moriya interaction*. Physical Review B 87, 054407 (2013). · [doi:10.1103/PhysRevB.87.054407](https://doi.org/10.1103/PhysRevB.87.054407) · [arXiv:1210.7693](https://arxiv.org/abs/1210.7693)
@@ -59,6 +67,14 @@
 
 引用它的表述：[广义 Reshetikhin 条件](../criteria/generalized_reshetikhin_condition.zh.md)
 
+## Fan 等 2026a
+
+`Fan2026a` · Wen-Ming Fan、Kun Hao、Yang-Yang Chen、Xiao-Hui Wang、Kun Zhang、Vladimir Korepin. *Integrability landscape of Motzkin spin chains*. Physical Review B 114, 295124 (2026). · [doi:10.1103/t54v-hs7v](https://doi.org/10.1103/t54v-hs7v) · [arXiv:2612.00796](https://arxiv.org/abs/2612.00796)
+
+公式和定理的编号依据：arXiv v2。
+
+引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md)
+
 ## Fendley 等 2004
 
 `Fendley2004` · Paul Fendley、K. Sengupta、Subir Sachdev. *Competing density-wave orders in a one-dimensional hard-boson model*. Physical Review B 69, 075106 (2004). · [doi:10.1103/PhysRevB.69.075106](https://doi.org/10.1103/PhysRevB.69.075106) · [arXiv:cond-mat/0309438](https://arxiv.org/abs/cond-mat/0309438)
@@ -66,6 +82,22 @@
 公式和定理的编号依据：arXiv v2。
 
 引用它的表述：[相互作用至多跨四个格点的 Rydberg 阻塞链](../models/rydberg_blockade4.zh.md)
+
+## Fireman 等 2002
+
+`Fireman2002` · E. C. Fireman、A. Lima-Santos、W. Utiel. *Bethe Ansatz solution for quantum spin-1 chains with boundary terms*. Nuclear Physics B 626, 435–462 (2002). · [doi:10.1016/S0550-3213(02)00027-5](https://doi.org/10.1016/S0550-3213(02)00027-5) · [arXiv:nlin/0110048](https://arxiv.org/abs/nlin/0110048)
+
+公式和定理的编号依据：arXiv v2。
+
+引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md)
+
+## Freyhult 等 2005
+
+`Freyhult2005` · L. Freyhult、C. Kristjansen、T. Månsson. *Integrable Spin Chains with U(1)$^3$ symmetry and generalized Lunin-Maldacena backgrounds*. Journal of High Energy Physics 2005, 008 (2005). · [doi:10.1088/1126-6708/2005/12/008](https://doi.org/10.1088/1126-6708/2005/12/008) · [arXiv:hep-th/0510221](https://arxiv.org/abs/hep-th/0510221)
+
+公式和定理的编号依据：arXiv v2。
+
+引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md)
 
 ## Grabowski & Mathieu 1995
 
@@ -86,6 +118,14 @@
 引用它的预期结果：
 - [`XXZ` × `zeroField` × `NoHigherLocalCharges`（`openFree`）](https://doi.org/10.1088/0305-4470/29/23/024)
 
+## Hao 等 2023
+
+`Hao2023` · Kun Hao、Olof Salberger、Vladimir Korepin. *Can a spin chain relate combinatorics to number theory?*. Journal of High Energy Physics 2023, 009 (2023). · [doi:10.1007/JHEP08(2023)009](https://doi.org/10.1007/JHEP08(2023)009) · [arXiv:2202.07647](https://arxiv.org/abs/2202.07647)
+
+公式和定理的编号依据：arXiv v2。
+
+引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md)
+
 ## Hokkyo 2025
 
 `Hokkyo2025` · Akihiro Hokkyo. *Rigorous Test for Quantum Integrability and Nonintegrability*. arXiv:2501.18400 (2025). · [arXiv:2501.18400](https://arxiv.org/abs/2501.18400)
@@ -100,6 +140,14 @@
 - [`SpinHalfNearestNeighbor` × `rankTwoDifferentKernels` × `NoHigherLocalCharges`（`periodic`），第 II.2 节定理 1 和 2](https://arxiv.org/html/2501.18400v3#S2)
 - [`SpinHalfNearestNeighbor` × `rankTwoDifferentKernels` × `LocalConservedQuantityHierarchy`（`periodic`），第 II.2 节定理 1 和 2](https://arxiv.org/html/2501.18400v3#S2)
 
+## Hokkyo 等 2025a
+
+`Hokkyo2025a` · Akihiro Hokkyo、Mizuki Yamaguchi、Yuuya Chiba. *Absence of nontrivial local conserved quantities in the spin-1 bilinear-biquadratic chain and its anisotropic extensions*. Physical Review Research 7, 043297 (2025). · [doi:10.1103/vjtq-sz21](https://doi.org/10.1103/vjtq-sz21) · [arXiv:2411.04945](https://arxiv.org/abs/2411.04945)
+
+公式和定理的编号依据：arXiv v4。
+
+引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md)
+
 ## Hokkyo 2026
 
 `Hokkyo2026` · Akihiro Hokkyo. *Integrability from a single conservation law in quantum spin chains*. Physical Review B 114, 055108 (2026). · [doi:10.1103/y66t-t8zw](https://doi.org/10.1103/y66t-t8zw) · [arXiv:2508.20713](https://arxiv.org/abs/2508.20713)
@@ -110,6 +158,14 @@
 
 引用它的预期结果：
 - [`SpinHalfNearestNeighbor` × `chiralFullRankAxial` × `LocalConservedQuantityHierarchy`（`periodic`），第 II 节定理 1 和推论 2](https://arxiv.org/html/2508.20713v5#S2)
+
+## Honecker & von Gehlen 1995
+
+`Honecker1995` · A. Honecker、G. von Gehlen. *Excitation Spectrum and Correlation Functions of the $Z_3$-Chiral Potts Quantum Spin Chain*. Nuclear Physics B 435, 505–525 (1995). · [doi:10.1016/0550-3213(94)00472-Q](https://doi.org/10.1016/0550-3213(94)00472-Q) · [arXiv:hep-th/9409170](https://arxiv.org/abs/hep-th/9409170)
+
+公式和定理的编号依据：arXiv v1。
+
+引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md)
 
 ## Ilievski 等 2016
 
@@ -131,6 +187,14 @@
 - [`SpinHalfNearestNeighbor` × `xxzAxialField` × `RegularTwoParameterRMatrix`（`periodic`），体相六顶点权重与 Yang–Baxter 方程，式 (2.2)–(2.4)](https://arxiv.org/html/0707.1995#S2.E2)
 - [`XXZ` × `zeroField` × `RegularTwoParameterRMatrix`（`periodic`），体相六顶点权重与 Yang–Baxter 方程，式 (2.2)–(2.4)](https://arxiv.org/html/0707.1995#S2.E2)
 
+## Klümper 等 1995
+
+`Klumper1995` · A. Klümper、S. I. Matveenko、J. Zittartz. *Exact solution of new integrable nineteen-vertex models and quantum spin-1 chains*. Zeitschrift für Physik B 96, 401–407 (1995). · [doi:10.1007/BF01313063](https://doi.org/10.1007/BF01313063) · [arXiv:cond-mat/9409116](https://arxiv.org/abs/cond-mat/9409116)
+
+公式和定理的编号依据：arXiv v1。
+
+引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md)
+
 ## Kulish & Sklyanin 1982
 
 `Kulish1982` · P. P. Kulish、E. K. Sklyanin. *Quantum spectral transform method. Recent developments*. Integrable Quantum Field Theories (1982). · [doi:10.1007/3-540-11190-5_8](https://doi.org/10.1007/3-540-11190-5_8)
@@ -147,6 +211,30 @@
 
 引用它的表述：[参数化 Reshetikhin 条件](../criteria/parametrized_reshetikhin_condition.zh.md) · [双参数正则 R 矩阵](../criteria/regular_two_parameter_r_matrix.zh.md)
 
+## Maassarani 1998
+
+`Maassarani1998` · Z. Maassarani. *The XXC Models*. Physics Letters A 244, 160–164 (1998). · [doi:10.1016/S0375-9601(98)00322-3](https://doi.org/10.1016/S0375-9601(98)00322-3) · [arXiv:solv-int/9712008](https://arxiv.org/abs/solv-int/9712008)
+
+公式和定理的编号依据：arXiv v1。
+
+引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md)
+
+## Mikeska & Kolezhuk 2004
+
+`Mikeska2004` · Hans-Jürgen Mikeska、Alexei K. Kolezhuk. *One-Dimensional Magnetism*. Quantum Magnetism (2004). · [doi:10.1007/BFb0119591](https://doi.org/10.1007/BFb0119591)
+
+公式和定理的编号依据：正式发表版。
+
+引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md)
+
+## Nepomechie & Pimenta 2016
+
+`Nepomechie2016` · Rafael I. Nepomechie、Rodrigo A. Pimenta. *Universal Bethe ansatz solution for the Temperley–Lieb spin chain*. Nuclear Physics B 910, 910–928 (2016). · [doi:10.1016/j.nuclphysb.2016.04.045](https://doi.org/10.1016/j.nuclphysb.2016.04.045) · [arXiv:1601.04378](https://arxiv.org/abs/1601.04378)
+
+公式和定理的编号依据：arXiv v2。
+
+引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md)
+
 ## Nozawa & Fukai 2020
 
 `Nozawa2020` · Yuji Nozawa、Kouhei Fukai. *Explicit Construction of Local Conserved Quantities in the XYZ Spin-1/2 Chain*. Physical Review Letters 125, 090602 (2020). · [doi:10.1103/PhysRevLett.125.090602](https://doi.org/10.1103/PhysRevLett.125.090602) · [arXiv:2003.02856](https://arxiv.org/abs/2003.02856)
@@ -159,6 +247,14 @@
 - [`SpinHalfNearestNeighbor` × `xxx` × `LocalConservedQuantityHierarchy`（`periodic`），式 (15)–(20) 及关于 XXZ 链磁场的讨论](https://arxiv.org/html/2003.02856v3)
 - [`SpinHalfNearestNeighbor` × `xxzAxialField` × `LocalConservedQuantityHierarchy`（`periodic`），式 (15)–(20) 及关于 XXZ 链磁场的讨论](https://arxiv.org/html/2003.02856v3)
 - [`SpinHalfNearestNeighbor` × `xyzZeroField` × `LocalConservedQuantityHierarchy`（`periodic`），式 (15)–(20)](https://arxiv.org/html/2003.02856v3)
+
+## O'Brien & Fendley 2020
+
+`OBrien2020` · Edward O'Brien、Paul Fendley. *Self-dual $S_3$-invariant quantum chains*. SciPost Physics 9, 088 (2020). · [doi:10.21468/SciPostPhys.9.6.088](https://doi.org/10.21468/SciPostPhys.9.6.088) · [arXiv:1912.09464](https://arxiv.org/abs/1912.09464)
+
+公式和定理的编号依据：arXiv v3。
+
+引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md)
 
 ## Sanatani 等 2026
 
@@ -196,6 +292,14 @@
 - [`SpinHalfNearestNeighbor` × `xyzNonzeroField` × `NoHigherLocalCharges`（`periodic`），第 II 节定理 1 和第 V.6 节](https://arxiv.org/html/2411.02163v1#S2)
 - [`SpinHalfNearestNeighbor` × `xyzNonzeroField` × `LocalConservedQuantityHierarchy`（`periodic`），第 II 节定理 1 和第 V.6 节](https://arxiv.org/html/2411.02163v1#S2)
 
+## Sengoku & Watanabe 2026
+
+`Sengoku2026` · Shunsuke Sengoku、Haruki Watanabe. *Absence of nontrivial local conserved quantities in a class of U(1)-symmetric spin-1 chains*. arXiv:2608.17548 (2026). · [arXiv:2608.17548](https://arxiv.org/abs/2608.17548)
+
+公式和定理的编号依据：arXiv v1。
+
+引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md)
+
 ## Shiraishi & Sanatani 2026
 
 `Shiraishi2026` · Naoto Shiraishi、Mizuki Sanatani. *Dichotomy theorem separating complete integrability and nonintegrability of isotropic spin chains*. Physical Review B 113, L241111 (2026). · [doi:10.1103/lcn4-tbcm](https://doi.org/10.1103/lcn4-tbcm) · [arXiv:2504.14315](https://arxiv.org/abs/2504.14315)
@@ -203,6 +307,38 @@
 公式和定理的编号依据：arXiv v4。
 
 引用它的表述：[无超出相互作用范围的局域守恒量](../criteria/no_higher_local_charges.zh.md) · [确切范围为三的局域守恒量](../criteria/three_local_conserved_quantity.zh.md)
+
+## Thomaz & Corrêa Silva 2016
+
+`Thomaz2016` · M. T. Thomaz、E. V. Corrêa Silva. *Comparison of the ferromagnetic Blume–Emery–Griffiths model and the AF spin-1 longitudinal Ising model at low temperature*. Journal of Magnetism and Magnetic Materials 401, 633–646 (2016). · [doi:10.1016/j.jmmm.2015.10.071](https://doi.org/10.1016/j.jmmm.2015.10.071) · [arXiv:1508.01245](https://arxiv.org/abs/1508.01245)
+
+公式和定理的编号依据：arXiv v1。
+
+引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md)
+
+## Watanabe 等 2024
+
+`Watanabe2024` · Haruki Watanabe、Hosho Katsura、Jong Yeon Lee. *Critical Spontaneous Breaking of U(1) Symmetry at Zero Temperature in One Dimension*. Physical Review Letters 133, 176001 (2024). · [doi:10.1103/PhysRevLett.133.176001](https://doi.org/10.1103/PhysRevLett.133.176001) · [arXiv:2310.16881](https://arxiv.org/abs/2310.16881)
+
+公式和定理的编号依据：arXiv v2。
+
+引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md)
+
+## Yang 等 2009
+
+`Yang2009` · Zhi-Hua Yang、Li-Ping Yang、Hai-Na Wu、Jianhui Dai、Tao Xiang. *Exact solutions of a class of $S=1$ quantum Ising spin models*. Physical Review B 79, 214427 (2009). · [doi:10.1103/PhysRevB.79.214427](https://doi.org/10.1103/PhysRevB.79.214427) · [arXiv:0811.2275](https://arxiv.org/abs/0811.2275)
+
+公式和定理的编号依据：arXiv v2。
+
+引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md)
+
+## Zhang 等 2023
+
+`Zhang2023` · Wen-Yi Zhang、Ya-Nan Wang、Dongchang Liu、Jie Ren、Jia Li、Ning Wu、Andrzej M. Oleś、Wen-Long You. *Quantum many-body scars in spin-1 Kitaev chain with uniaxial single-ion anisotropy*. Physical Review B 108, 104411 (2023). · [doi:10.1103/PhysRevB.108.104411](https://doi.org/10.1103/PhysRevB.108.104411) · [arXiv:2306.00690](https://arxiv.org/abs/2306.00690)
+
+公式和定理的编号依据：arXiv v2。
+
+引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md)
 
 ## Žnidarič 等 2008
 

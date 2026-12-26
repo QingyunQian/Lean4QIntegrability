@@ -1,0 +1,29 @@
+{
+  "target": "SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_openFree_xxx",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "bb81c7c703de66b94438f949774258f1f204c6c96f5a6e0c9c041ede3cdbb1e2",
+  "proof_sha256": "b1cd6e8821a997c77f998b05f2cb4f921eccab80a97a653c95b5eed6150ccbea",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 252.23,
+  "boundary": "openFree",
+  "condition": "xxx",
+  "criterion": "LocalConservedQuantityHierarchy",
+  "expectation": "holds",
+  "model": "SpinHalfNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.OpenFree",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.openFree.xxx",
+  "proof_module": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.OpenInteracting",
+  "proof": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.openFreeXXX",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

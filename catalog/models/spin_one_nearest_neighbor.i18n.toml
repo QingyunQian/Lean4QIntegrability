@@ -15,32 +15,36 @@ en = "7a5150df583837dc372d853555e10daac58d0f6dc71c6f268f94fb7b3e3bd82e"
 zh = "aebd1c38b8c3f0aa861b5f061ebb9e4b28e0cdc0eb86982143884278f265e756"
 
 ["/uniform-nearest-neighbor-spin-1-chain/parameters-and-subdomains"]
-en = "ad8fd8169246f7390133fdafc6ba2d4082df8b9dab51455a814df81b8122e4a4"
-zh = "f635356e26468fcaaff76d22324d9bebf867da28ff7284aa2291471e28451f56"
+en = "6c602e81ba450ba108eedf64e9a6528069c2a3a4bf30849c066e054c412a23d7"
+zh = "35ab16334e0dd03491f66483b67e98db6152dabac669b47234caaeceb4b8bdd6"
 
 ["/uniform-nearest-neighbor-spin-1-chain/test-cases"]
 en = "dd359c72a4f43aa92e1e301c0d5e77e2a28874b3561650e14e1dd6e5bfcd82ff"
 zh = "62ad1d62e9550b2f1d3830df10cad66add0d62d17b1686ec1c172bdf5e9972df"
 
 ["/uniform-nearest-neighbor-spin-1-chain/standard-forms"]
-en = "6b0e12a8151b423b74e902a261d19018dfe1f5f6db6c4b2c8a031daa39de7116"
-zh = "91b561e7e3e58e45199b624b68693c9ca70690f86680118704692731118271dd"
+en = "72847e20c5c0bbe81e1aff682d38797105fc397c29f3d872a4a5ff0fb58f8bd3"
+zh = "784638fe1ee7e812757cca87d2aa3de123bb6f810a17864a6dc0334b58006e43"
+
+["/uniform-nearest-neighbor-spin-1-chain/known-symmetries-and-conserved-quantities"]
+en = "5b9f158d3dbee2ec04f00a000011384a0dbdb3cd3bf03a389e06fcb6c94e7f77"
+zh = "cf161a3c84d11b107889ef6a72aa8bb92ddb0129ae4f61f300794186e5d8c5b2"
 
 ["/uniform-nearest-neighbor-spin-1-chain/equivalences-and-related-models"]
-en = "2e7bcbbd7b71708e7de3d1db0dff2690c17f1ab52ed0213069733d850b3386a5"
-zh = "135b8d5054ae0690fab5b198a63c353b40f2835f050452402512031add8bc50c"
+en = "0affa0a248062cd2637ed138aacf7e1a43b0dd28fac86142ad782c17aa70635f"
+zh = "945248e496fddc26037f82ab5bf4a9e778b7016b318f4279996d0ee2b4106c2f"
 
 ["/uniform-nearest-neighbor-spin-1-chain/sources-and-rationale"]
-en = "fd8993c098762031ab3f20a5d25a82e9457fe88a1aad849c9c169802b73e3576"
-zh = "a286ea533ff80fef86e7bfbe45ce0e1c7fc3c8d1f76acb3ad111012490e8ebc5"
+en = "8cb9183412d76fe4ef0da51fb2101efb7521dd68544a55cbb649172d294d8941"
+zh = "c0ffb19a231d97e8a2fba28239f3e6f6450b1540ee8c6fa9d93e35bdda5f855e"
 
 ["/uniform-nearest-neighbor-spin-1-chain/sources-and-rationale/boundary-periodic"]
-en = "50069f63ae162144ba8aa232b103f14ed5922c2b796f7c5cec2b68888e037113"
-zh = "e4d6beef249e17e6b66e3d9e6b99feb5142625e6bc184de755ac19b39fd054b5"
+en = "76379aa927f56c7d5ff46fc5409aade93e71304537594229d2ed1487b7ddc663"
+zh = "bb6c9510b618ee216d06741ea924c3f370bdd39fd27518acfd54d4db9d1f9c01"
 
 ["/uniform-nearest-neighbor-spin-1-chain/sources-and-rationale/boundary-openfree"]
-en = "af6a5244b257664ce7d343bbbdfed7dfd2638325b892d66bd7284f7a3dccff37"
-zh = "fde3ee72e87df84c33a1fe0da092d0e50e5dd8f3a50a78e32b5de7cb4c464f37"
+en = "e833a8cec81d31014f2e5459d866809e3e23bf3c6980654e7ebab2ca59b262bb"
+zh = "23fda5e27b41a5c7b02507a492bb6d545335da5175cd495e920d9a80c3eba5ca"
 
 ["/uniform-nearest-neighbor-spin-1-chain/lean-correspondence"]
 en = "fa9f61c29e237e0f840eb46f48b1d48bbb7a48d8c5a78acefc872f20c21fb398"

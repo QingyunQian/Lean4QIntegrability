@@ -9,6 +9,7 @@ they hold whichever entries are registered.
 import contextlib
 import io
 import json
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -41,7 +42,6 @@ def scope(changed, tools=(), library=(), *, work=None, registrations=None):
     made.stated = {}
     made.changed = dict(changed)
     made.tools = list(tools)
-    made.tests = [p for p in made.changed if p.startswith(replay_changed_reviews.TESTS)]
     made.folders = {
         "demo_chain": TARGET,
         "demo_criterion": "tasks/lean_review/targets/demo_criterion",
@@ -92,6 +92,9 @@ class ReachTests(unittest.TestCase):
             "catalog/references/INDEX.md",
             # The receipt of a proof. A submission of one once replayed every review.
             "catalog/results/DemoChain_DemoCriterion_periodic.json",
+            "catalog/core_reviews/415/review.md",
+            "catalog/core_reviews/415/review.json",
+            "catalog/core_reviews/415/human.json",
             "Lean4QIntegrability/Results/DemoChain/DemoCriterion.lean",
             # A model that has no formalization yet, with its upstream receipt.
             "catalog/models/other_chain.md",
@@ -101,6 +104,8 @@ class ReachTests(unittest.TestCase):
             "catalog/models/demo_chain.i18n.toml",
             "catalog/criteria/demo_criterion.zh.md",
             "catalog/reviews/other_chain.json",
+            "catalog/admissions/models/demo_chain.md",
+            "catalog/admissions/criteria/demo_criterion.human.json",
             # The propositions of the tasks import the models, and no model imports them.
             "Lean4QIntegrability.lean",
             "Lean4QIntegrability/Tasks/DemoChain_DemoCriterion_periodic.lean",
@@ -216,10 +221,22 @@ class ReachTests(unittest.TestCase):
                 self.assertEqual(self.reached(unknown, "A"), EVERY)
                 self.assertEqual(self.reached(LEDGER + "/cc.json", "A"), EVERY)
 
-    def test_a_test_needs_the_job_and_no_replay(self):
-        found = scope({"tasks/test_lean_review.py": "M"})
-        self.assertEqual(found.selected, [])
-        self.assertTrue(found.needed)
+    def test_only_the_jobs_own_tests_need_it_without_a_replay(self):
+        for path in ("tasks/test_lean_review.py", "tasks/test_lean_review_scope.py"):
+            with self.subTest(path=path):
+                found = scope({path: "M"})
+                self.assertEqual(found.selected, [])
+                self.assertTrue(found.needed)
+        other = {
+            "tasks/test_check_pr.py": "M",
+            "tasks/test_merge_gate.py": "A",
+            "tasks/test_site_pages.js": "D",
+            "catalog/relation_reviews/approvals.json": "M",
+        }
+        self.assertFalse(scope(other).needed)
+        change = {**other, "Lean4QIntegrability/Core/Lattice/Chain.lean": "M"}
+        self.assertEqual(scope(change).selected, [CRITERION])
+        self.assertEqual(self.reached("catalog/relation_reviews/unknown.json"), EVERY)
 
     def test_the_description_names_each_review_and_what_reached_it(self):
         path = TARGET + "/boundaries/openFree/Checks.lean"
@@ -462,7 +479,11 @@ class ReplayTests(unittest.TestCase):
             )
             (folder / "report.json").write_text(json.dumps({"payload": {"verdict": {}}}))
 
-    def replay(self, changed, decisions):
+    def replay(self, changed, decisions, waiting=None, absent=None):
+        """Replay with these outcomes. One that is an exception is raised by the review.
+
+        `absent` is the receipt of the model, when it is not on file.
+        """
         import review_lean
         from lean_review import conditions
 
@@ -470,20 +491,28 @@ class ReplayTests(unittest.TestCase):
         found.work = self.work
         calls = []
 
+        def outcome(registration):
+            decision = decisions[registration]
+            if isinstance(decision, Exception):
+                raise decision
+            return decision
+
         def boundary(name, boundary, work, key, base, seen):
             calls.append(((name, boundary, None), key, base, set(seen)))
-            return decisions[(name, boundary, None)]
+            return outcome((name, boundary, None))
 
         def subdomain(name, subdomain, work, key, seen):
             calls.append(((name, None, subdomain), key, None, set(seen)))
-            return decisions[(name, None, subdomain)]
+            return outcome((name, None, subdomain))
 
         with (
             patch.object(review_lean, "command") as command,
             patch.object(review_lean, "review_target", boundary),
             patch.object(conditions, "review", subdomain),
+            patch.object(replay_changed_reviews, "missing_receipt", lambda scope, name: absent),
+            contextlib.redirect_stdout(io.StringIO()),
         ):
-            status = replay_changed_reviews.replay(found)
+            status = replay_changed_reviews.replay(found, None, waiting)
         command.assert_called_once_with(["lake", "build", "--wfail"])
         return status, calls
 
@@ -547,6 +576,230 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(self.replay(changed, done)[0], 0)
         self.assertEqual(self.replay(changed, {**done, OPEN: "human"})[0], 2)
         self.assertEqual(self.replay(changed, {**done, OPEN: "human", NONZERO: "revise"})[0], 1)
+
+
+    def test_a_review_that_only_a_maintainer_can_complete_waits(self):
+        from awaiting import Stale, Unapproved, Unsigned
+        from lean_review import checks
+
+        changed = {"catalog/models/demo_chain.md": "M"}
+        done = {PERIODIC: "pass", OPEN: "units_approved", NONZERO: "pass"}
+
+        def replay(decisions, changed=changed):
+            waiting = []
+            status, calls = self.replay(changed, {**done, **decisions}, waiting)
+            # A review that does not pass never ends the replay of the others.
+            self.assertEqual([c[0] for c in calls], CHAIN)
+            return status, waiting
+
+        def waits(item, reason):
+            return [{"item": item, "reason": reason}]
+
+        self.assertEqual(replay({}), (0, []))
+        # A sound report whose verdict asks for a person waits for the approval.
+        self.assertEqual(replay({OPEN: "human"}), (0, waits("demo_chain/openFree", "approval")))
+        # The page changed, so the report that was signed for it no longer covers it.
+        stale = ValueError("Stale report: the frozen stages now give another report")
+        self.assertEqual(replay({PERIODIC: stale}), (0, waits("demo_chain/periodic", "stale")))
+        self.assertEqual(
+            replay({NONZERO: stale}), (0, waits("demo_chain/conditions/nonzero", "stale"))
+        )
+        # It waits as well when a maintainer pushed the report to the branch of the
+        # pull request: it carries a trusted signature, and only a maintainer signs again.
+        pushed = {**changed, REPORTS + "/demo_chain/periodic/report.json": "A"}
+        self.assertEqual(
+            replay({PERIODIC: stale}, pushed), (0, waits("demo_chain/periodic", "stale"))
+        )
+        for message in ("Stale stage: demo_chain-upstream", "Lean 复核章节或公共目录已变化：demo_chain",
+                        "Stale or unrelated response: reference",
+                        "Criterion crosswalk was issued against a different base declaration"):  # fmt: skip
+            with self.subTest(message=message):
+                self.assertEqual(
+                    replay({PERIODIC: ValueError(message)}),
+                    (0, waits("demo_chain/periodic", "stale")),
+                )
+        # A review that lacks a signed stage has not been issued, or not to the end,
+        # as after the reference was frozen and the author stated it.
+        for message in ("Missing signed stage: demo_chain-upstream. catalog/... does not hold it",
+                        "Missing independent review: reference", "Missing signed stage: report"):  # fmt: skip
+            with self.subTest(message=message):
+                self.assertEqual(
+                    replay({OPEN: ValueError(message)}, pushed),
+                    (0, waits("demo_chain/openFree", "unsigned")),
+                )
+        # An approval that was signed for another report is given again.
+        for message in ("Human decision does not apply to this report",
+                        "The approval is missing from approved_units/. Commit it with the report"):  # fmt: skip
+            with self.subTest(message=message):
+                self.assertEqual(
+                    replay({OPEN: ValueError(message)}),
+                    (0, waits("demo_chain/openFree", "approval")),
+                )
+        # The receipt of the model or the criterion says of itself why it waits.
+        for error, why in ((Unsigned("no receipt"), "unsigned"), (Stale("expired"), "stale"),
+                           (Unapproved("no decision"), "approval")):  # fmt: skip
+            with self.subTest(why=why):
+                self.assertEqual(
+                    replay({NONZERO: error}), (0, waits("demo_chain/conditions/nonzero", why))
+                )
+        # What is left to the author fails: a verdict that asks for a change, a proof
+        # that is missing, a check file that does not state the reference.
+        self.assertEqual(replay({OPEN: "revise"}), (1, []))
+        self.assertEqual(replay({OPEN: "needs_proof"}), (2, []))
+        self.assertEqual(replay({OPEN: "needs_proof", NONZERO: "revise"}), (1, []))
+        self.assertEqual(replay({OPEN: checks.AuthorAction("state the reference")}), (1, []))
+        # One that waits beside one that fails is still recorded.
+        self.assertEqual(
+            replay({PERIODIC: "human", OPEN: "revise"}),
+            (1, waits("demo_chain/periodic", "approval")),
+        )
+        # Without a list to fill, the first error ends the replay, as before.
+        with self.assertRaisesRegex(ValueError, "Stale report"):
+            self.replay(changed, {**done, PERIODIC: stale})
+
+    def test_an_error_that_is_not_known_to_wait_fails(self):
+        changed = {"catalog/models/demo_chain.md": "M"}
+        done = {PERIODIC: "pass", OPEN: "units_approved", NONZERO: "pass"}
+        empty = replay_changed_reviews.report_folder(self.work, OPEN)
+        for file in empty.iterdir():
+            file.unlink()
+        errors = {
+            # A command that failed is reported with `require`, so a proof that Lean
+            # rejects arrives as ValueError with the output of Lean.
+            "Lean rejects a proof": ValueError("Checks.lean:12:4: error: unsolved goals"),
+            "a table of the target cannot be read": ValueError(
+                "demo_chain/openFree: the tables name no BLIND_CONTROL"
+            ),
+            "a file without a trusted signature": ValueError("签名无效"),
+            "a file that is no JSON": json.JSONDecodeError("Expecting value", "", 0),
+            "a file that is not there": FileNotFoundError("proof_plan.json"),
+            "the archived driver failed": subprocess.CalledProcessError(1, ["python3", "driver.py"]),
+            "a fault of the tools": KeyError("payload"),
+        }
+        # Neither a report that the change left alone nor an empty folder excuses them.
+        for registration in (PERIODIC, OPEN):
+            for name, error in errors.items():
+                with self.subTest(name=name, registration=registration):
+                    waiting = []
+                    status, _ = self.replay(changed, {**done, registration: error}, waiting)
+                    self.assertEqual((status, waiting), (1, []))
+
+    def test_the_replay_still_raises_the_messages_that_wait(self):
+        """The messages are read from files that every signed report binds."""
+        import awaiting
+
+        raised = "".join(
+            Path(replay_changed_reviews.__file__).with_name("lean_review").joinpath(name).read_text()
+            for name in ("pipeline.py", "units.py", "crosswalk.py")
+        )
+        for begins in (*awaiting.MISSING, *awaiting.OUTDATED, *awaiting.UNDECIDED):
+            with self.subTest(begins=begins):
+                self.assertIn(begins, raised)
+
+    def test_a_model_without_a_receipt_waits_and_is_not_replayed(self):
+        """The replay would read the receipt before it checks it, and end on a missing file."""
+        receipt = "catalog/reviews/demo_chain.json"
+        changed = {"catalog/models/demo_chain.md": "A"}
+        done = {PERIODIC: "pass", OPEN: "pass", NONZERO: "pass"}
+        waiting = []
+        status, calls = self.replay(changed, done, waiting, absent=receipt)
+        self.assertEqual((status, calls), (0, []))
+        self.assertEqual(
+            waiting,
+            [
+                {"item": item, "reason": "unsigned"}
+                for item in ("demo_chain/periodic", "demo_chain/openFree", "demo_chain/conditions/nonzero")
+            ],
+        )
+        # A receipt that the change removes was issued: the author restores it.
+        waiting = []
+        status, _ = self.replay({**changed, receipt: "D"}, done, waiting, absent=receipt)
+        self.assertEqual((status, waiting), (1, []))
+        # Without a list to fill the replay runs as before, and ends on the missing file.
+        missing = FileNotFoundError(receipt)
+        with self.assertRaises(FileNotFoundError):
+            self.replay(changed, {**done, PERIODIC: missing}, absent=receipt)
+
+    def test_the_receipt_of_a_model_is_looked_for_where_the_replay_reads_it(self):
+        found = scope({})
+        self.assertEqual(
+            replay_changed_reviews.missing_receipt(found, "demo_chain"),
+            "catalog/reviews/demo_chain.json",
+        )
+        # A criterion says of itself that it has no receipt.
+        self.assertIsNone(replay_changed_reviews.missing_receipt(found, "demo_criterion"))
+        evidence = Path(replay_changed_reviews.__file__).with_name("lean_review") / "evidence.py"
+        self.assertIn('ROOT / "catalog/reviews" / (name + ".json")', evidence.read_text())
+        on_file = sorted(
+            path.stem
+            for path in (replay_changed_reviews.ROOT / "catalog/reviews").glob("*.json")
+            if not path.name.endswith(".human.json")
+        )
+        for name in on_file[:1]:
+            found.category = {name: "models"}
+            self.assertIsNone(replay_changed_reviews.missing_receipt(found, name))
+
+    def test_a_signed_file_that_the_change_removes_does_not_wait(self):
+        page = {"catalog/models/demo_chain.md": "M"}
+        done = {PERIODIC: "pass", OPEN: "pass", NONZERO: "pass", CRITERION: "pass"}
+        missing = ValueError("Missing signed stage: report")
+        for removed in (
+            REPORTS + "/demo_chain/openFree/report.json",
+            REPORTS + "/demo_chain/openFree/reference.json",
+            "catalog/reviews/demo_chain.json",
+            "catalog/reviews/demo_chain.human.json",
+        ):
+            with self.subTest(removed=removed):
+                waiting = []
+                status, _ = self.replay({**page, removed: "D"}, {**done, OPEN: missing}, waiting)
+                self.assertEqual((status, waiting), (1, []))
+        # The file of another review, or one that the change adds or edits, is no reason.
+        for path, letter in (
+            (REPORTS + "/demo_chain/periodic/report.json", "D"),
+            (REPORTS + "/demo_chain/openFree/report.json", "A"),
+            (REPORTS + "/demo_chain/openFree/report.json", "M"),
+            ("catalog/criterion_reviews/demo_criterion.json", "D"),
+        ):
+            with self.subTest(path=path, letter=letter):
+                waiting = []
+                status, _ = self.replay({**page, path: letter}, {**done, OPEN: missing}, waiting)
+                self.assertEqual(
+                    (status, waiting), (0, [{"item": "demo_chain/openFree", "reason": "unsigned"}])
+                )
+        # The folder of a subdomain is its own.
+        waiting = []
+        removed = REPORTS + "/demo_chain/conditions/nonzero/report.json"
+        status, _ = self.replay({**page, removed: "D"}, {**done, NONZERO: missing}, waiting)
+        self.assertEqual((status, waiting), (1, []))
+
+    def test_an_approval_beside_a_verdict_that_asks_for_a_change_does_not_wait(self):
+        """The replay refuses it in the words of an approval that was signed for another report."""
+        changed = {"catalog/models/demo_chain.md": "M"}
+        done = {PERIODIC: "pass", OPEN: "pass", NONZERO: "pass"}
+        refused = ValueError("Human decision does not apply to this report")
+        report = replay_changed_reviews.report_folder(self.work, OPEN) / "report.json"
+        for verdict, expected in (
+            ("human", (0, [{"item": "demo_chain/openFree", "reason": "approval"}])),
+            ("pass", (0, [{"item": "demo_chain/openFree", "reason": "approval"}])),
+            ("revise", (1, [])),
+            ("needs_proof", (1, [])),
+        ):
+            with self.subTest(verdict=verdict):
+                report.write_text(json.dumps({"payload": {"verdict": verdict}}))
+                waiting = []
+                status, _ = self.replay(changed, {**done, OPEN: refused}, waiting)
+                self.assertEqual((status, waiting), expected)
+        # A stale report is issued again whatever it said, and a report that cannot
+        # be read here was read by the replay.
+        report.write_text(json.dumps({"payload": {"verdict": "revise"}}))
+        waiting = []
+        stale = ValueError("Stale report: the frozen stages now give another report")
+        status, _ = self.replay(changed, {**done, OPEN: stale}, waiting)
+        self.assertEqual((status, waiting), (0, [{"item": "demo_chain/openFree", "reason": "stale"}]))
+        report.write_text("{")
+        waiting = []
+        status, _ = self.replay(changed, {**done, OPEN: refused}, waiting)
+        self.assertEqual((status, waiting), (0, [{"item": "demo_chain/openFree", "reason": "approval"}]))
 
 
 class CommandTests(unittest.TestCase):
@@ -619,6 +872,55 @@ class CommandTests(unittest.TestCase):
             self.assertEqual(replay_changed_reviews.main(), 0)
         self.assertEqual(measured, ["verified"])
         self.assertEqual(replay.call_args.args[1], "before")
+
+    def test_a_pull_request_records_what_waits_whatever_the_change_reaches(self):
+        import review_lean
+
+        keys = {"LEAN_REVIEW_PUBLIC_KEY": "ssh-ed25519 AAAA", "LEAN_HUMAN_PUBLIC_KEY": "ssh-ed25519 BBBB"}
+        row = {"item": "demo_chain/periodic", "reason": "approval"}
+
+        def replay(found, base, waiting):
+            waiting.append(row)
+            return 0
+
+        def run(planned):
+            with TemporaryDirectory() as tmp:
+                output = Path(tmp) / "output"
+                with (
+                    patch.dict("os.environ", keys),
+                    patch.object(replay_changed_reviews, "plan", lambda base: planned),
+                    patch.object(replay_changed_reviews, "replay", replay),
+                    patch.object(replay_changed_reviews.subprocess, "call", return_value=5) as call,
+                    patch.object(review_lean, "command") as command,
+                ):
+                    status, _ = self.main("--base", "base", "--awaiting", str(output))
+                written = output.read_text() if output.exists() else None
+            return status, written, call, command
+
+        one = "awaiting=" + json.dumps([row], separators=(",", ":")) + "\n"
+        status, written, call, command = run((scope({"catalog/models/demo_chain.md": "M"}), None))
+        self.assertEqual((status, written), (0, one))
+        call.assert_not_called()
+        command.assert_not_called()
+        # A change of the toolchain reaches every review. They are still replayed one
+        # at a time, after the two checks that `review_lean.py check` runs first.
+        status, written, call, command = run((scope({"lean-toolchain": "M"}), None))
+        self.assertEqual((status, written), (0, one))
+        call.assert_not_called()
+        self.assertEqual(
+            [c.args[0][1:] for c in command.call_args_list],
+            [["tasks/generate.py", "--check"], ["tasks/status.py", "--check"]],
+        )
+        # Nothing to replay, and a change that cannot be measured: nothing waits.
+        status, written, call, _ = run((scope({"README.md": "M"}), None))
+        self.assertEqual((status, written), (0, "awaiting=[]\n"))
+        status, written, call, _ = run((None, "ValueError: no review target"))
+        self.assertEqual((status, written), (5, "awaiting=[]\n"))
+        self.assertEqual(call.call_args.args[0][1:], ["tasks/review_lean.py", "check", "--base", "base"])
+        # No review waits on the word of a run that was given no public key.
+        keys["LEAN_REVIEW_PUBLIC_KEY"] = ""
+        with self.assertRaisesRegex(ValueError, "LEAN_REVIEW_PUBLIC_KEY"):
+            run((scope({"catalog/models/demo_chain.md": "M"}), None))
 
     def test_every_review_or_none_needs_no_selection(self):
         with patch.object(replay_changed_reviews.subprocess, "call", return_value=0) as call:
