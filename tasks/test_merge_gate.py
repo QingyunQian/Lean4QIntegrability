@@ -12,7 +12,9 @@ workflow must never do, since it may write.
 
 import json
 import re
+import subprocess
 import tempfile
+import textwrap
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -304,14 +306,34 @@ class WorkflowTests(unittest.TestCase):
     def test_the_gate_waits_for_every_job_of_a_pull_request(self):
         self.assertEqual(self.dependencies(GATE), set(self.jobs) - {GATE} - AFTER_MERGE)
 
-    def test_only_new_pr_runs_cancel_each_other(self):
+    def test_only_new_content_runs_cancel_each_other(self):
+        trigger = " ".join(self.trigger.split())
         self.assertIn(
-            "concurrency:\n"
-            "  group: status-${{ github.event_name }}-"
-            "${{ github.run_attempt == '1' && github.event.pull_request.number || github.run_id }}\n"
-            "  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == '1' }}\n",
-            self.trigger,
+            "concurrency: group: >- status-${{ github.event_name }}-"
+            "${{ github.run_attempt == '1' && (github.event.action != 'edited' || "
+            "!!github.event.changes.base) && github.event.pull_request.number || github.run_id }} "
+            "cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == '1' }}",
+            trigger,
         )
+
+    def test_only_text_changes_leave_an_empty_run(self):
+        from merge_status import TEXT_EDIT
+
+        self.assertIn(
+            "run-name: >- ${{ github.event.action == 'edited' && !github.event.changes.base && "
+            f"format('{TEXT_EDIT}', github.run_id) || github.event.pull_request.number && "
+            "format('PR #{0} {1}', github.event.pull_request.number, github.event.pull_request.title) || '' }}",
+            " ".join(self.trigger.split()),
+        )
+        # The same condition covers every root job. The Lean jobs need them
+        # all to succeed. A skipped root must not start the summary either.
+        self.assertIn(
+            "    if: &check-content ${{ github.event.action != 'edited' || !!github.event.changes.base }}\n",
+            self.jobs["scope"],
+        )
+        for name in ALWAYS:
+            with self.subTest(job=name):
+                self.assertIn("    if: *check-content\n", self.jobs[name])
 
     def test_all_lean_jobs_require_successful_preflight(self):
         for job, flag in SCOPED.items():
@@ -326,7 +348,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_only_opted_in_draft_prs_can_defer_receipts(self):
         self.assertIn(
-            "  pull_request:\n    types: [opened, synchronize, reopened, ready_for_review]",
+            "  pull_request:\n    types: [opened, synchronize, reopened, ready_for_review, edited]",
             self.trigger,
         )
         block = " ".join(self.jobs["core"].split())
@@ -354,7 +376,10 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("tasks/check_core.py --receipts", self.jobs["core"])
 
     def test_the_gate_runs_whatever_became_of_the_others(self):
-        self.assertIn("    if: ${{ always() }}\n", self.jobs[GATE])
+        self.assertIn(
+            "    if: ${{ always() && (github.event.action != 'edited' || !!github.event.changes.base) }}\n",
+            self.jobs[GATE],
+        )
 
     def test_the_jobs_that_scope_may_skip_are_the_ones_the_gate_lets_pass(self):
         conditional = {
@@ -366,7 +391,8 @@ class WorkflowTests(unittest.TestCase):
         for name, block in self.jobs.items():
             if name not in SCOPED and name not in (GATE, *AFTER_MERGE):
                 with self.subTest(job=name):
-                    self.assertNotIn("    if:", block)
+                    self.assertEqual(len(re.findall(r"^    if:", block, re.MULTILINE)), 1)
+                    self.assertIn("check-content", block.split("    if:", 1)[1].splitlines()[0])
 
     def test_each_signed_job_reports_what_it_waits_for_on_a_pull_request_only(self):
         for job in SIGNED:
@@ -504,9 +530,12 @@ class HoldWorkflowTests(unittest.TestCase):
         used = set(re.findall(r"github\.event\.([\w.]+)", self.code))
         self.assertEqual(
             used,
-            {"pull_request.base.ref", "repository.default_branch", "pull_request.head.sha"},
+            {
+                "pull_request.base.ref", "repository.default_branch", "pull_request.head.sha",
+                "changes.base", "pull_request.updated_at",
+            },
         )
-        # The one value that reaches the script is the ID of the head commit.
+        # Only the head commit and the time of a retarget reach the script.
         env = self.code.split("        env:\n")[1].split("        run: |\n")[0]
         self.assertEqual(
             sorted(line.strip() for line in env.splitlines()),
@@ -514,6 +543,7 @@ class HoldWorkflowTests(unittest.TestCase):
                 "COMMIT: ${{ github.event.pull_request.head.sha }}",
                 "GH_TOKEN: ${{ github.token }}",
                 "REPOSITORY: ${{ github.repository }}",
+                "RETARGETED_AT: ${{ github.event.changes.base && github.event.pull_request.updated_at || '' }}",
             ],
         )
 
@@ -522,12 +552,40 @@ class HoldWorkflowTests(unittest.TestCase):
         granted = re.search(r"    permissions:\n((?:      .*\n)+)", self.code).group(1)
         self.assertEqual(granted, "      statuses: write\n")
 
-    def test_it_only_ever_sets_pending_and_leaves_a_status_that_is_there(self):
+    def test_only_a_retarget_replaces_an_existing_status_with_pending(self):
         script = self.code.split("        run: |\n")[1]
         self.assertEqual(re.findall(r"-f state=(\w+)", script), ["pending"])
         self.assertIn("-f context=merge-gate", script)
-        self.assertLess(script.index('if [[ "$said" != "0" ]]'), script.index("-f state=pending"))
         self.assertIn('select(.context == "merge-gate")', script)
+        # Supply the value that gh returns for the latest status. Record
+        # each write before the script redirects the response to /dev/null.
+        fake = """
+            gh() {
+              case "$2" in
+                */commits/*) echo "$LATEST" ;;
+                */statuses/*) echo "POST $*" >&2 ;;
+                *) exit 2 ;;
+              esac
+            }
+        """
+        now = "2026-12-26T12:00:00Z"
+        later = "2026-12-26T12:01:00Z"
+        for latest, edit, hold in (
+            ("", "", True),  # A new head.
+            (now, "", False),  # A title or body edit.
+            (now, later, True),  # A return to main at the same head.
+            (now, now, True),  # A tie cannot prove the result is new.
+            (later, now, False),  # The new checks finished before hold ran.
+        ):
+            with self.subTest(latest=latest, edit=edit):
+                result = subprocess.run(
+                    ["bash", "-e", "-c", fake + textwrap.dedent(script)],
+                    env={"LATEST": latest, "RETARGETED_AT": edit, "REPOSITORY": "a/b", "COMMIT": "abc"},
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual("POST api repos/a/b/statuses/abc -f state=pending" in result.stderr, hold)
 
 
 class NameOfTheStatusTests(unittest.TestCase):
