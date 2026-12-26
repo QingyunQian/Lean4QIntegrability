@@ -17,6 +17,9 @@ nonrec abbrev staggeredField : Prop :=
 nonrec abbrev xx : Prop :=
   Claim XXZ.openFree LocalConservedQuantityHierarchy.openFree XXZ.xx
 
+nonrec abbrev xxx : Prop :=
+  Claim XXZ.openFree LocalConservedQuantityHierarchy.openFree XXZ.xxx
+
 end openFree
 
 namespace periodic

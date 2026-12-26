@@ -1364,6 +1364,36 @@ scientific_status = "explicit_witness"
 [[task]]
 model = "SpinHalfNearestNeighbor"
 criterion = "RegularTwoParameterRMatrix"
+condition = "isingTransverse"
+boundary = "periodic"
+expectation = "holds"
+summary = 'In an oriented frame where the exchange axis is $X$ and the field is along $Z$, the bond matches $(J_++\gamma)XX+(J_+-\gamma)YY+D(XY-YX)+\frac h2(Z_1+Z_2)$ with $J_+=\gamma\ne0$ and $D=0$. The zero-singularity eight-vertex B braid $C(u,v)=D_q(X)^{-1}F(u,v)$ with $r^2=h^2-4J_+^2$, $m^2=4\gamma^2$ and elliptic addition coordinate $X=\operatorname{addX}(u,-v)$ is analytic near $(0,0)$, satisfies the braid Yang–Baxter equation and yields the shifted bond density at zero.'
+summary_zh = '在定向坐标系中取交换轴为 $X$、磁场沿 $Z$，则键密度化为 $(J_++\gamma)XX+(J_+-\gamma)YY+D(XY-YX)+\frac h2(Z_1+Z_2)$，其中 $J_+=\gamma\ne0$、$D=0$。取 $r^2=h^2-4J_+^2$、$m^2=4\gamma^2$ 与椭圆加法坐标 $X=\operatorname{addX}(u,-v)$，无奇点八顶点 B 辫子 $C(u,v)=D_q(X)^{-1}F(u,v)$ 在 $(0,0)$ 附近解析，满足辫子 Yang–Baxter 方程，零点导数给出移位键密度。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
+condition = "xyNormalField"
+boundary = "periodic"
+expectation = "holds"
+summary = 'In an oriented frame where the null axis and field lie along $Z$, the bond matches $(J_++\gamma)XX+(J_+-\gamma)YY+D(XY-YX)+\frac h2(Z_1+Z_2)$ with $D=0$ and $(J_+,\gamma)\ne0$. The zero-singularity eight-vertex B braid $C(u,v)=D_q(X)^{-1}F(u,v)$ with $r^2=h^2-4J_+^2$, $m^2=4\gamma^2$ and $X=\operatorname{addX}(u,-v)$ is analytic near $(0,0)$, satisfies the braid Yang–Baxter equation and yields the shifted bond density at zero.'
+summary_zh = '在定向坐标系中使零轴与磁场沿 $Z$，则键密度化为 $(J_++\gamma)XX+(J_+-\gamma)YY+D(XY-YX)+\frac h2(Z_1+Z_2)$，其中 $D=0$、$(J_+,\gamma)\ne0$。取 $r^2=h^2-4J_+^2$、$m^2=4\gamma^2$ 与 $X=\operatorname{addX}(u,-v)$，无奇点八顶点 B 辫子 $C(u,v)=D_q(X)^{-1}F(u,v)$ 在 $(0,0)$ 附近解析，满足辫子 Yang–Baxter 方程，零点导数给出移位键密度。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
+condition = "chiralPlanarNormalField"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Putting the common null axis and field along $Z$ and diagonalizing the symmetric planar block gives $(J_++\gamma)XX+(J_+-\gamma)YY+D(XY-YX)+\frac h2(Z_1+Z_2)$ with $(J_+,\gamma,D)\ne0$. The zero-singularity eight-vertex B braid $C(u,v)=D_q(X)^{-1}F(u,v)$ with $r^2=h^2-4J_+^2$, $m^2=4\gamma^2$ and $X=\operatorname{addX}(u,-v)$ is analytic near $(0,0)$, satisfies the braid Yang–Baxter equation and yields the shifted bond density at zero.'
+summary_zh = '将公共零轴与磁场置于 $Z$ 方向并对角化平面对称块后，键密度化为 $(J_++\gamma)XX+(J_+-\gamma)YY+D(XY-YX)+\frac h2(Z_1+Z_2)$，其中 $(J_+,\gamma,D)\ne0$。取 $r^2=h^2-4J_+^2$、$m^2=4\gamma^2$ 与 $X=\operatorname{addX}(u,-v)$，无奇点八顶点 B 辫子 $C(u,v)=D_q(X)^{-1}F(u,v)$ 在 $(0,0)$ 附近解析，满足辫子 Yang–Baxter 方程，零点导数给出移位键密度。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
 condition = "isingMixed"
 boundary = "periodic"
 expectation = "fails"
@@ -1543,30 +1573,40 @@ url = "https://arxiv.org/html/0707.1995#S2.E2"
 
 [[task]]
 model = "SpinHalfNearestNeighbor"
-criterion = "RegularTwoParameterRMatrix"
-condition = "isingTransverse"
-boundary = "periodic"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "xyzZeroField"
+boundary = "openFree"
 expectation = "holds"
-summary = 'In an oriented frame where the exchange axis is $X$ and the field is along $Z$, the bond matches $(J_++\gamma)XX+(J_+-\gamma)YY+D(XY-YX)+\frac h2(Z_1+Z_2)$ with $J_+=\gamma\ne0$ and $D=0$. The zero-singularity eight-vertex B braid $C(u,v)=D_q(X)^{-1}F(u,v)$ with $r^2=h^2-4J_+^2$, $m^2=4\gamma^2$ and elliptic addition coordinate $X=\operatorname{addX}(u,-v)$ is analytic near $(0,0)$, satisfies the braid Yang–Baxter equation and yields the shifted bond density at zero.'
-summary_zh = '在定向坐标系中取交换轴为 $X$、磁场沿 $Z$，则键密度化为 $(J_++\gamma)XX+(J_+-\gamma)YY+D(XY-YX)+\frac h2(Z_1+Z_2)$，其中 $J_+=\gamma\ne0$、$D=0$。取 $r^2=h^2-4J_+^2$、$m^2=4\gamma^2$ 与椭圆加法坐标 $X=\operatorname{addX}(u,-v)$，无奇点八顶点 B 辫子 $C(u,v)=D_q(X)^{-1}F(u,v)$ 在 $(0,0)$ 附近解析，满足辫子 Yang–Baxter 方程，零点导数给出移位键密度。'
+summary = 'In the principal-axis frame, $H_N$ has diagonal exchange $(x,y,t)$ with $x,y\ne0$, $x+y\ne0$, and zero field. The formal-power-series open eight-vertex Sklyanin double-row transfer matrix gives mutually commuting Hermitian charges of exact range $2a+2$ for all $a\ge1$ and $N\ge4a+4$, exceeding the interaction range ($r\le2$).'
+summary_zh = '在主轴标架下，$H_N$ 具有对角交换 $(x,y,t)$（$x,y\ne0$，$x+y\ne0$）且为零场。形式幂级数开链八顶点 Sklyanin 双行转移矩阵给出对所有 $a\ge1$ 及 $N\ge4a+4$ 均成立的两两对易自伴守恒量族，其确切范围为 $2a+2$，严格大于相互作用范围（$r\le2$）。'
 scientific_status = "explicit_witness"
 
 [[task]]
 model = "SpinHalfNearestNeighbor"
-criterion = "RegularTwoParameterRMatrix"
-condition = "xyNormalField"
-boundary = "periodic"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "xxx"
+boundary = "openFree"
 expectation = "holds"
-summary = 'In an oriented frame where the null axis and field lie along $Z$, the bond matches $(J_++\gamma)XX+(J_+-\gamma)YY+D(XY-YX)+\frac h2(Z_1+Z_2)$ with $D=0$ and $(J_+,\gamma)\ne0$. The zero-singularity eight-vertex B braid $C(u,v)=D_q(X)^{-1}F(u,v)$ with $r^2=h^2-4J_+^2$, $m^2=4\gamma^2$ and $X=\operatorname{addX}(u,-v)$ is analytic near $(0,0)$, satisfies the braid Yang–Baxter equation and yields the shifted bond density at zero.'
-summary_zh = '在定向坐标系中使零轴与磁场沿 $Z$，则键密度化为 $(J_++\gamma)XX+(J_+-\gamma)YY+D(XY-YX)+\frac h2(Z_1+Z_2)$，其中 $D=0$、$(J_+,\gamma)\ne0$。取 $r^2=h^2-4J_+^2$、$m^2=4\gamma^2$ 与 $X=\operatorname{addX}(u,-v)$，无奇点八顶点 B 辫子 $C(u,v)=D_q(X)^{-1}F(u,v)$ 在 $(0,0)$ 附近解析，满足辫子 Yang–Baxter 方程，零点导数给出移位键密度。'
+summary = 'Choose $Z$ along the uniform field (any axis at zero field), giving isotropic exchange $a(X_jX_{j+1}+Y_jY_{j+1}+Z_jZ_{j+1})$ ($a\ne0$) and field $b_zZ_j$. At $g=0$, the formal-power-series open Sklyanin double-row transfer matrix commutes with total $Z$ spin and yields mutually commuting Hermitian charges of exact range $2k+2$ for all $k\ge1$ and $N\ge4k+4$, exceeding the interaction range ($r\le2$).'
+summary_zh = '沿均匀磁场方向取 $Z$ 轴（零场时任选），得到各向同性交换 $a(X_jX_{j+1}+Y_jY_{j+1}+Z_jZ_{j+1})$（$a\ne0$）与磁场 $b_zZ_j$。在 $g=0$ 处，形式幂级数开链 Sklyanin 双行转移矩阵与总 $Z$ 自旋对易，对所有 $k\ge1$ 及 $N\ge4k+4$ 给出两两对易自伴守恒量族，确切范围为 $2k+2$，大于相互作用范围（$r\le2$）。'
 scientific_status = "explicit_witness"
 
 [[task]]
 model = "SpinHalfNearestNeighbor"
-criterion = "RegularTwoParameterRMatrix"
-condition = "chiralPlanarNormalField"
-boundary = "periodic"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "xxzAxialField"
+boundary = "openFree"
 expectation = "holds"
-summary = 'Putting the common null axis and field along $Z$ and diagonalizing the symmetric planar block gives $(J_++\gamma)XX+(J_+-\gamma)YY+D(XY-YX)+\frac h2(Z_1+Z_2)$ with $(J_+,\gamma,D)\ne0$. The zero-singularity eight-vertex B braid $C(u,v)=D_q(X)^{-1}F(u,v)$ with $r^2=h^2-4J_+^2$, $m^2=4\gamma^2$ and $X=\operatorname{addX}(u,-v)$ is analytic near $(0,0)$, satisfies the braid Yang–Baxter equation and yields the shifted bond density at zero.'
-summary_zh = '将公共零轴与磁场置于 $Z$ 方向并对角化平面对称块后，键密度化为 $(J_++\gamma)XX+(J_+-\gamma)YY+D(XY-YX)+\frac h2(Z_1+Z_2)$，其中 $(J_+,\gamma,D)\ne0$。取 $r^2=h^2-4J_+^2$、$m^2=4\gamma^2$ 与 $X=\operatorname{addX}(u,-v)$，无奇点八顶点 B 辫子 $C(u,v)=D_q(X)^{-1}F(u,v)$ 在 $(0,0)$ 附近解析，满足辫子 Yang–Baxter 方程，零点导数给出移位键密度。'
+summary = 'In the physical frame, $H_N$ has uniaxial diagonal exchange $(x,x,t)$ ($x\ne0$) and axial field $b_zZ_j$. At $g=0$, the formal-power-series open Sklyanin double-row transfer matrix commutes with total $Z$ spin, yielding mutually commuting Hermitian charges of exact range $2a+2$ for all $a\ge1$ and $N\ge4a+4$, exceeding the interaction range ($r\le2$).'
+summary_zh = '在物理标架下，$H_N$ 具有单轴对角交换 $(x,x,t)$（$x\ne0$）与轴向场 $b_zZ_j$。在 $g=0$ 处，形式幂级数开链 Sklyanin 双行转移矩阵与总 $Z$ 自旋对易，对所有 $a\ge1$ 及 $N\ge4a+4$ 给出两两对易自伴守恒量族，确切范围为 $2a+2$，大于相互作用范围（$r\le2$）。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "chiralFullRankAxial"
+boundary = "openFree"
+expectation = "holds"
+summary = 'Rotate to the canonical chiral axial-field frame with parameters $(x,d,K,b)$ and $d\ne0$. Let $J=\sqrt{x^2+d^2}$ and $\omega=(x+id)/J$. The site-dependent diagonal unitary $\bigotimes_{j=0}^{N-1}\mathrm{diag}(1,\omega^j)$ maps the axial XXZ open chain $(J,J,K,b)$ to the chiral chain, preserving locality, Hermiticity, and commutation, and transports the open Sklyanin hierarchy of exact ranges $2a+2$ for $a\ge1$ and $N\ge4a+4$.'
+summary_zh = '旋至典范手性轴向场标架 $(x,d,K,b)$（$d\ne0$），记 $J=\sqrt{x^2+d^2}$、$\omega=(x+id)/J$。格点依赖的对角酉变换 $\bigotimes_{j=0}^{N-1}\mathrm{diag}(1,\omega^j)$ 将轴向 XXZ 开链 $(J,J,K,b)$ 映射为手性链，保持局域性、自伴性与对易性，从而将开链 Sklyanin 层级搬运过去，得到 $a\ge1$、$N\ge4a+4$ 处确切范围为 $2a+2$ 的守恒量族。'
 scientific_status = "explicit_witness"

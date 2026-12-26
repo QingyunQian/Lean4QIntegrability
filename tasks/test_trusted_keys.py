@@ -26,7 +26,9 @@ OTHER = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI" + "B" * 43
 VERIFYING = {
     "scope",
     "model-review",
+    "core-review",
     "criterion-review",
+    "admission-review",
     "lean",
     "lean-review",
     "knowledge",

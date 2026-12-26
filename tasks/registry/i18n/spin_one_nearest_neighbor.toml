@@ -69,3 +69,7 @@ zh = "4a306f0602c0b3a49b6d6726e993aa5ee4adacbdfa9fcb445ebaa3542aab2841"
 ["SpinOneNearestNeighbor/periodic/rankOneNoCommonProjector/GeneralizedReshetikhinCondition/summary"]
 en = "83420671a6c778a720eced7d46057d4c0749900115080b816a3960b5bb854c1a"
 zh = "36757106d1d36ef3b524b88d7abba280c0b64017b064e0bf2159732eb333f70e"
+
+["SpinOneNearestNeighbor/periodic/rankOneNoCommonProjector/ParametrizedReshetikhinCondition/summary"]
+en = "2290d56b046b0ac134da24f66deffcac5213738443225001f0bc63be45a3ef2e"
+zh = "1f9b7510181716c35ef7a85f9280db6d2570c97b693690eef7232b3146f083c1"

@@ -244,6 +244,25 @@ class ReceiptPlanTests(unittest.TestCase):
         self.assertEqual(run["failed"], ["C"])
         self.assertEqual(run["deferred"], ["A", "B"])
 
+    def test_plan_reports_changed_derived_receipt_renewal_hint_on_stderr(self):
+        self.extend_module()
+        self.old.return_value["B"]["proof"] = "previous composition"
+        out, err = io.StringIO(), io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["check_core.py", "--plan-receipts", "--base", "HEAD"]),
+            contextlib.redirect_stdout(out),
+            contextlib.redirect_stderr(err),
+        ):
+            self.assertEqual(core.main(), 0)
+        plan = json.loads(out.getvalue())
+        self.assertEqual(plan["status"], "planned")
+        self.assertTrue(plan["reasons"]["B"]["derived"])
+        self.assertIn("Derived proof for B changed", err.getvalue())
+        self.assertIn(
+            "python3 verifier/check.py B --self-test --receipt catalog/results/B.json",
+            err.getvalue(),
+        )
+
     def test_draft_requires_base_and_report(self):
         for args in (["--plan-receipts"], ["--receipts", "--base", "HEAD"]):
             with self.assertRaises(SystemExit) as exc:

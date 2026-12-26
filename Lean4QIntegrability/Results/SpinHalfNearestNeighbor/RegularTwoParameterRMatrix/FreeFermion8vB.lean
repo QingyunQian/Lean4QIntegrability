@@ -41,10 +41,10 @@ With `ch = cosh (2 D (u - v))`, `sh = sinh (2 D (u - v))`,
 `Am = 2 Jp cosh (2 D (u + v)) + h sinh (2 D (u + v))`,
 the rescaled braid gate `F` has entries `ap = ch Cq + i Ap X Dq`, `am = ch Cq - i Ap X Dq`,
 `o = Dq`, `cp = i Am X Dq + sh Cq`, `cm = i Am X Dq - sh Cq`, `d = 2 i γ X Cq`, and
-`C(u, v) = Dq(X)⁻¹ • F(u, v)` is analytic near `(0, 0)`, satisfies `C(z, z) = 1`, solves
+`C(u, v) = Dq(X)⁻¹ • F(u, v)` is analytic near `(0, 0)`, satisfies `C(z, z) = 1`, and solves
 the braid Yang–Baxter equation (via 12 polynomial identities reduced modulo the six
-quadratic relations for `C₁, D₁, C₃, D₃, ch₁, ch₃`), and differentiates along the real
-diagonal to a Hermitian multiple of the shifted bond density matching `H` at `t = 0`. -/
+quadratic relations for `C₁, D₁, C₃, D₃, ch₁, ch₃`). The density `-i ∂₁C(t, t)` is
+Hermitian for real `t` near zero and equals `H` at `t = 0`. -/
 
 @[expose] public section
 

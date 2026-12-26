@@ -177,3 +177,13 @@ expectation = "fails"
 summary = 'The exchange $Z\otimes Z$ with potential $X$ witnesses nonemptiness. The nonzero strict interaction $u=c S^n\otimes S^n$ puts every family in scope. Adjacent copies of $u$ commute, so for every two-site correction the candidate charge has range at most two. No common projector is needed for this argument.'
 summary_zh = '取交换项 $Z\otimes Z$ 和单点势 $X$ 可证子域非空。非零严格相互作用 $u=c S^n\otimes S^n$ 使每个链族都在适用范围内。相邻键上的 $u$ 对易，故无论如何选取两格点修正，候选守恒量的范围都至多为二。此论证不需要公共投影。'
 scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ParametrizedReshetikhinCondition"
+condition = "rankOneNoCommonProjector"
+boundary = "periodic"
+expectation = "fails"
+summary = 'Witness $Z\otimes Z$ with $V=X$ shows nonemptiness, and $c S^n\otimes S^n+V\otimes I_3$ puts each family in scope. Diagonalizing $S^n$ to $Z=\operatorname{diag}(1,0,-1)$ leaves at least two nonzero off-diagonal entries in $V$. Differentiating into the closed telescoping subspace at $t=0$, classifying $\ker(L)$, and eliminating gauge terms yields a symmetric two-site obstruction refuted by six off-diagonal probes.'
+summary_zh = '见证 $Z\otimes Z$ 配 $V=X$ 说明子域非空，键密度 $c S^n\otimes S^n+V\otimes I_3$ 使每个链族均在适用范围内。将 $S^n$ 酉对角化为 $Z=\operatorname{diag}(1,0,-1)$ 后，$V$ 至少有两个非零非对角元。在 $t=0$ 处对闭的伸缩差分空间求导，分类 $\ker(L)$ 并消去规范分量后，得到一个对称两格点障碍，由六个非对角探测导出矛盾。'
+scientific_status = "explicit_witness"

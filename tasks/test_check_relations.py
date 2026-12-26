@@ -1,5 +1,8 @@
 """Regression tests for the approval of what relation propositions are stated with."""
 
+import contextlib
+import io
+import json
 import os
 import subprocess
 import unittest
@@ -7,7 +10,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from check_relations import ALSO, DEFINITIONS, approve, approved, unapproved, units
+import check_relations
+from check_relations import ALSO, DEFINITIONS, PREFIX, approve, approved, unapproved, units
 from model_review.storage import read, save
 
 SPECIALIZES, IMPLIES = DEFINITIONS["specialization"], DEFINITIONS["implies"]
@@ -113,6 +117,45 @@ class RelationApprovalTests(unittest.TestCase):
         self.assertEqual(
             list(unapproved(edited, approved(self.path))), ["Lean4QIntegrability.Link.hyp"]
         )
+
+    def check(self, *options):
+        """Run `--check` on one stated specialization. Returns the status and the output."""
+        said = io.StringIO()
+        with (
+            patch("sys.argv", ["check_relations.py", "--check", *map(str, options)]),
+            patch.object(check_relations.generate, "relations", return_value=(None, None, [SPECIAL])),
+            patch.object(check_relations, "interface", return_value=INTERFACE),
+            patch.object(check_relations, "approved", lambda: approved(self.path)),
+            contextlib.redirect_stdout(said),
+            contextlib.redirect_stderr(said),
+        ):
+            return check_relations.main(), said.getvalue()
+
+    def test_a_pull_request_waits_for_an_approval_and_no_other_run_does(self):
+        out = self.root / "step-output"
+        name = SPECIALIZES.removeprefix(PREFIX)
+        status, said = self.check()
+        self.assertEqual(status, 1)
+        self.assertIn("have no maintainer approval", said)
+        status, said = self.check("--awaiting", out)
+        self.assertEqual(status, 0)
+        self.assertIn("have no maintainer approval", said)
+        self.assertIn("nothing here is left to the author", said)
+        self.assertEqual(
+            json.loads(out.read_text().removeprefix("awaiting=")),
+            [{"item": name, "reason": "approval"}],
+        )
+        self.sign(units([SPECIAL], INTERFACE))
+        out.unlink()
+        self.assertEqual(self.check("--awaiting", out)[0], 0)
+        self.assertEqual(out.read_text(), "awaiting=[]\n")
+        self.assertEqual(self.check()[0], 0)
+        # A record that does not verify fails the run and waits for nothing.
+        out.unlink()
+        with patch.dict(os.environ, RELATION_HUMAN_PUBLIC_KEY=""):
+            with self.assertRaises(ValueError):
+                self.check("--awaiting", out)
+        self.assertFalse(out.exists())
 
     def test_an_approval_names_at_least_one_item(self):
         found = units([SPECIAL], INTERFACE)
