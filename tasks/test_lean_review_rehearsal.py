@@ -145,6 +145,11 @@ class RehearsalTests(unittest.TestCase):
             "tasks/registry/README.i18n.toml",
             "tasks/registry/demo_chain.toml",
             "tasks/registry/i18n/demo_chain.toml",
+            "tasks/review_core.py",
+            "tasks/core_review/packet.py",
+            "tasks/core_review/gate.py",
+            "tasks/core_review/audit.md",
+            "tasks/core_review/backtest.md",
         ):
             self.write(path, "# changed\n")
         self.commit()

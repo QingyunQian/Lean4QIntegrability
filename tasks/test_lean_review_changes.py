@@ -93,6 +93,9 @@ class ReachTests(unittest.TestCase):
             "catalog/references/INDEX.md",
             # The receipt of a proof. A submission of one once replayed every review.
             "catalog/results/DemoChain_DemoCriterion_periodic.json",
+            "catalog/core_reviews/415/review.md",
+            "catalog/core_reviews/415/review.json",
+            "catalog/core_reviews/415/human.json",
             "Lean4QIntegrability/Results/DemoChain/DemoCriterion.lean",
             # A model that has no formalization yet, with its upstream receipt.
             "catalog/models/other_chain.md",

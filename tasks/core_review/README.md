@@ -66,3 +66,5 @@ python3 tasks/review_core.py --root "$TARGET" check --pr "$PR" --base "$BASE"
 | 报告不匹配、签名无效或改写历史记录 | 检查失败，修正后再提交 |
 
 前两种情况在其他检查通过时由 `merge-gate` 保持等待，标记 `waiting-on-review`。默认分支不允许缺签。手动或定时运行的 `check` 不带基线，核验存档中的报告和两份签名。原有的接口快照、Lean 复核和证明验收继续独立执行。
+
+单独修改 `tasks/review_core.py`、`tasks/core_review/` 或 `catalog/core_reviews/` 不触发 Lean 报告重放或模型提交演练。同一 PR 中的 Lean 源码、共享工具和工作流仍按各自的规则决定重放范围。Core 架构签批不能替代 Lean 复核中的单元签批。
