@@ -10,6 +10,9 @@ namespace Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.RegularTwoParameterR
 
 namespace periodic
 
+nonrec abbrev chiralFullRankAxial : Prop :=
+  Claim SpinHalfNearestNeighbor.periodic RegularTwoParameterRMatrix.criterion SpinHalfNearestNeighbor.chiralFullRankAxial
+
 nonrec abbrev chiralFullRankNonaxial : Prop :=
   FailsClaim SpinHalfNearestNeighbor.periodic RegularTwoParameterRMatrix.criterion SpinHalfNearestNeighbor.chiralFullRankNonaxial
 

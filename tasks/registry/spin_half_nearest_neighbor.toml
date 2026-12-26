@@ -1334,6 +1334,16 @@ summary_zh = '秩一非对称交换给出相互作用范围二。在开链上，
 [[task]]
 model = "SpinHalfNearestNeighbor"
 criterion = "RegularTwoParameterRMatrix"
+condition = "chiralFullRankAxial"
+boundary = "periodic"
+expectation = "holds"
+summary = 'In an oriented frame $J=\begin{pmatrix}x&d&0\\-d&x&0\\0&0&K\end{pmatrix}$ ($d\ne0$), $\mathbf b=(0,0,b)$. With $r=\sqrt{x^2+d^2}$, $\omega=(x+id)/r$, $\Delta=K/r$ and $q^2=\Delta^2-1$, twisting the six-vertex antiparallel weights by $\omega,\omega^{-1}$ keeps the braid Yang–Baxter equation and commutes with $Z_1+Z_2$; dressing by $e^{iubZ_1}\cdots e^{-ivbZ_1}$ gives an entire regular witness matching the bond density at $0$.'
+summary_zh = '在定向标架中 $J=\begin{pmatrix}x&d&0\\-d&x&0\\0&0&K\end{pmatrix}$（$d\ne0$），$\mathbf b=(0,0,b)$。令 $r=\sqrt{x^2+d^2}$、$\omega=(x+id)/r$、$\Delta=K/r$、$q^2=\Delta^2-1$，将六顶点反平行交换权重按 $\omega,\omega^{-1}$ 扭转仍保持 Yang–Baxter 方程且与 $Z_1+Z_2$ 对易；再由 $e^{iubZ_1}\cdots e^{-ivbZ_1}$ 修饰即得 $0$ 处密度匹配键密度的整正则解。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinHalfNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
 condition = "chiralFullRankNonaxial"
 boundary = "periodic"
 expectation = "fails"

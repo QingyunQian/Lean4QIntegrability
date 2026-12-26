@@ -582,6 +582,10 @@ zh = "c8f7ff7ac264c962062192216f05c2e97f568e4ba0e8d1717335743d0270b602"
 en = "232a117beeb1d88486cba83d4378dbc7db083de84842f1eb569dd9ee8e76c3ad"
 zh = "514ae9b849ec47305b102615c91c87653ed21c4aa0204943b6d9546ec03d9b89"
 
+["SpinHalfNearestNeighbor/periodic/chiralFullRankAxial/RegularTwoParameterRMatrix/summary"]
+en = "ae19c746d6278ee2b9b23ac48a7a3f49d2de599e8b22ace0cd2b3c470d397cda"
+zh = "1bcce8608db29078ae5ec89755628d1a966ce890cb8f43051d6caf8f5b403908"
+
 ["SpinHalfNearestNeighbor/periodic/chiralFullRankNonaxial/RegularTwoParameterRMatrix/summary"]
 en = "e632838c5cce1480b6a693fbffa32b4f6d88f2302269dba6101156b680b37ebb"
 zh = "ca120b4d34637f95ce093272a5774cdd05c2b47bd892f85365c87c8c655d2724"
