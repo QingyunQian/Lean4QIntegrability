@@ -55,6 +55,7 @@ The format checks read these lines, so they must have exactly this form.
 | locator | 定位 | The formula, theorem or section of a cited work. 所引文献中的公式、定理或章节。 |
 | blind reconstruction | 盲重建 | |
 | unblinded review | 揭题审核 | |
+| admission review | 收录评估 | |
 | signed receipt | 签名回执 | |
 | review | 复核；审核 | 复核 for the receipt-backed review of a specification or a formalization. 审核 for a reader’s or reviewer’s judgment on a PR. |
 | reviewer | 审核者 | |

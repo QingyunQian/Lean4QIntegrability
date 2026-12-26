@@ -2,6 +2,8 @@
 
 贡献者提交模型 Markdown。复核运行者在 CI 外发起两个独立会话，保存程序与发现，核对原文并运行用例。CI 在每次 push 和 PR 上执行格式检查及回执校验。每份正式回执同时保存两份代码、各自的会话和模型标识、揭题后审核的会话和模型标识、两份提示词的版本摘要、文档中各复核章节的 SHA-256、这些章节所依赖的各目录单元的 SHA-256、逐项审阅依据、每次运行的输入、基和矩阵。[格式规范](../../catalog/models/README.md) · [盲重建提示](blind.md) · [揭题后审核提示](audit.md)
 
+完整条目还须通过 [收录评估](../admission_review/README.md)。格式检查后可并行启动独立会话。盲重建和揭题会话均不读取评估报告。数学复核自动通过时，收录仍需审核人明确签批。
+
 ## 运行一次复核
 
 以下命令在仓库根目录执行，需要 Python 3.11+、OpenSSH 和 Docker。CI 只用 Python 和 OpenSSH。示例用环境变量 `REVIEW_KEY` 指向项目复核运行者的 Ed25519 私钥，`MODEL_REVIEW_PUBLIC_KEY` 为对应公钥的单行文本。CI 信任的公钥记在 [`tasks/trusted_keys.toml`](../trusted_keys.toml)，`eval "$(python3 tasks/trusted_keys.py)"` 把它们载入当前 shell，本地校验回执不需要仓库的任何权限。仓库管理员单独指定可信公钥，重建会话只收到盲审材料。
@@ -97,9 +99,11 @@ python3 tasks/review_models.py approve catalogs --kind catalogs --reviewer "$REV
 
 ## CI 与启用
 
-默认分支要求 PR 合并，将 `model-format`、`model-review` 设为必过检查，保护这两个工作流及校验器的修改。CI 信任的公钥 `MODEL_REVIEW_PUBLIC_KEY` 和 `MODEL_HUMAN_PUBLIC_KEY` 记在 `tasks/trusted_keys.toml`。PR 按目标分支上的这份文件校验，它对文件的改动不影响自身的检查。私钥由项目运行者和人工审核者分别保管。复核运行者只用受信任版本的工具签发回执。必过状态和签发身份需由仓库管理员配置。
+默认分支要求 PR 合并，将提交状态 `merge-gate` 设为必过检查，它汇总包括 `model-format`、`model-review` 在内的全部检查，并保护工作流及校验器的修改。CI 信任的公钥 `MODEL_REVIEW_PUBLIC_KEY` 和 `MODEL_HUMAN_PUBLIC_KEY` 记在 `tasks/trusted_keys.toml`。PR 按目标分支上的这份文件校验，它对文件的改动不影响自身的检查。私钥由项目运行者和人工审核者分别保管。复核运行者只用受信任版本的工具签发回执。必过状态和签发身份需由仓库管理员配置。
 
 CI 用变更前的 Git 提交选取新增或修改的模型，并校验目录中已有的所有模型回执。首轮启用时，未改动的历史模型可在下次修改时补审。收据删除或变更也触发检查。草稿沿用格式检查；原有完整条目降为草稿，需要用 `approve --kind draft` 记录理由。草稿完成时走完整流程。已启用的提示词变更后，全部完整模型重新复核。公共目录变更后，全部完整模型重新过检，其中只有依赖被改动单元的回执失效。各类改动需要重做的环节见[何时复核](#何时复核)。
+
+PR 上有三种情况只有维护者能补上，不算失败：模型还没有回执；带有可信签名的回执不再覆盖模型当前的内容，需要重新签发，无论它来自基线还是由维护者推送到 PR 的分支；回执或公共目录等待人工审核，或者已签名的人工决定不再覆盖新回执。这时 `model-review` 显示通过，把它们记为等待项，提交状态 `merge-gate` 保持等待，PR 不能合并，见[等待项的规则](../awaiting.py)。其余情况仍使检查失败，由作者处理：裁决为退回修改，回执或人工决定没有可信签名，或者被本次改动删除。在默认分支上和本地不带 `--awaiting` 运行时，等待项同样算失败。
 
 ```sh
 python3 tasks/review_models.py check --base "$(git merge-base HEAD origin/main)"

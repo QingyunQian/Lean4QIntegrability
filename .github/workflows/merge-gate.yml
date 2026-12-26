@@ -1,0 +1,64 @@
+name: merge-gate
+
+# Recompute the gate on either workflow. A title edit only runs pr, so use the
+# latest status record on the same head. The gate also updates the labels and
+# the review comment. See tasks/merge_status.py.
+#
+# A pull request runs `status` with a token that may only read, so that run cannot
+# say this itself. This workflow may write, and for that reason it never runs the
+# code of a pull request: `workflow_run` starts it from the default branch, it checks
+# out that branch, and it reads what the run recorded as data. Nothing of the pull
+# request, such as the name of its branch, is put into a command.
+on:
+  workflow_run:
+    workflows: [status, pr]
+    types: [requested, completed]
+
+permissions: {}
+
+# One at a time for each branch, so that the status of a later run is set last.
+concurrency:
+  group: merge-gate-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  report:
+    if: ${{ github.event.workflow_run.event == 'pull_request' && (github.event.action == 'completed' || github.event.workflow_run.path == '.github/workflows/pr.yml') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      statuses: write
+      pull-requests: write
+      issues: write
+    steps:
+      # The default branch, not the commit of the pull request.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Select the latest status run on this head
+        id: status_run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRIGGER: ${{ github.event.workflow_run.id }}
+        run: python3 tasks/merge_status.py --select --run "$TRIGGER" >> "$GITHUB_OUTPUT"
+      # The record is kept outside the checkout. A run that failed early has none.
+      - name: Fetch what the run recorded
+        if: steps.status_run.outputs.id != ''
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: merge-gate-${{ steps.status_run.outputs.attempt }}
+          run-id: ${{ steps.status_run.outputs.id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/merge-gate
+      - name: Set the commit status, the labels and the comment
+        if: steps.status_run.outputs.id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ steps.status_run.outputs.id }}
+          ATTEMPT: ${{ steps.status_run.outputs.attempt }}
+        run: python3 tasks/merge_status.py --run "$RUN" --attempt "$ATTEMPT" --result "$RUNNER_TEMP/merge-gate/merge-gate.json"

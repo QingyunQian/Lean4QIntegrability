@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 哪些声明的含义变了 | `python3 tasks/check_core.py --check` | 接口快照过期即失败 |
 | 下游是否都重新确认过 | `python3 tasks/check_core.py --check` 和 `--receipts` | 文档引用了不存在的 Lean 名字，或验收记录与重放结果不符，即失败 |
-| Core 里是否只有模型和判据共用的东西 | `python3 tasks/check_core.py --report origin/main` | 只报告，不拦截 |
+| Core 里是否只有模型和判据共用的东西 | `python3 tasks/check_core.py --report origin/main` | 报告供[架构审核](../core_review/README.md)使用，维护者签批后才能合并 |
 
 CI 的 `core` 任务在推送到默认分支时可以合并多次推送的验证，在 PR 中只要改动涉及 Lean 源码、`catalog/`、`tasks/`、`verifier/`、工具链或工作流就运行，否则跳过。命令需要仓库锁定的 Lean 和 Python 3.11+，并会先构建本库。
 

@@ -11,8 +11,10 @@ runs the model and criterion checks, which compare the entries with the
 settings of the catalogue, and the check of the literature library, which
 resolves every `reference`.  At the end it lists the definitions and hypothesis
 predicates of relation propositions that still wait for a maintainer's signature.
-A contributor cannot sign, so these are reported and do not fail the run.  With
---check nothing is written and stale files are reported.
+It also checks verification receipts against the selected proofs. Both checks
+are advisory because maintainers sign later and contributors can verify new
+proofs after generating the statements.
+With --check nothing is written and stale files are reported.
 """
 
 import argparse
@@ -23,6 +25,7 @@ from pathlib import Path
 
 import tomllib
 
+import check_core
 import check_criteria
 import check_i18n
 import check_models
@@ -98,15 +101,8 @@ def unsigned():
         return None
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument(
-        "--check",
-        action="store_true",
-        help="write nothing; report what is wrong or stale",
-    )
-    args = parser.parse_args()
-    write = not args.check
+def prepare_registration(write):
+    """Run the checks that must pass before reporting outstanding review and verification."""
     stale = "已过期，去掉 --check 重新运行即可更新"
 
     # 1. The registry itself.  Nothing derived from it is touched while it is wrong.
@@ -193,6 +189,19 @@ def main():
     if failed:
         say("\n还有问题未解决，见上文。", error=True)
         return 1
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="write nothing; report what is wrong or stale",
+    )
+    args = parser.parse_args()
+    if result := prepare_registration(write=not args.check):
+        return result
 
     # 7. Signatures behind relation propositions.  Only a maintainer can give one,
     # so a missing one is reported apart from the checks above and fails nothing here.
@@ -212,14 +221,40 @@ def main():
     elif waiting:
         say(
             f"关系签批：关系命题用到的 {len(waiting)} 项还没有维护者签批，"
-            "CI 的 relations 任务在签批前失败。"
+            "合并前需要完成签批。"
         )
         for name, digest in waiting.items():
             say(f"  {name.removeprefix(check_relations.PREFIX)}  {digest}")
         say("  这不是登记的错误。贡献者不运行签批命令，在 PR 中写明等待签批即可。")
-        say("\n登记无误，可以提交。合并前还需维护者签批，见上文。")
-        return 0
-    say("\n全部通过，可以提交。")
+
+    # 8. Receipt metadata against the current registrations and composed proofs.
+    # A new proof or switched corollary still needs verifier/check.py after prepare.py,
+    # so report problems here and leave enforcement to CI.
+    try:
+        receipt_problems = sorted(check_core.receipt_metadata_problems())
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        receipt_problems = None
+        say(f"验证收据：本机无法完成元数据检查（{error}）。")
+    if receipt_problems:
+        say(f"验证收据：请核对以下 {len(receipt_problems)} 项收据及证明登记。")
+        for problem in receipt_problems:
+            say(f"  {problem}")
+        say("  对于没有对应证明的收据，请补上证明或移除失效收据。")
+        say("  证明登记无误且收据缺失或过时时，请将 TARGET 换成目标名并运行")
+        say("  python3 verifier/check.py TARGET --self-test --receipt catalog/results/TARGET.json")
+
+    if receipt_problems is None or receipt_problems:
+        say("  修正后请运行 python3 tasks/check_core.py --check-receipt-metadata 核对。")
+        summary = "登记无误。提交前请先核对验证收据。"
+    elif waiting is None or waiting:
+        summary = "登记无误，可以提交。"
+    else:
+        summary = "全部通过，可以提交。"
+    if waiting:
+        summary += "合并前还需维护者签批。"
+    elif waiting is None:
+        summary += "关系签批由 CI 核对。"
+    say("\n" + summary)
     return 0
 
 
