@@ -597,3 +597,121 @@ model = "SpinOneNearestNeighbor"
 condition = "potts"
 boundary = "periodic"
 general = "SpinOneNearestNeighbor.chiralPotts"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "sw1"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For pattern (i), $abc\ne0,\ d=e=0$ and $h$ is arbitrary. Adapt the endpoint injectivity and two-local uniqueness proofs. On every sufficiently long ring, the strict two-site operators whose commutators with $H_N$ have range at most two are exactly the complex multiples of the strict interaction sum. Every operator $Q$ of exact range three has $[H_N,Q]$ of range greater than two, even for site-dependent complex coefficients.'
+summary_zh = '模式 (i) 满足 $abc\ne0,\ d=e=0$，$h$ 任取。需适配两端单射性与二阶局域唯一性的证明。在每个充分长的环上，与 $H_N$ 的对易子范围至多为二的严格两格点算符，恰为严格相互作用项之和的复数倍。即使允许复系数随格点变化，任意确切范围为三的算符 $Q$ 都使 $[H_N,Q]$ 的范围大于二。'
+scientific_status = "literature_to_adapt"
+reference = "Sengoku2026"
+locator = "Proposition 2, §§ IV–V and VI.A"
+locator_zh = "命题 2、第 IV–V 节和第 VI.A 节"
+url = "https://arxiv.org/pdf/2608.17548#page=10"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "sw2"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For pattern (ii), $abce\ne0,\ d=0$ and $h$ is arbitrary. Adapt the endpoint injectivity and two-local uniqueness proofs. On every sufficiently long ring, the strict two-site operators whose commutators with $H_N$ have range at most two are exactly the complex multiples of the strict interaction sum. Every operator $Q$ of exact range three has $[H_N,Q]$ of range greater than two, even for site-dependent complex coefficients.'
+summary_zh = '模式 (ii) 满足 $abce\ne0,\ d=0$，$h$ 任取。需适配两端单射性与二阶局域唯一性的证明。在每个充分长的环上，与 $H_N$ 的对易子范围至多为二的严格两格点算符，恰为严格相互作用项之和的复数倍。即使允许复系数随格点变化，任意确切范围为三的算符 $Q$ 都使 $[H_N,Q]$ 的范围大于二。'
+scientific_status = "literature_to_adapt"
+reference = "Sengoku2026"
+locator = "Proposition 2, §§ IV–V and VI.B"
+locator_zh = "命题 2、第 IV–V 节和第 VI.B 节"
+url = "https://arxiv.org/pdf/2608.17548#page=10"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "sw3"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For pattern (iii), $abde\ne0,\ c=0$ and $h$ is arbitrary. Adapt the endpoint injectivity and two-local uniqueness proofs. On every sufficiently long ring, the strict two-site operators whose commutators with $H_N$ have range at most two are exactly the complex multiples of the strict interaction sum. Every operator $Q$ of exact range three has $[H_N,Q]$ of range greater than two, even for site-dependent complex coefficients.'
+summary_zh = '模式 (iii) 满足 $abde\ne0,\ c=0$，$h$ 任取。需适配两端单射性与二阶局域唯一性的证明。在每个充分长的环上，与 $H_N$ 的对易子范围至多为二的严格两格点算符，恰为严格相互作用项之和的复数倍。即使允许复系数随格点变化，任意确切范围为三的算符 $Q$ 都使 $[H_N,Q]$ 的范围大于二。'
+scientific_status = "literature_to_adapt"
+reference = "Sengoku2026"
+locator = "Proposition 2, §§ IV–V and VI.C"
+locator_zh = "命题 2、第 IV–V 节和第 VI.C 节"
+url = "https://arxiv.org/pdf/2608.17548#page=10"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "sw4"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For pattern (iv), $abcd\ne0,\ e=0$ and $h$ is arbitrary. Adapt the endpoint injectivity and two-local uniqueness proofs. On every sufficiently long ring, the strict two-site operators whose commutators with $H_N$ have range at most two are exactly the complex multiples of the strict interaction sum. Every operator $Q$ of exact range three has $[H_N,Q]$ of range greater than two, even for site-dependent complex coefficients.'
+summary_zh = '模式 (iv) 满足 $abcd\ne0,\ e=0$，$h$ 任取。需适配两端单射性与二阶局域唯一性的证明。在每个充分长的环上，与 $H_N$ 的对易子范围至多为二的严格两格点算符，恰为严格相互作用项之和的复数倍。即使允许复系数随格点变化，任意确切范围为三的算符 $Q$ 都使 $[H_N,Q]$ 的范围大于二。'
+scientific_status = "literature_to_adapt"
+reference = "Sengoku2026"
+locator = "Proposition 2, §§ IV–V and VI.A"
+locator_zh = "命题 2、第 IV–V 节和第 VI.A 节"
+url = "https://arxiv.org/pdf/2608.17548#page=10"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "sw5"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For pattern (v), $abe\ne0,\ c=d=0$ and $h$ is arbitrary. Adapt the endpoint injectivity and two-local uniqueness proofs. On every sufficiently long ring, the strict two-site operators whose commutators with $H_N$ have range at most two are exactly the complex multiples of the strict interaction sum. Every operator $Q$ of exact range three has $[H_N,Q]$ of range greater than two, even for site-dependent complex coefficients.'
+summary_zh = '模式 (v) 满足 $abe\ne0,\ c=d=0$，$h$ 任取。需适配两端单射性与二阶局域唯一性的证明。在每个充分长的环上，与 $H_N$ 的对易子范围至多为二的严格两格点算符，恰为严格相互作用项之和的复数倍。即使允许复系数随格点变化，任意确切范围为三的算符 $Q$ 都使 $[H_N,Q]$ 的范围大于二。'
+scientific_status = "literature_to_adapt"
+reference = "Sengoku2026"
+locator = "Proposition 2, §§ IV–V and VI.B"
+locator_zh = "命题 2、第 IV–V 节和第 VI.B 节"
+url = "https://arxiv.org/pdf/2608.17548#page=10"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "sw6"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For pattern (vi), $abd\ne0,\ c=e=0$ and $h$ is arbitrary. Adapt the endpoint injectivity and two-local uniqueness proofs. On every sufficiently long ring, the strict two-site operators whose commutators with $H_N$ have range at most two are exactly the complex multiples of the strict interaction sum. Every operator $Q$ of exact range three has $[H_N,Q]$ of range greater than two, even for site-dependent complex coefficients.'
+summary_zh = '模式 (vi) 满足 $abd\ne0,\ c=e=0$，$h$ 任取。需适配两端单射性与二阶局域唯一性的证明。在每个充分长的环上，与 $H_N$ 的对易子范围至多为二的严格两格点算符，恰为严格相互作用项之和的复数倍。即使允许复系数随格点变化，任意确切范围为三的算符 $Q$ 都使 $[H_N,Q]$ 的范围大于二。'
+scientific_status = "literature_to_adapt"
+reference = "Sengoku2026"
+locator = "Proposition 2, §§ IV–V and VI.A"
+locator_zh = "命题 2、第 IV–V 节和第 VI.A 节"
+url = "https://arxiv.org/pdf/2608.17548#page=10"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "NoHigherLocalCharges"
+condition = "fullMotzkin"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For real $g\ne0$, the interaction has range two. The scalar shift in the periodic Hamiltonian leaves all commutators unchanged. Theorem 5 excludes conserved quantities of exact range $3\le\ell\le N/2$, so for fixed $k>2$ and $N\ge2k$, every conserved quantity of range at most $k$ has range at most two.'
+summary_zh = '对实数 $g\ne0$，相互作用范围为二。周期哈密顿量的标量平移不改变任何对易子。定理 5 排除了确切范围为 $3\le\ell\le N/2$ 的守恒量，因此对固定的 $k>2$，当 $N\ge2k$ 时，所有范围不超过 $k$ 的守恒量的范围都不超过二。'
+scientific_status = "known_theorem"
+reference = "Fan2026a"
+locator = "Theorem 5"
+locator_zh = "定理 5"
+url = "https://arxiv.org/pdf/2612.00796#page=7"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "NoHigherLocalCharges"
+condition = "areaMotzkin"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For real $t\ne0$, use the unnormalized bonds in (C1)–(C2) up to a scalar shift. The interaction has range two. Appendix C excludes conserved quantities of exact range $3\le\ell\le N/2$, so for fixed $k>2$ and $N\ge2k$, every conserved quantity of range at most $k$ has range at most two.'
+summary_zh = '对实数 $t\ne0$，采用式 (C1)–(C2) 中未归一化的键并作标量平移。相互作用范围为二。附录 C 排除了确切范围为 $3\le\ell\le N/2$ 的守恒量，因此对固定的 $k>2$，当 $N\ge2k$ 时，所有范围不超过 $k$ 的守恒量的范围都不超过二。'
+scientific_status = "known_theorem"
+reference = "Sengoku2026"
+locator = "Appendix C, Eqs. (C1)–(C2) and final paragraph"
+locator_zh = "附录 C 式 (C1)–(C2) 及末段"
+url = "https://arxiv.org/pdf/2608.17548#page=21"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "wkl"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.sw1"

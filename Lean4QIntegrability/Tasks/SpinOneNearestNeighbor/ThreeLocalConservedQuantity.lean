@@ -26,6 +26,24 @@ nonrec abbrev quadraticIsing : Prop :=
 nonrec abbrev rankOneCommonProjector : Prop :=
   Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.rankOneCommonProjector
 
+nonrec abbrev sw1 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.sw1
+
+nonrec abbrev sw2 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.sw2
+
+nonrec abbrev sw3 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.sw3
+
+nonrec abbrev sw4 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.sw4
+
+nonrec abbrev sw5 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.sw5
+
+nonrec abbrev sw6 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.sw6
+
 nonrec abbrev uls : Prop :=
   Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.uls
 
@@ -34,6 +52,9 @@ nonrec abbrev ulsD : Prop :=
 
 nonrec abbrev ulsDiagonal : Prop :=
   Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.ulsDiagonal
+
+nonrec abbrev wkl : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.wkl
 
 end periodic
 
