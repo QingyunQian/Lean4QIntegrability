@@ -15,13 +15,15 @@ python3 tasks/review_core.py --root "$TARGET" packet --pr "$PR" --base "$BASE" \
   --context "$WORK/context.md" > "$WORK/packet.md"
 ```
 
-先把 PR 链接、作者说明和同一版 CI 的 `core` 作业摘要（`check_core.py --report`）放进 `context.md`。尚未合入的使用者请附草稿 PR、提交号和实际引用处。必要时附上配套源码。没有试合并提交时，先把 PR 分支同步到目标分支再审，用实际目标提交作 `BASE`。
+先把 PR 链接、作者说明和同一版 CI 的 `core` 作业摘要（`check_core.py --report`）放进 `context.md`。若使用者尚未合入，请列出配套草稿 PR 和提交号，供模型查阅。模型无法访问时再附相关源码。没有试合并提交时，先把 PR 分支同步到目标分支再审，用实际目标提交作 `BASE`。
 
 材料包含审核提示词、收录原则、两端提交、源码和快照差异，以及变更前后直接或间接导入相关模块的文件。导入只提供线索。判断数学需求时请核对具体声明，区分陈述和证明，留意删除的接口是否仍有使用者。
 
 ## 2. 独立审核并签发
 
-将 `packet.md` 和[贡献规范](../../CONTRIBUTING.zh.md)交给模型，可提供只读仓库。保留原始回答为 UTF-8 文件 `report.md`。如缺少证据，让模型标出不确定性。格式有误时请模型按模板重新输出。勿把私钥或会话凭据交给模型或写入报告。
+将 `packet.md` 和[贡献规范](../../CONTRIBUTING.zh.md)交给模型。建议让审核会话只读访问基线和被审提交的完整仓库，按需检索 Lean 源码、命题生成器、登记和测试。请模型在报告中注明关键证据的文件和声明，引用其他 PR 时注明所查提交。
+
+保留原始回答为 UTF-8 文件 `report.md`。格式有误时请模型按模板重新输出。勿把私钥或会话凭据交给模型或写入报告。
 
 ```sh
 python3 tasks/review_core.py --root "$TARGET" run --pr "$PR" --base "$BASE" \
