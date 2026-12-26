@@ -105,3 +105,27 @@ zh = "2d8fc00cc81fc96e1c42d3e3f55896f69a5ef63cf8f90f3fc3fc254f8e487148"
 ["SpinOneNearestNeighbor/periodic/kitaevD/HokkyoNonintegrability/summary"]
 en = "70a4a49bd5b873936a7b2d3642275c157a2a154912e6d9720d744a60549bf49d"
 zh = "cdbd132d048cc2abda6b7de07ecc8c140ec344b11ed3617035cd9b4810239a0b"
+
+["SpinOneNearestNeighbor/periodic/blbqDNegative/NoHigherLocalCharges/summary"]
+en = "2ef402b71e5913dac9ea005144e19da3ec28148169db8bd2e595d63ff93b6ff1"
+zh = "de854bb2b5cfc35396c10b07054de181172cd3fd8ca1c31144baac5cf95df392"
+
+["SpinOneNearestNeighbor/periodic/blbqDNegative/NoHigherLocalCharges/locator"]
+en = "3625ec53deb25919315cbb37fee221bb689867324b7b0eedae96b745cafc4a9e"
+zh = "479a6cc5f13578bf3e3a187994d3d6b9e0602375ef0abf54130ffb8290d5abb3"
+
+["SpinOneNearestNeighbor/periodic/uls/ReshetikhinCondition/summary"]
+en = "7400c9ad8e657a402d76183fa7668f86eb228e00edf029970f5e88f4d1817054"
+zh = "71ba2c30ae54e5a707a0723b2f7724822837d0655e4800069f28e98c2ee1ae75"
+
+["SpinOneNearestNeighbor/periodic/tb/ReshetikhinCondition/summary"]
+en = "b20807b118a2bcba0f1a0c0feda008f79bf6618fcd218319a944ed77e73a3d3e"
+zh = "c82cf20c3d946764a98cca3b4ff5628c65d2b2eb71fdb940aeb39da38c1d9a82"
+
+["SpinOneNearestNeighbor/periodic/pureBiquadratic/ReshetikhinCondition/summary"]
+en = "eb2ae0f4b952598fb07990a872b184049394b310ca3e7740b88f093974385c19"
+zh = "c275dc6f32f0dae8b94141000674dca253064e7cf60a6bd0c71d3e778da4f363"
+
+["SpinOneNearestNeighbor/periodic/ulsDiagonal/GeneralizedReshetikhinCondition/summary"]
+en = "66875032430eac075e3a0fac07b94da4698e4cc4e7c137e47a4e74a2ba330ba4"
+zh = "c06b948fb66e1258681d6ce48179be2a002aed221ce05ce12fb9a84c1e3386bf"
