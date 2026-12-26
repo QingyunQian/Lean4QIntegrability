@@ -55,6 +55,7 @@ import tomllib
 from catalog_paths import (
     GUIDE,
     INDEX,
+    PROOFS,
     ROOT_MODULE,
     english_path,
     generated_modules,
@@ -505,7 +506,68 @@ def receipt_mismatches(stored, expected):
     return fields
 
 
-def receipt_metadata_problems():
+def proof_header_imports(text):
+    """Read the import header only, skipping line and nested block comments."""
+    depth = 0
+    line_comment = after_import = False
+    for match in re.finditer(r"/-|-/|--|\n|[\w.']+|\S", text):
+        token = match[0]
+        if line_comment:
+            line_comment = token != "\n"
+        elif depth:
+            depth += (token == "/-") - (token == "-/")
+        elif token == "--":
+            line_comment = True
+        elif token == "/-":
+            depth = 1
+        elif token in ("\n", "module", "prelude", "public", "private", "meta", "all"):
+            continue
+        elif token == "import":
+            after_import = True
+        elif after_import:
+            yield token
+            after_import = False
+        else:
+            break
+
+
+def proof_import_problems(root, generated):
+    """Keep target-split aggregate imports out of proof modules.
+
+    Check the actual generated index. Aggregates for ordinary criteria and
+    criteria split by boundary remain valid, as do all compatibility exports.
+    """
+    leaves = defaultdict(dict)
+    for entry in generated.values():
+        if "model" not in entry or "criterion" not in entry:
+            continue
+        parent = f"{PREFIX}Tasks.{entry['model']}.{entry['criterion']}"
+        module = entry.get("module", "")
+        if module.startswith(parent + ".") and module.count(".") == parent.count(".") + 2:
+            leaves[parent][entry["statement"]] = module
+    if not leaves:
+        return
+    for path in sorted((root / PROOFS).rglob("*.lean")):
+        text = path.read_text()
+        if not any(parent in text for parent in leaves):
+            continue
+        for parent in sorted(set(proof_header_imports(text)) & leaves.keys()):
+            choices = leaves[parent]
+            # Qualified references narrow the suggestions. A local namespace can
+            # hide the prefix, so never rely on this heuristic to detect imports.
+            source = re.sub(r"--[^\n]*|(?s:/-.*?-/)", "", text)
+            names = set(re.findall(r"\bTasks\.[\w'.]+", source))
+            used = sorted(names & choices.keys())
+            hint = "\n".join(
+                f"  {name}  →  import {choices[name]}" for name in used or sorted(choices)
+            )
+            yield (
+                f"{path.relative_to(root)} imports the aggregate {parent}. "
+                f"Import only the statement modules this proof uses.\n{hint}"
+            )
+
+
+def receipt_metadata_problems(generated=None):
     """Check every receipt against the current proof choice without running Lean.
 
     As in verifier/check.py, a registered proof takes precedence over a composed
@@ -513,7 +575,8 @@ def receipt_metadata_problems():
     """
     results = ROOT / RESULTS
     targets = proof_targets(ROOT)
-    generated = generated_targets()
+    if generated is None:
+        generated = generated_targets()
     common = receipt_context(ROOT)
     for name in orphan_receipts(targets, results, generated):
         yield f"{RESULTS}{name}.json: no registered or composed proof"
@@ -701,6 +764,16 @@ def replay(target, stored):
         return receipt_differences(receipt, json.loads(fresh.read_text()))
 
 
+def shared_module_only(selected, reasons):
+    """Names reached exclusively through modules that each reach multiple proofs."""
+    hits = Counter(module for reason in reasons.values() for module in reason.get("modules", []))
+    return [
+        name for name in selected
+        if set(reasons[name]) == {"modules"}
+        and all(hits[module] > 1 for module in reasons[name]["modules"])
+    ]
+
+
 def check_receipts(base, jobs=None, *, plan_only=False, record=None, draft=False):
     """(receipts to renew, receipts without a proof), each with what was found."""
     results = ROOT / RESULTS
@@ -718,6 +791,15 @@ def check_receipts(base, jobs=None, *, plan_only=False, record=None, draft=False
         name for name in proved if name not in missing and (full or name in reasons)
     ]
     if record is not None:
+        # A registered proof takes precedence over a generated derivation.
+        kinds = Counter(direct=0, derived=0, generated=0)
+        for name in selected:
+            if "proof" in targets.get(name, {}):
+                kinds["direct"] += 1
+            elif generated[name].get("derived"):
+                kinds["derived"] += 1
+            else:
+                kinds["generated"] += 1  # The whole-subdomain identity, for example.
         record.update(
             proved=len(proved),
             missing=missing,
@@ -726,6 +808,8 @@ def check_receipts(base, jobs=None, *, plan_only=False, record=None, draft=False
             deferred=deferred,
             reasons=reasons,
             full_reason=full,
+            proof_kinds=kinds,
+            shared_module_only=None if full else shared_module_only(selected, reasons),
             boundaries=Counter(
                 generated.get(name, {}).get("boundary") or "unspecified" for name in selected
             ),
@@ -752,6 +836,8 @@ def check_receipts(base, jobs=None, *, plan_only=False, record=None, draft=False
             if target not in reasons and target not in missing:
                 print(f"{target}: unchanged since {base}, not replayed")
     if not waiting:
+        if record is not None:
+            record["replay_seconds"] = 0.0
         return stale, orphans
     # One build for all of them. Each replay then only reads what was built, so the
     # replays can run side by side.
@@ -780,10 +866,16 @@ def check_receipts(base, jobs=None, *, plan_only=False, record=None, draft=False
         return keys
 
     workers = max(1, jobs or min(JOBS, os.cpu_count() or 1))
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        for target, keys in zip(waiting, pool.map(found, waiting)):
-            if keys:
-                stale.append((target, keys))
+    # Measure elapsed time across workers, not the sum of overlapping exports.
+    started = perf_counter()
+    try:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            for target, keys in zip(waiting, pool.map(found, waiting)):
+                if keys:
+                    stale.append((target, keys))
+    finally:
+        if record is not None:
+            record["replay_seconds"] = round(perf_counter() - started, 3)
     return stale, orphans
 
 
@@ -901,6 +993,13 @@ def receipt_summary(record):
             ),
             "",
         ]
+        kinds = record["proof_kinds"]
+        lines.append(
+            f"Selected proofs · direct {kinds['direct']} · derived {kinds['derived']} "
+            f"· other generated {kinds['generated']} · {len(record['selected'])} of {record['proved']} total."
+        )
+        if "replay_seconds" in record:
+            lines.append(f"Replay wall time excluding the build · {record['replay_seconds']} s.")
         if record["deferred"]:
             lines.append(
                 f"Deferred {len(record['deferred'])} downstream receipts for this draft. "
@@ -910,12 +1009,20 @@ def receipt_summary(record):
             lines.append(record["full_reason"] + ". All available receipts selected.")
         elif record["selected"]:
             counts = Counter(
-                reason for name in record["selected"] for reason in record["reasons"][name]
+                "generated proof changed" if reason == "derived" else reason
+                for name in record["selected"] for reason in record["reasons"][name]
             )
             counts["modules only"] = sum(
                 set(record["reasons"][name]) == {"modules"} for name in record["selected"]
             )
-            lines.append("Targets per reason (counts overlap)")
+            counts["shared modules only"] = len(record["shared_module_only"])
+            lines += [
+                "",
+                "Targets per reason (counts overlap)",
+                "",
+                "A shared module reaches at least two proofs. Counts include deferred targets.",
+                "",
+            ]
             lines += [f"- {key} · {count}" for key, count in sorted(counts.items())]
         if record["boundaries"]:
             lines += ["", "Targets per boundary"]
@@ -988,7 +1095,7 @@ def main():
     mode.add_argument(
         "--check-receipt-metadata",
         action="store_true",
-        help="check all receipt metadata without Lean, including all composed proofs",
+        help="check proof imports and receipt metadata without Lean, including composed proofs",
     )
     mode.add_argument(
         "--receipts",
@@ -1027,7 +1134,11 @@ def main():
     if args.draft_receipts and not (args.base and (args.plan_receipts or args.receipt_report)):
         parser.error("--draft-receipts requires --base and either --plan-receipts or --receipts --receipt-report FILE")
     if args.check_receipt_metadata:
-        problems = sorted(receipt_metadata_problems())
+        generated = generated_targets()
+        import_problems = list(proof_import_problems(ROOT, generated))
+        if import_problems:
+            print(*import_problems, sep="\n", file=sys.stderr)
+        problems = sorted(receipt_metadata_problems(generated))
         if problems:
             print(*problems, sep="\n", file=sys.stderr)
             print(
@@ -1035,6 +1146,8 @@ def main():
                 f"python3 verifier/check.py TARGET --self-test --receipt {RESULTS}TARGET.json",
                 file=sys.stderr,
             )
+            return 1
+        if import_problems:
             return 1
         print(
             "Receipt metadata matches the registrations. Export digests require replay."

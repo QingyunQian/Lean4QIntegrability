@@ -698,6 +698,162 @@ class ReceiptMetadataTests(unittest.TestCase):
         self.assertNotIn("可以提交", output)
 
 
+class ProofImportTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.path = self.root / "Lean4QIntegrability/Results/Demo.lean"
+        self.path.parent.mkdir(parents=True)
+        self.parent = P + "Tasks.Demo.C"
+        self.index = {
+            condition: {
+                "model": "Demo", "criterion": "C",
+                "module": self.parent + ".Periodic." + condition.title(),
+                "statement": "Tasks.Demo.C.periodic." + condition,
+            }
+            for condition in ("blue", "red")
+        }
+
+    def test_aggregate_names_just_the_statement_used_and_fails_preflight(self):
+        self.path.write_text(
+            f"module\npublic meta import all {self.parent} -- too broad\n"
+            "-- Tasks.Demo.C.periodic.red\nexample : Tasks.Demo.C.periodic.blue := proof\n"
+        )
+        self.enterContext(mock.patch.object(check_core, "ROOT", self.root))
+        self.enterContext(mock.patch.object(check_core, "generated_targets", return_value=self.index))
+        self.enterContext(mock.patch.object(check_core, "receipt_metadata_problems", return_value=[]))
+        self.enterContext(mock.patch("sys.argv", ["check_core.py", "--check-receipt-metadata"]))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            self.assertEqual(check_core.main(), 1)
+        self.assertIn("Results/Demo.lean", out.getvalue())
+        self.assertIn("import " + self.parent + ".Periodic.Blue", out.getvalue())
+        self.assertNotIn("Periodic.Red", out.getvalue())
+
+    def test_only_proofs_importing_a_target_split_aggregate_are_flagged(self):
+        generated = self.root / "Lean4QIntegrability/Tasks/Compatible.lean"
+        generated.parent.mkdir(parents=True)
+        generated.write_text(f"public import {self.parent}\n")
+        self.index["other"] = {
+            "model": "Demo", "criterion": "D", "module": P + "Tasks.Demo.D.Periodic"
+        }
+        self.path.write_text(
+            f"/- /- nested -/\nimport {self.parent}\n-/\nimport {self.parent}.Periodic.Red\n"
+            f"import {P}Tasks.Demo.D\n"
+            f'def exampleText := "header example\nimport {self.parent}\n"\n'
+        )
+        self.assertEqual(list(check_core.proof_import_problems(self.root, self.index)), [])
+
+    def test_without_qualified_names_lists_the_possible_leaves(self):
+        self.path.write_text(f"  import /- comment -/ {self.parent}\n")
+        problem, = check_core.proof_import_problems(self.root, self.index)
+        for entry in self.index.values():
+            self.assertIn(entry["module"], problem)
+
+    def test_prepare_rejects_an_aggregate_even_without_a_receipt(self):
+        import prepare
+
+        self.path.write_text(f"import {self.parent}\n")
+        errors = io.StringIO()
+        with (
+            mock.patch.object(prepare, "ROOT", self.root),
+            mock.patch.object(prepare.status, "collect", return_value={"claims": [], "specializations": []}),
+            mock.patch.object(prepare, "long_summaries", return_value=[]),
+            mock.patch.object(prepare.generate, "sync", return_value=[]),
+            mock.patch.object(prepare.generate, "targets", return_value=self.index),
+            mock.patch.object(prepare.check_i18n, "run", return_value=1),
+            mock.patch.object(prepare.status, "pages", return_value={}),
+            mock.patch.object(prepare.check_models, "main", return_value=0),
+            mock.patch.object(prepare.check_criteria, "main", return_value=0),
+            mock.patch.object(prepare.check_references, "report", return_value=0),
+            contextlib.redirect_stdout(io.StringIO()),
+            contextlib.redirect_stderr(errors),
+        ):
+            self.assertEqual(prepare.prepare_registration(write=False), 1)
+        self.assertIn(self.parent + ".Periodic.Red", errors.getvalue())
+
+
+class GeneratedConflictTests(unittest.TestCase):
+    """Use a real unmerged index. A generator fixture supplies the validated outputs."""
+
+    def setUp(self):
+        import prepare
+
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.git("init", "-q")
+        self.path = self.root / prepare.generate.OUT / "M/C.lean"
+        self.header = "\n".join(prepare.generate.header([])) + "\n"
+        self.expected = {self.path: self.header + "combined\n"}
+        self.explicit = {}
+        self.enterContext(mock.patch.object(prepare, "ROOT", self.root))
+        self.collect = self.enterContext(mock.patch.object(prepare.status, "collect"))
+        self.enterContext(mock.patch.object(prepare.generate, "targets"))
+        self.enterContext(mock.patch.object(prepare.generate, "render", return_value=(self.expected, {})))
+        self.enterContext(mock.patch.object(prepare.generate, "relations", return_value=({}, {}, [])))
+        self.enterContext(mock.patch.object(prepare.generate, "proofs", return_value=self.explicit))
+        self.conflict(self.path)
+
+    def git(self, *args, data=None):
+        return subprocess.check_output(["git", *args], cwd=self.root, text=True, input=data)
+
+    def conflict(self, path, hand=False):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(self.header + "<<<<<<< HEAD\nours\n=======\ntheirs\n>>>>>>> branch\n")
+        entries = []
+        for stage in (1, 2, 3):
+            prefix = "" if hand and stage == 2 else self.header
+            oid = self.git("hash-object", "-w", "--stdin", data=prefix + str(stage)).strip()
+            entries.append(f"100644 {oid} {stage}\t{path.relative_to(self.root)}\n")
+        self.git("update-index", "--index-info", data="".join(entries))
+
+    def resolve(self, code=0):
+        import prepare
+
+        stages = self.git("ls-files", "--unmerged")
+        original = self.path.read_bytes()
+        with (
+            mock.patch("sys.argv", ["prepare.py", "--resolve-generated-conflicts"]),
+            mock.patch.object(prepare, "prepare_registration") as standard,
+            contextlib.redirect_stdout(io.StringIO()),
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
+            self.assertEqual(prepare.main(), code)
+        standard.assert_not_called()
+        self.assertEqual(self.git("ls-files", "--unmerged"), stages)
+        if code:
+            self.assertEqual(self.path.read_bytes(), original)
+
+    def test_rebuilds_only_conflicted_files_and_never_stages_them(self):
+        stale = self.path.with_name("Other.lean")
+        stale.write_text("unrelated\n")
+        self.expected[stale] = "also stale\n"
+        self.resolve()
+        self.assertEqual(self.path.read_text(), self.expected[self.path])
+        self.assertEqual(stale.read_text(), "unrelated\n")
+        self.resolve()
+
+    def test_unresolved_registry_stops_the_entire_repair(self):
+        self.conflict(self.root / "tasks/registry/m.toml")
+        self.resolve(1)
+        self.collect.assert_not_called()
+
+    def test_explicit_statement_or_handwritten_side_stops_the_entire_repair(self):
+        self.explicit["T"] = {"module": P + "Tasks.M.C", "statement": "M.C"}
+        self.resolve(1)
+        self.explicit.clear()
+        second = self.path.with_name("Z.lean")
+        self.expected[second] = "replacement\n"
+        self.conflict(second, hand=True)
+        self.resolve(1)
+
+    def test_manual_resolution_and_symlink_are_preserved(self):
+        self.path.write_text("resolved but not staged\n")
+        self.resolve(1)
+        saved = self.path.rename(self.root / "saved.lean")
+        self.path.symlink_to(saved)
+        self.resolve(1)
+        self.assertTrue(self.path.is_symlink())
+
+
 class ReachedReceiptTests(unittest.TestCase):
     """Which receipts a change replays."""
 
