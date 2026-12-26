@@ -106,11 +106,9 @@ jobs:
             everything
           fi
           base=$(git rev-parse HEAD^1)
-          if git diff --quiet "$base" HEAD -- "${read_by_lean[@]}"; then
-            echo "lean=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "lean=true" >> "$GITHUB_OUTPUT"
-          fi
+          # Only PRs can omit the builds for natural-language submissions.
+          # The separate plan still checks for affected Lean formalizations.
+          python3 tasks/lean_build_scope.py "$base" "${read_by_lean[@]}" >> "$GITHUB_OUTPUT"
           plan "$base" "$GITHUB_OUTPUT"
   bilingual-docs:
     runs-on: ubuntu-latest
@@ -626,6 +624,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 -m unittest discover -s tasks -p test_merge_gate.py
+      - run: python3 -m unittest discover -s tasks -p test_lean_build_scope.py
       - run: python3 -m unittest discover -s tasks -p test_awaiting.py
       - run: python3 -m unittest discover -s tasks -p test_merge_status.py
       - run: python3 -m unittest discover -s tasks -p test_last_verified.py

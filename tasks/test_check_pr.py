@@ -7,12 +7,16 @@ that sorts the changed files into lanes and the rule for the title, and compare 
 with the workflow and the template that a contributor meets.
 """
 
+import contextlib
+import io
 import json
+import os
 import re
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import check_pr
 from check_pr import (
@@ -529,6 +533,65 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(facts["names"], {"xxz", "XXZ", "new_criterion"})
         self.assertTrue(facts["specifies"])
 
+    def test_markdown_alone_names_a_new_criterion_and_model(self):
+        for kind, stem, name in (
+            (
+                "criteria",
+                "no_higher_compressed_local_charges",
+                "NoHigherCompressedLocalCharges",
+            ),
+            ("models", "other_chain", "OtherChain"),
+        ):
+            with self.subTest(kind=kind):
+                self.write(
+                    f"catalog/{kind}/{stem}.md",
+                    "# Example\n<!--\nStable ID: `Comment`.\n-->\n"
+                    f"~~~\nStable ID: `Example`.\n~~~\nStable ID: `{name}`.\n",
+                )
+                self.write(f"catalog/{kind}/{stem}.zh.md", "# 示例\n")
+                changes, facts = self.facts()
+                self.assertEqual(facts["names"], {stem, name})
+                for title in (f"Specify {name}", f"表述 {name}", f"Specify {stem}"):
+                    self.assertEqual(
+                        check(title, FILLED, [], changes, facts), (STATEMENT, [])
+                    )
+                self.assertTrue(title_problems("Specify Unrelated", STATEMENT, facts))
+                self.write(f"catalog/{kind}/{stem}.i18n.toml", "# pair\n")
+                _, facts = self.facts()
+                self.assertEqual(facts["names"], {stem, name})
+
+    def test_only_a_successful_check_produces_the_current_format_receipt(self):
+        receipt, output = self.root / "receipt", self.root / "output"
+        env = {
+            "PR_NUMBER": "314",
+            "GITHUB_BASE_REF": "main",
+            "PR_FORMAT_RECEIPT": str(receipt),
+            "GITHUB_OUTPUT": str(output),
+            "PR_BODY": FILLED,
+            "PR_LABELS": '["waiting-on-review"]',
+        }
+        with (
+            patch.dict(os.environ, env),
+            patch("sys.argv", ["check_pr.py"]),
+            patch.object(
+                check_pr, "changed", return_value=[("M", "tasks/check_pr.py")]
+            ),
+            contextlib.redirect_stdout(io.StringIO()),
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
+            os.environ["PR_TITLE"] = "WIP"
+            with self.assertRaises(SystemExit):
+                check_pr.main()
+            self.assertFalse(receipt.exists())
+            self.assertFalse(output.exists())
+            os.environ["PR_TITLE"] = "Update the checks"
+            check_pr.main()
+        expected = check_pr.format_receipt(
+            314, "main", "Update the checks", FILLED.replace("\n", "\r\n"), []
+        )
+        self.assertEqual(receipt.read_text(), expected + "\n")
+        self.assertEqual(output.read_text(), f"receipt={expected}\n")
+
     def test_a_change_to_an_existing_specification_does_not_specify(self):
         self.write("catalog/models/xxz.md", "# XXZ\n\nA new subdomain.\n")
         _, facts = self.facts()
@@ -575,6 +638,15 @@ class WorkflowTests(unittest.TestCase):
     def test_the_check_reads_the_commit_that_the_merge_was_built_on(self):
         self.assertIn("fetch-depth: 2", self.text)
         self.assertIn("run: python3 tasks/check_pr.py --base HEAD^1", self.text)
+
+    def test_the_workflow_publishes_the_receipt_for_this_attempt(self):
+        self.assertIn("PR_NUMBER: ${{ github.event.pull_request.number }}", self.text)
+        self.assertIn("PR_FORMAT_RECEIPT: ${{ runner.temp }}/pr-format", self.text)
+        self.assertIn(
+            "name: pr-format-${{ github.run_attempt }}-${{ steps.format.outputs.receipt }}",
+            self.text,
+        )
+        self.assertIn("if-no-files-found: error", self.text)
 
     def test_the_workflow_writes_nothing(self):
         self.assertIn("permissions:\n  contents: read\n", self.text)
