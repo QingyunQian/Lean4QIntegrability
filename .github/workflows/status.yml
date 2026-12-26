@@ -410,95 +410,11 @@ jobs:
     concurrency:
       group: status-core-${{ github.event_name == 'push' && github.run_attempt == '1' && github.ref || github.run_id }}
       queue: max
-    runs-on: ubuntu-latest
-    outputs:
-      deferred_to: ${{ steps.batch.outputs.by }}
-      receipt_status: ${{ steps.receipts.outputs.receipt_status }}
+    # The lock covers planning, every shard and the final coverage check.
     permissions:
       contents: read
       actions: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Check for a newer push before starting Lean
-        id: batch
-        if: github.event_name == 'push' && github.run_attempt == '1'
-        env:
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          next=$(python3 tasks/last_verified.py --defer-to core)
-          if [[ -n "$next" ]]; then
-            echo "by=$next" >> "$GITHUB_OUTPUT"
-            echo "core was deferred to $next. This job did not verify $GITHUB_SHA." | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
-      - uses: leanprover/lean-action@v1
-        if: steps.batch.outputs.by == ''
-        with:
-          build-args: "--wfail"
-      # The interface snapshot is current and the documentation cites existing Lean names.
-      - run: python3 tasks/check_core.py --check
-        if: steps.batch.outputs.by == ''
-      - name: Report Core changes and replay affected verification receipts
-        id: receipts
-        if: steps.batch.outputs.by == ''
-        env:
-          EVENT: ${{ github.event_name }}
-          # A manual rerun always executes the full selection, even if the
-          # original event described a draft that is now ready for review.
-          DRAFT_RECEIPTS: >-
-            ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == true &&
-                github.event.action != 'ready_for_review' && github.run_attempt == '1' &&
-                vars.CI_DRAFT_RECEIPTS == 'true' }}
-          BEFORE: ${{ github.event.before }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [[ "$EVENT" == "pull_request" ]]; then
-            base=$(git rev-parse HEAD^1)
-          elif [[ -z "$BEFORE" || "$BEFORE" =~ ^0+$ ]]; then
-            base=$(git merge-base HEAD "origin/$DEFAULT_BRANCH")
-          else
-            base="$BEFORE"
-          fi
-          python3 tasks/check_core.py --report "$base" >> "$GITHUB_STEP_SUMMARY"
-          # A pull request replays the receipts that its change reaches, among them
-          # each receipt it adds or edits. They matched on the commit it is measured
-          # from. A push to the default branch is measured from the newest commit where
-          # this job passed, see tasks/last_verified.py, and not from the commit before
-          # it: a receipt that failed there would be left out from then on. A run of a
-          # night or by hand replays every receipt, and so does a push that finds no
-          # such commit.
-          verified=""
-          if [[ "$EVENT" == "pull_request" ]]; then
-            verified="$base"
-          elif [[ "$EVENT" == "push" ]]; then
-            verified=$(python3 tasks/last_verified.py --event push --event schedule --event workflow_dispatch --job core)
-          fi
-          replay=(python3 tasks/check_core.py --receipts --receipt-report "$RUNNER_TEMP/receipt-replay.json")
-          if [[ -n "$verified" ]]; then
-            echo "The receipts matched at $verified; replaying what has changed since."
-            replay+=(--base "$verified")
-          fi
-          if [[ "$DRAFT_RECEIPTS" == "true" ]]; then
-            replay+=(--draft-receipts)
-          fi
-          "${replay[@]}"
-          if [[ "$EVENT" == "pull_request" ]]; then
-            jq -er '"receipt_status=" + .status' "$RUNNER_TEMP/receipt-replay.json" >> "$GITHUB_OUTPUT"
-          fi
-      - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() && steps.receipts.outcome != 'skipped' }}
-        # Upload failures do not change the outcome of the verification step.
-        continue-on-error: true
-        with:
-          name: receipt-replay-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/receipt-replay.json
+    uses: ./.github/workflows/core.yml
   knowledge:
     needs: [scope, bilingual-docs, model-format, references, model-review, core-review, criterion-review, admission-review, relations, status]
     if: ${{ success() && needs.scope.outputs.lean != 'false' }}
@@ -578,6 +494,7 @@ jobs:
       - run: python3 tasks/generate.py --check
       - run: python3 -m unittest discover -s tasks -p test_check_core.py
       - run: python3 -m unittest discover -s tasks -p test_receipt_plan.py
+      - run: python3 -m unittest discover -s tasks -p test_receipt_shards.py
       - run: python3 tasks/check_core.py --check-receipt-metadata
       # The release inventory reads every target, proof and receipt of the real catalog.
       # Run it here so that a kind of target it cannot read fails before a release needs it.

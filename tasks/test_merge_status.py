@@ -412,6 +412,13 @@ class RuleTests(Case):
                     self.assertEqual(description(found), text)
                 self.assertEqual(found["awaiting"], record["awaiting"] if record else {})
 
+    def test_reusable_workflow_failures_name_the_core_job(self):
+        names = ("core / plan", "core / replay (0)", "core / replay (3)", "core / verify")
+        jobs = [{"name": name, "conclusion": "failure"} for name in names]
+        self.assertEqual(description(decide("failure", jobs, NOTHING, False)), "Failed: core")
+        jobs.append({"name": "core / unrecognized", "conclusion": "failure"})
+        self.assertEqual(description(decide("failure", jobs, NOTHING, False)), "Failed: ?, core")
+
     def test_a_description_fits_a_commit_status_and_shows_no_odd_job_name(self):
         many = {job: [ROW] * 123 for job in SIGNED} | {"relations": [ROW] * 100}
         found = decide("success", PASSED, dict(NOTHING, awaiting=many), False)
