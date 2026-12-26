@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "ca28d1b6aecc20f9154ec29a02ef6e4fda942433a02def8d025aa833a1e8014f",
+    "prompt_sha256": "b681a098e0819479a34d100768865956e4869ccaaf6bbce829f94b24d4da801e",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e6-c3f3-7c31-9b03-ec43628c07ae",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "heisenbergD row and SpinOneNearestNeighbor.heisenbergD",
+          "evidence": "The first three diagonal entries of K share a nonzero real value t, and every other entry is zero. Only the fifth potential coefficient, v 4 in Lean, is unrestricted."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, size statement and registered_sizes",
+          "evidence": "“All rows apply to every allowed size of both boundaries.” The null registered_sizes admits every model chain length."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes, heisenbergD row",
+          "evidence": "The predicate explicitly requires t ≠ 0, K = t • blbqExchange 1 0, and onlyV5."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEABCZcoRWPLodAQ8CPvzG83/zt5UYBxAp2vxv\ncmqUkJPxyntBnwVofzaecc0Ys02C6Knjj90WSsp49UrKAzDBsI\n-----END SSH SIGNATURE-----\n"
+}

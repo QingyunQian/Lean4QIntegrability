@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "8fc98ade62840c37847320795134b249a0e756c73f71dce994cc23a3d3b72767",
+    "prompt_sha256": "8532b3e015d4d6653c1dfe7ef0cc5f6976f15fe5031a75c269db9f54825b3ce5",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e7-5912-7cb3-bb3b-ee66ce51a508",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "symmetricMultipolar row and Parameters.mk",
+          "evidence": "The kernel proved equivalence to symmetry of K together with a nonzero entry outside its leading 3×3 block. This is exactly K = Kᵀ ∧ ¬L. The constructor adds no constraints, and v is unrestricted."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification admits every allowed size of both boundaries, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for symmetricMultipolar; definition of bilinear",
+          "evidence": "symmetricMultipolar requires K = Kᵀ and negates bilinear. Since bilinear requires zero whenever either Lean index is at least 3, its negation requires a nonzero entry with such an index."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAolRQC/94rM+G8KcC3/xnGktNWwTO5mI1YoW\nCeairCQ9yBD4qUScJRMKBSOFx0V+SyjJQQzRN0ywqP/TIq/KgA\n-----END SSH SIGNATURE-----\n"
+}

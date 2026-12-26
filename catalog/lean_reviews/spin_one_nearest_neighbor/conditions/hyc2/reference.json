@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "189801e109f079ee76ed8bca358e3a4d6bbb3787745546df7f949b978fa07940",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e8-a921-78d1-b174-26bc2be53a7c",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ (lam s : ℝ), lam ≠ 0 ∧ (s = 1 ∨ s = -1) ∧ (∀ i j : Fin 8, p.K i j = (if i = j then (if i = 0 ∨ i = 1 then -(s * lam) / 2 else if i = 2 then -lam / 2 else if i = 3 ∨ i = 5 then lam / 2 else if i = 4 then lam / 6 else s * lam / 2) else 0)) ∧ (∀ i : Fin 8, p.v i = 0)",
+      "sizes": null,
+      "rationale": "Substituting the scaled tuple into the diagonal of K gives the eight entries in the stated order, with every off-diagonal entry zero. The tuple forces v₅ = 0, and the row sets every other component of v to zero. The null sizes value renders “All rows apply to every allowed size of both boundaries.”"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDxMwgMsrNltmS0yFM8PRT452i57gQ08Dp/xB\noVb0zWaC6a1YiPVTj7UVhQhyhwVOAyddzZsHnD65cxvrp35+YG\n-----END SSH SIGNATURE-----\n"
+}

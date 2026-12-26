@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "da607ce4492aaeaad0bb60008e4e88abb9f2397ef45642996e85e2a59b820a74",
+    "prompt_sha256": "d1cb8e799e17e4abd9e2bd2858667adc66eda50117d04eec44821fbb7c45c7ef",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3eb-d79f-7ee2-8d2e-2fddab899327",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "Subdomain row and SpinOneNearestNeighbor.rankTwoEqualMagnitude",
+          "evidence": "The predicate requires K to be symmetric and zero outside its leading 3×3 block J. It requires J to have rank two and its two nonzero eigenvalues to be equal or opposite, exactly λ₁² = λ₂². The vector v is unrestricted."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Specification size statement and registered_sizes",
+          "evidence": "“All rows apply to every allowed size of both boundaries” agrees with registered_sizes being null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes, dipoleBlock, rankTwoEqualMagnitude and equalMagnitudeTest",
+          "evidence": "dipoleBlock selects indices 0, 1, 2 on both axes, and the predicate requires rank two under B. Then tr J = λ₁ + λ₂ vanishes exactly for opposite eigenvalues, and 2 tr(J²) − (tr J)² = (λ₁ − λ₂)² vanishes exactly for equal eigenvalues."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBtWp2AKkz7N1runls09rLoFbSuRmhsj7oRc2\nQltiaNS4ETILCxuCAG+UTmP150/WI6sJ5PGfUI1Ew+Bm3gdzsE\n-----END SSH SIGNATURE-----\n"
+}

@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "54c4c7bd88e25b817bdaa4f0da15e0ff56b11d1e9d25e7abeed3dbb676029a3e",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3f2-c6ef-7c01-95ec-e235cdd6273d",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ (t s φ u : ℝ), t ≠ 0 ∧ (s = 1 ∨ s = -1) ∧ 0 < φ ∧ φ * φ = φ + 1 ∧ 0 < u ∧ u * u = φ ∧ (∀ i j : Fin 8, i ≠ j → p.K i j = 0) ∧ p.K 0 0 = t * s * u / 2 ∧ p.K 1 1 = p.K 0 0 ∧ p.K 2 2 = -(t * (φ + 1)) / 2 ∧ p.K 3 3 = t / 2 ∧ p.K 4 4 = t * (1 + 3 * φ) / 18 ∧ p.K 5 5 = p.K 3 3 ∧ p.K 6 6 = -(p.K 0 0) ∧ p.K 7 7 = p.K 6 6 ∧ p.v 4 = t * (φ - 3) / (18 * φ) ∧ (∀ i : Fin 8, i ≠ 4 → p.v i = 0)",
+      "sizes": null,
+      "rationale": "The positive roots φ and u give the golden ratio and its square root. The diagonal entries use the row’s nonzero scale t and shared sign s. The fifth potential coefficient has Lean index 4. The words “All rows apply to every allowed size of both boundaries” give sizes = null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBudjprrdAsaaJghbxWUdGPjyKwEt3bBMusQc\nRko0BbVwX3xmvGn65DGhNrPStRKfmvLV+eH6tnGkeIncl/9VkB\n-----END SSH SIGNATURE-----\n"
+}

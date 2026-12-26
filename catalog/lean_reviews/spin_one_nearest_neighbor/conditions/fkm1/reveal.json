@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "b5edb927f8c78dc70eccd60d2b6935aa1b0ffc63530c8743df275bfbabaf7f88",
+    "prompt_sha256": "8bc742d49148e1e9f45e2271145eb226a5b5c2ff63a556dd3dd70e942dd3a211",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e9-e7f1-7281-b12e-7fbdb1301d2b",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "Subdomain row `fkm1` and `SpinOneNearestNeighbor.fkm1`",
+          "evidence": "The kernel proved equivalence to the reference, which requires a nonzero real t, sets w = t + 1/t, assigns every listed coefficient and zeros every unlisted entry. `Parameters.mk` accepts any real 8×8 matrix and real 8-vector."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, size statement and `registered_sizes`",
+          "evidence": "“All rows apply to every allowed size of both boundaries” agrees with `registered_sizes` being null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for `fkm1`, definitions of `realBlocks` and `diagonalField`",
+          "evidence": "In the row’s one-based indexing, `realBlocks` places −1/(6t) at (3,5) and −t/6 at (5,3) through separate arguments. `diagonalField` places −w/3 at position 3 and −w/9 at position 5."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAED9wVky51Fdoxmbq+fS3AAx18qi5/U/DpaF1d\niuM0Szs99dpSmGuYiEVhPmOP4jHEe9a91dlmLbaF4OCoXGKvIG\n-----END SSH SIGNATURE-----\n"
+}

@@ -1,0 +1,76 @@
+{
+  "payload": {
+    "target": "spin_one_nearest_neighbor",
+    "condition": "symmetricMultipolarZ3NotU1",
+    "declaration": "SpinOneNearestNeighbor.symmetricMultipolarZ3NotU1",
+    "binding": {
+      "sections": {
+        "Hamiltonian": "2152f3a3e0aab1d1c535e8586cbcd2fd4e6a149a8e1277c3d422cdccd2e3ce1a",
+        "Parameters and subdomains": "10d5bf43e2bd9ca9d3c1d3864c7521664d16cc38e0d49c5d64591f072e5b3a0b",
+        "Subdomain": "aef157bf26e57cf891ccd29412845498d807e00c75a6161670ec67e8cbdee228",
+        "Lean notes": "c160a61b70999ebceda8a6b30a88a277a5e6ad8a9718b53cd01a0672d936b60d"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1",
+          "spinOne": "801c9865717ff4345b99f56c8f0c5cf71af97c430d297dbbb5be220e237b5c94"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+        }
+      },
+      "registration": {
+        "id": "SpinOneNearestNeighbor",
+        "module": "Lean4QIntegrability.Models.SpinOneNearestNeighbor.Conditions",
+        "system": "ChainFamily",
+        "condition": "symmetricMultipolarZ3NotU1",
+        "sizes": null,
+        "roots": [
+          "Lean4QIntegrability.SpinOneNearestNeighbor.symmetricMultipolarZ3NotU1"
+        ]
+      },
+      "fields": {
+        "K": "K",
+        "v": "v"
+      },
+      "constants": {
+        "Lean4QIntegrability.Auxiliary.proof_f5b04a876c687028": "2ffa37498a493a3457b4c11da8df5ff12ca0513075a808c64e29f7aebe19e803",
+        "Lean4QIntegrability.Auxiliary.proof_fc33ca6ea1bec656": "97b2352ce07bb2c6fd18f66e331ffe5be0f1ef6cb235a876ca3c4275759862c0",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters": "90e68ef7261fa2d7ab6da4b0badd093fe8904885ef49086d1ebc09076a073001",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.K": "02f690ceb18d455b8d0747cc1c30e70ea59f9f6a56d232e1be92ebbcd724112c",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.mk": "e88564393d04bbe46b95f93707e790431c6f779cb4e96876228855a3e432c9e7",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.v": "1dd6c7e70e86627ee057da9dee0a4e97ffe7b2517995ec3ac8d0cab5451f5c6b",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.bilinear": "c00c0798c46bdd2335d7caeb35b1d3b32d77e269914900e7c16d7c9f2041d378",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.fixesAngleNotAll": "bbc4dd53cc983e7e2d4dbd6b852e337d4c5d97fa59f45b83906085438c2b99a8",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.fixesCoefficients": "2a8b8068ce3d92c80ac43a1d84040c8f754edfd3f882d43ca7b8bee7b8390266",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.rotationBlocks": "f60db60f47689d2a6c4ed8be67a23c86bbd30b41ff005ac8dd80373c0ac51178",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.rotationFixes": "a5b7d5d29b615f53253f8ac02a7b6113470a08a25cd6cbb0ce14f7b481d92138",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.symmetricMultipolar": "a8fc7f58a2ad76b5effd885ee2642129ad9cfcf79ed70cadc3c6d14e7b160b41",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.symmetricMultipolarZ3NotU1": "ecbeb9c35430aaceed58a9f3593469721ebf6a3eda3aead158d84975cf295d1e",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.thirdTurn": "318400cd4fcd1fb35b088656da18f49765386c12f6e555db760838fd7cffc19e",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.zRotation": "4f36267642e64c2db6d3398e36511c5c4601be21e219627d85393416329119a8"
+      },
+      "files": {
+        "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      }
+    },
+    "reference_sha256": "b06c5fe22801b27c1a38198b4f254fd6aaa3174b30d96a167340d6b06bb6589d",
+    "kernel": {
+      "reference": "fun (p : Parameters) => let s : ℂ := ((Real.sqrt 2 : ℝ) : ℂ)⁻¹; let X : Matrix (Fin 3) (Fin 3) ℂ := !![0, s, 0; s, 0, s; 0, s, 0]; let Y : Matrix (Fin 3) (Fin 3) ℂ := !![0, -Complex.I * s, 0; Complex.I * s, 0, -Complex.I * s; 0, Complex.I * s, 0]; let Z : Matrix (Fin 3) (Fin 3) ℂ := !![1, 0, 0; 0, 0, 0; 0, 0, -1]; let T : Fin 8 → Matrix (Fin 3) (Fin 3) ℂ := ![X, Y, Z, X^2 - Y^2, 3 • Z^2 - 2 • (1 : Matrix (Fin 3) (Fin 3) ℂ), X * Y + Y * X, Y * Z + Z * Y, Z * X + X * Z]; let V := fun (i j : Fin 3) => ∑ a : Fin 8, (p.v a : ℂ) * T a i j; let B := fun (i k j l : Fin 3) => ∑ a : Fin 8, ∑ b : Fin 8, (p.K a b : ℂ) * T a i j * T b k l; (∀ a b : Fin 8, p.K a b = p.K b a) ∧ (∃ a b : Fin 8, (3 ≤ a.val ∨ 3 ≤ b.val) ∧ p.K a b ≠ 0) ∧ (∀ i j : Fin 3, i ≠ j → V i j = 0) ∧ (∀ i k j l : Fin 3, (i.val + k.val) % 3 ≠ (j.val + l.val) % 3 → B i k j l = 0) ∧ (∃ i k j l : Fin 3, i.val + k.val ≠ j.val + l.val ∧ B i k j l ≠ 0)",
+      "sizes": {
+        "reference": null,
+        "registered": null,
+        "proved": false
+      },
+      "axioms": {
+        "equivalent": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEA4WxKS17eD53zUKVS5NKKjaU3TIWU49EcC/h\nAONDlTBa4w3AtxpNpitctlkzCA9on9USvWyUJcLSmCWpI/Q1oC\n-----END SSH SIGNATURE-----\n"
+}

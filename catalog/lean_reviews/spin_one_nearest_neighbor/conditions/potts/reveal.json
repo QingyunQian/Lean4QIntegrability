@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "f5c9208b784ac7cfc82505cd743eef5114a4207378043bc253ce22dd379a81e5",
+    "prompt_sha256": "7c559a528a6d0d83ac026f772a47c68c737980614b9e510a7f0574d5ed12ffef",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3f0-1101-7951-93ce-5527c752de44",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "potts row; SpinOneNearestNeighbor.potts and Parameters.mk",
+          "evidence": "clockP and clockQ equal the row’s p and q. The predicate requires a nonzero real λ with K = −λ(ppᵀ + qqᵀ) and v = (0,0,0,0,λ,0,0,0). Parameters.mk places no further condition on K or v."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "“All rows apply to every allowed size of both boundaries.” The null registration admits every model chain length."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for potts; clockSymm, potts and diagonalField",
+          "evidence": "clockSymm sums the self-outer products of clockP and clockQ. The exchange multiplier is −λ, and diagonalField 0 λ puts +λ in the fifth entry."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDegWEDuAW4LulaOt5kZYD+OVXCATsyopYuJh\n72t1yhLmFkxSEWV0cDouFl5MSdGfqSiBA++0dd+DmdMwz888QJ\n-----END SSH SIGNATURE-----\n"
+}

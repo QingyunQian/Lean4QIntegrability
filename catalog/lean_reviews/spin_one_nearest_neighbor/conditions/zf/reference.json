@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "783c86c5de339201cc31d1ed803005a8d8f9ed57a7a0e694812f5813613c40f4",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e9-c0fb-75f1-8fc9-6fb5dd582344",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ (s x : ℝ), s ≠ 0 ∧ (∀ i j : Fin 8, p.K i j = if i = j then (if i = 0 ∨ i = 1 then s * (1 / 2 + x) else if i = 2 then s * (2 * x^2 - 1 / 2) else if i = 3 ∨ i = 5 then -s / 2 else if i = 4 then s * (1 - 4 * x^2) / 18 else s * (1 / 2 - x)) else 0) ∧ (∀ i : Fin 8, p.v i = if i = 4 then s * 4 * (x^2 - 1) / 9 else 0)",
+      "sizes": null,
+      "rationale": "The nonzero real scale s is λ. The diagonal entries follow the specified order (b,b,a,e/2,c,e/2,d,d), and zero-based index 4 represents v₅. The row allows every real x, including ±1/2. The null sizes value renders “All rows apply to every allowed size of both boundaries.”"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDwYjBum08Er9HxNXnlgJIq7fuf3ohiT22fDG\nDC4Wr8fnfDGR4NNul8NV4VEqULnVPNhoKvKdRYQP2fWkzGBQcB\n-----END SSH SIGNATURE-----\n"
+}

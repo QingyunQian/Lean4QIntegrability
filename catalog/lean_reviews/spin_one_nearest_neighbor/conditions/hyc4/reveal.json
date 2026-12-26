@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "233e1acd8adcbfbfe46d79b3c46593182602d0c2ff45bcd18c79a7c2ae0b450d",
+    "prompt_sha256": "62609b155c0490a0b7674c72a9e87425b1fe9b9f459412ad96b7a73db8eff3c8",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3f2-c6ef-7c01-95ec-e235cdd6273d",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "SpinOneNearestNeighbor.hyc4 and Parameters.mk",
+          "evidence": "The kernel proved equivalence to the reference, which enforces λ ≠ 0, s ∈ {±1}, the specified golden-ratio diagonal, the scaled fifth potential coefficient, and all required zeros. Parameters.mk accepts every real 8×8 matrix and real 8-vector."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, registered_sizes",
+          "evidence": "The specification admits every allowed size of both boundaries, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "SpinOneNearestNeighbor.hyc4 and scaledAxial",
+          "evidence": "hyc4 forms φ = (1 + √5)/2 with Real.sqrt and passes (φ − 3)/(18φ) as the final argument to scaledAxial. scaledAxial multiplies that argument by λ to obtain p.v 4."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDs8g034dUFFQ2wcWtZ+AlL9xmSpyRpeJBT7v\nXanlZuF/Gku9Yu3dCRDEnnWmCqTFQSDd2KMYAz0BVoxHvLPTYG\n-----END SSH SIGNATURE-----\n"
+}

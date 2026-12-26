@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "6a76f3930583eeb8b7e6bdb577cd6e3f16ae4c81bd09fa9aa271409fdef364fd",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3eb-6a38-72e2-b4b1-4b770232237f",
+    "answer": {
+      "reference": "fun (p : Parameters) => p.K 2 2 ≠ 0 ∧ (∀ i j : Fin 8, (i ≠ 2 ∨ j ≠ 2) → p.K i j = 0) ∧ (∀ i : Fin 8, i ≠ 2 → i ≠ 4 → p.v i = 0)",
+      "sizes": null,
+      "rationale": "The one-based labels 3 and 5 correspond to Fin 8 indices 2 and 4. Only K₃₃ must be nonzero. The real coefficients v₃ and v₅ are unrestricted, and all unlisted entries vanish. The statement “All rows apply to every allowed size of both boundaries” gives sizes = null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDLoNp6UXr6CoqXF375e+lMro72qgSzvBrKVy\nSmReh7wEVNZjcZM365vZk7xRTZ/2ka9V3sYq/PB6xUiomL7nEN\n-----END SSH SIGNATURE-----\n"
+}

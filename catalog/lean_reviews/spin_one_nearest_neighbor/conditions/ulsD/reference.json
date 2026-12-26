@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "77dd87f299e8524861dea2ad17427322f716ef4f6eb8ddc8c2c81967d232f59d",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e7-e77b-7c30-aabd-9085a09f1504",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ t : ℝ, t ≠ 0 ∧ (∀ i j : Fin 8, p.K i j = (if i = j then (if i = 4 then t / 3 else t) else 0)) ∧ (∀ i : Fin 8, i ≠ 4 → p.v i = 0)",
+      "sizes": null,
+      "rationale": "The fifth operator has Lean index 4. Its diagonal coupling is t/3, the other diagonal couplings are t, and every off-diagonal coupling is zero. Only the fifth potential coefficient is unrestricted. sizes is null because “All rows apply to every allowed size of both boundaries.”"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECM4aZijTlKyiUjhmS2d5S2BwvNBILPuTMsJ4\nN4Tiwtl1NwddWyESEpFJNqWMhvPkjOejk1ehCgTIsplkdx1+EG\n-----END SSH SIGNATURE-----\n"
+}

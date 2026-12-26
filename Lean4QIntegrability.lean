@@ -34,6 +34,9 @@ public import Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Uniaxial
 public import Lean4QIntegrability.Models.SpinOneNearestNeighbor.Conditions
 public import Lean4QIntegrability.Models.SpinOneNearestNeighbor.Examples
 public import Lean4QIntegrability.Models.SpinOneNearestNeighbor.Lemmas
+public import Lean4QIntegrability.Models.SpinOneNearestNeighbor.Magnetization
+public import Lean4QIntegrability.Models.SpinOneNearestNeighbor.Rank
+public import Lean4QIntegrability.Models.SpinOneNearestNeighbor.Rotation
 public import Lean4QIntegrability.Models.XXZ.Conditions
 public import Lean4QIntegrability.Models.XXZ.Lemmas
 public import Lean4QIntegrability.Core.LocalCharge.Basic

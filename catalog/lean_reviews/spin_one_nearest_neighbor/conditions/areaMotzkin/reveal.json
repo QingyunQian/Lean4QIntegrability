@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "935e0be7e6c0ad25a5a78fa766d4d3e992bcda0f47205795228950406a812a4d",
+    "prompt_sha256": "af0ccafa6ccd0cb3a27d9787ec6ad6487cc77b084162e9367a0d1e077cff86e3",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3ea-c5c9-7761-bef6-d63cd0c620ee",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "areaMotzkin row and SpinOneNearestNeighbor.areaMotzkin",
+          "evidence": "The kernel proved equivalence to the reference, which uses one nonzero real t for all listed coefficients, preserves the oriented signs, and sets every unlisted entry to zero. Parameters.mk accepts every real 8×8 matrix and real 8-vector."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification says “All rows apply to every allowed size of both boundaries.” The null registration admits every model chain length."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "areaMotzkin Lean notes; orientedBlocks, realBlocks, and diagonalField",
+          "evidence": "For the nonzero witness t, orientedBlocks passes t/4 and (2t²−1)/12 to realBlocks at one-based positions (1,8) and (3,5), respectively. diagonalField places its second argument, −t²/3, in the fifth entry."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDqQqalzuAuG4iTcno+oEvOM/M3L3rUBQ4h07\nndFT9xkly3TCB825ZAmw+Yge39hPFqjDYVFZLdX1m/jXRtzA0F\n-----END SSH SIGNATURE-----\n"
+}

@@ -492,6 +492,81 @@ $N=1$ 时两个端点标号相同，上式为零。上述周期链的文献结�
 
 ### 参数子域
 
+| [谓词](../../Lean4QIntegrability/Models/SpinOneNearestNeighbor/Conditions.lean) | Lean 对照 |
+| --- | --- |
+| `nonsymmetricExchange` | 将整个有向矩阵 $K$ 与其转置比较，要求二者不等。 |
+| `symmetricMultipolar` | 要求矩阵对称且不满足 `bilinear`，即至少有一个非零元的 Lean 行指标或列指标不小于 $3$。 |
+| `symmetricBilinear` | 要求矩阵对称且满足 `bilinear`，将交换项限制在前三行与前三列组成的子块内。 |
+| `u1` | `zRotation` 在有序平面 $(1,2),(8,7),(4,6)$ 内分别旋转 $t,t,2t$。对每个实数 $t$，`rotationFixes` 检验 $RKR^{\mathsf T}=K$ 和 $Rv=v$。 |
+| `symmetricBilinearU1` | 对称双线性交换下，要求每个实转角都满足 `rotationFixes`，旋转作用于 $K$ 的两个指标和 $v$。 |
+| `symmetricBilinearZ2NotU1` | 对称双线性交换下，`fixesAngleNotAll` 要求转角 $\pi$ 保持 $(K,v)$ 不变，且存在使其改变的实转角。 |
+| `symmetricBilinearOther` | 对称双线性交换下，`breaksBoth` 要求 $\pi,2\pi/3$ 两个转角分别使 $(K,v)$ 改变。 |
+| `symmetricMultipolarU1` | 有四极矩耦合的对称交换下，要求每个实转角都满足 `rotationFixes`，旋转作用于 $K$ 的两个指标和 $v$。 |
+| `symmetricMultipolarZ2NotU1` | 有四极矩耦合的对称交换下，`fixesAngleNotAll` 要求转角 $\pi$ 保持 $(K,v)$ 不变，且存在使其改变的实转角。 |
+| `symmetricMultipolarZ3NotU1` | 有四极矩耦合的对称交换下，`fixesAngleNotAll` 要求转角 $2\pi/3$ 保持 $(K,v)$ 不变，且存在使其改变的实转角。 |
+| `symmetricMultipolarOther` | 有四极矩耦合的对称交换下，`breaksBoth` 要求 $\pi,2\pi/3$ 两个转角分别使 $(K,v)$ 改变。 |
+| `nonsymmetricExchangeU1` | 非对称交换下，要求每个实转角都满足 `rotationFixes`，旋转作用于 $K$ 的两个指标和 $v$。 |
+| `nonsymmetricExchangeZ2NotU1` | 非对称交换下，`fixesAngleNotAll` 要求转角 $\pi$ 保持 $(K,v)$ 不变，且存在使其改变的实转角。 |
+| `nonsymmetricExchangeZ3NotU1` | 非对称交换下，`fixesAngleNotAll` 要求转角 $2\pi/3$ 保持 $(K,v)$ 不变，且存在使其改变的实转角。 |
+| `nonsymmetricExchangeOther` | 非对称交换下，`breaksBoth` 要求 $\pi,2\pi/3$ 两个转角分别使 $(K,v)$ 改变。 |
+| `blbqD` | `blbqExchange` 的第五个对角元为 $y/3$。`onlyV5` 只允许 Lean 指标 $4$ 处的单点势系数非零。 |
+| `blbq` | `blbqExchange` 的 $x,y$ 为任意实数，要求整个单点势向量为零。 |
+| `blbqDNegative` | 对任意单点势都排除 $x=y$。若 `p.v 4` 为零，还排除 $x=-y,-3y$。 |
+| `blbqNegative` | 令单点势为零，并在 `blbqExchange` 中排除 $x=-3y,-y,y$ 三个取值。 |
+| `heisenbergD` | 将 `blbqExchange 1 0` 乘以非零实数，并要求 `onlyV5`。 |
+| `heisenberg` | 将 `blbqExchange 1 0` 乘以非零实数，令单点势为零。 |
+| `akltD` | 将 `blbqExchange 5 1` 乘以非零实数，并要求 `onlyV5`。 |
+| `aklt` | 将 `blbqExchange 5 1` 乘以非零实数，令单点势为零。 |
+| `ulsD` | 将 `blbqExchange 1 1` 乘以非零实数，并要求 `onlyV5`。 |
+| `uls` | 将 `blbqExchange 1 1` 乘以非零实数，令单点势为零。 |
+| `tb` | 将 `blbqExchange (-3) 1` 乘以非零实数，令单点势为零。 |
+| `tbDNonzero` | 将 `blbqExchange (-3) 1` 乘以非零实数。单点势中只有 `p.v 4` 非零。 |
+| `pureBiquadratic` | 将 `blbqExchange (-1) 1` 乘以非零实数，令单点势为零。 |
+| `pureBiquadraticDNonzero` | 将 `blbqExchange (-1) 1` 乘以非零实数。单点势中只有 `p.v 4` 非零。 |
+| `axialTR` | 在三个有序平面 $(1,2),(8,7),(4,6)$ 内分别令系数对相等，反向的非对角元各带一个负号。用 `onlyV5` 限制单点势。 |
+| `axialReal` | `axialExchange` 在三个平面内分别重复 $b,d,e/2$，将 $a,c$ 放在第 $3,5$ 位。单点势满足 `onlyV5`。 |
+| `hyc1` | 三个符号分别满足 `isSign`。`scaledAxial` 也将自由参数 $h_0$ 乘以同一非零尺度。 |
+| `hyc2` | `scaledAxial` 取缩放前的 $a,b,d$ 为 $-1/2,-s/2,s/2$，令单点势为零。 |
+| `hyc3` | `scaledAxial` 取缩放前的 $a,b,d$ 为 $-1,s/2,-s/2$，令单点势为零。 |
+| `hyc4` | 用 `Real.sqrt` 构造 $\phi$，再以 $(\phi-3)/(18\phi)$ 作为缩放前的单点势系数传给 `scaledAxial`。 |
+| `hyc5` | `scaledAxial` 取互为相反数的振幅 $-s\sqrt2/4,s\sqrt2/4$，并将 $1/36$ 乘以同一尺度。 |
+| `hyc6` | 排除 $x=\pm1/2$ 两点，把关于 $s,x$ 的六个函数传给 `scaledAxial`，缩放前的单点势系数为 $4(1-x^2)/9$。 |
+| `sw1` | 在 `activeDipoles` 的条件下，要求 $K_{55}$ 非零，两个四极矩系数对均为零。 |
+| `sw2` | 在 `activeDipoles` 的条件下，要求 $K_{55}$ 和 $(K_{44},K_{46})$ 非零，$(K_{88},K_{87})$ 为零。 |
+| `sw3` | 在 `activeDipoles` 的条件下，要求 $K_{55}$ 为零，两个四极矩系数对均非零。 |
+| `sw4` | 在 `activeDipoles` 的条件下，要求 $K_{55}$ 和 $(K_{88},K_{87})$ 非零，$(K_{44},K_{46})$ 为零。 |
+| `sw5` | 在 `activeDipoles` 的条件下，三个四极矩通道中仅 $(K_{44},K_{46})$ 非零。 |
+| `sw6` | 在 `activeDipoles` 的条件下，三个四极矩通道中仅 $(K_{88},K_{87})$ 非零。 |
+| `wkl` | 要求 $x>0$ 且 $x\ne1$。第五个对角元与 `p.v 4` 的分母均为 $9x$。 |
+| `zf` | `scaledAxial` 在缩放前取 $e=-1$。尺度须非零，$x$ 取遍所有实数。 |
+| `izerginKorepin` | 取 $t=\lambda/\cosh(3\eta)$，要求 $\lambda\eta\ne0$。`orientedBlocks` 在反向时改变两个混合耦合的符号，`diagonalField` 只保留第五个单点势系数。 |
+| `colorConserving` | 用三对实系数以及指标 $3,5$ 上的四个独立矩阵元重建 $K$。`diagonalPotential` 将单点势限制在同一组指标上。 |
+| `fkm1` | `realBlocks` 分别取 $K_{35}=-1/(6t)$ 和 $K_{53}=-t/6$。`diagonalField` 给出单点势的两个分量。 |
+| `perkSchultz` | 非零 $q$ 可取任一符号。`orientedBlocks` 令 $K_{35},K_{53}$ 互为相反数，单点势为零。 |
+| `ulsDiagonal` | 对非零 $J$，将 `blbqExchange 1 1` 乘以 $J/2$，并允许 `diagonalPotential` 的两个系数任取。 |
+| `xxc` | 对角交换与 `diagonalField` 的第五个系数同为 $-2\lambda x/9$，其中 $\lambda\ne0$。 |
+| `tlQ` | 要求 $q>0$，把 $q^{-2}$ 写成 $1/q^2$。`orientedBlocks` 的前两个参数互为相反数。 |
+| `kmz4` | 将四个对角元固定为 $-1/2$，只改变 `diagonalField` 的第二个参数。 |
+| `freeMotzkin` | 使用固定的对角矩阵和 `diagonalField`，其中 $K_{55}=v_5=-2/9$。 |
+| `fullMotzkin` | 非零参数 $g$ 确定 `orientedBlocks` 的正向混合矩阵元 $K_{18}=g/4$ 和 $K_{35}=g/12$。 |
+| `areaMotzkin` | 对非零 $t$，`orientedBlocks` 取 $K_{18}=t/4$ 和 $K_{35}=(2t^2-1)/12$。第五个单点势系数为 $-t^2/3$。 |
+| `minimalMotzkinI` | `realBlocks` 在两个方向上使用相同的负混合矩阵元。`diagonalField` 取 $v_3=1/3$。 |
+| `minimalMotzkinII` | `realBlocks` 在两个方向上使用相同的正混合矩阵元。`diagonalField` 取 $v_3=-1/3$。 |
+| `minimalMotzkinInt` | `orientedBlocks` 取 $K_{18}=-K_{81}=1/4$ 和 $K_{35}=-K_{53}=1/12$。`diagonalField` 取 $v_3=0$。 |
+| `kitaev` | `singleChannel p 0 1` 只保留有向矩阵元 $K_{12}$。该元须非零，单点势为零。 |
+| `kitaevD` | 用 `singleChannel p 0 1` 限制交换并要求 $K_{12}$ 非零，用 `onlyV5` 允许第五个单点势系数任取。 |
+| `quadraticIsing` | `singleChannel p 2 2` 只保留 $K_{33}$。它与 `p.v 3` 的乘积须非零。其余单点势系数只允许 `p.v 4` 非零。 |
+| `classicalDiagonal` | 将两个交换指标和单点势指标都限制在 Lean 指标 $2,4$ 上，允许两个交叉项独立取值。 |
+| `classicalIsing` | 要求交换矩阵只有 Lean 指标 $(2,2)$ 处非零，单点势中只允许 `p.v 2` 非零。 |
+| `blumeCapel` | 要求交换矩阵只有 Lean 指标 $(2,2)$ 处非零。`diagonalPotential` 允许 $v_3,v_5$ 独立取值。 |
+| `beg` | 要求 `p.K 4 4` 非零，`p.K 2 2` 任取。`diagonalPotential` 允许 $v_3,v_5$ 独立取值。 |
+| `potts` | `clockSymm` 是 `clockP` 和 `clockQ` 各自与自身外积之和。非零尺度在交换项和 $v_5$ 中的符号相反。 |
+| `chiralPotts` | `clockSkew` 取 $qp^{\mathsf T}-pq^{\mathsf T}$。约束使用 $a,b$，单点势和交换项分别使用 $a/3,b/3$。 |
+| `superintegrablePotts` | `clockSkew` 相对于 `clockSymm` 的权重为 $1/\sqrt3$。`diagonalField` 取 $(v_3,v_5)=(-\lambda,\lambda)$，与正数 $l$ 无关。 |
+| `rankTwoEqualMagnitude` | 在 $B$ 下要求 `dipoleBlock` 的秩为二。`equalMagnitudeTest` 用 $\operatorname{tr}J=0$ 检测本征值互为相反数，用 $(\operatorname{tr}J)^2=2\operatorname{tr}(J^2)$ 检测二者相等，因为右边减左边为 $(\lambda_1-\lambda_2)^2$。 |
+| `rankTwoUnequalMagnitude` | 在 $B$ 下要求 `dipoleBlock` 的秩为二，并对 `equalMagnitudeTest` 取否定。迹为 $\lambda_1+\lambda_2$，且 $2\operatorname{tr}(J^2)-(\operatorname{tr}J)^2=(\lambda_1-\lambda_2)^2$，所以和与差都须非零。 |
+| `rankThree` | 在 $B$ 下对左上角 $3\times3$ 子矩阵 `dipoleBlock` 使用 `Matrix.rank`，要求秩为三。 |
+
 `freeSpins` 要求 $K=0$。在 $B$ 下只有偶极块可能非零，秩为零又使该块为零。单点势不受限制。
 
 `rankOneCommonProjector` 将交换写成 $K=c n n^{\mathsf T}$，其中 $c\ne0$ 为实数，实单位向量 $n$ 在末尾补五个零。这是对称秩一偶极块的谱分解，允许非零特征值取任一符号。算符 `axis` 即 $S^n$。不等于零和恒等算符的自伴幂等算符恰为非平凡正交投影，要求它与 `axis` 和 `potential` 都对易。

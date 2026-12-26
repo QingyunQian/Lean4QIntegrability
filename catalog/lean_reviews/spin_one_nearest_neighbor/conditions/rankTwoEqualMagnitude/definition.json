@@ -1,0 +1,70 @@
+{
+  "payload": {
+    "target": "spin_one_nearest_neighbor",
+    "condition": "rankTwoEqualMagnitude",
+    "declaration": "SpinOneNearestNeighbor.rankTwoEqualMagnitude",
+    "binding": {
+      "sections": {
+        "Parameters and subdomains": "10d5bf43e2bd9ca9d3c1d3864c7521664d16cc38e0d49c5d64591f072e5b3a0b",
+        "Subdomain": "df061fcb2f49c16b3e1269f86dfc5c23fb96fbdf7172e6b9bcdc35eb87da97cb",
+        "Lean notes": "ec936f26c1e0b0556f5538a5842f280068bccada20ef092682a6fb6bb4101953"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+        }
+      },
+      "registration": {
+        "id": "SpinOneNearestNeighbor",
+        "module": "Lean4QIntegrability.Models.SpinOneNearestNeighbor.Conditions",
+        "system": "ChainFamily",
+        "condition": "rankTwoEqualMagnitude",
+        "sizes": null,
+        "roots": [
+          "Lean4QIntegrability.SpinOneNearestNeighbor.rankTwoEqualMagnitude"
+        ]
+      },
+      "fields": {
+        "K": "K",
+        "v": "v"
+      },
+      "constants": {
+        "Lean4QIntegrability.Auxiliary.proof_74978fc3c651d34a": "82eae513ad5ba84901afe549a04e337566a493df2b05c342127d247bedf3c60c",
+        "Lean4QIntegrability.Auxiliary.proof_f5b04a876c687028": "2ffa37498a493a3457b4c11da8df5ff12ca0513075a808c64e29f7aebe19e803",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters": "90e68ef7261fa2d7ab6da4b0badd093fe8904885ef49086d1ebc09076a073001",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.K": "02f690ceb18d455b8d0747cc1c30e70ea59f9f6a56d232e1be92ebbcd724112c",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.mk": "e88564393d04bbe46b95f93707e790431c6f779cb4e96876228855a3e432c9e7",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.v": "1dd6c7e70e86627ee057da9dee0a4e97ffe7b2517995ec3ac8d0cab5451f5c6b",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.bilinear": "c00c0798c46bdd2335d7caeb35b1d3b32d77e269914900e7c16d7c9f2041d378",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.dipoleBlock": "39aa810f57ef6a6e0241e0b3a9b6382fd9a7b4510a3df2f1ab37abe658a74f6e",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.equalMagnitudeTest": "dd73ae91a146435c918e586a7aad4e911d7dcb534da57c0845c1ae2cfcb8baeb",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.rankTwoEqualMagnitude": "0328467832f33b1bb4b89546f1c62d5ec3b14cdbb06eb2bcd26d946d93fc1d60",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.symmetricBilinear": "319c2a734245cabdd3a27630f25553bd803780df61acc0a8dd6f96a070bf6719"
+      },
+      "files": {
+        "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      }
+    },
+    "reference_sha256": "e27b2862570489bbf868363d24ce3bc83ebc0236b5250d17355e34602045b63a",
+    "kernel": {
+      "reference": "fun (p : Parameters) => let a := p.K 0 0; let b := p.K 0 1; let c := p.K 0 2; let d := p.K 1 1; let e := p.K 1 2; let f := p.K 2 2; let t := a + d + f; let s := a*d + a*f + d*f - b^2 - c^2 - e^2; (∀ i j : Fin 8, p.K i j = p.K j i) ∧ (∀ i j : Fin 8, (i.val ≥ 3 ∨ j.val ≥ 3) → p.K i j = 0) ∧ a*(d*f - e^2) - b*(b*f - c*e) + c*(b*e - c*d) = 0 ∧ s ≠ 0 ∧ (t = 0 ∨ t^2 = 4*s)",
+      "sizes": {
+        "reference": null,
+        "registered": null,
+        "proved": false
+      },
+      "axioms": {
+        "equivalent": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBBJDiHlMPQ9HG9QsmOmql+gSh1gnncnaky0M\nhL/lI0u1rHdObw12FoG6n00Lp7tznE1Te1mIVyCYihN3f3xrQB\n-----END SSH SIGNATURE-----\n"
+}
