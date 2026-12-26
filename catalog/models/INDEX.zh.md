@@ -73,7 +73,7 @@ $$
 | --- | --- | --- | --- | --- |
 | `spinOne` | `periodic`, `openFree` | 无 | 2 个连续格点 | `periodic` $N\ge2$，`openFree` $N\ge1$ |
 
-子域：`nonsymmetricExchange`、`symmetricMultipolar`、`symmetricBilinear`、`freeSpins`、`rankOneCommonProjector`、`rankOneNoCommonProjector`、`rankTwoEqualMagnitude`、`rankTwoUnequalMagnitude`、`rankThree`
+子域：`nonsymmetricExchange`、`symmetricMultipolar`、`symmetricBilinear`、`u1`、`symmetricBilinearU1`、`symmetricBilinearZ2NotU1`、`symmetricBilinearOther`、`symmetricMultipolarU1`、`symmetricMultipolarZ2NotU1`、`symmetricMultipolarZ3NotU1`、`symmetricMultipolarOther`、`nonsymmetricExchangeU1`、`nonsymmetricExchangeZ2NotU1`、`nonsymmetricExchangeZ3NotU1`、`nonsymmetricExchangeOther`、`blbqD`、`blbq`、`blbqDNegative`、`blbqNegative`、`heisenbergD`、`heisenberg`、`akltD`、`aklt`、`ulsD`、`uls`、`tb`、`tbDNonzero`、`pureBiquadratic`、`pureBiquadraticDNonzero`、`axialTR`、`axialReal`、`hyc1`、`hyc2`、`hyc3`、`hyc4`、`hyc5`、`hyc6`、`sw1`、`sw2`、`sw3`、`sw4`、`sw5`、`sw6`、`wkl`、`zf`、`izerginKorepin`、`colorConserving`、`fkm1`、`perkSchultz`、`ulsDiagonal`、`xxc`、`tlQ`、`kmz4`、`freeMotzkin`、`fullMotzkin`、`areaMotzkin`、`minimalMotzkinI`、`minimalMotzkinII`、`minimalMotzkinInt`、`kitaev`、`kitaevD`、`quadraticIsing`、`classicalDiagonal`、`classicalIsing`、`blumeCapel`、`beg`、`potts`、`chiralPotts`、`superintegrablePotts`、`freeSpins`、`rankOneCommonProjector`、`rankOneNoCommonProjector`、`rankTwoEqualMagnitude`、`rankTwoUnequalMagnitude`、`rankThree`
 
 ## [XXZ 链](xxz.zh.md)
 
