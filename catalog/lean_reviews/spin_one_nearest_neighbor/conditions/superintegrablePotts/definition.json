@@ -1,0 +1,71 @@
+{
+  "payload": {
+    "target": "spin_one_nearest_neighbor",
+    "condition": "superintegrablePotts",
+    "declaration": "SpinOneNearestNeighbor.superintegrablePotts",
+    "binding": {
+      "sections": {
+        "Parameters and subdomains": "10d5bf43e2bd9ca9d3c1d3864c7521664d16cc38e0d49c5d64591f072e5b3a0b",
+        "Subdomain": "0ba780635ae5fe20d418878cb3f3c88c4a9eb8a1210119f2cd230f6628220995",
+        "Lean notes": "a375a5c8a1eb9738ea2e790797cc04d84120b2f83397a8fb63d163a81fa5546d"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+        }
+      },
+      "registration": {
+        "id": "SpinOneNearestNeighbor",
+        "module": "Lean4QIntegrability.Models.SpinOneNearestNeighbor.Conditions",
+        "system": "ChainFamily",
+        "condition": "superintegrablePotts",
+        "sizes": null,
+        "roots": [
+          "Lean4QIntegrability.SpinOneNearestNeighbor.superintegrablePotts"
+        ]
+      },
+      "fields": {
+        "K": "K",
+        "v": "v"
+      },
+      "constants": {
+        "Lean4QIntegrability.Auxiliary.proof_f5b04a876c687028": "2ffa37498a493a3457b4c11da8df5ff12ca0513075a808c64e29f7aebe19e803",
+        "Lean4QIntegrability.Auxiliary.proof_fc33ca6ea1bec656": "97b2352ce07bb2c6fd18f66e331ffe5be0f1ef6cb235a876ca3c4275759862c0",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters": "90e68ef7261fa2d7ab6da4b0badd093fe8904885ef49086d1ebc09076a073001",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.K": "02f690ceb18d455b8d0747cc1c30e70ea59f9f6a56d232e1be92ebbcd724112c",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.mk": "e88564393d04bbe46b95f93707e790431c6f779cb4e96876228855a3e432c9e7",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.v": "1dd6c7e70e86627ee057da9dee0a4e97ffe7b2517995ec3ac8d0cab5451f5c6b",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.clockP": "c1caa65cdb6a63a4017123c049d42c66188d16cb8f8ad650bfce446309413fd6",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.clockQ": "5adac136be72c16fe909916ed649b2489d00afd1555f91e4763b15e0f109c43a",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.clockSkew": "6ce6d78fb3b0e1fb016b4b952f5988e9a5c2fe425cd93aac1adec08be1d54ec4",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.clockSymm": "bf601cdde79a04aba078f674a63b650e8efd85650ecf9dbf7d310ca8ffdecf69",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.diagonalField": "24f03a518e2a8abd61b39b37c026eda1b988bb963ee47c96c3978d4e0d5cef5a",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.superintegrablePotts": "ab132976b97e024d7ff347f42e252ef0412744f303e4c5ab834a333a4ae213c0"
+      },
+      "files": {
+        "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      }
+    },
+    "reference_sha256": "1e7789ac6c0402c8d08ef3adc4cc51c15f91ed80857bec73b24c52f2596321fe",
+    "kernel": {
+      "reference": "fun (p : Parameters) => let u : Fin 8 → ℝ := fun i => if i = 0 then 1 else if i = 3 then 1 / Real.sqrt 2 else 0; let w : Fin 8 → ℝ := fun i => if i = 1 then 1 else if i = 5 then -(1 / Real.sqrt 2) else 0; ∃ (lam l : ℝ), lam ≠ 0 ∧ 0 < l ∧ (∀ i j : Fin 8, p.K i j = (-lam) * l * ((u i * u j + w i * w j) + (w i * u j - u i * w j) / Real.sqrt 3)) ∧ (∀ i : Fin 8, p.v i = (if i = 2 then -lam else if i = 4 then lam else 0))",
+      "sizes": {
+        "reference": null,
+        "registered": null,
+        "proved": false
+      },
+      "axioms": {
+        "equivalent": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECaaagXzlF0zvBBIEH7fE+U7NlG3Fl9gU0ez/\n1nW/IxVtKUNq802VkrS2cgRj5xUITL578wA5DRXW+PLhR4UxwF\n-----END SSH SIGNATURE-----\n"
+}

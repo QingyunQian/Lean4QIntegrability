@@ -1,0 +1,72 @@
+{
+  "payload": {
+    "target": "spin_one_nearest_neighbor",
+    "condition": "minimalMotzkinInt",
+    "declaration": "SpinOneNearestNeighbor.minimalMotzkinInt",
+    "binding": {
+      "sections": {
+        "Parameters and subdomains": "10d5bf43e2bd9ca9d3c1d3864c7521664d16cc38e0d49c5d64591f072e5b3a0b",
+        "Subdomain": "7fbb906d9f8c645d5e1bf54998453ceee21b4511eb3bb338ab04634b8eb67957",
+        "Lean notes": "43f35c88d4c55584940cdd7517c3f8be3243b96f06afd9b00ec6661b89eb1572"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+        }
+      },
+      "registration": {
+        "id": "SpinOneNearestNeighbor",
+        "module": "Lean4QIntegrability.Models.SpinOneNearestNeighbor.Conditions",
+        "system": "ChainFamily",
+        "condition": "minimalMotzkinInt",
+        "sizes": null,
+        "roots": [
+          "Lean4QIntegrability.SpinOneNearestNeighbor.minimalMotzkinInt"
+        ]
+      },
+      "fields": {
+        "K": "K",
+        "v": "v"
+      },
+      "constants": {
+        "Lean4QIntegrability.Auxiliary.proof_0573ae0534b31f9f": "58f585f40d91e1e844b42fdd8bccf268d3e4e88951d58f439644057d75626dec",
+        "Lean4QIntegrability.Auxiliary.proof_3533dc208ce1b406": "200cebf2cc37485467fce5245c8448c595b68fc71420a132e32d6da3c1b5d4a0",
+        "Lean4QIntegrability.Auxiliary.proof_898e0c3b40c00eb2": "401e05917c69a0def1e42192f310c20b94190462782bc95ca350b75bfead3918",
+        "Lean4QIntegrability.Auxiliary.proof_9aa05b8b0ba662cd": "0d8101e159abca68d22352cdf66e9aef4839c4b028055bfacb6a8cd5ea4892c4",
+        "Lean4QIntegrability.Auxiliary.proof_f3747d23194bae37": "204c7ca3115decd35e3e862a9fd73b5e61cc5ac84ec76fbf3f53d4206fad28bf",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters": "90e68ef7261fa2d7ab6da4b0badd093fe8904885ef49086d1ebc09076a073001",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.K": "02f690ceb18d455b8d0747cc1c30e70ea59f9f6a56d232e1be92ebbcd724112c",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.mk": "e88564393d04bbe46b95f93707e790431c6f779cb4e96876228855a3e432c9e7",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.v": "1dd6c7e70e86627ee057da9dee0a4e97ffe7b2517995ec3ac8d0cab5451f5c6b",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.diagonalField": "24f03a518e2a8abd61b39b37c026eda1b988bb963ee47c96c3978d4e0d5cef5a",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.minimalMotzkinInt": "8b70af94ae6cbc7458951b61657fc5c2db060f551cc5ed9d605cef0fc7020210",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.orientedBlocks": "193382e073eb3ba92e43c0d828eb6f638c227aca05a8209215c9f41af4b5d36b",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.realBlocks": "7979b05a9a5a9a82b954b2ae3903fd1c920f882be46397ec8a3249fe9eda648f"
+      },
+      "files": {
+        "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      }
+    },
+    "reference_sha256": "ff0134d8f269c7f782125860965919db2f13374e5dd1190cad13f9a021ba8409",
+    "kernel": {
+      "reference": "fun (p : Parameters) => (∀ i j : Fin 8, p.K i j = (if i = j ∧ (i = 0 ∨ i = 1 ∨ i = 2) then -1/4 else if (i = j ∧ (i = 6 ∨ i = 7)) ∨ (i = 0 ∧ j = 7) ∨ (i = 1 ∧ j = 6) then 1/4 else if (i = 7 ∧ j = 0) ∨ (i = 6 ∧ j = 1) then -1/4 else if i = 2 ∧ j = 4 then 1/12 else if i = 4 ∧ j = 2 then -1/12 else if i = 4 ∧ j = 4 then 5/36 else 0)) ∧ (∀ i : Fin 8, p.v i = (if i = 4 then -1/9 else 0))",
+      "sizes": {
+        "reference": null,
+        "registered": null,
+        "proved": false
+      },
+      "axioms": {
+        "equivalent": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECSabrk9TxeaG2hkrHJ8uSXNhAaooKD92MbUz\nLzJ6ell2B5DOdm3N2pHDdrLU2grrlgEaQYfTPu4PL9AD/kBcUK\n-----END SSH SIGNATURE-----\n"
+}

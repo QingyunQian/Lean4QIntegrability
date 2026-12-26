@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "8fb4d927f196f71c975494de0ba4407a1c9ebdc43e5c675e3ff2c00e65a98dc1",
+    "prompt_sha256": "05aa8fe2aebc4faf752ac6b74e9445f47f21cb980e69e8996d3d41a914b74fd4",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e9-76a6-73e3-9f60-a52ebd27448e",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "SpinOneNearestNeighbor.wkl and SpinOneNearestNeighbor.onlyV5",
+          "evidence": "A single real x > 0 with x ≠ 1 gives exactly the specified diagonal K and fifth potential coefficient. onlyV5 sets every other potential coefficient to zero. Parameters.mk imposes no further condition."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification admits every allowed size for both boundaries, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for wkl; SpinOneNearestNeighbor.wkl",
+          "evidence": "The predicate explicitly requires 0 < x and x ≠ 1. Both the fifth diagonal entry and p.v 4 divide by 9 * x."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECGJa6Y2My/bR7E5oXN0b1/wPA4QSuG6iDZxD\nLB47qP4dqvY9ok+4bWc+KWT4JRAU5FLgTsJoEIi4dpZ6lMlv0J\n-----END SSH SIGNATURE-----\n"
+}

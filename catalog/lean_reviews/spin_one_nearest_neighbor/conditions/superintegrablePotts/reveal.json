@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "ede5bb969aa6198b6bed4a66480c2a5ec47aa1310c7c2752746391417375afd1",
+    "prompt_sha256": "cf2cda16db63d36a30289c0b10b8a0c350039f34dd867abb34d42a9d261ff9e1",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3eb-d4dc-74c1-9f29-d9c1c0d3dc1a",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "SpinOneNearestNeighbor.superintegrablePotts and Parameters.mk",
+          "evidence": "The kernel proved equivalence to the row’s entrywise formulas for K and v with λ ≠ 0 and l > 0. Parameters.mk accepts any real 8×8 matrix and real 8-vector."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, registered_sizes",
+          "evidence": "The specification admits every allowed size of both boundaries, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "SpinOneNearestNeighbor.superintegrablePotts and diagonalField",
+          "evidence": "Inside the common factor −λl, clockSymm has coefficient 1 and clockSkew has coefficient 1/√3. diagonalField (−λ) λ places −λ and λ in the third and fifth entries independently of l."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEC+rDyoBv6Bq4ivUzjWHWNk2Dmh31cJi9TZ/U\nep5CwQ9G7qsSEWR/o5k5ZFu9+oTv4QUEt32hpELLLQTnnpwE4M\n-----END SSH SIGNATURE-----\n"
+}

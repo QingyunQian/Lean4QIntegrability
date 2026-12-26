@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "c2fa50a66f56ca32b990db60ed7ee577c7306e96e250fd4fe235a43587dfb2d3",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e9-b0d9-7911-993b-c548bc1a7dc0",
+    "answer": {
+      "reference": "fun (p : Parameters) => (∀ a b : Fin 8, p.K a b = p.K b a) ∧ (∀ a b : Fin 8, 3 ≤ a ∨ 3 ≤ b → p.K a b = 0) ∧ (p.K 0 2 ≠ 0 ∨ p.K 1 2 ≠ 0 ∨ p.v 0 ≠ 0 ∨ p.v 1 ≠ 0 ∨ p.v 6 ≠ 0 ∨ p.v 7 ≠ 0)",
+      "sizes": null,
+      "rationale": "The first two conjuncts express B in zero-based indices. A half-turn about z negates X and Y and fixes Z. In a symmetric dipole exchange, only the xz and yz couplings change sign. In the potential, only the coefficients of X, Y, {Y,Z} and {Z,X} change sign. The final disjunction therefore states exactly when the half-turn changes the pair. Each of the three coefficient pairs (xz,yz), (v₁,v₂) and (v₇,v₈) also transforms as a planar vector under rotation about z. A nonzero vector in any of them is changed by 2π/3, so the same disjunction ensures both required changes. The words “All rows apply to every allowed size of both boundaries” give sizes = null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDBhs0m0gwEmB09zyLdItJmhDMh7oRLx6NGYj\ncrDL2V9MvkY8KNZLlEZmfuo9dHXYAQ/zjbCx6QwvvN3gIA6SwH\n-----END SSH SIGNATURE-----\n"
+}

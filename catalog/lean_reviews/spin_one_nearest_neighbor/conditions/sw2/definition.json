@@ -1,0 +1,68 @@
+{
+  "payload": {
+    "target": "spin_one_nearest_neighbor",
+    "condition": "sw2",
+    "declaration": "SpinOneNearestNeighbor.sw2",
+    "binding": {
+      "sections": {
+        "Parameters and subdomains": "10d5bf43e2bd9ca9d3c1d3864c7521664d16cc38e0d49c5d64591f072e5b3a0b",
+        "Subdomain": "a32e29cd95d3f4acbb71dc27ed3a6ef8c1322096f3bc194d27f0cc3476441dbb",
+        "Lean notes": "7f5788197a5f3045d190528503632748f08d163b9e4f9586059fe76f97f54717"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+        }
+      },
+      "registration": {
+        "id": "SpinOneNearestNeighbor",
+        "module": "Lean4QIntegrability.Models.SpinOneNearestNeighbor.Conditions",
+        "system": "ChainFamily",
+        "condition": "sw2",
+        "sizes": null,
+        "roots": [
+          "Lean4QIntegrability.SpinOneNearestNeighbor.sw2"
+        ]
+      },
+      "fields": {
+        "K": "K",
+        "v": "v"
+      },
+      "constants": {
+        "Lean4QIntegrability.Auxiliary.proof_74978fc3c651d34a": "82eae513ad5ba84901afe549a04e337566a493df2b05c342127d247bedf3c60c",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters": "90e68ef7261fa2d7ab6da4b0badd093fe8904885ef49086d1ebc09076a073001",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.K": "02f690ceb18d455b8d0747cc1c30e70ea59f9f6a56d232e1be92ebbcd724112c",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.mk": "e88564393d04bbe46b95f93707e790431c6f779cb4e96876228855a3e432c9e7",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.v": "1dd6c7e70e86627ee057da9dee0a4e97ffe7b2517995ec3ac8d0cab5451f5c6b",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.activeDipoles": "99795e1fb8e928ff6f45fdce94194c96ec3b31d65445df44c131571298810287",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.axialTR": "2900515e9728d6b00154e5d5b003bd8522b55b87e73be6044a56385baa5708c9",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.onlyV5": "15a7fa15119e26b02a5294f8ceefa30ec00f0d7f9fa6315fa042b151a9580b0c",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.sw2": "73d753fef5bf7cdf320f0a212a11241e679423595465361b9e82d79f9ffe0996"
+      },
+      "files": {
+        "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      }
+    },
+    "reference_sha256": "670e3b8f1e7f1d8ec779c5543b658647f528c5fdfd7694670a88f1e1d6652394",
+    "kernel": {
+      "reference": "fun (p : Parameters) => p.K 2 2 * p.K 4 4 ≠ 0 ∧ p.K 0 0 = p.K 1 1 ∧ p.K 0 1 = -(p.K 1 0) ∧ (p.K 0 0 ≠ 0 ∨ p.K 0 1 ≠ 0) ∧ p.K 3 3 = p.K 5 5 ∧ p.K 3 5 = -(p.K 5 3) ∧ (p.K 3 3 ≠ 0 ∨ p.K 3 5 ≠ 0) ∧ (∀ i : Fin 8, i ≠ 4 → p.v i = 0) ∧ (∀ i j : Fin 8, ¬ (((i = 0 ∨ i = 1) ∧ (j = 0 ∨ j = 1)) ∨ (i = 2 ∧ j = 2) ∨ ((i = 3 ∨ i = 5) ∧ (j = 3 ∨ j = 5)) ∨ (i = 4 ∧ j = 4)) → p.K i j = 0)",
+      "sizes": {
+        "reference": null,
+        "registered": null,
+        "proved": false
+      },
+      "axioms": {
+        "equivalent": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECMUDvsw+30wLmuH6+fHqOog188xwl9YNUCh+\n7tcFsu5SlnWZU+EAG4S5eMcodSOGTFMKQhDLCUnf4ydaEYfY8G\n-----END SSH SIGNATURE-----\n"
+}

@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "744493ed7c07a1ac507467ca50a24d7a8a4bf1c9d8d157f72bbe0295cde23c83",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e7-598f-7710-871c-358ff21a40d6",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ i j : Fin 8, p.K i j ≠ p.K j i",
+      "sizes": null,
+      "rationale": "K differs from its transpose exactly when some pair of transposed entries differs. The row leaves v unrestricted. “All rows apply to every allowed size of both boundaries” gives sizes = null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBZ2MOPenFk7hus//7/tePi9p6Q6DdF9jInvJ\n7nIxdKOhJfCoGHlkV6yQr+lA2hdju6VItaN4i6w1Gv5hoTk2cF\n-----END SSH SIGNATURE-----\n"
+}

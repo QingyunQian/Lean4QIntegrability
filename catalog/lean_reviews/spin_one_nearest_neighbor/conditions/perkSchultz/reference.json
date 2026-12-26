@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "64b8a8de00b57a8bfa61434c892c7840c76f4924ad605b26d2df874cf1d732c8",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3ea-08e9-7811-b9e6-fdb0daf185fb",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ (lam q : ℝ), lam * q ≠ 0 ∧ (∀ i : Fin 8, p.v i = 0) ∧ (∀ i j : Fin 8, p.K i j = (if i = j then (if i = 2 then -lam * (q + 1 / q) / 4 else if i = 4 then -lam * (q + 1 / q) / 12 else -lam / 2) else if i = 2 ∧ j = 4 then lam * (1 / q - q) / 12 else if i = 4 ∧ j = 2 then -(lam * (1 / q - q) / 12) else 0))",
+      "sizes": null,
+      "rationale": "The specification’s indices 3 and 5 correspond to 2 and 4 in Fin 8. Their diagonal entries use w = q + 1/q, and their two mutual couplings have opposite signs. The other six diagonal entries equal −λ/2. Every remaining bond entry and every potential coefficient vanishes. The requirement λq ≠ 0 is explicit. “All rows apply to every allowed size of both boundaries” gives sizes = null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEALrs77GzSlT6bz6rhypAJ4nf4q/6m3+SUDJt\neDm4w9YVxmxas/8F6bNYJOsjTXUcoDNZ1PKZ/AyC07BCMw5S8G\n-----END SSH SIGNATURE-----\n"
+}

@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "de24fba8f4b157c6a278067f330a01bb40dcd0c06b0c79942dd37ffbd510672e",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3ea-c3a3-73f3-83ff-28b8489982c4",
+    "answer": {
+      "reference": "fun (p : Parameters) => let X : Matrix (Fin 3) (Fin 3) ℂ := ((1 : ℂ) / (Real.sqrt 2 : ℂ)) • !![0, 1, 0; 1, 0, 1; 0, 1, 0]; let Y : Matrix (Fin 3) (Fin 3) ℂ := ((1 : ℂ) / (Real.sqrt 2 : ℂ)) • !![0, -Complex.I, 0; Complex.I, 0, -Complex.I; 0, Complex.I, 0]; let Z : Matrix (Fin 3) (Fin 3) ℂ := !![1, 0, 0; 0, 0, 0; 0, 0, -1]; let T : Fin 8 → Matrix (Fin 3) (Fin 3) ℂ := ![X, Y, Z, X^2 - Y^2, 3 • Z^2 - 2 • (1 : Matrix (Fin 3) (Fin 3) ℂ), X*Y + Y*X, Y*Z + Z*Y, Z*X + X*Z]; let V := ∑ a : Fin 8, (p.v a : ℂ) • T a; let B : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ := fun i j => ∑ a : Fin 8, ∑ b : Fin 8, (p.K a b : ℂ) * T a i.1 j.1 * T b i.2 j.2; let G : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ := fun i j => Z i.1 j.1 * (if i.2 = j.2 then 1 else 0) + (if i.1 = j.1 then 1 else 0) * Z i.2 j.2; p.K ≠ p.K.transpose ∧ Commute Z V ∧ Commute G B",
+      "sizes": null,
+      "rationale": "The row requires K to differ from its transpose. Every spin rotation about z fixes (K,v) exactly when the potential commutes with Z and the oriented bond commutes with the two-site generator Z ⊗ I + I ⊗ Z. The specification says “All rows apply to every allowed size of both boundaries,” so sizes is null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECNFIK1oDy5KV5O3ZVxTGOSALOgwrax2HB5l9\nOmx9OGk2YxTKQYEN5QdUxszkUqrw3DSFpd/maF7YfoRaYpgZsE\n-----END SSH SIGNATURE-----\n"
+}

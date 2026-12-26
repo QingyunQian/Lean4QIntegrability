@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "a03fa18b53753f530bf283280c90e86375c7153b72e0a46898716466ac97e009",
+    "prompt_sha256": "0554536bf0d724a53ce9a71363874f5f20a98b60d2e45b5b6b4974383c01309c",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3eb-2fde-7f73-b28c-b90813048b1d",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "Subdomain row `kitaevD` and `SpinOneNearestNeighbor.kitaevD`",
+          "evidence": "The kernel-proved reference requires K₁₂ ≠ 0, permits any real v₅, and forces every unlisted entry to zero. Parameters.mk accepts the specified real matrix and vector without further conditions."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, `registered_sizes`",
+          "evidence": "“All rows apply to every allowed size of both boundaries.” The null registration admits every model chain length."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for `kitaevD`, definitions of `kitaevD`, `singleChannel` and `onlyV5`",
+          "evidence": "`kitaevD` explicitly requires `p.K 0 1 ≠ 0`. `singleChannel p 0 1` forces all other bond entries to zero. `onlyV5 p` forces potential entries outside index 4 to zero and leaves the fifth coefficient arbitrary."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAWRLNI1czkUQyOdHIGhpyLhSqTQiag8H6e/I\nF9TsNe/Cq+IMXSoZXsGiC0SV3pNc6siJrSWCRqkolox64wNdMI\n-----END SSH SIGNATURE-----\n"
+}

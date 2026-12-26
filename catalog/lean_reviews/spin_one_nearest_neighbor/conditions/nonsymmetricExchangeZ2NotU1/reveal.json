@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "a92e1676b15a7d4485a55fe2bdce4e98bc87747047837c2eda60df1084c3f606",
+    "prompt_sha256": "d5b6e115b1ba961d5b943a791288b2ccadc960dcdc3f6875575c4209306aa37d",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3ea-e045-7cb1-a2eb-df9d5ddede02",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "nonsymmetricExchangeZ2NotU1 row and Parameters.mk",
+          "evidence": "The kernel-proved reference requires K ≠ Kᵀ, invariance of both K and v under a π rotation about z, and a z rotation that changes at least one of them. Parameters.mk accepts all 72 real coefficients freely."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification says all rows apply to every allowed size of both boundaries. The null registration admits exactly those sizes."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for nonsymmetricExchangeZ2NotU1; fixesAngleNotAll",
+          "evidence": "The predicate requires nonsymmetricExchange and passes halfTurn to fixesAngleNotAll. Its blocks use the sine and cosine values for angles π and 2π. fixesCoefficients checks both RKRᵀ = K and Rv = v, and fixesAngleNotAll requires a real angle where at least one equality fails."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEB1kOR3yVMvIs8Sc4lweOJVG+TULI7Ec3TjLq\nJbrdoa7jjRaW2ztY6RdV4tRZIcpSTMW2Wec9lYbgXRgYaFOKYO\n-----END SSH SIGNATURE-----\n"
+}

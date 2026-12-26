@@ -1,0 +1,117 @@
+{
+  "payload": {
+    "format": "lean-condition-v3",
+    "reviewer_model": "gpt-6.2-astra",
+    "target": "spin_one_nearest_neighbor",
+    "condition": "u1",
+    "declaration": "SpinOneNearestNeighbor.u1",
+    "policy": {
+      "tasks/catalog_paths.py": "64b085e628278951c3421c785ce9fbd49bbeab0616721694e64a8e53d1388782",
+      "tasks/lean_review/Inspect.lean": "a46114438e56518ff39da06d4477b73242d7bb21290d40383334a83e09f745a3",
+      "tasks/lean_review/checks.py": "1cc8aff024d2c11f37e43bb60e42e10ca0621a4782136a050a64bd6189cc49c9",
+      "tasks/lean_review/condition-reference.md": "43aa08418eea9a2fed98905cd3a1a366707b2c422ba9d1cb8d015a8c3c9a88d9",
+      "tasks/lean_review/condition-reveal.md": "ce5007bae93641b164ab787be7fa8974dd2ad1443bf87943aa3431a3ddec94ce",
+      "tasks/lean_review/conditions.py": "f0c28dc62b8a9a1ae6639a8afc7f2eb72a915413de87c16dbbbed01032094ce5",
+      "tasks/lean_review/evidence.py": "166c03e841e3e62cfc530da22cae410e74b6e2587d56001a2c6c7ecbb39b3c2c",
+      "tasks/lean_review/packet.py": "c8ead5e59ec21ccecb9b9bf8daded138c07e719b09288924eceddf369cda371a",
+      "tasks/lean_review/physical.py": "11a0633bd7508ded5b2d726c4e8839e4179d5af05eb8c4ab2231b01a0d3c1e42",
+      "tasks/lean_review/pipeline.py": "ec6daa547c19a280664fb90b796065353632b78c57383f3fcb74f2319f119648",
+      "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
+      "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
+      "tasks/lean_review/targets/spin_half/spin_one_nearest_neighbor/conditions/u1.lean": "7dfc17c3ace9423f063fa7250f598b0a2a98d2bb03c7ac90aca1c42c17e5e953",
+      "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
+      "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
+      "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
+      "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
+    },
+    "stages": {
+      "reference": "0101e278bb8ee287242897dc0658f4c2a84f15bf039cfd2c2324f007cbb2a744",
+      "definition": "6ed34a7423b61b53ca1c5015d1bba500e62e02121e8db136189774672b6ba43a",
+      "reveal": "39be3692d64f639cf3d146513731d86af3f83d68c7d998457a9fe58f1a309ceb"
+    },
+    "result": {
+      "binding": {
+        "sections": {
+          "Parameters and subdomains": "10d5bf43e2bd9ca9d3c1d3864c7521664d16cc38e0d49c5d64591f072e5b3a0b",
+          "Subdomain": "077c021865b0bea0307a79ad0f75ade3a41f733ffffe1ff0c645524eed0401ab",
+          "Lean notes": "e72b3add2b75e0775af302d960610e1da009855dc309e8e9f2d63a9f9bc05fa6"
+        },
+        "catalogs": {
+          "catalog/sites.md": {
+            "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+          },
+          "catalog/boundaries.md": {
+            "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+          }
+        },
+        "registration": {
+          "id": "SpinOneNearestNeighbor",
+          "module": "Lean4QIntegrability.Models.SpinOneNearestNeighbor.Conditions",
+          "system": "ChainFamily",
+          "condition": "u1",
+          "sizes": null,
+          "roots": [
+            "Lean4QIntegrability.SpinOneNearestNeighbor.u1"
+          ]
+        },
+        "fields": {
+          "K": "K",
+          "v": "v"
+        },
+        "constants": {
+          "Lean4QIntegrability.Auxiliary.proof_f5b04a876c687028": "2ffa37498a493a3457b4c11da8df5ff12ca0513075a808c64e29f7aebe19e803",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters": "90e68ef7261fa2d7ab6da4b0badd093fe8904885ef49086d1ebc09076a073001",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.K": "02f690ceb18d455b8d0747cc1c30e70ea59f9f6a56d232e1be92ebbcd724112c",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.mk": "e88564393d04bbe46b95f93707e790431c6f779cb4e96876228855a3e432c9e7",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.v": "1dd6c7e70e86627ee057da9dee0a4e97ffe7b2517995ec3ac8d0cab5451f5c6b",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.fixesCoefficients": "2a8b8068ce3d92c80ac43a1d84040c8f754edfd3f882d43ca7b8bee7b8390266",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.rotationBlocks": "f60db60f47689d2a6c4ed8be67a23c86bbd30b41ff005ac8dd80373c0ac51178",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.rotationFixes": "a5b7d5d29b615f53253f8ac02a7b6113470a08a25cd6cbb0ce14f7b481d92138",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.u1": "bd654872871b28de259c907ff4aa32bd763103064e34584f7b32156426ec7acd",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.zRotation": "4f36267642e64c2db6d3398e36511c5c4601be21e219627d85393416329119a8"
+        },
+        "files": {
+          "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+          "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+        }
+      },
+      "kernel": {
+        "reference": "fun (p : Parameters) => let g : Fin 8 → Fin 8 → ℝ := fun i j => if (i = 1 ∧ j = 0) ∨ (i = 6 ∧ j = 7) then 1 else if (i = 0 ∧ j = 1) ∨ (i = 7 ∧ j = 6) then -1 else if i = 5 ∧ j = 3 then 2 else if i = 3 ∧ j = 5 then -2 else 0; (∀ i, (∑ k : Fin 8, g i k * p.v k) = 0) ∧ (∀ i j, (∑ k : Fin 8, g i k * p.K k j) = (∑ k : Fin 8, p.K i k * g k j))",
+        "sizes": {
+          "reference": null,
+          "registered": null,
+          "proved": false
+        },
+        "axioms": {
+          "equivalent": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      },
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "u1 row and Parameters.mk",
+          "evidence": "The kernel proved equivalence to the generator conditions g v = 0 and g K = K g, which express invariance under every specified z-axis rotation. Parameters.mk accepts any real 8×8 matrix and real 8-vector."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, registered_sizes",
+          "evidence": "The specification admits every allowed size for both boundaries, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for u1, rotationBlocks, zRotation, rotationFixes and fixesCoefficients",
+          "evidence": "In the stated coordinate order, the blocks rotate (1,2), (8,7) and (4,6) through t, t and 2t and fix 3 and 5. For every real t, u1 invokes rotationFixes, which tests both R K Rᵀ = K and R v = v."
+        }
+      }
+    },
+    "verdict": {
+      "decision": "pass",
+      "findings": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEC6FUjVdpKAcsmgAW80otdVvuP2qCAG6yMIbk\nTDzEH73n0uLOBfi7T65GinXdmbbwZGIVvtS6n0FOglVa4S/egE\n-----END SSH SIGNATURE-----\n"
+}

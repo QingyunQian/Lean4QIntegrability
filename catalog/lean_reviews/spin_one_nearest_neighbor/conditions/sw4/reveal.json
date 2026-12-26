@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "c84778a6b08f0c5d9529a4c155814fb2448aa8765f6e0f1411bfcaedc03a887d",
+    "prompt_sha256": "b4ce1dcb0844b48f6831b05a7994a740ec87b2d51f4cf90f89cd0b1cbb0f18ca",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e9-5ab1-7431-bf1e-679a3b10a180",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "Subdomain row `sw4` and `SpinOneNearestNeighbor.sw4`",
+          "evidence": "The kernel proved equivalence to the reference, which encodes the nonzero product, both signed pair equalities and their nonzero requirements, vanishing of every unlisted K entry, and vanishing of v outside index 5 in the row’s numbering. Parameters.mk accepts any real 8×8 matrix and real 8-vector."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, `registered_sizes`",
+          "evidence": "“All rows apply to every allowed size of both boundaries” agrees with the null registered size set."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes row `sw4` and definition `SpinOneNearestNeighbor.sw4`",
+          "evidence": "Beyond activeDipoles, sw4 requires p.K 4 4 ≠ 0, (p.K 7 7, p.K 7 6) ≠ (0, 0), and (p.K 3 3, p.K 3 5) = (0, 0). These are exactly the note’s three conditions after converting to zero-based indices."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEARfJT3PKzU+1CoIo/sZpGZNbQOMZTaZ/n8NN\nMwRGUv0yruDe8rHIOiYp0jNS9na4p71pBUY729UdylOvBd8V4O\n-----END SSH SIGNATURE-----\n"
+}

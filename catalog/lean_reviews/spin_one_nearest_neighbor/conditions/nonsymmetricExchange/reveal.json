@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "a718914bfbc547a253c24c96288068294d569a4744436744b678007354cbee1d",
+    "prompt_sha256": "43941b7984cc324467c7106de94bdee04660da6a3d257e924f459b8598b611fd",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e7-598f-7710-871c-358ff21a40d6",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "nonsymmetricExchange row and Parameters.mk",
+          "evidence": "The predicate requires exactly K ≠ Kᵀ. The constructor accepts every real 8×8 matrix and every real 8-vector, and the predicate leaves v unrestricted."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, registered_sizes",
+          "evidence": "All rows apply to every allowed size of both boundaries, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes and SpinOneNearestNeighbor.nonsymmetricExchange",
+          "evidence": "The definition directly compares the full 8×8 matrix p.K with Matrix.transpose p.K using ≠."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDgE3RlbXBaZxpq9QnYL266E0vjNTPjxNLhYt\nFyk0x+m6WioAImFGJMux76yMfcqxB0jljpmsa/ocitzyFx6XIC\n-----END SSH SIGNATURE-----\n"
+}

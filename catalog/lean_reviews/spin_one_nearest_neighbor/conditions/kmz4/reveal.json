@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "e9ba3fe460bceefe30a0be3313b24cb5188d11077d15a2adb24dcff7e778dc43",
+    "prompt_sha256": "e195de53b8dad7a48983b462f70f1235f73bcb6e5a2d5e82e9fcf5923be87a4d",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3ea-6bc7-7cb3-9dd3-053cc38eae0e",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "Subdomain row `kmz4` and `SpinOneNearestNeighbor.kmz4`",
+          "evidence": "In the row’s one-based indexing, the predicate fixes K₁₁, K₂₂, K₇₇ and K₈₈ at −1/2 and sets v₅ = −2x/3 for some real x. Every unlisted entry is zero. The kernel proved equivalence at every parameter."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, size statement",
+          "evidence": "The specification says “All rows apply to every allowed size of both boundaries.” The registered size set is null, so every model length is admitted."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for `kmz4` and definitions of `kmz4` and `diagonalField`",
+          "evidence": "The matrix literal fixes four diagonal entries at −1/2. In `diagonalField 0 (-2 * v1 / 3)`, only the second argument varies, and `diagonalField` places it in the fifth vector entry."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEATuFfljrz1HCjn35MAoQgmC25sJvkCA6zbNF\n2EWuxkUB6/IuV95BScimZSddDFmPoSh0stVVBcxZtfpvcdTNEI\n-----END SSH SIGNATURE-----\n"
+}

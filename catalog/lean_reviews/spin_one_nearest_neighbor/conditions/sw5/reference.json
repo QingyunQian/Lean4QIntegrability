@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "8d0574486458be1b05e89ac42f7761aecc123dcdb69a45f81ae05495b768b287",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e9-6f16-7e82-be27-d12e48d2834c",
+    "answer": {
+      "reference": "fun (p : Parameters) => p.K 2 2 ≠ 0 ∧ p.K 0 0 = p.K 1 1 ∧ p.K 0 1 = -(p.K 1 0) ∧ (p.K 0 0 ≠ 0 ∨ p.K 0 1 ≠ 0) ∧ p.K 3 3 = p.K 5 5 ∧ p.K 3 5 = -(p.K 5 3) ∧ (p.K 3 3 ≠ 0 ∨ p.K 3 5 ≠ 0) ∧ (∀ i : Fin 8, i ≠ 4 → p.v i = 0) ∧ (∀ a b : Fin 8, ¬ ((a = 2 ∧ b = 2) ∨ ((a = 0 ∨ a = 1) ∧ (b = 0 ∨ b = 1)) ∨ ((a = 3 ∨ a = 5) ∧ (b = 3 ∨ b = 5))) → p.K a b = 0)",
+      "sizes": null,
+      "rationale": "With zero-based Fin 8 indices, K₃₃ becomes p.K 2 2 and v₅ becomes p.v 4. Each listed pair has at least one nonzero component. The final quantifier sets every unlisted entry of K to zero. The words “All rows apply to every allowed size of both boundaries” give sizes = null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECHfF8WykAubw+zRebv1MUXHMx6I7cNjwBqsk\nrkKFhHB+HjeJgAocQgDB4Bc0Kv44XnIgq3XQO5kWrdcopF2NEF\n-----END SSH SIGNATURE-----\n"
+}

@@ -1,0 +1,71 @@
+{
+  "payload": {
+    "target": "spin_one_nearest_neighbor",
+    "condition": "fkm1",
+    "declaration": "SpinOneNearestNeighbor.fkm1",
+    "binding": {
+      "sections": {
+        "Parameters and subdomains": "10d5bf43e2bd9ca9d3c1d3864c7521664d16cc38e0d49c5d64591f072e5b3a0b",
+        "Subdomain": "72c947a9562e0ab064d8ec39e77073c460f39845ce86c4d1696a2473cc6cc231",
+        "Lean notes": "1c1e4a42724631b1a5edd4d0577963872def181ef98420dd05441a2571764e5c"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+        }
+      },
+      "registration": {
+        "id": "SpinOneNearestNeighbor",
+        "module": "Lean4QIntegrability.Models.SpinOneNearestNeighbor.Conditions",
+        "system": "ChainFamily",
+        "condition": "fkm1",
+        "sizes": null,
+        "roots": [
+          "Lean4QIntegrability.SpinOneNearestNeighbor.fkm1"
+        ]
+      },
+      "fields": {
+        "K": "K",
+        "v": "v"
+      },
+      "constants": {
+        "Lean4QIntegrability.Auxiliary.proof_1844c5389d31f275": "34ba9402d07ef3deee6f8a61b314ebe6865840a15fd8ac9c94457ef392871625",
+        "Lean4QIntegrability.Auxiliary.proof_9aa05b8b0ba662cd": "0d8101e159abca68d22352cdf66e9aef4839c4b028055bfacb6a8cd5ea4892c4",
+        "Lean4QIntegrability.Auxiliary.proof_ca6d48ca3ee87fc7": "b8ba22171255dace2b9b3498e641732fc4ac48b58b233587b95e4ed272ba86e4",
+        "Lean4QIntegrability.Auxiliary.proof_f5b04a876c687028": "2ffa37498a493a3457b4c11da8df5ff12ca0513075a808c64e29f7aebe19e803",
+        "Lean4QIntegrability.Auxiliary.proof_fc33ca6ea1bec656": "97b2352ce07bb2c6fd18f66e331ffe5be0f1ef6cb235a876ca3c4275759862c0",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters": "90e68ef7261fa2d7ab6da4b0badd093fe8904885ef49086d1ebc09076a073001",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.K": "02f690ceb18d455b8d0747cc1c30e70ea59f9f6a56d232e1be92ebbcd724112c",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.mk": "e88564393d04bbe46b95f93707e790431c6f779cb4e96876228855a3e432c9e7",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.v": "1dd6c7e70e86627ee057da9dee0a4e97ffe7b2517995ec3ac8d0cab5451f5c6b",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.diagonalField": "24f03a518e2a8abd61b39b37c026eda1b988bb963ee47c96c3978d4e0d5cef5a",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.fkm1": "ed4cdfbaf9ef0d58fa97eae35eed50b62b0351a25ca99aef534468dd9a1aa303",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.realBlocks": "7979b05a9a5a9a82b954b2ae3903fd1c920f882be46397ec8a3249fe9eda648f"
+      },
+      "files": {
+        "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      }
+    },
+    "reference_sha256": "9eb87970948aee71447c7c679c4ca1254ff710ccef40ef9404ea03341901b910",
+    "kernel": {
+      "reference": "fun (p : Parameters) => ∃ t : ℝ, t ≠ 0 ∧ (let w := t + 1 / t; (∀ i j : Fin 8, p.K i j = (if i = j ∧ i ≠ 2 ∧ i ≠ 4 then 1 / 2 else if i = 2 ∧ j = 4 then -1 / (6 * t) else if i = 4 ∧ j = 2 then -t / 6 else if i = 4 ∧ j = 4 then w / 18 else 0)) ∧ (∀ i : Fin 8, p.v i = (if i = 2 then -w / 3 else if i = 4 then -w / 9 else 0)))",
+      "sizes": {
+        "reference": null,
+        "registered": null,
+        "proved": false
+      },
+      "axioms": {
+        "equivalent": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECsUp0XQxs94NTylWp6Um21xCDXowfwJbbPx8\nLPEGwbrUuLYT5MjV5Bu8l1TXddv6sNOAt1xHNUdUOaPiIuDR8N\n-----END SSH SIGNATURE-----\n"
+}
