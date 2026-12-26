@@ -1,0 +1,29 @@
+{
+  "target": "SpinHalfNearestNeighbor_RegularTwoParameterRMatrix_periodic_isingTransverse",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "d188085436db57e660803a9c4750d34892f85e1866287421bb6c57efcefe9ef0",
+  "proof_sha256": "9d6cb800ea658fab3023c29963f1ac058ebfcc5adc76f9f270a16a5979927ec2",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 307.09,
+  "boundary": "periodic",
+  "condition": "isingTransverse",
+  "criterion": "RegularTwoParameterRMatrix",
+  "expectation": "holds",
+  "model": "SpinHalfNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.RegularTwoParameterRMatrix",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.SpinHalfNearestNeighbor.RegularTwoParameterRMatrix.periodic.isingTransverse",
+  "proof_module": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.RegularTwoParameterRMatrix.FreeFermionNormalField",
+  "proof": "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.RegularTwoParameterRMatrix.periodicIsingTransverse",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
