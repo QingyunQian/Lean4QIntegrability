@@ -486,10 +486,11 @@ def asks_the_author(folder):
     first waits for a maintainer.
     """
     try:
-        verdict = json.loads((folder / "report.json").read_text())["payload"]["verdict"]
+        report = json.loads((folder / "report.json").read_text())
+        decision = report["payload"]["verdict"]["decision"]
     except (OSError, ValueError, KeyError, TypeError):
         return False
-    return verdict in ("revise", "needs_proof")
+    return decision in ("revise", "needs_proof")
 
 
 def missing_receipt(scope, name):

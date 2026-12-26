@@ -778,20 +778,25 @@ class ReplayTests(unittest.TestCase):
         done = {PERIODIC: "pass", OPEN: "pass", NONZERO: "pass"}
         refused = ValueError("Human decision does not apply to this report")
         report = replay_changed_reviews.report_folder(self.work, OPEN) / "report.json"
-        for verdict, expected in (
+
+        def write_report(decision):
+            verdict = {"decision": decision, "findings": []}
+            report.write_text(json.dumps({"payload": {"verdict": verdict}}))
+
+        for decision, expected in (
             ("human", (0, [{"item": "demo_chain/openFree", "reason": "approval"}])),
             ("pass", (0, [{"item": "demo_chain/openFree", "reason": "approval"}])),
             ("revise", (1, [])),
             ("needs_proof", (1, [])),
         ):
-            with self.subTest(verdict=verdict):
-                report.write_text(json.dumps({"payload": {"verdict": verdict}}))
+            with self.subTest(decision=decision):
+                write_report(decision)
                 waiting = []
                 status, _ = self.replay(changed, {**done, OPEN: refused}, waiting)
                 self.assertEqual((status, waiting), expected)
         # A stale report is issued again whatever it said, and a report that cannot
         # be read here was read by the replay.
-        report.write_text(json.dumps({"payload": {"verdict": "revise"}}))
+        write_report("revise")
         waiting = []
         stale = ValueError("Stale report: the frozen stages now give another report")
         status, _ = self.replay(changed, {**done, OPEN: stale}, waiting)
