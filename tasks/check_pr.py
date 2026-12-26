@@ -18,6 +18,7 @@ PR_TITLE, PR_BODY and PR_LABELS, the last as a JSON list of names.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -26,6 +27,7 @@ import sys
 from pathlib import Path
 
 import tomllib
+from catalog_markdown import SPEC_ID, visible_lines
 
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE = "CONTRIBUTING.md#pull-requests-and-merging"
@@ -416,6 +418,13 @@ def read_facts(changes, base, root=ROOT):
             "INDEX",
         ):
             names.add(stem)
+            # Before formalization the Markdown page alone carries the stable ID.
+            if path.startswith(SPECIFICATIONS):
+                source = read(f"{path.rsplit('/', 1)[0]}/{stem}.md") or ""
+                for line in visible_lines(source):
+                    if match := SPEC_ID.match(line):
+                        names.add(match[1])
+                        break
             mapping = read(english.removesuffix(".md").removesuffix(".toml") + ".toml")
             try:
                 data = tomllib.loads(mapping or "")
@@ -462,6 +471,17 @@ def check(
     return lane, notes
 
 
+def format_receipt(number, base, title, body, labels):
+    """Name a successful check of these PR inputs, including the lane exception.
+
+    The run supplies the head commit and attempt. Other labels, including those
+    applied by the gate itself, have no bearing on the check.
+    """
+    text = (body or "").replace("\r\n", "\n")
+    inputs = [int(number), base, title, text, EXCEPTION in labels]
+    return hashlib.sha256(json.dumps(inputs).encode()).hexdigest()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--base", default="HEAD^1", help="the commit to compare with")
@@ -477,6 +497,13 @@ def main():
         print(f"{level}: {message}", file=sys.stderr)
     if any(level == "error" for level, _ in notes):
         sys.exit(f"The pull request does not follow the rules in {GUIDE}")
+    if receipt := os.environ.get("PR_FORMAT_RECEIPT"):
+        key = format_receipt(
+            os.environ["PR_NUMBER"], os.environ["GITHUB_BASE_REF"], title, body, labels
+        )
+        Path(receipt).write_text(key + "\n")
+        with Path(os.environ["GITHUB_OUTPUT"]).open("a") as out:
+            print(f"receipt={key}", file=out)
     print(f"Lane: {lane or 'none, only receipts and generated files'}. Title: {title}")
 
 

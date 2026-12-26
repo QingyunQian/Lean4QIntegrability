@@ -15,16 +15,16 @@ en = "10d8d5f860524a6ece9e2d2ad5d6aac6bd6f26af6b2331e4ee54f353b6ac49a7"
 zh = "406858c1edd007a9452f751f6859838f600a0cf149236480c66d6e02a84fa0db"
 
 ["/contributing-to-lean4qintegrability/pull-requests-and-merging"]
-en = "99821e38b0747376dd649cb472d5d998ed3b5cd13aa264427618b086ab05267a"
-zh = "a4998b70d30e068b78600f91077122e4d9d9673f14caf45728e6f3cd4749b2d4"
+en = "7f1d8fc2d5087497235ed71c39c204d3061509b9f4ef9fdee539f281e36b17d1"
+zh = "5e237e01d474bfd42bd7f06c7e3d27298cc054e95eda2cae95f43d216aa232fd"
 
 ["/contributing-to-lean4qintegrability/pull-requests-and-merging/one-lane-for-each-pr"]
 en = "8c0896a83f51c5c42fb56115a06a2ea116ba3c6713524bcfd01f8386145092ca"
 zh = "ec4d6f9f3a70349d5788fc7ad5cb408d0c7cbd549fee64d63d4af77674ed5a16"
 
 ["/contributing-to-lean4qintegrability/pull-requests-and-merging/titles"]
-en = "a094790a4562120e90363e0e6d6b343c10809d798161b7537879bca3b0774b57"
-zh = "cf37e3493eee8d00a24c456ef399fa813fd348349832efd2962aa523deec8abf"
+en = "bce9230518d2e9bed57696c91c7ed625de4bcfde4fca2e20fb6f00f457189fb0"
+zh = "140f10b60d7b1943cfc5f7a4c9c92902da1cf1eb043be375bc575887da3d5e26"
 
 ["/contributing-to-lean4qintegrability/lean-code-checks"]
 en = "9f736886501be486beed5771067249374a50e2b16dda0f620a27c62bc86cd86d"

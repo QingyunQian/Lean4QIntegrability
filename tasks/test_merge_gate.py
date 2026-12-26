@@ -414,13 +414,18 @@ class StatusWorkflowTests(unittest.TestCase):
             line for line in self.text.splitlines() if not line.lstrip().startswith("#")
         )
 
-    def test_it_starts_from_the_default_branch_after_a_run_of_status(self):
+    def test_it_refreshes_from_the_default_branch_for_both_workflows(self):
         self.assertTrue(WORKFLOW.read_text().startswith("name: status\n"))
         self.assertIn(
-            "on:\n  workflow_run:\n    workflows: [status]\n    types: [completed]\n", self.code
+            "on:\n  workflow_run:\n    workflows: [status, pr]\n    types: [requested, completed]\n", self.code
         )
         self.assertNotIn("pull_request_target", self.code)
-        self.assertIn("    if: ${{ github.event.workflow_run.event == 'pull_request' }}\n", self.code)
+        self.assertIn("    if: ${{ github.event.workflow_run.event == 'pull_request' &&", self.code)
+        self.assertIn("github.event.workflow_run.path == '.github/workflows/pr.yml'", self.code)
+        self.assertIn('tasks/merge_status.py --select --run "$TRIGGER"', self.code)
+        self.assertIn("run-id: ${{ steps.status_run.outputs.id }}", self.code)
+        self.assertIn("name: merge-gate-${{ steps.status_run.outputs.attempt }}", self.code)
+        self.assertIn('--run "$RUN" --attempt "$ATTEMPT"', self.code)
 
     def test_it_checks_out_no_commit_of_the_pull_request(self):
         self.assertEqual(self.code.count("actions/checkout@"), 1)
@@ -434,11 +439,12 @@ class StatusWorkflowTests(unittest.TestCase):
         # A value of the run reaches a command only through the environment. The name
         # of a branch is chosen by the author of a pull request.
         commands = re.findall(r"^\s+run: (.*)$", self.code, re.MULTILINE)
-        self.assertEqual(len(commands), 1)
-        self.assertNotIn("${{", commands[0])
+        self.assertEqual(len(commands), 2)
+        for command in commands:
+            self.assertNotIn("${{", command)
         used = set(re.findall(r"github\.event\.workflow_run\.([\w.]+)", self.code))
         self.assertEqual(
-            used, {"event", "id", "run_attempt", "head_branch", "head_repository.full_name"}
+            used, {"event", "id", "path", "head_branch", "head_repository.full_name"}
         )
         named = [line for line in self.code.splitlines() if "head_" in line]
         self.assertEqual(len(named), 1)
