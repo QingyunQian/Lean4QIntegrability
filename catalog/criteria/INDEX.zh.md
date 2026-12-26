@@ -89,15 +89,15 @@ $$
 
 `QuasilocalHierarchy` · 待形式化
 
-在周期链上，检验能否找到任意多个彼此对易的准局域守恒量，使它们与能量一起在热力学极限中线性独立。
+在边界任意给定的链族上，检验能否找到任意多个彼此对易的守恒量，使它们与恒等算符、能量共同张成的整个实线性空间都能由压缩后的局域算符以统一的指数精度逼近。
 
 $$
-\forall n\in\mathbb N,\qquad n\ge1\ \Longrightarrow\ \mathsf{Charges}_n(H).
+W_{L,k}=\{J_L^\dagger XJ_L:X\in\mathcal L_{L,k}\}.
 $$
 
 | 输入 | 单点自由度 | 边界 | 物理约束 | 相互作用范围 |
 | --- | --- | --- | --- | --- |
-| `chainFamily` | 任意 | `periodic` | 无约束或物理空间在一格平移下不变 | 任意 |
+| `chainFamily` | 任意 | 任意 | 任意 | 任意 |
 
 ### [双参数正则 R 矩阵](regular_two_parameter_r_matrix.zh.md)
 
