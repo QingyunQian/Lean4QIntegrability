@@ -1,0 +1,37 @@
+{
+  "target": "XXZ_LocalConservedQuantityHierarchy_openFree_zeroFieldEasyPlane",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "c128749733f2e433c8f4043fa30f9a8d8b0b719c3bbb824b7e2c9a20435589c6",
+  "proof_sha256": "18dfdd1c2f9d2e324aac118e89c1c3528ac291cf6d4c59a7fce6b6e53406c159",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 200.61,
+  "boundary": "openFree",
+  "condition": "zeroFieldEasyPlane",
+  "criterion": "LocalConservedQuantityHierarchy",
+  "expectation": "holds",
+  "model": "XXZ",
+  "module": "Lean4QIntegrability.Tasks.XXZ.LocalConservedQuantityHierarchy",
+  "scientific_status": null,
+  "statement": "Tasks.XXZ.LocalConservedQuantityHierarchy.openFree.zeroFieldEasyPlane",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.XXZ.LocalConservedQuantityHierarchy.OpenZeroField",
+    "Lean4QIntegrability.Results.XXZ.Specializations.OpenFree"
+  ],
+  "proof": "Claim.specialize (Lean4QIntegrability.Results.XXZ.LocalConservedQuantityHierarchy.openFreeZeroField) (Lean4QIntegrability.Results.XXZ.Specializations.openFreeZeroFieldEasyPlaneToZeroField)",
+  "derived": {
+    "from": "XXZ_LocalConservedQuantityHierarchy_openFree_zeroField",
+    "relation": "XXZ_openFree_zeroFieldEasyPlane_specializes_XXZ_zeroField"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
