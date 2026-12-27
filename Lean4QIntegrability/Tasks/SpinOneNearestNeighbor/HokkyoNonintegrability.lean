@@ -11,14 +11,56 @@ namespace Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.HokkyoNonintegrabilit
 
 namespace periodic
 
+nonrec abbrev blumeCapel : Prop :=
+  NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.blumeCapel
+
+nonrec abbrev chiralPotts : Prop :=
+  NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.chiralPotts
+
+nonrec abbrev classicalIsing : Prop :=
+  NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.classicalIsing
+
 nonrec abbrev freeSpins : Prop :=
   NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.freeSpins
+
+nonrec abbrev kitaev : Prop :=
+  NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.kitaev
+
+nonrec abbrev kitaevD : Prop :=
+  NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.kitaevD
+
+nonrec abbrev potts : Prop :=
+  NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.potts
+
+nonrec abbrev quadraticIsing : Prop :=
+  NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.quadraticIsing
 
 nonrec abbrev rankOneCommonProjector : Prop :=
   NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.rankOneCommonProjector
 
 nonrec abbrev rankOneNoCommonProjector : Prop :=
   NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.rankOneNoCommonProjector
+
+nonrec abbrev sw1 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.sw1
+
+nonrec abbrev sw2 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.sw2
+
+nonrec abbrev sw3 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.sw3
+
+nonrec abbrev sw4 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.sw4
+
+nonrec abbrev sw5 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.sw5
+
+nonrec abbrev sw6 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.sw6
+
+nonrec abbrev wkl : Prop :=
+  Claim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.wkl
 
 end periodic
 

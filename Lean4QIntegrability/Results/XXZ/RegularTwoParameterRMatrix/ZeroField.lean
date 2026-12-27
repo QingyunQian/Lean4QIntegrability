@@ -1,6 +1,6 @@
 module
 
-public import Lean4QIntegrability.Tasks.XXZ.RegularTwoParameterRMatrix
+public import Lean4QIntegrability.Tasks.XXZ.RegularTwoParameterRMatrix.Periodic.ZeroField
 import Lean4QIntegrability.Criteria.ReshetikhinCondition.Examples
 import Lean4QIntegrability.Models.XXZ.Lemmas
 import Lean4QIntegrability.Results.XXZ.NoHigherLocalCharges.ZeroField.Density
