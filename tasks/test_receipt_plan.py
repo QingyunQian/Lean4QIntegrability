@@ -316,6 +316,8 @@ class ReceiptPlanTests(unittest.TestCase):
             self.assertEqual(combined["status"], "passed")
             self.assertEqual(combined["not_run"], [])
             self.assertEqual(sorted(combined["results"]), ["A", "B"])
+            self.assertEqual(combined["replay_seconds"], max(combined["shard_replay_seconds"]))
+            self.assertIn("Replay wall time excluding the build (longest shard)", core.receipt_summary(combined))
             self.assertFalse(self.summary.exists())
 
     def test_shard_rejects_failed_replay_and_bad_arguments(self):

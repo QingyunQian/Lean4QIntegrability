@@ -199,7 +199,7 @@ This replaces the entire contents of the affected generated files, including edi
 
 ### Estimating replay work
 
-Run `python3 tasks/check_core.py --plan-receipts --base origin/main` for a preview without Lean. The CI summary counts selected proofs once each as direct, derived or otherwise generated. Trigger counts can overlap. A target counts as reached only through shared modules if every changed module that reached it reached at least two proofs and there was no other trigger. Full replays have no per-target trigger breakdown. Selected counts include deferred draft targets. The separate replay time measures elapsed time across parallel workers and excludes the build.
+Run `python3 tasks/check_core.py --plan-receipts --base origin/main` for a preview without Lean. The CI summary counts selected proofs once each as direct, derived or otherwise generated. Trigger counts can overlap. A target counts as reached only through shared modules if every changed module that reached it reached at least two proofs and there was no other trigger. Full replays have no per-target trigger breakdown. Selected counts include deferred draft targets. The separate replay time measures elapsed time across parallel workers and excludes the build. For a sharded run, the CI summary shows the longest replay time among the shards. The JSON report also lists each shard’s replay time in `shard_replay_seconds`.
 
 ## Error messages
 

@@ -1010,7 +1010,8 @@ def receipt_summary(record):
             f"· other generated {kinds['generated']} · {len(record['selected'])} of {record['proved']} total."
         )
         if "replay_seconds" in record:
-            lines.append(f"Replay wall time excluding the build · {record['replay_seconds']} s.")
+            scope = " (longest shard)" if "shard_replay_seconds" in record else ""
+            lines.append(f"Replay wall time excluding the build{scope} · {record['replay_seconds']} s.")
         if record["deferred"]:
             lines.append(
                 f"Deferred {len(record['deferred'])} downstream receipts for this draft. "
