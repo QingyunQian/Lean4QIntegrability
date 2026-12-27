@@ -139,10 +139,7 @@ def reach(proved, root):
     @cache
     def imports(module):
         text = (root / (module.replace(".", "/") + ".lean")).read_text()
-        direct = core.IMPORT.findall(text)
-        if len(direct) != len(core.IMPORT_LINE.findall(text)):
-            raise ValueError(f"could not read all imports of {module}")
-        return direct
+        return tuple(core.local_imports(text))
 
     users = defaultdict(set)
     direct = defaultdict(set)
@@ -164,6 +161,16 @@ def sample(names, times):
         "measured": len(items),
         "worker_seconds": round(math.fsum(times[name] for name in items), 3) if items else None,
     }
+
+
+def check_checkout(report, root):
+    current = core.receipt_checkout(root)
+    for field, value in current.items():
+        if report.get(field) != value:
+            raise ValueError(
+                f"Receipt report {field} does not match the current checkout. "
+                "Regenerate the report here and keep it outside the working tree."
+            )
 
 
 def impact(report, proved, baseline, root=core.ROOT):
@@ -217,6 +224,8 @@ def impact(report, proved, baseline, root=core.ROOT):
 
     return {
         "commit": report["commit"],
+        "tree": report["tree"],
+        "dirty": report["dirty"],
         "base": report["base"],
         "proved": len(proved),
         "selected": len(selected),
@@ -293,6 +302,11 @@ def summary(data):
         ),
         "Worker seconds sum overlapping target times. Module rows can share targets.",
     ]
+    if data["dirty"]:
+        lines.append(
+            "**Warning:** Uncommitted changes. The report and checkout share HEAD, "
+            "but their working files may differ. Regenerate the plan after each edit."
+        )
     if data["history_commit"]:
         lines.append(
             f"History by target name at `{label(data['history_commit'][:12])}` covers "
@@ -340,6 +354,10 @@ def main():
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     record = json.loads(args.report.read_text())
+    try:
+        check_checkout(record, core.ROOT)
+    except ValueError as error:
+        parser.error(str(error))
     proved = core.proofs(core.proof_targets(core.ROOT), core.generated_targets())
     data = impact(record, proved, history(args.history, args.github_history))
     if args.output:

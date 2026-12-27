@@ -22,6 +22,7 @@ def record(*names):
     return {
         "status": "passed",
         "commit": "main",
+        "tree": "tree",
         "base": None,
         "dirty": False,
         "proved": len(names),
@@ -75,7 +76,70 @@ class ImpactTests(unittest.TestCase):
         self.assertIn("| Changed | `Shared` | 0 | 2 | 2 |", stats.summary(data))
         self.assertIn("1/3 targets", stats.summary(data))
 
-    def test_shards_carry_the_optional_timer_excluding_the_build(self):
+    def test_planner_and_impact_read_the_same_lean_headers(self):
+        top = self.root / "Lean4QIntegrability/Top.lean"
+        for text in (
+            "/- header -/ import Lean4QIntegrability.Other",
+            "module\npublic meta import\n /- nested /- comment -/ -/ Lean4QIntegrability.Other",
+            "import Mathlib\nimport «Lean4QIntegrability».«Other» -- end of header",
+            "module\nimport all -- trailing comment\nLean4QIntegrability.Other",
+        ):
+            with self.subTest(text=text):
+                top.write_text("/- import Lean4QIntegrability.Missing -/\n" + text)
+                selected = core.reached_receipts(
+                    ["Lean4QIntegrability/Other.lean"], self.proved, set(), self.root
+                )
+                self.assertEqual(selected, {"A", "C"})
+                _, users = stats.reach(self.proved, self.root)
+                self.assertEqual(users[core.PREFIX + "Other"], selected)
+
+    def test_uncertain_headers_require_full_replay_and_suppress_partial_graph(self):
+        top = self.root / "Lean4QIntegrability/Top.lean"
+        for text in (
+            "import Lean4QIntegrability.«Other.Name»",
+            "import Lean4QIntegrability.Other?",
+            "import /- unclosed",
+            "import -- missing name\n",
+            "module unknown import Lean4QIntegrability.Other",
+            "unsupported\nimport\nLean4QIntegrability.Other",
+        ):
+            with self.subTest(text=text):
+                top.write_text(text)
+                self.assertIsNone(core.reached_receipts(
+                    ["Lean4QIntegrability/Other.lean"], self.proved, set(), self.root
+                ))
+                data = stats.impact(record(*self.proved), self.proved, (None, {}), self.root)
+                self.assertFalse(data["graph_available"])
+                self.assertEqual(data["modules"], {})
+                self.assertEqual(data["current"]["measured"], 3)
+
+    def test_checkout_must_match_and_local_edits_are_labelled(self):
+        def git(*args):
+            subprocess.run(["git", *args], cwd=self.root, check=True)
+
+        git("init", "-q")
+        git("add", ".")
+        git("-c", "user.name=test", "-c", "user.email=test@example.org", "commit", "-qm", "base")
+        plan = record(*self.proved) | core.receipt_checkout(self.root)
+        stats.check_checkout(plan, self.root)
+        for field in ("tree", "commit", "dirty"):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
+                stats.check_checkout(plan | {field: "wrong"}, self.root)
+        self.write("Top", "Other")
+        with self.assertRaisesRegex(ValueError, "dirty"):
+            stats.check_checkout(plan, self.root)
+        changed = plan | core.receipt_checkout(self.root)
+        stats.check_checkout(changed, self.root)
+        data = stats.impact(changed, self.proved, (None, {}), self.root)
+        self.assertTrue(data["dirty"])
+        self.assertEqual(data["tree"], plan["tree"])
+        self.assertIn("Uncommitted changes", stats.summary(data))
+        git("add", ".")
+        git("-c", "user.name=test", "-c", "user.email=test@example.org", "commit", "-qm", "new")
+        with self.assertRaisesRegex(ValueError, "commit"):
+            stats.check_checkout(plan, self.root)
+
+    def test_shards_carry_the_timer_excluding_the_build(self):
         plan = fixtures.plan(13)
         parts = fixtures.outputs(plan)
         first = fixtures.worker(plan, 0)
@@ -85,7 +149,7 @@ class ImpactTests(unittest.TestCase):
         proofs = {name: self.proved["A"] for name in plan["selected"]}
         data = stats.impact(report, proofs, (None, {}), self.root)
         self.assertEqual(report["shard_seconds"], [60, 61])
-        self.assertEqual(report["shard_replay_seconds"], [49.2, None])
+        self.assertEqual(report["shard_replay_seconds"], [49.2, 9])
         self.assertIn("| 0 | 7/7 | 60.0 | 7.0 | 49.2 |", stats.summary(data))
 
     def test_partial_and_reused_records_have_no_invented_measurements(self):
