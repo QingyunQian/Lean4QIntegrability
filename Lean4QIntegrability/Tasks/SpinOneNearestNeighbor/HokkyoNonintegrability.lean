@@ -41,6 +41,27 @@ nonrec abbrev rankOneCommonProjector : Prop :=
 nonrec abbrev rankOneNoCommonProjector : Prop :=
   NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.rankOneNoCommonProjector
 
+nonrec abbrev sw1 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.sw1
+
+nonrec abbrev sw2 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.sw2
+
+nonrec abbrev sw3 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.sw3
+
+nonrec abbrev sw4 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.sw4
+
+nonrec abbrev sw5 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.sw5
+
+nonrec abbrev sw6 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.sw6
+
+nonrec abbrev wkl : Prop :=
+  Claim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.wkl
+
 end periodic
 
 end Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability

@@ -92,6 +92,9 @@ nonrec abbrev uls_to_SpinOneNearestNeighbor_perkSchultz : Prop :=
 nonrec abbrev uls_to_SpinOneNearestNeighbor_ulsD : Prop :=
   Model.Specializes SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.uls SpinOneNearestNeighbor.ulsD id
 
+nonrec abbrev wkl_to_SpinOneNearestNeighbor_sw1 : Prop :=
+  Model.Specializes SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.wkl SpinOneNearestNeighbor.sw1 id
+
 end periodic
 
 end Lean4QIntegrability.Tasks.Specializations.SpinOneNearestNeighbor

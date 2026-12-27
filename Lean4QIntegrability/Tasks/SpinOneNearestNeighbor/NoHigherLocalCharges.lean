@@ -47,6 +47,9 @@ nonrec abbrev aklt : Prop :=
 nonrec abbrev akltD : Prop :=
   Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.akltD
 
+nonrec abbrev areaMotzkin : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.areaMotzkin
+
 nonrec abbrev beg : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.beg
 
@@ -67,6 +70,9 @@ nonrec abbrev classicalIsing : Prop :=
 
 nonrec abbrev freeSpins : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.freeSpins
+
+nonrec abbrev fullMotzkin : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.fullMotzkin
 
 nonrec abbrev heisenberg : Prop :=
   Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.heisenberg
@@ -89,8 +95,29 @@ nonrec abbrev quadraticIsing : Prop :=
 nonrec abbrev rankOneCommonProjector : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.rankOneCommonProjector
 
+nonrec abbrev sw1 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.sw1
+
+nonrec abbrev sw2 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.sw2
+
+nonrec abbrev sw3 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.sw3
+
+nonrec abbrev sw4 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.sw4
+
+nonrec abbrev sw5 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.sw5
+
+nonrec abbrev sw6 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.sw6
+
 nonrec abbrev tbDNonzero : Prop :=
   Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.tbDNonzero
+
+nonrec abbrev wkl : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.wkl
 
 end periodic
 
