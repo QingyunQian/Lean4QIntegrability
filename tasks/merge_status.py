@@ -83,6 +83,9 @@ from trusted_keys import load as trusted_keys
 CONTEXT = "merge-gate"
 WORKFLOW = ".github/workflows/status.yml"
 FORMAT = ".github/workflows/pr.yml"
+# status.yml reserves this run-name for an edit that leaves the test merge
+# alone. All other PR runs now prefix the PR number to the author's title.
+TEXT_EDIT = "PR text edit only (run {0})"
 # The job of that workflow that fails whenever another one does, under its name of
 # today and the one it had before the commit status took the name `merge-gate`.
 SUMMARY = ("checks", "merge-gate")
@@ -238,8 +241,14 @@ def changed(call, repository, base, commit):
 
 def failed(jobs):
     """The names of the jobs that did not pass, without the one that sums them up."""
+    def label(job):
+        name = str(job.get("name", ""))
+        if re.fullmatch(r"core / (?:plan|verify|replay \([0-3]\))", name):
+            return "core"
+        return name if JOB.fullmatch(name) else "?"
+
     names = {
-        job["name"] if JOB.fullmatch(str(job.get("name"))) else "?"
+        label(job)
         for job in jobs
         if job.get("conclusion") not in ("success", "skipped", "neutral", None)
     }
@@ -497,6 +506,11 @@ def latest_runs(call, repository, trigger):
             != trigger["head_repository"]["id"]
         ):
             continue
+        # No content checks ran on a text edit. It can be newer than a real
+        # run whose results are still due. Match only this workflow and
+        # its own run ID, even while queued or after a cancelled edit.
+        if path == WORKFLOW and run.get("display_title") == TEXT_EDIT.format(run["id"]):
+            continue
         if path not in latest or run["id"] >= latest[path]["id"]:
             latest[path] = run
     return latest
@@ -595,7 +609,7 @@ def report(repository, run_id, result, call=call, *, downloaded_attempt=None):
         return f"The run checked a pull request into another branch than {default}, nothing to set"
     attempt = run.get("run_attempt") or 1
     latest = latest_runs(call, repository, run)
-    if latest[WORKFLOW]["id"] != run_id or downloaded_attempt not in (None, attempt):
+    if latest.get(WORKFLOW, {}).get("id") != run_id or downloaded_attempt not in (None, attempt):
         return "The downloaded record belongs to an earlier run or attempt, nothing to set"
     formatting = latest.get(FORMAT)
     outcome, receipts = format_result(call, repository, formatting)

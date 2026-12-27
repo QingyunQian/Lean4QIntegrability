@@ -226,6 +226,34 @@ class BatchTests(unittest.TestCase):
         self.jobs[2]["head_sha"] = "b"
         self.assertIsNone(self.defer("c"))
 
+    def test_only_the_collector_can_advance_the_baseline(self):
+        # Make d the newest run in both creation order and ancestry.
+        self.pushes[-1]["created_at"] = run(5, "d")["created_at"]
+        job = self.jobs[2]
+
+        def latest():
+            return last_verified(
+                REPOSITORY, "main", ["push"], ["core"], self.fetch, set("abcd").__contains__
+            )
+
+        for name in ("core / plan", "core / replay (0)"):
+            job["name"] = name
+            self.assertEqual(latest(), "b")
+            self.assertIsNone(self.defer("c"))
+            with mock.patch.dict(job, status="queued", conclusion=None):
+                self.assertEqual(self.defer("c"), "d")
+                self.assertEqual(latest(), "b")
+        job["name"] = "core / verify"
+        self.assertEqual(latest(), "d")
+        self.assertEqual(self.defer("c"), "d")
+        for outcome in ("failure", "skipped", "cancelled"):
+            with mock.patch.dict(job, conclusion=outcome):
+                self.assertEqual(latest(), "b")
+                self.assertIsNone(self.defer("c"))
+        job["steps"][0]["conclusion"] = "skipped"
+        self.assertEqual(latest(), "b")
+        self.assertIsNone(self.defer("c"))
+
     def test_next_push_measures_from_the_last_actual_replay(self):
         # d failed. b and c ran only the guard. Nothing advanced since a.
         self.jobs[2]["conclusion"] = "failure"
@@ -272,6 +300,8 @@ class WorkflowTests(unittest.TestCase):
         blocks = re.split(r"^  [\w-]+:\n", body, flags=re.MULTILINE)[1:]
         self.jobs = dict(zip(names, blocks, strict=True))
         self.trigger = text[: text.index("\njobs:\n")]
+        self.assertIn("uses: ./.github/workflows/core.yml", self.jobs["core"])
+        self.jobs["core"] += (FILE.parent / "core.yml").read_text()
 
     def calls(self, job):
         """(events, jobs) of each call of this command in a job."""
@@ -338,6 +368,14 @@ class WorkflowTests(unittest.TestCase):
                 text.index("--defer-to"), text.index("leanprover/lean-action")
             )
             self.assertIn("- name: " + step + "\n", text)
+            if job == "core":
+                self.assertIn("if: needs.plan.outputs.deferred_to == ''", text)
+                self.assertIn("needs: [plan, replay]", text)
+                self.assertIn("needs.plan.outputs.deferred_to == '' }}", text)
+                self.assertIn("REPLAY_RESULT: ${{ needs.replay.result }}", text)
+                self.assertIn('if [[ "$REPLAY_RESULT" != "success" ]]', text)
+                self.assertIn('tasks/receipt_shards.py combine "$report"', text)
+                continue
             for block in text.split("      - ")[1:]:
                 if "leanprover/lean-action" in block or step in block:
                     self.assertIn("if: steps.batch.outputs.by == ''", block)

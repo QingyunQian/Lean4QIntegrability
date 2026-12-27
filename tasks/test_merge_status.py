@@ -25,6 +25,7 @@ from merge_status import (
     ON_AUTHOR,
     ON_REVIEW,
     SIZE,
+    TEXT_EDIT,
     WORKFLOW,
     comment,
     decide,
@@ -199,6 +200,58 @@ class FormatTests(Case):
         self.assertEqual(select_status(REPOSITORY, 88, github), (99, 2))
         self.assertIn("earlier run", self.report(github))
         self.assertFalse(github.written)
+
+    def test_text_edits_cannot_hide_or_cancel_a_content_result(self):
+        for status, conclusion in (
+            ("queued", None), ("in_progress", None), ("completed", "skipped"),
+            ("completed", "success"), ("completed", "cancelled"),
+        ):
+            with self.subTest(status=status):
+                github = GitHub()
+                github.runs.append(
+                    dict(github.run, id=99, display_title=TEXT_EDIT.format(99),
+                         status=status, conclusion=conclusion)
+                )
+                for trigger in (RUN, 88):
+                    self.assertEqual(select_status(REPOSITORY, trigger, github), (RUN, 2))
+                self.report(github)
+                self.assertEqual(github.status()["state"], "success")
+                github.written.clear()
+                github.run["conclusion"] = "failure"
+                self.report(github)
+                self.assertEqual(github.status()["state"], "failure")
+                github.run.update(status="in_progress", conclusion=None)
+                self.assertIsNone(select_status(REPOSITORY, 88, github))
+
+    def test_empty_edits_cannot_pass_the_gate_by_themselves(self):
+        github = GitHub(display_title=TEXT_EDIT.format(RUN), conclusion="skipped")
+        self.assertIsNone(select_status(REPOSITORY, 88, github))
+        self.report(github)
+        self.assertFalse(github.written)
+
+    def test_legacy_results_and_format_are_never_ignored_by_title(self):
+        github = GitHub()
+        github.format.update(display_title=TEXT_EDIT.format(88), status="queued", conclusion=None)
+        self.report(github)
+        self.assertEqual(github.status()["state"], "pending")
+        github.runs.append(
+            dict(github.run, id=99, display_title=TEXT_EDIT.format(77), conclusion="failure")
+        )
+        self.assertEqual(select_status(REPOSITORY, 88, github), (99, 2))
+
+    def test_a_retarget_checks_the_new_merge_even_at_the_same_head(self):
+        github = GitHub()
+        old = dict(github.run, id=56, display_title="PR #12 on the stacked branch")
+        github.runs.append(old)
+        github.run.update(status="queued", conclusion=None)
+        self.assertIsNone(select_status(REPOSITORY, 88, github))
+        github.run.update(status="completed", conclusion="success")
+        self.assertEqual(select_status(REPOSITORY, 88, github), (RUN, 2))
+        # A stale record from the other branch may not certify the new merge.
+        self.report(github, dict(NOTHING, base="stacked"))
+        self.assertFalse(github.written)
+        self.report(github)
+        self.assertEqual(github.status()["state"], "success")
 
     def test_a_rerun_cannot_publish_another_attempts_record(self):
         github = GitHub()
@@ -411,6 +464,13 @@ class RuleTests(Case):
                 if text:
                     self.assertEqual(description(found), text)
                 self.assertEqual(found["awaiting"], record["awaiting"] if record else {})
+
+    def test_reusable_workflow_failures_name_the_core_job(self):
+        names = ("core / plan", "core / replay (0)", "core / replay (3)", "core / verify")
+        jobs = [{"name": name, "conclusion": "failure"} for name in names]
+        self.assertEqual(description(decide("failure", jobs, NOTHING, False)), "Failed: core")
+        jobs.append({"name": "core / unrecognized", "conclusion": "failure"})
+        self.assertEqual(description(decide("failure", jobs, NOTHING, False)), "Failed: ?, core")
 
     def test_a_description_fits_a_commit_status_and_shows_no_odd_job_name(self):
         many = {job: [ROW] * 123 for job in SIGNED} | {"relations": [ROW] * 100}
