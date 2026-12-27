@@ -129,3 +129,51 @@ zh = "c275dc6f32f0dae8b94141000674dca253064e7cf60a6bd0c71d3e778da4f363"
 ["SpinOneNearestNeighbor/periodic/ulsDiagonal/GeneralizedReshetikhinCondition/summary"]
 en = "66875032430eac075e3a0fac07b94da4698e4cc4e7c137e47a4e74a2ba330ba4"
 zh = "c06b948fb66e1258681d6ce48179be2a002aed221ce05ce12fb9a84c1e3386bf"
+
+["SpinOneNearestNeighbor/periodic/hyc2/ReshetikhinCondition/summary"]
+en = "4fafb65c1bbd542e12c08e6c5ffffb3e365780514563d2a51c361fbacfc25dc2"
+zh = "e50d9c00210b294c0ccf0fd24ef321a4169c05878dde6a61fb2b29136acda19a"
+
+["SpinOneNearestNeighbor/periodic/hyc3/ReshetikhinCondition/summary"]
+en = "3505e017fe59f9eef0dcf13d4e04843312f8b06c8945a6650f089a1ab2a60242"
+zh = "25a8b59970ec6d137bb622898790ac3aa0af8d2cebd5a3e27b1c1f5546a1c775"
+
+["SpinOneNearestNeighbor/periodic/hyc4/ReshetikhinCondition/summary"]
+en = "b9b10509206277d55eb73730f83fc49942ea5a1f46793b2aab6dfe2007b7be7f"
+zh = "ebdfefd11493b12cbd2b07c282d5621550c511eb47f63c229658037b18a1dabf"
+
+["SpinOneNearestNeighbor/periodic/hyc5/ReshetikhinCondition/summary"]
+en = "d0d98443dc67bb787dbc38e144836c0954f3640eb52ffbea4d8be9751e7dbecc"
+zh = "9a4cc51483bee22450bdb964acddbaa0bac26215a73eaddd252c641c17007b13"
+
+["SpinOneNearestNeighbor/periodic/hyc6/ReshetikhinCondition/summary"]
+en = "149497ec6688240b90e8128246f3849e6f5bda412e5ac1aa75dc3fc28369475a"
+zh = "89f01a7d48390534c7ab1ff35212397c1d0151588b2be99dae01efe6ec55b069"
+
+["SpinOneNearestNeighbor/periodic/zf/ReshetikhinCondition/summary"]
+en = "01afa073d5a64df1d8922f3fa78f670bfe3e2dc9ca45feff5c0a8c011e447b3b"
+zh = "9cf703d2dc318efa754f49b2da25a56206577ad4fa011ce4b4ce6d71317c8fbf"
+
+["SpinOneNearestNeighbor/periodic/xxc/ReshetikhinCondition/summary"]
+en = "6aa42c6143cc15b0579c3226dc23ac25d63d404ea87afd2c8d5fc61fcc01f099"
+zh = "3ac82c804aea935aae015fd37d583532c3d537e19d5d36efddeda6bdd4d34865"
+
+["SpinOneNearestNeighbor/periodic/perkSchultz/ReshetikhinCondition/summary"]
+en = "e4f60204150cec405c3401396876e0895abbcb7721eeada33fb03d26ee91da20"
+zh = "5aedeb3f6ce5bd7e8511921ea5f5095584c78ae3c304101fa9fc09778fa17a99"
+
+["SpinOneNearestNeighbor/periodic/tlQ/ReshetikhinCondition/summary"]
+en = "f66762743fa80d2028348e39579fb4d59f6bca4953571eff1f341d3335f18c7e"
+zh = "d95feeca286b5183fa9db35fc7732080f006dd89b9c435bd147a8db838f45e45"
+
+["SpinOneNearestNeighbor/periodic/potts/ReshetikhinCondition/summary"]
+en = "03b875835d8006864feaedfcee7c5f507a9b2ae709b122484081d02ec4de5bbb"
+zh = "a5b4742fb44e1921da10b3c50f3e8d1a63d4e3f41593f872d3309d8084fdca22"
+
+["SpinOneNearestNeighbor/periodic/chiralPotts/GeneralizedReshetikhinCondition/summary"]
+en = "6e6a390b708d23b9e113511bc3c3e6e499fda754cb3e6fa274fbdc45e00443fb"
+zh = "d8b8fc2e5ace0512f3324008717ad9576b2f0b6f5f8c0445bea04fe2a44a2c84"
+
+["SpinOneNearestNeighbor/periodic/chiralPotts/HokkyoNonintegrability/summary"]
+en = "e17bed7300c3bce899134a4d5d4fc39266e8d48a58d3a8ddc8c4913c79d4707b"
+zh = "4092293f11a8d67273f2371ac1390b2c00b0038bbc2f4b369f4747f4dd2b212a"

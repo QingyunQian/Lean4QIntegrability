@@ -53,6 +53,9 @@ nonrec abbrev blumeCapel_to_SpinOneNearestNeighbor_rankOneCommonProjector : Prop
 nonrec abbrev classicalIsing_to_SpinOneNearestNeighbor_blumeCapel : Prop :=
   Model.Specializes SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.classicalIsing SpinOneNearestNeighbor.blumeCapel id
 
+nonrec abbrev freeMotzkin_to_SpinOneNearestNeighbor_xxc : Prop :=
+  Model.Specializes SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.freeMotzkin SpinOneNearestNeighbor.xxc id
+
 nonrec abbrev heisenbergD_to_SpinOneNearestNeighbor_blbqDNegative : Prop :=
   Model.Specializes SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.heisenbergD SpinOneNearestNeighbor.blbqDNegative id
 
@@ -62,8 +65,14 @@ nonrec abbrev heisenberg_to_SpinOneNearestNeighbor_heisenbergD : Prop :=
 nonrec abbrev kitaev_to_SpinOneNearestNeighbor_kitaevD : Prop :=
   Model.Specializes SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.kitaev SpinOneNearestNeighbor.kitaevD id
 
+nonrec abbrev potts_to_SpinOneNearestNeighbor_chiralPotts : Prop :=
+  Model.Specializes SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.potts SpinOneNearestNeighbor.chiralPotts id
+
 nonrec abbrev pureBiquadraticDNonzero_to_SpinOneNearestNeighbor_blbqDNegative : Prop :=
   Model.Specializes SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.pureBiquadraticDNonzero SpinOneNearestNeighbor.blbqDNegative id
+
+nonrec abbrev pureBiquadratic_to_SpinOneNearestNeighbor_hyc2 : Prop :=
+  Model.Specializes SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.pureBiquadratic SpinOneNearestNeighbor.hyc2 id
 
 nonrec abbrev quadraticIsing_to_SpinOneNearestNeighbor_rankOneCommonProjector : Prop :=
   Model.Specializes SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.quadraticIsing SpinOneNearestNeighbor.rankOneCommonProjector id
@@ -71,8 +80,14 @@ nonrec abbrev quadraticIsing_to_SpinOneNearestNeighbor_rankOneCommonProjector : 
 nonrec abbrev tbDNonzero_to_SpinOneNearestNeighbor_blbqDNegative : Prop :=
   Model.Specializes SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.tbDNonzero SpinOneNearestNeighbor.blbqDNegative id
 
+nonrec abbrev tb_to_SpinOneNearestNeighbor_hyc6 : Prop :=
+  Model.Specializes SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.tb SpinOneNearestNeighbor.hyc6 id
+
 nonrec abbrev ulsD_to_SpinOneNearestNeighbor_ulsDiagonal : Prop :=
   Model.Specializes SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.ulsD SpinOneNearestNeighbor.ulsDiagonal id
+
+nonrec abbrev uls_to_SpinOneNearestNeighbor_perkSchultz : Prop :=
+  Model.Specializes SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.uls SpinOneNearestNeighbor.perkSchultz id
 
 nonrec abbrev uls_to_SpinOneNearestNeighbor_ulsD : Prop :=
   Model.Specializes SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.periodic SpinOneNearestNeighbor.uls SpinOneNearestNeighbor.ulsD id

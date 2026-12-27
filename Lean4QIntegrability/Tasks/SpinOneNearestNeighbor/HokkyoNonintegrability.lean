@@ -14,6 +14,9 @@ namespace periodic
 nonrec abbrev blumeCapel : Prop :=
   NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.blumeCapel
 
+nonrec abbrev chiralPotts : Prop :=
+  NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.chiralPotts
+
 nonrec abbrev classicalIsing : Prop :=
   NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.classicalIsing
 
@@ -25,6 +28,9 @@ nonrec abbrev kitaev : Prop :=
 
 nonrec abbrev kitaevD : Prop :=
   NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.kitaevD
+
+nonrec abbrev potts : Prop :=
+  NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.potts
 
 nonrec abbrev quadraticIsing : Prop :=
   NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.quadraticIsing

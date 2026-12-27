@@ -14,11 +14,17 @@ namespace periodic
 nonrec abbrev blumeCapel : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.blumeCapel
 
+nonrec abbrev chiralPotts : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.chiralPotts
+
 nonrec abbrev classicalIsing : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.classicalIsing
 
 nonrec abbrev freeSpins : Prop :=
   NotApplicableClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.freeSpins
+
+nonrec abbrev potts : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.potts
 
 nonrec abbrev quadraticIsing : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.quadraticIsing
