@@ -832,13 +832,6 @@ def check_receipts(base, jobs=None, *, plan_only=False, record=None, draft=False
         return stale, orphans
     waiting = [name for name in selected if name not in deferred]
     if record is not None and "shard" in record:
-        # Workers never issue verdicts. The collector checks the planner's
-        # decision against the actual inputs before accepting coverage.
-        import receipt_reuse
-
-        receipt_reuse.apply(record, json.loads(os.environ.get("RECEIPT_REUSE") or "[]"))
-        reused = set(record.get("reused", []))
-        waiting = [name for name in waiting if name not in reused]
         index, count = record["shard"]
         # Keep the full selection for the independent coverage check.
         waiting = waiting[index::count]
@@ -846,7 +839,7 @@ def check_receipts(base, jobs=None, *, plan_only=False, record=None, draft=False
     if deferred:
         print(f"Draft: deferred {len(deferred)} downstream receipts until ready for review.")
     if full:
-        print(f"{full}. All available receipts selected.", flush=True)
+        print(f"{full}. Replaying every available receipt.", flush=True)
     elif not reasons:
         print("No change reaches a statement, a proof or a receipt; none replayed.")
     else:

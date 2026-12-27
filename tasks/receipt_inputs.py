@@ -1,9 +1,8 @@
 """Identify the inputs of one receipt replay at an immutable Git revision.
 
-This is a cache key, never evidence of a successful replay. The caller checks
-which proofs actually passed on a trusted revision. Missing keys require a
-replay. Read the two snapshots with the same generator, whose code is itself
-part of the key. Never run scripts from the historical checkout.
+The observer compares these fingerprints only after verification. Inputs
+that cannot be fingerprinted contribute no matches to the estimate. Read
+committed data without executing scripts from a historical checkout.
 """
 
 import hashlib
@@ -35,8 +34,8 @@ REQUIRED = {
     ".github/workflows/core.yml",
 }
 # The verifier accepts imports from this library and the pinned Mathlib.
-# Only reuse the subset with plain, one-line imports. Any other occurrence
-# of "import" (even in a comment) costs a replay, never a missed dependency.
+# Count only plain, one-line imports. An unsupported occurrence of
+# "import" (even in a comment) excludes a target from the estimate.
 MODULE = r"[A-Za-z_][A-Za-z_0-9']*(?:\.[A-Za-z_][A-Za-z_0-9']*)*"
 IMPORT = re.compile(
     rf"[ \t]*(?:(?:public|private|meta)[ \t]+)*import[ \t]+(?:all[ \t]+)?({MODULE})[ \t]*"
@@ -213,7 +212,7 @@ def keys(files, names):
 
 
 def fingerprints(revision: str, names: list[str]) -> dict[str, str]:
-    """Return only keys we can establish. Any miss means normal verification."""
+    """Return only keys we can establish for this observation."""
     try:
         return keys(snapshot(revision), names) if names else {}
     except (
