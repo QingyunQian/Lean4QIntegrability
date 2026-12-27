@@ -283,6 +283,20 @@ class ReceiptPlanTests(unittest.TestCase):
             self.assertEqual(sorted(combined["results"]), ["A", "B"])
             self.assertFalse(self.summary.exists())
 
+    def test_worker_omits_only_the_planners_reused_items(self):
+        self.report = Path(self.enterContext(tempfile.TemporaryDirectory())) / "part.json"
+        source = {"event": "push", "positions": [0], "run": 1}
+        with mock.patch.dict(os.environ, {"RECEIPT_REUSE": json.dumps([source])}):
+            part = self.execute("--receipt-shard", "0/1")
+            self.assertEqual(part["selected"], ["A", "B"])
+            self.assertEqual(part["reused"], ["A"])
+            self.assertEqual(list(shards.summarize(part)["times"]), ["B"])
+            self.assertEqual(part["status"], "shard")
+            # A local replay outside the matrix ignores job outputs.
+            normal = self.execute()
+            self.assertEqual(sorted(normal["results"]), ["A", "B"])
+            self.assertNotIn("reused", normal)
+
     def test_shard_rejects_failed_replay_and_bad_arguments(self):
         self.replay.return_value = ["proof"]
         report = self.execute("--receipt-shard", "0/1", code=1)
