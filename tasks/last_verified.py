@@ -96,9 +96,15 @@ def runs(repository, branch, events, fetch=fetch):
 def results(repository, run, fetch):
     """Jobs of this commit in the latest attempt."""
     page = fetch(f"/repos/{repository}/actions/runs/{run['id']}/jobs", per_page=100)
-    return {
+    found = {
         job["name"]: job for job in page["jobs"] if job["head_sha"] == run["head_sha"]
     }
+    # GitHub lists the jobs of a reusable workflow as "caller / job".
+    # Older runs still have a single "core". Only the collector is its
+    # successor. Planning or a single successful shard never advances HEAD.
+    if "core / verify" in found:
+        found["core"] = dict(found["core / verify"], name="core")
+    return found
 
 
 def succeeded(job):
@@ -183,13 +189,18 @@ def defer_to(repository, branch, name, fetch=fetch, later=later_commits):
         run = pushes.get(commit)
         if run is None:
             continue
-        job = results(repository, run, fetch).get(name)
-        if job and (
-            (
-                job["status"] in ("queued", "pending", "in_progress")
-                and job["conclusion"] is None
-            )
-            or succeeded(job)
+        found = results(repository, run, fetch)
+        job = found.get(name)
+        # A queued caller may have only its first job. A failed shard
+        # rules out deferral even while the other shards are still running.
+        parts = [row for key, row in found.items() if key.startswith("core / ")]
+        if name != "core" or not parts:
+            parts = [job] if job else []
+        if any(row["conclusion"] not in (None, "success") for row in parts):
+            return None
+        if succeeded(job) or any(
+            row["status"] in ("queued", "pending", "in_progress") and row["conclusion"] is None
+            for row in parts
         ):
             return commit
         # A failed or cancelled newer push is no reason to drop this one.

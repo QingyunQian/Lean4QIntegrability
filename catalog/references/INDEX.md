@@ -148,6 +148,9 @@ Formulas and theorems are numbered as in: arXiv v4.
 
 Cited by: [Uniform nearest-neighbor spin-1 chain](../models/spin_one_nearest_neighbor.md)
 
+Expected results:
+- [`SpinOneNearestNeighbor` × `blbqDNegative` × `NoHigherLocalCharges` (`periodic`), Theorem 1](https://arxiv.org/pdf/2411.04945#page=3)
+
 ## Hokkyo 2026
 
 `Hokkyo2026` · Akihiro Hokkyo. *Integrability from a single conservation law in quantum spin chains*. Physical Review B 114, 055108 (2026). · [doi:10.1103/y66t-t8zw](https://doi.org/10.1103/y66t-t8zw) · [arXiv:2508.20713](https://arxiv.org/abs/2508.20713)
