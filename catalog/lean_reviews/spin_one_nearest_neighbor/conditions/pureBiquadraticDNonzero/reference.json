@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "070fb8fe38e50f708afb919af24ddabe4833578f0e7151de3c036df3a755a302",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e8-5048-78f0-bc73-d943a09df9fa",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ t : ℝ, t ≠ 0 ∧ (∀ i j : Fin 8, p.K i j = (if i ≠ j then 0 else if i < 3 then -t else if i = 4 then t / 3 else t)) ∧ (∀ i : Fin 8, i ≠ 4 → p.v i = 0) ∧ p.v 4 ≠ 0",
+      "sizes": null,
+      "rationale": "With zero-based indexing, diagonal entries 0 through 2 equal −t, entry 4 equals t/3, and the remaining diagonal entries equal t. All off-diagonal entries vanish, t is nonzero, and the fifth potential coefficient is the only nonzero one. The specification says “All rows apply to every allowed size of both boundaries,” so sizes is null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBb4y0rSQvYemXYpvAXb3WKjbc28wZ9BfgmDt\naeavle9q9WiCOzcznMclD6PTk/88SjxWbDBxRSn5/kry0Wb0cG\n-----END SSH SIGNATURE-----\n"
+}

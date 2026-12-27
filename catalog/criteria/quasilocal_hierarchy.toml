@@ -1,0 +1,8 @@
+id = "QuasilocalHierarchy"
+module = "Lean4QIntegrability.Criteria.QuasilocalHierarchy.Basic"
+system = "PhysicalChainFamily"
+description = "Arbitrarily many independent commuting conserved quantities modulo identity and energy, with uniform exponential approximation by compressed local operators on the entire real span."
+
+[boundaries]
+periodic = "QuasilocalHierarchy.periodic"
+openFree = "QuasilocalHierarchy.openFree"

@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "ce3198e5296356e29558b3796926cc965964609a74e2f0e82ab9430af1385c62",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e7-d145-7470-899d-bc5c7d0d8749",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ t : ℝ, t ≠ 0 ∧ (∀ i j : Fin 8, p.K i j = (if i = j ∧ i.val < 3 then t else 0)) ∧ (∀ i : Fin 8, p.v i = 0)",
+      "sizes": null,
+      "rationale": "The first three diagonal entries of K share one nonzero real exchange t of either sign. Every other entry of K and every entry of v is zero. The specification says “All rows apply to every allowed size of both boundaries,” so sizes is null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEABeQ5NTERe7Q83fyqKHCnGEDh1C+W62GuTlc\n8v2aV3YOKSZDDoBnOiRnytKIX8WQSCgCYub47jix0QX27IPl8N\n-----END SSH SIGNATURE-----\n"
+}

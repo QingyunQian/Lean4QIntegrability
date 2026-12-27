@@ -12,6 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 import check_core as core
+import receipt_shards as shards
 
 
 class ReceiptPlanTests(unittest.TestCase):
@@ -297,6 +298,37 @@ class ReceiptPlanTests(unittest.TestCase):
             "python3 verifier/check.py B --self-test --receipt catalog/results/B.json",
             err.getvalue(),
         )
+
+    def test_shards_replay_the_original_selection_once(self):
+        plan = self.plan()
+        parts = {}
+        # Shard diagnostics, like the CI report, live outside the checkout.
+        self.report = Path(self.enterContext(tempfile.TemporaryDirectory())) / "part.json"
+        with mock.patch.object(shards, "PER_RUNNER", 1):
+            for i, expected in enumerate(("A", "B")):
+                record = self.execute("--receipt-shard", f"{i}/2")
+                self.assertEqual(record["status"], "shard")
+                self.assertEqual(record["selected"], ["A", "B"])
+                self.assertEqual(list(record["results"]), [expected])
+                parts[f"part_{i}"] = json.dumps(shards.summarize(record))
+            self.assertEqual([call.args[0] for call in self.replay.call_args_list], ["A", "B"])
+            combined = shards.combine(plan, shards.fingerprint(plan), parts)
+            self.assertEqual(combined["status"], "passed")
+            self.assertEqual(combined["not_run"], [])
+            self.assertEqual(sorted(combined["results"]), ["A", "B"])
+            self.assertFalse(self.summary.exists())
+
+    def test_shard_rejects_failed_replay_and_bad_arguments(self):
+        self.replay.return_value = ["proof"]
+        report = self.execute("--receipt-shard", "0/1", code=1)
+        self.assertEqual(report["status"], "failed")
+        with self.assertRaises(ValueError):
+            shards.summarize(report)
+        for arg in ("1", "4/4", "-1/2", "0/0", "a/1"):
+            with self.subTest(arg=arg), self.assertRaises(SystemExit):
+                self.execute("--receipt-shard", arg)
+        with self.assertRaises(SystemExit):
+            self.invoke("--receipts", "--receipt-shard", "0/1")
 
     def test_draft_requires_base_and_report(self):
         for args in (["--plan-receipts"], ["--receipts", "--base", "HEAD"]):

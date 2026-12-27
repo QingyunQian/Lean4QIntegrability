@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "c30c2f4c69f921f66427aa935dbe31421650731aa7936caaa5d598848ef1ed84",
+    "prompt_sha256": "5a17ac120940e1a8c0d33deb17f4d1c6b7a51ed381fe3186805788316cafed09",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e8-5048-78f0-bc73-d943a09df9fa",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "pureBiquadraticDNonzero row and Parameters.mk",
+          "evidence": "The kernel proved equivalence to the reference, which requires K = t·diag(−1,−1,−1,1,1/3,1,1,1) for nonzero real t and exactly the fifth potential coefficient to be nonzero. Parameters.mk accepts every real matrix and vector of the stated dimensions."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification says “All rows apply to every allowed size of both boundaries,” and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for pureBiquadraticDNonzero",
+          "evidence": "The predicate sets p.K to a nonzero real multiple of blbqExchange (-1) 1. It requires p.v 4 ≠ 0, and onlyV5 forces every other potential coordinate to vanish."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECAJMq/Vh4yJtYFbXXu1gEfwyA7MH3UdtLsQD\ngtw5gO+Llti4fKcADWyv/+L+lvI3fTm4sYVBHg2rRudfIjZpkG\n-----END SSH SIGNATURE-----\n"
+}

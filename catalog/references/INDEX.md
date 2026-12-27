@@ -75,6 +75,9 @@ Formulas and theorems are numbered as in: arXiv v2.
 
 Cited by: [Uniform nearest-neighbor spin-1 chain](../models/spin_one_nearest_neighbor.md)
 
+Expected results:
+- [`SpinOneNearestNeighbor` × `fullMotzkin` × `NoHigherLocalCharges` (`periodic`), Theorem 5](https://arxiv.org/pdf/2612.00796#page=7)
+
 ## Fendley et al. 2004
 
 `Fendley2004` · Paul Fendley, K. Sengupta and Subir Sachdev. *Competing density-wave orders in a one-dimensional hard-boson model*. Physical Review B 69, 075106 (2004). · [doi:10.1103/PhysRevB.69.075106](https://doi.org/10.1103/PhysRevB.69.075106) · [arXiv:cond-mat/0309438](https://arxiv.org/abs/cond-mat/0309438)
@@ -147,6 +150,9 @@ Expected results:
 Formulas and theorems are numbered as in: arXiv v4.
 
 Cited by: [Uniform nearest-neighbor spin-1 chain](../models/spin_one_nearest_neighbor.md)
+
+Expected results:
+- [`SpinOneNearestNeighbor` × `blbqDNegative` × `NoHigherLocalCharges` (`periodic`), Theorem 1](https://arxiv.org/pdf/2411.04945#page=3)
 
 ## Hokkyo 2026
 
@@ -299,6 +305,15 @@ Expected results:
 Formulas and theorems are numbered as in: arXiv v1.
 
 Cited by: [Uniform nearest-neighbor spin-1 chain](../models/spin_one_nearest_neighbor.md)
+
+Expected results:
+- [`SpinOneNearestNeighbor` × `sw1` × `HokkyoNonintegrability` (`periodic`), Proposition 2, §§ IV–V and VI.A](https://arxiv.org/pdf/2608.17548#page=10)
+- [`SpinOneNearestNeighbor` × `sw2` × `HokkyoNonintegrability` (`periodic`), Proposition 2, §§ IV–V and VI.B](https://arxiv.org/pdf/2608.17548#page=10)
+- [`SpinOneNearestNeighbor` × `sw3` × `HokkyoNonintegrability` (`periodic`), Proposition 2, §§ IV–V and VI.C](https://arxiv.org/pdf/2608.17548#page=10)
+- [`SpinOneNearestNeighbor` × `sw4` × `HokkyoNonintegrability` (`periodic`), Proposition 2, §§ IV–V and VI.A](https://arxiv.org/pdf/2608.17548#page=10)
+- [`SpinOneNearestNeighbor` × `sw5` × `HokkyoNonintegrability` (`periodic`), Proposition 2, §§ IV–V and VI.B](https://arxiv.org/pdf/2608.17548#page=10)
+- [`SpinOneNearestNeighbor` × `sw6` × `HokkyoNonintegrability` (`periodic`), Proposition 2, §§ IV–V and VI.A](https://arxiv.org/pdf/2608.17548#page=10)
+- [`SpinOneNearestNeighbor` × `areaMotzkin` × `NoHigherLocalCharges` (`periodic`), Appendix C, Eqs. (C1)–(C2) and final paragraph](https://arxiv.org/pdf/2608.17548#page=21)
 
 ## Shiraishi & Sanatani 2026
 

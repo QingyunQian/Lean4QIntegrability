@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "c8969298fd375e094dfd56c63775769eefefd48d2220338cae78dd8fa5737d11",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3ea-8f6c-76d3-bba7-9cb3a68cd2c6",
+    "answer": {
+      "reference": "fun (p : Parameters) => (∀ i j : Fin 8, p.K i j = (if i = j ∧ (i = 0 ∨ i = 1 ∨ i = 6 ∨ i = 7) then -1 / 2 else if i = j ∧ i = 4 then -2 / 9 else 0)) ∧ (∀ i : Fin 8, p.v i = (if i = 4 then -2 / 9 else 0))",
+      "sizes": null,
+      "rationale": "The row’s indices 1, 2, 7, 8 correspond to Fin 8 indices 0, 1, 6, 7, and index 5 corresponds to 4. The zero branches enforce “All unlisted entries of K,v vanish.” The words “All rows apply to every allowed size of both boundaries” give sizes its null value."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBe8JEbJgM4ik3ah7Z+v3x+E0wKsu9fkby3MB\nDQFVchehvTARcowzdQ87xpN1hFHoCj+tRnii3m7UArzhNRjs4C\n-----END SSH SIGNATURE-----\n"
+}

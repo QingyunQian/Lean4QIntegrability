@@ -1,0 +1,26 @@
+{
+  "payload": {
+    "target": "quasilocal_hierarchy",
+    "boundary": "periodic",
+    "declaration": "QuasilocalHierarchy.periodic",
+    "report_sha256": "7e2c2da567e4b23ebe4df0de140d9cf2d5fe4bbf6c306d6ed42a90de44773f84",
+    "reviewer": "Yupeng Wang（维护者本人裁决，Codex 按授权代签）",
+    "reason": "核对了两种边界的签名报告和四个新增公共单元。PhysicalChainFamily 规定正链长、固定单点维数和等距嵌入 J，物理基非空由适用范围对每个允许链长要求。Compression 和 compressedLocalSpace 一致，J†AJ 取整个复局域空间的像，环境算符无须守恒。Thermodynamic 以物理维数归一化迹并减去标量分量，平方范数界与原距离界双向等价。两条边界的独立对照、候选链族和变异证明均通过，批准本报告及所绑定的单元。",
+    "units": {
+      "Lean4QIntegrability/Core/Catalog/Basic.lean": "946b8fefc44e2e81a511afab6869ec2937202e5f921031d9816435d977b7158e",
+      "Lean4QIntegrability/Core/Lattice/Chain.lean": "0a5270382bd6eaa7ee895b37cd307e61677ad4f3948bc5e3d04d42e7dff1d37d",
+      "Lean4QIntegrability/Core/Lattice/Locality.lean": "309900372ed757bc33fbdfa105a73e49ce76c899de340171b7c7154873afba30",
+      "Lean4QIntegrability/Core/Lattice/Operator.lean": "b5470db509591ede149536e5223e3d8527dbb3a1f6538af8d657b38735807499",
+      "Lean4QIntegrability/Core/Physical/Compression.lean": "cfa9fe3e2f7e550d9f21846a7ef61c0b6191dff905b435b35ec9cfda486b2d92",
+      "Lean4QIntegrability/Core/Physical/Family.lean": "dd9ec07f108c95070486d2d34999e9be709452b98762c0e5717a07a683b83563",
+      "Lean4QIntegrability/Core/Physical/Thermodynamic.lean": "94d598a7649a176e3dfb2f6436c68087fb822d079c15435d6afa6577588a4b13",
+      "catalog/sites.md#General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1",
+      "catalog/boundaries.md#General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+      "catalog/terms.md#General conventions": "e2cf260420e001622b7ab8988c7b435a01928eff7c32251eb64dd5a15cf4e955",
+      "catalog/terms.md#chainFamily": "9bd5919c1ebc95b6675f4fae708ab0d08d8f7045fa11d0b2410e4bf41eafdeac",
+      "catalog/terms.md#localSpace": "4cf0238ab8db8b94ea43d6863846c980f0645dfa6ad8ab694f1da963b32b23f1",
+      "catalog/terms.md#compressedLocalSpace": "ad7172741edcb476214bdef39201d97d59f6efb16adf4d848c4cc2102711dff3"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAAYbGVhbi1mb3JtYWxpemF0aW9uLWh1bWFuAAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQEBNzaoyTX0+wYFfXgo1GIEPRLHSd+CCzA40tN\neFdXMOBsCG4l2QKdic1m6WW/QJAp9hI7dmPAfdGtAANfYdOQI=\n-----END SSH SIGNATURE-----\n"
+}

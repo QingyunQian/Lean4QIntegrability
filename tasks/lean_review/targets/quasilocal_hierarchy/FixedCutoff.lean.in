@@ -1,0 +1,17 @@
+namespace ReviewChecks
+
+/-- A single size now has to work for arbitrarily high requested dimensions.
+Taking a target larger than the ambient finrank avoids simultaneous diagonalization. -/
+theorem fixedCutoffFails (b : Boundary) (E : ∀ L, Ops L) : ¬ Satisfies (qubits b E) := by
+  intro h
+  let d := Module.finrank ℝ (Ops 1)
+  obtain ⟨_, _, _, _, _, spaces⟩ := h (d+1) (Nat.succ_pos _)
+  obtain ⟨V, _, _, _, dim, _⟩ := spaces 1 Nat.zero_lt_one (Nat.zero_le _)
+  have upper : Module.finrank ℝ V ≤ d := Submodule.finrank_le _
+  omega
+
+theorem bothCandidatesFail :
+    ¬ Satisfies (qubits .periodic bond) ∧ ¬ Satisfies (qubits .openFree fieldZ) :=
+  ⟨fixedCutoffFails _ _, fixedCutoffFails _ _⟩
+
+end ReviewChecks

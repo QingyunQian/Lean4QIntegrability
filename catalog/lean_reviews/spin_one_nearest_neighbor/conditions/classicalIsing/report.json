@@ -1,0 +1,114 @@
+{
+  "payload": {
+    "format": "lean-condition-v3",
+    "reviewer_model": "gpt-6.2-astra",
+    "target": "spin_one_nearest_neighbor",
+    "condition": "classicalIsing",
+    "declaration": "SpinOneNearestNeighbor.classicalIsing",
+    "policy": {
+      "tasks/catalog_paths.py": "64b085e628278951c3421c785ce9fbd49bbeab0616721694e64a8e53d1388782",
+      "tasks/lean_review/Inspect.lean": "a46114438e56518ff39da06d4477b73242d7bb21290d40383334a83e09f745a3",
+      "tasks/lean_review/checks.py": "1cc8aff024d2c11f37e43bb60e42e10ca0621a4782136a050a64bd6189cc49c9",
+      "tasks/lean_review/condition-reference.md": "43aa08418eea9a2fed98905cd3a1a366707b2c422ba9d1cb8d015a8c3c9a88d9",
+      "tasks/lean_review/condition-reveal.md": "ce5007bae93641b164ab787be7fa8974dd2ad1443bf87943aa3431a3ddec94ce",
+      "tasks/lean_review/conditions.py": "f0c28dc62b8a9a1ae6639a8afc7f2eb72a915413de87c16dbbbed01032094ce5",
+      "tasks/lean_review/evidence.py": "166c03e841e3e62cfc530da22cae410e74b6e2587d56001a2c6c7ecbb39b3c2c",
+      "tasks/lean_review/packet.py": "c8ead5e59ec21ccecb9b9bf8daded138c07e719b09288924eceddf369cda371a",
+      "tasks/lean_review/physical.py": "11a0633bd7508ded5b2d726c4e8839e4179d5af05eb8c4ab2231b01a0d3c1e42",
+      "tasks/lean_review/pipeline.py": "ec6daa547c19a280664fb90b796065353632b78c57383f3fcb74f2319f119648",
+      "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
+      "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
+      "tasks/lean_review/targets/spin_half/spin_one_nearest_neighbor/conditions/classicalIsing.lean": "b9d8dc71bc6e145f1f5df414765472e981627397882d249fe9d790977eba06ed",
+      "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
+      "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
+      "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
+      "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
+    },
+    "stages": {
+      "reference": "d6af059c08ddf614ccdea6505f16b37f9ab06f79d80320efe13b489120aa41ce",
+      "definition": "125d5df1ce0a5ea44728caff7cbd8d93f58f10bbf5e69f1f1f8e42f42689371f",
+      "reveal": "d72d6f939fe19ecb95ec3f5831d863617af60dc5d3f4ded5b58eef255e691236"
+    },
+    "result": {
+      "binding": {
+        "sections": {
+          "Parameters and subdomains": "10d5bf43e2bd9ca9d3c1d3864c7521664d16cc38e0d49c5d64591f072e5b3a0b",
+          "Subdomain": "5c63a246c5585d7c163c8769cc7d868d6ccf84f0bb1fd6e52b51235c28d9982f",
+          "Lean notes": "f36b6832515d87a2451977284794d3320842c029517d60810d0e8c4989fb6a2c"
+        },
+        "catalogs": {
+          "catalog/sites.md": {
+            "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+          },
+          "catalog/boundaries.md": {
+            "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+          }
+        },
+        "registration": {
+          "id": "SpinOneNearestNeighbor",
+          "module": "Lean4QIntegrability.Models.SpinOneNearestNeighbor.Conditions",
+          "system": "ChainFamily",
+          "condition": "classicalIsing",
+          "sizes": null,
+          "roots": [
+            "Lean4QIntegrability.SpinOneNearestNeighbor.classicalIsing"
+          ]
+        },
+        "fields": {
+          "K": "K",
+          "v": "v"
+        },
+        "constants": {
+          "Lean4QIntegrability.Auxiliary.proof_74978fc3c651d34a": "82eae513ad5ba84901afe549a04e337566a493df2b05c342127d247bedf3c60c",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters": "90e68ef7261fa2d7ab6da4b0badd093fe8904885ef49086d1ebc09076a073001",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.K": "02f690ceb18d455b8d0747cc1c30e70ea59f9f6a56d232e1be92ebbcd724112c",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.mk": "e88564393d04bbe46b95f93707e790431c6f779cb4e96876228855a3e432c9e7",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.v": "1dd6c7e70e86627ee057da9dee0a4e97ffe7b2517995ec3ac8d0cab5451f5c6b",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.classicalIsing": "ef6d172139430c01a4658555fcc53072030e53b078811ca3e39ac77d39244348",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.singleChannel": "cef5ec354dc14ec2f6f79400655b8c2195b8998b42bdf3a853c2a2c31111b9fc"
+        },
+        "files": {
+          "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+          "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+        }
+      },
+      "kernel": {
+        "reference": "fun (p : Parameters) => p.K 2 2 ≠ 0 ∧ (∀ i j : Fin 8, i ≠ 2 ∨ j ≠ 2 → p.K i j = 0) ∧ (∀ i : Fin 8, i ≠ 2 → p.v i = 0)",
+        "sizes": {
+          "reference": null,
+          "registered": null,
+          "proved": false
+        },
+        "axioms": {
+          "equivalent": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      },
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "Subdomain row `classicalIsing` and `Parameters.mk`",
+          "evidence": "Lean index 2 denotes the third entry. The kernel-proved reference requires K₃₃ ≠ 0, permits any real v₃, and forces every unlisted entry to zero. The constructor adds no parameter constraints."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, `registered_sizes`",
+          "evidence": "“All rows apply to every allowed size of both boundaries” agrees with `registered_sizes = null`."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for `classicalIsing`, definitions of `classicalIsing` and `singleChannel`",
+          "evidence": "`p.K 2 2 ≠ 0` requires the listed exchange, and `singleChannel p 2 2` zeros every other exchange. The final conjunct zeros `p.v i` whenever `i ≠ 2`, leaving `p.v 2` free."
+        }
+      }
+    },
+    "verdict": {
+      "decision": "pass",
+      "findings": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEC7ENQaJO43GVDBowTmyS87564EfuRCGh0XoB\nhTphxHn6WpWIc2GvY9U23zrxmzX17Nc0yZePcfNKnmST6mnVAN\n-----END SSH SIGNATURE-----\n"
+}

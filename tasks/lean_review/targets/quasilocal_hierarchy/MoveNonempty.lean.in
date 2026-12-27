@@ -1,0 +1,8 @@
+namespace ReviewChecks
+
+theorem holeNowFails (b : Boundary) : Applicable (hole b) ∧ ¬ Satisfies (hole b) := by
+  refine ⟨⟨fun M => ⟨M+1, Nat.succ_pos M, Nat.le_succ M⟩, fun _ _ => Matrix.isHermitian_zero,
+    le_rfl⟩, ?_⟩
+  exact fun h => holeEmpty b (h.1 1 Nat.zero_lt_one)
+
+end ReviewChecks

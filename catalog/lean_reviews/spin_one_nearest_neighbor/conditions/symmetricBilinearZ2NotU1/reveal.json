@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "26ae911465067d466a5c110f59e6a8f4c831ff58259a2225ac5d7665b66fe78e",
+    "prompt_sha256": "4b091da7b81a2235da85b79bdf0364ca1a010e76930aefe90f1296edf26de0c5",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e9-b00d-7391-9425-54616d3add04",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "symmetricBilinearZ2NotU1 and Parameters.mk",
+          "evidence": "The kernel proved equivalence to the reference encoding B, invariance under a z half-turn, and failure of invariance under some z rotation. Parameters.mk accepts every real 8×8 matrix and real 8-vector."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification says “every allowed size of both boundaries,” and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "fixesAngleNotAll, halfTurn, zRotation and fixesCoefficients",
+          "evidence": "The predicate requires symmetricBilinear and applies fixesAngleNotAll to halfTurn, whose rotation blocks equal those of zRotation at π. It requires both R K Rᵀ = K and R v = v at π, and a real angle at which at least one equality fails."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAED6WhcV80Si8P06zgxnhew/0hemT4i94FWb+0\nWMeG1VrGlPMbat+h/z968nQ4y6qenkmxTMHS5cqkRjZDbwgwoJ\n-----END SSH SIGNATURE-----\n"
+}

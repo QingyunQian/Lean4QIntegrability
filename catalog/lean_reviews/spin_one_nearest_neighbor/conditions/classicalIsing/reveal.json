@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "125d5df1ce0a5ea44728caff7cbd8d93f58f10bbf5e69f1f1f8e42f42689371f",
+    "prompt_sha256": "1dffe79c738f1a5a9e53032163bc982834f79725066a6e926cdf8bfbb91cb56b",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3eb-5f9e-7701-a7ab-e13bb7f95270",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "Subdomain row `classicalIsing` and `Parameters.mk`",
+          "evidence": "Lean index 2 denotes the third entry. The kernel-proved reference requires K₃₃ ≠ 0, permits any real v₃, and forces every unlisted entry to zero. The constructor adds no parameter constraints."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, `registered_sizes`",
+          "evidence": "“All rows apply to every allowed size of both boundaries” agrees with `registered_sizes = null`."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for `classicalIsing`, definitions of `classicalIsing` and `singleChannel`",
+          "evidence": "`p.K 2 2 ≠ 0` requires the listed exchange, and `singleChannel p 2 2` zeros every other exchange. The final conjunct zeros `p.v i` whenever `i ≠ 2`, leaving `p.v 2` free."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBLt5iMZEQbR/D/54srb5sQAfp1iOlEOq5P14\nc0yZjgamcZ1evL2kW9+J4Fp4ETBKBdPBdeceiIBPMJJFSKm/AM\n-----END SSH SIGNATURE-----\n"
+}

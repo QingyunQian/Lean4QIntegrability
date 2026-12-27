@@ -2,24 +2,32 @@
 
 import io
 import json
+import os
 import runpy
 import subprocess
 import sys
 import unittest
+from functools import cached_property
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import lean_review_versions
+import replay_changed_reviews as replay
+import trusted_keys
 from awaiting import Stale, Unsigned, handed_back
 from lean_review import conditions, registry
 from lean_review.packet import REVIEW_BOUNDARIES, ROOT, TARGETS
 from lean_review.pipeline import fingerprint
-from lean_review_versions import ARCHIVES, check_target_files, frozen_impact, replay_pilot
+from lean_review_versions import (
+    ARCHIVES,
+    check_target_files,
+    frozen_impact,
+    replay_pilot,
+)
 from model_review.storage import read
 from review_lean import issue_command, policy, registrations
 from test_lean_review_boundaries import load
-
 
 REPORTS = [(name, b) for name, boundaries in REVIEW_BOUNDARIES.items() for b in boundaries]
 
@@ -118,18 +126,44 @@ class ArchivedReplayTests(unittest.TestCase):
                 Path.cwd(), "no_local_charges", "periodic", Path.cwd(), None, set(), {}
             )
 
+    @cached_property
+    def pr_replays(self):
+        """Only a PR has a subsequent --awaiting replay that can report an unsigned item."""
+        base = trusted_keys.target(os.environ.get("GITHUB_EVENT_NAME"))
+        if not base:
+            return set()
+        # The workflow loads the base branch's keys for the replay, after these
+        # tests. Use the same plan here, and never defer a deletion or a review
+        # whose selection could not be established.
+        with patch.dict(os.environ, trusted_keys.load(base=base)):
+            scope, _ = replay.plan(base)
+        if scope is None:
+            return set()
+        return {r for r in scope.selected if not replay.removes(scope, r)}
+
+    def report_path(self, name, boundary=None, key=None):
+        work = ROOT / replay.REPORTS
+        registration = (name, boundary, key)
+        path = replay.report_folder(work, registration) / "report.json"
+        if path.exists() or path.is_symlink():
+            return path
+        if registration in self.pr_replays:
+            return None
+        issue = (
+            issue_command(name, boundary) if boundary else conditions.issue_command(name, key, work)
+        )
+        self.fail(
+            f"{replay.label(registration)} is registered and has no signed report "
+            f"{path.relative_to(ROOT)}. Issue it with\n  {issue}"
+        )
+
     def test_every_published_report_replays_under_the_rules_it_was_signed_with(self):
         for name, boundaries in REVIEW_BOUNDARIES.items():
             for boundary in boundaries:
-                path = ROOT / "catalog/lean_reviews" / name / boundary / "report.json"
                 with self.subTest(name=name, boundary=boundary):
-                    # A registered boundary without its report fails with its name.
-                    if not path.exists():
-                        self.fail(
-                            f"{name}/{boundary} is registered and has no signed report "
-                            f"{path.relative_to(ROOT)}. Issue it with\n"
-                            f"  {issue_command(name, boundary)}"
-                        )
+                    path = self.report_path(name, boundary=boundary)
+                    if path is None:
+                        continue
                     current = fingerprint(policy(name, boundary))
                     signed = fingerprint(read(path)["payload"]["policy"])
                     if signed != current:
@@ -137,17 +171,22 @@ class ArchivedReplayTests(unittest.TestCase):
                         self.assertIn((name, boundary), ARCHIVES[signed][1])
 
     def test_subdomain_receipts_remain_in_full_replay_after_a_boundary_is_archived(self):
-        work = ROOT / "catalog/lean_reviews"
+        work = ROOT / replay.REPORTS
         for name in REVIEW_BOUNDARIES:
             for key in conditions.registered(name):
                 selection = "conditions/" + key
-                report = read(work / name / selection / "report.json")["payload"]
                 with self.subTest(name=name, key=key):
+                    path = self.report_path(name, key=key)
+                    if path is None:
+                        continue
+                    report = read(path)["payload"]
                     signed = fingerprint(report["policy"])
                     if signed != fingerprint(conditions.policy(name, key)):
                         self.assertIn((name, selection), ARCHIVES[signed][1])
-                        path = work / name / next(iter(REVIEW_BOUNDARIES[name])) / "report.json"
-                        with patch("review_lean.published_pilot", return_value=read(path)["payload"]["policy"]):
+                        boundary = next(iter(REVIEW_BOUNDARIES[name]))
+                        path = self.report_path(name, boundary=boundary)
+                        rules = read(path)["payload"]["policy"] if path else None
+                        with patch("review_lean.published_pilot", return_value=rules):
                             self.assertIn((name, None, key), registrations(work))
                     check_target_files(ROOT, name, selection, report["policy"])
 
@@ -157,12 +196,16 @@ class ArchivedReplayTests(unittest.TestCase):
             check = root / "tasks/lean_review/targets/example/conditions/active.lean"
             check.parent.mkdir(parents=True)
             check.write_text("changed")
-            with patch.object(conditions, "check_file", return_value=check):
-                # The report carries a trusted signature and no longer covers the
-                # file, so only a maintainer can issue it again.
-                with self.assertRaisesRegex(Stale, "target files changed"):
-                    check_target_files(root, "example", "conditions/active",
-                                       {check.relative_to(root).as_posix(): "earlier digest"})
+            # The report carries a trusted signature and no longer covers the
+            # file, so only a maintainer can issue it again.
+            with (
+                patch.object(conditions, "check_file", return_value=check),
+                self.assertRaisesRegex(Stale, "target files changed"),
+            ):
+                check_target_files(
+                    root, "example", "conditions/active",
+                    {check.relative_to(root).as_posix(): "earlier digest"},
+                )
 
     def drive(self, refusal):
         """Run the driver as the command of a replay, with a review that raises `refusal`."""

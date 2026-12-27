@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "693baaff59a10a6fd6ca07b2593f74c95802f6f5dd4f6485936c0e9d08c2f158",
+    "prompt_sha256": "eb97e4f45e06be3369e78b4e356306aed99f1db2d897576bb3421de6df8f27cd",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3eb-413c-7a03-9fc2-c7d1a15cd1ef",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "nonsymmetricExchangeZ3NotU1 and Parameters.mk",
+          "evidence": "The kernel proved equivalence to the reference, which requires K ≠ Kᵀ, invariance under a 2π/3 rotation about z, and a real z rotation that changes (K,v). Parameters.mk accepts every real 8×8 matrix and real 8-vector."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification admits every allowed size of both boundaries, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for nonsymmetricExchangeZ3NotU1; fixesAngleNotAll",
+          "evidence": "The predicate conjoins nonsymmetricExchange with fixesAngleNotAll applied to thirdTurn. Its rotation blocks equal those of zRotation at 2π/3. The helper requires that rotation to fix both K and v and requires a real angle at which at least one changes."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBeg7lXyFyLoqSueoG4hgdsknm48ggegeJ5WV\nh2s3jzq/hDihPxBpQzWrwscItghSs3oy12xqN3msk8Fg86zCgF\n-----END SSH SIGNATURE-----\n"
+}

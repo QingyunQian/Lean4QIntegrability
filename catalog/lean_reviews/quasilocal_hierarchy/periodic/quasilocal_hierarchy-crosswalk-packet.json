@@ -1,0 +1,34 @@
+{
+  "payload": {
+    "specification": {
+      "sections": {
+        "Criterion condition": "7fa7fe5520f1195b6e3b10de926497c802d22bff534f556fdef0011e02fbaa89",
+        "Scope": "c6a69707485ee5448ba82cfbefa8b1095579e2796c27686afd047abbc60c4a9d",
+        "Test cases": "a4803099bc7b07de559ef63fc9b4b7b5e2db79b5b796b97b8bea1e208a54c641",
+        "Lean correspondence": "68bdad2f5c8c85045880b214bfc747c276710224ff39131ed60ffc86c3296bbf"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+        },
+        "catalog/terms.md": {
+          "General conventions": "e2cf260420e001622b7ab8988c7b435a01928eff7c32251eb64dd5a15cf4e955",
+          "chainFamily": "9bd5919c1ebc95b6675f4fae708ab0d08d8f7045fa11d0b2410e4bf41eafdeac",
+          "localSpace": "4cf0238ab8db8b94ea43d6863846c980f0645dfa6ad8ab694f1da963b32b23f1",
+          "compressedLocalSpace": "ad7172741edcb476214bdef39201d97d59f6efb16adf4d848c4cc2102711dff3"
+        }
+      }
+    },
+    "current": {
+      "declaration": "QuasilocalHierarchy.periodic",
+      "module": "Lean4QIntegrability.Criteria.QuasilocalHierarchy.Basic",
+      "path": "Lean4QIntegrability/Criteria/QuasilocalHierarchy/Basic.lean",
+      "source": "module\n\npublic import Lean4QIntegrability.Core.Catalog.Basic\npublic import Lean4QIntegrability.Core.Physical.Thermodynamic\npublic import Mathlib.LinearAlgebra.Dimension.Finrank\n\n@[expose] public section\n\nnamespace Lean4QIntegrability.QuasilocalHierarchy\n\nvariable {b : Boundary} (H : PhysicalChainFamily b)\n\n/-- The physical spaces must be nonzero even below the length threshold. -/\ndef Applicable : Prop :=\n  (∀ M : ℕ, ∃ L ∈ H.sizes, M ≤ L) ∧\n  (∀ L (hL : L ∈ H.sizes), (H.hamiltonian L hL).IsHermitian) ∧\n  2 ≤ H.dim ∧\n  ∀ L (hL : L ∈ H.sizes), Nonempty (H.Basis L hL)\n\n/-- At each range the approximant may be any member of the complex compressed local space. -/\ndef Approximable (L : ℕ) (hL : L ∈ H.sizes) (K ρ : ℝ) (A : H.Phys L hL) : Prop :=\n  ∀ k : ℕ, ∃ D ∈ H.localSpace L hL k,\n    Physical.hsSquared (A - D) ≤ K * ρ ^ k * Physical.hsSquared (Physical.centered A)\n\n/-- One real space at one length witnesses the dimension, commutation and approximation bounds. -/\ndef Witness (L : ℕ) (hL : L ∈ H.sizes) (n : ℕ) (K ρ : ℝ)\n    (V : Submodule ℝ (H.Phys L hL)) : Prop :=\n  (∀ A ∈ V, A.IsHermitian) ∧\n  1 ∈ V ∧ H.hamiltonian L hL ∈ V ∧\n  n + Module.finrank ℝ (Submodule.span ℝ {1, H.hamiltonian L hL}) ≤ Module.finrank ℝ V ∧\n  (∀ A ∈ V, ∀ F ∈ V, Commute A F) ∧\n  ∀ A ∈ V, Approximable H L hL K ρ A\n\n/-- For each requested number of extra directions, choose the constants before the length. -/\ndef Satisfies : Prop :=\n  ∀ n : ℕ, 1 ≤ n → ∃ K ρ : ℝ, 0 < K ∧ 0 < ρ ∧ ρ < 1 ∧\n    ∃ B : ℕ, ∀ L (hL : L ∈ H.sizes), B ≤ L →\n      ∃ V : Submodule ℝ (H.Phys L hL), Witness H L hL n K ρ V\n\ndef criterion (b : Boundary) : Criterion (PhysicalChainFamily b) where\n  applicable := Applicable\n  property := Satisfies\n\ndef periodic : Criterion (PhysicalChainFamily .periodic) :=\n  criterion .periodic\n\ndef openFree : Criterion (PhysicalChainFamily .openFree) :=\n  criterion .openFree\n\nend Lean4QIntegrability.QuasilocalHierarchy\n"
+    },
+    "previous": null
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECvnEgDARP2g5gSINSBVhmwpMuGrSXz7VEDln\ndGARb/B7UA8T71xhfZf8ZLbtnRJOZzMlqDaLot/oS6zexARA0E\n-----END SSH SIGNATURE-----\n"
+}

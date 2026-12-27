@@ -24,8 +24,9 @@ statement.  This tool answers three questions about such a change.
    `--receipts --receipt-report FILE` adds actual outcomes and timings.  These
    reports never serve as evidence of verification. A draft PR may defer
    downstream replays with --draft-receipts. Such a run cannot pass the gate.
-   CI names the revision: see
-   the `core` job of .github/workflows/status.yml.  `--check` also checks the
+   CI names the revision in .github/workflows/core.yml. Its `--receipt-shard`
+   selects a slice of the plan. Only the collector in tasks/receipt_shards.py
+   can report that the shards together passed. `--check` also checks the
    system and boundary of each Lean entry and resolves the Lean names that
    the catalog pages and guides cite. Before installing Lean,
    CI uses `--check-receipt-metadata` to catch stale registrations and changes
@@ -830,6 +831,11 @@ def check_receipts(base, jobs=None, *, plan_only=False, record=None, draft=False
                 )
         return stale, orphans
     waiting = [name for name in selected if name not in deferred]
+    if record is not None and "shard" in record:
+        index, count = record["shard"]
+        # Keep the full selection for the independent coverage check.
+        waiting = waiting[index::count]
+        print(f"Shard {index} of {count} will replay {len(waiting)} receipts.")
     if deferred:
         print(f"Draft: deferred {len(deferred)} downstream receipts until ready for review.")
     if full:
@@ -1037,7 +1043,7 @@ def receipt_summary(record):
     return "\n".join(lines) + "\n"
 
 
-def run_receipts(base, jobs, plan_only, report_path, *, draft=False):
+def run_receipts(base, jobs, plan_only, report_path, *, draft=False, shard=None):
     """Write diagnostics even when the build or a replay fails."""
     if not plan_only and report_path is None:
         return check_receipts(base, jobs)
@@ -1056,6 +1062,8 @@ def run_receipts(base, jobs, plan_only, report_path, *, draft=False):
         "mode": "plan" if plan_only else "replay",
         "status": "incomplete",
     }
+    if shard is not None:
+        record["shard"] = list(shard)
     started = perf_counter()
     try:
         stale, orphans = check_receipts(
@@ -1063,6 +1071,9 @@ def run_receipts(base, jobs, plan_only, report_path, *, draft=False):
         )
         if stale or orphans:
             record["status"] = "failed"
+        elif shard is not None:
+            # Only the collector may return "passed" for a sharded replay.
+            record["status"] = "shard"
         elif not plan_only and record["deferred"]:
             record["status"] = "partial"
         else:
@@ -1079,9 +1090,19 @@ def run_receipts(base, jobs, plan_only, report_path, *, draft=False):
             print(output, end="")
         else:
             report_path.write_text(output)
-            if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+            if shard is None and (summary := os.environ.get("GITHUB_STEP_SUMMARY")):
                 with Path(summary).open("a") as stream:
                     stream.write(receipt_summary(record))
+
+
+def shard_index(text):
+    try:
+        index, count = map(int, text.split("/"))
+        if 0 <= index < count:
+            return index, count
+    except ValueError:
+        pass
+    raise argparse.ArgumentTypeError("expected INDEX/COUNT with 0 <= INDEX < COUNT")
 
 
 def main():
@@ -1128,12 +1149,20 @@ def main():
         help="with --receipts or --plan-receipts: select only receipts reached since this revision",
     )
     parser.add_argument(
+        "--receipt-shard",
+        type=shard_index,
+        metavar="INDEX/COUNT",
+        help="with --receipts --receipt-report: replay one zero-based shard for CI",
+    )
+    parser.add_argument(
         "--jobs",
         type=int,
         help="with --receipts: how many receipts to replay side by side "
         f"(default: one for each core, {JOBS} at most)",
     )
     args = parser.parse_args()
+    if args.receipt_shard and not args.receipt_report:
+        parser.error("--receipt-shard requires --receipts and --receipt-report")
     if args.receipt_report and not args.receipts:
         parser.error("--receipt-report requires --receipts")
     if args.draft_receipts and not (args.base and (args.plan_receipts or args.receipt_report)):
@@ -1167,7 +1196,8 @@ def main():
             print(problem, file=sys.stderr)
             return 1
         stale, orphans = run_receipts(
-            args.base, args.jobs, args.plan_receipts, args.receipt_report, draft=args.draft_receipts
+            args.base, args.jobs, args.plan_receipts, args.receipt_report,
+            draft=args.draft_receipts, shard=args.receipt_shard,
         )
         for target, keys in stale:
             print(

@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "179bb9f761c23b44b1b5b067cbbb822a3720c7f4c8920d18fac8d7966716098e",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e9-76a6-73e3-9f60-a52ebd27448e",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ x : ℝ, 0 < x ∧ x ≠ 1 ∧ (∀ i j : Fin 8, p.K i j = (if i = j then (if i = 0 ∨ i = 1 then -1 else if i = 2 then -x else if i = 4 then (1 - x)^2 / (9 * x) else 0) else 0)) ∧ (∀ i : Fin 8, p.v i = (if i = 4 then -2 * (1 + 2 * x) * (1 - x) / (9 * x) else 0))",
+      "sizes": null,
+      "rationale": "The same positive x distinct from 1 determines both K and v. The fifth component has Fin 8 index 4. The specification says “All rows apply to every allowed size of both boundaries,” so wkl has no additional size restriction."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAuUJzEhuO/4I/3EehOHi2T3yW2VNSIiJ/8cJ\n/Mi9Wc6+D/SuxZs7F+8LQ90odkpggyUE9De5Ex1IwGqPsVAR4G\n-----END SSH SIGNATURE-----\n"
+}

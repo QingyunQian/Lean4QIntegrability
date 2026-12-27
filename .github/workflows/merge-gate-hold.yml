@@ -1,7 +1,7 @@
 name: merge-gate-hold
 
 # Sets the commit status `merge-gate` of a pull request to pending as soon as the pull
-# request is opened or its head changes, so that the head never lacks the status.
+# request opens, changes head or moves to the default branch.
 #
 # The ruleset of the default branch requires `merge-gate` and cannot tell a commit
 # status from a check run: a job called `merge-gate`, in any workflow, leaves a check
@@ -14,8 +14,8 @@ name: merge-gate-hold
 #
 # `pull_request_target` starts this workflow from the target branch whatever the pull
 # request changed. It may write, and for that reason it checks out nothing, uses no
-# action and puts no value of the pull request into a command: the commit reaches the
-# script through the environment.
+# action and puts no value of the pull request into a command. The commit and
+# the edit time reach the script through the environment.
 #
 # GitHub blocks `pull_request_target` on a public repository unless a policy of the
 # repository allows it. The Actions policy "Allow pull_request_target for
@@ -39,16 +39,18 @@ jobs:
     permissions:
       statuses: write
     steps:
-      # A status that is already there stays: it is from a run of `status` on this
-      # commit, or from an earlier event of this workflow.
+      # Returning to main can reuse a SHA that passed on an earlier test
+      # merge. Hold it again. A delayed hold must leave a result that was
+      # already posted after this edit. Other edits preserve existing results.
       - name: Hold the commit until its checks have reported
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           COMMIT: ${{ github.event.pull_request.head.sha }}
+          RETARGETED_AT: ${{ github.event.changes.base && github.event.pull_request.updated_at || '' }}
         run: |
-          said="$(gh api "repos/$REPOSITORY/commits/$COMMIT/statuses?per_page=100" --jq '[.[] | select(.context == "merge-gate")] | length')"
-          if [[ "$said" != "0" ]]; then
+          latest="$(gh api "repos/$REPOSITORY/commits/$COMMIT/statuses?per_page=100" --jq '[.[] | select(.context == "merge-gate")][0].created_at // ""')"
+          if [[ -n "$latest" && ( -z "$RETARGETED_AT" || "$latest" > "$RETARGETED_AT" ) ]]; then
             echo "The commit already has the status"
             exit 0
           fi

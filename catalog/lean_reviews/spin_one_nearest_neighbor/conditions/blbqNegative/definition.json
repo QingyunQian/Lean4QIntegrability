@@ -1,0 +1,66 @@
+{
+  "payload": {
+    "target": "spin_one_nearest_neighbor",
+    "condition": "blbqNegative",
+    "declaration": "SpinOneNearestNeighbor.blbqNegative",
+    "binding": {
+      "sections": {
+        "Parameters and subdomains": "10d5bf43e2bd9ca9d3c1d3864c7521664d16cc38e0d49c5d64591f072e5b3a0b",
+        "Subdomain": "2829de09f855b0ae1395e3f44bb24ba898e3c5ac6fd9b76c0951c7882d931737",
+        "Lean notes": "9d29f49c84cccab30d846362c3d1894c880c8ed6dd529b2e75d698a3fd130568"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+        }
+      },
+      "registration": {
+        "id": "SpinOneNearestNeighbor",
+        "module": "Lean4QIntegrability.Models.SpinOneNearestNeighbor.Conditions",
+        "system": "ChainFamily",
+        "condition": "blbqNegative",
+        "sizes": null,
+        "roots": [
+          "Lean4QIntegrability.SpinOneNearestNeighbor.blbqNegative"
+        ]
+      },
+      "fields": {
+        "K": "K",
+        "v": "v"
+      },
+      "constants": {
+        "Lean4QIntegrability.Auxiliary.proof_fc33ca6ea1bec656": "97b2352ce07bb2c6fd18f66e331ffe5be0f1ef6cb235a876ca3c4275759862c0",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters": "90e68ef7261fa2d7ab6da4b0badd093fe8904885ef49086d1ebc09076a073001",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.K": "02f690ceb18d455b8d0747cc1c30e70ea59f9f6a56d232e1be92ebbcd724112c",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.mk": "e88564393d04bbe46b95f93707e790431c6f779cb4e96876228855a3e432c9e7",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.v": "1dd6c7e70e86627ee057da9dee0a4e97ffe7b2517995ec3ac8d0cab5451f5c6b",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.blbqExchange": "f75edcaf9466c8b9212f9dfe1e9a106e09f961d59d56ae9aa86b0c93a5e5926a",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.blbqNegative": "c3741ee7e3e4763f9c67683fe5ccf5ad30f76dc8ec5adfaf673cbca4c3c11c15"
+      },
+      "files": {
+        "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      }
+    },
+    "reference_sha256": "92d2033d7b5c5866f65a2f25494304268abb9115d76950574c8a5ffed5fdefcc",
+    "kernel": {
+      "reference": "fun (p : Parameters) => ∃ x y : ℝ, (∀ i j : Fin 8, p.K i j = (if i = j then (if i.val < 3 then x else if i.val = 4 then y / 3 else y) else 0)) ∧ (∀ i : Fin 8, p.v i = 0) ∧ x ≠ -3 * y ∧ x ≠ -y ∧ x ≠ y",
+      "sizes": {
+        "reference": null,
+        "registered": null,
+        "proved": false
+      },
+      "axioms": {
+        "equivalent": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAQx3CFoeuCqj4pzdyE7rg8lIsI+g3ob9SV08\nRLPxFEo4RgbwYJbizpDVoefuGwIWT5zWXYepSEk05YFrZFrDgK\n-----END SSH SIGNATURE-----\n"
+}

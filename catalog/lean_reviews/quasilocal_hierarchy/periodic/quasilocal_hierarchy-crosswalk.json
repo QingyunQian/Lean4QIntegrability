@@ -1,0 +1,27 @@
+{
+  "payload": {
+    "stage": "quasilocal_hierarchy-crosswalk",
+    "parent": "2e97a6e2b0583eaca83e7b2e06c619885d5821cb4fc8a8f9d34a8b388e5d9fe4",
+    "prompt_sha256": "f751bc0cec29c257b8f895cc31c5dbd2101dbc9c56f964965212a92adb42be69",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b494-fd9b-7671-8b02-e9094a9ef71d",
+    "answer": {
+      "lean:QuasilocalHierarchy.periodic": {
+        "status": "match",
+        "location": "Lean4QIntegrability/Criteria/QuasilocalHierarchy/Basic.lean — periodic, criterion, Applicable, Satisfies, Witness, Approximable",
+        "evidence": {
+          "registration": "The elaborated body of periodic is criterion Boundary.periodic. Its input is PhysicalChainFamily Boundary.periodic, and the two Criterion fields resolve to Applicable and Satisfies respectively.",
+          "scope": "PhysicalChainFamily supplies positive allowed lengths, one finite on-site dimension d shared by all sites and lengths, the physical Hamiltonian at each allowed length, and a specified J with J†J = I. Applicable requires d ≥ 2, unbounded allowed lengths, and both Hermiticity of H_L and a nonempty physical basis at every allowed length, including lengths below B. The Hamiltonian is the supplied physical matrix with all boundary terms included by the model. Its interaction range is unrestricted.",
+          "periodic_local_space": "Chain.rangeLE takes the complex span of the identity and arbitrary interval operators of length m ≤ min(k,L). Boundary.starts admits every periodic start, Chain.shift uses offsets modulo L, and Op.embed acts as the identity off the interval. This realizes the catalog localSpace with independently chosen terms at each position and length. At k = 0 an empty-interval operator contributes only a scalar. At k ≥ L the whole chain is available.",
+          "compression": "PhysicalChainFamily.localSpace maps that span through Physical.compress using the family's actual J_L, giving exactly D = J_L† X J_L. Under the identification of the physical space with im(J_L), this is the catalog projector compression. X may be any member of the full-chain local space. The same formula retains a specified nonidentity unitary and gives ordinary locality for full labels with J_L = I. Since J_L†J_L = I_L, the compressed space at k = 0 is exactly the physical scalars.",
+          "quantifiers": "For fixed H and every natural n ≥ 1, Satisfies chooses real K > 0 and 0 < ρ < 1 and a natural B before quantifying over every allowed L ≥ B. It then chooses one V for that n and L. K, ρ and B are uniform in L, A and k. Choices of V at different lengths or for different n are independent.",
+          "dimension_and_commutation": "Witness requires every member of the real submodule V of physical matrices to be Hermitian. It requires I_L and H_L to belong to V and dim_ℝ V ≥ n + dim_ℝ span{I_L,H_L}, which also gives the stated count when H_L is scalar. Commute A F holds for every pair in that same V, so every member commutes exactly with H_L on the physical space.",
+          "approximation": "Witness applies Approximable to every A in the same V, including H_L and every real linear combination with length-dependent coefficients. For each natural k, including zero, it permits a separate D in the complex compressed local space. D may depend on L, A and k and has no Hermiticity or commutation requirement. Physical.normalizedTrace divides by the physical basis cardinality, Physical.centered subtracts that trace times I_L, and Physical.hsSquared takes the real part of the normalized trace of A†A, which is the squared normalized Hilbert–Schmidt norm.",
+          "equivalence_of_bounds": "On the stated nonzero finite-dimensional physical space, the compressed subspace admits a nearest D. Choosing it and squaring the English bound gives the Lean inequality with K = C² and ρ = exp(−2μ). Conversely, the distance is at most the error of the Lean witness D. Taking square roots gives the English bound with C = √K and μ = −log(ρ)/2 > 0, preserving uniformity in L, A and k.",
+          "previous": "No previous declaration was supplied for comparison."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBPgdev1Z7JRU9T4Gnl/yGyqt4kJITCQttBdK\nmoX+lngoGF+kgAuMqE4v7VmRET6YUUITsyzHg4g5P897UtULoI\n-----END SSH SIGNATURE-----\n"
+}

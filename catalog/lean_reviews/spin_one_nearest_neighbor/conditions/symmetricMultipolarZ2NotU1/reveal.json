@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "9aa3d2f1f678e4bbcbe2b79a78b63a8bb790a62fe7bd32ba8bea8818646feeab",
+    "prompt_sha256": "76c293058bb5181d0ac2ef3916c5439802f4a73facc3dabb0610722a4fb094bf",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3ea-3075-78f3-81bb-48872ddfe45a",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "symmetricMultipolarZ2NotU1 and Parameters.mk",
+          "evidence": "The kernel proved equivalence to the reference, which requires symmetric K, a nonzero bond coupling with a quadrupole index, invariance of (K,v) under the π rotation about z, and a z rotation that changes the pair. Parameters.mk accepts every real K and v of the stated dimensions."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification says “All rows apply to every allowed size of both boundaries.” registered_sizes is null, so every model size is admitted."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "symmetricMultipolar, fixesAngleNotAll, halfTurn, and rotationFixes",
+          "evidence": "symmetricMultipolar requires symmetric exchange with a quadrupole coupling. halfTurn uses the rotation blocks at π. fixesAngleNotAll requires this rotation to fix both K and v and a real angle whose z rotation changes at least one of them."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEA8bdll8SQUSeM3I+j1vIkGBN2zb44NVV/0mk\nf/59ieHVUrnV/u7hjg7Z5Rg+b9HdSNBsRskJYNjCwreVN6FroD\n-----END SSH SIGNATURE-----\n"
+}

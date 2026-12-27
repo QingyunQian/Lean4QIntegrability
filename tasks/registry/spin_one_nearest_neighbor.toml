@@ -187,3 +187,531 @@ expectation = "fails"
 summary = 'Witness $Z\otimes Z$ with $V=X$ shows nonemptiness, and $c S^n\otimes S^n+V\otimes I_3$ puts each family in scope. Diagonalizing $S^n$ to $Z=\operatorname{diag}(1,0,-1)$ leaves at least two nonzero off-diagonal entries in $V$. Differentiating into the closed telescoping subspace at $t=0$, classifying $\ker(L)$, and eliminating gauge terms yields a symmetric two-site obstruction refuted by six off-diagonal probes.'
 summary_zh = '见证 $Z\otimes Z$ 配 $V=X$ 说明子域非空，键密度 $c S^n\otimes S^n+V\otimes I_3$ 使每个链族均在适用范围内。将 $S^n$ 酉对角化为 $Z=\operatorname{diag}(1,0,-1)$ 后，$V$ 至少有两个非零非对角元。在 $t=0$ 处对闭的伸缩差分空间求导，分类 $\ker(L)$ 并消去规范分量后，得到一个对称两格点障碍，由六个非对角探测导出矛盾。'
 scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "classicalDiagonal"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Every term of $H_N$ is diagonal in the $Z$ basis. For $k\ge3$ and $N\ge2k$, the Hermitian strings $Q_k=Z_0\cdots Z_{k-1}$ commute with $H_N$ and with one another. Each string is nonzero and orthogonal to $\mathcal L_{N,k-1}$ because $Z$ is nonzero and traceless, so it has exact range $k>r$ even when the interaction range $r$ drops below two.'
+summary_zh = '$H_N$ 的每一项在 $Z$ 基下都为对角阵。对 $k\ge3$ 和 $N\ge2k$，自伴算符串 $Q_k=Z_0\cdots Z_{k-1}$ 与 $H_N$ 对易且两两对易。由于 $Z$ 非零且无迹，每条算符串都非零且与 $\mathcal L_{N,k-1}$ 正交，故确切范围为 $k>r$，即使相互作用范围 $r$ 降至二以下也成立。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "minimalMotzkinI"
+boundary = "periodic"
+expectation = "holds"
+summary = 'The state $-$ takes part in no hopping term. Thus $D=\lvert -\rangle\langle -\rvert-I_3/3$ commutes with $H_N$ at each site. For $k\ge3$ and $N\ge2k$, the Hermitian strings $Q_k=D_0\cdots D_{k-1}$ commute with $H_N$ and with one another. As $D$ is nonzero and traceless, $Q_k$ is nonzero and orthogonal to $\mathcal L_{N,k-1}$, giving exact range $k$.'
+summary_zh = '$-$ 态不参与任何跃迁，故每个格点上的 $D=\lvert -\rangle\langle -\rvert-I_3/3$ 都与 $H_N$ 对易。对 $k\ge3$ 和 $N\ge2k$，自伴算符串 $Q_k=D_0\cdots D_{k-1}$ 与 $H_N$ 对易且两两对易。由于 $D$ 非零且无迹，$Q_k$ 非零且与 $\mathcal L_{N,k-1}$ 正交，故确切范围为 $k$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "minimalMotzkinII"
+boundary = "periodic"
+expectation = "holds"
+summary = 'The state $+$ takes part in no hopping term. Thus $D=\lvert +\rangle\langle +\rvert-I_3/3$ commutes with $H_N$ at each site. For $k\ge3$ and $N\ge2k$, the Hermitian strings $Q_k=D_0\cdots D_{k-1}$ commute with $H_N$ and with one another. As $D$ is nonzero and traceless, $Q_k$ is nonzero and orthogonal to $\mathcal L_{N,k-1}$, giving exact range $k$.'
+summary_zh = '$+$ 态不参与任何跃迁，故每个格点上的 $D=\lvert +\rangle\langle +\rvert-I_3/3$ 都与 $H_N$ 对易。对 $k\ge3$ 和 $N\ge2k$，自伴算符串 $Q_k=D_0\cdots D_{k-1}$ 与 $H_N$ 对易且两两对易。由于 $D$ 非零且无迹，$Q_k$ 非零且与 $\mathcal L_{N,k-1}$ 正交，故确切范围为 $k$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "classicalDiagonal"
+boundary = "openFree"
+expectation = "holds"
+summary = 'Every term of $H_N$ is diagonal in the $Z$ basis. For $k\ge3$ and $N\ge2k$, the Hermitian strings $Q_k=Z_0\cdots Z_{k-1}$ commute with $H_N$ and with one another. Each string is nonzero and orthogonal to $\mathcal L_{N,k-1}$ because $Z$ is nonzero and traceless, so it has exact range $k>r$ even when the interaction range $r$ drops below two.'
+summary_zh = '$H_N$ 的每一项在 $Z$ 基下都为对角阵。对 $k\ge3$ 和 $N\ge2k$，自伴算符串 $Q_k=Z_0\cdots Z_{k-1}$ 与 $H_N$ 对易且两两对易。由于 $Z$ 非零且无迹，每条算符串都非零且与 $\mathcal L_{N,k-1}$ 正交，故确切范围为 $k>r$，即使相互作用范围 $r$ 降至二以下也成立。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "minimalMotzkinI"
+boundary = "openFree"
+expectation = "holds"
+summary = 'The state $-$ takes part in no hopping term. Thus $D=\lvert -\rangle\langle -\rvert-I_3/3$ commutes with $H_N$ at each site. For $k\ge3$ and $N\ge2k$, the Hermitian strings $Q_k=D_0\cdots D_{k-1}$ commute with $H_N$ and with one another. As $D$ is nonzero and traceless, $Q_k$ is nonzero and orthogonal to $\mathcal L_{N,k-1}$, giving exact range $k$.'
+summary_zh = '$-$ 态不参与任何跃迁，故每个格点上的 $D=\lvert -\rangle\langle -\rvert-I_3/3$ 都与 $H_N$ 对易。对 $k\ge3$ 和 $N\ge2k$，自伴算符串 $Q_k=D_0\cdots D_{k-1}$ 与 $H_N$ 对易且两两对易。由于 $D$ 非零且无迹，$Q_k$ 非零且与 $\mathcal L_{N,k-1}$ 正交，故确切范围为 $k$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "minimalMotzkinII"
+boundary = "openFree"
+expectation = "holds"
+summary = 'The state $+$ takes part in no hopping term. Thus $D=\lvert +\rangle\langle +\rvert-I_3/3$ commutes with $H_N$ at each site. For $k\ge3$ and $N\ge2k$, the Hermitian strings $Q_k=D_0\cdots D_{k-1}$ commute with $H_N$ and with one another. As $D$ is nonzero and traceless, $Q_k$ is nonzero and orthogonal to $\mathcal L_{N,k-1}$, giving exact range $k$.'
+summary_zh = '$+$ 态不参与任何跃迁，故每个格点上的 $D=\lvert +\rangle\langle +\rvert-I_3/3$ 都与 $H_N$ 对易。对 $k\ge3$ 和 $N\ge2k$，自伴算符串 $Q_k=D_0\cdots D_{k-1}$ 与 $H_N$ 对易且两两对易。由于 $D$ 非零且无迹，$Q_k$ 非零且与 $\mathcal L_{N,k-1}$ 正交，故确切范围为 $k$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "classicalDiagonal"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Take $h=\sum_{a,b\in\{3,5\}}K_{ab}T_a\otimes T_b+V\otimes I_3$. Its periodic sum counts each directed bond and each site once, including at $N=2$. Both $h_{12}$ and $h_{23}$ are diagonal, so their commutator vanishes and the zero two-site operator witnesses the local identity.'
+summary_zh = '取 $h=\sum_{a,b\in\{3,5\}}K_{ab}T_a\otimes T_b+V\otimes I_3$。周期求和将每条有向键和每个格点各计入一次，$N=2$ 时也如此。$h_{12}$ 与 $h_{23}$ 都是对角阵，故对易子为零，局域恒等式的见证取两格点零算符。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "kitaevD"
+boundary = "periodic"
+expectation = "not_applicable"
+summary = 'For every $v_5$, the strict two-site part of any periodic bond density is $u=K_{12}X\otimes Y$. Since $[u,X\otimes I_3]=0$ and $X$ is nonzero and traceless, injectivity fails at the first endpoint.'
+summary_zh = '对任意 $v_5$，任一周期键密度的严格两格点分量都是 $u=K_{12}X\otimes Y$。由于 $[u,X\otimes I_3]=0$ 且 $X$ 非零无迹，键的首端不满足单射性条件。'
+scientific_status = "explicit_witness"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "classicalIsing"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.blumeCapel"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "classicalIsing"
+boundary = "openFree"
+general = "SpinOneNearestNeighbor.blumeCapel"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "blumeCapel"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.classicalDiagonal"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "blumeCapel"
+boundary = "openFree"
+general = "SpinOneNearestNeighbor.classicalDiagonal"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "beg"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.classicalDiagonal"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "beg"
+boundary = "openFree"
+general = "SpinOneNearestNeighbor.classicalDiagonal"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "blumeCapel"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.rankOneCommonProjector"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "blumeCapel"
+boundary = "openFree"
+general = "SpinOneNearestNeighbor.rankOneCommonProjector"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "quadraticIsing"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.rankOneCommonProjector"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "quadraticIsing"
+boundary = "openFree"
+general = "SpinOneNearestNeighbor.rankOneCommonProjector"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "kitaev"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.kitaevD"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "kitaev"
+boundary = "openFree"
+general = "SpinOneNearestNeighbor.kitaevD"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "NoHigherLocalCharges"
+condition = "blbqDNegative"
+boundary = "periodic"
+expectation = "holds"
+summary = 'With $(J_1,J_2,D)=(x+y,2y,3v_5)$, the Hamiltonian differs from Eq. (1) only by a scalar. The nonzero exchange gives interaction range two. Outside Eq. (2), Theorem 1 excludes conserved quantities of exact range $3\le\ell\le N/2$, including those with position-dependent coefficients. For each $k>2$ take $B=2k$.'
+summary_zh = '取 $(J_1,J_2,D)=(x+y,2y,3v_5)$，哈密顿量与式 (1) 仅差标量。交换项非零，故相互作用范围为二。在式 (2) 所列参数集之外，定理 1 排除了确切范围为 $3\le\ell\le N/2$ 的守恒量，包括系数随位置变化的情形。对每个 $k>2$ 取阈值 $B=2k$。'
+scientific_status = "known_theorem"
+reference = "Hokkyo2025a"
+locator = "Theorem 1"
+locator_zh = "定理 1"
+url = "https://arxiv.org/pdf/2411.04945#page=3"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "uls"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For the swap $P$, the bond density is $h=2t(P-I/3)$. The identity $P^2=I$ and the braid relation give $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$ with $F=8t^2h$.'
+summary_zh = '记 $P$ 为交换算符，键密度为 $h=2t(P-I/3)$。由 $P^2=I$ 和辫子关系，取 $F=8t^2h$ 即有 $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "tb"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Set $A=X\otimes X+Y\otimes Y+Z\otimes Z$. For the bond density $h=2t(A^2-A-4I/3)$, direct multiplication gives $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$ with $F=40t^2h+64t^3A$.'
+summary_zh = '令 $A=X\otimes X+Y\otimes Y+Z\otimes Z$。对键密度 $h=2t(A^2-A-4I/3)$，取 $F=40t^2h+64t^3A$，直接相乘可得 $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "pureBiquadratic"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Let $E=3P_0$ for the two-site singlet projector $P_0$. The bond density is $h=2t(E-I/3)$. Using $E^2=3E$, $E_{12}E_{23}E_{12}=E_{12}$ and its reflection gives $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$ with $F=8t^2h$.'
+summary_zh = '令 $E=3P_0$，其中 $P_0$ 为两格点单态投影。键密度为 $h=2t(E-I/3)$。由 $E^2=3E$、$E_{12}E_{23}E_{12}=E_{12}$ 及其反射式，取 $F=8t^2h$ 即有 $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "ulsDiagonal"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For every representing density, $h^{(2)}=J(P-I/3)$ with $P$ the swap. Take $A=0$ and $B=6$. The braid relation makes the commutator of the exchange with $Q_N^{(3)}(0)$ telescope. The uniform diagonal field commutes with each swap. Between configurations differing only by $012\to201$ on three consecutive sites, the charge has matrix element $iJ^2\ne0$, so its exact range is three.'
+summary_zh = '对任一表示该链族的密度，$h^{(2)}=J(P-I/3)$，其中 $P$ 为交换算符。取 $A=0$、$B=6$。由辫子关系，交换项与 $Q_N^{(3)}(0)$ 的对易子逐项相消。均匀对角场与每个交换算符对易。两构型仅在连续三格点上相差 $012\to201$ 时，守恒量的矩阵元为 $iJ^2\ne0$，故确切范围为三。'
+scientific_status = "explicit_witness"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "blbqNegative"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.blbqDNegative"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "heisenbergD"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.blbqDNegative"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "heisenberg"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.heisenbergD"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "akltD"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.blbqDNegative"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "aklt"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.akltD"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "tbDNonzero"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.blbqDNegative"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "pureBiquadraticDNonzero"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.blbqDNegative"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "ulsD"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.ulsDiagonal"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "uls"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.ulsD"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "hyc2"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Take the exchange density $h=B(K)$, since $V=0$. For both signs $s=\pm1$ the double commutator equals $2\lambda^2(h_{23}-h_{12})$, so the two-site witness is $F=2\lambda^2h$.'
+summary_zh = '取交换密度 $h=B(K)$，因单点势 $V=0$，其周期和即为哈密顿量。对 $s=\pm1$ 两种符号，双重对易子均为 $2\lambda^2(h_{23}-h_{12})$，故两格点见证可取 $F=2\lambda^2h$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "hyc3"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Take $h=B(K)$ and let $D$ be its diagonal part in the product basis. For both signs $s=\pm1$, the witness $F=2\lambda^2(2h-D)$ gives $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$.'
+summary_zh = '取 $h=B(K)$，记 $D$ 为它在乘积基下的对角部分。对 $s=\pm1$ 两种符号，见证 $F=2\lambda^2(2h-D)$ 均满足 $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "hyc4"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Take $h=B(K)+(V\otimes I+I\otimes V)/2$, $C=[h_{12}+h_{23},[h_{12},h_{23}]]$ and $A=\operatorname{Tr}_1(C)/3$. With $F=A+(\operatorname{Tr}_1(A)/3)\otimes I$, reducing the entries using $u=\sqrt{\phi}$ and $u^4=u^2+1$ gives $C=F_{23}-F_{12}$ for both signs.'
+summary_zh = '取 $h=B(K)+(V\otimes I+I\otimes V)/2$、$C=[h_{12}+h_{23},[h_{12},h_{23}]]$ 和 $A=\operatorname{Tr}_1(C)/3$。令 $F=A+(\operatorname{Tr}_1(A)/3)\otimes I$，用 $u=\sqrt{\phi}$ 和 $u^4=u^2+1$ 化简矩阵元，两种符号下均得到 $C=F_{23}-F_{12}$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "hyc5"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Split the potential equally between the endpoints in $h=B(K)+(V\otimes I+I\otimes V)/2$. Write $C=[h_{12}+h_{23},[h_{12},h_{23}]]$ and $A=\operatorname{Tr}_1(C)/3$. For $s=\pm1$, the witness $F=A+(\operatorname{Tr}_1(A)/3)\otimes I$ gives $C=F_{23}-F_{12}$.'
+summary_zh = '将单点势平分到两端，取 $h=B(K)+(V\otimes I+I\otimes V)/2$。记 $C=[h_{12}+h_{23},[h_{12},h_{23}]]$、$A=\operatorname{Tr}_1(C)/3$。对 $s=\pm1$，见证 $F=A+(\operatorname{Tr}_1(A)/3)\otimes I$ 均满足 $C=F_{23}-F_{12}$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "hyc6"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Take $h=B(K)+(V\otimes I+I\otimes V)/2$, $C=[h_{12}+h_{23},[h_{12},h_{23}]]$ and $A=\operatorname{Tr}_1(C)/3$. With $F=A+(\operatorname{Tr}_1(A)/3)\otimes I$, the identity $C=F_{23}-F_{12}$ holds coefficient by coefficient in $x$ for both signs $s=\pm1$.'
+summary_zh = '取 $h=B(K)+(V\otimes I+I\otimes V)/2$、$C=[h_{12}+h_{23},[h_{12},h_{23}]]$ 和 $A=\operatorname{Tr}_1(C)/3$。令 $F=A+(\operatorname{Tr}_1(A)/3)\otimes I$，则等式 $C=F_{23}-F_{12}$ 两端关于 $x$ 的各次幂系数在 $s=\pm1$ 两种情形下均相等。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "zf"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For $h=B(K)+(V\otimes I+I\otimes V)/2$ set $C=[h_{12}+h_{23},[h_{12},h_{23}]]$ and $A=\operatorname{Tr}_1(C)/3$. The witness $F=A+(\operatorname{Tr}_1(A)/3)\otimes I$ gives $C=F_{23}-F_{12}$ as a polynomial identity in $x$, including $x=\pm1/2$.'
+summary_zh = '对 $h=B(K)+(V\otimes I+I\otimes V)/2$，记 $C=[h_{12}+h_{23},[h_{12},h_{23}]]$、$A=\operatorname{Tr}_1(C)/3$。取见证 $F=A+(\operatorname{Tr}_1(A)/3)\otimes I$，则 $C=F_{23}-F_{12}$ 是关于 $x$ 的多项式恒等式，包含 $x=\pm1/2$ 两点。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "xxc"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Let $h=B(K)+(V\otimes I+I\otimes V)/2$ and let $D$ be its diagonal part in the product basis. For every real $x$, take $F=\lambda^2(2h+(x^2-1)(h-D))$. Then $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$.'
+summary_zh = '取 $h=B(K)+(V\otimes I+I\otimes V)/2$，记 $D$ 为它在乘积基下的对角部分。对任意实数 $x$，取 $F=\lambda^2(2h+(x^2-1)(h-D))$，则 $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "perkSchultz"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Let $h=B(K)$ be the directed bond density and $D$ its diagonal part in the product basis. For either sign of $q\ne0$, the witness $F=2\lambda^2(h+(q-q^{-1})^2(h-D)/9)$ gives $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$.'
+summary_zh = '取有向键密度 $h=B(K)$，记 $D$ 为它在乘积基下的对角部分。对任意实数 $q\ne0$，见证 $F=2\lambda^2(h+(q-q^{-1})^2(h-D)/9)$ 均满足 $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "tlQ"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For the directed density $h=B(K)+(V\otimes I+I\otimes V)/2$ set $C=[h_{12}+h_{23},[h_{12},h_{23}]]$ and $A=\operatorname{Tr}_1(C)/3$. With $F=A+(\operatorname{Tr}_1(A)/3)\otimes I$, the Laurent polynomial identity $C=F_{23}-F_{12}$ holds for every $q>0$.'
+summary_zh = '对有向键密度 $h=B(K)+(V\otimes I+I\otimes V)/2$，记 $C=[h_{12}+h_{23},[h_{12},h_{23}]]$、$A=\operatorname{Tr}_1(C)/3$。取见证 $F=A+(\operatorname{Tr}_1(A)/3)\otimes I$，则洛朗多项式恒等式 $C=F_{23}-F_{12}$ 对每个 $q>0$ 都成立。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "potts"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Write $B=B(K)$ and take $h=B+(V\otimes I+I\otimes V)/2$. The two-site witness $F=3\lambda^2 B+[V\otimes I,[I\otimes V,B]]/4$ gives $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$.'
+summary_zh = '记 $B=B(K)$，取 $h=B+(V\otimes I+I\otimes V)/2$。两格点见证 $F=3\lambda^2 B+[V\otimes I,[I\otimes V,B]]/4$ 满足 $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "chiralPotts"
+boundary = "periodic"
+expectation = "fails"
+summary = 'The strict interaction $u=B(K)$ is nonzero since $\lambda l\ne0$ and the clock coupling acts on the two independent generators $P=X+T_4/\sqrt2$ and $Q=Y-T_6/\sqrt2$ by a scaled rotation. Thus the criterion applies. Since $[P,Q]=0$, adjacent strict bonds commute. Every two-site correction leaves the candidate charge of range at most two.'
+summary_zh = '严格相互作用 $u=B(K)$ 非零，因 $\lambda l\ne0$，且时钟耦合在两个线性无关的生成元 $P=X+T_4/\sqrt2$、$Q=Y-T_6/\sqrt2$ 上是旋转矩阵的非零倍数，故判据适用。由 $[P,Q]=0$ 知相邻严格键对易，任意两格点修正所得的候选守恒量范围都至多为二。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "chiralPotts"
+boundary = "periodic"
+expectation = "not_applicable"
+summary = 'Every periodic density has strict interaction $u=B(K)$ built from the commuting generators $P=X+T_4/\sqrt2$ and $Q=Y-T_6/\sqrt2$. The nonzero traceless matrix $P$ satisfies $[u,P\otimes I]=0$, violating injectivity at the first endpoint.'
+summary_zh = '每个周期键密度的严格相互作用 $u=B(K)$ 都由彼此对易的生成元 $P=X+T_4/\sqrt2$ 和 $Q=Y-T_6/\sqrt2$ 构成。非零无迹矩阵 $P$ 满足 $[u,P\otimes I]=0$，故第一个端点不满足单射性。'
+scientific_status = "explicit_witness"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "uls"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.perkSchultz"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "tb"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.hyc6"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "pureBiquadratic"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.hyc2"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "freeMotzkin"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.xxc"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "potts"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.chiralPotts"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "sw1"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For pattern (i), $abc\ne0,\ d=e=0$ and $h$ is arbitrary. Adapt the endpoint injectivity and two-local uniqueness proofs. On every sufficiently long ring, the strict two-site operators whose commutators with $H_N$ have range at most two are exactly the complex multiples of the strict interaction sum. Every operator $Q$ of exact range three has $[H_N,Q]$ of range greater than two, even for site-dependent complex coefficients.'
+summary_zh = '模式 (i) 满足 $abc\ne0,\ d=e=0$，$h$ 任取。需适配两端单射性与二阶局域唯一性的证明。在每个充分长的环上，与 $H_N$ 的对易子范围至多为二的严格两格点算符，恰为严格相互作用项之和的复数倍。即使允许复系数随格点变化，任意确切范围为三的算符 $Q$ 都使 $[H_N,Q]$ 的范围大于二。'
+scientific_status = "literature_to_adapt"
+reference = "Sengoku2026"
+locator = "Proposition 2, §§ IV–V and VI.A"
+locator_zh = "命题 2、第 IV–V 节和第 VI.A 节"
+url = "https://arxiv.org/pdf/2608.17548#page=10"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "sw2"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For pattern (ii), $abce\ne0,\ d=0$ and $h$ is arbitrary. Adapt the endpoint injectivity and two-local uniqueness proofs. On every sufficiently long ring, the strict two-site operators whose commutators with $H_N$ have range at most two are exactly the complex multiples of the strict interaction sum. Every operator $Q$ of exact range three has $[H_N,Q]$ of range greater than two, even for site-dependent complex coefficients.'
+summary_zh = '模式 (ii) 满足 $abce\ne0,\ d=0$，$h$ 任取。需适配两端单射性与二阶局域唯一性的证明。在每个充分长的环上，与 $H_N$ 的对易子范围至多为二的严格两格点算符，恰为严格相互作用项之和的复数倍。即使允许复系数随格点变化，任意确切范围为三的算符 $Q$ 都使 $[H_N,Q]$ 的范围大于二。'
+scientific_status = "literature_to_adapt"
+reference = "Sengoku2026"
+locator = "Proposition 2, §§ IV–V and VI.B"
+locator_zh = "命题 2、第 IV–V 节和第 VI.B 节"
+url = "https://arxiv.org/pdf/2608.17548#page=10"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "sw3"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For pattern (iii), $abde\ne0,\ c=0$ and $h$ is arbitrary. Adapt the endpoint injectivity and two-local uniqueness proofs. On every sufficiently long ring, the strict two-site operators whose commutators with $H_N$ have range at most two are exactly the complex multiples of the strict interaction sum. Every operator $Q$ of exact range three has $[H_N,Q]$ of range greater than two, even for site-dependent complex coefficients.'
+summary_zh = '模式 (iii) 满足 $abde\ne0,\ c=0$，$h$ 任取。需适配两端单射性与二阶局域唯一性的证明。在每个充分长的环上，与 $H_N$ 的对易子范围至多为二的严格两格点算符，恰为严格相互作用项之和的复数倍。即使允许复系数随格点变化，任意确切范围为三的算符 $Q$ 都使 $[H_N,Q]$ 的范围大于二。'
+scientific_status = "literature_to_adapt"
+reference = "Sengoku2026"
+locator = "Proposition 2, §§ IV–V and VI.C"
+locator_zh = "命题 2、第 IV–V 节和第 VI.C 节"
+url = "https://arxiv.org/pdf/2608.17548#page=10"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "sw4"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For pattern (iv), $abcd\ne0,\ e=0$ and $h$ is arbitrary. Adapt the endpoint injectivity and two-local uniqueness proofs. On every sufficiently long ring, the strict two-site operators whose commutators with $H_N$ have range at most two are exactly the complex multiples of the strict interaction sum. Every operator $Q$ of exact range three has $[H_N,Q]$ of range greater than two, even for site-dependent complex coefficients.'
+summary_zh = '模式 (iv) 满足 $abcd\ne0,\ e=0$，$h$ 任取。需适配两端单射性与二阶局域唯一性的证明。在每个充分长的环上，与 $H_N$ 的对易子范围至多为二的严格两格点算符，恰为严格相互作用项之和的复数倍。即使允许复系数随格点变化，任意确切范围为三的算符 $Q$ 都使 $[H_N,Q]$ 的范围大于二。'
+scientific_status = "literature_to_adapt"
+reference = "Sengoku2026"
+locator = "Proposition 2, §§ IV–V and VI.A"
+locator_zh = "命题 2、第 IV–V 节和第 VI.A 节"
+url = "https://arxiv.org/pdf/2608.17548#page=10"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "sw5"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For pattern (v), $abe\ne0,\ c=d=0$ and $h$ is arbitrary. Adapt the endpoint injectivity and two-local uniqueness proofs. On every sufficiently long ring, the strict two-site operators whose commutators with $H_N$ have range at most two are exactly the complex multiples of the strict interaction sum. Every operator $Q$ of exact range three has $[H_N,Q]$ of range greater than two, even for site-dependent complex coefficients.'
+summary_zh = '模式 (v) 满足 $abe\ne0,\ c=d=0$，$h$ 任取。需适配两端单射性与二阶局域唯一性的证明。在每个充分长的环上，与 $H_N$ 的对易子范围至多为二的严格两格点算符，恰为严格相互作用项之和的复数倍。即使允许复系数随格点变化，任意确切范围为三的算符 $Q$ 都使 $[H_N,Q]$ 的范围大于二。'
+scientific_status = "literature_to_adapt"
+reference = "Sengoku2026"
+locator = "Proposition 2, §§ IV–V and VI.B"
+locator_zh = "命题 2、第 IV–V 节和第 VI.B 节"
+url = "https://arxiv.org/pdf/2608.17548#page=10"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "HokkyoNonintegrability"
+condition = "sw6"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For pattern (vi), $abd\ne0,\ c=e=0$ and $h$ is arbitrary. Adapt the endpoint injectivity and two-local uniqueness proofs. On every sufficiently long ring, the strict two-site operators whose commutators with $H_N$ have range at most two are exactly the complex multiples of the strict interaction sum. Every operator $Q$ of exact range three has $[H_N,Q]$ of range greater than two, even for site-dependent complex coefficients.'
+summary_zh = '模式 (vi) 满足 $abd\ne0,\ c=e=0$，$h$ 任取。需适配两端单射性与二阶局域唯一性的证明。在每个充分长的环上，与 $H_N$ 的对易子范围至多为二的严格两格点算符，恰为严格相互作用项之和的复数倍。即使允许复系数随格点变化，任意确切范围为三的算符 $Q$ 都使 $[H_N,Q]$ 的范围大于二。'
+scientific_status = "literature_to_adapt"
+reference = "Sengoku2026"
+locator = "Proposition 2, §§ IV–V and VI.A"
+locator_zh = "命题 2、第 IV–V 节和第 VI.A 节"
+url = "https://arxiv.org/pdf/2608.17548#page=10"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "NoHigherLocalCharges"
+condition = "fullMotzkin"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For real $g\ne0$, the interaction has range two. The scalar shift in the periodic Hamiltonian leaves all commutators unchanged. Theorem 5 excludes conserved quantities of exact range $3\le\ell\le N/2$, so for fixed $k>2$ and $N\ge2k$, every conserved quantity of range at most $k$ has range at most two.'
+summary_zh = '对实数 $g\ne0$，相互作用范围为二。周期哈密顿量的标量平移不改变任何对易子。定理 5 排除了确切范围为 $3\le\ell\le N/2$ 的守恒量，因此对固定的 $k>2$，当 $N\ge2k$ 时，所有范围不超过 $k$ 的守恒量的范围都不超过二。'
+scientific_status = "known_theorem"
+reference = "Fan2026a"
+locator = "Theorem 5"
+locator_zh = "定理 5"
+url = "https://arxiv.org/pdf/2612.00796#page=7"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "NoHigherLocalCharges"
+condition = "areaMotzkin"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For real $t\ne0$, use the unnormalized bonds in (C1)–(C2) up to a scalar shift. The interaction has range two. Appendix C excludes conserved quantities of exact range $3\le\ell\le N/2$, so for fixed $k>2$ and $N\ge2k$, every conserved quantity of range at most $k$ has range at most two.'
+summary_zh = '对实数 $t\ne0$，采用式 (C1)–(C2) 中未归一化的键并作标量平移。相互作用范围为二。附录 C 排除了确切范围为 $3\le\ell\le N/2$ 的守恒量，因此对固定的 $k>2$，当 $N\ge2k$ 时，所有范围不超过 $k$ 的守恒量的范围都不超过二。'
+scientific_status = "known_theorem"
+reference = "Sengoku2026"
+locator = "Appendix C, Eqs. (C1)–(C2) and final paragraph"
+locator_zh = "附录 C 式 (C1)–(C2) 及末段"
+url = "https://arxiv.org/pdf/2608.17548#page=21"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "wkl"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.sw1"

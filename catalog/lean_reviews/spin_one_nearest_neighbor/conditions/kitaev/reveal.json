@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "2ab4c178862732584a00bf300e0e4d81018cee1480a7548a91b63a898b2602de",
+    "prompt_sha256": "317a652f4dc3574ab1091841f648211e0bb4dd033837e545bf28ca28e9ac6e3e",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3eb-2db8-7422-903c-e2be0c905717",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "kitaev row and SpinOneNearestNeighbor.kitaev",
+          "evidence": "The predicate requires exactly K₁₂ ≠ 0, every other entry of K to vanish, and v = 0. The Parameters constructor imposes no further condition."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification admits every allowed size of both boundaries, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for kitaev; definitions of singleChannel and kitaev",
+          "evidence": "singleChannel p 0 1 forces K to vanish outside the ordered pair (0, 1), which denotes K₁₂. The enclosing kitaev predicate requires that entry to be nonzero and the potential vector to vanish."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEB2aaT93UAJMu1GM1N2JXg2f+HfBuhSAwNK1W\nsQMsVzhSbJZNMFBs4+LYQ/eJJhv0be8WvhmVb63o0noWKFT4AE\n-----END SSH SIGNATURE-----\n"
+}
