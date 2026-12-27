@@ -1,0 +1,12 @@
+# Statement modules for a model and criterion. Omitting a pair means "criterion".
+# "boundary" and "target" keep the criterion import as a public re-export.
+[SpinHalfNearestNeighbor]
+NoHigherLocalCharges = "boundary"
+LocalConservedQuantityHierarchy = "boundary"
+RegularTwoParameterRMatrix = "target"
+
+[SpinOneNearestNeighbor]
+RegularTwoParameterRMatrix = "target"
+
+[XXZ]
+RegularTwoParameterRMatrix = "target"

@@ -185,6 +185,22 @@ The command first checks every entry. If something is wrong, it lists the proble
 
 `python3 tasks/prepare.py --check` only checks and writes no file. `python3 tasks/generate.py --list` lists the generated propositions.
 
+For criteria split by target, import only the statement modules the proof uses. Both `prepare.py` and the CI receipt metadata check reject aggregate imports in `Lean4QIntegrability/Results/` and suggest the individual modules. Existing aggregate modules remain available to other callers.
+
+### Resolving conflicts in generated statements
+
+First resolve and stage all conflicts in the registry, proofs and other hand-written files. To regenerate only conflicted Lean statements from those inputs, run
+
+```sh
+python3 tasks/prepare.py --resolve-generated-conflicts
+```
+
+This replaces the entire contents of the affected generated files, including edits inside conflict markers. It checks that both Git versions came from the generator and leaves other files and the index untouched. Review the result, stage it yourself, then run `python3 tasks/prepare.py --check`.
+
+### Estimating replay work
+
+Run `python3 tasks/check_core.py --plan-receipts --base origin/main` for a preview without Lean. The CI summary counts selected proofs once each as direct, derived or otherwise generated. Trigger counts can overlap. A target counts as reached only through shared modules if every changed module that reached it reached at least two proofs and there was no other trigger. Full replays have no per-target trigger breakdown. Selected counts include deferred draft targets. The separate replay time measures elapsed time across parallel workers and excludes the build. For a sharded run, the CI summary shows the longest replay time among the shards. The JSON report also lists each shard’s replay time in `shard_replay_seconds`.
+
 ## Error messages
 
 A message about an entry begins with the registry file and the line. When a field name or an ID is misspelt, the message names the closest registered spelling.

@@ -34,7 +34,10 @@ class ReceiptPlanTests(unittest.TestCase):
         for name in ("A", "B"):
             (self.results / f"{name}.json").write_text("{}")
         # A composed proof behind B uses the proof module of A.
-        self.entry = {"proof": "composed", "proof_modules": ["Lean4QIntegrability.Results.A"]}
+        self.entry = {
+            "proof": "composed", "proof_modules": ["Lean4QIntegrability.Results.A"],
+            "derived": {"from": "A", "relation": "R"},
+        }
         self.generated = {"A": {"boundary": "openFree"}, "B": self.entry | {"boundary": "periodic"}}
         self.enterContext(mock.patch.object(core, "generated_targets", return_value=self.generated))
         self.old = self.enterContext(mock.patch.object(core, "index_at", return_value=self.generated))
@@ -87,6 +90,9 @@ class ReceiptPlanTests(unittest.TestCase):
         self.assertEqual(plan["boundaries"], {"openFree": 1, "periodic": 1})
         self.assertEqual(set(plan["reasons"]["A"]), {"registration", "receipt", "modules"})
         self.assertEqual(plan["reasons"]["B"], {"modules": ["Lean4QIntegrability.Results.A"]})
+        self.assertEqual(plan["proof_kinds"], {"direct": 1, "derived": 1, "generated": 0})
+        self.assertEqual(plan["shared_module_only"], ["B"])
+        self.assertNotIn("replay_seconds", plan)
         self.assertEqual(plan["not_run"], plan["selected"])
         self.assertFalse(self.summary.exists())
 
@@ -97,6 +103,29 @@ class ReceiptPlanTests(unittest.TestCase):
         self.assertCountEqual([call.args[0] for call in self.replay.call_args_list], plan["selected"])
         self.assertEqual(run["not_run"], [])
         self.assertIn("modules only · 1", self.summary.read_text())
+        self.assertIn("shared modules only · 1", self.summary.read_text())
+        self.assertIn("direct 1 · derived 1", self.summary.read_text())
+        self.assertIn("Replay wall time excluding the build", self.summary.read_text())
+        self.assertLessEqual(run["replay_seconds"], run["seconds"])
+
+    def test_full_run_distinguishes_generated_identity_and_prefers_a_registration(self):
+        self.generated["A"].update(self.entry)
+        self.generated["Whole"] = {"proof": "id", "proof_modules": []}
+        (self.results / "Whole.json").write_text("{}")
+        run = self.execute()
+        self.assertEqual(run["proof_kinds"], {"direct": 1, "derived": 1, "generated": 1})
+        self.assertIsNone(run["shared_module_only"])
+        self.assertIn("All available receipts selected", self.summary.read_text())
+        self.assertNotIn("shared modules only", self.summary.read_text())
+
+    def test_module_only_can_mean_a_single_proof_or_multiple_concurrent_changes(self):
+        reasons = {
+            "only": {"modules": ["Shared"]},
+            "mixed": {"modules": ["Shared", "Private"]},
+            "unique": {"modules": ["Unique"]},
+            "registered": {"registration": True, "modules": ["Shared"]},
+        }
+        self.assertEqual(core.shared_module_only(list(reasons), reasons), ["only"])
 
     def test_changed_composition_is_selected_without_an_edited_receipt(self):
         self.old.return_value = self.generated | {"B": self.entry | {"proof": "old"}}
@@ -154,6 +183,7 @@ class ReceiptPlanTests(unittest.TestCase):
         self.assertTrue(run["results"]["B"]["matched"])
         self.assertGreaterEqual(run["results"]["A"]["seconds"], 0)
         self.assertGreaterEqual(run["seconds"], 0)
+        self.assertGreaterEqual(run["replay_seconds"], 0)
 
     def test_build_failure_preserves_plan_and_propagates(self):
         self.lake.side_effect = subprocess.CalledProcessError(1, "lake")
@@ -162,12 +192,14 @@ class ReceiptPlanTests(unittest.TestCase):
         run = json.loads(self.report.read_text())
         self.assertEqual(run["status"], "incomplete")
         self.assertEqual(run["not_run"], ["A", "B"])
+        self.assertNotIn("replay_seconds", run)
         self.replay.assert_not_called()
 
     def test_empty_replay(self):
         run = self.execute("--base", "HEAD")
         self.assertEqual(run["status"], "passed")
         self.assertEqual(run["selected"], [])
+        self.assertEqual(run["replay_seconds"], 0)
         self.assertIsNone(run["full_reason"])
         self.lake.assert_not_called()
         self.replay.assert_not_called()
@@ -195,6 +227,9 @@ class ReceiptPlanTests(unittest.TestCase):
         draft = self.execute(*args)
         self.assertEqual(draft["status"], "partial")
         self.assertEqual(draft["not_run"], draft["deferred"])
+        self.assertEqual(draft["shared_module_only"], ["A", "B"])
+        self.assertEqual(draft["proof_kinds"], {"direct": 1, "derived": 1, "generated": 1})
+        self.assertIn("Deferred 2", self.summary.read_text())
         self.assertEqual(list(draft["results"]), ["C"])
         self.assertIn("Mark the PR ready", self.summary.read_text())
 
@@ -281,6 +316,8 @@ class ReceiptPlanTests(unittest.TestCase):
             self.assertEqual(combined["status"], "passed")
             self.assertEqual(combined["not_run"], [])
             self.assertEqual(sorted(combined["results"]), ["A", "B"])
+            self.assertEqual(combined["replay_seconds"], max(combined["shard_replay_seconds"]))
+            self.assertIn("Replay wall time excluding the build (longest shard)", core.receipt_summary(combined))
             self.assertFalse(self.summary.exists())
 
     def test_worker_omits_only_the_planners_reused_items(self):

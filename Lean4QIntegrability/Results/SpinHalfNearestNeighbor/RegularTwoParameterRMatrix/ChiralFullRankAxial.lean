@@ -1,6 +1,6 @@
 module
 
-public import Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.RegularTwoParameterRMatrix
+public import Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.RegularTwoParameterRMatrix.Periodic.ChiralFullRankAxial
 import Lean4QIntegrability.Criteria.ReshetikhinCondition.Examples
 import Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Lemmas
 import Lean4QIntegrability.Results.SpinHalfNearestNeighbor.GeneralizedReshetikhinCondition.ZeroCorrection
