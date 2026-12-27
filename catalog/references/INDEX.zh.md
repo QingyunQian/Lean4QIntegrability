@@ -148,6 +148,9 @@
 
 引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md)
 
+引用它的预期结果：
+- [`SpinOneNearestNeighbor` × `blbqDNegative` × `NoHigherLocalCharges`（`periodic`），定理 1](https://arxiv.org/pdf/2411.04945#page=3)
+
 ## Hokkyo 2026
 
 `Hokkyo2026` · Akihiro Hokkyo. *Integrability from a single conservation law in quantum spin chains*. Physical Review B 114, 055108 (2026). · [doi:10.1103/y66t-t8zw](https://doi.org/10.1103/y66t-t8zw) · [arXiv:2508.20713](https://arxiv.org/abs/2508.20713)
