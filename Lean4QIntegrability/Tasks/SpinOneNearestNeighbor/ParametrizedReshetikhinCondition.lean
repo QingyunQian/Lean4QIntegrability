@@ -25,8 +25,17 @@ nonrec abbrev classicalIsing : Prop :=
 nonrec abbrev freeSpins : Prop :=
   Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.freeSpins
 
+nonrec abbrev pureBiquadratic : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.pureBiquadratic
+
 nonrec abbrev rankOneNoCommonProjector : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.rankOneNoCommonProjector
+
+nonrec abbrev tb : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.tb
+
+nonrec abbrev uls : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.uls
 
 end periodic
 

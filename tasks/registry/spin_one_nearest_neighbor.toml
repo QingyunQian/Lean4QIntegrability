@@ -339,3 +339,111 @@ model = "SpinOneNearestNeighbor"
 condition = "kitaev"
 boundary = "openFree"
 general = "SpinOneNearestNeighbor.kitaevD"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "NoHigherLocalCharges"
+condition = "blbqDNegative"
+boundary = "periodic"
+expectation = "holds"
+summary = 'With $(J_1,J_2,D)=(x+y,2y,3v_5)$, the Hamiltonian differs from Eq. (1) only by a scalar. The nonzero exchange gives interaction range two. Outside Eq. (2), Theorem 1 excludes conserved quantities of exact range $3\le\ell\le N/2$, including those with position-dependent coefficients. For each $k>2$ take $B=2k$.'
+summary_zh = '取 $(J_1,J_2,D)=(x+y,2y,3v_5)$，哈密顿量与式 (1) 仅差标量。交换项非零，故相互作用范围为二。在式 (2) 所列参数集之外，定理 1 排除了确切范围为 $3\le\ell\le N/2$ 的守恒量，包括系数随位置变化的情形。对每个 $k>2$ 取阈值 $B=2k$。'
+scientific_status = "known_theorem"
+reference = "Hokkyo2025a"
+locator = "Theorem 1"
+locator_zh = "定理 1"
+url = "https://arxiv.org/pdf/2411.04945#page=3"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "uls"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For the swap $P$, the bond density is $h=2t(P-I/3)$. The identity $P^2=I$ and the braid relation give $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$ with $F=8t^2h$.'
+summary_zh = '记 $P$ 为交换算符，键密度为 $h=2t(P-I/3)$。由 $P^2=I$ 和辫子关系，取 $F=8t^2h$ 即有 $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "tb"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Set $A=X\otimes X+Y\otimes Y+Z\otimes Z$. For the bond density $h=2t(A^2-A-4I/3)$, direct multiplication gives $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$ with $F=40t^2h+64t^3A$.'
+summary_zh = '令 $A=X\otimes X+Y\otimes Y+Z\otimes Z$。对键密度 $h=2t(A^2-A-4I/3)$，取 $F=40t^2h+64t^3A$，直接相乘可得 $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "pureBiquadratic"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Let $E=3P_0$ for the two-site singlet projector $P_0$. The bond density is $h=2t(E-I/3)$. Using $E^2=3E$, $E_{12}E_{23}E_{12}=E_{12}$ and its reflection gives $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$ with $F=8t^2h$.'
+summary_zh = '令 $E=3P_0$，其中 $P_0$ 为两格点单态投影。键密度为 $h=2t(E-I/3)$。由 $E^2=3E$、$E_{12}E_{23}E_{12}=E_{12}$ 及其反射式，取 $F=8t^2h$ 即有 $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "ulsDiagonal"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For every representing density, $h^{(2)}=J(P-I/3)$ with $P$ the swap. Take $A=0$ and $B=6$. The braid relation makes the commutator of the exchange with $Q_N^{(3)}(0)$ telescope. The uniform diagonal field commutes with each swap. Between configurations differing only by $012\to201$ on three consecutive sites, the charge has matrix element $iJ^2\ne0$, so its exact range is three.'
+summary_zh = '对任一表示该链族的密度，$h^{(2)}=J(P-I/3)$，其中 $P$ 为交换算符。取 $A=0$、$B=6$。由辫子关系，交换项与 $Q_N^{(3)}(0)$ 的对易子逐项相消。均匀对角场与每个交换算符对易。两构型仅在连续三格点上相差 $012\to201$ 时，守恒量的矩阵元为 $iJ^2\ne0$，故确切范围为三。'
+scientific_status = "explicit_witness"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "blbqNegative"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.blbqDNegative"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "heisenbergD"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.blbqDNegative"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "heisenberg"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.heisenbergD"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "akltD"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.blbqDNegative"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "aklt"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.akltD"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "tbDNonzero"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.blbqDNegative"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "pureBiquadraticDNonzero"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.blbqDNegative"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "ulsD"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.ulsDiagonal"
+
+[[specialization]]
+model = "SpinOneNearestNeighbor"
+condition = "uls"
+boundary = "periodic"
+general = "SpinOneNearestNeighbor.ulsD"

@@ -29,6 +29,15 @@ nonrec abbrev rankOneCommonProjector : Prop :=
 nonrec abbrev rankOneNoCommonProjector : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.rankOneNoCommonProjector
 
+nonrec abbrev uls : Prop :=
+  Claim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.uls
+
+nonrec abbrev ulsD : Prop :=
+  Claim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.ulsD
+
+nonrec abbrev ulsDiagonal : Prop :=
+  Claim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.ulsDiagonal
+
 end periodic
 
 end Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition

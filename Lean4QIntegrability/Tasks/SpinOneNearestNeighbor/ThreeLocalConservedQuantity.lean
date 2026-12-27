@@ -26,6 +26,15 @@ nonrec abbrev quadraticIsing : Prop :=
 nonrec abbrev rankOneCommonProjector : Prop :=
   Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.rankOneCommonProjector
 
+nonrec abbrev uls : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.uls
+
+nonrec abbrev ulsD : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.ulsD
+
+nonrec abbrev ulsDiagonal : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.ulsDiagonal
+
 end periodic
 
 end Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.ThreeLocalConservedQuantity
