@@ -19,8 +19,8 @@ en = "5b676b2383384ec481b26af02dc28c3d4eedbf7f5be57eb8bf13ab5e447b1dbc"
 zh = "f92d405acf8d4331100b8a4ddf12220c1346514ae29530f064fe4d847a33c9e2"
 
 ["/contributing-to-lean4qintegrability/pull-requests-and-merging"]
-en = "bfdbdebbca5c95c7f8c6db0c4d6fb57b0598b8d8355a40cf9271a4f56125d8a5"
-zh = "f1bc0343fedd340ff8248992fa8ce2342dc058d4cb412878de56df999309757c"
+en = "1d018bdb8973f1d64b4eec4825f1af2b47aa83632804ea75a5c4f9ce62595bf8"
+zh = "ea52697de45739df66a164ab2a0fb56f6359573e242a146441c1163fe29e1cca"
 
 ["/contributing-to-lean4qintegrability/pull-requests-and-merging/one-lane-for-each-pr"]
 en = "5fc9508ce77113300fc0da9286fec209fefe9f677c2dd2b56c26fc0898e102ff"

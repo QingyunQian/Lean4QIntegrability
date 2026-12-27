@@ -25,6 +25,7 @@ jobs:
       draft: ${{ steps.matrix.outputs.draft }}
       plan: ${{ steps.matrix.outputs.plan }}
       shards: ${{ steps.matrix.outputs.shards }}
+      reuse: ${{ steps.matrix.outputs.reuse }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,6 +51,7 @@ jobs:
         if: steps.batch.outputs.by == ''
         env:
           EVENT: ${{ github.event_name }}
+          DISABLE_REUSE: ${{ vars.CI_DISABLE_RECEIPT_REUSE }}
           DRAFT_RECEIPTS: >-
             ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == true &&
                 github.event.action != 'ready_for_review' && github.run_attempt == '1' &&
@@ -80,6 +82,9 @@ jobs:
           if [[ -n "$verified" ]]; then args+=(--base "$verified"); fi
           if [[ "$DRAFT_RECEIPTS" == "true" ]]; then args+=(--draft-receipts); fi
           python3 tasks/check_core.py --plan-receipts "${args[@]}" > "$RUNNER_TEMP/plan.json"
+          RECEIPT_REUSE=$(python3 tasks/receipt_reuse.py select "$RUNNER_TEMP/plan.json")
+          export RECEIPT_REUSE
+          echo "reuse=$RECEIPT_REUSE" >> "$GITHUB_OUTPUT"
           python3 tasks/receipt_shards.py matrix "$RUNNER_TEMP/plan.json" >> "$GITHUB_OUTPUT"
 
   replay:
@@ -119,6 +124,7 @@ jobs:
         id: receipts
         env:
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+          RECEIPT_REUSE: ${{ needs.plan.outputs.reuse }}
           VERIFIED: ${{ needs.plan.outputs.verified }}
           DRAFT_RECEIPTS: ${{ needs.plan.outputs.draft }}
         run: |
@@ -139,6 +145,9 @@ jobs:
     needs: [plan, replay]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.deferred_to == '' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     outputs:
       receipt_status: ${{ steps.receipts.outputs.receipt_status }}
     steps:
@@ -156,6 +165,10 @@ jobs:
           VERIFIED: ${{ needs.plan.outputs.verified }}
           DRAFT_RECEIPTS: ${{ needs.plan.outputs.draft }}
           PLAN: ${{ needs.plan.outputs.plan }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          DISABLE_REUSE: ${{ vars.CI_DISABLE_RECEIPT_REUSE }}
+          RECEIPT_REUSE: ${{ needs.plan.outputs.reuse }}
           PARTS: ${{ toJSON(needs.replay.outputs) }}
           REPLAY_RESULT: ${{ needs.replay.result }}
         run: |
@@ -169,6 +182,27 @@ jobs:
           if [[ "$DRAFT_RECEIPTS" == "true" ]]; then args+=(--draft-receipts); fi
           python3 tasks/check_core.py --plan-receipts "${args[@]}" > "$report"
           python3 tasks/receipt_shards.py combine "$report" >> "$GITHUB_OUTPUT"
+      # Only publish freshly matched targets. Diagnostic replay reports
+      # and artifacts from pull requests never serve as evidence.
+      - name: Index fresh default-branch receipt matches
+        id: index
+        if: >-
+          github.event_name != 'pull_request' && steps.receipts.outputs.receipt_status == 'passed' &&
+          github.ref == format('refs/heads/{0}', github.event.repository.default_branch || 'main')
+        continue-on-error: true
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
+        run: |
+          python3 tasks/receipt_reuse.py issue "$RUNNER_TEMP/receipt-replay.json"
+          if [[ -s "$RUNNER_TEMP/verified-inputs.json" ]]; then echo "ready=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Publish verified receipt inputs
+        if: steps.index.outputs.ready == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-inputs-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/verified-inputs.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         with:

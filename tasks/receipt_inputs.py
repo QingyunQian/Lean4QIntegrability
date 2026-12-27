@@ -27,6 +27,8 @@ REQUIRED = {
     "tasks/generate.py",
     "tasks/check_core.py",
     "tasks/receipt_shards.py",
+    "tasks/receipt_inputs.py",
+    "tasks/receipt_reuse.py",
     "verifier/check.py",
     "verifier/Compare.lean",
     ".github/workflows/status.yml",
