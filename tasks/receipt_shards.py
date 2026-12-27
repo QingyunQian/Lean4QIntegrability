@@ -53,6 +53,7 @@ def summarize(record):
         "plan": fingerprint(record),
         "index": index,
         "seconds": record["seconds"],
+        "replay_seconds": record.get("replay_seconds"),
         "times": {name: result["seconds"] for name, result in results.items()},
     }
 
@@ -64,7 +65,7 @@ def combine(plan, expected, outputs):
         raise ValueError("Receipt plan changed after scheduling")
     if {name for name, value in outputs.items() if value} != {f"part_{i}" for i in range(len(groups))}:
         raise ValueError("Missing or unexpected receipt shards")
-    results, durations = {}, []
+    results, durations, replays = {}, [], []
     for index, names in enumerate(groups):
         part = json.loads(outputs[f"part_{index}"])
         times = part["times"]
@@ -74,6 +75,11 @@ def combine(plan, expected, outputs):
             if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
                 raise ValueError(f"Invalid duration from shard {index}")
         durations.append(part["seconds"])
+        # The verifier pool has its own optional timer. Runners can start
+        # at different times, so retain each measurement separately.
+        elapsed = part.get("replay_seconds")
+        known = type(elapsed) in (int, float) and 0 <= elapsed <= part["seconds"]
+        replays.append(elapsed if known else None)
         results.update({name: {"matched": True, "seconds": times[name]} for name in names})
     if sorted([*results, *plan["deferred"]]) != plan["selected"]:
         raise ValueError("Incomplete receipt coverage")
@@ -83,6 +89,7 @@ def combine(plan, expected, outputs):
         "results": results,
         "not_run": sorted(plan["deferred"]),
         "shard_seconds": durations,
+        "shard_replay_seconds": replays,
         "seconds": max(durations),
     }
 

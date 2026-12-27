@@ -203,11 +203,13 @@ def impact(report, proved, baseline, root=core.ROOT):
         groups = receipt_shards.split(
             {"selected": sorted(waiting), "deferred": [], "reused": [], "reuse_sources": []}
         )
+        replays = report.get("shard_replay_seconds", [None] * len(groups))
         for i, (names, seconds) in enumerate(zip(groups, report["shard_seconds"], strict=True)):
             shards.append(
                 {
                     "index": i,
                     "seconds": seconds,
+                    "replay_seconds": replays[i],
                     "targets": names,
                     **sample(set(names), actual),
                 }
@@ -305,13 +307,14 @@ def summary(data):
     if data["shards"]:
         lines += [
             "",
-            "| Shard | Measured | Elapsed s incl. setup in check_core | Worker s |",
-            "|---:|---:|---:|---:|",
+            "| Shard | Measured | Elapsed s incl. setup in check_core | Worker s | Replay s excl. build |",
+            "|---:|---:|---:|---:|---:|",
         ]
         for shard in data["shards"][:8]:
             lines.append(
                 f"| {shard['index']} | {shard['measured']}/{len(shard['targets'])} "
-                f"| {seconds(shard['seconds'])} | {seconds(shard['worker_seconds'])} |"
+                f"| {seconds(shard['seconds'])} | {seconds(shard['worker_seconds'])} "
+                f"| {seconds(shard['replay_seconds'])} |"
             )
     times = data["target_seconds"]
     if times:

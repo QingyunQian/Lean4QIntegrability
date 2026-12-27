@@ -14,6 +14,8 @@ from unittest.mock import patch
 
 import check_core as core
 import receipt_impact as stats
+import receipt_shards
+import test_receipt_shards as fixtures
 
 
 def record(*names):
@@ -73,6 +75,19 @@ class ImpactTests(unittest.TestCase):
         self.assertIn("| Changed | `Shared` | 0 | 2 | 2 |", stats.summary(data))
         self.assertIn("1/3 targets", stats.summary(data))
 
+    def test_shards_carry_the_optional_timer_excluding_the_build(self):
+        plan = fixtures.plan(13)
+        parts = fixtures.outputs(plan)
+        first = fixtures.worker(plan, 0)
+        first["replay_seconds"] = 49.2
+        parts["part_0"] = json.dumps(receipt_shards.summarize(first))
+        report = receipt_shards.combine(plan, receipt_shards.fingerprint(plan), parts)
+        proofs = {name: self.proved["A"] for name in plan["selected"]}
+        data = stats.impact(report, proofs, (None, {}), self.root)
+        self.assertEqual(report["shard_seconds"], [60, 61])
+        self.assertEqual(report["shard_replay_seconds"], [49.2, None])
+        self.assertIn("| 0 | 7/7 | 60.0 | 7.0 | 49.2 |", stats.summary(data))
+
     def test_partial_and_reused_records_have_no_invented_measurements(self):
         run = record("A", "B", "C") | {
             "deferred": ["B"],
@@ -91,6 +106,7 @@ class ImpactTests(unittest.TestCase):
         proofs = {f"proof{i:03}": self.proved["A"] for i in range(51)}
         run = record(*proofs) | {"shard_seconds": [14, 78, 35, 92]}
         data = stats.impact(run, proofs, (None, {}), self.root)
+        self.assertTrue(all(s["replay_seconds"] is None for s in data["shards"]))
         for i, shard in enumerate(data["shards"]):
             names = sorted(proofs)[i::4]
             self.assertEqual(shard["targets"], names)
