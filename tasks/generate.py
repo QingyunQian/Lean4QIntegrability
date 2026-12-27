@@ -388,27 +388,58 @@ def compose(index, chosen):
         )
 
 
-# Keep the Lean names stable while letting a proof import only the boundary it
-# uses. Limit the migration to these two families until their replays are measured.
-SPLIT_BOUNDARIES = {
-    ("SpinHalfNearestNeighbor", "NoHigherLocalCharges"),
-    ("SpinHalfNearestNeighbor", "LocalConservedQuantityHierarchy"),
-}
+LAYOUT = "tasks/statement_layout.toml"
 
 
-def statement_module(model, criterion, boundary):
-    """The module to import or link to for a registered or derived statement."""
+def statement_layout(root, models=None, criteria=None):
+    """Keep module placement separate from declarations and proof selection."""
+    path = root / LAYOUT
+    # Older trees and isolated fixtures have no layout file.
+    if not path.exists():
+        return {}
+    try:
+        tables = read(path)
+    except tomllib.TOMLDecodeError as exc:
+        raise ValueError(f"{LAYOUT}: {exc}") from exc
+    if models is None:
+        models = catalog("models", root)
+    if criteria is None:
+        criteria = catalog("criteria", root)
+    modes = {}
+    for model, choices in tables.items():
+        if model not in models:
+            raise ValueError(f"{LAYOUT}: unknown model {model}")
+        if not isinstance(choices, dict) or not choices:
+            raise ValueError(f"{LAYOUT}: expected a table of criteria for {model}")
+        for criterion, mode in choices.items():
+            if criterion not in criteria:
+                raise ValueError(f"{LAYOUT}: unknown criterion {criterion}")
+            if mode not in ("criterion", "boundary", "target"):
+                raise ValueError(
+                    f"{LAYOUT}: {model}.{criterion} must be criterion, boundary or target"
+                )
+            modes[model, criterion] = mode
+    return modes
+
+
+def statement_module(model, criterion, boundary, condition, mode):
+    """Change the import path without changing the Lean declaration name."""
     namespace = f"Lean4QIntegrability.Tasks.{model}.{criterion}"
-    if (model, criterion) in SPLIT_BOUNDARIES:
-        return namespace + "." + boundary[0].upper() + boundary[1:]
+    if mode in ("boundary", "target"):
+        namespace += "." + boundary[0].upper() + boundary[1:]
+    if mode == "target":
+        namespace += "." + condition[0].upper() + condition[1:]
     return namespace
 
 
-def _results(root, rows=None):
+def _results(root, rows=None, *, layout=None):
     """Resolve expectation comparisons and statement discovery together."""
     models, criteria = catalog("models", root), catalog("criteria", root)
+    if layout is None:
+        layout = statement_layout(root, models, criteria)
     entries, _ = registered(root)
     grouped = defaultdict(lambda: defaultdict(dict))
+    leaves = {}
     index = {}
     # Every conclusion that can start a route, stated in Lean or not.
     nodes = {}
@@ -427,7 +458,13 @@ def _results(root, rows=None):
         # is never substituted.
         if boundary not in m["boundaries"] or boundary not in c["boundaries"]:
             return None
-        module = statement_module(model, criterion, boundary)
+        mode = layout.get((model, criterion), "criterion")
+        module = statement_module(model, criterion, boundary, condition, mode)
+        if mode == "target":
+            # Distinct Lean identifiers can name the same file on a case-insensitive volume.
+            previous = leaves.setdefault(module.casefold(), key)
+            if previous != key:
+                raise ValueError(f"target module collision: {previous} and {key}")
         # A subdomain that admits some chain lengths only reads the model at those.
         grouped[model, criterion, module][boundary][condition] = " ".join(
             (
@@ -485,10 +522,21 @@ def _results(root, rows=None):
     return models, criteria, grouped, index, view, chosen
 
 
-def render(root=None, *, rows=None):
+def claim_imports(stated):
+    """Additional imports needed by a group of claim propositions."""
+    modules = {
+        module for claim, module in CLAIM_MODULES.items()
+        if any(proposition.split()[0] == claim for proposition in stated)
+    }
+    if any(RESTRICT in proposition for proposition in stated):
+        modules.add(SIZE_RESTRICTION)
+    return modules
+
+
+def render(root=None, *, rows=None, layout=None):
     """The propositions of the expected results: the registered ones and their corollaries."""
     root = root or ROOT
-    models, criteria, grouped, index, _, _ = _results(root, rows)
+    models, criteria, grouped, index, _, _ = _results(root, rows, layout=layout)
     files = {}
     exports = defaultdict(list)
     for (model, criterion, module), targets in grouped.items():
@@ -497,18 +545,12 @@ def render(root=None, *, rows=None):
             for entry in (models[model], criteria[criterion])
         ]
         stated = [p for propositions in targets.values() for p in propositions.values()]
-        imports += [
-            module
-            for claim, module in CLAIM_MODULES.items()
-            if any(proposition.split()[0] == claim for proposition in stated)
-        ]
-        if any(RESTRICT in proposition for proposition in stated):
-            imports.append(SIZE_RESTRICTION)
+        imports.extend(claim_imports(stated))
         namespace = f"Lean4QIntegrability.Tasks.{model}.{criterion}"
         if namespace != module:
             exports[namespace].append(module)
         files[module_file(root, module)] = source(namespace, imports, targets)
-    # Old imports still expose all boundaries. The verifier always uses the leaf.
+    # Old imports still expose all targets. The verifier always uses the leaf.
     for namespace, modules in exports.items():
         files[module_file(root, namespace)] = "\n".join(header(modules)) + "\n"
     return files, index
@@ -661,10 +703,10 @@ def relations(root=None):
     return files, index, rows
 
 
-def targets(root=None):
+def targets(root=None, *, layout=None):
     """Every generated proposition by verification target: expected results, corollaries and relations."""
     _, stated, rows = relations(root)
-    _, index = render(root, rows=rows)
+    _, index = render(root, rows=rows, layout=layout)
     for row in rows:
         if row["target"] in index:
             raise ValueError(f"a relation and an expected result share the target {row['target']}")

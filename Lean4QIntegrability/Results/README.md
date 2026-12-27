@@ -46,6 +46,7 @@ The generator can compose a proof for a registered result or a corollary once al
 - Search scripts or certificate generators go in `solving/`, with instructions to reproduce them.
 - The PR states the task, the entry theorem, the idea of the proof and how the work was divided among the participants. If you used an agent, you can note the part it was responsible for.
 - `lake build` compiles every Lean file in this directory, so a new file needs no import in the root module `Lean4QIntegrability.lean`.
+- For `RegularTwoParameterRMatrix`, import the modules for just the targets the proof uses. Find each `module` in `python3 tasks/generate.py --list`. For example, write `public import Lean4QIntegrability.Tasks.XXZ.RegularTwoParameterRMatrix.Periodic.ZeroField`. The declaration remains `Tasks.XXZ.RegularTwoParameterRMatrix.periodic.zeroField`. The old module still imports all the targets, so importing it makes CI replay the proof whenever another target is added.
 - For a hand-written proof of a task or relation, create `verifier/targets/<target>.toml`, named after the target, with the two lines `proof_module` and `proof` as below. Each target has its own file, so two submissions never edit the same file. The target proposition comes from the generator and is not restated here. The file holds these two lines and nothing else: `python3 tasks/generate.py --check` and the verifier both reject any other field. The same PR attaches the `catalog/results/<target>.json` written by the verifier. If a `proof` is registered without a verification record, the `core` job in CI fails. It also fails for a record with no registered or composed proof behind it, and it replays every record that the PR adds or edits.
 
 ```toml
@@ -77,6 +78,24 @@ LEAN_PATH="$work_dir" lake env xargs leanexport Submission -- \
 python3 verifier/check.py TARGET --submission-export "$work_dir/submission.ndjson" \
   --receipt "$work_dir/external.json"
 ```
+
+## Moving generated statements
+
+The [module layout](../../tasks/statement_layout.toml) uses a table per model and a key per criterion. With `criterion` (the default), all statements for the pair share one file. Use `boundary` to separate the boundaries or `target` for one file per target. Both splits preserve the original criterion import and declaration names.
+
+To check a split from shared criterion modules, save the inventory on the base revision first. On the branch with the new layout, regenerate the statements and compare both inventories.
+
+```sh
+# Base
+python3 tasks/relation_baseline.py > /tmp/before.json
+
+# Branch
+python3 tasks/generate.py
+python3 tasks/generate.py --check
+python3 tasks/relation_baseline.py --reconcile /tmp/before.json --layout-migration RegularTwoParameterRMatrix
+```
+
+The check reconstructs the old layout and predicts which statement imports the split should change. It reports module moves and field changes separately. Any other change to a proposition, import, proof choice, candidate path or verification record fails this comparison. Without `--layout-migration`, moving a module still fails the comparison. The inventory check leaves the verification replays to CI.
 
 ## After the merge
 

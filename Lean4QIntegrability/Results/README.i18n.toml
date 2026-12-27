@@ -15,12 +15,16 @@ en = "215c5d2ad849d81d3b5e5137758e4c1e04084410f0de4e29a9eb45853a07a677"
 zh = "2ea027264655d089b1665b3296a0e89877c3022e9b7a4bedcff00f88c55bc4cb"
 
 ["/submit-a-proof/how-to-submit"]
-en = "cf40aa91081af0fd8001b5ce5e1f1c41db12d8aded10a4ea9aca875652ea3adc"
-zh = "431717cfc892359d4b6fe869057bdbe8a2e2ffc00fad1327adcea26405efcaa7"
+en = "78958c6742b93a9e17805b1ef0a69a2e1ad86922e654328b83c322c2fe3bb74c"
+zh = "bef848ceccd8c03159a18c78cdb0979407ae374e5bb69f3a23a758438a3c6e05"
 
 ["/submit-a-proof/checks-before-submitting"]
 en = "85d41f95fa5ea68e514f9c37fb46ddfded9c5e4028b3b1a5dfad9ec1c4cc8526"
 zh = "9059f205b6d85be2ae953c0416325ed995dd5decd1373d98fef4ca5a87e44608"
+
+["/submit-a-proof/moving-generated-statements"]
+en = "129e2d775089f010d8a127611ba368fa03eed2dfa8daf3c2c51687406d315d70"
+zh = "ddbec8949eacfa3adff42120ef1e178d8e584dae13a8ec14205817f822d596e6"
 
 ["/submit-a-proof/after-the-merge"]
 en = "9b8411b0622875782f9e8f5abd7cd530fb7587a49bbb1a61d4542cad7dc609b2"
