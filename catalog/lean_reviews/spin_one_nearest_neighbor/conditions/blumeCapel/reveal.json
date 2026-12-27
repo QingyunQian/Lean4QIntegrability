@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "3a4774aa0109a5658f6080bf5a0b93c8c4c64c6da0c6db0328ee419de29a53c5",
+    "prompt_sha256": "ef7e993fe6c73d0b0229733f8f3907675460094f191a9fcb121fa8ad624d880d",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3eb-6a38-72e2-b4b1-4b770232237f",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "blumeCapel row and SpinOneNearestNeighbor.blumeCapel",
+          "evidence": "The kernel-proved equivalence gives exactly the row’s conditions. K₃₃ is nonzero, v₃ and v₅ are arbitrary reals, and every unlisted entry vanishes. Parameters.mk adds no constraints."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, all-rows size statement",
+          "evidence": "Every allowed size of both boundaries is admitted, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for blumeCapel",
+          "evidence": "blumeCapel requires K 2 2 ≠ 0, and singleChannel forces every other exchange entry to zero. diagonalPotential leaves Lean indices 2 and 4 independently free, corresponding to v₃ and v₅."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAIU6E1Pw1C4wd20fht/l1AX4+gw+9dHsLOX6\nJ4XyZQ3OPaPwPea+FMLa1ALSgtdVybOBmfn3+eV1TCvtxYqfsF\n-----END SSH SIGNATURE-----\n"
+}

@@ -19,6 +19,7 @@ public import Lean4QIntegrability.Criteria.HokkyoNonintegrability.Examples
 public import Lean4QIntegrability.Criteria.LocalConservedQuantityHierarchy.Basic
 public import Lean4QIntegrability.Criteria.NoHigherLocalCharges.Examples
 public import Lean4QIntegrability.Criteria.ParametrizedReshetikhinCondition.Examples
+public import Lean4QIntegrability.Criteria.QuasilocalHierarchy.Examples
 public import Lean4QIntegrability.Criteria.RegularTwoParameterRMatrix.Basic
 public import Lean4QIntegrability.Criteria.ReshetikhinCondition.Examples
 public import Lean4QIntegrability.Criteria.ThreeLocalConservedQuantity.Examples
@@ -34,6 +35,9 @@ public import Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Uniaxial
 public import Lean4QIntegrability.Models.SpinOneNearestNeighbor.Conditions
 public import Lean4QIntegrability.Models.SpinOneNearestNeighbor.Examples
 public import Lean4QIntegrability.Models.SpinOneNearestNeighbor.Lemmas
+public import Lean4QIntegrability.Models.SpinOneNearestNeighbor.Magnetization
+public import Lean4QIntegrability.Models.SpinOneNearestNeighbor.Rank
+public import Lean4QIntegrability.Models.SpinOneNearestNeighbor.Rotation
 public import Lean4QIntegrability.Models.XXZ.Conditions
 public import Lean4QIntegrability.Models.XXZ.Lemmas
 public import Lean4QIntegrability.Core.LocalCharge.Basic

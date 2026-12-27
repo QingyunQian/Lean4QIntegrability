@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "4c0f1d19e51dd5aeaad65a0e0078992535b55e3816760aa8f2731f12d0cd8fe9",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3eb-b0e2-7cb1-90bc-edd78ee0e725",
+    "answer": {
+      "reference": "fun (p : Parameters) => let u : Fin 8 → ℝ := fun i => if i = 0 then 1 else if i = 3 then 1 / Real.sqrt 2 else 0; let w : Fin 8 → ℝ := fun i => if i = 1 then 1 else if i = 5 then -(1 / Real.sqrt 2) else 0; ∃ (c l a b : ℝ), c ≠ 0 ∧ 0 < l ∧ Real.cos a = l * Real.cos b ∧ (∀ i j : Fin 8, p.K i j = -(2 * c * l / Real.sqrt 3) * ((u i * u j + w i * w j) * Real.cos (b / 3) + (w i * u j - u i * w j) * Real.sin (b / 3))) ∧ (∀ i : Fin 8, p.v i = if i = 2 then -(2 * c) * Real.sin (a / 3) else if i = 4 then (2 * c / Real.sqrt 3) * Real.cos (a / 3) else 0)",
+      "sizes": null,
+      "rationale": "The vectors u and w encode the row’s p and q using zero-based indices. The bond formula expands both outer-product expressions entrywise. The potential uses indices 2 and 4 for components 3 and 5 and vanishes elsewhere. The witnesses satisfy the stated scale and angle conditions. The words “All rows apply to every allowed size of both boundaries” give sizes=null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEByvIsmJR1GfVfb196+3hDg04JBfwrvOzq80b\n9Ys9LY93BLGjK0gUSTHK8C2V8hFX5vF2pRvlpDgA6SPzFCddED\n-----END SSH SIGNATURE-----\n"
+}

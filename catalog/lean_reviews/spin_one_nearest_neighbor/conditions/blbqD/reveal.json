@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "e0e3fda7ca3c981d14c5a0c2f91b69061c2d4687772195e7753d5849c8cd3e07",
+    "prompt_sha256": "0d73b0d8a19e1e401990889a892d02020ca744c04bc4ab1a83df176709ade6c4",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e6-c396-7d10-98d7-c66472927977",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "Subdomain row `blbqD` and `SpinOneNearestNeighbor.blbqD`",
+          "evidence": "Both require real x and y with K = diag(x,x,x,y,y/3,y,y,y) and all potential coefficients except the fifth zero. Taking x = y = 0 admits the pure single-site limit."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, size statement; `registered_sizes`",
+          "evidence": "The specification admits every allowed chain length for both boundaries, and `registered_sizes` is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for `blbqD`; definitions of `blbqExchange` and `onlyV5`",
+          "evidence": "`blbqExchange` places y/3 in the fifth diagonal slot. `onlyV5` requires v i = 0 whenever i ≠ 4, leaving Lean index 4 unrestricted."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAED47Qp/8nuGiNlGWBgD9o7+iwm8REuY74TkAW\n6vSpRtH0bMeTtJdzOQwE490SUoZ+sdmf6j9ju6QvazMGq1ZqIK\n-----END SSH SIGNATURE-----\n"
+}

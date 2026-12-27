@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "11a31d0f539080341d7288cb38f8c1d9b9956b81b70ab4e4010654e5f65c6a42",
+    "prompt_sha256": "0aefe7eb326c837e7d02461ef08f92564bcf72f5627bba9822b85d5873fa215e",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e7-d145-7470-899d-bc5c7d0d8749",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "heisenberg row and blbqExchange definition",
+          "evidence": "Substituting 1 and 0 gives diag(1,1,1,0,0,0,0,0). The predicate admits exactly its nonzero real multiples with v = 0, including both signs of exchange."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "“All rows apply to every allowed size of both boundaries.” The null registration admits every model chain length."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes, heisenberg row; SpinOneNearestNeighbor.heisenberg",
+          "evidence": "The definition explicitly requires a real t with t ≠ 0, K = t • blbqExchange 1 0, and v = 0, exactly as the note states."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEA+vNNWABCWN531fMedP7aTdJoXVRQUXgDEXp\nYrh9XRiloRfvM+jc/cgRIx0pazvVMGwnmbYa3W53vPra7HcVwP\n-----END SSH SIGNATURE-----\n"
+}

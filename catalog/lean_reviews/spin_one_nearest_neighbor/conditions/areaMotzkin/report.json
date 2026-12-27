@@ -1,0 +1,119 @@
+{
+  "payload": {
+    "format": "lean-condition-v3",
+    "reviewer_model": "gpt-6.2-astra",
+    "target": "spin_one_nearest_neighbor",
+    "condition": "areaMotzkin",
+    "declaration": "SpinOneNearestNeighbor.areaMotzkin",
+    "policy": {
+      "tasks/catalog_paths.py": "64b085e628278951c3421c785ce9fbd49bbeab0616721694e64a8e53d1388782",
+      "tasks/lean_review/Inspect.lean": "a46114438e56518ff39da06d4477b73242d7bb21290d40383334a83e09f745a3",
+      "tasks/lean_review/checks.py": "1cc8aff024d2c11f37e43bb60e42e10ca0621a4782136a050a64bd6189cc49c9",
+      "tasks/lean_review/condition-reference.md": "43aa08418eea9a2fed98905cd3a1a366707b2c422ba9d1cb8d015a8c3c9a88d9",
+      "tasks/lean_review/condition-reveal.md": "ce5007bae93641b164ab787be7fa8974dd2ad1443bf87943aa3431a3ddec94ce",
+      "tasks/lean_review/conditions.py": "f0c28dc62b8a9a1ae6639a8afc7f2eb72a915413de87c16dbbbed01032094ce5",
+      "tasks/lean_review/evidence.py": "166c03e841e3e62cfc530da22cae410e74b6e2587d56001a2c6c7ecbb39b3c2c",
+      "tasks/lean_review/packet.py": "c8ead5e59ec21ccecb9b9bf8daded138c07e719b09288924eceddf369cda371a",
+      "tasks/lean_review/physical.py": "11a0633bd7508ded5b2d726c4e8839e4179d5af05eb8c4ab2231b01a0d3c1e42",
+      "tasks/lean_review/pipeline.py": "ec6daa547c19a280664fb90b796065353632b78c57383f3fcb74f2319f119648",
+      "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
+      "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
+      "tasks/lean_review/targets/spin_half/spin_one_nearest_neighbor/conditions/areaMotzkin.lean": "6800f6df9f1037d0483a55da4fa514ed1a2f06dc782edb75d042b544f268add8",
+      "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
+      "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
+      "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
+      "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
+    },
+    "stages": {
+      "reference": "b2b7104e62c2f8e78a8108023c78478e7da74d6dff4e5b9a8e630228a0e4fe70",
+      "definition": "935e0be7e6c0ad25a5a78fa766d4d3e992bcda0f47205795228950406a812a4d",
+      "reveal": "9e58faa9c3eafdcdc8edf68b3429df6563ab2b0686d999d48bbc48ead1a024f7"
+    },
+    "result": {
+      "binding": {
+        "sections": {
+          "Parameters and subdomains": "10d5bf43e2bd9ca9d3c1d3864c7521664d16cc38e0d49c5d64591f072e5b3a0b",
+          "Subdomain": "283759efa31b7e0c4bf35a159e0b73bf0c2baf86a959b3c0d73df3c3c0507ebf",
+          "Lean notes": "5b6d70140acfbb2e19424facbfbae8cc5a8b611d459c3d425cf74134443e23df"
+        },
+        "catalogs": {
+          "catalog/sites.md": {
+            "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+          },
+          "catalog/boundaries.md": {
+            "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+          }
+        },
+        "registration": {
+          "id": "SpinOneNearestNeighbor",
+          "module": "Lean4QIntegrability.Models.SpinOneNearestNeighbor.Conditions",
+          "system": "ChainFamily",
+          "condition": "areaMotzkin",
+          "sizes": null,
+          "roots": [
+            "Lean4QIntegrability.SpinOneNearestNeighbor.areaMotzkin"
+          ]
+        },
+        "fields": {
+          "K": "K",
+          "v": "v"
+        },
+        "constants": {
+          "Lean4QIntegrability.Auxiliary.proof_898e0c3b40c00eb2": "401e05917c69a0def1e42192f310c20b94190462782bc95ca350b75bfead3918",
+          "Lean4QIntegrability.Auxiliary.proof_f3747d23194bae37": "204c7ca3115decd35e3e862a9fd73b5e61cc5ac84ec76fbf3f53d4206fad28bf",
+          "Lean4QIntegrability.Auxiliary.proof_f5b04a876c687028": "2ffa37498a493a3457b4c11da8df5ff12ca0513075a808c64e29f7aebe19e803",
+          "Lean4QIntegrability.Auxiliary.proof_fc33ca6ea1bec656": "97b2352ce07bb2c6fd18f66e331ffe5be0f1ef6cb235a876ca3c4275759862c0",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters": "90e68ef7261fa2d7ab6da4b0badd093fe8904885ef49086d1ebc09076a073001",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.K": "02f690ceb18d455b8d0747cc1c30e70ea59f9f6a56d232e1be92ebbcd724112c",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.mk": "e88564393d04bbe46b95f93707e790431c6f779cb4e96876228855a3e432c9e7",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.v": "1dd6c7e70e86627ee057da9dee0a4e97ffe7b2517995ec3ac8d0cab5451f5c6b",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.areaMotzkin": "1372634c6d5f95addc333f16fe34d9f2c5744367f5ccc97fcd1dc1fa9db1d6f4",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.diagonalField": "24f03a518e2a8abd61b39b37c026eda1b988bb963ee47c96c3978d4e0d5cef5a",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.orientedBlocks": "193382e073eb3ba92e43c0d828eb6f638c227aca05a8209215c9f41af4b5d36b",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.realBlocks": "7979b05a9a5a9a82b954b2ae3903fd1c920f882be46397ec8a3249fe9eda648f"
+        },
+        "files": {
+          "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+          "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+        }
+      },
+      "kernel": {
+        "reference": "fun (p : Parameters) => ∃ t : ℝ, t ≠ 0 ∧ (∀ i j : Fin 8, p.K i j = (if (i = 0 ∧ j = 0) ∨ (i = 1 ∧ j = 1) then -3 * t / 4 else if (i = 6 ∧ j = 6) ∨ (i = 7 ∧ j = 7) then -t / 4 else if (i = 0 ∧ j = 7) ∨ (i = 1 ∧ j = 6) then t / 4 else if (i = 7 ∧ j = 0) ∨ (i = 6 ∧ j = 1) then -t / 4 else if i = 2 ∧ j = 2 then -1 / 4 else if i = 2 ∧ j = 4 then (2 * t^2 - 1) / 12 else if i = 4 ∧ j = 2 then -(2 * t^2 - 1) / 12 else if i = 4 ∧ j = 4 then -1 / 12 else 0)) ∧ (∀ i : Fin 8, p.v i = (if i = 4 then -(t^2) / 3 else 0))",
+        "sizes": {
+          "reference": null,
+          "registered": null,
+          "proved": false
+        },
+        "axioms": {
+          "equivalent": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      },
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "areaMotzkin row and SpinOneNearestNeighbor.areaMotzkin",
+          "evidence": "The kernel proved equivalence to the reference, which uses one nonzero real t for all listed coefficients, preserves the oriented signs, and sets every unlisted entry to zero. Parameters.mk accepts every real 8×8 matrix and real 8-vector."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification says “All rows apply to every allowed size of both boundaries.” The null registration admits every model chain length."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "areaMotzkin Lean notes; orientedBlocks, realBlocks, and diagonalField",
+          "evidence": "For the nonzero witness t, orientedBlocks passes t/4 and (2t²−1)/12 to realBlocks at one-based positions (1,8) and (3,5), respectively. diagonalField places its second argument, −t²/3, in the fifth entry."
+        }
+      }
+    },
+    "verdict": {
+      "decision": "pass",
+      "findings": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAueFlHFFIqbsmZmmYLzUu/QNH8/x4GDGN++R\nWXAcVV0DSU/69pOD5S9b7EmHt5WMOkF/PqzwdbT4nCQwyE5HMI\n-----END SSH SIGNATURE-----\n"
+}

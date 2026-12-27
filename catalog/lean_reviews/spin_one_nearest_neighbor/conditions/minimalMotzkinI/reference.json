@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "41a4c3e7161997953b70fd109a366e2d965cc9c1f8d43d89153f2dfb18f9a128",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3ea-c80a-7e12-8ee9-00b622678286",
+    "answer": {
+      "reference": "fun (p : Parameters) => (∀ i j : Fin 8, p.K i j = (if ((i = 0 ∨ i = 7) ∧ (j = 0 ∨ j = 7)) ∨ ((i = 1 ∨ i = 6) ∧ (j = 1 ∨ j = 6)) then -1 / 4 else if (i = 2 ∧ j = 4) ∨ (i = 4 ∧ j = 2) then -1 / 6 else if i = 4 ∧ j = 4 then -1 / 9 else 0)) ∧ (∀ i : Fin 8, p.v i = (if i = 2 then 1 / 3 else if i = 4 then -1 / 9 else 0))",
+      "sizes": null,
+      "rationale": "Subtracting one from each specification index gives the Lean indices. The two blocks on {0, 7} and {1, 6} account for all eight bonds with coefficient −1/4. The remaining branches assign the other listed coefficients, and the zero defaults enforce “All unlisted entries of K,v vanish.” The null sizes value reflects “All rows apply to every allowed size of both boundaries.”"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBfn8HwpW3D8tJtvlGg+l979+GxLCA/v4DTD/\nRjKdgzzM1P+D72EDPhTxdjgYhsUsDxE3YnvuocXoJcorbVlHYI\n-----END SSH SIGNATURE-----\n"
+}

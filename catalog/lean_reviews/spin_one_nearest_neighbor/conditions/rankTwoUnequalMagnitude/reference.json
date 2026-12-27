@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "d1ee371130db6792846a4aa5c09048a5b5d469a829689a5bfa1ab60b6a67ae99",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3eb-df65-7c23-b5eb-06d95a42aca5",
+    "answer": {
+      "reference": "fun (p : Parameters) => (∀ i j : Fin 8, p.K i j = p.K j i) ∧ (∀ i j : Fin 8, (3 ≤ i.val ∨ 3 ≤ j.val) → p.K i j = 0) ∧ (let a := p.K 0 0; let b := p.K 0 1; let c := p.K 0 2; let d := p.K 1 1; let e := p.K 1 2; let f := p.K 2 2; let t := a + d + f; let s := a*d + a*f + d*f - b^2 - c^2 - e^2; a*d*f + 2*b*c*e - a*e^2 - d*c^2 - f*b^2 = 0 ∧ s ≠ 0 ∧ t ≠ 0 ∧ t^2 ≠ 4*s)",
+      "sizes": null,
+      "rationale": "Symmetry and zero entries outside the leading 3×3 block express B. For this real symmetric block, a zero determinant and a nonzero sum s of principal 2×2 minors give exactly rank two. The two nonzero eigenvalues then have sum t and product s. The condition t ≠ 0 excludes opposite eigenvalues, and t² ≠ 4s excludes equal eigenvalues. Together these give unequal squared magnitudes. The row leaves v unrestricted, and “every allowed size of both boundaries” gives null sizes."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAED9DxkqpoYrMI5aQq5ltN57yBA9cmaUMYrALG\n43hOLzf/nSBtl2dWqIpblw4W/ElKDVmHQzL6nZjJCTkbsqOHID\n-----END SSH SIGNATURE-----\n"
+}

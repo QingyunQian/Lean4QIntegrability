@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "4f7913dec03f1d422605874ce5447c4949e3f6893ff04daa2dfdc1f70376a91d",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e9-3e8f-7830-8c84-0b5f56455469",
+    "answer": {
+      "reference": "fun (p : Parameters) => p.K 2 2 ≠ 0 ∧ p.K 0 0 = p.K 1 1 ∧ p.K 0 1 = -(p.K 1 0) ∧ (p.K 0 0 ≠ 0 ∨ p.K 0 1 ≠ 0) ∧ p.K 7 7 = p.K 6 6 ∧ p.K 7 6 = -(p.K 6 7) ∧ (p.K 7 7 ≠ 0 ∨ p.K 7 6 ≠ 0) ∧ p.K 3 3 = p.K 5 5 ∧ p.K 3 5 = -(p.K 5 3) ∧ (p.K 3 3 ≠ 0 ∨ p.K 3 5 ≠ 0) ∧ (∀ i : Fin 8, i ≠ 4 → p.v i = 0) ∧ (∀ i j : Fin 8, ¬ (((i = 0 ∨ i = 1) ∧ (j = 0 ∨ j = 1)) ∨ (i = 2 ∧ j = 2) ∨ ((i = 6 ∨ i = 7) ∧ (j = 6 ∨ j = 7)) ∨ ((i = 3 ∨ i = 5) ∧ (j = 3 ∨ j = 5))) → p.K i j = 0)",
+      "sizes": null,
+      "rationale": "Subtracting one from each specification index gives the Fin 8 indices. Each pair equality gives two scalar equalities, and each pair differs from (0,0) when at least one component is nonzero. The final quantifier enforces “All unlisted entries of K vanish.” The null sizes value renders “All rows apply to every allowed size of both boundaries.”"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECtcejZts9oS+H6FchObSd/cF0fWsCynN5Cp6\ne3oZLOdzrOc6SeiAxNhFBkjcz/4Q9cg3/RlSBxb0ody75fOQwL\n-----END SSH SIGNATURE-----\n"
+}

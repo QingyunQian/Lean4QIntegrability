@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "d1d9db249d469ebea7a320867685ed2858ac2104ef4e268c6ea93864596b23b2",
+    "prompt_sha256": "4bcbe407a5f3116429bd789acaff54adb94a9a90d11ec44547d40dc44ed89ecd",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e8-8189-7ad3-9e59-92776cdacd24",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "axialReal row and SpinOneNearestNeighbor.axialReal",
+          "evidence": "The kernel proved equivalence to the reference requiring K = diag(b,b,a,e/2,c,e/2,d,d) for real a,b,c,d,e and v to vanish outside its fifth coordinate. Parameters.mk accepts any real 8×8 matrix and real 8-vector."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, registered_sizes",
+          "evidence": "The specification says “All rows apply to every allowed size of both boundaries.” The null registration admits every model size."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for axialReal, axialExchange and onlyV5",
+          "evidence": "Counting from one, axialExchange repeats b at (1,2), d at (7,8), and e/2 at (4,6) along the diagonal, with a at 3 and c at 5. axialReal requires onlyV5, which leaves zero-based index 4 free and forces every other potential entry to zero."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBgnK1F34fGTnMLRVMnE65fQc8l2XEfQYHnMB\nQMo0Ln6mq6roKjxtyvtLSREEsXam3aY5N613LtoBQPHuoUv3IA\n-----END SSH SIGNATURE-----\n"
+}

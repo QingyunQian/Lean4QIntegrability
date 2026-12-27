@@ -1,6 +1,6 @@
 name: merge-gate
 
-# Recompute the gate on either workflow. A title edit only runs pr, so use the
+# Recompute the gate on either workflow. A text edit only runs pr-format, so use the
 # latest status record on the same head. The gate also updates the labels and
 # the review comment. See tasks/merge_status.py.
 #

@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "86ae6b79d750a1974a022ed6f5e766f97fc3565f5de6dae2abd33cc92ee9c502",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e6-c37b-7031-a8d9-02f8a4861cc8",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ x y : ℝ, (∀ i j : Fin 8, p.K i j = (if i = j then (if i < 3 then x else if i = 4 then y / 3 else y) else 0)) ∧ (∀ i : Fin 8, p.v i = 0)",
+      "sizes": null,
+      "rationale": "With zero-based indexing, diagonal entries 0–2 equal x, entry 4 equals y/3, and the other diagonal entries equal y. All off-diagonal entries and all components of v vanish. The specification says “All rows apply to every allowed size of both boundaries,” so sizes is null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDfioe5LbuEWxUzxImRXyjpU0/aPdh16aJAI5\n004bhHZJxvZ+hBXdDOJIJlqxwFQxHoJiSmCpQOrZf73isRk7IA\n-----END SSH SIGNATURE-----\n"
+}

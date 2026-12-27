@@ -9,6 +9,7 @@ they hold whichever entries are registered.
 import contextlib
 import io
 import json
+import os
 import subprocess
 import sys
 import unittest
@@ -19,6 +20,7 @@ from unittest.mock import patch
 import lean_review_versions
 import replay_changed_reviews
 import test_lean_review_approvals as approvals
+import test_lean_review_versions as versions
 from replay_changed_reviews import EVERY, Scope, reviewed_sections
 from review_sections import section_digests
 from test_lean_review_sections import CRITERION_DOC, MODEL_DOC
@@ -461,6 +463,78 @@ class LedgerTests(approvals.ApprovalFixture):
         save(entry, original)
         (self.folder(approvals.NONZERO) / "human.json").unlink()
         self.assertTrue(change().everything)
+
+
+class PendingReportTests(approvals.ApprovalFixture):
+    """Exercise the archive check followed by the PR replay on a new registration."""
+
+    def setUp(self):
+        super().setUp()
+        self.work = self.root / REPORTS
+        self.enterContext(patch.object(versions, "ROOT", self.root))
+        self.enterContext(patch.dict(os.environ, GITHUB_EVENT_NAME="pull_request"))
+        self.keys = self.enterContext(patch.object(versions.trusted_keys, "load", return_value={}))
+        self.found = scope(
+            {"catalog/models/demo_chain.toml": "M"},
+            work=self.work,
+            registrations=[PERIODIC, NONZERO, ("demo_chain", None, "positive")],
+        )
+        self.plan = self.enterContext(
+            patch.object(replay_changed_reviews, "plan", return_value=(self.found, None))
+        )
+
+    def test_unissued_boundary_and_partly_signed_subdomain_wait_at_the_gate(self):
+        # As in PR #418, the reference and definition are signed, the reveal
+        # and final report have not been issued yet.
+        self.issue(*approvals.NONZERO)
+        folder = self.folder(approvals.NONZERO)
+        for stage in ("reveal.json", "report.json"):
+            (folder / stage).unlink()
+        archive = versions.ArchivedReplayTests()
+        archive.test_every_published_report_replays_under_the_rules_it_was_signed_with()
+        archive.test_subdomain_receipts_remain_in_full_replay_after_a_boundary_is_archived()
+        self.keys.assert_called_once_with(base="HEAD^1")
+        self.plan.assert_called_once_with("HEAD^1")
+        waiting = []
+        with (
+            patch.object(replay_changed_reviews, "missing_receipt", return_value=None),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            self.assertEqual(replay_changed_reviews.replay(self.found, waiting=waiting), 0)
+        self.assertEqual(
+            waiting,
+            [
+                {"item": "demo_chain/periodic", "reason": "unsigned"},
+                {"item": "demo_chain/conditions/nonzero", "reason": "unsigned"},
+                {"item": "demo_chain/conditions/positive", "reason": "unsigned"},
+            ],
+        )
+
+    def test_only_an_absent_report_due_for_pr_replay_may_wait(self):
+        for event in ("push", "schedule", "workflow_dispatch", ""):
+            with (
+                self.subTest(event=event),
+                patch.dict(os.environ, GITHUB_EVENT_NAME=event),
+                self.assertRaisesRegex(AssertionError, "no signed report"),
+            ):
+                versions.ArchivedReplayTests().report_path(*NONZERO)
+        self.plan.assert_not_called()
+        removed = REPORTS + "/demo_chain/conditions/nonzero/report.json"
+        for planned in ((scope({}), None), (scope({removed: "D"}), None), (None, "no plan")):
+            self.plan.return_value = planned
+            with (
+                self.subTest(planned=planned),
+                self.assertRaisesRegex(AssertionError, "no signed report"),
+            ):
+                versions.ArchivedReplayTests().report_path(*NONZERO)
+        # Existing files always reach the archive test's parser.
+        self.plan.return_value = (self.found, None)
+        report = self.folder(approvals.NONZERO) / "report.json"
+        report.parent.mkdir(parents=True)
+        report.write_text("{")
+        archive = versions.ArchivedReplayTests()
+        with self.assertRaises(json.JSONDecodeError):
+            archive.test_subdomain_receipts_remain_in_full_replay_after_a_boundary_is_archived()
 
 
 class ReplayTests(unittest.TestCase):

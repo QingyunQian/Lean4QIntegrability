@@ -73,3 +73,171 @@ zh = "36757106d1d36ef3b524b88d7abba280c0b64017b064e0bf2159732eb333f70e"
 ["SpinOneNearestNeighbor/periodic/rankOneNoCommonProjector/ParametrizedReshetikhinCondition/summary"]
 en = "2290d56b046b0ac134da24f66deffcac5213738443225001f0bc63be45a3ef2e"
 zh = "1f9b7510181716c35ef7a85f9280db6d2570c97b693690eef7232b3146f083c1"
+
+["SpinOneNearestNeighbor/periodic/classicalDiagonal/LocalConservedQuantityHierarchy/summary"]
+en = "9f3266875d6e252a8542b2d89b2694a047561297a30bebe472d241a1e39b73a6"
+zh = "e68b98d84e05e2524abc6d7c7a0b2f1b7794804255d3934d256de7c1e89cdc8c"
+
+["SpinOneNearestNeighbor/periodic/minimalMotzkinI/LocalConservedQuantityHierarchy/summary"]
+en = "4c1accdf68c77ea8a1e0c320b6ff7cc5321509dff632bb6be79d6dd78722b956"
+zh = "cdc8301dfe31de859bb511027851f24813a551fefe74a550eb3074d25c2c8648"
+
+["SpinOneNearestNeighbor/periodic/minimalMotzkinII/LocalConservedQuantityHierarchy/summary"]
+en = "16b746b0299f93c4f8b6b7d40aa349fe211527fcd98a2e64807e750f03bf8175"
+zh = "2d9dadc536bcfd459ec8e17a22b9cde3daa3a26bfae3ba584dcc44af1c168ae7"
+
+["SpinOneNearestNeighbor/openFree/classicalDiagonal/LocalConservedQuantityHierarchy/summary"]
+en = "9f3266875d6e252a8542b2d89b2694a047561297a30bebe472d241a1e39b73a6"
+zh = "e68b98d84e05e2524abc6d7c7a0b2f1b7794804255d3934d256de7c1e89cdc8c"
+
+["SpinOneNearestNeighbor/openFree/minimalMotzkinI/LocalConservedQuantityHierarchy/summary"]
+en = "4c1accdf68c77ea8a1e0c320b6ff7cc5321509dff632bb6be79d6dd78722b956"
+zh = "cdc8301dfe31de859bb511027851f24813a551fefe74a550eb3074d25c2c8648"
+
+["SpinOneNearestNeighbor/openFree/minimalMotzkinII/LocalConservedQuantityHierarchy/summary"]
+en = "16b746b0299f93c4f8b6b7d40aa349fe211527fcd98a2e64807e750f03bf8175"
+zh = "2d9dadc536bcfd459ec8e17a22b9cde3daa3a26bfae3ba584dcc44af1c168ae7"
+
+["SpinOneNearestNeighbor/periodic/classicalDiagonal/ReshetikhinCondition/summary"]
+en = "ce955e4992d8b2969df281747d4e407dfd62d75817231630cb1aa01378133b50"
+zh = "2d8fc00cc81fc96e1c42d3e3f55896f69a5ef63cf8f90f3fc3fc254f8e487148"
+
+["SpinOneNearestNeighbor/periodic/kitaevD/HokkyoNonintegrability/summary"]
+en = "70a4a49bd5b873936a7b2d3642275c157a2a154912e6d9720d744a60549bf49d"
+zh = "cdbd132d048cc2abda6b7de07ecc8c140ec344b11ed3617035cd9b4810239a0b"
+
+["SpinOneNearestNeighbor/periodic/blbqDNegative/NoHigherLocalCharges/summary"]
+en = "2ef402b71e5913dac9ea005144e19da3ec28148169db8bd2e595d63ff93b6ff1"
+zh = "de854bb2b5cfc35396c10b07054de181172cd3fd8ca1c31144baac5cf95df392"
+
+["SpinOneNearestNeighbor/periodic/blbqDNegative/NoHigherLocalCharges/locator"]
+en = "3625ec53deb25919315cbb37fee221bb689867324b7b0eedae96b745cafc4a9e"
+zh = "479a6cc5f13578bf3e3a187994d3d6b9e0602375ef0abf54130ffb8290d5abb3"
+
+["SpinOneNearestNeighbor/periodic/uls/ReshetikhinCondition/summary"]
+en = "7400c9ad8e657a402d76183fa7668f86eb228e00edf029970f5e88f4d1817054"
+zh = "71ba2c30ae54e5a707a0723b2f7724822837d0655e4800069f28e98c2ee1ae75"
+
+["SpinOneNearestNeighbor/periodic/tb/ReshetikhinCondition/summary"]
+en = "b20807b118a2bcba0f1a0c0feda008f79bf6618fcd218319a944ed77e73a3d3e"
+zh = "c82cf20c3d946764a98cca3b4ff5628c65d2b2eb71fdb940aeb39da38c1d9a82"
+
+["SpinOneNearestNeighbor/periodic/pureBiquadratic/ReshetikhinCondition/summary"]
+en = "eb2ae0f4b952598fb07990a872b184049394b310ca3e7740b88f093974385c19"
+zh = "c275dc6f32f0dae8b94141000674dca253064e7cf60a6bd0c71d3e778da4f363"
+
+["SpinOneNearestNeighbor/periodic/ulsDiagonal/GeneralizedReshetikhinCondition/summary"]
+en = "66875032430eac075e3a0fac07b94da4698e4cc4e7c137e47a4e74a2ba330ba4"
+zh = "c06b948fb66e1258681d6ce48179be2a002aed221ce05ce12fb9a84c1e3386bf"
+
+["SpinOneNearestNeighbor/periodic/hyc2/ReshetikhinCondition/summary"]
+en = "4fafb65c1bbd542e12c08e6c5ffffb3e365780514563d2a51c361fbacfc25dc2"
+zh = "e50d9c00210b294c0ccf0fd24ef321a4169c05878dde6a61fb2b29136acda19a"
+
+["SpinOneNearestNeighbor/periodic/hyc3/ReshetikhinCondition/summary"]
+en = "3505e017fe59f9eef0dcf13d4e04843312f8b06c8945a6650f089a1ab2a60242"
+zh = "25a8b59970ec6d137bb622898790ac3aa0af8d2cebd5a3e27b1c1f5546a1c775"
+
+["SpinOneNearestNeighbor/periodic/hyc4/ReshetikhinCondition/summary"]
+en = "b9b10509206277d55eb73730f83fc49942ea5a1f46793b2aab6dfe2007b7be7f"
+zh = "ebdfefd11493b12cbd2b07c282d5621550c511eb47f63c229658037b18a1dabf"
+
+["SpinOneNearestNeighbor/periodic/hyc5/ReshetikhinCondition/summary"]
+en = "d0d98443dc67bb787dbc38e144836c0954f3640eb52ffbea4d8be9751e7dbecc"
+zh = "9a4cc51483bee22450bdb964acddbaa0bac26215a73eaddd252c641c17007b13"
+
+["SpinOneNearestNeighbor/periodic/hyc6/ReshetikhinCondition/summary"]
+en = "149497ec6688240b90e8128246f3849e6f5bda412e5ac1aa75dc3fc28369475a"
+zh = "89f01a7d48390534c7ab1ff35212397c1d0151588b2be99dae01efe6ec55b069"
+
+["SpinOneNearestNeighbor/periodic/zf/ReshetikhinCondition/summary"]
+en = "01afa073d5a64df1d8922f3fa78f670bfe3e2dc9ca45feff5c0a8c011e447b3b"
+zh = "9cf703d2dc318efa754f49b2da25a56206577ad4fa011ce4b4ce6d71317c8fbf"
+
+["SpinOneNearestNeighbor/periodic/xxc/ReshetikhinCondition/summary"]
+en = "6aa42c6143cc15b0579c3226dc23ac25d63d404ea87afd2c8d5fc61fcc01f099"
+zh = "3ac82c804aea935aae015fd37d583532c3d537e19d5d36efddeda6bdd4d34865"
+
+["SpinOneNearestNeighbor/periodic/perkSchultz/ReshetikhinCondition/summary"]
+en = "e4f60204150cec405c3401396876e0895abbcb7721eeada33fb03d26ee91da20"
+zh = "5aedeb3f6ce5bd7e8511921ea5f5095584c78ae3c304101fa9fc09778fa17a99"
+
+["SpinOneNearestNeighbor/periodic/tlQ/ReshetikhinCondition/summary"]
+en = "f66762743fa80d2028348e39579fb4d59f6bca4953571eff1f341d3335f18c7e"
+zh = "d95feeca286b5183fa9db35fc7732080f006dd89b9c435bd147a8db838f45e45"
+
+["SpinOneNearestNeighbor/periodic/potts/ReshetikhinCondition/summary"]
+en = "03b875835d8006864feaedfcee7c5f507a9b2ae709b122484081d02ec4de5bbb"
+zh = "a5b4742fb44e1921da10b3c50f3e8d1a63d4e3f41593f872d3309d8084fdca22"
+
+["SpinOneNearestNeighbor/periodic/chiralPotts/GeneralizedReshetikhinCondition/summary"]
+en = "6e6a390b708d23b9e113511bc3c3e6e499fda754cb3e6fa274fbdc45e00443fb"
+zh = "d8b8fc2e5ace0512f3324008717ad9576b2f0b6f5f8c0445bea04fe2a44a2c84"
+
+["SpinOneNearestNeighbor/periodic/chiralPotts/HokkyoNonintegrability/summary"]
+en = "e17bed7300c3bce899134a4d5d4fc39266e8d48a58d3a8ddc8c4913c79d4707b"
+zh = "4092293f11a8d67273f2371ac1390b2c00b0038bbc2f4b369f4747f4dd2b212a"
+
+["SpinOneNearestNeighbor/periodic/sw1/HokkyoNonintegrability/summary"]
+en = "a05d5a820fbc5604ab16814ff60a07dfb78f383d7d6657b3c1e752a8df302ede"
+zh = "b0eb5ac539c0967b51287e257602d32fc67820b56564c9359c7fb43687fed75f"
+
+["SpinOneNearestNeighbor/periodic/sw1/HokkyoNonintegrability/locator"]
+en = "a986d8eec35901c15ab99f1634fb3f91f1804ffdf208baeb930d6332ce8fb6aa"
+zh = "a150b8027010a61aae0e808cfc5b06ef1505bb71acb79d9b61ab963aba84fb9d"
+
+["SpinOneNearestNeighbor/periodic/sw2/HokkyoNonintegrability/summary"]
+en = "1b973f3146d903f62f6fb9657abdb1f1bc259d6ec1f269158db203b7afb6395d"
+zh = "1a3fa15ff4bcc18b1c1584aeb870730e0b2bf5cd3164d51cf22f8ab9e2f4d817"
+
+["SpinOneNearestNeighbor/periodic/sw2/HokkyoNonintegrability/locator"]
+en = "b879bb6bf5d7c23986aab99b4f0d04ab7ae43040aff68ecc636c4a51f61f3dbb"
+zh = "4ac36c14627d91c0058d4c95543026824f1b76c92407b32212008c42af9f31af"
+
+["SpinOneNearestNeighbor/periodic/sw3/HokkyoNonintegrability/summary"]
+en = "cd3eee4c45a367a42ac63deb7279e8e5212b7aec1e69fb1c7bf3dcf91ced91fd"
+zh = "5f527017b4493dce1f2801954da17e07e4e2a1ec48293ed36d0e10b86c86857e"
+
+["SpinOneNearestNeighbor/periodic/sw3/HokkyoNonintegrability/locator"]
+en = "20b67e991a55026c438d386909da6a7e5c6ce372c619c67c31c26aee7b5470bd"
+zh = "ec31db5359446c7ba1499182313ab850e3400e7916437f0386cafe8ad60ce1b8"
+
+["SpinOneNearestNeighbor/periodic/sw4/HokkyoNonintegrability/summary"]
+en = "d514d20c4586eac4deeb4547153f55b76040540ab91fd7f83d6e699705c5d7b1"
+zh = "e50b9f86ffafac08419d26fc7c3831075ac69c06b7504b8316f328fedc360807"
+
+["SpinOneNearestNeighbor/periodic/sw4/HokkyoNonintegrability/locator"]
+en = "a986d8eec35901c15ab99f1634fb3f91f1804ffdf208baeb930d6332ce8fb6aa"
+zh = "a150b8027010a61aae0e808cfc5b06ef1505bb71acb79d9b61ab963aba84fb9d"
+
+["SpinOneNearestNeighbor/periodic/sw5/HokkyoNonintegrability/summary"]
+en = "1cb31a75a1fc71ef6a40be9f9f8461f42f576e120db3f6c1a7d6f8a3d754b2d0"
+zh = "59cd498488de50327a5d3292df33ed57a6a24075c21f4830b4f0691b75f9d4c4"
+
+["SpinOneNearestNeighbor/periodic/sw5/HokkyoNonintegrability/locator"]
+en = "b879bb6bf5d7c23986aab99b4f0d04ab7ae43040aff68ecc636c4a51f61f3dbb"
+zh = "4ac36c14627d91c0058d4c95543026824f1b76c92407b32212008c42af9f31af"
+
+["SpinOneNearestNeighbor/periodic/sw6/HokkyoNonintegrability/summary"]
+en = "e076a518b3a6317a66160081cfba9c2492618a5f3eff8cddd21dd94534abe424"
+zh = "39277978122ce24e8d72554028da95efc048861dd7d4565a4ce95fa232a9ca9f"
+
+["SpinOneNearestNeighbor/periodic/sw6/HokkyoNonintegrability/locator"]
+en = "a986d8eec35901c15ab99f1634fb3f91f1804ffdf208baeb930d6332ce8fb6aa"
+zh = "a150b8027010a61aae0e808cfc5b06ef1505bb71acb79d9b61ab963aba84fb9d"
+
+["SpinOneNearestNeighbor/periodic/fullMotzkin/NoHigherLocalCharges/summary"]
+en = "29ae61532bb6f5b79213f831242a8475ac827ad2010ee79f203dcb6ad27e9ae9"
+zh = "059ac66d62c6ef796cab445d474571d6fe062b229a17995feaac459f8d03322a"
+
+["SpinOneNearestNeighbor/periodic/fullMotzkin/NoHigherLocalCharges/locator"]
+en = "e6ab7e933ccbd850ff3a3d54be80349b43afca2e3c4f1a7f99393091d4a9d823"
+zh = "cf94403b68739e997275d9e263867f2fc77a14be9236a95f23309cca5491ed86"
+
+["SpinOneNearestNeighbor/periodic/areaMotzkin/NoHigherLocalCharges/summary"]
+en = "ec7d47be2efe8a0df9a78e6db803093d40f3faef90cfd456a5a297f623f13cbb"
+zh = "1229ff23b7e4583e2ee37c00ef7f213506f6fc7bc306278e8a8b2209bcb9c1ed"
+
+["SpinOneNearestNeighbor/periodic/areaMotzkin/NoHigherLocalCharges/locator"]
+en = "d6b01d978ec89848f1979d9b2c89423d2ab3ba62c7a4e21fcf0ba354f26bdfff"
+zh = "4cc3b403a7f595800eb8c21a6406571a482c22dc3722ca6eac7da9edf6d84f9f"

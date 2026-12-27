@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "f759c4f4f851083fb7eb45f218c357a523758b65e9ca89dee001031c924546d4",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3eb-50ff-7041-b7bf-94d6150ce0ca",
+    "answer": {
+      "reference": "fun (p : Parameters) => p.K 2 2 * p.v 3 ≠ 0 ∧ (∀ i j : Fin 8, (i ≠ 2 ∨ j ≠ 2) → p.K i j = 0) ∧ (∀ i : Fin 8, i ≠ 3 → i ≠ 4 → p.v i = 0)",
+      "sizes": null,
+      "rationale": "With zero-based indices, K₃₃ is p.K 2 2, v₄ is p.v 3, and v₅ is p.v 4. The row requires K₃₃v₄ ≠ 0, permits any real v₅, and sets every unlisted entry to zero. The words “All rows apply to every allowed size of both boundaries” give sizes = null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAnkX0od+0CIJ2ZjfjhtyO8wVcEoEB3UvxQBK\ntu+l9d+TSaZcT++7Te+3n7PGm+x/woWLsglf1o0wwbP36vo4QH\n-----END SSH SIGNATURE-----\n"
+}

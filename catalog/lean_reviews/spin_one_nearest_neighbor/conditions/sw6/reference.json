@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "3b0d7f27548303b1402619b3517fd6436353652d929ebb082b019ea194532c8b",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e9-71d7-7661-9a9c-ab17d6db0182",
+    "answer": {
+      "reference": "fun (p : Parameters) => p.K 2 2 ≠ 0 ∧ p.K 0 0 = p.K 1 1 ∧ p.K 0 1 = -(p.K 1 0) ∧ (p.K 0 0 ≠ 0 ∨ p.K 0 1 ≠ 0) ∧ p.K 7 7 = p.K 6 6 ∧ p.K 7 6 = -(p.K 6 7) ∧ (p.K 7 7 ≠ 0 ∨ p.K 7 6 ≠ 0) ∧ (∀ i : Fin 8, i ≠ 4 → p.v i = 0) ∧ (∀ i j : Fin 8, ¬ ((i < 2 ∧ j < 2) ∨ (i = 2 ∧ j = 2) ∨ (6 ≤ i ∧ 6 ≤ j)) → p.K i j = 0)",
+      "sizes": null,
+      "rationale": "With zero-based indices, K₃₃ is p.K 2 2 and v₅ is p.v 4. Each ordered pair satisfies both component equalities and has at least one nonzero component. The two corner 2×2 blocks and K₃₃ contain all listed entries, so every other entry of K vanishes. The words “All rows apply to every allowed size of both boundaries” give sizes = null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDcwRueqJs5NNJvA164W0+nTCCI7Ib9MZdIoF\nCxoSBDhzIfdPjG3/XjA/OQ7bnw+zISURwCL+M8sPbWSmaa+0wC\n-----END SSH SIGNATURE-----\n"
+}

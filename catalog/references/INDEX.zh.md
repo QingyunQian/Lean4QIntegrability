@@ -75,6 +75,9 @@
 
 引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md)
 
+引用它的预期结果：
+- [`SpinOneNearestNeighbor` × `fullMotzkin` × `NoHigherLocalCharges`（`periodic`），定理 5](https://arxiv.org/pdf/2612.00796#page=7)
+
 ## Fendley 等 2004
 
 `Fendley2004` · Paul Fendley、K. Sengupta、Subir Sachdev. *Competing density-wave orders in a one-dimensional hard-boson model*. Physical Review B 69, 075106 (2004). · [doi:10.1103/PhysRevB.69.075106](https://doi.org/10.1103/PhysRevB.69.075106) · [arXiv:cond-mat/0309438](https://arxiv.org/abs/cond-mat/0309438)
@@ -147,6 +150,9 @@
 公式和定理的编号依据：arXiv v4。
 
 引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md)
+
+引用它的预期结果：
+- [`SpinOneNearestNeighbor` × `blbqDNegative` × `NoHigherLocalCharges`（`periodic`），定理 1](https://arxiv.org/pdf/2411.04945#page=3)
 
 ## Hokkyo 2026
 
@@ -299,6 +305,15 @@
 公式和定理的编号依据：arXiv v1。
 
 引用它的表述：[均匀最近邻自旋 1 链](../models/spin_one_nearest_neighbor.zh.md)
+
+引用它的预期结果：
+- [`SpinOneNearestNeighbor` × `sw1` × `HokkyoNonintegrability`（`periodic`），命题 2、第 IV–V 节和第 VI.A 节](https://arxiv.org/pdf/2608.17548#page=10)
+- [`SpinOneNearestNeighbor` × `sw2` × `HokkyoNonintegrability`（`periodic`），命题 2、第 IV–V 节和第 VI.B 节](https://arxiv.org/pdf/2608.17548#page=10)
+- [`SpinOneNearestNeighbor` × `sw3` × `HokkyoNonintegrability`（`periodic`），命题 2、第 IV–V 节和第 VI.C 节](https://arxiv.org/pdf/2608.17548#page=10)
+- [`SpinOneNearestNeighbor` × `sw4` × `HokkyoNonintegrability`（`periodic`），命题 2、第 IV–V 节和第 VI.A 节](https://arxiv.org/pdf/2608.17548#page=10)
+- [`SpinOneNearestNeighbor` × `sw5` × `HokkyoNonintegrability`（`periodic`），命题 2、第 IV–V 节和第 VI.B 节](https://arxiv.org/pdf/2608.17548#page=10)
+- [`SpinOneNearestNeighbor` × `sw6` × `HokkyoNonintegrability`（`periodic`），命题 2、第 IV–V 节和第 VI.A 节](https://arxiv.org/pdf/2608.17548#page=10)
+- [`SpinOneNearestNeighbor` × `areaMotzkin` × `NoHigherLocalCharges`（`periodic`），附录 C 式 (C1)–(C2) 及末段](https://arxiv.org/pdf/2608.17548#page=21)
 
 ## Shiraishi & Sanatani 2026
 

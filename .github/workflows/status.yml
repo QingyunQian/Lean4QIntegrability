@@ -1,6 +1,14 @@
 name: status
-# Check each PR commit and run again when marked ready, even if draft
-# deferral has since been disabled. A run started by hand checks everything.
+# A change of base needs a fresh test merge, even when the head did not move.
+# A title or body edit also sends "edited". It leaves an empty run in its own
+# concurrency group. merge_status.py ignores that run even while it is queued.
+# Prefix actual PR checks so a title cannot give them the name of an empty run.
+run-name: >-
+  ${{ github.event.action == 'edited' && !github.event.changes.base &&
+      format('PR text edit only (run {0})', github.run_id) || github.event.pull_request.number &&
+      format('PR #{0} {1}', github.event.pull_request.number, github.event.pull_request.title) || '' }}
+# Check each PR commit and run again when retargeted or marked ready, even if
+# draft deferral has since been disabled. A run started by hand checks everything.
 # Pushes to the default branch can share a replay.
 # The newest push replays the verification receipts and Lean reviews reached
 # since their respective successful ancestors. Each night everything is checked once
@@ -12,14 +20,17 @@ on:
   push:
     branches: [main]
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   workflow_dispatch:
   schedule:
     - cron: "0 2 * * *"
 # Cancel superseded PR runs. Give other events and manual re-runs their own
 # group so that a re-run of an old commit cannot cancel the latest PR checks.
 concurrency:
-  group: status-${{ github.event_name }}-${{ github.run_attempt == '1' && github.event.pull_request.number || github.run_id }}
+  group: >-
+    status-${{ github.event_name }}-${{ github.run_attempt == '1' &&
+    (github.event.action != 'edited' || !!github.event.changes.base) &&
+    github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == '1' }}
 # A pull request runs on GitHub's test merge. Its first parent, HEAD^1, is the commit of
 # the target branch that the merge was built on, and a change is measured from there.
@@ -48,6 +59,7 @@ jobs:
   # read has changed, none. Every other run needs all of them. Only an explicit
   # false from this job lets the gate accept a skipped Lean job.
   scope:
+    if: &check-content ${{ github.event.action != 'edited' || !!github.event.changes.base }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -112,6 +124,7 @@ jobs:
           python3 tasks/lean_build_scope.py "$base" "${read_by_lean[@]}" >> "$GITHUB_OUTPUT"
           plan "$base" "$GITHUB_OUTPUT"
   bilingual-docs:
+    if: *check-content
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -121,6 +134,7 @@ jobs:
       - run: python3 tasks/check_i18n.py
       - run: python3 -m unittest discover -s tasks -p test_i18n.py
   model-format:
+    if: *check-content
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -130,6 +144,7 @@ jobs:
       - run: python3 tasks/check_models.py
       - run: python3 -m unittest discover -s tasks -p test_check_models.py
   references:
+    if: *check-content
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -140,6 +155,7 @@ jobs:
       - run: python3 tasks/check_references.py
       - run: python3 -m unittest discover -s tasks -p test_check_references.py
   model-review:
+    if: *check-content
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -177,6 +193,7 @@ jobs:
           fi
           "${check[@]}"
   core-review:
+    if: *check-content
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -208,6 +225,7 @@ jobs:
           fi
           "${check[@]}"
   criterion-review:
+    if: *check-content
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -241,6 +259,7 @@ jobs:
             python3 tasks/review_criteria.py check --base "$BEFORE"
           fi
   admission-review:
+    if: *check-content
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -410,95 +429,11 @@ jobs:
     concurrency:
       group: status-core-${{ github.event_name == 'push' && github.run_attempt == '1' && github.ref || github.run_id }}
       queue: max
-    runs-on: ubuntu-latest
-    outputs:
-      deferred_to: ${{ steps.batch.outputs.by }}
-      receipt_status: ${{ steps.receipts.outputs.receipt_status }}
+    # The lock covers planning, every shard and the final coverage check.
     permissions:
       contents: read
       actions: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Check for a newer push before starting Lean
-        id: batch
-        if: github.event_name == 'push' && github.run_attempt == '1'
-        env:
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          next=$(python3 tasks/last_verified.py --defer-to core)
-          if [[ -n "$next" ]]; then
-            echo "by=$next" >> "$GITHUB_OUTPUT"
-            echo "core was deferred to $next. This job did not verify $GITHUB_SHA." | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
-      - uses: leanprover/lean-action@v1
-        if: steps.batch.outputs.by == ''
-        with:
-          build-args: "--wfail"
-      # The interface snapshot is current and the documentation cites existing Lean names.
-      - run: python3 tasks/check_core.py --check
-        if: steps.batch.outputs.by == ''
-      - name: Report Core changes and replay affected verification receipts
-        id: receipts
-        if: steps.batch.outputs.by == ''
-        env:
-          EVENT: ${{ github.event_name }}
-          # A manual rerun always executes the full selection, even if the
-          # original event described a draft that is now ready for review.
-          DRAFT_RECEIPTS: >-
-            ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == true &&
-                github.event.action != 'ready_for_review' && github.run_attempt == '1' &&
-                vars.CI_DRAFT_RECEIPTS == 'true' }}
-          BEFORE: ${{ github.event.before }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [[ "$EVENT" == "pull_request" ]]; then
-            base=$(git rev-parse HEAD^1)
-          elif [[ -z "$BEFORE" || "$BEFORE" =~ ^0+$ ]]; then
-            base=$(git merge-base HEAD "origin/$DEFAULT_BRANCH")
-          else
-            base="$BEFORE"
-          fi
-          python3 tasks/check_core.py --report "$base" >> "$GITHUB_STEP_SUMMARY"
-          # A pull request replays the receipts that its change reaches, among them
-          # each receipt it adds or edits. They matched on the commit it is measured
-          # from. A push to the default branch is measured from the newest commit where
-          # this job passed, see tasks/last_verified.py, and not from the commit before
-          # it: a receipt that failed there would be left out from then on. A run of a
-          # night or by hand replays every receipt, and so does a push that finds no
-          # such commit.
-          verified=""
-          if [[ "$EVENT" == "pull_request" ]]; then
-            verified="$base"
-          elif [[ "$EVENT" == "push" ]]; then
-            verified=$(python3 tasks/last_verified.py --event push --event schedule --event workflow_dispatch --job core)
-          fi
-          replay=(python3 tasks/check_core.py --receipts --receipt-report "$RUNNER_TEMP/receipt-replay.json")
-          if [[ -n "$verified" ]]; then
-            echo "The receipts matched at $verified; replaying what has changed since."
-            replay+=(--base "$verified")
-          fi
-          if [[ "$DRAFT_RECEIPTS" == "true" ]]; then
-            replay+=(--draft-receipts)
-          fi
-          "${replay[@]}"
-          if [[ "$EVENT" == "pull_request" ]]; then
-            jq -er '"receipt_status=" + .status' "$RUNNER_TEMP/receipt-replay.json" >> "$GITHUB_OUTPUT"
-          fi
-      - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() && steps.receipts.outcome != 'skipped' }}
-        # Upload failures do not change the outcome of the verification step.
-        continue-on-error: true
-        with:
-          name: receipt-replay-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/receipt-replay.json
+    uses: ./.github/workflows/core.yml
   knowledge:
     needs: [scope, bilingual-docs, model-format, references, model-review, core-review, criterion-review, admission-review, relations, status]
     if: ${{ success() && needs.scope.outputs.lean != 'false' }}
@@ -534,6 +469,7 @@ jobs:
           fi
           "${check[@]}"
   relations:
+    if: *check-content
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -563,6 +499,7 @@ jobs:
           fi
           "${check[@]}"
   status:
+    if: *check-content
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -578,6 +515,7 @@ jobs:
       - run: python3 tasks/generate.py --check
       - run: python3 -m unittest discover -s tasks -p test_check_core.py
       - run: python3 -m unittest discover -s tasks -p test_receipt_plan.py
+      - run: python3 -m unittest discover -s tasks -p test_receipt_shards.py
       - run: python3 tasks/check_core.py --check-receipt-metadata
       # The release inventory reads every target, proof and receipt of the real catalog.
       # Run it here so that a kind of target it cannot read fails before a release needs it.
@@ -609,6 +547,7 @@ jobs:
       - run: python3 -m unittest discover -s tasks -p test_criteria.py
       - run: python3 -m unittest discover -s tasks -p test_trusted_keys.py
   results-site:
+    if: *check-content
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -643,7 +582,7 @@ jobs:
   # not merge: the workflow `merge-gate` reads the record and sets the commit status
   # `merge-gate`, which is the one check for the default branch to require, to pending.
   checks:
-    if: ${{ always() }}
+    if: ${{ always() && (github.event.action != 'edited' || !!github.event.changes.base) }}
     needs: [scope, bilingual-docs, model-format, references, model-review, core-review, criterion-review, admission-review, lean, lean-review, core, knowledge, relations, status, results-site]
     runs-on: ubuntu-latest
     permissions:

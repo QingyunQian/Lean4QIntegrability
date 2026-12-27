@@ -1,0 +1,287 @@
+{
+  "payload": {
+    "stage": "quasilocal_hierarchy-audit",
+    "parent": "ea462b7f3eacdac3381a949ef8d15710871ddb1d37211cdd51d93b3a357f8970",
+    "prompt_sha256": "8cdee93a6d941d21680f9811168c08bb03caaa9f001103ae362b9ed7050c2fb8",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b48d-e0bf-71d2-9856-4efc16e7ea5a",
+    "answer": {
+      "checks": {
+        "applicable": {
+          "status": "match",
+          "location": "Scope 1–4; PhysicalChainFamily.mk; Applicable",
+          "evidence": "The family supplies positive sizes, one finite on-site dimension and J†J=I. Applicable tests unboundedness, Hermiticity at every allowed length, d≥2 and a nonempty physical basis at every allowed length.",
+          "left_to_right": "Index each physical orthonormal basis by configuration labels and retain the specified J in those coordinates. Nonzero dimension supplies a basis label.",
+          "right_to_left": "Read the four scope assumptions from the fields and conjuncts. The isometry bounds the physical dimension by d^L. No range bound enters applicability."
+        },
+        "property": {
+          "status": "match",
+          "location": "Criterion condition 1–3; Satisfies; Witness; Approximable",
+          "evidence": "One real subspace contains I and H, meets the real dimension bound, consists of pairwise commuting Hermitian matrices and obeys the bound for every member and every natural range.",
+          "left_to_right": "Keep V and B. Choose a nearest D in the finite-dimensional compressed space and square the bound with K=C² and ρ=exp(−2μ).",
+          "right_to_left": "The distance is at most the error of the supplied D. Take square roots with C=√K and μ=−log(ρ)/2, retaining the same V and B."
+        },
+        "negation": {
+          "status": "match",
+          "location": "Both natural negations; blind.negation; Satisfies and Witness",
+          "evidence": "On an applicable family one fixed target defeats every constants-and-threshold tuple. Each tuple has one bad allowed length common to all candidate spaces.",
+          "left_to_right": "At that length each structurally qualifying V has a member and range with distance strictly above the bound, so every D violates the squared bound.",
+          "right_to_left": "If every D fails, the nearest D fails strictly, giving the strict distance inequality. Failure of containment, dimension or commutation already rules out that V."
+        },
+        "uniformity": {
+          "status": "match",
+          "location": "Satisfies → Witness → Approximable",
+          "evidence": "K, ρ and B precede L. V follows L and precedes the member and range tests. D follows both tests.",
+          "left_to_right": "Choose the converted constants once per family and target. Use the published V_L for every member, including length-dependent linear combinations.",
+          "right_to_left": "The same converted constants work for every qualifying L, A and k. Different lengths and targets can use different spaces."
+        },
+        "core": {
+          "status": "match",
+          "location": "Boundary.starts; Chain.offset, shift, rangeLE; Op.embed; PhysicalChainFamily.localSpace; Physical.compress, normalizedTrace, centered, hsSquared",
+          "evidence": "Periodic starts include every site. Offsets wrap modulo L. An embedded block acts identically outside its sites. The complex span includes I and all blocks of length at most min(k,L). Compression maps X to J†XJ using the stored J.",
+          "left_to_right": "Represent each supported term by its block matrix at its cyclic start and extend by complex linearity. A full block suffices for k≥L. Physical trace divided by basis cardinality gives τ, and Re τ(T†T) is the squared norm.",
+          "right_to_left": "Each embedded generator has the stated support. The empty block contributes only scalars and J†IJ=I. Every image element is a permitted compression, including for nonidentity unitary J. Centering subtracts exactly τ(T)I."
+        },
+        "clause_placement": {
+          "status": "match",
+          "location": "criterion; Criterion.applicable and Criterion.property",
+          "evidence": "The first projection is Applicable. The second is Satisfies. Only the latter uses the eventual threshold.",
+          "left_to_right": "Test the global scope even at short allowed lengths, then evaluate eventual witnesses separately.",
+          "right_to_left": "A short empty basis defeats Applicable. A cofinal sequence of one-dimensional spaces can defeat Satisfies while preserving Applicable."
+        },
+        "typed_scope": {
+          "status": "match",
+          "location": "registered_boundaries.periodic; QuasilocalHierarchy.periodic",
+          "evidence": "The periodic registration specializes criterion to PhysicalChainFamily .periodic, the periodic instance of the published Any-boundary scope.",
+          "left_to_right": "Supply the periodic family's dimension, sizes, physical labels, J and physical Hamiltonians to this registration.",
+          "right_to_left": "Every input has periodic intervals by its type. Physical constraints and interaction range receive exactly the published periodic scope tests."
+        },
+        "degeneracy": {
+          "status": "match",
+          "location": "Witness dimension conjunct; Applicable basis conjunct",
+          "evidence": "The baseline is finrank over ℝ of span{I,H}. On scope it is one for scalar H and two for nonscalar H.",
+          "left_to_right": "Since V contains the baseline, n independent directions modulo it give finrank V≥n+finrank(span{I,H}).",
+          "right_to_left": "Extend a real basis of the baseline inside V to obtain the extra directions. In physical dimension one no such direction exists, even at n=1."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean correspondence; reference; aliases D0–D5",
+          "evidence": "D5 specializes D4, whose projections are D0 and D2. D2 selects a D3 witness, and D3 applies D1 to every member. The reference's sInf is a reconstruction of the distance formulation.",
+          "left_to_right": "The attained sInf supplies D1's existential approximant after squaring. A subspace of self-adjoint operators gives D3's real submodule with its Hermiticity proof.",
+          "right_to_left": "D1 bounds the sInf by exhibiting a member of the same space. D3 restricts its real submodule to self-adjoint matrices. These are mathematical equivalences, with no supplied kernel theorem equating the reconstructions."
+        },
+        "0:structure:applicable.domain": {
+          "status": "match",
+          "location": "Natural tree 0 applicability binder; D5",
+          "evidence": "The chainFamily binder is instantiated at periodic.",
+          "left_to_right": "Encode that family's physical data in PhysicalChainFamily .periodic.",
+          "right_to_left": "Read the typed input as a chainFamily with its boundary fixed to periodic."
+        },
+        "0:structure:applicable.body": {
+          "status": "match",
+          "location": "Natural tree 0 scope conjuncts; PhysicalChainFamily.mk; D0",
+          "evidence": "The tree spells out site spaces, tensor product, physical dimension and embedding conventions. The blind tree groups the remaining tests by length.",
+          "left_to_right": "Use d and the positive size set as fields, store the specified J or the ordinary identity, and select a basis element at every nonzero physical length. Its reflexive equality witnesses the blind existential.",
+          "right_to_left": "Fin L → Fin d indexes the tensor basis. Isometry gives the dimension upper bound, the basis witness gives the lower bound, and the Hermiticity and unboundedness tests recover the remaining scope clauses."
+        },
+        "0:structure:property.domain": {
+          "status": "match",
+          "location": "Natural tree 0 property binder; D5.property",
+          "evidence": "Both evaluate the condition for the same periodic family.",
+          "left_to_right": "Carry S, H_L and the given J_L into the periodic input.",
+          "right_to_left": "Use the input fields for those same data in the published periodic condition."
+        },
+        "0:structure:property.body": {
+          "status": "match",
+          "location": "Natural tree 0 definitions and hierarchy; D1–D3; Core locality and trace",
+          "evidence": "The leading conjunction defines the quantities used by the hierarchy. Increasing k retains every earlier generator. At k≥L the whole chain is an allowed block.",
+          "left_to_right": "Unfold the physical norm and compressed space, take a nearest approximant and square. Bundle the target's constants and threshold, keep the same V, and regroup Hermiticity, commutation and approximation by member.",
+          "right_to_left": "Unbundle the tests on members. The Hermitian submodule gives the required V. Restrict L to S with L≥B and take the square root of the D1 bound to recover the distance inequality with the defined quantities."
+        },
+        "1:structure:applicable.domain": {
+          "status": "match",
+          "location": "Natural tree 1 applicability binder; D5",
+          "evidence": "Periodic is a published boundary in the tree's domain.",
+          "left_to_right": "Specialize the binder to periodic and choose coordinates for its physical spaces.",
+          "right_to_left": "The registered type fixes the boundary while retaining the family's allowed sizes, constraints and Hamiltonians."
+        },
+        "1:structure:applicable.body": {
+          "status": "match",
+          "location": "Natural tree 1 scope; PhysicalChainFamily fields; D0",
+          "evidence": "The existential common d is the family dimension. Physical labels index coordinates, while the columns of J specify the actual embedding.",
+          "left_to_right": "Use the common d for every tensor factor and encode each physical basis with the supplied J, using full labels and I for an ordinary chain without a specified embedding. Supply the four D0 conjuncts.",
+          "right_to_left": "Choose d=H.dim. The nonempty basis and J†J=I give 1≤dim Phys≤d^L. The input preserves even a surjective nonidentity J. Its Hamiltonians can include all boundary terms and have arbitrary range."
+        },
+        "1:structure:property.domain": {
+          "status": "match",
+          "location": "Natural tree 1 property binder; D5.property",
+          "evidence": "The registered system type selects the periodic instance.",
+          "left_to_right": "Use the same family's physical data in periodic coordinates.",
+          "right_to_left": "Interpret the typed input with periodic intervals and its stored isometry in the natural tree."
+        },
+        "1:structure:property.body.domain": {
+          "status": "match",
+          "location": "Tree 1 target binder; D2",
+          "evidence": "Both target domains are positive natural numbers.",
+          "left_to_right": "For a Lean n with 1≤n, invoke the natural target n.",
+          "right_to_left": "Every published target supplies D2's premise 1≤n."
+        },
+        "1:structure:property.body.body.domain": {
+          "status": "match",
+          "location": "Tree 1 prefactor binder; D2 and D1",
+          "evidence": "Both prefactors are finite positive reals, with the blind prefactor multiplying squared norms.",
+          "left_to_right": "Choose K=C²>0.",
+          "right_to_left": "Choose C=√K>0."
+        },
+        "1:structure:property.body.body.body.domain": {
+          "status": "match",
+          "location": "Tree 1 decay binder; D2 and D1",
+          "evidence": "At every natural k, squaring exp(−μk) yields ρ^k.",
+          "left_to_right": "Set ρ=exp(−2μ), strictly between zero and one.",
+          "right_to_left": "Set μ=−log(ρ)/2, strictly positive."
+        },
+        "1:structure:property.body.body.body.depends": {
+          "status": "match",
+          "location": "Tree 1 μ dependencies; blind q dependencies",
+          "evidence": "There is no intervening universal binder between the existential constants.",
+          "left_to_right": "Choose the converted decay for H,n independently of the selected prefactor.",
+          "right_to_left": "For fixed H,n choose one successful pair (K,ρ). Its decay component defines μ for that H,n even if ρ was chosen after K."
+        },
+        "1:structure:property.body.body.body.body.domain": {
+          "status": "match",
+          "location": "Tree 1 B binder; D2",
+          "evidence": "Nat including zero and Lean ℕ give the same thresholds.",
+          "left_to_right": "Use B itself, including when B=0.",
+          "right_to_left": "Read the Lean natural threshold as the same nonnegative integer."
+        },
+        "1:structure:property.body.body.body.body.depends": {
+          "status": "match",
+          "location": "Tree 1 B dependencies; blind N dependencies",
+          "evidence": "The threshold and both constants are existential for a fixed H,n and all precede L.",
+          "left_to_right": "Use the published B after selecting the converted constants.",
+          "right_to_left": "Choose one successful triple for H,n and project its threshold. This gives a choice depending only on H,n."
+        },
+        "1:structure:property.body.body.body.body.body.domain": {
+          "status": "match",
+          "location": "Tree 1 L binder; blind length and membership binders",
+          "evidence": "Both test exactly L∈S with B≤L.",
+          "left_to_right": "For L≥B with a membership proof, instantiate the published allowed-length binder and discharge its threshold premise.",
+          "right_to_left": "For an allowed L satisfying the threshold, instantiate the blind large-length binder and supply its membership proof."
+        },
+        "1:structure:property.body.body.body.body.body.depends": {
+          "status": "match",
+          "location": "Tree 1 L dependency on H; blind length dependency on N",
+          "evidence": "H determines membership and B determines the lower bound. The trees place these restrictions in opposite order.",
+          "left_to_right": "Filter the H-dependent allowed sizes by B≤L before using the length witness.",
+          "right_to_left": "Filter lengths above B by membership in H.sizes. The resulting intersection is identical for each already selected H,B."
+        },
+        "1:structure:property.body.body.body.body.body.body": {
+          "status": "match",
+          "location": "Tree 1 length premise, V and optimal D; blind member tests; Witness and Approximable",
+          "evidence": "Both require one Hermitian real space with identical containment, dimension and pairwise commutation. Tree 1 explicitly asks for an optimal D.",
+          "left_to_right": "At a qualifying length forget optimality, retain the same V and D, and square the bound. Hermiticity of V's ambient space supplies each member test.",
+          "right_to_left": "Use the membership and threshold proofs at each required L. Restrict V by its Hermiticity proof. Orthogonal projection onto W gives a D determined by H,L,A,k with error no larger than the supplied D's. Taking square roots gives the optimal-D clause."
+        },
+        "probe:case-79": {
+          "status": "match",
+          "location": "Test row k=0; probe case-79",
+          "evidence": "The probe identifies the scalar projection and the sharp lower bound on a qualifying space.",
+          "left_to_right": "A−τ(A)I is orthogonal to I, so its squared norm is the minimum squared error.",
+          "right_to_left": "Scalars give zero on both sides. A positive target forces a nonscalar member, hence K≥1 and C=√K≥1."
+        },
+        "probe:case-80": {
+          "status": "match",
+          "location": "Fixed-range witness row; probe case-80",
+          "evidence": "The probe's ρ=1/2 and K=2^r are one instance of the published bound for a fixed target.",
+          "left_to_right": "For any μ>0 choose ρ=exp(−2μ) and K=ρ^(−r). Choosing μ=log(2)/2 gives the probe constants.",
+          "right_to_left": "The same construction works for every μ: use D=A for k≥r and D=τ(A)I otherwise, where Kρ^k≥1. Taking roots gives C=exp(μr)."
+        },
+        "probe:case-81": {
+          "status": "match",
+          "location": "Scalar spin-ring row; probe case-81",
+          "evidence": "For real scalar energy the baseline has dimension one. I and n distinct site Z operators are orthogonal commuting Hermitian matrices.",
+          "left_to_right": "Their real span has dimension n+1 at L≥n and belongs to W₁.",
+          "right_to_left": "The probe's K=1 works by scalar projection at zero range and exact approximation thereafter, for every target."
+        },
+        "probe:case-82": {
+          "status": "match",
+          "location": "Perturbed-generator row; probe case-82",
+          "evidence": "The probe correctly rejects the proposed span. The individual generator bounds also hold: for Q at 1≤k<L the error using H is exp(−L)≤exp(−k)‖centered Q‖, since ‖centered Q‖²=1+exp(−2L).",
+          "left_to_right": "The span contains P=e^L(Q−H). Each proper block misses a traceless Z factor, so its inner product with P vanishes.",
+          "right_to_left": "The minimum squared error at k=L−1 is one, requiring 1≤Kρ^(L−1) at arbitrarily large L. This rules out the proposed witnesses. At zero range use scalar projection for each generator, and at full range use the generator itself."
+        },
+        "probe:case-83": {
+          "status": "match",
+          "location": "Parity-energy row; probe case-83",
+          "evidence": "P is an allowed Hermitian energy and is required in every V.",
+          "left_to_right": "Testing P at k=L−1 gives unit error and unit centered norm for every candidate.",
+          "right_to_left": "For any constants and threshold choose an allowed L above the threshold with Kρ^(L−1)<1. This single length defeats every V at target one."
+        },
+        "probe:case-84": {
+          "status": "match",
+          "location": "Physical-dimension row; probe case-84",
+          "evidence": "The probe gives the two published outcomes in their respective projections.",
+          "left_to_right": "One empty physical space falsifies the global nonempty-basis conjunct. At a one-dimensional length the real Hermitian dimension is one.",
+          "right_to_left": "No threshold repairs applicability at an empty length. Cofinal one-dimensional lengths defeat the target-one requirement dim V≥2 above every threshold."
+        },
+        "probe:contrast": {
+          "status": "match",
+          "location": "Test rows for H=Z₀ and H=P; contrast probe",
+          "evidence": "The role of P determines whether its unit approximation error defeats one proposed space or all spaces.",
+          "left_to_right": "For H=Z₀, spanℝ{I,Z₀,Z₁} is a range-one replacement at target one and L≥2.",
+          "right_to_left": "For H=P, Hamiltonian containment puts P into every replacement, so the same error disproves the property."
+        }
+      },
+      "candidate": {
+        "family": "All positive periodic qubit lengths, full physical space and identity embedding. Set H₁=0 and H_L=Z₀Z₁ for L≥2.",
+        "applicable": true,
+        "property": true,
+        "derivation": "The sizes are unbounded and every energy is Hermitian. For target n take B=n+2 and spanℝ{I,H_L,Z₂,…,Z_{n+1}}. Its n+2 distinct Pauli strings are orthogonal, Hermitian and commute. The baseline has dimension two. The whole span lies in W₂, so K=4 and ρ=1/2 work at all lengths above B."
+      },
+      "mutations": [
+        {
+          "change": "Require the witness at every allowed length by fixing B=0.",
+          "discriminating_test": "Use the candidate family at target n=2. The original property holds, while the changed requirement fails at L=1.",
+          "reason": "At L=1 the scalar energy gives baseline dimension one. Three commuting independent Hermitian qubit matrices cannot exist because simultaneous diagonalization bounds their real span by two."
+        },
+        {
+          "change": "Choose the positive prefactor K separately at each allowed length after the length binder.",
+          "discriminating_test": "Use ordinary periodic qubits with H_L=Z^{⊗L}. The original property fails and the changed property holds.",
+          "reason": "For target n and L≥n+2 use spanℝ{I,P_L,Z₀,…,Z_{n−1}}. Set ρ=1/2 and K_L=2^L. Scalar projection suffices for k<L and full-range approximation is exact thereafter. The original common K fails at k=L−1."
+        },
+        {
+          "change": "Move physical-basis nonemptiness from the global applicability test to the eventual witness requirement.",
+          "discriminating_test": "Use positive periodic qubit lengths, an empty physical basis only at L=1, full physical spaces thereafter, and H_L=0. The original projections are (false,true) and the changed projections are (true,true).",
+          "reason": "The original applicability test sees L=1. For each target the property may take B=max(2,n) and use the identity and n single-site Z operators, so the relocated test passes."
+        }
+      ],
+      "coverage": [
+        {
+          "row": "k=0",
+          "evidence": "Mathematical derivation from rangeLE, isometry and orthogonal scalar projection. Case-79 is a reasoning probe. No numerical evaluation or row-specific Lean theorem is supplied."
+        },
+        {
+          "row": "Uniform finite range r",
+          "evidence": "Mathematical implication from nested local spaces and the scalar approximant. Case-80 checks one exact choice of constants. Its hypothesis supplies the structural witnesses. No numerical probe or row-specific Lean theorem is supplied."
+        },
+        {
+          "row": "Scalar spin-ring energy",
+          "evidence": "Case-81 gives an analytic witness for every target. Pauli orthogonality proves its dimension and range-one inclusion proves the bound. No numerical probe or row-specific Lean theorem is supplied."
+        },
+        {
+          "row": "H=Z₀ and Q=H+exp(−L)P",
+          "evidence": "Case-82 and the contrast probe test the span analytically. The generator estimate and the missed-site trace calculation establish the published distinction. No numerical probe or row-specific Lean theorem is supplied."
+        },
+        {
+          "row": "H=P",
+          "evidence": "Case-83 and the contrast probe combine mandatory energy containment with the proper-block orthogonality argument and exponential decay. No numerical probe or row-specific Lean theorem is supplied."
+        },
+        {
+          "row": "Zero or cofinally one-dimensional physical space",
+          "evidence": "Case-84 reads the global basis test directly from Applicable and uses the real dimension of one-dimensional Hermitian matrices for the property obstruction. No numerical probe or row-specific Lean theorem is supplied."
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDjWPT/Xz0wogLaZOCsS5SwUNyJ8bu207Wtna\n+aMJfhZHMA3qRZwSAPUg9452r23eeP9G3jqu5rtD5jf8+rCbEF\n-----END SSH SIGNATURE-----\n"
+}
