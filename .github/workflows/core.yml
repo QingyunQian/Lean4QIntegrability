@@ -139,6 +139,9 @@ jobs:
     needs: [plan, replay]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.deferred_to == '' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     outputs:
       receipt_status: ${{ steps.receipts.outputs.receipt_status }}
     steps:
@@ -174,3 +177,20 @@ jobs:
         with:
           name: receipt-replay-${{ github.run_attempt }}
           path: ${{ runner.temp }}/receipt-replay.json
+      # Advisory only. Neither the gate nor future verification uses these timings.
+      - name: Measure Lean import reach and replay costs
+        id: impact
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tasks/receipt_impact.py "$RUNNER_TEMP/receipt-replay.json" --github-history \
+            --output "$RUNNER_TEMP/receipt-impact.json" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: steps.impact.outcome == 'success'
+        continue-on-error: true
+        with:
+          name: receipt-impact-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/receipt-impact.json

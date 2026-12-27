@@ -514,6 +514,7 @@ jobs:
       - run: python3 -m unittest discover -s tasks -p test_generate.py
       - run: python3 tasks/generate.py --check
       - run: python3 -m unittest discover -s tasks -p test_check_core.py
+      - run: python3 -m unittest discover -s tasks -p test_receipt_impact.py
       - run: python3 -m unittest discover -s tasks -p test_receipt_plan.py
       - run: python3 -m unittest discover -s tasks -p test_receipt_shards.py
       - run: python3 tasks/check_core.py --check-receipt-metadata
