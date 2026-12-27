@@ -11,8 +11,17 @@ namespace Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhi
 
 namespace periodic
 
+nonrec abbrev blumeCapel : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.blumeCapel
+
+nonrec abbrev classicalIsing : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.classicalIsing
+
 nonrec abbrev freeSpins : Prop :=
   NotApplicableClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.freeSpins
+
+nonrec abbrev quadraticIsing : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.quadraticIsing
 
 nonrec abbrev rankOneCommonProjector : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.rankOneCommonProjector

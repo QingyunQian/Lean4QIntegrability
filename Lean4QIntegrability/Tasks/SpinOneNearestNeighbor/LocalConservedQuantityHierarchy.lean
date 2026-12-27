@@ -10,8 +10,29 @@ namespace Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.LocalConservedQuantit
 
 namespace openFree
 
+nonrec abbrev beg : Prop :=
+  Claim SpinOneNearestNeighbor.openFree LocalConservedQuantityHierarchy.openFree SpinOneNearestNeighbor.beg
+
+nonrec abbrev blumeCapel : Prop :=
+  Claim SpinOneNearestNeighbor.openFree LocalConservedQuantityHierarchy.openFree SpinOneNearestNeighbor.blumeCapel
+
+nonrec abbrev classicalDiagonal : Prop :=
+  Claim SpinOneNearestNeighbor.openFree LocalConservedQuantityHierarchy.openFree SpinOneNearestNeighbor.classicalDiagonal
+
+nonrec abbrev classicalIsing : Prop :=
+  Claim SpinOneNearestNeighbor.openFree LocalConservedQuantityHierarchy.openFree SpinOneNearestNeighbor.classicalIsing
+
 nonrec abbrev freeSpins : Prop :=
   Claim SpinOneNearestNeighbor.openFree LocalConservedQuantityHierarchy.openFree SpinOneNearestNeighbor.freeSpins
+
+nonrec abbrev minimalMotzkinI : Prop :=
+  Claim SpinOneNearestNeighbor.openFree LocalConservedQuantityHierarchy.openFree SpinOneNearestNeighbor.minimalMotzkinI
+
+nonrec abbrev minimalMotzkinII : Prop :=
+  Claim SpinOneNearestNeighbor.openFree LocalConservedQuantityHierarchy.openFree SpinOneNearestNeighbor.minimalMotzkinII
+
+nonrec abbrev quadraticIsing : Prop :=
+  Claim SpinOneNearestNeighbor.openFree LocalConservedQuantityHierarchy.openFree SpinOneNearestNeighbor.quadraticIsing
 
 nonrec abbrev rankOneCommonProjector : Prop :=
   Claim SpinOneNearestNeighbor.openFree LocalConservedQuantityHierarchy.openFree SpinOneNearestNeighbor.rankOneCommonProjector
@@ -20,8 +41,29 @@ end openFree
 
 namespace periodic
 
+nonrec abbrev beg : Prop :=
+  Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.beg
+
+nonrec abbrev blumeCapel : Prop :=
+  Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.blumeCapel
+
+nonrec abbrev classicalDiagonal : Prop :=
+  Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.classicalDiagonal
+
+nonrec abbrev classicalIsing : Prop :=
+  Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.classicalIsing
+
 nonrec abbrev freeSpins : Prop :=
   Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.freeSpins
+
+nonrec abbrev minimalMotzkinI : Prop :=
+  Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.minimalMotzkinI
+
+nonrec abbrev minimalMotzkinII : Prop :=
+  Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.minimalMotzkinII
+
+nonrec abbrev quadraticIsing : Prop :=
+  Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.quadraticIsing
 
 nonrec abbrev rankOneCommonProjector : Prop :=
   Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.rankOneCommonProjector

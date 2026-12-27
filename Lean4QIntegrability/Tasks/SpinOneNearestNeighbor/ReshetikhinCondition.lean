@@ -10,6 +10,18 @@ namespace Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.ReshetikhinCondition
 
 namespace periodic
 
+nonrec abbrev beg : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ReshetikhinCondition.criterion SpinOneNearestNeighbor.beg
+
+nonrec abbrev blumeCapel : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ReshetikhinCondition.criterion SpinOneNearestNeighbor.blumeCapel
+
+nonrec abbrev classicalDiagonal : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ReshetikhinCondition.criterion SpinOneNearestNeighbor.classicalDiagonal
+
+nonrec abbrev classicalIsing : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ReshetikhinCondition.criterion SpinOneNearestNeighbor.classicalIsing
+
 nonrec abbrev freeSpins : Prop :=
   Claim SpinOneNearestNeighbor.periodic ReshetikhinCondition.criterion SpinOneNearestNeighbor.freeSpins
 

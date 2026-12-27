@@ -11,8 +11,23 @@ namespace Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.HokkyoNonintegrabilit
 
 namespace periodic
 
+nonrec abbrev blumeCapel : Prop :=
+  NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.blumeCapel
+
+nonrec abbrev classicalIsing : Prop :=
+  NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.classicalIsing
+
 nonrec abbrev freeSpins : Prop :=
   NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.freeSpins
+
+nonrec abbrev kitaev : Prop :=
+  NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.kitaev
+
+nonrec abbrev kitaevD : Prop :=
+  NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.kitaevD
+
+nonrec abbrev quadraticIsing : Prop :=
+  NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.quadraticIsing
 
 nonrec abbrev rankOneCommonProjector : Prop :=
   NotApplicableClaim SpinOneNearestNeighbor.periodic HokkyoNonintegrability.criterion SpinOneNearestNeighbor.rankOneCommonProjector
