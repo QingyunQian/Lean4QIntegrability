@@ -185,6 +185,22 @@ python3 tasks/prepare.py
 
 `python3 tasks/prepare.py --check` 只检查，不写入任何文件。`python3 tasks/generate.py --list` 列出已生成的命题。
 
+判据按目标拆分后，证明只导入实际用到的命题模块。`prepare.py` 和 CI 的验证收据元数据检查都会拒绝 `Lean4QIntegrability/Results/` 中的聚合导入，并列出建议导入的单独模块。其他调用方仍可使用原有聚合模块。
+
+### 解决生成命题的冲突
+
+先手工解决并暂存注册表、证明和其他手写文件的全部冲突。根据这些输入重新生成有冲突的 Lean 命题时，运行
+
+```sh
+python3 tasks/prepare.py --resolve-generated-conflicts
+```
+
+这会替换相关生成文件的全部内容，包括冲突标记内的改动。命令会核对 Git 中的两个版本是否都来自生成器，其他文件和暂存区保持不变。核对结果后请自行暂存，再运行 `python3 tasks/prepare.py --check`。
+
+### 预估重放工作量
+
+运行 `python3 tasks/check_core.py --plan-receipts --base origin/main` 可在不启动 Lean 的情况下预览重放计划。CI 摘要将选中的证明按直接证明、派生证明和其他生成证明分类，每份只计一次。各项触发原因的计数可能重叠。仅当触及某个目标的每个改动模块都触及至少两份证明，且没有其他触发原因时，该目标才计入仅由共享模块触发的目标。全量重放不按目标列出触发原因。选中数量包括草稿中延期重放的目标。单列的重放耗时为并行工作线程实际经过的时间，不含构建时间。分片运行时，CI 摘要显示各分片中最长的重放耗时。JSON 报告还在 `shard_replay_seconds` 中列出各分片的重放耗时。
+
 ## 报错对照
 
 关于某条登记的报错以注册表文件和行号开头。字段名或 ID 拼错时，报错会给出最接近的已登记写法。

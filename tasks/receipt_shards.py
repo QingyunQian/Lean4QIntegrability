@@ -53,6 +53,7 @@ def summarize(record):
         "plan": fingerprint(record),
         "index": index,
         "seconds": record["seconds"],
+        "replay_seconds": record["replay_seconds"],
         "times": {name: result["seconds"] for name, result in results.items()},
     }
 
@@ -64,16 +65,19 @@ def combine(plan, expected, outputs):
         raise ValueError("Receipt plan changed after scheduling")
     if {name for name, value in outputs.items() if value} != {f"part_{i}" for i in range(len(groups))}:
         raise ValueError("Missing or unexpected receipt shards")
-    results, durations = {}, []
+    results, durations, replay_durations = {}, [], []
     for index, names in enumerate(groups):
         part = json.loads(outputs[f"part_{index}"])
         times = part["times"]
         if part["plan"] != expected or part["index"] != index or sorted(times) != names:
             raise ValueError(f"Shard {index} does not match the receipt plan")
-        for value in [part["seconds"], *times.values()]:
+        for value in [part["seconds"], part["replay_seconds"], *times.values()]:
             if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
                 raise ValueError(f"Invalid duration from shard {index}")
+        if part["replay_seconds"] > part["seconds"]:
+            raise ValueError(f"Replay exceeds elapsed time for shard {index}")
         durations.append(part["seconds"])
+        replay_durations.append(part["replay_seconds"])
         results.update({name: {"matched": True, "seconds": times[name]} for name in names})
     if sorted([*results, *plan["deferred"]]) != plan["selected"]:
         raise ValueError("Incomplete receipt coverage")
@@ -84,6 +88,8 @@ def combine(plan, expected, outputs):
         "not_run": sorted(plan["deferred"]),
         "shard_seconds": durations,
         "seconds": max(durations),
+        "shard_replay_seconds": replay_durations,
+        "replay_seconds": max(replay_durations),
     }
 
 

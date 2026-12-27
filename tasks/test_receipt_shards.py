@@ -34,6 +34,7 @@ def worker(record, i):
         "status": "shard",
         "shard": [i, len(groups)],
         "seconds": 60 + i,
+        "replay_seconds": 10 - i if groups[i] else 0,
         "results": {name: {"matched": True, "seconds": 1} for name in groups[i]},
     }
 
@@ -64,6 +65,18 @@ class ShardTests(unittest.TestCase):
                 self.assertEqual(report["status"], "passed")
                 self.assertEqual(sorted(report["results"]), record["selected"])
                 self.assertEqual(report["seconds"], 60 + count - 1)
+                self.assertEqual(report["replay_seconds"], 10 if n else 0)
+                self.assertEqual(
+                    report["shard_replay_seconds"], [10 - i if group else 0 for i, group in enumerate(groups)]
+                )
+
+    def test_invalid_replay_duration_is_rejected(self):
+        record = plan(13)
+        parts = outputs(record)
+        first = json.loads(parts["part_0"])
+        for value in (True, -1, float("nan"), first["seconds"] + 1):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                self.combine(record, parts | {"part_0": json.dumps(first | {"replay_seconds": value})})
 
     def test_even_when_nothing_was_replayed_a_draft_is_partial(self):
         for n in (1, 2, 40):
