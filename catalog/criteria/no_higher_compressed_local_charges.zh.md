@@ -63,3 +63,15 @@ $$
 Mizuki Sanatani、Yuuya Chiba 和 Naoto Shiraishi 在其周期自旋 1/2 链族中用排除确切范围为三或更高的局域守恒量刻画不可积性。在已知可积类之外，他们排除的范围为 $3\le k\le L/2$，本判据据此采用严格有限程守恒律意义下的不可积标签。[`Sanatani2026b`，第 II 节定义 1–3 和定理 1](https://arxiv.org/html/2411.02163v1#S2)
 
 本项目将 [`NoHigherLocalCharges`](no_higher_local_charges.md) 推广到给定嵌入的物理空间。保留原有边界约定、最小最终相互作用范围 $r$ 和每个 $k$ 分别设置阈值的要求，哈密顿量和守恒量的范围都按压缩局域空间计算。若每个链长上均取恒等嵌入，则对每个 $k$ 都有 $W_{L,k}=\mathcal L_{L,k}$，所以两条判据在无约束链上的适用范围和判别条件均相同。物理空间为一维时，标签只记录不存在高阶守恒量这一自动成立的性质。
+
+## Lean 对照
+
+| 自然语言表述 | Lean 声明 |
+| --- | --- |
+| 适用范围 | `PhysicalChainFamily` 固定边界和单点维数，给出允许的正链长、物理基、等距嵌入和哈密顿量。`PhysicalChainFamily.LocalChargeScope` 要求单点维数至少为二、链长无上界、物理基非空、哈密顿量自伴且局域范围有最终有限上界。 |
+| 压缩局域范围 | `PhysicalChainFamily.localSpace` 是全链局域空间在压缩下的像。`Locality.IsInteractionRange` 通过 `PhysicalChainFamily.withinRange` 取哈密顿量范围的最小最终上界，允许取零。 |
+| 判别条件 | 在 `Satisfies` 中，每个固定的 $k>r$ 有一个阈值 $B$，对所有满足 $L\ge B$ 的允许链长和压缩局域空间中范围至多为 $k$ 的所有复算符 $Q$ 同时有效。每个与物理哈密顿量对易的此类 $Q$ 都必须属于范围至多为 $r$ 的压缩局域空间。 |
+| 等价表述 | [`satisfies_iff_stability`](../../Lean4QIntegrability/Criteria/NoHigherCompressedLocalCharges/Stability.lean) 证明该条件等价于 `Locality.charges` 给出的两个守恒量空间相等，保留原有量词顺序。 |
+| 测试用例 | 哈密顿量为零时，`of_one_dimensional` 证明条件在一维物理空间中成立，`not_of_unconstrained_zero` 证明条件在普通链上不成立。`not_of_cofinal_range_three` 处理无上界子序列上范围为三的反例。 |
+
+登记的周期边界声明为 `NoHigherCompressedLocalCharges.periodic`。[Lean 定义](../../Lean4QIntegrability/Criteria/NoHigherCompressedLocalCharges/Basic.lean) · [测试用例证明](../../Lean4QIntegrability/Criteria/NoHigherCompressedLocalCharges/Examples.lean)

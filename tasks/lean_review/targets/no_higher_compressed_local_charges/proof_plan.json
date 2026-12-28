@@ -1,0 +1,15 @@
+{
+  "no_higher_compressed_local_charges/periodic": {
+    "mutations": {
+      "e331b4a388152bf17ee55758f97d7004f26a6a4099dd462fde8089a864851503": "from_zero",
+      "34fe3a0a46bcb4b72d35d1622e3b698b278993d8e1bb7303e09cda011d0ffc7e": "after_length",
+      "b46e49e1383ae3712acd33f7e02ce8103218450b05b5b0c27fe643adb9d8a6c4": "move_hermitian"
+    },
+    "candidate": {
+      "sha256": "ee192fc14cdbc418180345d13946de0a3d201b856742f73e714cc9f7dff11eb0",
+      "theorems": [
+        "candidateAccepts"
+      ]
+    }
+  }
+}

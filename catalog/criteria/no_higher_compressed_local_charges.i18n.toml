@@ -17,3 +17,7 @@ zh = "14edee298e0e383c367e4beb3a42d1413468fbf73147d6fbacd358a3a0f4a12d"
 ["/absence-of-compressed-local-conserved-quantities-beyond-the-interaction-range/sources-and-rationale"]
 en = "0a474b19eb89b508f8baad27cc8eb79fdc7634a3414b9453c1aedce5108ee4d0"
 zh = "3e9b2b7098f917787c8c39ab681b105c73e6d75f0fc2262f09bc7702a40297ff"
+
+["/absence-of-compressed-local-conserved-quantities-beyond-the-interaction-range/lean-correspondence"]
+en = "8836fb41d592ca8444c61c06a46a268f9bb5d1ec76df885680249085847f1883"
+zh = "098bb4a6f56375bcf16e288d8d5f24477d30d6db9710e0aa1dea91fd5a064b51"

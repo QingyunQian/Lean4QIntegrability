@@ -1,0 +1,274 @@
+{
+  "payload": {
+    "stage": "no_higher_compressed_local_charges-audit",
+    "parent": "2b4d1a410d16d60a48d22d31ebd555a0f3f752c9938215403f28df29421dfce3",
+    "prompt_sha256": "eb92b0a03e68ae5d6e872476cc818b45d3c5980d6d3f5d92509dee4c1bc5516c",
+    "model": "gpt-6.2-astra",
+    "session": "01a29edd-782a-7171-87dc-d02094be3081",
+    "answer": {
+      "checks": {
+        "applicable": {
+          "status": "match",
+          "location": "Scope 1–5; criterion.applicable; LocalChargeScope",
+          "evidence": "The family supplies fixed d, positive sizes and J†J=I. LocalChargeScope checks d≥2, unbounded sizes, inhabited physical bases, Hermitian H at every allowed length and an eventual compressed range bound.",
+          "left_to_right": "Use the published t and M as witnesses for ∃t, EventualRange sizes withinRange t. A nonzero physical space supplies a basis element.",
+          "right_to_left": "Unfold EventualRange and withinRange to recover the same tail membership. An inhabited physical basis gives positive physical dimension."
+        },
+        "property": {
+          "status": "match",
+          "location": "Criterion condition; Satisfies; reference.property",
+          "evidence": "Satisfies chooses the least eventual range and tests every complex commuting Q at each fixed k>r. Its conclusion is membership in W(L,r), which can contain charges independent of I and H.",
+          "left_to_right": "The published minimum witnesses IsInteractionRange. For each k use the published B and apply the implication to the same L and Q.",
+          "right_to_left": "IsLeast identifies the witness with the published minimum. The reference's universal implication over r is equivalent here because applicability guarantees existence and leastness guarantees uniqueness. Without an eventual range the reference implication is vacuous while Satisfies is false."
+        },
+        "negation": {
+          "status": "match",
+          "location": "Both natural negations; blind.negation; Satisfies",
+          "evidence": "On scope, failure means one fixed k>r admits violations at arbitrarily large allowed lengths.",
+          "left_to_right": "Given k and a proposed B, the supplied L≥B and commuting Q in W(L,k) outside W(L,r) defeat that cutoff.",
+          "right_to_left": "Fix the unique least r and negate the tail implication classically. This yields ∃k>r, ∀B, ∃L∈S, L≥B and ∃Q violating the implication at L."
+        },
+        "uniformity": {
+          "status": "match",
+          "location": "Criterion condition, threshold paragraph; Satisfies binders",
+          "evidence": "The order is ∀k>r, ∃B, ∀L∈S with L≥B, ∀Q∈W(L,k).",
+          "left_to_right": "At fixed H and k choose the published B before receiving either L or Q.",
+          "right_to_left": "The Lean witness B works for every admissible L on its tail and every candidate there. Its dependence on the unique r adds no choice beyond H."
+        },
+        "core": {
+          "status": "match",
+          "location": "Boundary.starts; Chain.offset, shift, rangeLE; Op.embed; Physical.compress; PhysicalChainFamily.localSpace",
+          "evidence": "Periodic starts include every site. An interval of m≤min(k,L) sites wraps modulo L. Op.embed requires row and column agreement off the interval. rangeLE takes the complex span with I, and localSpace maps that span by A↦J†AJ using the supplied J even when surjective.",
+          "left_to_right": "Represent each supported term by its interval matrix and embed it at its start. Linearity puts the compressed sum in Submodule.map without requiring any representative to preserve im J.",
+          "right_to_left": "Every mapped element has a preimage in that span. Each embedded generator acts as identity outside its interval. At k=0 the empty interval gives only scalars and J†IJ=I; at k≥L an interval of length L supports every full-chain matrix."
+        },
+        "clause_placement": {
+          "status": "match",
+          "location": "criterion; Criterion.mk, applicable, property",
+          "evidence": "The first projection is LocalChargeScope and the second is Satisfies. Scope asks for some eventual bound; the property identifies its least value and tests conservation.",
+          "left_to_right": "Put the five scope conditions in the first projection and use the minimum and charge implication in the second.",
+          "right_to_left": "Unfolding each projection recovers its corresponding clause. Failure of the charge test alone leaves applicability intact."
+        },
+        "typed_scope": {
+          "status": "match",
+          "location": "Scope input and boundary rows; registered_boundaries.periodic; periodic",
+          "evidence": "The registered system type is PhysicalChainFamily .periodic, the periodic instance of the published fixed-boundary scope.",
+          "left_to_right": "Choose physical bases and record the periodic family's d, S, J and physical H. A space of dimension p≤d^L can use p configuration labels, with J retaining the actual embedding.",
+          "right_to_left": "Read the same data from the record. Its type fixes periodicity and its positive and isometry fields establish the structural requirements."
+        },
+        "degeneracy": {
+          "status": "match",
+          "location": "Zero-Hamiltonian rows; PhysicalChainFamily.localSpace; Satisfies",
+          "evidence": "Zero has least range 0. Whether a higher-range charge survives depends on the compressed space, even when every physical operator commutes.",
+          "left_to_right": "In physical dimension one every Q is scalar and hence in W(L,0). On a full identity-embedded chain a nonscalar first-site matrix survives at k=1.",
+          "right_to_left": "The same Lean implication accepts all scalars in the first case and is refuted at every allowed length by that matrix in the second."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean correspondence table; periodic → criterion → LocalChargeScope and Satisfies",
+          "evidence": "withinRange is physical-H membership, EventualRange supplies the cutoff, and IsInteractionRange is IsLeast. The specification names satisfies_iff_stability and three example theorems; their proof bodies are outside the supplied graph.",
+          "left_to_right": "For k>r the tested implication gives Z(L,k)⊆Z(L,r). Nested interval generators and linear compression give W(L,r)⊆W(L,k), hence the reverse charge inclusion.",
+          "right_to_left": "At the same tail lengths, equality of charge spaces sends every commuting Q in W(L,k) into Z(L,r), yielding the registered implication."
+        },
+        "0:structure:applicable.domain": {
+          "status": "match",
+          "location": "Tree 0 applicability, H binder",
+          "evidence": "chainFamily is instantiated at the registered periodic boundary.",
+          "left_to_right": "Encode the periodic instance with its physical basis, J and H in PhysicalChainFamily .periodic.",
+          "right_to_left": "Forget the record presentation to obtain the same fixed-periodic chain family."
+        },
+        "0:structure:applicable.body": {
+          "status": "match",
+          "location": "Tree 0 scope conjunction; blind.applicable; LocalChargeScope",
+          "evidence": "The tree spells out family data, separates nonzero spaces from Hermiticity, and guards lengths by an implication.",
+          "left_to_right": "Store the common d, positive sizes and isometries in H. Pair basis inhabitation and Hermiticity at each L; restrict the bound to L≥M.",
+          "right_to_left": "Take d=H.dim, recover positivity and isometry from H, split the paired facts, and apply tail membership whenever the size guard holds."
+        },
+        "0:structure:property.domain": {
+          "status": "match",
+          "location": "Tree 0 property, H binder",
+          "evidence": "Satisfies uses the same periodic instance as applicability.",
+          "left_to_right": "Use the periodic record for the published H, retaining the specified J at every length.",
+          "right_to_left": "Interpret the record's physical Hamiltonian and compressed spaces as those of the periodic H in the tree."
+        },
+        "0:structure:property.body.domain": {
+          "status": "match",
+          "location": "Tree 0 property, existential r",
+          "evidence": "Both Nat and ℕ include zero.",
+          "left_to_right": "Use the same nonnegative integer r as the Lean witness.",
+          "right_to_left": "Use the Lean natural r as the tree's range, including r=0."
+        },
+        "0:structure:property.body.body.args[0].domain": {
+          "status": "match",
+          "location": "Tree 0 eventual range, existential cutoff M",
+          "evidence": "M and N0 range over the same nonnegative integers.",
+          "left_to_right": "Set N0=M.",
+          "right_to_left": "Set M=N0."
+        },
+        "0:structure:property.body.body.args[0].body.domain": {
+          "status": "match",
+          "location": "Tree 0 eventual range, length domain",
+          "evidence": "The left uses all allowed lengths with a guard; the right quantifies over the allowed tail.",
+          "left_to_right": "A member of the tail supplies both L∈S and M≤L for the guarded assertion.",
+          "right_to_left": "Given L∈S and M≤L, form its tail membership and specialize the restricted assertion."
+        },
+        "0:structure:property.body.body.args[0].body.depends": {
+          "status": "match",
+          "location": "Tree 0 eventual range, dependencies of L",
+          "evidence": "The restricted length domain mentions M explicitly; the full size domain mentions only H.",
+          "left_to_right": "After M is chosen, restrict S(H) to its M-tail.",
+          "right_to_left": "Quantify over S(H) alone and move dependence on M into the premise M≤L."
+        },
+        "0:structure:property.body.body.args[0].body.body": {
+          "status": "match",
+          "location": "Tree 0 eventual range, membership assertion",
+          "evidence": "The missing implication premise is carried by tail membership.",
+          "left_to_right": "Apply M≤L → H_L∈W(L,r) to the bound carried by L.",
+          "right_to_left": "Assume M≤L and obtain H_L∈W(L,r) from the tail assertion."
+        },
+        "0:structure:property.body.body.args[1].domain": {
+          "status": "match",
+          "location": "Tree 0 minimality, smaller-range domain",
+          "evidence": "A guard t<r on naturals is the domain [0,r).",
+          "left_to_right": "For s∈[0,r), use t=s and its strict upper bound.",
+          "right_to_left": "For a natural t satisfying t<r, instantiate the restricted assertion at s=t."
+        },
+        "0:structure:property.body.body.args[1].depends": {
+          "status": "match",
+          "location": "Tree 0 minimality, dependencies of t",
+          "evidence": "Only the restriction on t depends on r.",
+          "left_to_right": "Move the premise t<r into the domain to obtain the recorded dependence on r.",
+          "right_to_left": "Quantify over all naturals independently and reintroduce t<r as the premise."
+        },
+        "0:structure:property.body.body.args[1].body": {
+          "status": "match",
+          "location": "Tree 0 minimality, cofinal failures",
+          "evidence": "Both sides require a failure of every smaller range beyond every cutoff.",
+          "left_to_right": "At s<r and cutoff B, package the left witness L∈S and L≥B as a tail member with H_L outside W(L,s).",
+          "right_to_left": "Assume t<r, specialize at each cutoff, and unpack the tail witness into allowed length, lower bound and nonmembership."
+        },
+        "0:structure:property.body.body.args[2].domain": {
+          "status": "match",
+          "location": "Tree 0 charge clause, higher-range domain",
+          "evidence": "The unrestricted natural k has premise k>r; the restricted domain is (r,∞)∩ℕ.",
+          "left_to_right": "Use the strict inequality supplied by restricted membership.",
+          "right_to_left": "Given k>r, specialize the restricted binder at k."
+        },
+        "0:structure:property.body.body.args[2].depends": {
+          "status": "match",
+          "location": "Tree 0 charge clause, dependencies of k",
+          "evidence": "Dependence on r moves between the guard and the domain.",
+          "left_to_right": "Fix r and restrict the natural-number binder by k>r.",
+          "right_to_left": "Use a free natural-number binder and put r<k in the premise."
+        },
+        "0:structure:property.body.body.args[2].body": {
+          "status": "match",
+          "location": "Tree 0 charge clause, B, L and Q",
+          "evidence": "Both choose one cutoff before L and Q. Commute H Q expresses HQ−QH=0 on the physical space.",
+          "left_to_right": "Use B as N, take the cutoff inequality from tail membership, and apply the implication to Q in the mapped local space.",
+          "right_to_left": "For fixed H and k take the cutoff for H's unique r. An allowed L≥B is in its tail, and unfolding localSpace identifies the tested Q and the conclusion with the published W spaces."
+        },
+        "1:structure:applicable.domain": {
+          "status": "match",
+          "location": "Tree 1 applicability, H binder",
+          "evidence": "The fixed boundary of this instance is periodic.",
+          "left_to_right": "Represent the periodic family's common site space, lengths, embeddings and Hamiltonians in the periodic record.",
+          "right_to_left": "Read the record as a chainFamily with this fixed boundary."
+        },
+        "1:structure:applicable.body": {
+          "status": "match",
+          "location": "Tree 1 scope, existential d enclosing the other clauses",
+          "evidence": "The d witness is the family's common site dimension. Choices of t and M remain family-specific.",
+          "left_to_right": "Identify d with H.dim; store positivity and J†J=I in H. Combine nonemptiness and Hermiticity pointwise and restrict eventual membership to the M-tail.",
+          "right_to_left": "Choose d=H.dim for the enclosing existential. Recover the physical dimension upper bound from the isometry, split the pointwise clauses, and use the same t,M for the guarded tail."
+        },
+        "1:structure:property.domain": {
+          "status": "match",
+          "location": "Tree 1 property, H binder",
+          "evidence": "The periodic system type fixes the interval convention in this property.",
+          "left_to_right": "Pass the published periodic H and its specified embeddings to Satisfies.",
+          "right_to_left": "Interpret that record as the periodic instance in the tree, with the same physical operators."
+        },
+        "1:structure:property.body": {
+          "status": "match",
+          "location": "Tree 1 property, local-space definitions, minimality and stability",
+          "evidence": "The initial universal clause expands rangeLE and compression at each L,u. The tree states smaller-range failure as negated eventuality.",
+          "left_to_right": "Use the Core definitions for W. Classically, negating eventuality at t<r yields a violating allowed length beyond every cutoff. Use the same k-specific B for every L,Q on its tail.",
+          "right_to_left": "Unfold the complex span and J†AJ image to obtain the universal definitions. Cofinal failures rule out each smaller eventual range; the eventual witness at r proves leastness. Unpack tail membership to recover both guards."
+        },
+        "probe:case-51": {
+          "status": "match",
+          "location": "Test row 1; case-51",
+          "evidence": "The probe predicts the published affirmative result within scope, with r=0.",
+          "left_to_right": "Every physical matrix in dimension one is scalar; the compressed identity is the physical identity.",
+          "right_to_left": "Thus every tested Q lies in W(L,0) at every length. B=0 works for every k>0."
+        },
+        "probe:case-52": {
+          "status": "match",
+          "location": "Test row 2; case-52",
+          "evidence": "The probe predicts the published failure at k=1, with r=0.",
+          "left_to_right": "At each positive length, embed the nonscalar first-site projector onto site state 0. With J=I it remains nonscalar and commutes with zero.",
+          "right_to_left": "Unbounded sizes place such a witness beyond every cutoff, refuting the registered implication."
+        },
+        "probe:case-53": {
+          "status": "match",
+          "location": "Test row 3; case-53",
+          "evidence": "The probe predicts the published failure for fixed k=3 and least r=2.",
+          "left_to_right": "Each cutoff admits a violating length and a commuting Q outside W(L,2).",
+          "right_to_left": "A successful cutoff for k=3 would force that Q into W(L,2), contradicting the witness."
+        },
+        "probe:contrast": {
+          "status": "match",
+          "location": "Test rows 1–2; contrast probe",
+          "evidence": "Both Hamiltonians have range zero. Their physical spaces yield opposite property results exactly as published.",
+          "left_to_right": "Compressing to one dimension makes every charge scalar; identity compression preserves the nonscalar first-site projector.",
+          "right_to_left": "Testing the ambient projector before compression would refute a changed test. It supplies no counterexample to the original one-dimensional entry."
+        }
+      },
+      "candidate": {
+        "family": "Periodic qubits, all positive lengths, H_L=0. At L=2 take the full space with J=I. At every other length take a one-dimensional space embedded as the span of |0…0⟩.",
+        "applicable": true,
+        "property": true,
+        "derivation": "The physical spaces are nonzero, the embeddings are isometric, and zero is Hermitian with least eventual range 0. At L=2 a nonscalar first-site projector violates the charge implication. For every k>0 the common cutoff B=3 removes this exception, and every remaining physical matrix is scalar."
+      },
+      "mutations": [
+        {
+          "change": "Require the charge implication at every allowed length by fixing B=0.",
+          "discriminating_test": "Use the candidate family at k=1. The original property is true and the changed property is false.",
+          "reason": "At L=2 the first-site projector commutes with zero and lies outside W(2,0). The original can choose B=3."
+        },
+        {
+          "change": "Move the existential cutoff inside the universal length binder, giving ∀L∈S, ∃B, B≤L → ∀Q, … .",
+          "discriminating_test": "Use the full periodic identity-embedded zero qubit family at all positive lengths. Applicability holds; the original property is false and the changed property is true.",
+          "reason": "For each L the changed test can choose B=L+1. In the original, any single B admits an L≥B with a nonscalar commuting first-site projector."
+        },
+        {
+          "change": "Move Hermiticity at every allowed length from applicability into a conjunct of the property.",
+          "discriminating_test": "Use periodic qubits at all positive lengths with one-dimensional physical space embedded along |0…0⟩ and H_L=iI. The original projections give (false,true); the changed projections give (true,false).",
+          "reason": "The Hamiltonian has range zero and every physical charge is scalar, so Satisfies holds as a raw predicate. Hermiticity alone fails, and moving it changes which projection fails."
+        }
+      ],
+      "coverage": [
+        {
+          "row": "One-dimensional physical spaces, H=0",
+          "lean_theorem": "The specification identifies of_one_dimensional as the proof.",
+          "probe": "case-51 and the affirmative half of contrast agree. Both give symbolic arguments; no numerical evaluation is supplied.",
+          "mathematical_obligation": "J†IJ=I puts all scalars in W(L,0). They exhaust the physical matrices at every length, and zero has least range 0."
+        },
+        {
+          "row": "Full chain, J=I, H=0",
+          "lean_theorem": "The specification identifies not_of_unconstrained_zero as the refutation.",
+          "probe": "case-52 and the negative half of contrast agree. Neither is a numerical run.",
+          "mathematical_obligation": "At every allowed positive length the same first-site construction gives a nonscalar commuting one-local operator. Unbounded sizes defeat every proposed cutoff."
+        },
+        {
+          "row": "Least range two with cofinal range-three violations",
+          "lean_theorem": "The specification identifies not_of_cofinal_range_three as the conditional refutation.",
+          "probe": "case-53 agrees by quantifier negation. No numerical family or finite sample is supplied.",
+          "mathematical_obligation": "For an actual family one must establish least range two and cofinally many commuting witnesses in W(L,3) outside the entire compressed W(L,2). With those hypotheses, each candidate cutoff fails at fixed k=3."
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDtODYQTcQ6aAw6iqOMnrCqsIMCZlAnr3M7Hx\n/6oVNXiz8mEQ1id42sT1uveHlkwjfiEJKSJUDj4XSqycgrplkP\n-----END SSH SIGNATURE-----\n"
+}

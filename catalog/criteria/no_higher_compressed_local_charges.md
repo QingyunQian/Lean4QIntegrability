@@ -63,3 +63,15 @@ Equivalently, writing $Z_{L,k}=\{Q\in W_{L,k}:[H_L,Q]=0\}$, the condition requir
 Mizuki Sanatani, Yuuya Chiba and Naoto Shiraishi characterize nonintegrability in their periodic spin-1/2 family by excluding local conserved quantities of exact range three or higher. Their exclusion window $3\le k\le L/2$ outside the known integrable classes motivates the nonintegrable label in the sense of strictly finite-range conservation laws. [`Sanatani2026b`, Sec. II, Definitions 1–3 and Theorem 1](https://arxiv.org/html/2411.02163v1#S2)
 
 This project extends [`NoHigherLocalCharges`](no_higher_local_charges.md) to physical spaces with a specified embedding. It retains the chosen boundary, the least eventual interaction range $r$ and the separate threshold for each $k$, and measures both Hamiltonian and conserved-quantity ranges after compression. For the identity embedding at every length, $W_{L,k}=\mathcal L_{L,k}$ for every $k$, so the scopes and conditions agree on unconstrained chains. In a one-dimensional physical space the label records only the automatic absence of higher ranges.
+
+## Lean correspondence
+
+| Specification | Lean declaration |
+| --- | --- |
+| Scope | `PhysicalChainFamily` fixes the boundary and on-site dimension and supplies the allowed positive lengths, physical bases, isometries and Hamiltonians. `PhysicalChainFamily.LocalChargeScope` requires dimension at least two on site, unbounded lengths, nonempty physical bases, self-adjoint Hamiltonians and a finite eventual range bound. |
+| Compressed range | `PhysicalChainFamily.localSpace` is the image of the full-chain local space under compression. `Locality.IsInteractionRange` takes the least eventual bound on the Hamiltonian via `PhysicalChainFamily.withinRange`. It can be zero. |
+| Criterion condition | In `Satisfies`, each fixed $k>r$ has a threshold $B$ common to all allowed lengths $L\ge B$ and all complex operators $Q$ in the compressed local space at $k$. Every such $Q$ commuting with the physical Hamiltonian must lie in the compressed local space at $r$. |
+| Equivalent formulation | [`satisfies_iff_stability`](../../Lean4QIntegrability/Criteria/NoHigherCompressedLocalCharges/Stability.lean) proves the equivalent equality of the two charge spaces defined by `Locality.charges` with the same order of quantifiers. |
+| Test cases | For zero Hamiltonians, `of_one_dimensional` proves the condition in dimension one and `not_of_unconstrained_zero` refutes it on an ordinary chain. `not_of_cofinal_range_three` treats counterexamples of range three on an unbounded subsequence. |
+
+The registered periodic declaration is `NoHigherCompressedLocalCharges.periodic`. [Lean definitions](../../Lean4QIntegrability/Criteria/NoHigherCompressedLocalCharges/Basic.lean) · [Test case proofs](../../Lean4QIntegrability/Criteria/NoHigherCompressedLocalCharges/Examples.lean)

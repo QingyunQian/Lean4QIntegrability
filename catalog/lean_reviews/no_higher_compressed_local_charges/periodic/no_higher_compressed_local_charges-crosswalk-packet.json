@@ -1,0 +1,34 @@
+{
+  "payload": {
+    "specification": {
+      "sections": {
+        "Criterion condition": "a1f1a44a73594575945cd73593c1a48abed9aabef8f87c54a358b64e7d769745",
+        "Scope": "cb6085d630144614867b8c31fbce1155cc0b4389fadaf5cbb3fb33979dea5f07",
+        "Test cases": "7a7b6d062c6d7b2a94f28023eaba395651ac5df903e763cafeeec835e1c03e3e",
+        "Lean correspondence": "4d9ff751d0ee5762198c3d455d9ff649f7d8d4eca565f23d7d73e992dc4921b2"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+        },
+        "catalog/terms.md": {
+          "General conventions": "e2cf260420e001622b7ab8988c7b435a01928eff7c32251eb64dd5a15cf4e955",
+          "chainFamily": "9bd5919c1ebc95b6675f4fae708ab0d08d8f7045fa11d0b2410e4bf41eafdeac",
+          "localSpace": "4cf0238ab8db8b94ea43d6863846c980f0645dfa6ad8ab694f1da963b32b23f1",
+          "compressedLocalSpace": "ad7172741edcb476214bdef39201d97d59f6efb16adf4d848c4cc2102711dff3"
+        }
+      }
+    },
+    "current": {
+      "declaration": "NoHigherCompressedLocalCharges.periodic",
+      "module": "Lean4QIntegrability.Criteria.NoHigherCompressedLocalCharges.Basic",
+      "path": "Lean4QIntegrability/Criteria/NoHigherCompressedLocalCharges/Basic.lean",
+      "source": "module\n\npublic import Lean4QIntegrability.Core.Catalog.Basic\npublic import Lean4QIntegrability.Core.Physical.Locality\n\n@[expose] public section\n\nnamespace Lean4QIntegrability.NoHigherCompressedLocalCharges\n\nvariable {b : Boundary}\n\n/-- For each fixed higher range, one length threshold works for all physical charges.\nThe commuting operators may be arbitrary complex matrices. -/\ndef Satisfies (H : PhysicalChainFamily b) : Prop :=\n  ∃ r : ℕ, Locality.IsInteractionRange H.sizes H.withinRange r ∧\n    ∀ k : ℕ, r < k → ∃ B : ℕ, ∀ L (hL : L ∈ H.sizes), B ≤ L →\n      ∀ Q ∈ H.localSpace L hL k, Commute (H.hamiltonian L hL) Q → Q ∈ H.localSpace L hL r\n\ndef criterion (b : Boundary) : Criterion (PhysicalChainFamily b) where\n  applicable := PhysicalChainFamily.LocalChargeScope\n  property := Satisfies\n\ndef periodic : Criterion (PhysicalChainFamily .periodic) := criterion .periodic\n\nend Lean4QIntegrability.NoHigherCompressedLocalCharges\n"
+    },
+    "previous": null
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBqnnQhZ0ml/BjH2ZSzeqIz+2owS7HZk+jPre\nZAagCjctvtRMa3vNhFnqOOKkAzpIgH91Ic+9CnwCb/8ncgUPgA\n-----END SSH SIGNATURE-----\n"
+}

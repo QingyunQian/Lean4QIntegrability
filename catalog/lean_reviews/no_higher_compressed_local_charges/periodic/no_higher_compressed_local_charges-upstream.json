@@ -1,0 +1,660 @@
+{
+  "payload": {
+    "target": "no_higher_compressed_local_charges",
+    "specification": {
+      "sections": {
+        "Criterion condition": "a1f1a44a73594575945cd73593c1a48abed9aabef8f87c54a358b64e7d769745",
+        "Scope": "cb6085d630144614867b8c31fbce1155cc0b4389fadaf5cbb3fb33979dea5f07",
+        "Test cases": "7a7b6d062c6d7b2a94f28023eaba395651ac5df903e763cafeeec835e1c03e3e",
+        "Lean correspondence": "4d9ff751d0ee5762198c3d455d9ff649f7d8d4eca565f23d7d73e992dc4921b2"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+        },
+        "catalog/terms.md": {
+          "General conventions": "e2cf260420e001622b7ab8988c7b435a01928eff7c32251eb64dd5a15cf4e955",
+          "chainFamily": "9bd5919c1ebc95b6675f4fae708ab0d08d8f7045fa11d0b2410e4bf41eafdeac",
+          "localSpace": "4cf0238ab8db8b94ea43d6863846c980f0645dfa6ad8ab694f1da963b32b23f1",
+          "compressedLocalSpace": "ad7172741edcb476214bdef39201d97d59f6efb16adf4d848c4cc2102711dff3"
+        }
+      }
+    },
+    "upstream_payload_sha256": "417aa76376bbbf5e2e4b5d34598665d679410899a010118aef178d9a497266dc",
+    "evidence": {
+      "trees": [
+        {
+          "applicable": {
+            "op": "given",
+            "name": "H",
+            "domain": "chainFamily",
+            "depends": [],
+            "body": {
+              "op": "and",
+              "args": [
+                {
+                  "op": "atom",
+                  "text": "@H 为一维链族，允许长度集为 S(@H)，边界 b(@H) 固定，模型参数及边界参数各自在模型规定的域内固定。格点自由度、边界和物理约束均可任取，不预设相互作用范围的数值。"
+                },
+                {
+                  "op": "exists",
+                  "name": "d",
+                  "domain": "Nat",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "2 ≤ @d < ∞，V(@H) = ℂ^@d。此处及以下 Nat = ℕ₀。"
+                      },
+                      {
+                        "op": "forall",
+                        "name": "L",
+                        "domain": "S(@H)",
+                        "depends": [
+                          "H"
+                        ],
+                        "body": {
+                          "op": "atom",
+                          "text": "@H 在长度 @L 的所有格点 0,…,@L−1 共用 V(@H) = ℂ^@d，全链空间 K(@H,@L) = V(@H)^{⊗@L}，不同格点上的算符对易。"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "op": "atom",
+                  "text": "S(@H) ⊆ ℕ_{>0}。"
+                },
+                {
+                  "op": "forall",
+                  "name": "m",
+                  "domain": "Nat",
+                  "depends": [],
+                  "body": {
+                    "op": "exists",
+                    "name": "L",
+                    "domain": "S(@H)",
+                    "depends": [
+                      "H",
+                      "m"
+                    ],
+                    "body": {
+                      "op": "atom",
+                      "text": "@L ≥ @m。"
+                    }
+                  }
+                },
+                {
+                  "op": "forall",
+                  "name": "L",
+                  "domain": "S(@H)",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "模型给定物理希尔伯特空间 P(@H,@L) = ℋ^{phys}(@H,@L)，1 ≤ dim P(@H,@L) ≤ dim K(@H,@L)。"
+                      },
+                      {
+                        "op": "atom",
+                        "text": "模型指定的 J(@H,@L): P(@H,@L) → K(@H,@L) 为线性等距嵌入，J(@H,@L)†J(@H,@L) = I_{P(@H,@L)}。满射时仍使用指定的 J(@H,@L)，允许非恒等酉映射。普通无约束且未指定嵌入的链取 P(@H,@L) = K(@H,@L) 和 J(@H,@L) = I_{K(@H,@L)}。"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "op": "forall",
+                  "name": "L",
+                  "domain": "S(@H)",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "atom",
+                    "text": "@H(@L) ∈ End_ℂ(P(@H,@L)) 且 @H(@L)† = @H(@L)，其中 @H(@L) 包含全部边界项。"
+                  }
+                },
+                {
+                  "op": "exists",
+                  "name": "t",
+                  "domain": "Nat",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "exists",
+                    "name": "M",
+                    "domain": "Nat",
+                    "depends": [
+                      "H",
+                      "t"
+                    ],
+                    "body": {
+                      "op": "forall",
+                      "name": "L",
+                      "domain": "S(@H)",
+                      "depends": [
+                        "H"
+                      ],
+                      "body": {
+                        "op": "implies",
+                        "args": [
+                          {
+                            "op": "atom",
+                            "text": "@L ≥ @M。"
+                          },
+                          {
+                            "op": "atom",
+                            "text": "@H(@L) ∈ W(@H,@L,@t) = J(@H,@L)† localSpace(@H,@L,@t) J(@H,@L) ⊆ End_ℂ(P(@H,@L))。这里 localSpace 取全链 K(@H,@L) 上的复线性空间，由全链恒等算符及支撑包含在边界 b(@H) 所定的至多 @t 个连续格点内的所有算符生成。"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "property": {
+            "op": "given",
+            "name": "H",
+            "domain": "chainFamily",
+            "depends": [],
+            "body": {
+              "op": "exists",
+              "name": "r",
+              "domain": "Nat",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "exists",
+                    "name": "M",
+                    "domain": "Nat",
+                    "depends": [
+                      "H",
+                      "r"
+                    ],
+                    "body": {
+                      "op": "forall",
+                      "name": "L",
+                      "domain": "S(@H)",
+                      "depends": [
+                        "H"
+                      ],
+                      "body": {
+                        "op": "implies",
+                        "args": [
+                          {
+                            "op": "atom",
+                            "text": "@L ≥ @M。"
+                          },
+                          {
+                            "op": "atom",
+                            "text": "@H(@L) ∈ W(@H,@L,@r) = J(@H,@L)† localSpace(@H,@L,@r) J(@H,@L) ⊆ End_ℂ(P(@H,@L))。W 在各非负整数范围上均按此压缩规则定义，使用指定嵌入和固定边界。全链局部空间为恒等算符与相应范围内连续区间支撑算符的复线性张成，零范围仅含恒等算符的复数倍。各项及系数可随位置和长度变化，全链代表无需保持嵌入的像。"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "op": "forall",
+                    "name": "t",
+                    "domain": "Nat",
+                    "depends": [],
+                    "body": {
+                      "op": "implies",
+                      "args": [
+                        {
+                          "op": "atom",
+                          "text": "@t < @r。"
+                        },
+                        {
+                          "op": "forall",
+                          "name": "m",
+                          "domain": "Nat",
+                          "depends": [],
+                          "body": {
+                            "op": "exists",
+                            "name": "L",
+                            "domain": "S(@H)",
+                            "depends": [
+                              "H",
+                              "t",
+                              "m"
+                            ],
+                            "body": {
+                              "op": "and",
+                              "args": [
+                                {
+                                  "op": "atom",
+                                  "text": "@L ≥ @m。"
+                                },
+                                {
+                                  "op": "not",
+                                  "args": [
+                                    {
+                                      "op": "atom",
+                                      "text": "@H(@L) ∈ W(@H,@L,@t) ⊆ End_ℂ(P(@H,@L))。"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "op": "forall",
+                    "name": "k",
+                    "domain": "Nat",
+                    "depends": [],
+                    "body": {
+                      "op": "implies",
+                      "args": [
+                        {
+                          "op": "atom",
+                          "text": "@k > @r。"
+                        },
+                        {
+                          "op": "exists",
+                          "name": "B",
+                          "domain": "Nat",
+                          "depends": [
+                            "H",
+                            "k"
+                          ],
+                          "body": {
+                            "op": "forall",
+                            "name": "L",
+                            "domain": "S(@H)",
+                            "depends": [
+                              "H"
+                            ],
+                            "body": {
+                              "op": "implies",
+                              "args": [
+                                {
+                                  "op": "atom",
+                                  "text": "@L ≥ @B。"
+                                },
+                                {
+                                  "op": "forall",
+                                  "name": "Q",
+                                  "domain": "W(@H,@L,@k)",
+                                  "depends": [
+                                    "H",
+                                    "L",
+                                    "k"
+                                  ],
+                                  "body": {
+                                    "op": "implies",
+                                    "args": [
+                                      {
+                                        "op": "atom",
+                                        "text": "@H(@L) @Q − @Q @H(@L) = 0_{P(@H,@L)}，在整个物理空间 P(@H,@L) 上使用含全部边界项的哈密顿量。@Q 遍历压缩空间中的全部复线性算符，无自伴、平移不变或额外扇区限制。"
+                                      },
+                                      {
+                                        "op": "atom",
+                                        "text": "@Q ∈ W(@H,@L,@r) = J(@H,@L)† localSpace(@H,@L,@r) J(@H,@L) ⊆ End_ℂ(P(@H,@L))，允许其中存在与物理恒等算符和 @H(@L) 线性独立的守恒量。"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "negation": "在 applicable 成立且 r 为该链族最终压缩范围的最小值时，否定 property 的充要证据为存在一个固定的 k∈ℕ₀，k>r，使得对每个 B∈ℕ₀，都存在 L∈S 和 Q∈End_ℂ(ℋ_L^{phys})，满足 L≥B、Q∈W_{L,k}、[H_L,Q]=0 且 Q∉W_{L,r}。其中 W_{L,s}=J_L†𝓛_{L,s}J_L，对易子在整个物理空间上用含边界项的 H_L 计算。Q 可依赖所选长度，无需自伴或平移不变。等价地，在某个固定 k>r 下，任意大的允许长度上都有 Z_{L,r} 严格包含于 Z_{L,k}。单个有限长度的反例、仅在 k 随 L 无界增长时出现的反例，或仅证明 Q 不属于 span_ℂ{I_phys,H_L}，均不足以否定。若尚未确定 r，还须证明该范围最终可行且每个更小的非负整数范围在任意大的允许长度上均有失败实例。若适用前提失效，则属于范围外，不能据此判定范围内的 property 为假。"
+        },
+        {
+          "applicable": {
+            "op": "given",
+            "name": "H",
+            "domain": "chainFamily",
+            "depends": [],
+            "body": {
+              "op": "and",
+              "args": [
+                {
+                  "op": "atom",
+                  "text": "@H 是一维链族，边界 b(@H) 固定，模型参数及边界参数均固定在各自规定的取值域内。允许任意符合目录一般约定的格点自由度、任意边界、任意物理约束以及任意满足下述前提的相互作用范围。以下 Nat 表示 ℕ₀。"
+                },
+                {
+                  "op": "exists",
+                  "name": "d",
+                  "domain": "Nat",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "2 ≤ @d < ∞，且所有允许长度的所有格点共享同一格点空间 V(@H) = ℂ^@d，整链空间为格点空间的有序张量积，不同格点上的算符彼此对易。"
+                      },
+                      {
+                        "op": "atom",
+                        "text": "S(@H) ⊆ ℕ₀ ∖ {0}，其中 S(@H) 是该链族的允许长度集合。"
+                      },
+                      {
+                        "op": "forall",
+                        "name": "m",
+                        "domain": "Nat",
+                        "depends": [],
+                        "body": {
+                          "op": "exists",
+                          "name": "L",
+                          "domain": "S(@H)",
+                          "depends": [
+                            "H",
+                            "m"
+                          ],
+                          "body": {
+                            "op": "atom",
+                            "text": "@L ≥ @m"
+                          }
+                        }
+                      },
+                      {
+                        "op": "forall",
+                        "name": "L",
+                        "domain": "S(@H)",
+                        "depends": [
+                          "H"
+                        ],
+                        "body": {
+                          "op": "and",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "K(@H,@L) = (ℂ^@d)^{⊗@L}，模型指定的物理空间 P(@H,@L) 满足 1 ≤ dim P(@H,@L) ≤ @d^@L。"
+                            },
+                            {
+                              "op": "atom",
+                              "text": "给定的 J(@H,@L): P(@H,@L) → K(@H,@L) 是线性等距嵌入，J(@H,@L)†J(@H,@L) = I_{P(@H,@L)}。满射时也使用给定的 J(@H,@L)，允许非恒等酉算符。普通无约束链未指定嵌入时，P(@H,@L) = K(@H,@L) 且 J(@H,@L) = I_{K(@H,@L)}。"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "op": "forall",
+                        "name": "L",
+                        "domain": "S(@H)",
+                        "depends": [
+                          "H"
+                        ],
+                        "body": {
+                          "op": "atom",
+                          "text": "@H(@L) ∈ End_ℂ(P(@H,@L)) 且 @H(@L)† = @H(@L)，其中 @H(@L) 包含该边界下的全部哈密顿量项。"
+                        }
+                      },
+                      {
+                        "op": "exists",
+                        "name": "t",
+                        "domain": "Nat",
+                        "depends": [
+                          "H"
+                        ],
+                        "body": {
+                          "op": "exists",
+                          "name": "M",
+                          "domain": "Nat",
+                          "depends": [
+                            "H",
+                            "t"
+                          ],
+                          "body": {
+                            "op": "forall",
+                            "name": "L",
+                            "domain": "S(@H)",
+                            "depends": [
+                              "H"
+                            ],
+                            "body": {
+                              "op": "implies",
+                              "args": [
+                                {
+                                  "op": "atom",
+                                  "text": "@L ≥ @M"
+                                },
+                                {
+                                  "op": "atom",
+                                  "text": "@H(@L) ∈ W(@H,@L,@t) = J(@H,@L)† localSpace(K(@H,@L),b(@H),@t) J(@H,@L) ⊆ End_ℂ(P(@H,@L))，即给定等距嵌入下的 compressedLocalSpace。"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "property": {
+            "op": "given",
+            "name": "H",
+            "domain": "chainFamily",
+            "depends": [],
+            "body": {
+              "op": "and",
+              "args": [
+                {
+                  "op": "forall",
+                  "name": "L",
+                  "domain": "S(@H)",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "forall",
+                    "name": "u",
+                    "domain": "Nat",
+                    "depends": [],
+                    "body": {
+                      "op": "and",
+                      "args": [
+                        {
+                          "op": "atom",
+                          "text": "localSpace(K(@H,@L),b(@H),@u) 是 End_ℂ(K(@H,@L)) 中由整链恒等算符及所有支撑包含于边界 b(@H) 所定的至多 @u 个连续格点的区间内的算符生成的复线性空间。@u = 0 时该空间为 ℂI_{K(@H,@L)}。各项及系数可随位置和长度变化，无平移不变性或自伴性要求。"
+                        },
+                        {
+                          "op": "atom",
+                          "text": "W(@H,@L,@u) = J(@H,@L)† localSpace(K(@H,@L),b(@H),@u) J(@H,@L) ⊆ End_ℂ(P(@H,@L))。这里取整个 localSpace 在线性压缩映射下的像，使用给定的 J(@H,@L)，即使它是满射。整链代表元无需保持 im J(@H,@L)，无需在整链上满足任何对易条件。"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "op": "exists",
+                  "name": "r",
+                  "domain": "Nat",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "exists",
+                        "name": "M",
+                        "domain": "Nat",
+                        "depends": [
+                          "H",
+                          "r"
+                        ],
+                        "body": {
+                          "op": "forall",
+                          "name": "L",
+                          "domain": "S(@H)",
+                          "depends": [
+                            "H"
+                          ],
+                          "body": {
+                            "op": "implies",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@L ≥ @M"
+                              },
+                              {
+                                "op": "atom",
+                                "text": "@H(@L) ∈ W(@H,@L,@r)"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "op": "forall",
+                        "name": "t",
+                        "domain": "Nat",
+                        "depends": [],
+                        "body": {
+                          "op": "implies",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "@t < @r"
+                            },
+                            {
+                              "op": "not",
+                              "args": [
+                                {
+                                  "op": "exists",
+                                  "name": "M",
+                                  "domain": "Nat",
+                                  "depends": [
+                                    "H",
+                                    "t"
+                                  ],
+                                  "body": {
+                                    "op": "forall",
+                                    "name": "L",
+                                    "domain": "S(@H)",
+                                    "depends": [
+                                      "H"
+                                    ],
+                                    "body": {
+                                      "op": "implies",
+                                      "args": [
+                                        {
+                                          "op": "atom",
+                                          "text": "@L ≥ @M"
+                                        },
+                                        {
+                                          "op": "atom",
+                                          "text": "@H(@L) ∈ W(@H,@L,@t)"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "op": "forall",
+                        "name": "k",
+                        "domain": "Nat",
+                        "depends": [],
+                        "body": {
+                          "op": "implies",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "@k > @r"
+                            },
+                            {
+                              "op": "exists",
+                              "name": "B",
+                              "domain": "Nat",
+                              "depends": [
+                                "H",
+                                "k"
+                              ],
+                              "body": {
+                                "op": "forall",
+                                "name": "L",
+                                "domain": "S(@H)",
+                                "depends": [
+                                  "H"
+                                ],
+                                "body": {
+                                  "op": "implies",
+                                  "args": [
+                                    {
+                                      "op": "atom",
+                                      "text": "@L ≥ @B"
+                                    },
+                                    {
+                                      "op": "forall",
+                                      "name": "Q",
+                                      "domain": "W(@H,@L,@k)",
+                                      "depends": [
+                                        "H",
+                                        "L",
+                                        "k"
+                                      ],
+                                      "body": {
+                                        "op": "implies",
+                                        "args": [
+                                          {
+                                            "op": "atom",
+                                            "text": "@H(@L)@Q − @Q@H(@L) = 0 ∈ End_ℂ(P(@H,@L))，使用含全部边界项的物理哈密顿量；@Q 遍历该压缩空间中的全部复算符，无自伴性、平移不变性或额外扇区限制。"
+                                          },
+                                          {
+                                            "op": "atom",
+                                            "text": "@Q ∈ W(@H,@L,@r)，允许 @Q 与 I_{P(@H,@L)}、@H(@L) 线性独立。"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "negation": "设 H 满足 applicable 的全部前提，令 r = min{t ∈ ℕ₀ : ∃M ∈ ℕ₀，∀L ∈ S，L ≥ M ⇒ H_L ∈ W_{L,t}}，其中 W_{L,u} = J_L†𝓛_{L,u}J_L。前提 5 保证该最小值存在。否定 property 的充要证据为 ∃k ∈ ℕ₀，k > r 且 ∀B ∈ ℕ₀，∃L ∈ S，L ≥ B 且 ∃Q ∈ W_{L,k} ∖ W_{L,r}，使 [H_L,Q] = 0 于 End_ℂ(𝓗_L^{phys})。这里 k 对整族固定，L 和 Q 可随 B 改变，使用包含所有边界项的 H_L。等价地，存在一个固定的 k > r 及无界的允许长度子集，其上 Z_{L,r} 严格包含于 Z_{L,k}。证明 Q 不属于 W_{L,r} 需要排除全部范围至多 r 的整链代表元经指定 J_L 压缩后得到 Q 的可能。仅有某个代表元范围较大、Q 与物理恒等算符及 H_L 线性独立、有限多个异常长度，或仅有随长度增长而无界的候选范围，均不足以否定该命题。若适用前提不成立，则属于适用范围之外。"
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECuUy0zZZ3okOI6a71PxXXa7tO8lOTQjg90lj\nknipdpLyigIIbNPOOEoaUovcLfR2IZmJMx8MaKglLqXQM/hBEN\n-----END SSH SIGNATURE-----\n"
+}

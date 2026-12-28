@@ -1,0 +1,41 @@
+--! below_cutoff
+theorem belowCutoffAcceptsZero : periodic.property ordinary.toPhysical :=
+  ⟨0, ⟨⟨0, fun _ _ _ => Submodule.zero_mem _⟩, fun _ _ => Nat.zero_le _⟩,
+    fun _ hk => False.elim ((Nat.not_lt_zero _) hk)⟩
+
+--! after_length
+theorem afterLengthAcceptsZero :
+    periodic.applicable ordinary.toPhysical ∧ periodic.property ordinary.toPhysical :=
+  ⟨ordinary.toPhysical_localChargeScope.mpr
+    ⟨le_rfl, fun m => ⟨m + 1, Nat.zero_lt_succ m, Nat.le_succ m⟩,
+      fun _ _ => Matrix.isHermitian_zero, 0, 0, fun _ _ _ => Submodule.zero_mem _⟩,
+    0, ⟨⟨0, fun _ _ _ => Submodule.zero_mem _⟩, fun _ _ => Nat.zero_le _⟩,
+    fun _ _ L _ => ⟨L + 1, fun h => False.elim ((Nat.not_succ_le_self _) h)⟩⟩
+
+--! from_one
+theorem fromOneRejectsShort : ¬ periodic.property short := by
+  rintro ⟨r, hr, bound⟩
+  have zero : Locality.IsInteractionRange short.sizes short.withinRange 0 := zeroRange _
+  obtain rfl := hr.unique zero
+  obtain ⟨Q, hQ, above⟩ := shortException
+  exact above (bound 1 (by decide) 1 Nat.zero_lt_one le_rfl Q hQ (Commute.zero_left _))
+
+--! move_nonempty
+theorem movedNonempty : periodic.applicable empty ∧ ¬ periodic.property empty := by
+  refine ⟨⟨le_rfl, fun m => ⟨m + 1, Nat.zero_lt_succ m, Nat.le_succ m⟩,
+    fun _ _ => Matrix.isHermitian_zero, 0, 0, fun _ _ _ => Submodule.zero_mem _⟩, ?_⟩
+  exact fun h => emptyAtOne (h.1 1 Nat.zero_lt_one)
+
+--! from_zero
+theorem fromZeroRejectsCandidate : ¬ periodic.property candidate := by
+  rintro ⟨r, hr, bound⟩
+  have zero : Locality.IsInteractionRange candidate.sizes candidate.withinRange 0 := zeroRange _
+  obtain rfl := hr.unique zero
+  obtain ⟨Q, hQ, above⟩ := candidateException
+  exact above (bound 1 (by decide) 2 (Nat.succ_pos 1) (Nat.zero_le _) Q hQ (Commute.zero_left _))
+
+--! move_hermitian
+theorem movedHermitian : periodic.applicable imaginary ∧ ¬ periodic.property imaginary := by
+  refine ⟨⟨le_rfl, fun m => ⟨m + 1, Nat.zero_lt_succ m, Nat.le_succ m⟩,
+    imaginaryNonempty, 0, imaginaryRange.1⟩, ?_⟩
+  exact fun h => imaginaryNotHermitian (h.1 1 Nat.zero_lt_one)

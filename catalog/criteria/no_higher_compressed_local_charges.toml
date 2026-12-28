@@ -1,0 +1,7 @@
+id = "NoHigherCompressedLocalCharges"
+module = "Lean4QIntegrability.Criteria.NoHigherCompressedLocalCharges.Basic"
+system = "PhysicalChainFamily"
+description = "For each fixed higher range, all physical conserved quantities within that range eventually lie in the compressed local space at the interaction range."
+
+[boundaries]
+periodic = "NoHigherCompressedLocalCharges.periodic"

@@ -1,0 +1,59 @@
+
+theorem zeroRejected : periodic.applicable ordinary.toPhysical ∧
+    ¬ periodic.property ordinary.toPhysical := by
+  have unbounded : ∀ m : ℕ, ∃ L ∈ ordinary.sizes, m ≤ L :=
+    fun m => ⟨m + 1, Nat.zero_lt_succ m, Nat.le_succ m⟩
+  refine ⟨ordinary.toPhysical_localChargeScope.mpr
+    ⟨le_rfl, unbounded, fun _ _ => Matrix.isHermitian_zero, 0, 0, fun _ _ _ => Submodule.zero_mem _⟩,
+    ?_⟩
+  rintro ⟨r, hr, bound⟩
+  have range : Locality.IsInteractionRange ordinary.toPhysical.sizes
+      ordinary.toPhysical.withinRange 0 :=
+    ⟨⟨0, fun _ _ _ => Submodule.zero_mem _⟩, fun _ _ => Nat.zero_le _⟩
+  obtain rfl := hr.unique range
+  obtain ⟨B, hB⟩ := bound 1 (by decide)
+  obtain ⟨L, hL, large⟩ := unbounded B
+  obtain ⟨Q, hQ, above⟩ := projectorException L hL
+  exact above (hB L hL large Q hQ (Commute.zero_left _))
+
+theorem emptyOutside : ¬ periodic.applicable empty ∧ periodic.property empty := by
+  refine ⟨fun h => emptyAtOne (h.2.2.1 1 Nat.zero_lt_one),
+    0, zeroRange _, fun _ _ => ⟨0, ?_⟩⟩
+  intro L hL _ Q _ _
+  have eq : Q = 0 := by
+    ext i
+    exact i.property.elim
+  rw [eq]
+  exact Submodule.zero_mem _
+
+theorem acceptsAfterException (n : ℕ) :
+    periodic.applicable (exceptional n) ∧ periodic.property (exceptional n) := by
+  let H := exceptional n
+  have range : Locality.IsInteractionRange H.sizes H.withinRange 0 := zeroRange _
+  have nonempty (L : ℕ) (hL : L ∈ H.sizes) : Nonempty (H.Basis L hL) := by
+    change Nonempty (Physical.Basis (if L = n then full L else
+      selected L (fun x => x = fun _ => 0)).labels)
+    split
+    · exact ⟨fun _ => (0 : Fin 2)⟩
+    · exact ⟨⟨fun _ => (0 : Fin 2), rfl⟩⟩
+  refine ⟨⟨le_rfl, fun m => ⟨m + 1, Nat.zero_lt_succ m, Nat.le_succ m⟩, nonempty,
+    fun _ _ => Matrix.isHermitian_zero, 0, range.1⟩, 0, range, fun _ _ => ⟨n + 1, ?_⟩⟩
+  intro L hL large Q _ _
+  have sub : Subsingleton (H.Basis L hL) := by
+    change Subsingleton (Physical.Basis (if L = n then full L else
+      selected L (fun x => x = fun _ => 0)).labels)
+    rw [ite_eq_right (by omega)]
+    exact ⟨fun x y => Subtype.ext (x.property.trans y.property.symm)⟩
+  exact scalarMem H L hL (nonempty L hL) sub Q
+
+theorem shortAccepts : periodic.applicable short ∧ periodic.property short :=
+  acceptsAfterException 1
+
+theorem candidateAccepts : periodic.applicable candidate ∧ periodic.property candidate :=
+  acceptsAfterException 2
+
+theorem imaginaryOutside : ¬ periodic.applicable imaginary ∧ periodic.property imaginary := by
+  refine ⟨fun h => imaginaryNotHermitian (h.2.2.2.1 1 Nat.zero_lt_one),
+    0, imaginaryRange, fun _ _ => ⟨0, ?_⟩⟩
+  intro L hL _ Q _ _
+  exact scalarMem imaginary L hL (imaginaryNonempty L hL) (imaginarySubsingleton L hL) Q

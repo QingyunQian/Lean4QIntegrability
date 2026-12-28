@@ -19,6 +19,7 @@ public import Lean4QIntegrability.Criteria.ConstrainedReshetikhinCondition.FourE
 public import Lean4QIntegrability.Criteria.GeneralizedReshetikhinCondition.Examples
 public import Lean4QIntegrability.Criteria.HokkyoNonintegrability.Examples
 public import Lean4QIntegrability.Criteria.LocalConservedQuantityHierarchy.Basic
+public import Lean4QIntegrability.Criteria.NoHigherCompressedLocalCharges.Examples
 public import Lean4QIntegrability.Criteria.NoHigherLocalCharges.Examples
 public import Lean4QIntegrability.Criteria.ParametrizedReshetikhinCondition.Examples
 public import Lean4QIntegrability.Criteria.QuasilocalHierarchy.Examples

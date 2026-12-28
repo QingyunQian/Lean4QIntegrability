@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "510b6ca7afb949557047b93feb752cf0664ba2358d1e91a3969c3a0340c21e1b",
+    "model": "gpt-6.2-astra",
+    "session": "01a29ed9-9a26-74d1-b924-800374b37f1b",
+    "answer": {
+      "applicable": "fun H : PhysicalChainFamily .periodic =>\n  2 ≤ H.dim ∧\n  (∀ (m : ℕ), ∃ (L : ℕ), L ∈ H.sizes ∧ m ≤ L) ∧\n  (∀ (L : ℕ) (hL : L ∈ H.sizes), Nonempty (H.Basis L hL)) ∧\n  (∀ (L : ℕ) (hL : L ∈ H.sizes), Matrix.IsHermitian (H.hamiltonian L hL)) ∧\n  (∃ (t M : ℕ), ∀ (L : ℕ) (hL : L ∈ H.sizes), M ≤ L → H.hamiltonian L hL ∈ H.localSpace L hL t)",
+      "property": "fun H : PhysicalChainFamily .periodic =>\n  ∀ (r : ℕ), Locality.IsInteractionRange H.sizes H.withinRange r →\n    ∀ (k : ℕ), r < k → ∃ (B : ℕ),\n      ∀ (L : ℕ) (hL : L ∈ H.sizes), B ≤ L →\n        ∀ (Q : H.Phys L hL), Q ∈ H.localSpace L hL k →\n          Commute (H.hamiltonian L hL) Q → Q ∈ H.localSpace L hL r",
+      "rationale": "The family type fixes the periodic boundary and supplies positive allowed lengths and the specified isometries. An inhabited physical basis expresses that the physical space is nonzero. The eventual range bound ensures that a least range r exists. For each k greater than r, the threshold B precedes both L and Q, so it works for every commuting physical operator in the compressed k-local space at every allowed length from B onward."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDa5avw0GknCli0ftCv0Znr+wWMWkwPqh2hGE\nmS8vZtugVYIempbWU0TVYiNBtZ2BENmBhmg45xuGdkg0cLVNQM\n-----END SSH SIGNATURE-----\n"
+}

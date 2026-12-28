@@ -1,0 +1,25 @@
+{
+  "payload": {
+    "stage": "no_higher_compressed_local_charges-crosswalk",
+    "parent": "fb729f2ff46e7c757bb23811d533bec48e4f82ee1330233c75af1823cd2d7474",
+    "prompt_sha256": "f43a94de381a5653b2800d1eb97a7ddddacde49723ece46f22b656e01904443f",
+    "model": "gpt-6.2-astra",
+    "session": "01a29ee0-9a28-7960-a282-017390120b21",
+    "answer": {
+      "lean:NoHigherCompressedLocalCharges.periodic": {
+        "status": "match",
+        "location": "Lean4QIntegrability/Criteria/NoHigherCompressedLocalCharges/Basic.lean, declarations `periodic`, `criterion`, and `Satisfies`",
+        "evidence": [
+          "`periodic` specializes `criterion` to `Boundary.periodic`. Its input is `PhysicalChainFamily .periodic`, its applicability predicate is `PhysicalChainFamily.LocalChargeScope`, and its property is `Satisfies`.",
+          "`PhysicalChainFamily` fixes one natural on-site dimension d for all sites and lengths, requires every allowed length to be positive, and supplies a physical basis, an embedding J_L with J_L†J_L = I, and a physical Hamiltonian for each allowed L. `LocalChargeScope` requires d ≥ 2, ∀ m ∃ L ∈ S with m ≤ L, a nonempty physical basis and a Hermitian H_L at every allowed L, and a finite eventual compressed range bound.",
+          "`Chain.rangeLE` realizes the catalog’s `localSpace` as the complex span of the identity and arbitrary matrices on intervals of length m ≤ min(k,L). `Boundary.starts` admits every periodic start, `Chain.offset` wraps modulo L, and `Op.embed` acts as the identity outside the interval. Terms can vary independently with position and length. At k = 0 the space consists of scalars, and at k ≥ L it contains every full-chain operator.",
+          "`PhysicalChainFamily.localSpace` takes the image of that span under `Physical.compress` using the supplied J_L, giving exactly W_{L,k} = {J_L† A J_L | A ∈ ℒ_{L,k}}. This is the catalog’s projector compression in the coordinates specified by J_L. It applies equally to the identity embedding and to a nonidentity surjective unitary. Membership imposes no image-preservation condition on A.",
+          "`withinRange` tests H_L ∈ W_{L,t}. `EventualRange` places ∃ M before ∀ L ∈ S with M ≤ L, and `IsInteractionRange` selects the least natural t satisfying that test. Scope guarantees the set is nonempty, so the existential r in `Satisfies` is uniquely the specified minimum, including when r = 0.",
+          "For the fixed family and its r, `Satisfies` requires ∀ k > r, ∃ B, ∀ L ∈ S with B ≤ L, ∀ Q ∈ W_{L,k}, Commute(H_L,Q) → Q ∈ W_{L,r}. Thus B may depend on the family and k and is uniform over L and Q. `Commute` tests H_L Q = Q H_L using the whole supplied physical Hamiltonian. Q ranges over complex physical matrices without a Hermiticity restriction, and neither H_L nor Q must be translation invariant. The conclusion allows every commuting charge in W_{L,r}, including charges independent of I and H_L. Nesting of the local spans survives compression, so this implication also gives the stated equality of charge spaces.",
+          "No previous declaration was supplied for comparison."
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDMU7RmaP0eArltXqMGn9KfyZ4WyT/M1PbDGf\nz15+VhLRoHKidro3UGW9AOhcpHeEjai6YF78YdibTxelpr8jwE\n-----END SSH SIGNATURE-----\n"
+}
