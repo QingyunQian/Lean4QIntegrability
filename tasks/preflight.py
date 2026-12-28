@@ -2,7 +2,7 @@
 
 Compare the working tree (including untracked files) with the merge base. Reuse
 the registration checks, receipt metadata, PR rules and PR-mode signature gates.
-CI determines merge readiness.
+CI determines merge readiness. See docs/pull_requests.md#preflight-details.
 """
 
 import argparse

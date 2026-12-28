@@ -1,0 +1,27 @@
+["/pull-requests-and-merging"]
+en = "f16efeb5a81ce855d105558265f9b8f9459479da0f5098d787ac3bf9205bddb5"
+zh = "057494371ef9d02f6c7c0bff1a43399f7c771a6a14504369754a80fd81d1e115"
+
+["/pull-requests-and-merging/one-lane-for-each-pr"]
+en = "ffbaaccf2fdda6f8c268d0669c34e46fdf61b98f057b446e03313252b71d7d78"
+zh = "bf977e26bd28e782e905028729b4120549fdb955048793bfe5a27b415191f29d"
+
+["/pull-requests-and-merging/titles"]
+en = "dcb09ee78fec85691e84086999ef54896905c913936abd625c4db7839ae6669c"
+zh = "6508e561bb7204ce7bbfe13ed729275e01a15326c3074f39dffa32c554e2a29b"
+
+["/pull-requests-and-merging/description"]
+en = "a6a0fbec90336b7e27f51ae55839abde9d736286376734c1d6a0f87f941ecc6f"
+zh = "512daa7dd5ebc0339e39f39cf6bd2907acbc34a1a96886cb5569d984e31430b2"
+
+["/pull-requests-and-merging/preflight-details"]
+en = "63cce8a67e57160257ea95de1f71c5293b1bb70ffcee62b94a7ffc34c104485d"
+zh = "df8c7440924f2f4f3e0d1791db03753e107a164f93d8e76d9ca3f41a91d435aa"
+
+["/pull-requests-and-merging/checks-that-need-a-signature"]
+en = "3bef87e377cf132a6e7dfdf78b510a1da831c165e4b1541a0dcaf7a360d38d33"
+zh = "4f896778fd296a94b9067f94da0d496fd427f033b02e655cd5cd4ced68ca88e9"
+
+["/pull-requests-and-merging/after-submission"]
+en = "4aace10fea4601b03b93695db3c9cceab5563f2f58f84df6c6c7b309fca833a5"
+zh = "ce444c9464cda92f326f326a6ec328cb1ee8160a8b17d64aee915ea7d794443d"

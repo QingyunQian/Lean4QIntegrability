@@ -12,13 +12,17 @@ Lean4QIntegrability 用 [Lean 4](https://lean-lang.org/) 形式化量子可积�
 
 ## 参与
 
+**想让 AI Agent 帮忙？** 把下面这句话复制给它。如果已经有感兴趣的论文、哈密顿量或目标 ID，可以一起发过去。
+
+> 请先阅读 https://github.com/rainshed/Lean4QIntegrability 仓库的 `AGENTS.md`，根据我的兴趣或已有材料帮我选定并完成一项贡献，运行相关检查，准备好 Issue 或 PR 供我核对。
+
 每一步都可以由不同的人完成，只做其中一步也欢迎。
 
 - **熟悉某个模型或判据的文献。** 写它的自然语言表述，或登记一条预期结果。这两件事都不需要写 Lean。
 - **会写 Lean。** 把已有的自然语言表述形式化，或证明一条已生成的命题。
 - **使用 AI 证明工具。** 已生成的命题可以直接作为证明目标，人和 Agent 提交的证明按同一标准验收。
 
-[贡献指南](CONTRIBUTING.zh.md)列出八类公开贡献、各自的投稿指南和 PR 标题前缀。[当前状态](STATUS.zh.md)列出每一步可以认领的工作。
+[贡献指南](CONTRIBUTING.zh.md)列出八类公开贡献和各自的投稿指南。[当前状态](STATUS.zh.md)列出每一步可以认领的工作。准备提交时，按 [PR 指南](docs/pull_requests.zh.md#标题)选择标题前缀。
 
 ## 目标
 

@@ -1,0 +1,52 @@
+# 持续集成
+
+[English](ci.md) | 中文
+
+本页供维护者排查运行问题或修改 CI 时查阅。贡献者接下来要做什么，见 [PR 指南](pull_requests.zh.md#提交之后)。
+
+## 各工作流何时运行
+
+| 工作流 | 触发时机和检查内容 |
+| --- | --- |
+| [`pr`](../.github/workflows/pr.yml) | 打开、重新打开或更新 PR 时，`pr-format` 检查[通道、标题和正文](pull_requests.zh.md)。编辑文案或增减标签也会触发。 |
+| [`status`](../.github/workflows/status.yml) | 在 GitHub 的测试合并上检查 PR 内容。头提交变化、变更目标分支或标为准备好审核时，都会触发内容检查。推送到 `main`、定时任务和手动触发也会运行。 |
+| [`merge-gate-hold`](../.github/workflows/merge-gate-hold.yml) | 指向默认分支的 PR 打开或头提交变化时，以及其他 PR 改为指向默认分支时，将提交状态 `merge-gate` 设为等待。 |
+| [`merge-gate`](../.github/workflows/merge-gate.yml) | 用默认分支的代码读取 `pr` 和 `status` 的结果，更新提交状态、PR 标签和审核评论。 |
+
+修改标题、正文或标签可以刷新合并状态，无需重新构建 Lean。文案改动触发的空 `status` 运行不参与判断。变更目标分支时，即使头提交不变，也要重新检查新的测试合并。
+
+## 如何判断能否合并
+
+对于指向默认分支的 PR，[状态报告脚本](../tasks/merge_status.py)汇总同一提交上最新的格式和内容检查。格式检查的结果必须对应当前目标分支、标题、正文和 `lane-exception` 标签状态。[任务汇总脚本](../tasks/merge_gate.py)允许跳过本次改动范围以外的任务。依赖任务失败仍会阻止合并。
+
+| 提交状态 | 核对事项 |
+| --- | --- |
+| `pending` | 检查尚未完成、等待批准运行 CI、缺少签名，或改动需要仓库所有者接手。 |
+| `failure` | 检查失败或取消，包括草稿暂缓了部分重放的情况。重试前先查看任务摘要。 |
+| `error` | 运行没有留下可读的结果。检查产物，重新运行检查或更新分支。 |
+| `success` | 必要的检查已通过，没有待处理的复核。合并前维护者仍需审阅改动。 |
+
+如果改动超出 `guarded` 接受的数据文件范围，例如涉及工作流、检查工具或 `target.py`、`hooks.py` 等会执行的复核文件，合并检查要求仓库所有者从本仓库的分支发起 PR。接手改动时，链接原 PR 并注明贡献者。
+
+## 签名检查
+
+[签名表](pull_requests.zh.md#需要签名的检查)列出了各复核流程的链接。检查 PR 时，各任务用 `--awaiting` 报告尚未签发、已签回执过期和等待签批的事项。清单非空时，单项检查可以通过，合并状态仍为等待。其他错误会导致检查失败。在 PR 以外的运行中，缺少签名也会导致检查失败。详见[输出格式](../tasks/awaiting.py)。
+
+PR 检查从目标提交读取[可信公钥](../tasks/trusted_keys.toml)，其他运行从被检查的提交读取。在本地核对已有复核时，先载入基线信任的公钥，再按对应的复核指南操作。按需将 `origin/main` 换成目标分支。
+
+```sh
+eval "$(python3 tasks/trusted_keys.py --base origin/main)"
+```
+
+## 证明重放
+
+[Core 工作流](../.github/workflows/core.yml)规划要重放的验收记录，分片执行，并核对覆盖范围。选取规则、基线和草稿暂缓条件见 [Core 检查](../tasks/core/README.md#下游的确认)。[Lean 表述复核](../tasks/lean_review/README.md#ci-重放哪些报告)单独选取重放的签名报告。
+
+- `CI_DRAFT_RECEIPTS` 默认关闭。设为 `true` 后，符合条件的证明草稿 PR 可以暂缓重放仅因共用生成模块而受影响的已有验收记录。结果为 `partial` 时不能合并。将 PR 标为准备好审核后，CI 会完整重放选中的记录。
+- 完整重放后，[复用统计](../tasks/receipt_reuse.py)将输入与默认分支上近期成功的运行对照。摘要列出潜在匹配数、这些目标累计的工作耗时和统计开销。并行任务的工作时间可能重叠。统计不影响目标选取或验收。将 `CI_DISABLE_RECEIPT_REUSE` 设为 `true` 可以停用统计和对应的产物上传。
+
+## 仓库设置与发布
+
+默认分支的规则集须要求提交状态 `merge-gate`。仓库的 Actions 策略只允许工作流 `merge-gate-hold` 使用 `pull_request_target`。该工作流无法启动时，请到 Actions 页查看。PR 上可能看不到这次运行，也可能缺少最初的等待状态。
+
+合并后，`publish-status` 用 `python3 tasks/status.py --write` 重新生成状态页和各目录的一览页。只预览不写入时，运行 `python3 tasks/status.py --check` 或 `python3 tasks/status.py --diff`。生成页面的更新交给 CI。

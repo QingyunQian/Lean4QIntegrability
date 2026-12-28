@@ -1,0 +1,52 @@
+# Continuous integration
+
+English | [中文](ci.zh.md)
+
+This page is for maintainers diagnosing a run or changing CI. For the contributor’s next step, see the [PR guide](pull_requests.md#after-submission).
+
+## Which workflow runs
+
+| Workflow | When and what it checks |
+| --- | --- |
+| [`pr`](../.github/workflows/pr.yml) | On opening, reopening or updating a PR, including edits and label changes, `pr-format` checks the [lane, title and description](pull_requests.md). |
+| [`status`](../.github/workflows/status.yml) | Checks the content of a PR on GitHub’s test merge. A new head, a change of target branch or marking the PR ready for review triggers content checks. It also runs on pushes to `main`, on a schedule and on manual dispatch. |
+| [`merge-gate-hold`](../.github/workflows/merge-gate-hold.yml) | Sets the commit status `merge-gate` to pending when a PR into the default branch opens, changes head or moves to that branch. |
+| [`merge-gate`](../.github/workflows/merge-gate.yml) | Uses the default branch’s code to read results from `pr` and `status` and update the commit status, PR labels and review comment. |
+
+Title, description and label edits can refresh the gate without rebuilding Lean. The empty `status` run for a text edit is ignored. A change of target branch needs a new test merge even when the head is unchanged.
+
+## How the merge decision works
+
+For a PR into the default branch, [the status reporter](../tasks/merge_status.py) combines the latest format and content checks on the same commit. The format result must cover the current target branch, title, description and `lane-exception` label state. [The job summary](../tasks/merge_gate.py) accepts jobs skipped because the change is out of scope. A failed dependency still blocks the PR.
+
+| Commit status | What to inspect |
+| --- | --- |
+| `pending` | Checks in progress, approval to run CI, outstanding signatures or a change requiring the owner to take over. |
+| `failure` | Failed or cancelled checks, including incomplete draft replay. Inspect the job summary before retrying. |
+| `error` | A run left no readable result. Check its artifacts and rerun the checks or update the branch. |
+| `success` | Required checks passed and no review is outstanding. A maintainer still reviews the change before merging. |
+
+For changes outside the data paths accepted by `guarded`, including workflows, check tools and executable review files such as `target.py` and `hooks.py`, the gate requires a PR opened by the repository owner from a branch of this repository. When taking over a change, link the original PR and credit its author.
+
+## Signed checks
+
+The [signature table](pull_requests.md#checks-that-need-a-signature) links each review procedure. On a PR the checks use `--awaiting` to report missing signatures, outdated signed reviews and outstanding approvals. A check can pass with a nonempty list while the gate remains pending. Other errors fail the check. Outside PRs, outstanding signatures also fail the check. See [the output format](../tasks/awaiting.py).
+
+PR checks load [trusted public keys](../tasks/trusted_keys.toml) from the target commit. Other runs use the commit being checked. To verify an existing review locally, load the keys for your base, then follow the relevant review guide. Replace `origin/main` with the target ref if necessary.
+
+```sh
+eval "$(python3 tasks/trusted_keys.py --base origin/main)"
+```
+
+## Proof replay
+
+The [Core workflow](../.github/workflows/core.yml) plans which verification records to replay, splits the work across jobs and verifies coverage. The [Core checks](../tasks/core/README.md#下游的确认) explain selection, baselines and draft deferral. [Lean review replay](../tasks/lean_review/README.md#ci-重放哪些报告) selects signed reports separately.
+
+- `CI_DRAFT_RECEIPTS` defaults to off. Setting it to `true` permits eligible draft proof PRs to defer existing records affected only through a shared generated module. A `partial` result cannot merge. Marking the PR ready for review reruns the full selection.
+- After full replay, [reuse statistics](../tasks/receipt_reuse.py) compare inputs with recent successful runs on the default branch. The summary reports potential matches, their combined worker time and the measurement cost. Worker times can overlap. These figures have no effect on selection or acceptance. Set `CI_DISABLE_RECEIPT_REUSE` to `true` to disable the measurement and its artifact.
+
+## Repository settings and publication
+
+Require the `merge-gate` commit status in the default branch ruleset. The repository’s Actions policy allows `pull_request_target` for `merge-gate-hold` alone. If that workflow cannot start, look in Actions. The PR may show no run and its initial pending status may be missing.
+
+After a merge, `publish-status` regenerates the status pages and catalog overviews with `python3 tasks/status.py --write`. To preview them without writing, use `python3 tasks/status.py --check` or `python3 tasks/status.py --diff`. Leave generated page updates to CI.
