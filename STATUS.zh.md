@@ -4,7 +4,7 @@
 
 **想看仓库里已有的结果，请打开[结果总览](https://rainshed.github.io/Lean4QIntegrability/)。** 每个模型一张表，可以查看每个子域的哈密顿量和参数取值，以及每条判据的判别条件。本页记录进度，并列出可以认领的工作。
 
-每次合并后，CI 运行 `python3 tasks/status.py --write`，根据 `catalog/`、`tasks/registry/`、`verifier/targets/` 和 `catalog/results/` 生成本页，请勿手工修改。各环节的含义见[贡献指南](CONTRIBUTING.zh.md)。
+每次合并后，CI 运行 `python3 tasks/status.py --write`，根据 `catalog/`、`tasks/registry/`、`verifier/targets/` 和 `catalog/results/` 生成本页，请勿手工修改。各环节的含义见[项目流程](README.zh.md#怎样运作)，投稿方法见[贡献指南](CONTRIBUTING.zh.md)。
 
 ## 概览
 

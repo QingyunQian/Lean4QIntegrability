@@ -4,7 +4,7 @@ English | [中文](STATUS.zh.md)
 
 **To read the results that the repository holds, open the [results site](https://rainshed.github.io/Lean4QIntegrability/).** It has one table per model and shows the Hamiltonian and the parameter values of each subdomain and the condition of each criterion. This page tracks progress and lists the work that is open.
 
-After each merge, CI runs `python3 tasks/status.py --write` to generate this page from `catalog/`, `tasks/registry/`, `verifier/targets/` and `catalog/results/`. The [contributing guide](CONTRIBUTING.md) explains the stages.
+After each merge, CI runs `python3 tasks/status.py --write` to generate this page from `catalog/`, `tasks/registry/`, `verifier/targets/` and `catalog/results/`. See [how the stages work](README.md#how-it-works) and [how to contribute](CONTRIBUTING.md).
 
 ## Overview
 
