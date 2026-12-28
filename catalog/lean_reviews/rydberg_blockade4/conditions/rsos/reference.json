@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "c0656c1045243c07e06b85db56b6eecabcd24f1e2905eba8ae679009137425e0",
+    "model": "gpt-6.2-astra",
+    "session": "01a29edb-5218-72f0-917b-10e76c3aa438",
+    "answer": {
+      "reference": "fun (p : Parameters) => p.a ≠ 0 ∧ p.b = 0 ∧ p.w = 0 ∧ p.k = 0 ∧ p.a ^ 2 = p.v * (p.u + p.v)",
+      "sizes": null,
+      "rationale": "The rsos row requires a ≠ 0, b = w = k = 0, and a² = v(u + v). The statement “Each subdomain keeps every allowed size” gives sizes = null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAye4Q0yPkK19FMbfUwssTkQbI8tgYIbMG9hr\ny7AsowPBBPtGxgtJIkAHvLd0z0NcUqTrNGtH/5Kr9AXAMMRvoH\n-----END SSH SIGNATURE-----\n"
+}

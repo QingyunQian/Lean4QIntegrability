@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "e73c31ce1970652e2cf6b3b13c22766c17740aa6cc92f8a8e0f92b218a45f293",
+    "prompt_sha256": "8d57c0d1c8466406dc00e98899cdd6a1a03c158a1003f1943fb5d9942aa4b997",
+    "model": "gpt-6.2-astra",
+    "session": "01a29edb-5218-72f0-917b-10e76c3aa438",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "rsos row, RydbergBlockade4.rsos and RydbergBlockade4.Parameters.mk",
+          "evidence": "The kernel proved equivalence to a ≠ 0, b = w = k = 0, and a² = v(u + v). The constructor accepts six unrestricted real numbers."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, registered_sizes",
+          "evidence": "“Each subdomain keeps every allowed size” agrees with registered_sizes = null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes, RydbergBlockade4.rsos",
+          "evidence": "The definition is exactly hardBoson p ∧ p.a ^ 2 = p.v * (p.u + p.v)."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECL65P5tykXqli+vi2xUvjPSliupKFP47VLvB\n6bA8glrjUn4zrqAGs109ldIKU52E6P5IgF8J1ZwK/5PKWzB+wE\n-----END SSH SIGNATURE-----\n"
+}

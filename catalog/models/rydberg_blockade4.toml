@@ -1,0 +1,17 @@
+id = "RydbergBlockade4"
+module = "Lean4QIntegrability.Models.RydbergBlockade4.Conditions"
+description = "Spin-1/2 chain with flips, hopping and density interactions under a nearest-neighbor blockade."
+system = "PhysicalChainFamily"
+
+[boundaries]
+periodic = "RydbergBlockade4.periodic"
+
+[conditions]
+all = "RydbergBlockade4.all"
+diagonal = "RydbergBlockade4.diagonal"
+hardBoson = "RydbergBlockade4.hardBoson"
+pxp = "RydbergBlockade4.pxp"
+rsos = "RydbergBlockade4.rsos"
+rangeFour = "RydbergBlockade4.rangeFour"
+constrainedXXZ = "RydbergBlockade4.constrainedXXZ"
+doubleGolden = "RydbergBlockade4.doubleGolden"

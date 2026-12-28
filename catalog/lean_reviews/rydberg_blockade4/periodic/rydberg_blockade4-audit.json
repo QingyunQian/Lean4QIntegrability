@@ -1,0 +1,577 @@
+{
+  "payload": {
+    "stage": "rydberg_blockade4-audit",
+    "parent": "f4e0c7760b0a0db4f4214c1a8d96896c92f5fc7d47b08e7e5b165080a98f9c8a",
+    "prompt_sha256": "cfbd2e9956859c5dd004b0b8cf2a96acb138fe071ca6bd6a3a87164ae4dbc262",
+    "model": "gpt-6.2-astra",
+    "session": "01a29edc-902b-7b32-bb47-17f3ea20722a",
+    "answer": {
+      "checks": {
+        "basis": {
+          "status": "match",
+          "location": "Blockade.Bits, Blockade.Basis, Physical.Basis, Blockade.inclusion",
+          "evidence": "The checked embedding has dimension two and selects legal functions Fin L → Fin 2. J is the identity matrix restricted to their columns. The functions label matrix entries directly. Listing their digits from site 0 and sorting gives the published lexicographic presentation.",
+          "left_to_right": "Send a published string x to the subtype element whose value at j is digit x_j. Its column of J is the full-chain ket labeled x.",
+          "right_to_left": "Read a subtype element at sites 0 through L−1. This recovers its unique legal string, with no permutation of sites."
+        },
+        "operator_terms": {
+          "status": "match",
+          "location": "RydbergBlockade4.hamiltonian, vacant, occupied; Pauli.matrix",
+          "evidence": "The four-site words are a·PXPI, b·ZPXP, b·PXPZ, u·nIII, v·nInI, w·nIIn and (k/2)·(PXXP+PYYP). P and n are diag(1,0) and diag(0,1).",
+          "left_to_right": "Place each published term at its left endpoint, pad with identities and expand the hopping sum. Distinct-site placement gives exactly the displayed words. Linearity moves compression outside the sum.",
+          "right_to_left": "Read the X site as j for flips, the first middle site as j for hopping and the first n site as j for densities. For unequal middle bits XX and YY each give +1, while for equal bits they cancel. The outer projectors impose the published vacancy conditions."
+        },
+        "boundaries": {
+          "status": "match",
+          "location": "Boundary.starts, Chain.offset, Chain.shift, Chain.translationSum",
+          "evidence": "Periodic starts are all of Fin L. Shift places slot t at (start+t) mod L. Every allowed L is at least six, so the four-site embeddings are injective even at the minimum size.",
+          "left_to_right": "The left endpoints are j−1 for the bare flip and hop, j−2 for the left-Z flip, j−1 for the right-Z flip and j for densities. Each is a bijective reindexing of all periodic starts.",
+          "right_to_left": "Invert each shift modulo L to recover exactly one published j per word and start. At L=6, starts 0 and 3 both count the occupied pair {0,3}. No smaller chain requires evaluation."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "RydbergBlockade4.family, BlockadeFamily.toPhysical, BlockadeFamily.positive",
+          "evidence": "The adapter copies {L : ℕ | 6 ≤ L} and its positivity proof. Helpers such as Blockade.inclusion are defined on all natural sizes, but registered evaluation requires size membership.",
+          "left_to_right": "A published L≥6 supplies the membership proof for every parameter tuple.",
+          "right_to_left": "Registered membership reduces to 6≤L and hence implies positivity."
+        },
+        "parameters": {
+          "status": "match",
+          "location": "RydbergBlockade4.periodic, Parameters.mk and its six projections",
+          "evidence": "The constructor accepts six unrestricted reals in order a,b,u,v,w,k. The family takes the record before taking L, and the same coefficients occur at every translated start.",
+          "left_to_right": "Construct Parameters.mk a b u v w k for any published point, including zero and the named special cases.",
+          "right_to_left": "Project the six fields to recover a point of ℝ⁶. The named subdomains impose no restriction on this full-domain entry."
+        },
+        "constraints": {
+          "status": "match",
+          "location": "Blockade.Legal, BlockadeFamily.toPhysical, Blockade.compress_eq",
+          "evidence": "At every periodic start the predicate requires the current or next bit to be zero, including the closing pair. Compression selects the legal rows and columns of the completed full-chain operator.",
+          "left_to_right": "For binary digits, zero adjacent product implies that at least one digit is zero, giving the Lean legality proof at every start.",
+          "right_to_left": "Lean legality excludes every adjacent pair of ones. The selected submatrix therefore has precisely the entries of J†HJ on the published space."
+        },
+        "core": {
+          "status": "match",
+          "location": "Op.tensor, Op.embed, Chain.translationSum, Pauli.matrix, Blockade.compress",
+          "evidence": "Tensor multiplies local row-column entries. Embed requires equal exterior digits. Translation sums embeddings. The Pauli matrices have the catalog signs, and compress_eq identifies subtype restriction with J†AJ.",
+          "left_to_right": "A placed tensor word has the product of its local entries times exterior identity deltas. These are exactly the tensor product and exterior equality test in Core.",
+          "right_to_left": "Restrict the row and input column to the shift image in Op.embed. Its value reproduces the local matrix element when exterior digits agree and vanishes otherwise. Summing and selecting legal labels gives the specified compression."
+        },
+        "blind_findings": {
+          "status": "match",
+          "location": "blind.solve, blind.reading, aliases, machine",
+          "evidence": "The blind reconstruction uses the correct six aliases, cyclic legality, signed Z weights, directed density counts and guarded unit exchange. The six sampled comparisons have null differences. Both hidden comparisons at L=7,8 also have null differences; no published test row specifies an entry at those sizes.",
+          "left_to_right": "Every nonzero published contribution is a diagonal count, a legal single flip or a guarded adjacent swap, each accumulated by the corresponding blind loop.",
+          "right_to_left": "Each loop update has the corresponding tensor-word matrix element on the labeled input column. The numerical comparisons concern the reconstruction; the separate reference theorem checks the original declaration."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "RydbergBlockade4.periodic → family → hamiltonian; checked_embedding; reference_theorem",
+          "evidence": "The registered model passes its parameterized blockade family through toPhysical. The adapter preserves its Hamiltonian and sizes. The checked embedding fixes the labels and J. All six theorem conjuncts quantify over an unrestricted Parameters record.",
+          "left_to_right": "Each published test maps to its identically labeled legal row and column at size six, with its expression recovered by unfolding refEntry1 through refEntry6.",
+          "right_to_left": "Reading the six kernel-checked conjuncts in order gives the six published entries with no additional parameter hypothesis. The definition and periodic reindexing supply the comparison at other sizes."
+        }
+      },
+      "candidate": {
+        "input": {
+          "n": 7,
+          "boundary": "periodic",
+          "parameters": {
+            "a": 2,
+            "b": 3,
+            "u": 5,
+            "v": 7,
+            "w": 11,
+            "k": 13
+          }
+        },
+        "predicted": {
+          "row": "1010010",
+          "column": "0010010",
+          "value": -4
+        },
+        "derivation": "Only site 0 flips. Its neighbors 6 and 1 are empty, while both distance-two sites 5 and 2 are occupied. Each Z contributes −1, giving 2−3−3=−4. Neither published flip row samples two negative Z eigenvalues."
+      },
+      "mutations": [
+        {
+          "change": "Negate the bare flip term.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "a": 2,
+              "b": 0,
+              "u": 0,
+              "v": 0,
+              "w": 0,
+              "k": 0
+            }
+          },
+          "row": "100000",
+          "column": "000000",
+          "original": 2,
+          "mutated": -2,
+          "reason": "Only the bare flip contributes."
+        },
+        {
+          "change": "Double the bare flip coefficient.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "a": 2,
+              "b": 0,
+              "u": 0,
+              "v": 0,
+              "w": 0,
+              "k": 0
+            }
+          },
+          "row": "100000",
+          "column": "000000",
+          "original": 2,
+          "mutated": 4,
+          "reason": "The legal flip has unit X entry."
+        },
+        {
+          "change": "Negate the flip term carrying Z at j−2.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "a": 0,
+              "b": 3,
+              "u": 0,
+              "v": 0,
+              "w": 0,
+              "k": 0
+            }
+          },
+          "row": "101000",
+          "column": "001000",
+          "original": 0,
+          "mutated": -6,
+          "reason": "The left Z contributes +3 and the right Z contributes −3 before the change."
+        },
+        {
+          "change": "Double the coefficient of the flip term carrying Z at j−2.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "a": 0,
+              "b": 3,
+              "u": 0,
+              "v": 0,
+              "w": 0,
+              "k": 0
+            }
+          },
+          "row": "101000",
+          "column": "001000",
+          "original": 0,
+          "mutated": 3,
+          "reason": "Doubling the positive left contribution breaks cancellation."
+        },
+        {
+          "change": "Negate the flip term carrying Z at j+2.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "a": 0,
+              "b": 3,
+              "u": 0,
+              "v": 0,
+              "w": 0,
+              "k": 0
+            }
+          },
+          "row": "101000",
+          "column": "001000",
+          "original": 0,
+          "mutated": 6,
+          "reason": "The occupied right site gives −3 before the sign change."
+        },
+        {
+          "change": "Double the coefficient of the flip term carrying Z at j+2.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "a": 0,
+              "b": 3,
+              "u": 0,
+              "v": 0,
+              "w": 0,
+              "k": 0
+            }
+          },
+          "row": "101000",
+          "column": "001000",
+          "original": 0,
+          "mutated": -3,
+          "reason": "Doubling the negative right contribution leaves a residual −3."
+        },
+        {
+          "change": "Negate the occupation field.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "a": 0,
+              "b": 0,
+              "u": 5,
+              "v": 0,
+              "w": 0,
+              "k": 0
+            }
+          },
+          "row": "100000",
+          "column": "100000",
+          "original": 5,
+          "mutated": -5,
+          "reason": "Exactly one site contributes the field."
+        },
+        {
+          "change": "Double the occupation field.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "a": 0,
+              "b": 0,
+              "u": 5,
+              "v": 0,
+              "w": 0,
+              "k": 0
+            }
+          },
+          "row": "100000",
+          "column": "100000",
+          "original": 5,
+          "mutated": 10,
+          "reason": "The occupied-site count is one."
+        },
+        {
+          "change": "Negate the separation-two density term.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "a": 0,
+              "b": 0,
+              "u": 0,
+              "v": 7,
+              "w": 0,
+              "k": 0
+            }
+          },
+          "row": "101000",
+          "column": "101000",
+          "original": 7,
+          "mutated": -7,
+          "reason": "Only start 0 counts the pair."
+        },
+        {
+          "change": "Double the separation-two density coefficient.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "a": 0,
+              "b": 0,
+              "u": 0,
+              "v": 7,
+              "w": 0,
+              "k": 0
+            }
+          },
+          "row": "101000",
+          "column": "101000",
+          "original": 7,
+          "mutated": 14,
+          "reason": "The diagonal entry measures v once."
+        },
+        {
+          "change": "Negate the separation-three density term.",
+          "input": {
+            "n": 7,
+            "boundary": "periodic",
+            "parameters": {
+              "a": 0,
+              "b": 0,
+              "u": 0,
+              "v": 0,
+              "w": 11,
+              "k": 0
+            }
+          },
+          "row": "1001000",
+          "column": "1001000",
+          "original": 11,
+          "mutated": -11,
+          "reason": "On seven sites only the orientation from 0 to 3 contributes."
+        },
+        {
+          "change": "Double the separation-three density coefficient.",
+          "input": {
+            "n": 7,
+            "boundary": "periodic",
+            "parameters": {
+              "a": 0,
+              "b": 0,
+              "u": 0,
+              "v": 0,
+              "w": 11,
+              "k": 0
+            }
+          },
+          "row": "1001000",
+          "column": "1001000",
+          "original": 11,
+          "mutated": 22,
+          "reason": "There is one occupied offset-three start."
+        },
+        {
+          "change": "Negate the hopping term.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "a": 0,
+              "b": 0,
+              "u": 0,
+              "v": 0,
+              "w": 0,
+              "k": 13
+            }
+          },
+          "row": "010000",
+          "column": "100000",
+          "original": 13,
+          "mutated": -13,
+          "reason": "The guarded exchange contributes k on this bond."
+        },
+        {
+          "change": "Remove the factor of one half from the hopping coefficient.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "a": 0,
+              "b": 0,
+              "u": 0,
+              "v": 0,
+              "w": 0,
+              "k": 13
+            }
+          },
+          "row": "010000",
+          "column": "100000",
+          "original": 13,
+          "mutated": 26,
+          "reason": "XX and YY each exchange the unequal bits with entry +1."
+        },
+        {
+          "change": "Exchange the coefficients v and w between the two density interactions.",
+          "input": {
+            "n": 7,
+            "boundary": "periodic",
+            "parameters": {
+              "a": 0,
+              "b": 0,
+              "u": 0,
+              "v": 7,
+              "w": 11,
+              "k": 0
+            }
+          },
+          "row": "1010000",
+          "column": "1010000",
+          "original": 7,
+          "mutated": 11,
+          "reason": "The occupied pair has separation two only."
+        },
+        {
+          "change": "Omit the right-Z flip term.",
+          "input": {
+            "n": 7,
+            "boundary": "periodic",
+            "parameters": {
+              "a": 2,
+              "b": 3,
+              "u": 5,
+              "v": 7,
+              "w": 11,
+              "k": 13
+            }
+          },
+          "row": "1010010",
+          "column": "0010010",
+          "original": -4,
+          "mutated": -1,
+          "reason": "Omission removes one contribution of −3."
+        },
+        {
+          "change": "Add a uniform term uP_j at every site.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "a": 0,
+              "b": 0,
+              "u": 5,
+              "v": 0,
+              "w": 0,
+              "k": 0
+            }
+          },
+          "row": "000000",
+          "column": "000000",
+          "original": 0,
+          "mutated": 30,
+          "reason": "All six vacancy projectors contribute on the vacuum."
+        },
+        {
+          "change": "Omit hopping on the closing bond.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "a": 0,
+              "b": 0,
+              "u": 0,
+              "v": 0,
+              "w": 0,
+              "k": 13
+            }
+          },
+          "row": "000001",
+          "column": "100000",
+          "original": 13,
+          "mutated": 0,
+          "reason": "Only the bond from 5 to 0 connects these labels."
+        },
+        {
+          "change": "Count hopping on the closing bond twice.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "a": 0,
+              "b": 0,
+              "u": 0,
+              "v": 0,
+              "w": 0,
+              "k": 13
+            }
+          },
+          "row": "000001",
+          "column": "100000",
+          "original": 13,
+          "mutated": 26,
+          "reason": "The extra closing-bond start contributes another 13."
+        },
+        {
+          "change": "Omit hopping on the closing bond.",
+          "input": {
+            "n": 7,
+            "boundary": "periodic",
+            "parameters": {
+              "a": 0,
+              "b": 0,
+              "u": 0,
+              "v": 0,
+              "w": 0,
+              "k": 13
+            }
+          },
+          "row": "0000001",
+          "column": "1000000",
+          "original": 13,
+          "mutated": 0,
+          "reason": "Only the bond from 6 to 0 connects these labels."
+        },
+        {
+          "change": "Count hopping on the closing bond twice.",
+          "input": {
+            "n": 7,
+            "boundary": "periodic",
+            "parameters": {
+              "a": 0,
+              "b": 0,
+              "u": 0,
+              "v": 0,
+              "w": 0,
+              "k": 13
+            }
+          },
+          "row": "0000001",
+          "column": "1000000",
+          "original": 13,
+          "mutated": 26,
+          "reason": "Both copies exchange the excitation across the closing bond."
+        },
+        {
+          "change": "Count each unordered separation-three density pair only once.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "a": 0,
+              "b": 0,
+              "u": 0,
+              "v": 0,
+              "w": 11,
+              "k": 0
+            }
+          },
+          "row": "100100",
+          "column": "100100",
+          "original": 22,
+          "mutated": 11,
+          "reason": "Starts 0 and 3 contribute to the same unordered pair at size six."
+        }
+      ],
+      "coverage": [
+        {
+          "row": 1,
+          "lean": "Conjunct 1 proves a+2b for all parameters at L=6.",
+          "probe": "7+2(−2)=3; sampled difference null.",
+          "mathematics": "The vacuum gives +1 at both Z sites."
+        },
+        {
+          "row": 2,
+          "lean": "Conjunct 2 proves a for all parameters at L=6.",
+          "probe": "a=7; sampled difference null.",
+          "mathematics": "Site 4 is empty and site 2 is occupied, so the Z contributions cancel."
+        },
+        {
+          "row": 3,
+          "lean": "Conjunct 3 proves u for all parameters at L=6.",
+          "probe": "u=5; sampled difference null.",
+          "mathematics": "One excitation contributes one field and no density pairs."
+        },
+        {
+          "row": 4,
+          "lean": "Conjunct 4 proves 2u+v for all parameters at L=6.",
+          "probe": "2(5)−4=6; sampled difference null.",
+          "mathematics": "Both excitations contribute the field and start 0 contributes v."
+        },
+        {
+          "row": 5,
+          "lean": "Conjunct 5 proves 2u+2w for all parameters at L=6.",
+          "probe": "2(5)+2(6)=22; sampled difference null.",
+          "mathematics": "The two directed separation-three starts are 0 and 3."
+        },
+        {
+          "row": 6,
+          "lean": "Conjunct 6 proves k for all parameters at L=6.",
+          "probe": "k=−11; sampled difference null.",
+          "mathematics": "The hop from input site 0 to output site 5 has empty exterior sites 4 and 1. XX and YY give total exchange amplitude two before the factor k/2."
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEACnuEmA4ft7Rm4yhgXWJ750FePs86WME8e13\n0XYQqnzR5EoT5KfpPpNlEWAGnmzx2bMReDetn51A0e7ZIDCawI\n-----END SSH SIGNATURE-----\n"
+}

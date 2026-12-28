@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "b9b30bdb285533c3ff90937fa0a240ff42d9656f548e1adb66840eee166e07c0",
+    "model": "gpt-6.2-astra",
+    "session": "01a29eda-b470-7393-a733-2ab050684150",
+    "answer": {
+      "reference": "fun (p : Parameters) => p.a ≠ 0 ∧ p.b = 0 ∧ p.w = 0 ∧ p.k = 0",
+      "sizes": null,
+      "rationale": "The hardBoson row requires a nonzero a and zero b, w and k. It leaves u and v unrestricted. The specification says “Each subdomain keeps every allowed size,” so sizes is null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDvZXFkCbwf5MW4IY4QMQR5Taic/A9bbQRzS8\nnesnIXX1sXax/da8xzawZhlGxrlERD0YqyeFNq76Gf51JvQaMF\n-----END SSH SIGNATURE-----\n"
+}

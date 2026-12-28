@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "966d9adb5bbf837bb5b18443f2ad4e0f4a368506a33c7f4dda83b254f827aac2",
+    "model": "gpt-6.2-astra",
+    "session": "01a29ed8-6f11-70f3-a074-10c991bcd6a9",
+    "answer": {
+      "reference": "fun (p : Parameters) => p.a = 0 ∧ p.b = 0 ∧ p.k = 0",
+      "sizes": null,
+      "rationale": "The diagonal row requires a = b = k = 0 and leaves u, v and w unrestricted. The statement “Each subdomain keeps every allowed size” gives sizes = null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBmdwR+2wQsgALBQEX/OTflCb0IpdAMq76JEF\n9ynL/+5zp3GECgLI19GXoGuLB0CK09I+ylG4koGMKWPPUjFukP\n-----END SSH SIGNATURE-----\n"
+}

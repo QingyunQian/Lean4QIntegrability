@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "e3062c95a62e07f0464792c051a39f04a92f174995639a7ef5de0c6f535c50b0",
+    "prompt_sha256": "7e5036b1ee59e30a93847936f186ed058127daaf8887444f7833135adc4537d5",
+    "model": "gpt-6.2-astra",
+    "session": "01a29eda-2b9d-7b90-8c72-63acd4e387bc",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "Subdomain row `pxp` and `RydbergBlockade4.pxp`",
+          "evidence": "The predicate requires exactly a ≠ 0 and b = u = v = w = k = 0. The Parameters constructor accepts six unrestricted real values."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, opening paragraph, and `registered_sizes`",
+          "evidence": "“Each subdomain keeps every allowed size.” The null registration admits every chain length of the model."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes and the body of `RydbergBlockade4.pxp`",
+          "evidence": "The first conjunct requires nonzero a. The remaining five conjuncts set b, u, v, w and k individually to zero, as the note states."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAGYVp5m9wn6WG7ldEo+5/mnQeK3lUVDg0RMS\nMWEGdpCNOU30NKY0x3ANff2wcPCKeFa+TnhHnqB4cHbj00ZGMK\n-----END SSH SIGNATURE-----\n"
+}

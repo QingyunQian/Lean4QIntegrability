@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "7a3807be77bca665f0064eca6efceaec4023f4648e8c929667c257fe92b67a5c",
+    "prompt_sha256": "d7693b23d880cb519317d7a6468bdad9777b6a23dc94ac5fa13068b0f37b28b0",
+    "model": "gpt-6.2-astra",
+    "session": "01a29eda-b470-7393-a733-2ab050684150",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "Subdomain row `hardBoson` and `RydbergBlockade4.hardBoson`",
+          "evidence": "Both require exactly a ≠ 0 and b = w = k = 0. The six-real constructor permits arbitrary u and v."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains opening paragraph and `registered_sizes`",
+          "evidence": "“Each subdomain keeps every allowed size” agrees with `registered_sizes` being null."
+        },
+        "lean_crosswalk": {
+          "status": "unclear",
+          "location": "Lean notes on `hardBoson` and `rsos`",
+          "evidence": "The definition confirms the `hardBoson` note. The supplied definitions omit `rsos`, so its claimed conjunction of `hardBoson` with a² = v(u + v) cannot be verified."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEB8cROmPfPI+SMG6vOvXZMvBC/mgaE8+SZxUa\nqWv/jdze9j/rZaJPtE3ufqyZXsJ/RROv5N8ulGfhXiwcdn2l8H\n-----END SSH SIGNATURE-----\n"
+}

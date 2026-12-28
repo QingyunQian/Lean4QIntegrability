@@ -150,3 +150,31 @@ H_L^{\rm CDP}
 $$
 
 We subtract the indicated constant energy. CDP Eqs. (111), (138) and (148) give `rsos`, `constrainedXXZ` and `doubleGolden` respectively after allowing nonzero real overall scales. In Eq. (148) the six coefficients in the order $(h_{11},h_{12},h_{22},g_{11},g_{12},g_{23})$ are $(h,-(1+z^2)/z,y,g,z,1)$. CDP Eqs. (151)–(155) report a perturbative Lax calculation through order ten.
+
+## Lean correspondence
+
+[Basic.lean](../../Lean4QIntegrability/Models/RydbergBlockade4/Basic.lean) stores $(a,b,u,v,w,k)$ in the six real fields of `Parameters`, independent of the site and chain length. The one-site matrices `vacant` and `occupied` are $P$ and $n$ in the order $\lvert0\rangle,\lvert1\rangle$.
+
+### Boundary `periodic`
+
+`RydbergBlockade4.periodic` uses `BlockadeFamily.toPhysical` for exactly $L\ge6$. The physical indices are the allowed bit strings, including the blockade across the closing bond. The embedding sends each string to itself in the full basis.
+
+`hamiltonian` translates each tensor word from its left endpoint and pads shorter words on the right with identities. The words $ZPXP$ and $PXPZ$ start at $j-2$ and $j-1$, respectively. The bare flip and hopping terms start at $j-1$, and the occupation terms start at $j$. Each shift permutes the starts on the ring, so this gives the same sum. Linearity allows one compression after summing. The [test entries](../../Lean4QIntegrability/Models/RydbergBlockade4/Examples.lean) use the input string as the column.
+
+### Parameter subdomains
+
+`all` in [Conditions.lean](../../Lean4QIntegrability/Models/RydbergBlockade4/Conditions.lean) is `True` because the six fields already range over $\mathbb R$.
+
+`diagonal` sets the two flip coefficients and the hopping amplitude to zero.
+
+`hardBoson` requires $a\ne0$ and $b=w=k=0$, leaving $u,v$ free.
+
+`pxp` requires nonzero $a$ and sets each of the other five fields to zero.
+
+`rsos` conjoins `hardBoson` with $a^2=v(u+v)$.
+
+`rangeFour` compares each of $(a,b,k)$ and $(b,w,k)$ with the zero triple and requires both inequalities.
+
+`constrainedXXZ` sets $a=b=w=0$ and requires $k\ne0$.
+
+`doubleGolden` requires equality to `scaledGolden z c`, the vector $c\gamma(z)$ with $c=\lambda$. Both witnesses are real, with $z\ne0,\pm1$ and $c\ne0$.

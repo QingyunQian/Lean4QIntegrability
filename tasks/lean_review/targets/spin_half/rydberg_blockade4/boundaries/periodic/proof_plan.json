@@ -1,0 +1,26 @@
+{
+  "mutations": {
+    "b722c3aa851b72c08649b174136176fed566c5892a4a2d7e45b7789246e6e291": "flipSign",
+    "66d8ec35d315b31a2e2a2aeef03983701de3c8f425f473b8974c97445bfa9dce": "flipDouble",
+    "780bc97af070622484615742b08419190fe8e9663df07d329478397cfee12643": "leftZSign",
+    "2bac51bfa82e4567dec15ffd11878aa024af8c131888a4e2ff1399caf50bf452": "leftZDouble",
+    "17cbb8b847cf5b200af5d7bbd232431ded509d29679fe7c4f83a24633589c603": "rightZSign",
+    "ffe6e6b4a12f5c320fec422317591544c108ba59f9be8baf9abcea5d323522e2": "rightZDouble",
+    "0e2050c83270f4410d86d92d80d1a9b63cbec18b757b74de198e321f402032ef": "fieldSign",
+    "cbe0b8b48e27dcb168b44b6aad4a55a1a6087501c416651a47aabe57d363312d": "fieldDouble",
+    "fef8ad4f5b531bd53197a9428e64b5373dbc7e26c32cb4731d694ea0842e7b48": "separationTwoSign",
+    "4a7b81f70a7794e25346ec1042cdfbaf836a96e1f6abb8bffe7c9f765c148912": "separationTwoDouble",
+    "8b2c317f4609b7bff3c4e3a539634c56a83741d140928a6e69fac2b3fee452bb": "separationThreeSign",
+    "574c729a9bc2a8914b59a5e9c2d250ee9337cda07b41bfecd104fea1f0acfe9e": "separationThreeDouble",
+    "74cc9b1cfd0c9c864db34495eb36e06405776320a672df308aa534340a445719": "hoppingSign",
+    "b6d0717d4794f5882c8e3ae27554388fde8b5f6c2ba9291fed81151f6b7a9795": "hoppingDouble",
+    "60a425869b5822cda35460670f18f359591e537a798d6b0f21b7cdf071f2dbeb": "densitiesSwapped",
+    "dc243f4ee26c12166a2c3b6c7e578f72e5574182560430899788c887fdfa7c39": "rightZDropped",
+    "97f5aad91fb95dd443d704f701b48ef74660b32792bd5e22e66e17fea36daef1": "vacancyAdded",
+    "338f41a8215c9243a310845334e7d5e94c28550925c388966ff6e66c0d034c79": "closingHopDropped",
+    "a8c8f4184667aacc3b266486c97bf3ddeccfdb6bb116b26fadd9f59501e8f2ce": "closingHopDouble",
+    "1300c64e534f6839ab9394ac4d0ccdfbf68f535067aa87ca5954d8f62d877613": "closingHopDropped",
+    "1dafb73946bb4bd9442b1a82face90e6a2a9ed6852340d4f216789c48b1d04a9": "closingHopDouble",
+    "f5945034921452af05d71d04197e1f778cb7c2adf6976154fcfd771835549884": "separationThreeOnce"
+  }
+}

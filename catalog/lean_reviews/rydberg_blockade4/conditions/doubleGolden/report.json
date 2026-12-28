@@ -1,0 +1,125 @@
+{
+  "payload": {
+    "format": "lean-condition-v3",
+    "reviewer_model": "gpt-6.2-astra",
+    "target": "rydberg_blockade4",
+    "condition": "doubleGolden",
+    "declaration": "RydbergBlockade4.doubleGolden",
+    "policy": {
+      "tasks/catalog_paths.py": "64b085e628278951c3421c785ce9fbd49bbeab0616721694e64a8e53d1388782",
+      "tasks/lean_review/Inspect.lean": "a46114438e56518ff39da06d4477b73242d7bb21290d40383334a83e09f745a3",
+      "tasks/lean_review/checks.py": "1cc8aff024d2c11f37e43bb60e42e10ca0621a4782136a050a64bd6189cc49c9",
+      "tasks/lean_review/condition-reference.md": "43aa08418eea9a2fed98905cd3a1a366707b2c422ba9d1cb8d015a8c3c9a88d9",
+      "tasks/lean_review/condition-reveal.md": "ce5007bae93641b164ab787be7fa8974dd2ad1443bf87943aa3431a3ddec94ce",
+      "tasks/lean_review/conditions.py": "f0c28dc62b8a9a1ae6639a8afc7f2eb72a915413de87c16dbbbed01032094ce5",
+      "tasks/lean_review/evidence.py": "166c03e841e3e62cfc530da22cae410e74b6e2587d56001a2c6c7ecbb39b3c2c",
+      "tasks/lean_review/packet.py": "c8ead5e59ec21ccecb9b9bf8daded138c07e719b09288924eceddf369cda371a",
+      "tasks/lean_review/physical.py": "11a0633bd7508ded5b2d726c4e8839e4179d5af05eb8c4ab2231b01a0d3c1e42",
+      "tasks/lean_review/pipeline.py": "ec6daa547c19a280664fb90b796065353632b78c57383f3fcb74f2319f119648",
+      "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
+      "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
+      "tasks/lean_review/targets/spin_half/rydberg_blockade4/conditions/doubleGolden.lean": "2d2815ae5d92a13e655f1b6bae9cf6c9df384a0af7ee4200ed82e16e787df3f7",
+      "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
+      "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
+      "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
+      "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
+    },
+    "stages": {
+      "reference": "c2a901846396723af00367e4f49d9dc3c712e1a6d38541b9d32c887f4e9ed79a",
+      "definition": "e8d58fa71ffbd5c977db4fc5cde5b4306b733d7b9440756ad34fdf18a6f2613a",
+      "reveal": "9fe8d5ded78cf35794542adfac1b3651e8284567a4f233fcb0ff95df3b6cd30f"
+    },
+    "result": {
+      "binding": {
+        "sections": {
+          "Parameters and subdomains": "3520c4573b18c60697ca4a713c9c8e4521a6b20405a1f631caf8a37c5b60c534",
+          "Subdomain": "c9c7b99d0ac1ca37f5f39cfc9d480a1d975e2ad147e725d2921e6052d9057614",
+          "Lean notes": "8d27aaf21e0618d9cf5cf56e01fd6f84800c530164bdacfdce78d186d248a605"
+        },
+        "catalogs": {
+          "catalog/sites.md": {
+            "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+          },
+          "catalog/boundaries.md": {
+            "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+          }
+        },
+        "registration": {
+          "id": "RydbergBlockade4",
+          "module": "Lean4QIntegrability.Models.RydbergBlockade4.Conditions",
+          "system": "PhysicalChainFamily",
+          "condition": "doubleGolden",
+          "sizes": null,
+          "roots": [
+            "Lean4QIntegrability.RydbergBlockade4.doubleGolden"
+          ]
+        },
+        "fields": {
+          "a": "a",
+          "b": "b",
+          "u": "u",
+          "v": "v",
+          "w": "w",
+          "k": "k"
+        },
+        "constants": {
+          "Lean4QIntegrability.Auxiliary.proof_d0551cd4d6e03a58": "1c1c2c8ed9204168c766437c9a3b0b0ecd522b237c44dfeeb2242fe199ed9c60",
+          "Lean4QIntegrability.Auxiliary.proof_f3747d23194bae37": "204c7ca3115decd35e3e862a9fd73b5e61cc5ac84ec76fbf3f53d4206fad28bf",
+          "Lean4QIntegrability.Auxiliary.proof_f5b04a876c687028": "2ffa37498a493a3457b4c11da8df5ff12ca0513075a808c64e29f7aebe19e803",
+          "Lean4QIntegrability.Auxiliary.proof_fc33ca6ea1bec656": "97b2352ce07bb2c6fd18f66e331ffe5be0f1ef6cb235a876ca3c4275759862c0",
+          "Lean4QIntegrability.RydbergBlockade4.Parameters": "7fa9122ba570dd025affbe5e4330c1abfe38074640b181e5a8d91d532cd908de",
+          "Lean4QIntegrability.RydbergBlockade4.Parameters.a": "8a7c5af7651ad4355e5b2aff20cb3a668dc77ae1acd6f4e9a379c144ca1d24d7",
+          "Lean4QIntegrability.RydbergBlockade4.Parameters.b": "2b3bfb918b8532dd684ae64acbd3eb6006f71015722fcf1afde57760557b41bf",
+          "Lean4QIntegrability.RydbergBlockade4.Parameters.k": "da28e23d8a64a7de1cfe83bcd3b1863fd9ec78dd457669746b7234413f34cab6",
+          "Lean4QIntegrability.RydbergBlockade4.Parameters.mk": "306e358f1f563be76a42626dca927e4e8799dc1e55f9a80259ab4b17fd174223",
+          "Lean4QIntegrability.RydbergBlockade4.Parameters.u": "927c3a71daae77c803b906623ccba33ba27ff27a2529c559cc9ff053a885a447",
+          "Lean4QIntegrability.RydbergBlockade4.Parameters.v": "152a6074ddbef0e85edceb944600cfa6b587eb209aa3a8e709167cdfb2c95447",
+          "Lean4QIntegrability.RydbergBlockade4.Parameters.w": "13fcbf1b02ca5655132f790fa5893be61016efb2569c9c3ad95fc243bdc3c644",
+          "Lean4QIntegrability.RydbergBlockade4.doubleGolden": "411f97573cbb54aa734a77fac0c8286417128be69c8a9bd1c247a62f2dc0dd8c",
+          "Lean4QIntegrability.RydbergBlockade4.scaledGolden": "0149b3b3c09de76b78df960257238d3e4ffae3d53fcbd4713294515d5f248e4c"
+        },
+        "files": {
+          "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+          "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+        }
+      },
+      "kernel": {
+        "reference": "fun (p : Parameters) => ∃ (z c : ℝ), z ≠ 0 ∧ z ≠ 1 ∧ z ≠ -1 ∧ c ≠ 0 ∧ (let h := z^2 - 1; let g := 2*z^2 / (1 - z^2); let y := (1 - 7*z^4 + 2*z^6) / (z^2 * (z^2 - 1)); p.a = c * (-1 / z) ∧ p.b = c * (z / 2) ∧ p.u = c * (y - 3*h - 4*g) ∧ p.v = c * (h + 2*g) ∧ p.w = c * g ∧ p.k = c)",
+        "sizes": {
+          "reference": null,
+          "registered": null,
+          "proved": false
+        },
+        "axioms": {
+          "equivalent": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      },
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "doubleGolden row and RydbergBlockade4.doubleGolden",
+          "evidence": "The kernel proved equivalence to the six coordinate equalities for θ = cγ(z), with real witnesses z ∉ {0, 1, −1} and c ≠ 0. Parameters.mk accepts six unrestricted reals."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "“Each subdomain keeps every allowed size.” The null registration admits every chain length of the model."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes; RydbergBlockade4.doubleGolden and RydbergBlockade4.scaledGolden",
+          "evidence": "doubleGolden requires p = scaledGolden z c and imposes the stated exclusions on both real witnesses. scaledGolden computes h, g and y as specified and constructs cγ(z) in field order (a, b, u, v, w, k), with c serving as λ."
+        }
+      }
+    },
+    "verdict": {
+      "decision": "pass",
+      "findings": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECI6QY0W3zFV0dX1cmjyvPMB70WWNX2pVNAkH\nkrOsIpHZ8ntWzkyibQ+rVaEnPJsrzx99q+jtttQt4Zm+t0tvQC\n-----END SSH SIGNATURE-----\n"
+}

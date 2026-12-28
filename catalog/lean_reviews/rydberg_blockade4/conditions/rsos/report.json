@@ -1,0 +1,121 @@
+{
+  "payload": {
+    "format": "lean-condition-v3",
+    "reviewer_model": "gpt-6.2-astra",
+    "target": "rydberg_blockade4",
+    "condition": "rsos",
+    "declaration": "RydbergBlockade4.rsos",
+    "policy": {
+      "tasks/catalog_paths.py": "64b085e628278951c3421c785ce9fbd49bbeab0616721694e64a8e53d1388782",
+      "tasks/lean_review/Inspect.lean": "a46114438e56518ff39da06d4477b73242d7bb21290d40383334a83e09f745a3",
+      "tasks/lean_review/checks.py": "1cc8aff024d2c11f37e43bb60e42e10ca0621a4782136a050a64bd6189cc49c9",
+      "tasks/lean_review/condition-reference.md": "43aa08418eea9a2fed98905cd3a1a366707b2c422ba9d1cb8d015a8c3c9a88d9",
+      "tasks/lean_review/condition-reveal.md": "ce5007bae93641b164ab787be7fa8974dd2ad1443bf87943aa3431a3ddec94ce",
+      "tasks/lean_review/conditions.py": "f0c28dc62b8a9a1ae6639a8afc7f2eb72a915413de87c16dbbbed01032094ce5",
+      "tasks/lean_review/evidence.py": "166c03e841e3e62cfc530da22cae410e74b6e2587d56001a2c6c7ecbb39b3c2c",
+      "tasks/lean_review/packet.py": "c8ead5e59ec21ccecb9b9bf8daded138c07e719b09288924eceddf369cda371a",
+      "tasks/lean_review/physical.py": "11a0633bd7508ded5b2d726c4e8839e4179d5af05eb8c4ab2231b01a0d3c1e42",
+      "tasks/lean_review/pipeline.py": "ec6daa547c19a280664fb90b796065353632b78c57383f3fcb74f2319f119648",
+      "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
+      "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
+      "tasks/lean_review/targets/spin_half/rydberg_blockade4/conditions/rsos.lean": "0e860e862e9894a7724c2950980d3285f1b0e9e591d76d1c8de2981342547f14",
+      "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
+      "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
+      "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
+      "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
+    },
+    "stages": {
+      "reference": "0df8e7d973e49750226d48181067f145bb9b02969c2bba490cbc97131ee48dc1",
+      "definition": "e73c31ce1970652e2cf6b3b13c22766c17740aa6cc92f8a8e0f92b218a45f293",
+      "reveal": "0229ec8a9be6d3c3f9a3c37e571b78e12f8ac952677bd86a26400567038cf897"
+    },
+    "result": {
+      "binding": {
+        "sections": {
+          "Parameters and subdomains": "3520c4573b18c60697ca4a713c9c8e4521a6b20405a1f631caf8a37c5b60c534",
+          "Subdomain": "b1d7308359b6995c94c32fbd269de4b5ef01d2156b14c52a38188eda635d337f",
+          "Lean notes": "2d0e86e58c931baa2507724098b9f1bc084e992936a5eb060183c6ef222afe82"
+        },
+        "catalogs": {
+          "catalog/sites.md": {
+            "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+          },
+          "catalog/boundaries.md": {
+            "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+          }
+        },
+        "registration": {
+          "id": "RydbergBlockade4",
+          "module": "Lean4QIntegrability.Models.RydbergBlockade4.Conditions",
+          "system": "PhysicalChainFamily",
+          "condition": "rsos",
+          "sizes": null,
+          "roots": [
+            "Lean4QIntegrability.RydbergBlockade4.rsos"
+          ]
+        },
+        "fields": {
+          "a": "a",
+          "b": "b",
+          "u": "u",
+          "v": "v",
+          "w": "w",
+          "k": "k"
+        },
+        "constants": {
+          "Lean4QIntegrability.RydbergBlockade4.Parameters": "7fa9122ba570dd025affbe5e4330c1abfe38074640b181e5a8d91d532cd908de",
+          "Lean4QIntegrability.RydbergBlockade4.Parameters.a": "8a7c5af7651ad4355e5b2aff20cb3a668dc77ae1acd6f4e9a379c144ca1d24d7",
+          "Lean4QIntegrability.RydbergBlockade4.Parameters.b": "2b3bfb918b8532dd684ae64acbd3eb6006f71015722fcf1afde57760557b41bf",
+          "Lean4QIntegrability.RydbergBlockade4.Parameters.k": "da28e23d8a64a7de1cfe83bcd3b1863fd9ec78dd457669746b7234413f34cab6",
+          "Lean4QIntegrability.RydbergBlockade4.Parameters.mk": "306e358f1f563be76a42626dca927e4e8799dc1e55f9a80259ab4b17fd174223",
+          "Lean4QIntegrability.RydbergBlockade4.Parameters.u": "927c3a71daae77c803b906623ccba33ba27ff27a2529c559cc9ff053a885a447",
+          "Lean4QIntegrability.RydbergBlockade4.Parameters.v": "152a6074ddbef0e85edceb944600cfa6b587eb209aa3a8e709167cdfb2c95447",
+          "Lean4QIntegrability.RydbergBlockade4.Parameters.w": "13fcbf1b02ca5655132f790fa5893be61016efb2569c9c3ad95fc243bdc3c644",
+          "Lean4QIntegrability.RydbergBlockade4.hardBoson": "aebd847e9c1ea8358f8ca79d41a8960ed3bceb1e942c70c0bf8b587b8a690a4e",
+          "Lean4QIntegrability.RydbergBlockade4.rsos": "2712e734e66d34986902b6065aa45539d3464dd2f1b5c154c00d407395266ae7"
+        },
+        "files": {
+          "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+          "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+        }
+      },
+      "kernel": {
+        "reference": "fun (p : Parameters) => p.a ≠ 0 ∧ p.b = 0 ∧ p.w = 0 ∧ p.k = 0 ∧ p.a ^ 2 = p.v * (p.u + p.v)",
+        "sizes": {
+          "reference": null,
+          "registered": null,
+          "proved": false
+        },
+        "axioms": {
+          "equivalent": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      },
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "rsos row, RydbergBlockade4.rsos and RydbergBlockade4.Parameters.mk",
+          "evidence": "The kernel proved equivalence to a ≠ 0, b = w = k = 0, and a² = v(u + v). The constructor accepts six unrestricted real numbers."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, registered_sizes",
+          "evidence": "“Each subdomain keeps every allowed size” agrees with registered_sizes = null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes, RydbergBlockade4.rsos",
+          "evidence": "The definition is exactly hardBoson p ∧ p.a ^ 2 = p.v * (p.u + p.v)."
+        }
+      }
+    },
+    "verdict": {
+      "decision": "pass",
+      "findings": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECRGedEiuQ0QsVPCokQWmwOxy9RRGJ5FshEkV\nnsSDHHGoeD81Sb3E87Lqhk1+NDXXAcfwOnb3erI1gH8iLGAEMO\n-----END SSH SIGNATURE-----\n"
+}

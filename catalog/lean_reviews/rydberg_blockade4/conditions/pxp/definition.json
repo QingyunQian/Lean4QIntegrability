@@ -1,0 +1,72 @@
+{
+  "payload": {
+    "target": "rydberg_blockade4",
+    "condition": "pxp",
+    "declaration": "RydbergBlockade4.pxp",
+    "binding": {
+      "sections": {
+        "Parameters and subdomains": "3520c4573b18c60697ca4a713c9c8e4521a6b20405a1f631caf8a37c5b60c534",
+        "Subdomain": "8421eeec785720320dc21e827d953e4b3ffc3ed76598295a981933d94c3fd9c6",
+        "Lean notes": "4f7d14fc58ed087a4f9c4daa8145c8c9a04e24a23f3e5914a1ab98d1c5638a32"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+        }
+      },
+      "registration": {
+        "id": "RydbergBlockade4",
+        "module": "Lean4QIntegrability.Models.RydbergBlockade4.Conditions",
+        "system": "PhysicalChainFamily",
+        "condition": "pxp",
+        "sizes": null,
+        "roots": [
+          "Lean4QIntegrability.RydbergBlockade4.pxp"
+        ]
+      },
+      "fields": {
+        "a": "a",
+        "b": "b",
+        "u": "u",
+        "v": "v",
+        "w": "w",
+        "k": "k"
+      },
+      "constants": {
+        "Lean4QIntegrability.RydbergBlockade4.Parameters": "7fa9122ba570dd025affbe5e4330c1abfe38074640b181e5a8d91d532cd908de",
+        "Lean4QIntegrability.RydbergBlockade4.Parameters.a": "8a7c5af7651ad4355e5b2aff20cb3a668dc77ae1acd6f4e9a379c144ca1d24d7",
+        "Lean4QIntegrability.RydbergBlockade4.Parameters.b": "2b3bfb918b8532dd684ae64acbd3eb6006f71015722fcf1afde57760557b41bf",
+        "Lean4QIntegrability.RydbergBlockade4.Parameters.k": "da28e23d8a64a7de1cfe83bcd3b1863fd9ec78dd457669746b7234413f34cab6",
+        "Lean4QIntegrability.RydbergBlockade4.Parameters.mk": "306e358f1f563be76a42626dca927e4e8799dc1e55f9a80259ab4b17fd174223",
+        "Lean4QIntegrability.RydbergBlockade4.Parameters.u": "927c3a71daae77c803b906623ccba33ba27ff27a2529c559cc9ff053a885a447",
+        "Lean4QIntegrability.RydbergBlockade4.Parameters.v": "152a6074ddbef0e85edceb944600cfa6b587eb209aa3a8e709167cdfb2c95447",
+        "Lean4QIntegrability.RydbergBlockade4.Parameters.w": "13fcbf1b02ca5655132f790fa5893be61016efb2569c9c3ad95fc243bdc3c644",
+        "Lean4QIntegrability.RydbergBlockade4.pxp": "aecc4c46ceb1bc386c7d95182c5bb8c44b0146812d1c2a572c53f927e72e4f3b"
+      },
+      "files": {
+        "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      }
+    },
+    "reference_sha256": "4e1ba01b28cbd1cc78da7d968e49956d43c36b44547f909b8fb1e762161d7119",
+    "kernel": {
+      "reference": "fun (p : Parameters) => p.a ≠ 0 ∧ p.b = 0 ∧ p.u = 0 ∧ p.v = 0 ∧ p.w = 0 ∧ p.k = 0",
+      "sizes": {
+        "reference": null,
+        "registered": null,
+        "proved": false
+      },
+      "axioms": {
+        "equivalent": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECeEcLCdHPtJqaQXqhWuDjnSJ1S38wVhiqGFz\n3i08qoS5f+FGp23ShDjrazgYBLzHXSPsS+zDPXvSKeNEuZbGML\n-----END SSH SIGNATURE-----\n"
+}

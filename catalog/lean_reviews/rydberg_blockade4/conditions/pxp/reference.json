@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "138066eb02d4f413e3be455bc8b211b4977757518baf3dffd3706c4307cc8928",
+    "model": "gpt-6.2-astra",
+    "session": "01a29eda-2b9d-7b90-8c72-63acd4e387bc",
+    "answer": {
+      "reference": "fun (p : Parameters) => p.a ≠ 0 ∧ p.b = 0 ∧ p.u = 0 ∧ p.v = 0 ∧ p.w = 0 ∧ p.k = 0",
+      "sizes": null,
+      "rationale": "The pxp row requires a nonzero bare flip amplitude a and sets b, u, v, w and k to zero. The statement “Each subdomain keeps every allowed size” gives sizes = null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDeL3h5cvG+O41kcNJmbD5zBsrzg4H4VmHIaK\ndYFhb+TsK6V91T0o23zjfm08qHK4EFjhQBODJDJaZ1V7ZRcyAJ\n-----END SSH SIGNATURE-----\n"
+}

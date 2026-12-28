@@ -1,0 +1,19 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "12e8c92f45fe98f650c3c754330d1f7d876a4bd104c458a67aee9f8eada44285",
+    "model": "gpt-6.2-astra",
+    "session": "01a29ed8-485f-7e31-94ac-f116e4e23ee8",
+    "answer": {
+      "allowed_sizes": "fun (N : ℕ) => 6 ≤ N",
+      "rationale": "Compression preserves matrix elements between the listed allowed strings. Entries 1 and 2 flip site 0 with both neighbors empty. In entry 1, sites 4 and 2 are empty, so both Z factors give +1. In entry 2, site 2 is occupied, so the two b contributions cancel. Only occupation terms contribute on the diagonal. Entry 3 has one excitation. Entry 4 has two excitations and one occupied offset-2 pair starting at site 0. Entry 5 has two excitations and two occupied offset-3 pairs starting at sites 0 and 3. Entry 6 exchanges sites 5 and 0 through p₅ with unit amplitude because sites 4 and 1 are empty.",
+      "model_entry_1": "fun (p : Parameters) => (p.a : ℂ) + 2 * (p.b : ℂ)",
+      "model_entry_2": "fun (p : Parameters) => (p.a : ℂ)",
+      "model_entry_3": "fun (p : Parameters) => (p.u : ℂ)",
+      "model_entry_4": "fun (p : Parameters) => 2 * (p.u : ℂ) + (p.v : ℂ)",
+      "model_entry_5": "fun (p : Parameters) => 2 * (p.u : ℂ) + 2 * (p.w : ℂ)",
+      "model_entry_6": "fun (p : Parameters) => (p.k : ℂ)"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECDxIXlPG5dBQ9tZlX2TdvrhtSa8LDeaTdoZq\nG3hNLtKf1YtaWYoADnmPih1TRBmLPBlxUcyipEoiwFSG/Z2EgC\n-----END SSH SIGNATURE-----\n"
+}

@@ -150,3 +150,31 @@ H_L^{\rm CDP}
 $$
 
 本文扣除上式中的常数能量。允许非零实数整体缩放后，CDP 式 (111)、(138)、(148) 依次给出 `rsos`、`constrainedXXZ` 和 `doubleGolden`。式 (148) 中按 $(h_{11},h_{12},h_{22},g_{11},g_{12},g_{23})$ 排列的六个系数为 $(h,-(1+z^2)/z,y,g,z,1)$。CDP 式 (151)–(155) 报告了算到十阶的 Lax 算符微扰结果。
+
+## Lean 对应
+
+[Basic.lean](../../Lean4QIntegrability/Models/RydbergBlockade4/Basic.lean) 用 `Parameters` 的六个实数字段存储 $(a,b,u,v,w,k)$，与格点和链长无关。单格点矩阵 `vacant` 和 `occupied` 分别是按 $\lvert0\rangle,\lvert1\rangle$ 排列的 $P$ 和 $n$。
+
+### 边界 `periodic`
+
+`RydbergBlockade4.periodic` 通过 `BlockadeFamily.toPhysical` 给出模型，允许链长恰为 $L\ge6$。物理矩阵以允许的比特串为指标，阻塞约束包括闭合键。嵌入将每个比特串映到全空间中同名的基向量。
+
+`hamiltonian` 从每个张量积的左端点开始平移，较短的项在右侧补恒等算符。$ZPXP$ 和 $PXPZ$ 的起点分别是 $j-2$ 和 $j-1$。裸翻转项和跃迁项从 $j-1$ 开始，占据数项从 $j$ 开始。环上的每次移位都置换全部起点，因此所得总和相同。压缩是线性映射，可以在求和后统一进行。[测试矩阵元](../../Lean4QIntegrability/Models/RydbergBlockade4/Examples.lean)以输入比特串为列。
+
+### 参数子域
+
+`all` 在 [Conditions.lean](../../Lean4QIntegrability/Models/RydbergBlockade4/Conditions.lean) 中为 `True`，因为六个字段的取值范围已是 $\mathbb R$。
+
+`diagonal` 将两个翻转系数和跃迁振幅置零。
+
+`hardBoson` 要求 $a\ne0$ 且 $b=w=k=0$，对 $u,v$ 不加限制。
+
+`pxp` 要求 $a$ 非零，其余五个字段均为零。
+
+`rsos` 要求 `hardBoson` 和 $a^2=v(u+v)$ 同时成立。
+
+`rangeFour` 要求 $(a,b,k)$ 和 $(b,w,k)$ 两个三元组分别与零三元组不等。
+
+`constrainedXXZ` 要求 $a=b=w=0$ 且 $k\ne0$。
+
+`doubleGolden` 要求参数向量等于 `scaledGolden z c`，即 $c\gamma(z)$，其中 $c=\lambda$。两个见证参数均为实数，且 $z\ne0,\pm1$、$c\ne0$。

@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "e8d58fa71ffbd5c977db4fc5cde5b4306b733d7b9440756ad34fdf18a6f2613a",
+    "prompt_sha256": "247e67c95a76fcf45c8923ec6735203052084c71fd59df4d6013c6056d373e07",
+    "model": "gpt-6.2-astra",
+    "session": "01a29eda-b46f-7082-8cc1-197c172e6a8c",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "doubleGolden row and RydbergBlockade4.doubleGolden",
+          "evidence": "The kernel proved equivalence to the six coordinate equalities for θ = cγ(z), with real witnesses z ∉ {0, 1, −1} and c ≠ 0. Parameters.mk accepts six unrestricted reals."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "“Each subdomain keeps every allowed size.” The null registration admits every chain length of the model."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes; RydbergBlockade4.doubleGolden and RydbergBlockade4.scaledGolden",
+          "evidence": "doubleGolden requires p = scaledGolden z c and imposes the stated exclusions on both real witnesses. scaledGolden computes h, g and y as specified and constructs cγ(z) in field order (a, b, u, v, w, k), with c serving as λ."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDHVWSii94VwNa2GJU0l+THSfQGgSIVMB7o8y\nkhQkQCpxsdMnCxhOjFbuanN5IlDVXFJ8Q1LXQBZioYrqoaTFIH\n-----END SSH SIGNATURE-----\n"
+}

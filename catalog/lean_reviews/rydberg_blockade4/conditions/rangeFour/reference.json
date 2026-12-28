@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "e448d1a35d42b773f13025cb94b163db1e6dea654fa3d88052c84ce01c376cff",
+    "model": "gpt-6.2-astra",
+    "session": "01a29eda-2b9d-7a90-85e2-ce8f1da05392",
+    "answer": {
+      "reference": "fun (p : Parameters) => (p.a ≠ 0 ∨ p.b ≠ 0 ∨ p.k ≠ 0) ∧ (p.b ≠ 0 ∨ p.w ≠ 0 ∨ p.k ≠ 0)",
+      "sizes": null,
+      "rationale": "The row requires at least one nonzero entry in each of (a,b,k) and (b,w,k). The specification says “Each subdomain keeps every allowed size,” so sizes is null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDqxutX+fonHHdDPxQhRBU4eIU9JcNT7Zg2Ua\nv094YqltBFZWcm4dALavWp2bwCsmJJ5eKPKh7HUePdHPb+1p8G\n-----END SSH SIGNATURE-----\n"
+}

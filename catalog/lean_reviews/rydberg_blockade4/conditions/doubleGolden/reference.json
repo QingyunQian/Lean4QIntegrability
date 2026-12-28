@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "c020af275464af2be1e2991d96f1e027966b96bead2e227b9075458598559202",
+    "model": "gpt-6.2-astra",
+    "session": "01a29eda-b46f-7082-8cc1-197c172e6a8c",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ (z c : ℝ), z ≠ 0 ∧ z ≠ 1 ∧ z ≠ -1 ∧ c ≠ 0 ∧ (let h := z^2 - 1; let g := 2*z^2 / (1 - z^2); let y := (1 - 7*z^4 + 2*z^6) / (z^2 * (z^2 - 1)); p.a = c * (-1 / z) ∧ p.b = c * (z / 2) ∧ p.u = c * (y - 3*h - 4*g) ∧ p.v = c * (h + 2*g) ∧ p.w = c * g ∧ p.k = c)",
+      "sizes": null,
+      "rationale": "The six field equalities express θ = c·γ(z) with one common nonzero scale c and z outside {0, 1, −1}. The specification says “Each subdomain keeps every allowed size,” so sizes is null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDkgBVFP1XNtwHcZOkQUwSYW62ZCKNPpFMIUB\nErUrcACynNO8fNtOnE4zyHNt4BQAkfk1fG/6fgZ/TqDWfvBxcP\n-----END SSH SIGNATURE-----\n"
+}

@@ -41,3 +41,15 @@ zh = "ed61b920c34aa9134c6f7f62872a38de61395c4d73ccc2259fb69234c4299927"
 ["/rydberg-blockade-chain-with-interactions-on-up-to-four-sites/sources-and-rationale/boundary-periodic"]
 en = "f81966f2c56233d7789979c98d43ba56db75c838fa6d008f369ec0811569f06b"
 zh = "58dd08babe5f0064ddc9cc584f3049c179889e45c237c4b2bb4a9fc96d04a609"
+
+["/rydberg-blockade-chain-with-interactions-on-up-to-four-sites/lean-correspondence"]
+en = "444fde21e1b50bae49ace3db82b3e9dc6fb98f468061bc608d9faa8cc7af3640"
+zh = "952f59f28bc7a269c50cc7ea03b8dd578b72d27666f7147657b1ac5bc42f1d6d"
+
+["/rydberg-blockade-chain-with-interactions-on-up-to-four-sites/lean-correspondence/boundary-periodic"]
+en = "ca2bdaaebdc99d5e11fbbc59fcc7a7df81eaba4361b953cd6e6915d776249e4b"
+zh = "270eef42f829ce4677ad35e2f4e1a4be87e865e85cc594115f7df1f1a8e0b406"
+
+["/rydberg-blockade-chain-with-interactions-on-up-to-four-sites/lean-correspondence/parameter-subdomains"]
+en = "eb411dd4caeac5e7f4a586d20bb5704b797792c2f15b5f2085fc3c1813a48fd6"
+zh = "976d97ee27930748936c970c4f09f12d7a601359177e8d50aec14d442dc764b2"
