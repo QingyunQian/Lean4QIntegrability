@@ -1,0 +1,15 @@
+{
+  "payload": {
+    "target": "rydberg_blockade4",
+    "condition": "hardBoson",
+    "declaration": "RydbergBlockade4.hardBoson",
+    "report_sha256": "74aeab7d83856cdeffa62828c32de8f10b4c6edc04834fb5dc784a76986c3e61",
+    "reviewer": "Yupeng Wang（维护者本人裁决，Codex 按授权代签）",
+    "reason": "批准 hardBoson 子域及该报告绑定的单元。单项复核所见材料仅含 hardBoson 的依赖，未展示反向引用它的 rsos。Conditions.lean 明确规定 hardBoson 为 a ≠ 0 且 b = w = k = 0，rsos 为 hardBoson 与 a² = v(u + v) 的合取。独立的 conditions/rsos.lean 展开两项定义并证明与参照式等价，解决了报告提出的疑问。",
+    "units": {
+      "catalog/sites.md#General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1",
+      "catalog/boundaries.md#General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAAYbGVhbi1mb3JtYWxpemF0aW9uLWh1bWFuAAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQFzqV0zW3YoqOP5vEqFo50gmGr9oRNxSQEN3Th\n8sGHBH+nDLWogpiCMUc919wf350ozrA87qz3VCFTrn5gtbuwk=\n-----END SSH SIGNATURE-----\n"
+}
