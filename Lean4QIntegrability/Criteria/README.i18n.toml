@@ -3,20 +3,20 @@ en = "b38af46932f396d91f702de0b953049a841e32d95f19ed69ed5c1df5ec320f28"
 zh = "21f0373663f1e5cd81d786a0a70878635322c6b1764725fd6b49cae5be0bb77c"
 
 ["/submitting-a-lean-formalization-of-a-criterion/what-to-write"]
-en = "19d88e4a9d39f5c17f9ffbfe4ceb9bb53c5103f8b8409d8a92766e3a1024b65f"
-zh = "f69a183df336eeef00b512372437e13a242c8d7e955cc1b794b5eb9fd0f90996"
+en = "e4c1cf1ba30bed6613d615dc8fdd266f1c50e550c8e2140e9e5c0b8561ba1379"
+zh = "6348f7279a6b3887d69ecf4788478693c3994ea63f03be039fd91e7a9f488fba"
 
 ["/submitting-a-lean-formalization-of-a-criterion/registration"]
-en = "1214d8234370567ff80456f6900b96cf2e3366629564b0a422e50ff1d78f21de"
-zh = "88a6ddc9d2b9e3262dd8a0d8869f4708184fce34ae6538150abc0f03874a133f"
+en = "e49dbc68c0223a484fb8ef0dc8bff788f305b807a7dd88700d63df259be74db6"
+zh = "962babb968a255516d7e9618e5258510b51277de55b5253ae22daa70d38db91f"
 
 ["/submitting-a-lean-formalization-of-a-criterion/checks-before-submission"]
-en = "7ecb4ff8fe5a877d13c04a5321a9e01b724acfff28b4bbc0c3c5a2ae2f896225"
-zh = "8bca344434dd52e3380a1364a4d7575657107ce07520992f844de16ad6496c56"
+en = "08aae9e09c29abbea710396fc54d9dd463b1227d6778a9ce610405b91cd2467e"
+zh = "fd4c3cf6dacbc3679423a77d61aef5c4edf6a65adb33ffa5b58d6de872d498ed"
 
 ["/submitting-a-lean-formalization-of-a-criterion/review-before-the-merge"]
-en = "e09a6c8f89d43b549d08dbf08009f550d20138bb753d7df30d72e824afc6f4d4"
-zh = "632bd73a3dfc2d1a5530c13d8081c9111b86e68a9fb2050a4423dfd0e8253e60"
+en = "54d255874c7701057e53ef355397331f382e0ee7ff8970e2391a947245ca36bc"
+zh = "4afcf207a683a68f3460e2d818624fff37009ed3bd9ae04646c16f466d004ddc"
 
 ["/submitting-a-lean-formalization-of-a-criterion/after-the-merge"]
 en = "94b7fa9e4a4121ead8584065acf2333234b21054cd8d3e6635aa48113331b86f"

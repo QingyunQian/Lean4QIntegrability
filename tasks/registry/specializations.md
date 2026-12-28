@@ -12,12 +12,18 @@ You can also fill in the “提交模型特化” (submit a model specialization
 2. Add a `[[specialization]]` at the end of the registry file of the model on the special side, following the example below.
 3. Run `python3 tasks/prepare.py`, and commit the registry file together with the files the command changes. When the command has generated a proposition, CI compiles it. If Lean is installed, you can run `lake build --wfail` first.
 
+The [XXZ registry](xxz.toml) already contains the following specialization. Inspect it with the command below. Use a different pair or boundary for a new entry.
+
 ```toml
 [[specialization]]
-model = "MixedFieldIsing"
-condition = "unitCoupling"
+model = "XXZ"
+condition = "xx"
 boundary = "periodic"
-general = "MixedFieldIsing.nonzeroCouplings"
+general = "XXZ.zeroFieldEasyPlane"
+```
+
+```sh
+python3 tasks/explain.py XXZ_periodic_xx_specializes_XXZ_zeroFieldEasyPlane --json
 ```
 
 ## Fields
@@ -42,19 +48,20 @@ A specialization has no ID, no `summary`, no `scientific_status` and no draft. T
 
 Item 3 requires the two sides to have the same on-site degrees of freedom, physical constraint and allowed sizes. The generator checks that the two model mappings use the same `system` on the chosen boundary. For `PhysicalChainFamily`, the equality in `Model.Specializes` includes the basis labels and the embedding into the full-chain space.
 
-Equality is term by term. For example, the mixed-field Ising chain at $N=1$ and $J=g=h=1$ gives $-I-X-Z$ on the periodic chain and $-X-Z$ on the open chain, so the same parameters on the two boundaries do not form a specialization. An entry has a single `boundary`, and such a comparison cannot be written as one.
+Equality is term by term. On the `xx` subdomain of the [XXZ model](../../catalog/models/xxz.md) at $N=2$, the periodic Hamiltonian is $2(X\otimes X+Y\otimes Y)$ and the open Hamiltonian with free ends is $X\otimes X+Y\otimes Y$. These differ by a factor and use different boundaries, so they do not form a specialization. Each entry has a single `boundary`.
 
 ## An example across models
 
-The example below sketches how the XYZ chain at $J_x=J_y=1$ specializes to the XXZ chain in a uniform field. Neither subdomain is in its model specification yet, and both must be added before the entry is registered.
+The [same registry](xxz.toml) maps the zero-field open `XXZ` chain into `SpinHalfNearestNeighbor`. The [Lean map](../../Lean4QIntegrability/Models/XXZ/ParameterMap.lean) implements the substitution in `map`.
 
 ```toml
 [[specialization]]
-model = "XYZLongitudinalField"
-condition = "equalXY"
-boundary = "periodic"
-general = "XXZ.uniformField"
-map = '$\Delta=J_z,\ h_{N,j}=h_z$'
+model = "XXZ"
+condition = "zeroField"
+boundary = "openFree"
+general = "SpinHalfNearestNeighbor.symmetricExchange"
+map = '$J=\operatorname{diag}(1,1,\Delta),\ \mathbf b=0$'
+map_lean = { module = "Lean4QIntegrability.Models.XXZ.ParameterMap", declaration = "XXZ.toSpinHalfNearestNeighbor" }
 ```
 
 ## Error messages

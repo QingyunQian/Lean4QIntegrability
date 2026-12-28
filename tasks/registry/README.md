@@ -12,18 +12,22 @@ You can also fill in the “Submit an expected result” form under **Issues →
 2. Run `python3 tasks/prepare.py`. It checks the entry, updates the generated Lean propositions and the bilingual fingerprints, and checks that the status pages can be generated.
 3. Commit the registry file together with the files that the command changed.
 
+The [XXZ registry](xxz.toml) already contains this entry. Inspect its proposition and proof with the command below. For a new entry, use the IDs and evidence for your own result. Adding the same combination twice fails the duplicate check.
+
 ```toml
 [[task]]
-model = "MixedFieldIsing"
-criterion = "NoLocalCharges"
-condition = "nonzeroCouplings"
+model = "XXZ"
+criterion = "ReshetikhinCondition"
+condition = "xx"
 boundary = "periodic"
 expectation = "holds"
-summary = 'For fixed $k$ and $N\ge\max(9,2k+3)$, every $k$-local conserved quantity has the form $aI+bH_N$.'
-summary_zh = '固定 $k$，当 $N\ge\max(9,2k+3)$，所有 $k$ 局域守恒量均为 $aI+bH_N$。'
-scientific_status = "known_theorem"
-reference = "Chiba2024"
-locator = "§ III"
+summary = 'The self-adjoint density $h=X\otimes X+Y\otimes Y$ generates $H_N$ for every $N\ge2$, counting both directed bonds at $N=2$. Pauli multiplication gives $[h_{12}+h_{23},[h_{12},h_{23}]]=4(h_{23}-h_{12})$, so take $K=4h$.'
+summary_zh = '自伴密度 $h=X\otimes X+Y\otimes Y$ 在每个 $N\ge2$ 的周期链上生成 $H_N$，其中 $N=2$ 时两条有向键都计入。由 Pauli 矩阵乘法得 $[h_{12}+h_{23},[h_{12},h_{23}]]=4(h_{23}-h_{12})$，故可取 $K=4h$。'
+scientific_status = "explicit_witness"
+```
+
+```sh
+python3 tasks/explain.py XXZ_ReshetikhinCondition_periodic_xx --json
 ```
 
 On this page a subdomain is one row of the subdomain table of a model. Its key in an entry is `condition`. The status page calls the Lean predicate of a subdomain its parameter domain.
@@ -44,7 +48,7 @@ All three state that the subdomain is nonempty, and all three can be registered 
 - **One combination of model, criterion, subdomain and boundary has one entry.** So a combination takes exactly one of the three expectations.
 - **The boundary must be one that the settings table of the criterion allows.** A `not_applicable` entry is no exception. A model and a criterion on different boundaries are different system types in Lean and cannot share a proposition, so such a combination is not registered. Apart from the boundary, the checks do not use the settings table of the criterion to reject a `not_applicable`.
 - **The model and criterion must use the same Lean system on that boundary.** The generator reads `system` from their catalog mappings. It defaults to `ChainFamily`. For example, a model whose system is `PhysicalChainFamily .periodic` needs a criterion on `PhysicalChainFamily .periodic`, even for `not_applicable`. Leave `system` out of `[[task]]`.
-- **`fails` refutes this one criterion only.** A `fails` for `NoLocalCharges` on the transverse-field Ising chain does not label the chain integrable. That label still requires a proof of a criterion that carries it.
+- **`fails` refutes this one criterion only.** A `fails` entry for `NoHigherLocalCharges` on the zero-field `XXZ` chain does not label it integrable. That label requires a proof of a criterion carrying it.
 
 ## Choose the kind of evidence
 
@@ -110,60 +114,44 @@ A final entry says what is to be proved, on which range, and on what evidence. I
 
 **A subdomain and a boundary are each defined in one place.** The exact condition is written only in the subdomain table of the model specification. The status page reads the formula from there, and an entry does not repeat it. An entry whose subdomain the model already defines must not write `domain`. Adding a subdomain to a model that is already final changes the model, which must pass the model review again. If the model has a “Standard forms” section, the new subdomain also gets its row there, see the [model guide](../../catalog/models/README.md).
 
-If a model or a criterion later returns to draft, or a boundary or subdomain that an entry cites is removed, the final entries that cite it make the checks fail. This shows which results need to be examined again. A model, a criterion and an expected result can be completed and made final one after another in the same PR.
+For a new boundary or subdomain, normally merge the specification first and finalize the entry in a separate PR. If a draft already proposes the subdomain in `domain`, defining it in the model specification requires removing `domain` and its translation from the entry in the same change. Coordinate this exception with maintainers as described in [one lane for each PR](../../docs/pull_requests.md#one-lane-for-each-pr).
+
+If a model or a criterion later returns to draft, or a boundary or subdomain that an entry cites is removed, the final entries that cite it make the checks fail. This shows which results need to be examined again.
 
 ## Examples
 
 ### A draft that proposes a new subdomain
 
-The subdomain `ferromagnetic` is not in the model specification yet, so the entry carries `draft = true` and states the proposed definition in `domain`.
+To propose a subdomain such as `zeroFieldDeltaTwo` before it appears in the [XXZ model](../../catalog/models/xxz.md), use `draft = true` and state its definition in `domain`. This draft uses the existing zero-field witness in [the registry](xxz.toml).
 
 ```toml
 [[task]]
 draft = true
-model = "MixedFieldIsing"
-criterion = "NoLocalCharges"
-condition = "ferromagnetic"
+model = "XXZ"
+criterion = "NoHigherLocalCharges"
+condition = "zeroFieldDeltaTwo"
 boundary = "periodic"
-expectation = "holds"
-domain = '$J>0,\ g\ne0,\ h\ne0$'
-summary = 'The general-parameter theorem specializes to $J>0$.'
-summary_zh = '一般参数定理在 $J>0$ 上的特化。'
-scientific_status = "known_theorem"
-reference = "Chiba2024"
-locator = "§ III"
+expectation = "fails"
+domain = '$\Delta=2,\ h_{N,j}=0$'
+summary = 'The range-three witness on the zero-field chain also works at $\Delta=2$.'
+summary_zh = '零场链上的范围三见证在 $\Delta=2$ 时也适用。'
+scientific_status = "explicit_witness"
 ```
 
 ### The criterion condition fails
 
-This entry registers a nontrivial conserved quantity of the transverse-field Ising chain. At every parameter of the chosen subdomain it refutes the condition of `NoLocalCharges`.
+In the [periodic zero-field entry](xxz.toml), `NoHigherLocalCharges` applies, but a conserved quantity of exact range three exceeds the interaction range of two. The entry records `fails`.
 
-```toml
-[[task]]
-model = "MixedFieldIsing"
-criterion = "NoLocalCharges"
-condition = "transverseField"
-boundary = "periodic"
-expectation = "fails"
-summary = '$Q_N=\sum_j(Z_jY_{j+1}-Y_jZ_{j+1})$ is conserved for every $N\ge5$ and lies outside the span of $I,H_N$.'
-summary_zh = '$Q_N=\sum_j(Z_jY_{j+1}-Y_jZ_{j+1})$ 对每个 $N\ge5$ 都守恒，且不在 $I,H_N$ 张成的空间中。'
-scientific_status = "explicit_witness"
+```sh
+python3 tasks/explain.py XXZ_NoHigherLocalCharges_periodic_zeroField --json
 ```
 
 ### The criterion does not apply
 
-This example supposes that the catalog contains a periodic spin-$1$ chain `SpinOneChain`. `NoLocalCharges` requires on-site degrees of freedom of spin $1/2$, so it applies at no parameter of this model. [Definition](../../Lean4QIntegrability/Core/Catalog/NotApplicable.lean)
+In the [periodic staggered-field entry](xxz.toml), the two-site ring already rules out a common bond density. The family is outside the scope of `ReshetikhinCondition`, so the entry records `not_applicable`. [Definition](../../Lean4QIntegrability/Core/Catalog/NotApplicable.lean)
 
-```toml
-[[task]]
-model = "SpinOneChain"
-criterion = "NoLocalCharges"
-condition = "all"
-boundary = "periodic"
-expectation = "not_applicable"
-summary = 'The on-site dimension is $3$, whereas the criterion requires spin $1/2$.'
-summary_zh = '单点维数为 $3$，不满足判据要求的自旋 $1/2$。'
-scientific_status = "explicit_witness"
+```sh
+python3 tasks/explain.py XXZ_ReshetikhinCondition_periodic_staggeredField --json
 ```
 
 ## Before you submit
@@ -184,6 +172,8 @@ The command first checks every entry. If something is wrong, it lists the proble
 | `关系签批：` | A definition or a hypothesis predicate used by the proposition of a registered relation still waits for a maintainer’s approval. Until it has one, the `relations` job in CI lists it as waiting and the PR cannot merge. That is not an error in the registration, and contributors do not run the approval command. The run then ends with `登记无误，可以提交`, and you commit the same files as in the row above |
 
 `python3 tasks/prepare.py --check` only checks and writes no file. `python3 tasks/generate.py --list` lists the generated propositions.
+
+An exit code of 0 from `prepare.py` or `prepare.py --check` means the registration checks passed. If the output includes “登记无误。提交前请先核对验证收据。”, follow [the proof submission checks](../../Lean4QIntegrability/Results/README.md#checks-before-submitting) to check the proof registration and supply or renew verification records. Then run `python3 tasks/check_core.py --check-receipt-metadata`. The contributor supplies these records independently of maintainer signatures.
 
 For criteria split by target, import only the statement modules the proof uses. Both `prepare.py` and the CI receipt metadata check reject aggregate imports in `Lean4QIntegrability/Results/` and suggest the individual modules. Existing aggregate modules remain available to other callers.
 

@@ -13,7 +13,7 @@ body:
     attributes:
       label: 模型 / Model
       description: 目录中的名称或 ID。尚未登记的模型请先用「提交模型」表单。 / The name or ID in the catalog. For a model that is not registered yet, use the model form first.
-      placeholder: 混合场 Ising 链（MixedFieldIsing）
+      placeholder: XXZ 链 / XXZ chain (XXZ)
     validations:
       required: true
   - type: input
@@ -21,7 +21,7 @@ body:
     attributes:
       label: 判据 / Criterion
       description: 目录中的名称或 ID。尚未登记的判据请先用「提交判据」表单。 / The name or ID in the catalog. For a criterion that is not registered yet, use the criterion form first.
-      placeholder: 无非平凡有限程守恒量（NoLocalCharges）
+      placeholder: Reshetikhin 条件 / Reshetikhin condition (ReshetikhinCondition)
     validations:
       required: true
   - type: input
@@ -37,7 +37,7 @@ body:
     attributes:
       label: 子域 / Subdomain
       description: 模型子域表中的子域 ID。子域尚未写进模型文档时，用等式或不等式写出提议的定义，可使用 LaTeX，并建议一个英文短名。 / A subdomain ID from the subdomain table of the model. If the subdomain is not in the model specification yet, state the proposed definition with equalities or inequalities (LaTeX is fine) and suggest a short English name.
-      placeholder: "transverseField，或 $h=0,\\ J\\ne0,\\ g\\ne0$（建议短名 transverseField）"
+      placeholder: xx
     validations:
       required: true
   - type: dropdown

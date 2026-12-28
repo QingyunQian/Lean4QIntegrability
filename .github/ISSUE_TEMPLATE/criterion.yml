@@ -4,7 +4,7 @@ title: "[判据] "
 body:
   - type: markdown
     attributes:
-      value: 各字段与判据模板的小节一一对应。填写要求见仓库中的 catalog/criteria/README.zh.md。单点自由度、边界和术语从 catalog/sites.md、catalog/boundaries.md、catalog/terms.md 中选取。证明路线、推论、判据之间的关系、单个见证和有限范围结果请贡献到 catalog/knowledge/；哪些模型满足或不满足本判据，请用「提交预期结果」表单登记。
+      value: 各字段与判据模板的小节一一对应。填写要求见仓库中的 catalog/criteria/README.zh.md。单点自由度、边界和术语从 catalog/sites.md、catalog/boundaries.md、catalog/terms.md 中选取。具体模型的结论和见证请填「提交预期结果」表单，判据之间的关系请填「提交判据关系」表单。其他贡献见 CONTRIBUTING.zh.md。
   - type: input
     id: criterion
     attributes:

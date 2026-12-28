@@ -22,7 +22,7 @@ body:
     attributes:
       label: 第一条判据
       description: 判据目录中的 ID。蕴含填作为条件的判据，适用范围包含填范围较小的一端，其他关系填其中任一条。
-      placeholder: NoLocalCharges
+      placeholder: NoHigherLocalCharges
     validations:
       required: true
   - type: input
@@ -37,7 +37,7 @@ body:
     attributes:
       label: 作用域
       description: 全域填 universal。模型域填 model、模型 ID 和模型文档中的子域 ID。覆盖须用非空的模型子域。
-      placeholder: model，XXZ，gapped
+      placeholder: model，XXZ，zeroField
     validations:
       required: true
   - type: input

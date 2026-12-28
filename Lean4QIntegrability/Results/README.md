@@ -2,11 +2,13 @@
 
 English | [中文](README.zh.md)
 
-The deliverable is a Lean proof of a generated proposition, placed in `Lean4QIntegrability/Results/<Model>/<Criterion>/`. People and agents can both submit. Pick a target from “Propositions awaiting proof” on the [status page](../../STATUS.md).
+People and agents can submit Lean proofs of generated propositions. Place proofs of expected results in `Lean4QIntegrability/Results/<Model>/<Criterion>/`. For relations, see the [table below](#proofs-of-relations). Pick a target from “Propositions awaiting proof” on the [status page](../../STATUS.md).
 
 ## Claiming
 
 A proposition can be merged before its proof. To claim it, state in the task issue the target name, the corresponding Git commit and the whole theorem or lemma you will take on. If there is no issue yet, use the **认领形式化或证明** (claim a formalization or proof) form. Registered proofs are listed in the [verification targets](../../verifier/targets/), and each verification record is a JSON file in `catalog/results/` named after its target.
+
+Inspect the target with `python3 tasks/explain.py TARGET --json`. The fields `module` and `statement` give the module to import and the declaration to prove. The field `current_proof` shows the selected proof or `null` if none is available. Check the verification record to see whether the proof has passed verification.
 
 ## What to prove
 
@@ -24,7 +26,7 @@ When you prove `holds` or `fails`, finish `applicable` first. If it cannot be pr
 
 You can prove the condition directly, or cite existing theorems in the knowledge base and existing proof tools in `Knowledge/`. Lemmas and tools that your proof uses go in this directory and are submitted with the proof. They do not go in `Core/` or in `Knowledge/`.
 
-`Knowledge/` and the knowledge base grow only when someone decides to admit an entry. Scripts and agents do not add to them automatically. If you think a lemma is worth admitting, say so in the PR, and a maintainer decides. The `knowledge` job in CI blocks new declarations in `Knowledge/` that lack a maintainer’s approval. [Admission process](../Knowledge/README.md) · [Knowledge base](../../catalog/knowledge/README.md)
+`Knowledge/` and the knowledge base grow only when someone decides to admit an entry. Scripts and agents do not add to them automatically. If you think a lemma is worth admitting, say so in the PR, and a maintainer decides. New declarations in `Knowledge/` need [maintainer approval](../../docs/pull_requests.md#checks-that-need-a-signature). [Admission process](../Knowledge/README.md) · [Knowledge base](../../catalog/knowledge/README.md)
 
 ## Proofs of relations
 
@@ -38,7 +40,7 @@ A registered relation also has a generated proposition, listed in the “Relatio
 
 A specialization whose two ends are the same model is proved with `Model.Specializes.of_subset` from the nonemptiness of the subdomain and the inclusion of subdomains.
 
-The generator can compose a proof for a registered result or a corollary once all the premises of a matching route have proofs. Check the current proof and alternatives with `python3 tasks/explain.py TARGET --json`. A hand-written `proof` in `verifier/targets/` takes precedence. A composed proof needs no target file. For either choice the PR supplying the last premise or changing the proof must include a fresh verification record. “Proofs awaiting verification” on the status page gives the command. [How relations carry conclusions](../../tasks/registry/relations/README.md)
+The generator can compose a proof for a registered result or a corollary once all the premises of a matching route have proofs. The `candidates` field of the command above lists alternative paths and missing premises. A hand-written `proof` in `verifier/targets/` takes precedence. A composed proof needs no target file. For either choice the PR supplying the last premise or changing the proof must include a fresh verification record. “Proofs awaiting verification” on the status page gives the command. [How relations carry conclusions](../../tasks/registry/relations/README.md)
 
 ## How to submit
 

@@ -12,12 +12,18 @@
 2. 在特例一端模型的注册表文件末尾加一条 `[[specialization]]`，照下面的例子填写。
 3. 运行 `python3 tasks/prepare.py`，把注册表文件和这条命令改动的文件一起提交。这条命令生成了命题时，CI 会编译它。本机装有 Lean 时可以先运行 `lake build --wfail`。
 
+[XXZ 注册表](xxz.toml)中已有下面这条特化，可以用下方命令查看。新增时请选择尚未登记的子域组合或边界。
+
 ```toml
 [[specialization]]
-model = "MixedFieldIsing"
-condition = "unitCoupling"
+model = "XXZ"
+condition = "xx"
 boundary = "periodic"
-general = "MixedFieldIsing.nonzeroCouplings"
+general = "XXZ.zeroFieldEasyPlane"
+```
+
+```sh
+python3 tasks/explain.py XXZ_periodic_xx_specializes_XXZ_zeroFieldEasyPlane --json
 ```
 
 ## 字段
@@ -42,19 +48,20 @@ general = "MixedFieldIsing.nonzeroCouplings"
 
 第 3 项要求两端的单点自由度、物理约束和允许尺寸相同。生成器检查两个模型的映射在所选边界上是否采用相同的 `system`。对于 `PhysicalChainFamily`，`Model.Specializes` 要求的相等还包括基标签和到全链空间的嵌入。
 
-等号是逐项相等。例如混合场 Ising 链在 $N=1$、$J=g=h=1$ 时，周期链给出 $-I-X-Z$，开链给出 $-X-Z$，所以同一组参数在两种边界下不构成特化。登记里只有一个 `boundary`，这样的比较写不进来。
+等号是逐项相等。例如在 [XXZ 模型](../../catalog/models/xxz.zh.md)的 `xx` 子域取 $N=2$，周期链的哈密顿量是 $2(X\otimes X+Y\otimes Y)$，自由端开链的哈密顿量是 $X\otimes X+Y\otimes Y$。两者相差一个因子，且边界不同，不能登记为特化。每条登记只有一个 `boundary`。
 
 ## 跨模型的例子
 
-下例示意 $J_x=J_y=1$ 的 XYZ 链特化到均匀场 XXZ 链。两个子域目前都还没有写进模型文档，正式登记前须先补上。
+[同一份注册表](xxz.toml)还把自由端开边界的零场 `XXZ` 链映到 `SpinHalfNearestNeighbor`。[Lean 映射](../../Lean4QIntegrability/Models/XXZ/ParameterMap.lean)实现了 `map` 中的代入。
 
 ```toml
 [[specialization]]
-model = "XYZLongitudinalField"
-condition = "equalXY"
-boundary = "periodic"
-general = "XXZ.uniformField"
-map = '$\Delta=J_z,\ h_{N,j}=h_z$'
+model = "XXZ"
+condition = "zeroField"
+boundary = "openFree"
+general = "SpinHalfNearestNeighbor.symmetricExchange"
+map = '$J=\operatorname{diag}(1,1,\Delta),\ \mathbf b=0$'
+map_lean = { module = "Lean4QIntegrability.Models.XXZ.ParameterMap", declaration = "XXZ.toSpinHalfNearestNeighbor" }
 ```
 
 ## 报错对照
