@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "6ed34a7423b61b53ca1c5015d1bba500e62e02121e8db136189774672b6ba43a",
+    "prompt_sha256": "7ec75abc79c6d67c54747b1b18108c7a945e620ba20929d6688f7bc5c4c65948",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e7-58fb-72b3-a75c-b4abfe336a33",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "u1 row and Parameters.mk",
+          "evidence": "The kernel proved equivalence to the generator conditions g v = 0 and g K = K g, which express invariance under every specified z-axis rotation. Parameters.mk accepts any real 8×8 matrix and real 8-vector."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, registered_sizes",
+          "evidence": "The specification admits every allowed size for both boundaries, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for u1, rotationBlocks, zRotation, rotationFixes and fixesCoefficients",
+          "evidence": "In the stated coordinate order, the blocks rotate (1,2), (8,7) and (4,6) through t, t and 2t and fix 3 and 5. For every real t, u1 invokes rotationFixes, which tests both R K Rᵀ = K and R v = v."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEB46kH8u5lOVGv8E7KPiA7DipzMhqV+WN/2LY\njGJHS6YuDuIM0ENJznfJD5nC2Jw1eX4aer4QbHN4EleuYswdUN\n-----END SSH SIGNATURE-----\n"
+}

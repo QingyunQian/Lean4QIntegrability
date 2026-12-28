@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "1e6da4b1430bc05811f1da11b56d438ca0e36f8c569d0f358fe8a0fc632201f9",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e8-e235-7ad1-ba45-c00056ef9ef9",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ e b : ℝ, e ≠ 0 ∧ 8 * b ^ 2 = e ^ 2 ∧ (∀ i j : Fin 8, p.K i j = (if i ≠ j then 0 else if i = 0 ∨ i = 1 then b else if i = 2 then -e / 2 else if i = 3 ∨ i = 5 then e / 2 else if i = 4 then 5 * e / 18 else -b)) ∧ (∀ i : Fin 8, p.v i = (if i = 4 then e / 36 else 0))",
+      "sizes": null,
+      "rationale": "The row sets e = λ ≠ 0. The equation 8b² = e² gives exactly the two choices b = −s√2 e/4, with d = −b in both cases. The fifth potential coefficient has Lean index 4. The statement “All rows apply to every allowed size of both boundaries” gives sizes = null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECcIU1p7jc0Qnm1wEjO1mtY4+/o0D51yGGTRB\nWJg2H18R2Fh1d13R3RhUJ+gR63Gecx5N6qGFLc2/Fu1Hq6TL0L\n-----END SSH SIGNATURE-----\n"
+}

@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "4a69344e206e32def403b4d316583ec912b5c1132c529bf430e9d92e89198e1b",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b487-4950-7fe2-af86-c43951aa85de",
+    "answer": {
+      "applicable": "fun H : PhysicalChainFamily .openFree => (∀ (M : ℕ), ∃ (L : ℕ), L ∈ H.sizes ∧ M ≤ L) ∧ (∀ (L : ℕ) (hL : L ∈ H.sizes), Matrix.IsHermitian (H.hamiltonian L hL)) ∧ 2 ≤ H.dim ∧ (∀ (L : ℕ) (hL : L ∈ H.sizes), Nonempty (H.Basis L hL))",
+      "property": "fun H : PhysicalChainFamily .openFree => ∀ (n : ℕ), 1 ≤ n → ∃ (C : ℝ), 0 < C ∧ ∃ (μ : ℝ), 0 < μ ∧ ∃ (B : ℕ), ∀ (L : ℕ) (hL : L ∈ H.sizes), B ≤ L → ∃ (V : Submodule ℝ (H.Phys L hL)), (∀ (A : H.Phys L hL), A ∈ V → Matrix.IsHermitian A) ∧ (1 : H.Phys L hL) ∈ V ∧ H.hamiltonian L hL ∈ V ∧ n + Module.finrank ℝ (Submodule.span ℝ ({1, H.hamiltonian L hL} : Set (H.Phys L hL))) ≤ Module.finrank ℝ V ∧ (∀ (A : H.Phys L hL), A ∈ V → ∀ (F : H.Phys L hL), F ∈ V → Commute A F) ∧ (∀ (A : H.Phys L hL), A ∈ V → ∀ (k : ℕ), (⨅ (D : ↥(H.localSpace L hL k)), Real.sqrt (Physical.hsSquared (A - (D : H.Phys L hL)))) ≤ C * Real.exp (-μ * (k : ℝ)) * Real.sqrt (Physical.hsSquared (Physical.centered A)))",
+      "rationale": "The family type supplies positive allowed lengths, a common finite on-site dimension and an isometry at each allowed length. A nonempty physical basis expresses the remaining nonzero-space premise. For each n, the constants and threshold precede the length quantifier, so they apply uniformly. At each sufficiently large allowed length, one real submodule satisfies all clauses. The dimension bound uses the actual span of identity and energy, including when they are dependent. The infimum ranges over the compressed local space formed with the family's specified isometry."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECdm2BM4L/1JNww4w/leNy+MxH9BKfZYknLxF\nhMCoRKoCBveyNYE9o9fLZY9AATSYe3spnrFhWTaC4It7e+dvwF\n-----END SSH SIGNATURE-----\n"
+}

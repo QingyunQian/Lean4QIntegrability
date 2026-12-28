@@ -4,16 +4,16 @@ English | [中文](CONTRIBUTING.zh.md)
 
 Each kind of contribution has its own guide, kept in the directory it applies to. Find what you want to contribute in the table below. Start from the linked guide. It links the specifications, the glossary and the other pages that the contribution draws on. The guides in the table and the status page are available in English and Chinese. The review guides are in Chinese.
 
-| I want to contribute | What to submit | Guide |
-| --- | --- | --- |
-| A model specification | A Markdown file in `catalog/models/` | [Submit a model specification](catalog/models/README.md) |
-| A criterion specification | A Markdown file in `catalog/criteria/` | [Submit a criterion specification](catalog/criteria/README.md) |
-| A Lean formalization of a model | Lean source and a TOML mapping alongside the model specification | [Formalize a model in Lean](Lean4QIntegrability/Models/README.md) |
-| A Lean formalization of a criterion | Lean source and a TOML mapping alongside the criterion specification | [Formalize a criterion in Lean](Lean4QIntegrability/Criteria/README.md) |
-| An expected result | A `[[task]]` entry in the task registry | [Submit an expected result](tasks/registry/README.md) |
-| An exact specialization between models | A `[[specialization]]` entry in the task registry | [Submit a specialization between models](tasks/registry/specializations.md) |
-| A relation between criteria (`implies`, `excludes`, `scope_le`, `same_scope`, `covers`) | A document in the knowledge base and a `[relation]` table in the TOML file beside it | [Relations between criteria](catalog/knowledge/README.md#relations-between-criteria) |
-| A proof | Lean source that compiles and an entry in the verification targets | [Submit a proof](Lean4QIntegrability/Results/README.md) |
+| I want to contribute | PR title prefix | What to submit | Guide |
+| --- | --- | --- | --- |
+| A model specification | `[Model Spec]` | A Markdown file in `catalog/models/` | [Submit a model specification](catalog/models/README.md) |
+| A criterion specification | `[Criterion Spec]` | A Markdown file in `catalog/criteria/` | [Submit a criterion specification](catalog/criteria/README.md) |
+| A Lean formalization of a model | `[Model Lean]` | Lean source and a TOML mapping alongside the model specification | [Formalize a model in Lean](Lean4QIntegrability/Models/README.md) |
+| A Lean formalization of a criterion | `[Criterion Lean]` | Lean source and a TOML mapping alongside the criterion specification | [Formalize a criterion in Lean](Lean4QIntegrability/Criteria/README.md) |
+| An expected result | `[Expectation]` | A `[[task]]` entry in the task registry | [Submit an expected result](tasks/registry/README.md) |
+| An exact specialization between models | `[Specialization]` | A `[[specialization]]` entry in the task registry | [Submit a specialization between models](tasks/registry/specializations.md) |
+| A relation between criteria (`implies`, `excludes`, `scope_le`, `same_scope`, `covers`) | `[Relation]` | A document in the knowledge base and a `[relation]` table in the TOML file beside it | [Relations between criteria](catalog/knowledge/README.md#relations-between-criteria) |
+| A proof | `[Proof]` | Lean source that compiles and an entry in the verification targets | [Submit a proof](Lean4QIntegrability/Results/README.md) |
 
 The witness or the argument behind an expected result is written in the `summary` of its entry. The [knowledge base](catalog/knowledge/README.md) collects theorems that stand on their own: lemmas, reusable witnesses and theorems outside these kinds of relation. It gains an entry only when a maintainer decides to admit it, so propose one in an issue or in your PR.
 
@@ -47,8 +47,17 @@ Leave these pages out of your change, so that two open pull requests never confl
 - For a submission made through an issue form, a maintainer or volunteer can prepare the PR, linking the original issue and crediting the contributor.
 - A new or revised complete model specification goes through a format check, two independent blind reconstructions and a check against its sources. In a blind reconstruction, a separate session that sees only the specification rebuilds the model as a program. The person running the review attaches a signed receipt to the PR, which records the inputs and the outcome of the review. The [model review guide](tasks/model_review/README.md) explains when a human decision is required. Reviewers leave subject-matter feedback on the same PR.
 - A new or revised complete criterion specification goes through a format check, two independent blind reconstructions of its predicates and an unblinded review. The person running the review attaches a signed receipt to the PR. The review can pass automatically when the evidence is complete and consistent. The [criterion review guide](tasks/criterion_review/README.md) explains when a human decision is required.
+- For a new or revised complete specification, a maintainer runs an independent [admission review](tasks/admission_review/README.md). It can run alongside the mathematical review. GPT investigates the literature, related entries and formalization options. A human reviewer reads the report and the mathematical review, decides whether to admit the entry and signs the decision with reasons. The recommendation is advisory. Changes limited to translation or Lean correspondence leave the admission in force.
 - The `lean-review` CI check replays the signed review of every registered Lean formalization against its reviewed English specification: each registered boundary of each model and criterion, and each parameter subdomain that has a receipt. A pull request replays only the reviews whose files it changes, and every review is replayed again after the merge. A new Lean registration needs review coverage in the same PR: the directory of review settings and the signed receipts of every registered boundary. [Lean formalization review](tasks/lean_review/README.md)
 - A PR that submits the Lean formalization of a model or a criterion leaves the shared review tools unchanged, including the files that a family of review targets shares. When a submission shows a defect in them, fix it in a separate PR with a regression test and merge that PR first, so that the receipts of the submission are issued by tools that its author did not change.
+
+## What belongs in Core
+
+1. **Keep Core small.** Core holds the grammar of propositions, definitions shared by model and criterion specifications, and the basic properties needed to use those interfaces. Name the users and explain why the change belongs here. A companion draft PR can demonstrate a need before its users merge.
+2. **Start from a proof goal.** Submit definitions, lemmas and tools for a particular proof with that proof in `Results/`. Defer tools without a concrete use.
+3. **Share proof tools in one place.** A separate PR for tools shared by many proofs may put them in `Results/` and list the proofs. Maintainers decide whether to collect an independent mathematical result in `Knowledge/`.
+
+For a Core change, describe the need, the users and any change in meaning or compatibility. A maintainer chooses an LLM for an independent [architecture review](tasks/core_review/README.md) outside CI. The six questions are for the reviewer. The recommendation is advisory. A maintainer reads the report and signs a decision with reasons before merging. CI checks both signatures and that they still cover the change.
 
 ## Checks that need a signature
 
@@ -61,10 +70,12 @@ Some checks pass only once the PR holds a signed receipt or a signed approval. T
 | A criterion relation with extra hypotheses | `relations` | A maintainer approves the hypothesis predicate and any pending definitions above |
 | A complete model specification | `model-review` | The person running the review issues the receipt. A domain reviewer adds an approval when the review requires a human decision |
 | A complete criterion specification | `criterion-review` | The same |
-| The Lean formalization of a model or a criterion, with each boundary and each parameter subdomain | `lean-review` | The same |
+| Admission of a complete model or criterion specification | `admission-review` | The review runner signs the report and a human reviewer signs the admission decision |
+| The Lean formalization of a model or a criterion, with each boundary and each parameter subdomain | `lean-review` | The review runner signs the report. A domain reviewer adds an approval when the review requires a human decision |
+| Changes under `Lean4QIntegrability/Core/` or to its imports in the root module | `core-review` | The review runner signs the report. A maintainer must also approve the change |
 | A declaration added to `Lean4QIntegrability/Knowledge/` | `knowledge` | A maintainer approves it |
 
-To submit a contribution that needs a signature, open the PR as usual and say in its description which checks are waiting for one. Until then these checks and `merge-gate` fail, and the output of each check says what is missing. This is not an error in the submission. A maintainer runs the review and pushes the signed receipts and approvals to the branch of the PR, so keep the option “Allow edits by maintainers” on the PR page. A fork owned by an organization does not offer it. A maintainer then continues on a branch of the main repository, in a new PR that links the original one and credits the contributor.
+To submit a contribution that needs a signature, open the PR as usual and say in its description which checks are waiting for one. While a signature is all that is missing, these checks pass, and the output of each check says what is missing. The PR still cannot merge: the commit status `merge-gate` stays pending and names what it waits for, a comment on the PR says the same, and the PR gets the label `waiting-on-review`. Nothing is then left for you to change. A check that fails asks for a change by you, and the PR gets the label `waiting-on-author`. A maintainer runs the review and pushes the signed receipts and approvals to the branch of the PR, so keep the option “Allow edits by maintainers” on the PR page. A fork owned by an organization does not offer it. A maintainer then continues on a branch of the main repository, in a new PR that links the original one and credits the contributor.
 
 On your first PR to this repository, CI starts after a maintainer approves the run.
 
@@ -72,12 +83,13 @@ Anyone can verify the existing signatures locally. The public keys that CI trust
 
 ## Pull requests and merging
 
-- A PR keeps to one lane. Its title opens with a verb of that lane and names what the change is about by its registered name. The two rules are in the subsections below, and the `pr-format` check of CI enforces them.
+- Each PR has one review lane and one title prefix. The `pr-format` check in CI applies the lane and [title](#titles) rules below.
 - Write the description in English or in Chinese. Keep the three headings of the [PR template](.github/pull_request_template.md) and write under each of them: what the PR contributes, what reviewers should check, and the commands you ran with their results.
 - Name the branch after the change, in lowercase English with hyphens, for example `register-xxz-zerofield-reshetikhin`. The branch name is a convention that CI does not check.
-- CI runs on every PR. `pr-format` runs on each commit and whenever the title, the description or a label changes. The `merge-gate` check requires all affected checks to pass, including the full set of receipts the change reaches. Checks outside that scope may be skipped.
+- CI runs on every PR. `pr-format` runs on each commit and whenever the title, the description or a label changes. For a PR into the default branch, `merge-gate` requires both the latest `pr-format` check and the checks of the `status` workflow on the same commit. Editing the title, description or `lane-exception` label refreshes the gate without rebuilding Lean. Changing the target branch runs the checks again on the new test merge, even without a new commit. When the target becomes the default branch, `merge-gate` waits for those checks. A passing format check applies only to the PR text and lane exception it checked. It is pending from the moment the PR is opened or its head changes until the checks of that commit have finished. It is a failure when an affected check fails, including the replay of the full set of receipts the change reaches. It is pending when every check passed and the PR waits for a maintainer: for a signature, for the approval that GitHub asks for before the checks of a first contribution run, or because the PR changes more than entries, for instance the workflow, a check tool, or `target.py` or `hooks.py` of a review target, which the checks run. In the last case a maintainer takes the change into a PR from a branch of the main repository, which links the original one and credits the contributor. It is an error when the run left no result to read, and updating the branch runs the checks again. Otherwise it is a success. Checks outside the scope of the change may be skipped.
 - By default, draft PRs run the same checks. If maintainers set the repository variable `CI_DRAFT_RECEIPTS` to `true`, a draft proof submission can defer replays reached only because new propositions share a generated module with existing ones. Changed proofs, receipts and corollaries still run. If the report says `partial`, `merge-gate` stays red. Mark the PR ready for review to run the full selection, even on the same commit.
-- A maintainer merges the PR after `pr-format` and `merge-gate` pass, with a merge commit. GitHub then deletes the branch, and CI regenerates the status pages.
+- A maintainer merges the PR after `merge-gate` passes, with a merge commit. GitHub then deletes the branch, and CI regenerates the status pages.
+- `merge-gate` rests on two settings of the repository, which maintainers keep. The ruleset of the default branch requires the commit status `merge-gate`. An Actions policy allows the event `pull_request_target` for the workflow `merge-gate-hold` and for no other. Without the policy that workflow cannot start, and the status is no longer pending from the moment a PR is opened. A run that fails to start shows on no PR, only in the Actions tab.
 
 ### One lane for each PR
 
@@ -90,38 +102,39 @@ A lane is defined by who has to accept the change. A PR that mixes lanes waits a
 | Infrastructure | Every other file: the programs in `tasks/` and `verifier/`, `.github/`, the guides and templates, and the files shared by a family of review objects | A maintainer reads the code |
 | Shared Lean library | `Lean4QIntegrability/Core/` and `Lean4QIntegrability/Knowledge/` | A maintainer, in a PR of its own |
 
-- **Files that follow the change have no lane.** These are the generated propositions under `Lean4QIntegrability/Tasks/`, the root module `Lean4QIntegrability.lean`, signed receipts and approvals, entries of the literature library, the list of theorems on the front page of the [knowledge base](catalog/knowledge/README.md), and existing verification records that are issued again.
+- **Files that follow the change have no lane.** These are the generated propositions under `Lean4QIntegrability/Tasks/`, the root module `Lean4QIntegrability.lean`, admission reports, signed receipts and approvals, entries of the literature library, the list of theorems on the front page of the [knowledge base](catalog/knowledge/README.md), and existing verification records that are issued again.
 - **Split a goal that spans two lanes into two PRs, one after the other.** For example, first add a subdomain to the model specification and to `Conditions.lean` (statement). After it is merged, register the expected results and submit the proofs (result). The same holds for a criterion relation with extra hypotheses: the hypothesis predicate lies in the directory of the criterion and is a statement.
 - **A maintainer lets through a change that cannot be split.** An example is a new kind of relation, whose definition, tools and guides depend on one another. The maintainer sets the label `lane-exception` on the PR, and `pr-format` then reports the lanes as a remark.
 - **Size within a lane.** A PR of results is about one criterion on one model, with any number of subdomains. A PR of statements is about one model or one criterion. When the targets with a hand-written proof in the PR belong to several criteria, or the PR changes more than 30 files, `pr-format` remarks on it and does not refuse the PR.
 
 ### Titles
 
-```text
-<Verb> <object> [<verdict>] on <Model> (<boundary>[, <subdomains>])
-```
+Start with **one English prefix**, a single space and a summary in English or Chinese. Choose the prefix by what the PR delivers, whoever submits it. The table at the top lists the eight public contributions. Use the same prefix when revising an entry. For example, a new parameter subdomain goes under `[Model Spec]` for its specification and `[Model Lean]` for its formalization.
 
-The parts are the verb, the object, the verdict, the model, the boundary and the subdomains. A Chinese title has the same parts in the order that is natural in Chinese.
+| Project work | PR title prefix |
+| --- | --- |
+| Shared definitions and theorems in `Core/` or `Knowledge/` | `[Library]` |
+| Generators, verification and review tools, CI or the results site | `[Infra]` |
+| Guides, templates, translations and terminology | `[Docs]` |
+| Upkeep of existing results, such as narrowing imports, switching to derived proofs or reissuing receipts | `[Maintenance]` |
 
-| Lane | Verb | Used for |
-| --- | --- | --- |
-| Statement | `Specify` / `表述` | A new specification |
-| Statement | `Formalize` / `形式化` | A new Lean formalization |
-| Statement | `Revise` / `修订` | A change to an existing statement, including a new boundary or subdomain |
-| Result | `Register` / `登记` | The registration of an expected result, a specialization or a relation, without a proof |
-| Result | `Prove` / `证明` | A proof, with or without its registration |
-| Result | `Correct` / `更正` | The correction of a registration that disagrees with the literature or with a proof |
+- **One main change.** Summarize what changes after the merge. Describe supporting tests, documentation and receipts in the body. Prefer separate PRs for independent goals. Even with `lane-exception`, choose one prefix. The review lane still follows the files.
+- **Registration and proof.** Use `[Expectation]` when registering an expected result with supporting specializations. Use `[Proof]` for a new proof or a new mathematical argument, including proofs of specializations and relations, even when registering them in the same PR. For a model and criterion, state the verdict with `holds` / `成立`, `fails` / `不成立` or `not applicable` / `不适用`.
+- **Registered names.** Use the model and criterion IDs, boundary and up to two subdomain IDs. For more subdomains, give the count. Name both ends of a relation with `implies`, `excludes`, `scope_le`, `same_scope`, `covers` or `specializes` between them.
+- **Format.** Keep the entire title within 130 characters, including the prefix. Omit the final period and issue or PR numbers. Use a draft PR for unfinished work and leave WIP and Draft out of the title.
 
-- **A space follows the verb**, in a Chinese title too. A title for infrastructure or for the shared Lean library may open with any word, except one of these six verbs followed by a space.
-- **Name the object as it is registered**: the ID of the model and of the criterion (such as `XXZ`, `NoHigherLocalCharges`), the boundary ID (such as `periodic`, `openFree`) and the subdomain ID (such as `zeroField`). Name up to two subdomains and give the number of more. Name both ends of a relation, with `implies`, `excludes`, `scope_le`, `same_scope`, `covers` or `specializes` between them. `pr-format` requires the title to contain at least one registered name that the change is about.
-- **A proof states the registered verdict**: `holds` / `成立`, `fails` / `不成立`, `not applicable` / `不适用`. The verb is `Prove` whichever the verdict is. `pr-format` compares the title with the registration of the proved targets.
-- **Form.** At most 110 characters, no full stop at the end, and no issue or PR number. Open unfinished work as a draft PR and do not put WIP in the title.
+`pr-format` checks the prefix against the change and lists possible prefixes on a mismatch. For public contributions it checks for at least one affected registered name when available and checks proof verdicts against the direct targets. The stable ID on a new English specification works before a Lean mapping exists. For project work, the author chooses among plausible types. For example, a workflow file may change to explain a policy or to enforce it.
 
 ```text
-Prove NoHigherLocalCharges fails on SpinHalfNearestNeighbor (openFree, 4 subdomains)
-Register ReshetikhinCondition on XXZ (periodic, xx)
-Revise SpinHalfNearestNeighbor: add subdomain xxzAxialField
-证明 NoHigherLocalCharges 在 XXZ 上不成立（periodic，zeroField）
+[Model Spec] Add 66 subdomains to SpinOneNearestNeighbor
+[Criterion Lean] Formalize QuasilocalHierarchy (periodic, openFree)
+[Expectation] ReshetikhinCondition holds on XXZ (periodic, xxx)
+[Specialization] xx specializes zeroFieldEasyPlane on XXZ (periodic)
+[Relation] ThreeLocalConservedQuantity implies GeneralizedReshetikhinCondition (periodic)
+[Proof] LocalConservedQuantityHierarchy holds on XXZ (openFree, zeroField)
+[Proof] 证明 NoHigherLocalCharges 在 XXZ 上不成立（periodic，zeroField）
+[Infra] Split generated RegularTwoParameterRMatrix statements by target
+[Maintenance] Narrow imports in existing RegularTwoParameterRMatrix proofs
 ```
 
 ## Lean code checks

@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "527ae40eaf28f48f020aab0c5896e7ac36e54eccb86d8e809113f268fbfb9d23",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e9-0cab-7c70-a7c3-b18493c317eb",
+    "answer": {
+      "reference": "fun (p : Parameters) => p.K 2 2 * p.K 4 4 ≠ 0 ∧ p.K 0 0 = p.K 1 1 ∧ p.K 0 1 = -(p.K 1 0) ∧ (p.K 0 0 ≠ 0 ∨ p.K 0 1 ≠ 0) ∧ (∀ i : Fin 8, i ≠ 4 → p.v i = 0) ∧ (∀ a b : Fin 8, ¬ ((a < 2 ∧ b < 2) ∨ (a = 2 ∧ b = 2) ∨ (a = 4 ∧ b = 4)) → p.K a b = 0)",
+      "sizes": null,
+      "rationale": "With zero-based indices, the listed entries of K are its upper-left 2×2 block and diagonal entries (2,2) and (4,4). The block satisfies the stated equalities, and at least one entry in its first row is nonzero. The two listed diagonal entries have nonzero product. Every other entry of K vanishes, and only v 4 may be nonzero. The words “All rows apply to every allowed size of both boundaries” give sizes = null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAHgUAhntY3/JCXlYPYx0gujDleNBRB8vs3ng\ni8xgBEUlrpxh/GXx2uQQP+0Ewk46sj0SxytmfXSRjXINsEYtMF\n-----END SSH SIGNATURE-----\n"
+}

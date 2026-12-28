@@ -12,6 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 import check_core as core
+import receipt_shards as shards
 
 
 class ReceiptPlanTests(unittest.TestCase):
@@ -33,7 +34,10 @@ class ReceiptPlanTests(unittest.TestCase):
         for name in ("A", "B"):
             (self.results / f"{name}.json").write_text("{}")
         # A composed proof behind B uses the proof module of A.
-        self.entry = {"proof": "composed", "proof_modules": ["Lean4QIntegrability.Results.A"]}
+        self.entry = {
+            "proof": "composed", "proof_modules": ["Lean4QIntegrability.Results.A"],
+            "derived": {"from": "A", "relation": "R"},
+        }
         self.generated = {"A": {"boundary": "openFree"}, "B": self.entry | {"boundary": "periodic"}}
         self.enterContext(mock.patch.object(core, "generated_targets", return_value=self.generated))
         self.old = self.enterContext(mock.patch.object(core, "index_at", return_value=self.generated))
@@ -86,6 +90,9 @@ class ReceiptPlanTests(unittest.TestCase):
         self.assertEqual(plan["boundaries"], {"openFree": 1, "periodic": 1})
         self.assertEqual(set(plan["reasons"]["A"]), {"registration", "receipt", "modules"})
         self.assertEqual(plan["reasons"]["B"], {"modules": ["Lean4QIntegrability.Results.A"]})
+        self.assertEqual(plan["proof_kinds"], {"direct": 1, "derived": 1, "generated": 0})
+        self.assertEqual(plan["shared_module_only"], ["B"])
+        self.assertNotIn("replay_seconds", plan)
         self.assertEqual(plan["not_run"], plan["selected"])
         self.assertFalse(self.summary.exists())
 
@@ -96,6 +103,29 @@ class ReceiptPlanTests(unittest.TestCase):
         self.assertCountEqual([call.args[0] for call in self.replay.call_args_list], plan["selected"])
         self.assertEqual(run["not_run"], [])
         self.assertIn("modules only · 1", self.summary.read_text())
+        self.assertIn("shared modules only · 1", self.summary.read_text())
+        self.assertIn("direct 1 · derived 1", self.summary.read_text())
+        self.assertIn("Replay wall time excluding the build", self.summary.read_text())
+        self.assertLessEqual(run["replay_seconds"], run["seconds"])
+
+    def test_full_run_distinguishes_generated_identity_and_prefers_a_registration(self):
+        self.generated["A"].update(self.entry)
+        self.generated["Whole"] = {"proof": "id", "proof_modules": []}
+        (self.results / "Whole.json").write_text("{}")
+        run = self.execute()
+        self.assertEqual(run["proof_kinds"], {"direct": 1, "derived": 1, "generated": 1})
+        self.assertIsNone(run["shared_module_only"])
+        self.assertIn("All available receipts selected", self.summary.read_text())
+        self.assertNotIn("shared modules only", self.summary.read_text())
+
+    def test_module_only_can_mean_a_single_proof_or_multiple_concurrent_changes(self):
+        reasons = {
+            "only": {"modules": ["Shared"]},
+            "mixed": {"modules": ["Shared", "Private"]},
+            "unique": {"modules": ["Unique"]},
+            "registered": {"registration": True, "modules": ["Shared"]},
+        }
+        self.assertEqual(core.shared_module_only(list(reasons), reasons), ["only"])
 
     def test_changed_composition_is_selected_without_an_edited_receipt(self):
         self.old.return_value = self.generated | {"B": self.entry | {"proof": "old"}}
@@ -153,6 +183,7 @@ class ReceiptPlanTests(unittest.TestCase):
         self.assertTrue(run["results"]["B"]["matched"])
         self.assertGreaterEqual(run["results"]["A"]["seconds"], 0)
         self.assertGreaterEqual(run["seconds"], 0)
+        self.assertGreaterEqual(run["replay_seconds"], 0)
 
     def test_build_failure_preserves_plan_and_propagates(self):
         self.lake.side_effect = subprocess.CalledProcessError(1, "lake")
@@ -161,12 +192,14 @@ class ReceiptPlanTests(unittest.TestCase):
         run = json.loads(self.report.read_text())
         self.assertEqual(run["status"], "incomplete")
         self.assertEqual(run["not_run"], ["A", "B"])
+        self.assertNotIn("replay_seconds", run)
         self.replay.assert_not_called()
 
     def test_empty_replay(self):
         run = self.execute("--base", "HEAD")
         self.assertEqual(run["status"], "passed")
         self.assertEqual(run["selected"], [])
+        self.assertEqual(run["replay_seconds"], 0)
         self.assertIsNone(run["full_reason"])
         self.lake.assert_not_called()
         self.replay.assert_not_called()
@@ -194,6 +227,9 @@ class ReceiptPlanTests(unittest.TestCase):
         draft = self.execute(*args)
         self.assertEqual(draft["status"], "partial")
         self.assertEqual(draft["not_run"], draft["deferred"])
+        self.assertEqual(draft["shared_module_only"], ["A", "B"])
+        self.assertEqual(draft["proof_kinds"], {"direct": 1, "derived": 1, "generated": 1})
+        self.assertIn("Deferred 2", self.summary.read_text())
         self.assertEqual(list(draft["results"]), ["C"])
         self.assertIn("Mark the PR ready", self.summary.read_text())
 
@@ -243,6 +279,58 @@ class ReceiptPlanTests(unittest.TestCase):
         self.assertEqual(run["status"], "failed")
         self.assertEqual(run["failed"], ["C"])
         self.assertEqual(run["deferred"], ["A", "B"])
+
+    def test_plan_reports_changed_derived_receipt_renewal_hint_on_stderr(self):
+        self.extend_module()
+        self.old.return_value["B"]["proof"] = "previous composition"
+        out, err = io.StringIO(), io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["check_core.py", "--plan-receipts", "--base", "HEAD"]),
+            contextlib.redirect_stdout(out),
+            contextlib.redirect_stderr(err),
+        ):
+            self.assertEqual(core.main(), 0)
+        plan = json.loads(out.getvalue())
+        self.assertEqual(plan["status"], "planned")
+        self.assertTrue(plan["reasons"]["B"]["derived"])
+        self.assertIn("Derived proof for B changed", err.getvalue())
+        self.assertIn(
+            "python3 verifier/check.py B --self-test --receipt catalog/results/B.json",
+            err.getvalue(),
+        )
+
+    def test_shards_replay_the_original_selection_once(self):
+        plan = self.plan()
+        parts = {}
+        # Shard diagnostics, like the CI report, live outside the checkout.
+        self.report = Path(self.enterContext(tempfile.TemporaryDirectory())) / "part.json"
+        with mock.patch.object(shards, "PER_RUNNER", 1):
+            for i, expected in enumerate(("A", "B")):
+                record = self.execute("--receipt-shard", f"{i}/2")
+                self.assertEqual(record["status"], "shard")
+                self.assertEqual(record["selected"], ["A", "B"])
+                self.assertEqual(list(record["results"]), [expected])
+                parts[f"part_{i}"] = json.dumps(shards.summarize(record))
+            self.assertEqual([call.args[0] for call in self.replay.call_args_list], ["A", "B"])
+            combined = shards.combine(plan, shards.fingerprint(plan), parts)
+            self.assertEqual(combined["status"], "passed")
+            self.assertEqual(combined["not_run"], [])
+            self.assertEqual(sorted(combined["results"]), ["A", "B"])
+            self.assertEqual(combined["replay_seconds"], max(combined["shard_replay_seconds"]))
+            self.assertIn("Replay wall time excluding the build (longest shard)", core.receipt_summary(combined))
+            self.assertFalse(self.summary.exists())
+
+    def test_shard_rejects_failed_replay_and_bad_arguments(self):
+        self.replay.return_value = ["proof"]
+        report = self.execute("--receipt-shard", "0/1", code=1)
+        self.assertEqual(report["status"], "failed")
+        with self.assertRaises(ValueError):
+            shards.summarize(report)
+        for arg in ("1", "4/4", "-1/2", "0/0", "a/1"):
+            with self.subTest(arg=arg), self.assertRaises(SystemExit):
+                self.execute("--receipt-shard", arg)
+        with self.assertRaises(SystemExit):
+            self.invoke("--receipts", "--receipt-shard", "0/1")
 
     def test_draft_requires_base_and_report(self):
         for args in (["--plan-receipts"], ["--receipts", "--base", "HEAD"]):

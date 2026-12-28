@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "4aee2118bf7ec7b42e310a09b6403ac5a02cd82f400d08f546e22c1a43f7c69b",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e7-594f-7201-8ed9-002a1fd6063f",
+    "answer": {
+      "reference": "fun (p : Parameters) => (∀ a b : Fin 8, p.K a b = p.K b a) ∧ (∀ a b : Fin 8, (3 ≤ a.val ∨ 3 ≤ b.val) → p.K a b = 0)",
+      "sizes": null,
+      "rationale": "B requires K to be symmetric and supported on its first three rows and columns. Since Fin 8 is zero-indexed, a value of 3 or greater lies outside that block. The row allows any single-site potential, so v is unrestricted. sizes is null because “All rows apply to every allowed size of both boundaries.”"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECu0xLTjfMN6w8Z68DCOZU6X7Ga2xDdcsUQjF\n1lO1GRzraiwF4a2Ke/N3iU5Y+VrZk7TpkkOOw+ivBzfR/ZHDkA\n-----END SSH SIGNATURE-----\n"
+}

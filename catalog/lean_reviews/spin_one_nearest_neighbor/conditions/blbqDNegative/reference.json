@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "f6cc553f2d3cce8ce1eb97456edd293fb6d3665c2f9318570269bb4a04ac3bb8",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e7-5924-7921-981d-a97ec3ad8b8e",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ x y : ℝ, (∀ i j : Fin 8, p.K i j = (if i = j then (if i.val < 3 then x else if i = 4 then y / 3 else y) else 0)) ∧ (∀ i : Fin 8, i ≠ 4 → p.v i = 0) ∧ x ≠ y ∧ (p.v 4 ≠ 0 ∨ (x ≠ -y ∧ x ≠ -(3 * y)))",
+      "sizes": null,
+      "rationale": "The fifth coordinate is Fin 8 index 4. Its diagonal coupling is y/3, and it is the only coordinate where v may be nonzero. The row requires x ≠ y and, when v at that coordinate is zero, excludes both −y and −3y for x. The sizes value is null because “All rows apply to every allowed size of both boundaries.”"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEB3J3eTV5P0HQwzynoJEDcS4CnvUfMouabZSH\n5u6QeUBEo02Y+OJB6WK1Z6cIrZV+lOVPpv0XxjUc/wR42j23oC\n-----END SSH SIGNATURE-----\n"
+}

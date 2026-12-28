@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "97a513ebbfe19cb8fd70525abd25f241b961cc16eb3a7a558c262fa57b46f0d8",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e9-e697-75e2-961a-e7a1563fa379",
+    "answer": {
+      "reference": "fun (p : Parameters) => (p.K 0 0, p.K 0 1) = (p.K 1 1, -p.K 1 0) ∧ (p.K 0 0, p.K 0 1) = (p.K 7 7, p.K 7 6) ∧ (p.K 0 0, p.K 0 1) = (p.K 6 6, -p.K 6 7) ∧ (p.K 0 7, p.K 0 6) = (p.K 1 6, -p.K 1 7) ∧ (p.K 0 7, p.K 0 6) = (p.K 7 0, p.K 7 1) ∧ (p.K 0 7, p.K 0 6) = (p.K 6 1, -p.K 6 0) ∧ (p.K 3 3, p.K 3 5) = (p.K 5 5, -p.K 5 3) ∧ (∀ i j : Fin 8, ¬ (((i = 0 ∨ i = 1 ∨ i = 6 ∨ i = 7) ∧ (j = 0 ∨ j = 1 ∨ j = 6 ∨ j = 7)) ∨ ((i = 2 ∨ i = 4) ∧ (j = 2 ∨ j = 4)) ∨ ((i = 3 ∨ i = 5) ∧ (j = 3 ∨ j = 5))) → p.K i j = 0) ∧ (∀ i : Fin 8, i ≠ 2 → i ≠ 4 → p.v i = 0)",
+      "sizes": null,
+      "rationale": "Subtracting one from each specification index gives the Fin 8 indices. The pair equalities preserve the stated signs. The zero conditions enforce “All unlisted entries of K,v vanish” while leaving K₃₃, K₃₅, K₅₃, K₅₅, v₃ and v₅ free. The null size condition renders “All rows apply to every allowed size of both boundaries.”"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDkBT6s31oiO7AH2J9vMhvDMDZcMuEOQyKMF6\nE1BLM713DnIu67QEsObc1/uClvM8ZJRhaD9EjDxQl1CBVqn7AK\n-----END SSH SIGNATURE-----\n"
+}

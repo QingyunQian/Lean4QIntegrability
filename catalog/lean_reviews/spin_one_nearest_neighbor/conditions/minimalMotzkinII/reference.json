@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "7bd939741ee179cba939bbf4a01f02384677468cc8a26fb81f287ddcb612ef78",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3ea-dbe9-7011-983d-b63892f3b55e",
+    "answer": {
+      "reference": "fun (p : Parameters) => (∀ i j : Fin 8, p.K i j = (if i = j ∧ (i = 0 ∨ i = 1 ∨ i = 6 ∨ i = 7) then -1 / 4 else if (i = 0 ∧ j = 7) ∨ (i = 1 ∧ j = 6) ∨ (i = 7 ∧ j = 0) ∨ (i = 6 ∧ j = 1) then 1 / 4 else if (i = 2 ∧ j = 4) ∨ (i = 4 ∧ j = 2) then 1 / 6 else if i = 4 ∧ j = 4 then -1 / 9 else 0)) ∧ (∀ i : Fin 8, p.v i = (if i = 4 then -1 / 9 else if i = 2 then -1 / 3 else 0))",
+      "sizes": null,
+      "rationale": "The Fin 8 indices are one less than the specification’s indices. Both final else branches enforce “All unlisted entries of K,v vanish.” The sizes value is null because “All rows apply to every allowed size of both boundaries.”"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECBOJCfIhitCqTgqRO4ZNDJpn1hUuG8tFIV5p\nu4yQooQmqin21x6oF0BBXkGpL7navHuJIqBJyfFz5geZ606lYO\n-----END SSH SIGNATURE-----\n"
+}

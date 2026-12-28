@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "7260dae2c1dea26735c22f0e6e356d9448bfeb2792bab071a19903ccc52ecb26",
+    "prompt_sha256": "9b086c8fd290747fb8c92f5708bca7d448f5755589b51cf73c01f27d702291ca",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3eb-8bf2-71a0-aa66-ee4037c787df",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "beg row and SpinOneNearestNeighbor.beg",
+          "evidence": "The kernel-proved reference requires K₅₅ ≠ 0, leaves K₃₃, v₃ and v₅ free, and forces every unlisted entry to zero. The Parameters constructor adds no constraints."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification says all rows apply to every allowed size of both boundaries. The registered size set is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for beg; beg and diagonalPotential definitions",
+          "evidence": "beg requires p.K 4 4 ≠ 0 and leaves p.K 2 2 free. diagonalPotential forces zeros only outside indices 2 and 4, so v₃ and v₅ can be chosen independently."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAnWeK1IJlxk32az4FShKmsywJakMiz7d4Ykq\nqTprxNBHF4Sft4jjvQTVH3BhJ6+PkG2AMy6w6UMH0iZoKIQssK\n-----END SSH SIGNATURE-----\n"
+}

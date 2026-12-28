@@ -1,0 +1,75 @@
+{
+  "payload": {
+    "target": "spin_one_nearest_neighbor",
+    "condition": "symmetricBilinearOther",
+    "declaration": "SpinOneNearestNeighbor.symmetricBilinearOther",
+    "binding": {
+      "sections": {
+        "Hamiltonian": "2152f3a3e0aab1d1c535e8586cbcd2fd4e6a149a8e1277c3d422cdccd2e3ce1a",
+        "Parameters and subdomains": "10d5bf43e2bd9ca9d3c1d3864c7521664d16cc38e0d49c5d64591f072e5b3a0b",
+        "Subdomain": "062a4ff0f5c1fd46635ef9bbc1d346dadfeffd55359358d1a1233e66ebb589f5",
+        "Lean notes": "e5b4e8d62c4e6548008e04f783e10ca5e0cd3a9e0917d86176190d882bad44c4"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1",
+          "spinOne": "801c9865717ff4345b99f56c8f0c5cf71af97c430d297dbbb5be220e237b5c94"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+        }
+      },
+      "registration": {
+        "id": "SpinOneNearestNeighbor",
+        "module": "Lean4QIntegrability.Models.SpinOneNearestNeighbor.Conditions",
+        "system": "ChainFamily",
+        "condition": "symmetricBilinearOther",
+        "sizes": null,
+        "roots": [
+          "Lean4QIntegrability.SpinOneNearestNeighbor.symmetricBilinearOther"
+        ]
+      },
+      "fields": {
+        "K": "K",
+        "v": "v"
+      },
+      "constants": {
+        "Lean4QIntegrability.Auxiliary.proof_f5b04a876c687028": "2ffa37498a493a3457b4c11da8df5ff12ca0513075a808c64e29f7aebe19e803",
+        "Lean4QIntegrability.Auxiliary.proof_fc33ca6ea1bec656": "97b2352ce07bb2c6fd18f66e331ffe5be0f1ef6cb235a876ca3c4275759862c0",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters": "90e68ef7261fa2d7ab6da4b0badd093fe8904885ef49086d1ebc09076a073001",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.K": "02f690ceb18d455b8d0747cc1c30e70ea59f9f6a56d232e1be92ebbcd724112c",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.mk": "e88564393d04bbe46b95f93707e790431c6f779cb4e96876228855a3e432c9e7",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.v": "1dd6c7e70e86627ee057da9dee0a4e97ffe7b2517995ec3ac8d0cab5451f5c6b",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.bilinear": "c00c0798c46bdd2335d7caeb35b1d3b32d77e269914900e7c16d7c9f2041d378",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.breaksBoth": "314d0ac209fc0ed02263c00b3cdb8e2e00fa68671cc8c1914d82bd5645095e67",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.fixesCoefficients": "2a8b8068ce3d92c80ac43a1d84040c8f754edfd3f882d43ca7b8bee7b8390266",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.halfTurn": "27e636ba4191cc591d03743314d03154ce16d21ef15e651f194e74fdc18c993e",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.rotationBlocks": "f60db60f47689d2a6c4ed8be67a23c86bbd30b41ff005ac8dd80373c0ac51178",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.symmetricBilinear": "319c2a734245cabdd3a27630f25553bd803780df61acc0a8dd6f96a070bf6719",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.symmetricBilinearOther": "7aa4a078256df69b82575bf90bfa36c9a6ad2a5bfea754637fbd27bfd55ab81e",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.thirdTurn": "318400cd4fcd1fb35b088656da18f49765386c12f6e555db760838fd7cffc19e"
+      },
+      "files": {
+        "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      }
+    },
+    "reference_sha256": "8d29a8be2219256941fdde78c3a2a43da861f58913c68ee892fa3bf8ff6d9e5b",
+    "kernel": {
+      "reference": "fun (p : Parameters) => (∀ a b : Fin 8, p.K a b = p.K b a) ∧ (∀ a b : Fin 8, 3 ≤ a ∨ 3 ≤ b → p.K a b = 0) ∧ (p.K 0 2 ≠ 0 ∨ p.K 1 2 ≠ 0 ∨ p.v 0 ≠ 0 ∨ p.v 1 ≠ 0 ∨ p.v 6 ≠ 0 ∨ p.v 7 ≠ 0)",
+      "sizes": {
+        "reference": null,
+        "registered": null,
+        "proved": false
+      },
+      "axioms": {
+        "equivalent": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEA+7Keqej55xCOwri9P6j3puWZbq5iCldmL3V\nKLw+IiwzurZMacvL/eEBHFWUuuU2al3bWPdSMKnIg2Soj7OcgL\n-----END SSH SIGNATURE-----\n"
+}

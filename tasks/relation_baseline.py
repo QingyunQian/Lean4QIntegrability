@@ -7,6 +7,7 @@ without this script, copy just this file into its tasks/ directory first.
     python3 tasks/relation_baseline.py --summary
     python3 tasks/relation_baseline.py --compare /tmp/before.json
     python3 tasks/relation_baseline.py --reconcile /tmp/before.json --replay /tmp/full.json
+    python3 tasks/relation_baseline.py --reconcile /tmp/before.json --layout-migration RegularTwoParameterRMatrix
 
 Comparison exits 1 on differences, 0 on equality. This read-only inventory
 does not check the files on disk against the generator or replay receipts.
@@ -41,9 +42,9 @@ def declarations(source):
             yield full, body.strip()
 
 
-def targets(root, index, registered):
+def targets(root, index, registered, *, layout=None):
     """Keep the proposition itself, even when a size restriction leaves its name intact."""
-    files = generate.render(root)[0] | generate.relations(root)[0]
+    files = generate.render(root, layout=layout)[0] | generate.relations(root)[0]
     bodies = {path: dict(declarations(text)) for path, text in files.items()}
     result = {}
     for name, entry in index.items():
@@ -117,11 +118,11 @@ def paths(root, tasks):
     return dict(routes)
 
 
-def snapshot(root):
-    index = generate.targets(root)
+def snapshot(root, *, layout=None):
+    index = generate.targets(root, layout=layout)
     tasks, _ = generate.registered(root)
     registered = {task.target for task in tasks if task.valid and not task.get("draft")}
-    stated = targets(root, index, registered)
+    stated = targets(root, index, registered, layout=layout)
     proved = proofs(generate.proofs(root), index)
     stored = receipts(root)
     routes = paths(root, tasks)
@@ -195,7 +196,62 @@ def replay_problems(report, proved, commit, tree):
             yield f"results.{name}.matched"
 
 
-def reconcile(before, after, replay=None, *, commit=None, tree=None):
+def migration_snapshots(root, criterion):
+    """Predict both sides of a module split from the same unsplit inventory.
+
+    Keep all dependencies except the optional imports introduced by siblings.
+    A proof only replaces its first import, the generated statement module.
+    """
+    layout = generate.statement_layout(root)
+    split = {
+        pair: mode for pair, mode in layout.items()
+        if pair[1] == criterion and mode != "criterion"
+    }
+    if not split:
+        raise ValueError(f"{criterion} has no configured split")
+    original = {pair: mode for pair, mode in layout.items() if pair not in split}
+    unsplit = snapshot(root, layout=original)
+    targets = unsplit["targets"].copy()
+    proofs = unsplit["proofs"].copy()
+    groups = defaultdict(list)
+    for name, row in targets.items():
+        pair = row.get("model"), row.get("criterion")
+        if pair not in split:
+            continue
+        module = generate.statement_module(*pair, row["boundary"], row["condition"], split[pair])
+        groups[module].append(name)
+        if name in proofs:
+            imports = proofs[name]["imports"]
+            if imports[0] != row["module"]:
+                raise ValueError(f"{name}: the first proof import must state the target")
+            proofs[name] = proofs[name] | {"imports": [module, *imports[1:]]}
+
+    optional = set(generate.CLAIM_MODULES.values()) | {generate.SIZE_RESTRICTION}
+    for module, names in groups.items():
+        needed = generate.claim_imports([targets[name]["proposition"] for name in names])
+        for name in names:
+            row = targets[name]
+            imports = (set(row["imports"]) - optional) | needed
+            targets[name] = row | {"module": module, "imports": sorted(imports)}
+    return unsplit, unsplit | {"targets": targets, "proofs": proofs}
+
+
+def field_changes(before, after):
+    """Record changed fields separately, including module paths and proof choices."""
+    result = {}
+    for part in ("targets", "proofs", "receipts"):
+        old, new = before[part], after[part]
+        for name in old.keys() | new.keys():
+            a, b = old.get(name, {}), new.get(name, {})
+            if a != b:
+                result.setdefault(name, {})[part] = {
+                    key: {"before": a.get(key), "after": b.get(key)}
+                    for key in a.keys() | b.keys() if key not in a or key not in b or a[key] != b[key]
+                }
+    return result
+
+
+def reconcile(before, after, replay=None, *, commit=None, tree=None, layout=None):
     """Account for each old and new target, including targets still awaiting proof."""
     delta = compare(before, after)
     old, new = before["targets"], after["targets"]
@@ -222,6 +278,21 @@ def reconcile(before, after, replay=None, *, commit=None, tree=None):
         "orphan_receipts": sorted(current.keys() - proved.keys()),
         "wrong_receipt_target": sorted(k for k, r in current.items() if r.get("target") != k),
     }
+    migration = {}
+    if layout is not None:
+        unsplit, expected = layout
+        problems["before_layout"] = compare(unsplit, before)
+        problems["after_layout"] = compare(expected, after)
+        moved = {
+            name for name in changed
+            if old[name] == unsplit["targets"].get(name)
+            and new[name] == expected["targets"].get(name)
+            and old[name]["module"] != new[name]["module"]
+        }
+        problems["changed_targets"] = sorted(set(problems["changed_targets"]) - moved)
+        if not moved:
+            problems["no_module_moves"] = True
+        migration = {"modules_moved": sorted(moved), "field_changes": field_changes(before, after)}
     outcomes = {}
     if replay is not None:
         problems["replay"] = sorted(replay_problems(replay, proved, commit, tree))
@@ -258,6 +329,7 @@ def reconcile(before, after, replay=None, *, commit=None, tree=None):
         ),
         "problems": problems,
         "targets": rows,
+        **migration,
     }
 
 
@@ -278,7 +350,13 @@ def main():
     parser.add_argument(
         "--replay", type=Path, metavar="FILE", help="with --reconcile, require a complete replay report"
     )
+    parser.add_argument(
+        "--layout-migration", metavar="CRITERION",
+        help="with --reconcile, check a split from shared modules of this criterion",
+    )
     args = parser.parse_args()
+    if args.layout_migration and not args.reconcile:
+        parser.error("--layout-migration requires --reconcile")
     if args.replay and not args.reconcile:
         parser.error("--replay requires --reconcile")
     try:
@@ -287,6 +365,11 @@ def main():
             data = compare(json.loads(args.compare.read_text(encoding="utf-8")), data)
         elif args.reconcile:
             before = json.loads(args.reconcile.read_text(encoding="utf-8"))
+            layout = (
+                migration_snapshots(generate.ROOT, args.layout_migration)
+                if args.layout_migration else None
+            )
+            report = commit = tree = None
             if args.replay:
                 report = json.loads(args.replay.read_text(encoding="utf-8"))
                 if not isinstance(report, dict):
@@ -296,9 +379,7 @@ def main():
                 commit, tree = subprocess.check_output(
                     ["git", "rev-parse", "HEAD", "HEAD^{tree}"], cwd=generate.ROOT, text=True
                 ).splitlines()
-                data = reconcile(before, data, report, commit=commit, tree=tree)
-            else:
-                data = reconcile(before, data)
+            data = reconcile(before, data, report, commit=commit, tree=tree, layout=layout)
         elif args.summary:
             data = data["summary"]
     except (OSError, TypeError, ValueError, KeyError, subprocess.CalledProcessError) as error:

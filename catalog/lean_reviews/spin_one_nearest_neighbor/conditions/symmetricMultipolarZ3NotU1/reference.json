@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "4032daecf8833290a940b6902f5b855fcd4650e64aeaf9baaafe2d384b2be4eb",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3ea-3480-7540-b75f-5838f29e65a7",
+    "answer": {
+      "reference": "fun (p : Parameters) => let s : ℂ := ((Real.sqrt 2 : ℝ) : ℂ)⁻¹; let X : Matrix (Fin 3) (Fin 3) ℂ := !![0, s, 0; s, 0, s; 0, s, 0]; let Y : Matrix (Fin 3) (Fin 3) ℂ := !![0, -Complex.I * s, 0; Complex.I * s, 0, -Complex.I * s; 0, Complex.I * s, 0]; let Z : Matrix (Fin 3) (Fin 3) ℂ := !![1, 0, 0; 0, 0, 0; 0, 0, -1]; let T : Fin 8 → Matrix (Fin 3) (Fin 3) ℂ := ![X, Y, Z, X^2 - Y^2, 3 • Z^2 - 2 • (1 : Matrix (Fin 3) (Fin 3) ℂ), X * Y + Y * X, Y * Z + Z * Y, Z * X + X * Z]; let V := fun (i j : Fin 3) => ∑ a : Fin 8, (p.v a : ℂ) * T a i j; let B := fun (i k j l : Fin 3) => ∑ a : Fin 8, ∑ b : Fin 8, (p.K a b : ℂ) * T a i j * T b k l; (∀ a b : Fin 8, p.K a b = p.K b a) ∧ (∃ a b : Fin 8, (3 ≤ a.val ∨ 3 ≤ b.val) ∧ p.K a b ≠ 0) ∧ (∀ i j : Fin 3, i ≠ j → V i j = 0) ∧ (∀ i k j l : Fin 3, (i.val + k.val) % 3 ≠ (j.val + l.val) % 3 → B i k j l = 0) ∧ (∃ i k j l : Fin 3, i.val + k.val ≠ j.val + l.val ∧ B i k j l ≠ 0)",
+      "sizes": null,
+      "rationale": "The first two conditions require symmetric K and a nonzero coupling involving a quadrupole. Site label i has magnetization 1 − i, so a rotation by 2π/3 fixes an operator exactly when every nonzero matrix element preserves the label sum modulo three. On one site this makes V diagonal. On a bond, a nonzero entry that changes the exact label sum then changes magnetization by three, so some rotation about z changes the bond. The operator basis is linearly independent, making these tests equivalent to testing the coefficients (K,v). The specification says “All rows apply to every allowed size of both boundaries,” so sizes is null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBZ8NIG/DY9eAPUR4c37F9u4zaa4GrOJKz4OF\nOo6/JM24zIYw9DICshZ79chVwQaMk+DbTiRrA5OP94YCyxnx0F\n-----END SSH SIGNATURE-----\n"
+}

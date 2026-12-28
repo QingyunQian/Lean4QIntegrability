@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "cf899250fe659467497ead332070d5148f627a1a716484ad4b1d455d0e109677",
+    "prompt_sha256": "ee4d139d54d9ef74dba43918586b1a767483be684959d57ec5eca3d1bb8230e7",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e8-e235-7ad1-ba45-c00056ef9ef9",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "hyc5, isSign, axialExchange, onlyV5",
+          "evidence": "hyc5 requires λ ≠ 0 and s ∈ {±1}. axialExchange gives exactly diag(b,b,a,e/2,c,e/2,d,d), and the potential is zero except for its fifth entry λ/36. Parameters has only the stated real matrix and vector fields."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification admits “every allowed size of both boundaries,” and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes, hyc5 and scaledAxial",
+          "evidence": "hyc5 passes −s√2/4 and s√2/4 as the b and d amplitudes. scaledAxial multiplies both by λ and sets p.v 4 = λ · (1/36)."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDevAqcY/Y+FvacH1DoYTZ4x91XYlsn05hWVp\npnL3RQ5WSih/EyjouZ9Bf+Af1eLhD+CcczWzjFcWz2N+UumXEH\n-----END SSH SIGNATURE-----\n"
+}

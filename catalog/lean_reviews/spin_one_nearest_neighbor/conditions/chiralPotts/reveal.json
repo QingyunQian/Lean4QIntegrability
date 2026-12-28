@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "88006a80c9c2152047993471844eee42257d372b72a6e50adaa06673f80c67e6",
+    "prompt_sha256": "4287491351ca395ed02e833953ed6ccd6406901bd24e89b9ae130f68369d884e",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3eb-b0e2-7cb1-90bc-edd78ee0e725",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "SpinOneNearestNeighbor.chiralPotts and Parameters.mk",
+          "evidence": "The kernel proved equivalence to the reference, which states all four real witnesses, their constraints, and every entry of K and v exactly as in the row. Parameters.mk accepts the full real matrix and vector without further conditions."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, registered_sizes",
+          "evidence": "The specification admits every allowed size of both boundaries, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "SpinOneNearestNeighbor.clockSkew and SpinOneNearestNeighbor.chiralPotts",
+          "evidence": "clockSkew computes qpᵀ − pqᵀ. The constraint uses cos(a) = l cos(b), the potential uses sin(a/3) and cos(a/3), and the exchange uses cos(b/3) and sin(b/3)."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECRcMhtFvGcLfpMqdJF5r1jrnbMVMvh7H+d6t\nvZiy9Dpy5JcLE9gwzeE5utYqj6LkNlcUdqKadNtzZOTPzT3u4M\n-----END SSH SIGNATURE-----\n"
+}

@@ -138,7 +138,12 @@ def check_target_files(root, name, selection, signed):
         p: d for p, d in signed.items()
         if p.startswith("tasks/lean_review/targets/") and p not in family_tools
     }
-    require(current == bound, f"Review target files changed since the archived review: {name}/{selection}")
+    if current != bound:
+        # The report carries a trusted signature and no longer covers these files:
+        # only a maintainer can issue it again, see tasks/awaiting.py.
+        from awaiting import Stale
+
+        raise Stale(f"Review target files changed since the archived review: {name}/{selection}")
 
 
 def replay_pilot(root, name, boundary, work, base, seen, policy, approval_sha=None):
@@ -215,13 +220,21 @@ def replay_pilot(root, name, boundary, work, base, seen, policy, approval_sha=No
             str(output),
             approval_sha,
         ]
-        subprocess.run(
-            [sys.executable, driver],
-            input=json.dumps(request),
-            text=True,
-            cwd=tree,
-            check=True,
-        )
+        try:
+            subprocess.run(
+                [sys.executable, driver],
+                input=json.dumps(request),
+                text=True,
+                cwd=tree,
+                check=True,
+            )
+        except subprocess.CalledProcessError:
+            # A command that failed says nothing of why. The driver wrote it down
+            # when the archived replay refused what only a maintainer can supply.
+            from awaiting import handed_back
+
+            handed_back(output)
+            raise
         decision, all_seen = read(output)
         seen.update(all_seen)
         return decision
@@ -241,12 +254,13 @@ def frozen_impact(signed, live):
     return signed
 
 
-if __name__ == "__main__":
+def drive(request):
+    """Replay one archived report in the tree that `replay_pilot` restored."""
     from lean_review import impact, pipeline
     from lean_review.pipeline import fingerprint
     from review_lean import policy, review_target
 
-    name, boundary, work, base, previous, expected, output, approval_sha = json.load(sys.stdin)
+    name, boundary, work, base, previous, expected, output, approval_sha = request
     seen = set(previous)
     if boundary.startswith("conditions/"):
         from lean_review import conditions
@@ -259,7 +273,7 @@ if __name__ == "__main__":
         else:
             decision = conditions.review(name, key, Path(work), None, seen)
         Path(output).write_text(json.dumps([decision, sorted(seen)]))
-        sys.exit(0)
+        return
     # Reports issued before the per-target policy bind one policy for all targets,
     # and those issued before the per-boundary policy bind one for all boundaries.
     shared = "rules" in inspect.signature(review_target).parameters
@@ -277,7 +291,7 @@ if __name__ == "__main__":
             target=name, boundary=boundary, condition=None, work=Path(work), report_sha256=approval_sha
         ))
         Path(output).write_text(json.dumps([[identity, binding], sorted(seen)]))
-        sys.exit(0)
+        return
     report = Path(work) / name / boundary / "report.json"
     signed = authenticated(read(report), "lean-review")["result"].get("impact")
     if signed is not None:
@@ -288,3 +302,15 @@ if __name__ == "__main__":
     args = [name, boundary, Path(work), None, base, *([rules] if shared else []), seen]
     decision = review_target(*args)
     Path(output).write_text(json.dumps([decision, sorted(seen)]))
+
+
+if __name__ == "__main__":
+    request = json.load(sys.stdin)
+    try:
+        drive(request)
+    except ValueError as error:
+        # `awaiting.py` is the one of today: no archive restores it.
+        from awaiting import hand_back
+
+        hand_back(request[6], error)
+        raise

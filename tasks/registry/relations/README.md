@@ -56,7 +56,7 @@ The generator assembles the proposition of a relation. The models, criteria and 
 | The relation definitions in “Lean correspondence” below, plus `Model.range`, `Model.restrictSizes` and `Criterion.withHyp` when used. `Criterion.SameScopeOn` also depends on `Criterion.ScopeLEOn` | It agrees item by item with “What a specialization asserts” in the [specialization guide](../specializations.md) or with “Meaning” in the [knowledge base](../../../catalog/knowledge/README.md#relations-between-criteria). The meaning of a cover is in the section [“Covers”](../../../catalog/knowledge/README.md#covers) | The first time a proposition uses it, and after its digest in the [interface snapshot](../../../Lean4QIntegrability/Core/interface.json) changes |
 | The hypothesis predicate of a criterion relation | It agrees item by item with the numbered hypotheses in the “Hypotheses” section of the knowledge document | Once per relation, and after the source file of the predicate changes |
 
-The `relations` job in CI runs `python3 tasks/check_relations.py --check`. It fails when a generated proposition uses a definition or predicate without an approval, and lists the items awaiting approval. Contributors and agents do not run the approval command.
+The `relations` job in CI runs `python3 tasks/check_relations.py --check`. When a generated proposition uses a definition or predicate without an approval, it lists the items awaiting approval. On a PR the job then passes and the commit status `merge-gate` stays pending, so the PR cannot merge until a maintainer signs. On the default branch the job fails. Contributors and agents do not run the approval command.
 
 ```sh
 eval "$(python3 tasks/trusted_keys.py)"

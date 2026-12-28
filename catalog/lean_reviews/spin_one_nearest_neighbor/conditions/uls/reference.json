@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "6e10c3954ec75ac604edae05f41de9b5b767c203be0306d91f6c3366e8308a62",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e8-2cd2-7302-958a-f2736b62853e",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ t : ℝ, t ≠ 0 ∧ (∀ i j : Fin 8, p.K i j = (if i = j then (if i = 4 then t / 3 else t) else 0)) ∧ (∀ i : Fin 8, p.v i = 0)",
+      "sizes": null,
+      "rationale": "The fifth diagonal entry has index 4 in Fin 8 and equals t/3. Every other diagonal entry equals the same nonzero t, all off-diagonal entries vanish, and v is zero. The specification says “All rows apply to every allowed size of both boundaries,” so sizes is null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAd31ZLon3R9+9RAqrUpg6xIhVWqF0Pvlcqm4\nL6qDVd5yZKf9SVyeKr8hLogEjdT/ae7EPH7BPgUcFqoGbmPqUC\n-----END SSH SIGNATURE-----\n"
+}

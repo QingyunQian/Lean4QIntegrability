@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "84fa7abe490cee1e46ce5bf6d2b6f5a004e86c0b78dec9f7b71a23156abd53c3",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e8-2ef5-7290-a4e4-cff08d85eb6b",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ t : ℝ, t ≠ 0 ∧ (∀ i j : Fin 8, p.K i j = (if i = j then (if i < 3 then (-3) * t else if i = 4 then t / 3 else t) else 0)) ∧ (∀ i : Fin 8, i ≠ 4 → p.v i = 0) ∧ p.v 4 ≠ 0",
+      "sizes": null,
+      "rationale": "With zero-based Fin 8 indexing, indices 0 through 2 have diagonal coupling −3t, index 4 has t/3, and the remaining diagonal entries have t. All off-diagonal entries vanish, t is nonzero, and the fifth potential coefficient is the only nonzero one. The words “All rows apply to every allowed size of both boundaries” give sizes = null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECCNkZIjrZCjbZynMKdHf4jtO4vqTAoxb6KXQ\nvtfpmYaybhjnQjSyBvfFrRLoeYp+8+1Kd4L5Sn4AW0kwi0rK4C\n-----END SSH SIGNATURE-----\n"
+}

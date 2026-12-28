@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "4dceb564f42a93cbab0954bf350100b28c92431bf12e5c62835e824d0cbdb519",
+    "prompt_sha256": "4320fc73239610f842be4d16526aa9e9aef40ec4659519f609707bfbaa097545",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e7-cb53-76f1-b663-f920f9773e57",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "blbqNegative and blbqExchange",
+          "evidence": "The kernel proved equivalence to the row’s exact condition: K = diag(x,x,x,y,y/3,y,y,y), v = 0, and x ∉ {−3y,−y,y} for some real x,y. Parameters.mk adds no constraint."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification says “every allowed size of both boundaries,” and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for blbqNegative",
+          "evidence": "blbqNegative sets p.v = 0 and imposes x ≠ −3y, x ≠ −y, and x ≠ y on the arguments of blbqExchange x y."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECE47b6O+ZO0DaprbjCc+dAn5k4/ESIrBHDjn\nzkRYBx6MNqtLZXR1LWL6XLv0G0rr7ptzI2RxzgqEIinve+/QIN\n-----END SSH SIGNATURE-----\n"
+}

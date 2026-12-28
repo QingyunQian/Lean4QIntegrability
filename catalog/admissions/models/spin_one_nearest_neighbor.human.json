@@ -1,0 +1,9 @@
+{
+  "payload": {
+    "subject_sha256": "a3505b428a1e58831da6342c01335f3296a4ceb0f4e4e45ba639010c1d961f8f",
+    "reviewer": "Yupeng Wang (rainshed)",
+    "reason": "I accept SpinOneNearestNeighbor as submitted, with all 72 real parameters, both boundary conventions, and 75 named subdomains. The specification uniquely determines the Hamiltonian family and covers spin-1 interactions that the other catalog entries cannot represent in full. The mathematical review passed with the separately approved real longitudinal-field range. The admission assessment identified no required changes.",
+    "decision": "accept"
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAAVbW9kZWwtYWRtaXNzaW9uLWh1bWFuAAAAAAAAAAZzaGE1MTIA\nAABTAAAAC3NzaC1lZDI1NTE5AAAAQGQe72A9i6mVR+cngHAc6ZDGRfMTvOIfN9SgSw2Zsj\nV5z3BEHGpgdWiAJaPXYdNqMGXkQVh9kNbHK7ommfyY0Qg=\n-----END SSH SIGNATURE-----\n"
+}

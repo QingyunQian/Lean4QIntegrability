@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "28c6cc5b4f8a146111812ded6a4140d3ed27244123759884aaaa61fa09e44099",
+    "prompt_sha256": "81c76d124afd6ebdcb2b85475ef2b89d425bb708c9bb707a96c9cb9cf4802475",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e6-c37b-7031-a8d9-02f8a4861cc8",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "Subdomain row `blbq` and definitions `SpinOneNearestNeighbor.blbq` and `blbqExchange`",
+          "evidence": "The predicate requires exactly K = diag(x,x,x,y,y/3,y,y,y) for some real x,y and v = 0. The Parameters constructor adds no constraints."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Specification sentence “All rows apply to every allowed size of both boundaries” and `registered_sizes`",
+          "evidence": "The null registration admits every chain length allowed by the model, as specified."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes row `blbq` and definition `SpinOneNearestNeighbor.blbq`",
+          "evidence": "The predicate passes two unrestricted real witnesses to `blbqExchange` and equates the full potential vector `p.v` to zero."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDC3PgU1b5iM7Uh/i7e+llejpTczsfkhnf4DY\n8KaEmEd5sLIxrnJl6LsZPrb1J9por+nrVTxuPxurW//D67k+AJ\n-----END SSH SIGNATURE-----\n"
+}

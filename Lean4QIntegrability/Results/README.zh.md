@@ -46,6 +46,7 @@
 - 搜索脚本或证书生成程序放在 `solving/`，并说明如何复现。
 - PR 写明任务、入口定理、证明思路及参与者分工。使用 Agent 时可注明其负责的部分。
 - `lake build` 编译本目录下的每个 Lean 文件，新文件不必在根模块 `Lean4QIntegrability.lean` 中导入。
+- 证明 `RegularTwoParameterRMatrix` 时，只导入证明用到的目标各自的模块。用 `python3 tasks/generate.py --list` 查看每个目标的 `module`，例如可写成 `public import Lean4QIntegrability.Tasks.XXZ.RegularTwoParameterRMatrix.Periodic.ZeroField`。声明名仍为 `Tasks.XXZ.RegularTwoParameterRMatrix.periodic.zeroField`。旧模块仍导入全部目标，证明如果导入旧模块，每次新增目标时 CI 都会重放这份证明。
 - 手写任务或关系的证明时，新建 `verifier/targets/<target>.toml`，文件名是目标名，内容是下面这样的 `proof_module` 和 `proof` 两行。每个目标一个文件，两份提交不会改到同一个文件。目标命题由生成器提供，不在这里重写。文件只含这两行：出现其他字段时，`python3 tasks/generate.py --check` 和验证器都会拒绝。同一个 PR 须附上验证器写出的 `catalog/results/<target>.json`。登记了 `proof` 却没有验收记录时，CI 的 `core` 任务失败。验收记录背后没有登记的证明或组合证明时，它同样失败。PR 新增或修改的每份验收记录都由它重放。
 
 ```toml
@@ -77,6 +78,24 @@ LEAN_PATH="$work_dir" lake env xargs leanexport Submission -- \
 python3 verifier/check.py TARGET --submission-export "$work_dir/submission.ndjson" \
   --receipt "$work_dir/external.json"
 ```
+
+## 迁移生成的命题
+
+[模块布局](../../tasks/statement_layout.toml)按模型分表，表中用判据名作键。默认值 `criterion` 让同一模型、同一判据的命题共用一个文件。设为 `boundary` 可按边界拆分，设为 `target` 可让每个目标独占一个文件。两种拆分都保留原判据模块的导入路径和声明名。
+
+要核对从共用判据模块拆出的命题，先在基线提交上保存清单，再到采用新布局的分支重新生成命题并比对清单。
+
+```sh
+# Base
+python3 tasks/relation_baseline.py > /tmp/before.json
+
+# Branch
+python3 tasks/generate.py
+python3 tasks/generate.py --check
+python3 tasks/relation_baseline.py --reconcile /tmp/before.json --layout-migration RegularTwoParameterRMatrix
+```
+
+检查会重建旧布局，推算拆分应当改变哪些命题导入，分别列出模块迁移和字段变化。命题、导入、证明选择、候选路径或验收记录的其他变化都会使比对失败。不带 `--layout-migration` 时，移动模块仍会使比对失败。比对只核对清单，验收记录仍由 CI 重放。
 
 ## 合并之后
 
