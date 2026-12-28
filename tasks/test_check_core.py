@@ -1139,9 +1139,33 @@ class VerifierTargetTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("verifier_check", path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
+        cls.verifier = module
         cls.merge_targets = staticmethod(module.merge_targets)
         cls.solution_imports = staticmethod(module.solution_imports)
         cls.statement_imports = staticmethod(module.statement_imports)
+
+    def test_verifier_errors_point_to_the_next_step_without_listing_every_target(self):
+        generated = {
+            name: {"module": P + "Tasks.T", "statement": "Tasks.T.prop"}
+            for name in ("T", "UnrelatedTarget")
+        }
+        for name, hints in (
+            ("absent", ["unknown target", "tasks/generate.py --list"]),
+            ("T", ["verifier/targets/T.toml", "proof_module", "proof", "--submission-export"]),
+        ):
+            with self.subTest(name=name):
+                with (
+                    mock.patch("sys.argv", ["check.py", name]),
+                    mock.patch.object(self.verifier, "registered_targets", return_value={}),
+                    mock.patch.object(self.verifier, "capture", return_value=json.dumps(generated)),
+                    contextlib.redirect_stderr(io.StringIO()) as err,
+                    self.assertRaises(SystemExit) as stop,
+                ):
+                    self.verifier.main()
+                self.assertEqual(stop.exception.code, 2)
+                self.assertNotIn("UnrelatedTarget", err.getvalue())
+                for hint in hints:
+                    self.assertIn(hint, err.getvalue())
 
     def test_generated_targets_reject_statement_context_overrides(self):
         generated = {"T": {"module": P + "Tasks.T", "statement": "Tasks.T.prop"}}
