@@ -1,0 +1,58 @@
+namespace ReviewChecks
+open Physical
+noncomputable section
+
+abbrev EmbeddingAt (L : ℕ) := Σ c : Labels 2 L,
+  {J : Matrix (Fin L → Fin 2) (Basis c) ℂ // J.conjTranspose * J = 1}
+
+def emptyAt (L : ℕ) : EmbeddingAt L := by
+  refine ⟨.selected (fun _ => False) (fun _ => isFalse id), 0, ?_⟩
+  apply Matrix.ext
+  intro i
+  exact False.elim (show False from i.property)
+
+def almostFull (L : ℕ) : EmbeddingAt L :=
+  if L = 1 then emptyAt L else
+    ⟨.full, (1 : Ops L), show (1 : Ops L).conjTranspose * (1 : Ops L) = (1 : Ops L) by simp⟩
+
+def hole (b : Boundary) : PhysicalChainFamily b where
+  dim := 2
+  sizes := {L | 0 < L}
+  positive _ h := h
+  labels L _ := (almostFull L).1
+  J L _ := (almostFull L).2.val
+  isometry L _ := (almostFull L).2.property
+  hamiltonian _ _ := 0
+
+theorem holeEmpty (b : Boundary) :
+    ¬ Nonempty ((hole b).Basis 1 (Nat.zero_lt_one)) := by
+  rintro ⟨i⟩
+  exact i.property
+
+theorem holeEventually (b : Boundary) (n L : ℕ) (hL : L ∈ (hole b).sizes) (large : n + 2 ≤ L) :
+    Nonempty ((hole b).Basis L hL) ∧
+    ∃ V, Witness (hole b) L hL n (prefactor 1) (1/2) V := by
+  have ne : L ≠ 1 := by omega
+  have big : almostFull L = ⟨.full, (1 : Ops L),
+      show (1 : Ops L).conjTranspose * (1 : Ops L) = (1 : Ops L) by simp⟩ := by
+    simp [almostFull, ne]
+  have h : L ∈ (qubits b (fun _ => 0)).sizes := hL
+  have exampleZ := zWitness (fun _ => 0) h (r := 1) le_rfl large (Submodule.zero_mem _)
+  constructor
+  · simp only [PhysicalChainFamily.Basis, hole, big]
+    exact ⟨fun _ => (0 : Fin 2)⟩
+  · -- Expose the embedding as one parameter, including the matrix typeclass arguments.
+    let admits (d : EmbeddingAt L) : Prop :=
+      ∃ V : Submodule ℝ (Matrix (Basis d.1) (Basis d.1) ℂ),
+        (∀ A ∈ V, A.IsHermitian) ∧ 1 ∈ V ∧ 0 ∈ V ∧
+        n + Module.finrank ℝ (Submodule.span ℝ
+          ({1, 0} : Set (Matrix (Basis d.1) (Basis d.1) ℂ))) ≤ Module.finrank ℝ V ∧
+        (∀ A ∈ V, ∀ F ∈ V, Commute A F) ∧
+        ∀ A ∈ V, ∀ k : ℕ, ∃ D ∈ (Chain.rangeLE (Fin 2) b L k).map (compress d.2.val),
+          hsSquared (A - D) ≤ prefactor 1 * (1/2) ^ k * hsSquared (centered A)
+    change admits (almostFull L)
+    rw [big]
+    exact exampleZ
+
+end
+end ReviewChecks

@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "b266366f964a0e877d5664bface4540f662fd53d4da3938127cf1f3db6e56ba9",
+    "prompt_sha256": "c412a39c003b2eb47d6e0e1eab3b3dbdd357d1ca3610b146505189022a15a1d1",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e9-b0d9-7911-993b-c548bc1a7dc0",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "Subdomain row `symmetricBilinearOther` and definition `symmetricBilinearOther`",
+          "evidence": "`symmetricBilinear` requires K to be symmetric and zero outside the dipole block, exactly B. `breaksBoth` requires each specified rotation to change the coefficient pair. `Parameters.mk` accepts every real 8×8 matrix and real 8-vector."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, immediately before the table",
+          "evidence": "“All rows apply to every allowed size of both boundaries” agrees with `registered_sizes` being null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for `symmetricBilinearOther` and definitions `breaksBoth`, `fixesCoefficients`, `halfTurn`, `thirdTurn`, and `rotationBlocks`",
+          "evidence": "The rotation blocks encode z rotations by π and 2π/3 in the stated basis. For each rotation R, `breaksBoth` negates the conjunction RKRᵀ = K and Rv = v, so each rotation must change at least one of K and v."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECBBV5OaDtcG8WKPw9HRuRApgKlI4s6QgqryE\ngZfzVInRVWnHa8k4SMhW0if34eYsi/ccyoGQj6jisWlrm/0r4L\n-----END SSH SIGNATURE-----\n"
+}

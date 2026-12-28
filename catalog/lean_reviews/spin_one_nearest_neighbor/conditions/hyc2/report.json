@@ -1,0 +1,119 @@
+{
+  "payload": {
+    "format": "lean-condition-v3",
+    "reviewer_model": "gpt-6.2-astra",
+    "target": "spin_one_nearest_neighbor",
+    "condition": "hyc2",
+    "declaration": "SpinOneNearestNeighbor.hyc2",
+    "policy": {
+      "tasks/catalog_paths.py": "64b085e628278951c3421c785ce9fbd49bbeab0616721694e64a8e53d1388782",
+      "tasks/lean_review/Inspect.lean": "a46114438e56518ff39da06d4477b73242d7bb21290d40383334a83e09f745a3",
+      "tasks/lean_review/checks.py": "1cc8aff024d2c11f37e43bb60e42e10ca0621a4782136a050a64bd6189cc49c9",
+      "tasks/lean_review/condition-reference.md": "43aa08418eea9a2fed98905cd3a1a366707b2c422ba9d1cb8d015a8c3c9a88d9",
+      "tasks/lean_review/condition-reveal.md": "ce5007bae93641b164ab787be7fa8974dd2ad1443bf87943aa3431a3ddec94ce",
+      "tasks/lean_review/conditions.py": "f0c28dc62b8a9a1ae6639a8afc7f2eb72a915413de87c16dbbbed01032094ce5",
+      "tasks/lean_review/evidence.py": "166c03e841e3e62cfc530da22cae410e74b6e2587d56001a2c6c7ecbb39b3c2c",
+      "tasks/lean_review/packet.py": "c8ead5e59ec21ccecb9b9bf8daded138c07e719b09288924eceddf369cda371a",
+      "tasks/lean_review/physical.py": "11a0633bd7508ded5b2d726c4e8839e4179d5af05eb8c4ab2231b01a0d3c1e42",
+      "tasks/lean_review/pipeline.py": "ec6daa547c19a280664fb90b796065353632b78c57383f3fcb74f2319f119648",
+      "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
+      "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
+      "tasks/lean_review/targets/spin_half/spin_one_nearest_neighbor/conditions/hyc2.lean": "d02fc8a8d2fa2c2e556d1bb586133a12758aae5ffca4fdefe88adff90929c9f9",
+      "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
+      "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
+      "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
+      "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
+    },
+    "stages": {
+      "reference": "67301e86bd2a89a3da0df5d5487220df38a5ff14bd8655a7a3edbf34110936d2",
+      "definition": "d5a23e444e681bab53865921f4f809df946819d0150d06888ce16f5d6d9b425b",
+      "reveal": "f0285ce898a5d9a3d96553b4942fca29c9dc1c6c47d10700e952763574fcac3e"
+    },
+    "result": {
+      "binding": {
+        "sections": {
+          "Parameters and subdomains": "10d5bf43e2bd9ca9d3c1d3864c7521664d16cc38e0d49c5d64591f072e5b3a0b",
+          "Subdomain": "58d73592cacc40c3707bb6bc0bb6e02dad1a9fe2ac1f3039077a85eae279a090",
+          "Lean notes": "b5169d5338e431087f7ae8148d17625856b7be2762ba7ca59231ee2ca0c348c3"
+        },
+        "catalogs": {
+          "catalog/sites.md": {
+            "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+          },
+          "catalog/boundaries.md": {
+            "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+          }
+        },
+        "registration": {
+          "id": "SpinOneNearestNeighbor",
+          "module": "Lean4QIntegrability.Models.SpinOneNearestNeighbor.Conditions",
+          "system": "ChainFamily",
+          "condition": "hyc2",
+          "sizes": null,
+          "roots": [
+            "Lean4QIntegrability.SpinOneNearestNeighbor.hyc2"
+          ]
+        },
+        "fields": {
+          "K": "K",
+          "v": "v"
+        },
+        "constants": {
+          "Lean4QIntegrability.Auxiliary.proof_1844c5389d31f275": "34ba9402d07ef3deee6f8a61b314ebe6865840a15fd8ac9c94457ef392871625",
+          "Lean4QIntegrability.Auxiliary.proof_74978fc3c651d34a": "82eae513ad5ba84901afe549a04e337566a493df2b05c342127d247bedf3c60c",
+          "Lean4QIntegrability.Auxiliary.proof_f5b04a876c687028": "2ffa37498a493a3457b4c11da8df5ff12ca0513075a808c64e29f7aebe19e803",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters": "90e68ef7261fa2d7ab6da4b0badd093fe8904885ef49086d1ebc09076a073001",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.K": "02f690ceb18d455b8d0747cc1c30e70ea59f9f6a56d232e1be92ebbcd724112c",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.mk": "e88564393d04bbe46b95f93707e790431c6f779cb4e96876228855a3e432c9e7",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.v": "1dd6c7e70e86627ee057da9dee0a4e97ffe7b2517995ec3ac8d0cab5451f5c6b",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.axialExchange": "b66c90edff6fcf51cbd3b9b361009a10c3a30f33c438e7f1a7c683c8a9ce8888",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.hyc2": "ccae715d52add7f1fd6ac26c252ba7898fe8c530ce3644d33dd4ee041a95e4fa",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.isSign": "01a6f646500435ac92229f84c51c9bf809e9f09191253b0e9f8d705f482d6c56",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.onlyV5": "15a7fa15119e26b02a5294f8ceefa30ec00f0d7f9fa6315fa042b151a9580b0c",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.scaledAxial": "1a48b8e779edaca30bcd72b49b0a3ddc10450ea1c11baaa7bcc759533ab3591b"
+        },
+        "files": {
+          "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+          "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+        }
+      },
+      "kernel": {
+        "reference": "fun (p : Parameters) => ∃ (lam s : ℝ), lam ≠ 0 ∧ (s = 1 ∨ s = -1) ∧ (∀ i j : Fin 8, p.K i j = (if i = j then (if i = 0 ∨ i = 1 then -(s * lam) / 2 else if i = 2 then -lam / 2 else if i = 3 ∨ i = 5 then lam / 2 else if i = 4 then lam / 6 else s * lam / 2) else 0)) ∧ (∀ i : Fin 8, p.v i = 0)",
+        "sizes": {
+          "reference": null,
+          "registered": null,
+          "proved": false
+        },
+        "axioms": {
+          "equivalent": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      },
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "hyc2 row and SpinOneNearestNeighbor.hyc2",
+          "evidence": "For λ ≠ 0 and s ∈ {±1}, both require K = λ diag(−s/2, −s/2, −1/2, 1/2, 1/6, 1/2, s/2, s/2) and v = 0. The kernel proved equivalence at every parameter."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, registered_sizes",
+          "evidence": "The specification admits every allowed size of both boundaries, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for hyc2, definitions of hyc2, scaledAxial and onlyV5",
+          "evidence": "hyc2 passes −1/2, −s/2 and s/2 as the unscaled a, b and d. Its final argument makes v at index 4 equal to λ · 0, and onlyV5 sets every other entry to zero."
+        }
+      }
+    },
+    "verdict": {
+      "decision": "pass",
+      "findings": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECLxC+VDhhuBxS5wvbfI8tQgvsBM+6q8bQolJ\n+aoakic8vq/YPiDJdRjo9M7TdHwP0ghByy7/9ca7RMsVH4iyIK\n-----END SSH SIGNATURE-----\n"
+}

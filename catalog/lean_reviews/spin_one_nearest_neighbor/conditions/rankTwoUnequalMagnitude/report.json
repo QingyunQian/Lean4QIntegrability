@@ -1,0 +1,118 @@
+{
+  "payload": {
+    "format": "lean-condition-v3",
+    "reviewer_model": "gpt-6.2-astra",
+    "target": "spin_one_nearest_neighbor",
+    "condition": "rankTwoUnequalMagnitude",
+    "declaration": "SpinOneNearestNeighbor.rankTwoUnequalMagnitude",
+    "policy": {
+      "tasks/catalog_paths.py": "64b085e628278951c3421c785ce9fbd49bbeab0616721694e64a8e53d1388782",
+      "tasks/lean_review/Inspect.lean": "a46114438e56518ff39da06d4477b73242d7bb21290d40383334a83e09f745a3",
+      "tasks/lean_review/checks.py": "1cc8aff024d2c11f37e43bb60e42e10ca0621a4782136a050a64bd6189cc49c9",
+      "tasks/lean_review/condition-reference.md": "43aa08418eea9a2fed98905cd3a1a366707b2c422ba9d1cb8d015a8c3c9a88d9",
+      "tasks/lean_review/condition-reveal.md": "ce5007bae93641b164ab787be7fa8974dd2ad1443bf87943aa3431a3ddec94ce",
+      "tasks/lean_review/conditions.py": "f0c28dc62b8a9a1ae6639a8afc7f2eb72a915413de87c16dbbbed01032094ce5",
+      "tasks/lean_review/evidence.py": "166c03e841e3e62cfc530da22cae410e74b6e2587d56001a2c6c7ecbb39b3c2c",
+      "tasks/lean_review/packet.py": "c8ead5e59ec21ccecb9b9bf8daded138c07e719b09288924eceddf369cda371a",
+      "tasks/lean_review/physical.py": "11a0633bd7508ded5b2d726c4e8839e4179d5af05eb8c4ab2231b01a0d3c1e42",
+      "tasks/lean_review/pipeline.py": "ec6daa547c19a280664fb90b796065353632b78c57383f3fcb74f2319f119648",
+      "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
+      "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
+      "tasks/lean_review/targets/spin_half/spin_one_nearest_neighbor/conditions/rankTwoUnequalMagnitude.lean": "64f395654144dc95b55351fb3e8bc750af7bc1ffe55236b3ca0606cbc4027b5a",
+      "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
+      "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
+      "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
+      "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
+    },
+    "stages": {
+      "reference": "61716ccb1f2d625af85b2150dea8146a02c376dd570919e4605a2de1d8a7894f",
+      "definition": "d7b6f9cb14b58b31b991c6921c651fbd93b5b459beb5bc6c97c80f607402e23e",
+      "reveal": "dd7f2150a63f3c8b7f3f3d2617d4b0767c23a2ce655fd54de675ba37578222b2"
+    },
+    "result": {
+      "binding": {
+        "sections": {
+          "Parameters and subdomains": "10d5bf43e2bd9ca9d3c1d3864c7521664d16cc38e0d49c5d64591f072e5b3a0b",
+          "Subdomain": "ee7013d1c79ebab1b90bd64ca6fde9ed5f0fa2071a46b218c486d5efb9acf2d6",
+          "Lean notes": "beb29b7274b99163190bd71272cd7d8414270197d91f75f6dcc3569ad794c48d"
+        },
+        "catalogs": {
+          "catalog/sites.md": {
+            "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+          },
+          "catalog/boundaries.md": {
+            "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+          }
+        },
+        "registration": {
+          "id": "SpinOneNearestNeighbor",
+          "module": "Lean4QIntegrability.Models.SpinOneNearestNeighbor.Conditions",
+          "system": "ChainFamily",
+          "condition": "rankTwoUnequalMagnitude",
+          "sizes": null,
+          "roots": [
+            "Lean4QIntegrability.SpinOneNearestNeighbor.rankTwoUnequalMagnitude"
+          ]
+        },
+        "fields": {
+          "K": "K",
+          "v": "v"
+        },
+        "constants": {
+          "Lean4QIntegrability.Auxiliary.proof_74978fc3c651d34a": "82eae513ad5ba84901afe549a04e337566a493df2b05c342127d247bedf3c60c",
+          "Lean4QIntegrability.Auxiliary.proof_f5b04a876c687028": "2ffa37498a493a3457b4c11da8df5ff12ca0513075a808c64e29f7aebe19e803",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters": "90e68ef7261fa2d7ab6da4b0badd093fe8904885ef49086d1ebc09076a073001",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.K": "02f690ceb18d455b8d0747cc1c30e70ea59f9f6a56d232e1be92ebbcd724112c",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.mk": "e88564393d04bbe46b95f93707e790431c6f779cb4e96876228855a3e432c9e7",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.v": "1dd6c7e70e86627ee057da9dee0a4e97ffe7b2517995ec3ac8d0cab5451f5c6b",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.bilinear": "c00c0798c46bdd2335d7caeb35b1d3b32d77e269914900e7c16d7c9f2041d378",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.dipoleBlock": "39aa810f57ef6a6e0241e0b3a9b6382fd9a7b4510a3df2f1ab37abe658a74f6e",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.equalMagnitudeTest": "dd73ae91a146435c918e586a7aad4e911d7dcb534da57c0845c1ae2cfcb8baeb",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.rankTwoUnequalMagnitude": "5a783694f01865e1e7f2cdb546f3efbf35d0613f0bca7b4459877107160b927c",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.symmetricBilinear": "319c2a734245cabdd3a27630f25553bd803780df61acc0a8dd6f96a070bf6719"
+        },
+        "files": {
+          "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+          "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+        }
+      },
+      "kernel": {
+        "reference": "fun (p : Parameters) => (∀ i j : Fin 8, p.K i j = p.K j i) ∧ (∀ i j : Fin 8, (3 ≤ i.val ∨ 3 ≤ j.val) → p.K i j = 0) ∧ (let a := p.K 0 0; let b := p.K 0 1; let c := p.K 0 2; let d := p.K 1 1; let e := p.K 1 2; let f := p.K 2 2; let t := a + d + f; let s := a*d + a*f + d*f - b^2 - c^2 - e^2; a*d*f + 2*b*c*e - a*e^2 - d*c^2 - f*b^2 = 0 ∧ s ≠ 0 ∧ t ≠ 0 ∧ t^2 ≠ 4*s)",
+        "sizes": {
+          "reference": null,
+          "registered": null,
+          "proved": false
+        },
+        "axioms": {
+          "equivalent": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      },
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "rankTwoUnequalMagnitude",
+          "evidence": "symmetricBilinear enforces symmetry of K and zero entries outside its leading 3×3 block J. The predicate requires rank J = 2 and λ₁² ≠ λ₂², leaving v unrestricted."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification admits every allowed size of both boundaries, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for rankTwoUnequalMagnitude; equalMagnitudeTest",
+          "evidence": "Under B, the rank-two dipoleBlock has eigenvalues λ₁, λ₂, 0. Thus tr(J) = λ₁ + λ₂ and 2 tr(J²) − tr(J)² = (λ₁ − λ₂)². Negating equalMagnitudeTest requires both the sum and the difference to be nonzero, as stated."
+        }
+      }
+    },
+    "verdict": {
+      "decision": "pass",
+      "findings": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAbnZ6ad4wnMOpcIIBr2fR6j6SHAhpDd1ua1P\nUJz8dlwBudJyUapBfvUXaQ8MuhbF3kgvxYXt99DemQ7+9zE7oB\n-----END SSH SIGNATURE-----\n"
+}

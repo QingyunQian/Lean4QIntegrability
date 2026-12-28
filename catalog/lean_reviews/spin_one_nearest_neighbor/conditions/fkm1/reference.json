@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "896a22305f41d742a4240427b3ffb06f887c0f5287c1b026a00d9bff47e321a0",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e9-e7f1-7281-b12e-7fbdb1301d2b",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ t : ℝ, t ≠ 0 ∧ (let w := t + 1 / t; (∀ i j : Fin 8, p.K i j = (if i = j ∧ i ≠ 2 ∧ i ≠ 4 then 1 / 2 else if i = 2 ∧ j = 4 then -1 / (6 * t) else if i = 4 ∧ j = 2 then -t / 6 else if i = 4 ∧ j = 4 then w / 18 else 0)) ∧ (∀ i : Fin 8, p.v i = (if i = 2 then -w / 3 else if i = 4 then -w / 9 else 0)))",
+      "sizes": null,
+      "rationale": "The specification’s indices 3 and 5 correspond to Fin 8 indices 2 and 4. The remaining six diagonal entries of K equal 1/2, and both formulas assign zero to every unlisted entry. The statement “All rows apply to every allowed size of both boundaries” gives no chain-length restriction."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAbWWuIN03x8zzHcVoprOw6UA1TUIc4Whw0/A\npgXx7033Y2g9ViE/foUnN871LFR2mPcMaFIEkZ+9npMqhcgUsP\n-----END SSH SIGNATURE-----\n"
+}

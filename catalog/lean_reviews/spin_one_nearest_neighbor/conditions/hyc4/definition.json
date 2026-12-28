@@ -1,0 +1,73 @@
+{
+  "payload": {
+    "target": "spin_one_nearest_neighbor",
+    "condition": "hyc4",
+    "declaration": "SpinOneNearestNeighbor.hyc4",
+    "binding": {
+      "sections": {
+        "Parameters and subdomains": "10d5bf43e2bd9ca9d3c1d3864c7521664d16cc38e0d49c5d64591f072e5b3a0b",
+        "Subdomain": "e0c650209f9f3c1fb7bd0972c840b041058f84bfc808eec8028791428b5ce1e3",
+        "Lean notes": "222951942a5901777ecbc5a04537732e34dbe0e6457a7632e851522e8e397e77"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+        }
+      },
+      "registration": {
+        "id": "SpinOneNearestNeighbor",
+        "module": "Lean4QIntegrability.Models.SpinOneNearestNeighbor.Conditions",
+        "system": "ChainFamily",
+        "condition": "hyc4",
+        "sizes": null,
+        "roots": [
+          "Lean4QIntegrability.SpinOneNearestNeighbor.hyc4"
+        ]
+      },
+      "fields": {
+        "K": "K",
+        "v": "v"
+      },
+      "constants": {
+        "Lean4QIntegrability.Auxiliary.proof_3533dc208ce1b406": "200cebf2cc37485467fce5245c8448c595b68fc71420a132e32d6da3c1b5d4a0",
+        "Lean4QIntegrability.Auxiliary.proof_74978fc3c651d34a": "82eae513ad5ba84901afe549a04e337566a493df2b05c342127d247bedf3c60c",
+        "Lean4QIntegrability.Auxiliary.proof_ca6d48ca3ee87fc7": "b8ba22171255dace2b9b3498e641732fc4ac48b58b233587b95e4ed272ba86e4",
+        "Lean4QIntegrability.Auxiliary.proof_f5b04a876c687028": "2ffa37498a493a3457b4c11da8df5ff12ca0513075a808c64e29f7aebe19e803",
+        "Lean4QIntegrability.Auxiliary.proof_fc33ca6ea1bec656": "97b2352ce07bb2c6fd18f66e331ffe5be0f1ef6cb235a876ca3c4275759862c0",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters": "90e68ef7261fa2d7ab6da4b0badd093fe8904885ef49086d1ebc09076a073001",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.K": "02f690ceb18d455b8d0747cc1c30e70ea59f9f6a56d232e1be92ebbcd724112c",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.mk": "e88564393d04bbe46b95f93707e790431c6f779cb4e96876228855a3e432c9e7",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.v": "1dd6c7e70e86627ee057da9dee0a4e97ffe7b2517995ec3ac8d0cab5451f5c6b",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.axialExchange": "b66c90edff6fcf51cbd3b9b361009a10c3a30f33c438e7f1a7c683c8a9ce8888",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.hyc4": "95115176ad2adcd2ae7a303d045c8807af40ef94cfc47baae928e97fffa69775",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.isSign": "01a6f646500435ac92229f84c51c9bf809e9f09191253b0e9f8d705f482d6c56",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.onlyV5": "15a7fa15119e26b02a5294f8ceefa30ec00f0d7f9fa6315fa042b151a9580b0c",
+        "Lean4QIntegrability.SpinOneNearestNeighbor.scaledAxial": "1a48b8e779edaca30bcd72b49b0a3ddc10450ea1c11baaa7bcc759533ab3591b"
+      },
+      "files": {
+        "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      }
+    },
+    "reference_sha256": "d31b7b8a7809b385ddefd7c76e88a0b3d9f9ae68fea830020bb952f3555394ce",
+    "kernel": {
+      "reference": "fun (p : Parameters) => ∃ (t s φ u : ℝ), t ≠ 0 ∧ (s = 1 ∨ s = -1) ∧ 0 < φ ∧ φ * φ = φ + 1 ∧ 0 < u ∧ u * u = φ ∧ (∀ i j : Fin 8, i ≠ j → p.K i j = 0) ∧ p.K 0 0 = t * s * u / 2 ∧ p.K 1 1 = p.K 0 0 ∧ p.K 2 2 = -(t * (φ + 1)) / 2 ∧ p.K 3 3 = t / 2 ∧ p.K 4 4 = t * (1 + 3 * φ) / 18 ∧ p.K 5 5 = p.K 3 3 ∧ p.K 6 6 = -(p.K 0 0) ∧ p.K 7 7 = p.K 6 6 ∧ p.v 4 = t * (φ - 3) / (18 * φ) ∧ (∀ i : Fin 8, i ≠ 4 → p.v i = 0)",
+      "sizes": {
+        "reference": null,
+        "registered": null,
+        "proved": false
+      },
+      "axioms": {
+        "equivalent": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDNkbQ/C12c3eqN4fJAbbtM8M3/Zy9+QyTkOC\ni9afGe7wR94e5SuH1U4RxynQwc2J94IJCj6E5BHcUdAZG9SDYM\n-----END SSH SIGNATURE-----\n"
+}

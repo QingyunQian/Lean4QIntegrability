@@ -10,8 +10,29 @@ namespace Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.NoHigherLocalCharges
 
 namespace openFree
 
+nonrec abbrev beg : Prop :=
+  FailsClaim SpinOneNearestNeighbor.openFree NoHigherLocalCharges.openFree SpinOneNearestNeighbor.beg
+
+nonrec abbrev blumeCapel : Prop :=
+  FailsClaim SpinOneNearestNeighbor.openFree NoHigherLocalCharges.openFree SpinOneNearestNeighbor.blumeCapel
+
+nonrec abbrev classicalDiagonal : Prop :=
+  FailsClaim SpinOneNearestNeighbor.openFree NoHigherLocalCharges.openFree SpinOneNearestNeighbor.classicalDiagonal
+
+nonrec abbrev classicalIsing : Prop :=
+  FailsClaim SpinOneNearestNeighbor.openFree NoHigherLocalCharges.openFree SpinOneNearestNeighbor.classicalIsing
+
 nonrec abbrev freeSpins : Prop :=
   FailsClaim SpinOneNearestNeighbor.openFree NoHigherLocalCharges.openFree SpinOneNearestNeighbor.freeSpins
+
+nonrec abbrev minimalMotzkinI : Prop :=
+  FailsClaim SpinOneNearestNeighbor.openFree NoHigherLocalCharges.openFree SpinOneNearestNeighbor.minimalMotzkinI
+
+nonrec abbrev minimalMotzkinII : Prop :=
+  FailsClaim SpinOneNearestNeighbor.openFree NoHigherLocalCharges.openFree SpinOneNearestNeighbor.minimalMotzkinII
+
+nonrec abbrev quadraticIsing : Prop :=
+  FailsClaim SpinOneNearestNeighbor.openFree NoHigherLocalCharges.openFree SpinOneNearestNeighbor.quadraticIsing
 
 nonrec abbrev rankOneCommonProjector : Prop :=
   FailsClaim SpinOneNearestNeighbor.openFree NoHigherLocalCharges.openFree SpinOneNearestNeighbor.rankOneCommonProjector
@@ -20,11 +41,83 @@ end openFree
 
 namespace periodic
 
+nonrec abbrev aklt : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.aklt
+
+nonrec abbrev akltD : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.akltD
+
+nonrec abbrev areaMotzkin : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.areaMotzkin
+
+nonrec abbrev beg : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.beg
+
+nonrec abbrev blbqDNegative : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.blbqDNegative
+
+nonrec abbrev blbqNegative : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.blbqNegative
+
+nonrec abbrev blumeCapel : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.blumeCapel
+
+nonrec abbrev classicalDiagonal : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.classicalDiagonal
+
+nonrec abbrev classicalIsing : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.classicalIsing
+
 nonrec abbrev freeSpins : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.freeSpins
 
+nonrec abbrev fullMotzkin : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.fullMotzkin
+
+nonrec abbrev heisenberg : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.heisenberg
+
+nonrec abbrev heisenbergD : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.heisenbergD
+
+nonrec abbrev minimalMotzkinI : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.minimalMotzkinI
+
+nonrec abbrev minimalMotzkinII : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.minimalMotzkinII
+
+nonrec abbrev pureBiquadraticDNonzero : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.pureBiquadraticDNonzero
+
+nonrec abbrev quadraticIsing : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.quadraticIsing
+
 nonrec abbrev rankOneCommonProjector : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.rankOneCommonProjector
+
+nonrec abbrev sw1 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.sw1
+
+nonrec abbrev sw2 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.sw2
+
+nonrec abbrev sw3 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.sw3
+
+nonrec abbrev sw4 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.sw4
+
+nonrec abbrev sw5 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.sw5
+
+nonrec abbrev sw6 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.sw6
+
+nonrec abbrev tbDNonzero : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.tbDNonzero
+
+nonrec abbrev wkl : Prop :=
+  Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.wkl
 
 end periodic
 

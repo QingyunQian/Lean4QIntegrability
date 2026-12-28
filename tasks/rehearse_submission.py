@@ -8,10 +8,9 @@ parameter subdomain follows the approval, with the answers written below. A mode
 without receipts in the repository leaves nothing to replay. The rehearsal then fails
 and names the receipts it lacks, so that it never passes without having run.
 
-With `--base`, the rehearsal runs only when a review tool changed since that commit:
-a file under `tasks/` outside the own directory of every review target, other than a
-unit test, a guide or a row of the task registry. A submission adds such a directory
-for its entry and changes no tool, so it is not rehearsed.
+With `--base`, the rehearsal runs only when a shared review tool changed since that
+commit. The Lean replay plan uses the same list. See `tool_changes` for how it
+separates shared tools from a submission and `unread` for unrelated tasks.
 """
 
 import argparse
@@ -30,6 +29,25 @@ TARGET, BOUNDARY = "xxz", "periodic"
 TARGETS = "tasks/lean_review/targets"
 # Where the tasks are registered. A registration is data that no review reads.
 REGISTRY = PurePosixPath("tasks/registry")
+# Independent commands and their inputs. Keep exact paths: new tools, shared
+# dependencies and review prompts must still trigger both replay and rehearsal.
+OTHER_TASKS = {
+    "tasks/review_admission.py",
+    "tasks/check_pr.py",
+    "tasks/merge_gate.py",
+    "tasks/merge_status.py",
+    "tasks/lean_build_scope.py",
+    "tasks/check_knowledge.py",
+    "tasks/check_references.py",
+    "tasks/check_relations.py",
+    "tasks/core/Interface.lean",
+    "tasks/benchmark_boundaries.py",
+    "tasks/prepare.py",
+    "tasks/relation_baseline.py",
+    "tasks/results_site.py",
+    "tasks/status_templates/site.html",
+    "tasks/status_templates/site.toml",
+}
 KEYS = {
     "runner": ("MODEL_REVIEW_PUBLIC_KEY", "LEAN_REVIEW_PUBLIC_KEY"),
     "person": ("MODEL_HUMAN_PUBLIC_KEY", "LEAN_HUMAN_PUBLIC_KEY"),
@@ -319,11 +337,26 @@ def unread(path):
 
     The unit tests, the guides with the records of their translations, and the task
     registry, whose rows a submission adds as it adds the directory of its entry.
+    The Core architecture review runs separately and supplies no Lean review input.
     """
     return (
-        path.name.startswith(("test_", "README"))
+        path.as_posix() in OTHER_TASKS
+        or PurePosixPath("tasks/admission_review") in path.parents
+        or (
+            len(path.parts) == 2
+            and path.name.startswith("test_")
+            and path.suffix in (".py", ".js")
+        )
+        # review_lean.policy binds every other Markdown file beside the Lean prompts.
+        or path.name == "README.md"
+        or (
+            path.name == "README.zh.md"
+            and path.parent != PurePosixPath("tasks/lean_review")
+        )
         or path.name.endswith(".i18n.toml")
         or REGISTRY in path.parents
+        or path == PurePosixPath("tasks/review_core.py")
+        or PurePosixPath("tasks/core_review") in path.parents
     )
 
 

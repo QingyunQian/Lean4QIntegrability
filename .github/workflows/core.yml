@@ -1,0 +1,196 @@
+name: Verify Core and receipts
+# The caller holds one queue slot for this whole workflow. The github
+# context, including the event and the test merge commit, is the caller's.
+on:
+  workflow_call:
+    outputs:
+      deferred_to:
+        value: ${{ jobs.plan.outputs.deferred_to }}
+      receipt_status:
+        value: ${{ jobs.verify.outputs.receipt_status }}
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      deferred_to: ${{ steps.batch.outputs.by }}
+      base: ${{ steps.matrix.outputs.base }}
+      verified: ${{ steps.matrix.outputs.verified }}
+      draft: ${{ steps.matrix.outputs.draft }}
+      plan: ${{ steps.matrix.outputs.plan }}
+      shards: ${{ steps.matrix.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check for a newer push before starting Lean
+        id: batch
+        if: github.event_name == 'push' && github.run_attempt == '1'
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          next=$(python3 tasks/last_verified.py --defer-to core)
+          if [[ -n "$next" ]]; then
+            echo "by=$next" >> "$GITHUB_OUTPUT"
+            echo "core was deferred to $next. This job did not verify $GITHUB_SHA." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Choose a single baseline and size the matrix
+        id: matrix
+        if: steps.batch.outputs.by == ''
+        env:
+          EVENT: ${{ github.event_name }}
+          DRAFT_RECEIPTS: >-
+            ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == true &&
+                github.event.action != 'ready_for_review' && github.run_attempt == '1' &&
+                vars.CI_DRAFT_RECEIPTS == 'true' }}
+          BEFORE: ${{ github.event.before }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$EVENT" == "pull_request" ]]; then
+            base=$(git rev-parse HEAD^1)
+          elif [[ -z "$BEFORE" || "$BEFORE" =~ ^0+$ ]]; then
+            base=$(git merge-base HEAD "origin/$DEFAULT_BRANCH")
+          else
+            base="$BEFORE"
+          fi
+          # The report compares with the previous commit. Only a successful
+          # replay can advance the verification baseline. No base means full.
+          verified=""
+          if [[ "$EVENT" == "pull_request" ]]; then
+            verified="$base"
+          elif [[ "$EVENT" == "push" ]]; then
+            verified=$(python3 tasks/last_verified.py --event push --event schedule --event workflow_dispatch --job core)
+          fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "verified=$verified" >> "$GITHUB_OUTPUT"
+          echo "draft=$DRAFT_RECEIPTS" >> "$GITHUB_OUTPUT"
+          args=()
+          if [[ -n "$verified" ]]; then args+=(--base "$verified"); fi
+          if [[ "$DRAFT_RECEIPTS" == "true" ]]; then args+=(--draft-receipts); fi
+          python3 tasks/check_core.py --plan-receipts "${args[@]}" > "$RUNNER_TEMP/plan.json"
+          python3 tasks/receipt_shards.py matrix "$RUNNER_TEMP/plan.json" >> "$GITHUB_OUTPUT"
+
+  replay:
+    needs: plan
+    if: needs.plan.outputs.deferred_to == ''
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    # Each matrix job sets just its own output. The order of completion
+    # does not matter. A failed job cannot supply evidence via an artifact.
+    outputs:
+      part_0: ${{ steps.receipts.outputs.part_0 }}
+      part_1: ${{ steps.receipts.outputs.part_1 }}
+      part_2: ${{ steps.receipts.outputs.part_2 }}
+      part_3: ${{ steps.receipts.outputs.part_3 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: leanprover/lean-action@v1
+        with:
+          build-args: "--wfail"
+      - name: Check the Core interface and report changes
+        if: matrix.shard == 0
+        env:
+          BASE: ${{ needs.plan.outputs.base }}
+        run: |
+          python3 tasks/check_core.py --check
+          python3 tasks/check_core.py --report "$BASE" >> "$GITHUB_STEP_SUMMARY"
+      - name: Replay assigned receipts
+        id: receipts
+        env:
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+          VERIFIED: ${{ needs.plan.outputs.verified }}
+          DRAFT_RECEIPTS: ${{ needs.plan.outputs.draft }}
+        run: |
+          report="$RUNNER_TEMP/receipt-replay.json"
+          args=()
+          if [[ -n "$VERIFIED" ]]; then args+=(--base "$VERIFIED"); fi
+          if [[ "$DRAFT_RECEIPTS" == "true" ]]; then args+=(--draft-receipts); fi
+          python3 tasks/check_core.py --receipts --receipt-report "$report" --receipt-shard "$SHARD" "${args[@]}"
+          python3 tasks/receipt_shards.py summarize "$report" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: failure() && steps.receipts.outcome == 'failure'
+        continue-on-error: true
+        with:
+          name: failed-receipts-${{ github.run_attempt }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/receipt-replay.json
+
+  verify:
+    needs: [plan, replay]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.deferred_to == '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      receipt_status: ${{ steps.receipts.outputs.receipt_status }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # This is the step tasks/last_verified.py checks, also in older runs.
+      - name: Report Core changes and replay affected verification receipts
+        id: receipts
+        env:
+          VERIFIED: ${{ needs.plan.outputs.verified }}
+          DRAFT_RECEIPTS: ${{ needs.plan.outputs.draft }}
+          PLAN: ${{ needs.plan.outputs.plan }}
+          PARTS: ${{ toJSON(needs.replay.outputs) }}
+          REPLAY_RESULT: ${{ needs.replay.result }}
+        run: |
+          if [[ "$REPLAY_RESULT" != "success" ]]; then
+            echo "Receipt matrix did not succeed: $REPLAY_RESULT" >&2
+            exit 1
+          fi
+          report="$RUNNER_TEMP/receipt-replay.json"
+          args=()
+          if [[ -n "$VERIFIED" ]]; then args+=(--base "$VERIFIED"); fi
+          if [[ "$DRAFT_RECEIPTS" == "true" ]]; then args+=(--draft-receipts); fi
+          python3 tasks/check_core.py --plan-receipts "${args[@]}" > "$report"
+          python3 tasks/receipt_shards.py combine "$report" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: receipt-replay-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/receipt-replay.json
+      # Advisory only. Neither the gate nor future verification uses these timings.
+      - name: Measure Lean import reach and replay costs
+        id: impact
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tasks/receipt_impact.py "$RUNNER_TEMP/receipt-replay.json" --github-history \
+            --output "$RUNNER_TEMP/receipt-impact.json" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: steps.impact.outcome == 'success'
+        continue-on-error: true
+        with:
+          name: receipt-impact-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/receipt-impact.json

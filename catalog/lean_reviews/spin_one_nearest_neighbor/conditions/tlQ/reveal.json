@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "835be2edfdbaf43ef096cd2f4761dd472bc797058e6c5205f01857b92b4274d1",
+    "prompt_sha256": "86e7b43371319d50526b535ab2cbe05d82a565b899c6d478cf80e7223c29400f",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3ea-61fb-7051-b1cb-9f678aa1aecb",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "SpinOneNearestNeighbor.tlQ and Parameters.mk",
+          "evidence": "The kernel proved equivalence to the entrywise reference, which requires λ ≠ 0 and q > 0, gives every listed coefficient its stated value, and sets every unlisted entry to zero. Parameters.mk accepts any real 8×8 matrix and real 8-vector."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, size statement and registered_sizes",
+          "evidence": "“All rows apply to every allowed size of both boundaries.” The null registration admits every model chain length."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "SpinOneNearestNeighbor.tlQ, witness v2 and orientedBlocks call",
+          "evidence": "With v2 representing q, the predicate requires 0 < v2, writes q⁻² as 1 / v2 ^ 2, and passes v4 and (-v4) as the first two arguments of orientedBlocks."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECC7X3S3ov6nGZ+gxM7q5gRSoCQq7XDyvzjdt\nUHLu2SzCQV8I6pZe036rbyJbQ1WabPdQpgNseswPDekit+vMIJ\n-----END SSH SIGNATURE-----\n"
+}

@@ -1,0 +1,48 @@
+{
+  "payload": {
+    "stage": "criterion-probes",
+    "parent": "d80617d44f65586aa509749ca83b2538cfc45f58924a8c62cb01109aa736989b",
+    "prompt_sha256": "e251ab7a77c6a0b0e7c53fc74b58239f20dff381a1b41bea02cd0a4d7ffdf473",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b48d-225a-7542-9ecc-0aae23c9b9ab",
+    "answer": {
+      "case-79": {
+        "situation": "k = 0.",
+        "answer": "Zero is included as an approximation range and excluded as a requested dimension excess.",
+        "reason": "The frozen reading uses r for range and k for dimension excess. At range zero the compressed local space is the scalar line. Choosing B = normalizedTrace(X) I gives exactly hsSquared(centered(X)) as the error, so C ≥ 1 suffices at this range. The dimension requirement starts at excess 1."
+      },
+      "case-80": {
+        "situation": "For fixed n ≥ 1, every allowed L ≥ B admits a structurally qualifying V_L contained in W_{L,r}, with r independent of L.",
+        "answer": "The approximation requirement holds uniformly for this n. The full property follows if the premise holds for every n ≥ 1.",
+        "reason": "Take q = 1/2, C = 2^r and cutoff B. At any range s ≥ r, each X in V_L is its own approximant. At s < r, use normalizedTrace(X) I. Its squared error equals hsSquared(centered(X)), and C q^s ≥ 1."
+      },
+      "case-81": {
+        "situation": "Ordinary spin-1/2 rings with scalar H_L at every length.",
+        "answer": "The rings as labeled are outside D5's openFree input type. The same matrices on open chains satisfy D5 for every n ≥ 1.",
+        "reason": "For L ≥ n, take the real span of I_L and Z_0 through Z_{n−1}. These n+1 independent Hermitian operators commute, and the scalar Hamiltonian belongs to the identity line. Every element is exactly representable at range one. The construction also works with periodic local spaces."
+      },
+      "case-82": {
+        "situation": "On the rings, H_L = Z_0 and Q_L = H_L + e^(−L) P_L, where P_L = Z^{⊗L}. Test span over ℝ of I_L, H_L and Q_L for n = 1.",
+        "answer": "This span fails the uniform approximation requirement under either boundary convention. The periodic input itself is outside D5.",
+        "reason": "For L ≥ 2 the span has the required three dimensions and consists of commuting Hermitian matrices. It contains P_L = e^L(Q_L − H_L). At range L−1 every local term omits a site, so tracelessness of Z makes P_L orthogonal to the entire local space. Its centered squared norm and best squared error are both 1, forcing 1 ≤ C q^(L−1) for arbitrarily large L. This rules out the proposed span. Other witnesses exist for H_L = Z_0, for example by adjoining further single-site Z operators."
+      },
+      "case-83": {
+        "situation": "On the same rings, take H_L = P_L.",
+        "answer": "Every candidate subspace fails uniformly, already for n = 1. This gives failure of D5 for the open-chain version and of the corresponding periodic property for the rings.",
+        "reason": "Every candidate must contain H_L itself. At range L−1, P_L has best squared approximation error 1 and centered squared norm 1. For any C > 0, 0 < q < 1 and cutoff, an allowed L beyond the cutoff can be chosen with C q^(L−1) < 1."
+      },
+      "case-84": {
+        "situation": "The physical space is zero at one allowed length, or one-dimensional at arbitrarily large allowed lengths.",
+        "answer": "A zero-dimensional physical Hilbert space at even one allowed length defeats applicability. One-dimensional physical Hilbert spaces at arbitrarily large lengths defeat the property whenever the family is otherwise applicable.",
+        "reason": "Applicability requires a nonempty physical basis at every allowed length, including lengths below any proposed cutoff. At a one-dimensional length, every Hermitian matrix is a real scalar. The real span of I and the Hermitian Hamiltonian already exhausts that line, leaving no room for even one additional dimension. Such lengths beyond every cutoff rule out n = 1."
+      },
+      "contrast": {
+        "situation": "Cases 82 and 83 place the same long string P_L in different roles.",
+        "answer": "Case 82 rules out one proposed witness. Case 83 rules out all witnesses.",
+        "reason": "In case 82 a different subspace can omit P_L while retaining H_L = Z_0. In case 83 mandatory inclusion of H_L forces P_L into every subspace.",
+        "alternative": "Testing only the displayed generator Q_L in case 82 would miss the obstruction. Q_L is exponentially close to Z_0, but its real span with Z_0 contains the unit-norm string P_L, and the bound must hold for every member."
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAED4C3vxY6dych1aHwVk5Hs6mbOPW//pY0WMEr\ngz1Pfb7Wks+JIYfGjMsPOYidzQHHZyMeEyaABE+zbaIZP82PIH\n-----END SSH SIGNATURE-----\n"
+}

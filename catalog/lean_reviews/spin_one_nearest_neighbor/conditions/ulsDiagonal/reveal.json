@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "705fe98df1020899a7dc0d78c427c8b289312c50452fb4b0b56cdd6f709a8f07",
+    "prompt_sha256": "464b7168c5c1c42079b5df85a806c14d2e4ce33335283eccd0774cb49c52e763",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3ea-4c23-7140-be88-b12ca00941f0",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "ulsDiagonal row and SpinOneNearestNeighbor.ulsDiagonal",
+          "evidence": "For nonzero real J, K is diagonal with fifth entry J/6 and all other diagonal entries J/2. Only the third and fifth coefficients of v are free. Parameters.mk adds no constraints."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, registered_sizes",
+          "evidence": "“All rows apply to every allowed size of both boundaries” agrees with registered_sizes = null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for ulsDiagonal, definitions of ulsDiagonal and diagonalPotential",
+          "evidence": "ulsDiagonal explicitly scales blbqExchange 1 1 by J/2 with J ≠ 0. diagonalPotential leaves the coefficients at zero-based indices 2 and 4 independently free."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEByvvZSl9/78HM6dISIneoYyLe/Sszgl8U+3i\n2KeYvFbBAlXKwGgebYepnKqy069pdQKU8jmTHPD21YGNvCmhUH\n-----END SSH SIGNATURE-----\n"
+}

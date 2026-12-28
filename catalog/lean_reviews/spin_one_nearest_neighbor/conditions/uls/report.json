@@ -1,0 +1,114 @@
+{
+  "payload": {
+    "format": "lean-condition-v3",
+    "reviewer_model": "gpt-6.2-astra",
+    "target": "spin_one_nearest_neighbor",
+    "condition": "uls",
+    "declaration": "SpinOneNearestNeighbor.uls",
+    "policy": {
+      "tasks/catalog_paths.py": "64b085e628278951c3421c785ce9fbd49bbeab0616721694e64a8e53d1388782",
+      "tasks/lean_review/Inspect.lean": "a46114438e56518ff39da06d4477b73242d7bb21290d40383334a83e09f745a3",
+      "tasks/lean_review/checks.py": "1cc8aff024d2c11f37e43bb60e42e10ca0621a4782136a050a64bd6189cc49c9",
+      "tasks/lean_review/condition-reference.md": "43aa08418eea9a2fed98905cd3a1a366707b2c422ba9d1cb8d015a8c3c9a88d9",
+      "tasks/lean_review/condition-reveal.md": "ce5007bae93641b164ab787be7fa8974dd2ad1443bf87943aa3431a3ddec94ce",
+      "tasks/lean_review/conditions.py": "f0c28dc62b8a9a1ae6639a8afc7f2eb72a915413de87c16dbbbed01032094ce5",
+      "tasks/lean_review/evidence.py": "166c03e841e3e62cfc530da22cae410e74b6e2587d56001a2c6c7ecbb39b3c2c",
+      "tasks/lean_review/packet.py": "c8ead5e59ec21ccecb9b9bf8daded138c07e719b09288924eceddf369cda371a",
+      "tasks/lean_review/physical.py": "11a0633bd7508ded5b2d726c4e8839e4179d5af05eb8c4ab2231b01a0d3c1e42",
+      "tasks/lean_review/pipeline.py": "ec6daa547c19a280664fb90b796065353632b78c57383f3fcb74f2319f119648",
+      "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
+      "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
+      "tasks/lean_review/targets/spin_half/spin_one_nearest_neighbor/conditions/uls.lean": "6318ae0cba0d8fd0ed146933c2ed5594198bfe0d6135284382c6608e1693be04",
+      "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
+      "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
+      "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
+      "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
+    },
+    "stages": {
+      "reference": "19bc28bcd8caeb293363e6e0d26540026cf495fd1cd8ccb49799a38f6dfef057",
+      "definition": "55af7c0d0c993dd7f6d1182a6ddfaab090e5bb871d3b2e4f822ecec51e32a4b9",
+      "reveal": "52c7ebb0996d88cd571ac86c6b25bd51b1b2dbdb2247aa81c136f0b0d9d052af"
+    },
+    "result": {
+      "binding": {
+        "sections": {
+          "Parameters and subdomains": "10d5bf43e2bd9ca9d3c1d3864c7521664d16cc38e0d49c5d64591f072e5b3a0b",
+          "Subdomain": "c7e54adf9fa5fc79fd811f329cbca5d98b75b4acb9dda399d41ff4801c64d869",
+          "Lean notes": "f2047eccd5622ea140607fa48b229d8b0c27a299c86bd82b288806a8acb927dd"
+        },
+        "catalogs": {
+          "catalog/sites.md": {
+            "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+          },
+          "catalog/boundaries.md": {
+            "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+          }
+        },
+        "registration": {
+          "id": "SpinOneNearestNeighbor",
+          "module": "Lean4QIntegrability.Models.SpinOneNearestNeighbor.Conditions",
+          "system": "ChainFamily",
+          "condition": "uls",
+          "sizes": null,
+          "roots": [
+            "Lean4QIntegrability.SpinOneNearestNeighbor.uls"
+          ]
+        },
+        "fields": {
+          "K": "K",
+          "v": "v"
+        },
+        "constants": {
+          "Lean4QIntegrability.Auxiliary.proof_fc33ca6ea1bec656": "97b2352ce07bb2c6fd18f66e331ffe5be0f1ef6cb235a876ca3c4275759862c0",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters": "90e68ef7261fa2d7ab6da4b0badd093fe8904885ef49086d1ebc09076a073001",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.K": "02f690ceb18d455b8d0747cc1c30e70ea59f9f6a56d232e1be92ebbcd724112c",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.mk": "e88564393d04bbe46b95f93707e790431c6f779cb4e96876228855a3e432c9e7",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.v": "1dd6c7e70e86627ee057da9dee0a4e97ffe7b2517995ec3ac8d0cab5451f5c6b",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.blbqExchange": "f75edcaf9466c8b9212f9dfe1e9a106e09f961d59d56ae9aa86b0c93a5e5926a",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.uls": "e06feb2ce95bc57e0b0857b40dec55170f79599307178fdcfabec7e012175173"
+        },
+        "files": {
+          "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+          "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+        }
+      },
+      "kernel": {
+        "reference": "fun (p : Parameters) => ∃ t : ℝ, t ≠ 0 ∧ (∀ i j : Fin 8, p.K i j = (if i = j then (if i = 4 then t / 3 else t) else 0)) ∧ (∀ i : Fin 8, p.v i = 0)",
+        "sizes": {
+          "reference": null,
+          "registered": null,
+          "proved": false
+        },
+        "axioms": {
+          "equivalent": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      },
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "uls row, SpinOneNearestNeighbor.uls and blbqExchange",
+          "evidence": "Expanding blbqExchange 1 1 gives diag(1,1,1,1,1/3,1,1,1). The predicate requires K to be a nonzero real multiple of this matrix and v = 0, exactly as the row states."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, registered_sizes",
+          "evidence": "The specification says all rows apply to every allowed size of both boundaries. registered_sizes is null, so every model chain length is admitted."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes, uls row and SpinOneNearestNeighbor.uls",
+          "evidence": "The definition explicitly requires a real t with t ≠ 0, K = t • blbqExchange 1 1 and v = 0, as the note states."
+        }
+      }
+    },
+    "verdict": {
+      "decision": "pass",
+      "findings": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEA4soATeXjcdY6+s6X4ah5fqH9CYybcY0T6hv\nd/LgBfQbUFzgy3ZJJ0gXVIgKp1TrVFCh27HgI9klzuAoTplqYN\n-----END SSH SIGNATURE-----\n"
+}

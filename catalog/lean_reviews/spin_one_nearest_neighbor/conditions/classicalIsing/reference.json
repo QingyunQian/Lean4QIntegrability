@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "9858dffea18c8240f95fb892ee9fa4c80a015a2619e13ad54b225323b498406e",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3eb-5f9e-7701-a7ab-e13bb7f95270",
+    "answer": {
+      "reference": "fun (p : Parameters) => p.K 2 2 ≠ 0 ∧ (∀ i j : Fin 8, i ≠ 2 ∨ j ≠ 2 → p.K i j = 0) ∧ (∀ i : Fin 8, i ≠ 2 → p.v i = 0)",
+      "sizes": null,
+      "rationale": "Index 2 in Fin 8 denotes the third entry. K₃₃ must be nonzero, v₃ may be any real number, and every other entry of K and v must vanish. “All rows apply to every allowed size of both boundaries” gives no size restriction."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECqmZLvV+ZAKmYUnwdbRx50mLBbL633fIcXBr\nttMPuetQyiFATRkqVe5npiMfrfTYpC3a8O7qOqG7IJGE2NNMoD\n-----END SSH SIGNATURE-----\n"
+}

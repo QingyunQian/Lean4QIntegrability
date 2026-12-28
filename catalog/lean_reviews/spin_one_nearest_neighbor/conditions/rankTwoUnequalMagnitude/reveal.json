@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "d7b6f9cb14b58b31b991c6921c651fbd93b5b459beb5bc6c97c80f607402e23e",
+    "prompt_sha256": "b77c49d13afcaf3e44f478d3ee776d78841f0ff8cffadae51092091a623d7a1f",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3eb-df65-7c23-b5eb-06d95a42aca5",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "rankTwoUnequalMagnitude",
+          "evidence": "symmetricBilinear enforces symmetry of K and zero entries outside its leading 3×3 block J. The predicate requires rank J = 2 and λ₁² ≠ λ₂², leaving v unrestricted."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification admits every allowed size of both boundaries, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for rankTwoUnequalMagnitude; equalMagnitudeTest",
+          "evidence": "Under B, the rank-two dipoleBlock has eigenvalues λ₁, λ₂, 0. Thus tr(J) = λ₁ + λ₂ and 2 tr(J²) − tr(J)² = (λ₁ − λ₂)². Negating equalMagnitudeTest requires both the sum and the difference to be nonzero, as stated."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAFvaLm5pRMNkk0fHdmaF+wcLsVxafeg+l93s\nU78V5ub27TAONH5ueGElT4aIx1vTDXJiHH/OsRRP0AktUFszoI\n-----END SSH SIGNATURE-----\n"
+}

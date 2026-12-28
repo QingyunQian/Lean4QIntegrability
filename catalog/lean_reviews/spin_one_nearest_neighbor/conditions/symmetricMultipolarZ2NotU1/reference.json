@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "1eb71ab7879ab55327766dec906b25827ec02ee09fa4739a59b4f52ede18abc8",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3ea-3075-78f3-81bb-48872ddfe45a",
+    "answer": {
+      "reference": "fun (p : Parameters) => let X : Matrix (Fin 3) (Fin 3) ℂ := (1 / (Real.sqrt 2 : ℂ)) • !![0,1,0;1,0,1;0,1,0]; let Y : Matrix (Fin 3) (Fin 3) ℂ := (1 / (Real.sqrt 2 : ℂ)) • !![0,-Complex.I,0;Complex.I,0,-Complex.I;0,Complex.I,0]; let Z : Matrix (Fin 3) (Fin 3) ℂ := !![1,0,0;0,0,0;0,0,-1]; let T : Fin 8 → Matrix (Fin 3) (Fin 3) ℂ := ![X,Y,Z,X^2-Y^2,(3 : ℂ) • (Z^2) - (2 : ℂ) • (1 : Matrix (Fin 3) (Fin 3) ℂ),X*Y+Y*X,Y*Z+Z*Y,Z*X+X*Z]; let V : Matrix (Fin 3) (Fin 3) ℂ := ∑ a, (p.v a : ℂ) • T a; let B := fun (i j k l : Fin 3) => ∑ a : Fin 8, ∑ b : Fin 8, (p.K a b : ℂ) * T a i k * T b j l; let s : Fin 3 → ℂ := ![-1,1,-1]; (∀ a b, p.K a b = p.K b a) ∧ (∃ a b : Fin 8, (3 ≤ a ∨ 3 ≤ b) ∧ p.K a b ≠ 0) ∧ (∀ i k, s i ≠ s k → V i k = 0) ∧ (∀ i j k l, s i * s j ≠ s k * s l → B i j k l = 0) ∧ ((∃ i k, Z i i ≠ Z k k ∧ V i k ≠ 0) ∨ (∃ i j k l, Z i i + Z j j ≠ Z k k + Z l l ∧ B i j k l ≠ 0))",
+      "sizes": null,
+      "rationale": "The first two conditions require symmetric K and a nonzero bond coefficient with at least one quadrupole index. A π rotation about z has eigenvalues (−1, 1, −1), so it fixes V and B exactly when their entries between opposite rotation signs vanish. Some z rotation changes the parameters exactly when V or B has a nonzero entry between states of different total magnetic quantum number. This includes bond transitions that change it by four. The specification says “All rows apply to every allowed size of both boundaries,” so sizes is null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDnFixSlFXsmvXibBvnbFjTYl69SUgzE0w29r\n5b6vcRciPY6f1ndJHWgwjbb3Ipqok/YPa7ZC74rV/FwwqODlYO\n-----END SSH SIGNATURE-----\n"
+}

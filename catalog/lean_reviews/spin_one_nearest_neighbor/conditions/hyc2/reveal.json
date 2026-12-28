@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "d5a23e444e681bab53865921f4f809df946819d0150d06888ce16f5d6d9b425b",
+    "prompt_sha256": "188f5dd6c5e0464464f73ea25255b316b5d01e5f5db3a4cd433c4b2b52437055",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e8-a921-78d1-b174-26bc2be53a7c",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "hyc2 row and SpinOneNearestNeighbor.hyc2",
+          "evidence": "For λ ≠ 0 and s ∈ {±1}, both require K = λ diag(−s/2, −s/2, −1/2, 1/2, 1/6, 1/2, s/2, s/2) and v = 0. The kernel proved equivalence at every parameter."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, registered_sizes",
+          "evidence": "The specification admits every allowed size of both boundaries, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for hyc2, definitions of hyc2, scaledAxial and onlyV5",
+          "evidence": "hyc2 passes −1/2, −s/2 and s/2 as the unscaled a, b and d. Its final argument makes v at index 4 equal to λ · 0, and onlyV5 sets every other entry to zero."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDM3ryjXU1gxaqmvR+28PMaoWL91BVu7Bxnyc\nG38Tjrut8jCvMKfbkh2YES4rpBWfGgKxsbBWlXywqNdGk6unEM\n-----END SSH SIGNATURE-----\n"
+}

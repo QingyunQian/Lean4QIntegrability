@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "2c97b037dc9d621c7fa074374b2954db0a8bb8892adbd0cfacc0f646f9a27597",
+    "prompt_sha256": "f46498171ec67f135ab02cfa13cf35e5b84ed1d2a744afe416adbc006a5a958b",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3eb-0049-7123-a719-4a91bddcc8b0",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "minimalMotzkinInt row and registered predicate",
+          "evidence": "The kernel proved equivalence to the reference, which assigns every listed coefficient its stated value and sets every unlisted entry to zero. Parameters has only the real matrix K and vector v as fields."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification says all rows apply to every allowed size of both boundaries. The registered size set is null, so every model chain length is admitted."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for minimalMotzkinInt; orientedBlocks, realBlocks and diagonalField",
+          "evidence": "Through realBlocks, orientedBlocks sets K₁₈ = −K₈₁ = 1/4 and K₃₅ = −K₅₃ = 1/12. The first argument of diagonalField supplies the third vector entry, so diagonalField 0 (−1/9) gives v₃ = 0."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECx6NSZBQQtJUd50bmUvALP0uEy9uOHWuhr4k\nT2uJRxSOQy4lDymSfUH+yY8Y804OhKOrrxRfgDwQjMj/+xm+0M\n-----END SSH SIGNATURE-----\n"
+}

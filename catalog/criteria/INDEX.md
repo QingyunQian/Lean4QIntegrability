@@ -87,17 +87,17 @@ $$
 
 ### [Arbitrarily many commuting quasilocal conserved quantities](quasilocal_hierarchy.md)
 
-`QuasilocalHierarchy` · Awaiting formalization
+`QuasilocalHierarchy` · Lean declaration: `periodic` [`QuasilocalHierarchy.periodic`](../../Lean4QIntegrability/Criteria/QuasilocalHierarchy/Basic.lean); `openFree` [`QuasilocalHierarchy.openFree`](../../Lean4QIntegrability/Criteria/QuasilocalHierarchy/Basic.lean)
 
-On periodic chains, test for arbitrarily many commuting quasilocal conserved quantities that together with energy are thermodynamically independent.
+On a chain family with any fixed boundary, test for arbitrarily many commuting conserved quantities whose entire real span with the identity and energy admits uniform exponential approximation by local operators after compression.
 
 $$
-\forall n\in\mathbb N,\qquad n\ge1\ \Longrightarrow\ \mathsf{Charges}_n(H).
+W_{L,k}=\{J_L^\dagger XJ_L:X\in\mathcal L_{L,k}\}.
 $$
 
 | Input | On-site degrees of freedom | Boundary | Physical constraint | Interaction range |
 | --- | --- | --- | --- | --- |
-| `chainFamily` | Any | `periodic` | Unconstrained or invariant under translation by one site | Any |
+| `chainFamily` | Any | Any | Any | Any |
 
 ### [Regular two-parameter R-matrix](regular_two_parameter_r_matrix.md)
 

@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "c0cde9e845c1105fc7b886a2e7b6b8efff76e9ce8d7dceb16a645903bb7b56ce",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3eb-d79f-7ee2-8d2e-2fddab899327",
+    "answer": {
+      "reference": "fun (p : Parameters) => let a := p.K 0 0; let b := p.K 0 1; let c := p.K 0 2; let d := p.K 1 1; let e := p.K 1 2; let f := p.K 2 2; let t := a + d + f; let s := a*d + a*f + d*f - b^2 - c^2 - e^2; (∀ i j : Fin 8, p.K i j = p.K j i) ∧ (∀ i j : Fin 8, (i.val ≥ 3 ∨ j.val ≥ 3) → p.K i j = 0) ∧ a*(d*f - e^2) - b*(b*f - c*e) + c*(b*e - c*d) = 0 ∧ s ≠ 0 ∧ (t = 0 ∨ t^2 = 4*s)",
+      "sizes": null,
+      "rationale": "Symmetry and vanishing outside the first three rows and columns give B. For the real symmetric block J, the determinant equation and nonzero sum s of the principal two-by-two minors give exactly two nonzero eigenvalues. Their sum is t and their product is s, so t = 0 means they are opposites and t² = 4s means they are equal. The row leaves v unrestricted. The null sizes value renders “All rows apply to every allowed size of both boundaries.”"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEC7Aiftgz9RJZToPISLBmy4hd5LflXWU0IENE\nRobHgA49+PGVa/bNquBtmAQYbEe84BhpWg+fPYLboE6VbGDE4K\n-----END SSH SIGNATURE-----\n"
+}

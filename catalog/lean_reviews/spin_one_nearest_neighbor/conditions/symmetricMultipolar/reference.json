@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "100fa2c3420f59a3b5a701ae34273425a743d91d0cd8dd81abe22c88fa0df770",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e7-5912-7cb3-bb3b-ee66ce51a508",
+    "answer": {
+      "reference": "fun (p : Parameters) => (∀ a b : Fin 8, p.K a b = p.K b a) ∧ (∃ a b : Fin 8, (3 ≤ a.val ∨ 3 ≤ b.val) ∧ p.K a b ≠ 0)",
+      "sizes": null,
+      "rationale": "The first conjunct states that K is symmetric. The second expresses ¬L by requiring a nonzero entry outside the leading 3×3 block, whose zero-based indices are 0, 1, and 2. The row leaves v unrestricted. The words “All rows apply to every allowed size of both boundaries” give sizes = null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEA8Tochcfn7a/TM+Z+v/OfbxMCMOgLxbVCLmj\nloRyZpvV6j0o9XSyH5wZ9k6Ol10OWj82V4OhfdE75Xe01Z2WAE\n-----END SSH SIGNATURE-----\n"
+}

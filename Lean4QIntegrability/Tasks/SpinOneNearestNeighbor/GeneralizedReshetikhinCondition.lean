@@ -11,14 +11,59 @@ namespace Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhi
 
 namespace periodic
 
+nonrec abbrev blumeCapel : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.blumeCapel
+
+nonrec abbrev chiralPotts : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.chiralPotts
+
+nonrec abbrev classicalIsing : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.classicalIsing
+
 nonrec abbrev freeSpins : Prop :=
   NotApplicableClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.freeSpins
+
+nonrec abbrev potts : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.potts
+
+nonrec abbrev quadraticIsing : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.quadraticIsing
 
 nonrec abbrev rankOneCommonProjector : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.rankOneCommonProjector
 
 nonrec abbrev rankOneNoCommonProjector : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.rankOneNoCommonProjector
+
+nonrec abbrev sw1 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.sw1
+
+nonrec abbrev sw2 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.sw2
+
+nonrec abbrev sw3 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.sw3
+
+nonrec abbrev sw4 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.sw4
+
+nonrec abbrev sw5 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.sw5
+
+nonrec abbrev sw6 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.sw6
+
+nonrec abbrev uls : Prop :=
+  Claim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.uls
+
+nonrec abbrev ulsD : Prop :=
+  Claim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.ulsD
+
+nonrec abbrev ulsDiagonal : Prop :=
+  Claim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.ulsDiagonal
+
+nonrec abbrev wkl : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.wkl
 
 end periodic
 

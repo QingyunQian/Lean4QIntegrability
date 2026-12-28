@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "ed2e478935f290e02d15993c992c2958594c7aa08dab474819fb85ff9eff9087",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3eb-d4dc-74c1-9f29-d9c1c0d3dc1a",
+    "answer": {
+      "reference": "fun (p : Parameters) => let u : Fin 8 → ℝ := fun i => if i = 0 then 1 else if i = 3 then 1 / Real.sqrt 2 else 0; let w : Fin 8 → ℝ := fun i => if i = 1 then 1 else if i = 5 then -(1 / Real.sqrt 2) else 0; ∃ (lam l : ℝ), lam ≠ 0 ∧ 0 < l ∧ (∀ i j : Fin 8, p.K i j = (-lam) * l * ((u i * u j + w i * w j) + (w i * u j - u i * w j) / Real.sqrt 3)) ∧ (∀ i : Fin 8, p.v i = (if i = 2 then -lam else if i = 4 then lam else 0))",
+      "sizes": null,
+      "rationale": "The vectors u and w are the row’s p and q in zero-based indexing. The bond equation expands S_c and A_c entrywise with the specified sign. The potential has entries −λ and λ at zero-based indices 2 and 4 and vanishes elsewhere. The row requires λ ≠ 0 and l > 0. The statement “All rows apply to every allowed size of both boundaries” gives sizes = null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECH96RkpO0tdzWHieQE3ZJbxhOK+6PSNxc0E8\n4bcVJGZdqr3Kt715XUDd9R1sLxo060GS/SY3FOdJsXdnDvd3UK\n-----END SSH SIGNATURE-----\n"
+}

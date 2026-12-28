@@ -7,6 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from awaiting import Awaiting, record, trusted
 from model_review.evaluate import require
 from model_review.gate import catalog_subject, check, human_payload, stale
 from model_review.packet import binding, digest, packet
@@ -14,6 +15,9 @@ from model_review.runner import evaluate, frozen_run
 from model_review.signatures import authenticated, canonical, sign
 from model_review.storage import read, save
 from status import ROOT
+
+
+WAITING = "模型复核无误，以下各项等待维护者签发回执或签批，不需要作者修改："
 
 
 def main():
@@ -25,6 +29,12 @@ def main():
         "--base",
         help="变更前的 Git 提交，可以是分支名、标签或提交 ID，先解析为完整的提交 ID；"
         "省略时检查全部完整模型",
+    )
+    gate.add_argument(
+        "--awaiting",
+        type=Path,
+        help="只差维护者的签名时以状态 0 退出，并把等待的各项以 awaiting=<JSON> 一行"
+        "追加到这个文件，见 tasks/awaiting.py；CI 只在 PR 上使用",
     )
     cmds = {
         key: commands.add_parser(key) for key in ("packet", "freeze", "run", "approve")
@@ -60,7 +70,18 @@ def main():
     args = parser.parse_args()
     root = args.root.resolve()
     if args.command == "check":
-        check(root, args.base)
+        if args.awaiting:
+            trusted("MODEL_REVIEW_PUBLIC_KEY", "MODEL_HUMAN_PUBLIC_KEY")
+        try:
+            check(root, args.base)
+        except Awaiting as pending:
+            if not args.awaiting:
+                raise
+            record(args.awaiting, pending.items)
+            print(f"{WAITING}\n{pending}")
+            return 0
+        if args.awaiting:
+            record(args.awaiting, [])
         return 0
     name = args.name
     require(re.fullmatch(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*", name), "无效模型文件名")
@@ -120,6 +141,8 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
+    except Awaiting as pending:
+        sys.exit(f"{WAITING}\n{pending}")
     except (
         ValueError,
         KeyError,

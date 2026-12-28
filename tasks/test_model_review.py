@@ -12,6 +12,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import references
+from awaiting import Awaiting, Unapproved
 from model_review import legacy
 from model_review.evaluate import CHECKS, MAP, compare, verdict
 from model_review.gate import catalog_subject, check, check_one, commit, human_payload
@@ -291,7 +292,7 @@ class ReviewTests(unittest.TestCase):
         payload = self.publish()
         self.assertEqual(payload["result"]["decision"], "human")
         path = self.folder / "example.human.json"
-        with self.assertRaises(FileNotFoundError):
+        with self.assertRaises(Unapproved):
             check_one(self.root, self.doc)
         store(
             path,
@@ -517,6 +518,109 @@ class ReviewTests(unittest.TestCase):
         sites.write_text(approved.replace("$d = 2$", "$d=2$ "))
         with self.assertRaisesRegex(ValueError, "公共目录人工审核"):
             check(self.root, base)
+
+    def test_a_pull_request_waits_for_what_only_a_maintainer_signs(self):
+        def waits(base):
+            """What the check waits for, [] when it passes and None when it fails."""
+            try:
+                check(self.root, base)
+            except Awaiting as pending:
+                return [(row["item"], row["reason"]) for row in pending.items]
+            except ValueError:
+                return None
+            return []
+
+        base = self.baseline()
+        self.assertEqual(waits(base), [])
+        # A new complete model has no receipt yet.
+        extra = self.doc.with_name("new.md")
+        extra.write_text(self.doc.read_text())
+        self.assertEqual(waits(base), [("new", "unsigned")])
+        extra.unlink()
+        # A receipt whose verdict asks for a person waits for the approval.
+        self.audit["sources"][0]["status"] = "unavailable"
+        payload = self.publish()
+        self.assertEqual(payload["result"]["decision"], "human")
+        self.assertEqual(waits(base), [("example", "approval")])
+        approval = self.folder / "example.human.json"
+        signed = sign(human_payload(payload, "reviewer", "checked printed edition"), self.human, "human")
+        store(approval, signed)
+        self.assertEqual(waits(base), [])
+        # The receipt came with the change, as when a maintainer pushed it to the
+        # branch, and the author changed the page afterwards. It carries a trusted
+        # signature, and only a maintainer can issue it again.
+        page = self.doc.read_text()
+        self.doc.write_text(page.replace("Eq. (1)", "Eq. (2)"))
+        self.assertEqual(waits(base), [("example", "stale")])
+        self.doc.write_text(page)
+        self.assertEqual(waits(base), [])
+        # A literature library that cannot be read is the author's to correct. The
+        # receipt beside it is not called stale for that.
+        library = self.root / "catalog/references/references.bib"
+        kept = library.read_text() if library.exists() else None
+        library.parent.mkdir(parents=True, exist_ok=True)
+        library.write_text("@misc{Doe2020,\n  title = {Unclosed\n")
+        self.assertIsNone(waits(base))
+        library.write_text(kept) if kept is not None else library.unlink()
+        self.assertEqual(waits(base), [])
+        # A decision that the change wrote and that does not verify is wrong.
+        store(approval, sign(signed["payload"], self.key, "review"))
+        self.assertIsNone(waits(base))
+        store(approval, signed)
+        self.git("add", ".")
+        self.git("commit", "-qm", "reviewed")
+        base = self.git("rev-parse", "HEAD")
+        # A new receipt that the decision on file no longer covers waits for a new one.
+        self.audit["sources"][0]["evidence"] = "another source inspection"
+        self.publish()
+        self.assertEqual(waits(base), [("example", "approval")])
+        self.git("checkout", "-q", "--", ".")
+        # The author changed the page, and the receipt on file no longer covers it.
+        self.doc.write_text(self.doc.read_text().replace("Eq. (1)", "Eq. (2)"))
+        self.assertEqual(waits(base), [("example", "stale")])
+        # The same receipt rewritten by the change, with a signature that fails, is wrong.
+        raw = json.loads((self.folder / "example.json").read_text())
+        raw["payload"]["runs"][0]["code"] += "# edited"
+        store(self.folder / "example.json", raw)
+        self.assertIsNone(waits(base))
+        self.git("checkout", "-q", "--", "catalog/reviews")
+        # So is a receipt that the change removed.
+        (self.folder / "example.json").unlink()
+        self.assertIsNone(waits(base))
+        self.git("checkout", "-q", "--", ".")
+        # A new entry of a shared catalog waits for the approval of the catalogs.
+        sites = self.root / CATALOGS[0]
+        sites.write_text(sites.read_text() + "\n## `spinTwo` 自旋 2\n\n五维单点空间。\n")
+        self.assertEqual(waits(base), [("catalogs", "approval")])
+        # A check without a base finds the same receipt stale.
+        self.git("checkout", "-q", "--", ".")
+        self.doc.write_text(self.doc.read_text().replace("Eq. (1)", "Eq. (2)"))
+        self.assertEqual(waits(None), [("example", "stale")])
+
+        def cli(*options):
+            return subprocess.run(
+                [sys.executable, ROOT / "tasks/review_models.py", "--root", self.root,
+                 "check", "--base", base, *options],
+                text=True, capture_output=True, check=False,
+            )  # fmt: skip
+
+        out = self.root.parent / "step-output"
+        passed = cli("--awaiting", out)
+        self.assertEqual(passed.returncode, 0, passed.stderr)
+        self.assertIn("不需要作者修改", passed.stdout)
+        self.assertEqual(
+            out.read_text(), 'awaiting=[{"item":"example","reason":"stale"}]\n'
+        )
+        # Without the option nothing may wait, as on the default branch.
+        strict = cli()
+        self.assertEqual(strict.returncode, 1)
+        self.assertIn("过期", strict.stderr)
+        out.unlink()
+        with patch.dict(os.environ, MODEL_HUMAN_PUBLIC_KEY=""):
+            refused = cli("--awaiting", out)
+        self.assertEqual(refused.returncode, 1)
+        self.assertIn("MODEL_HUMAN_PUBLIC_KEY", refused.stderr)
+        self.assertFalse(out.exists())
 
     def test_the_base_of_a_check_is_any_ref_that_names_a_commit(self):
         base = self.baseline()

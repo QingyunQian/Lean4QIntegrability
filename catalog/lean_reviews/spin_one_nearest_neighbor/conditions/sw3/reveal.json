@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "e0efee61837ef5204f65a1d6ad6271f029c388830bd68f456845b6d5406808d7",
+    "prompt_sha256": "f710aae6f9a05dceb4f0a6d9bcd52b145634170de1fa7f95c0cd39ad52dbc9e5",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e9-3e8f-7830-8c84-0b5f56455469",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "sw3 row and SpinOneNearestNeighbor.sw3",
+          "evidence": "The kernel proved equivalence to the reference, which requires K₃₃ ≠ 0, all three signed pair equalities, and a nonzero pair in each case. It sets every unlisted K entry and every v entry except v₅ to zero. Parameters.mk accepts any real 8×8 matrix and real 8-vector."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Specification size statement and registered_sizes",
+          "evidence": "The specification admits every allowed size of both boundaries, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for sw3 and the definition of SpinOneNearestNeighbor.sw3",
+          "evidence": "Beyond activeDipoles, sw3 explicitly requires K 4 4 = 0 and both (K 7 7, K 7 6) and (K 3 3, K 3 5) to differ from (0, 0). These are precisely K₅₅ and the two quadrupole pairs in one-based indexing."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBq3lfC7Xw/6zeS71mRR5BAdpqvP6Ep3Hb95m\nNXxclpY1Cm9yitdGS0tmwq7yKI9sqilORZ6RDLgAXrQh1uMTkI\n-----END SSH SIGNATURE-----\n"
+}
