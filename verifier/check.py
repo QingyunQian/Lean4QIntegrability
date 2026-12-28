@@ -101,12 +101,10 @@ def solution_imports(target):
 
 
 def main():
-    targets = registered_targets()
-    generator = [sys.executable, str(ROOT / "tasks/generate.py")]
-    generated = json.loads(capture([*generator, "--list"]))
-    targets = merge_targets(targets, generated)
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("target", choices=targets)
+    cli.add_argument(
+        "target", metavar="TARGET", help="target ID from python3 tasks/generate.py --list"
+    )
     cli.add_argument("--submission-export", type=Path, help="untrusted NDJSON only")
     cli.add_argument(
         "--self-test",
@@ -126,11 +124,21 @@ def main():
         "--save-export", type=Path, help="keep a copy of the verified standalone proof"
     )
     options = cli.parse_args()
+    generator = [sys.executable, str(ROOT / "tasks/generate.py")]
+    generated = json.loads(capture([*generator, "--list"]))
+    targets = merge_targets(registered_targets(), generated)
+    if options.target not in targets:
+        cli.error(
+            f"unknown target {options.target!r}. Find the target ID in python3 tasks/generate.py --list"
+        )
     started = perf_counter()
     target = targets[options.target]
     if not options.submission_export and "proof" not in target:
         cli.error(
-            "this target has no registered or composed proof; supply a Lean NDJSON submission"
+            f"{options.target} has no registered or composed proof. For Lean source, "
+            f"set proof_module and proof in verifier/targets/{options.target}.toml "
+            "(see Lean4QIntegrability/Results/README.md). For an external Lean export, "
+            "use --submission-export FILE.ndjson."
         )
     lake = shutil.which("lake") or str(Path.home() / ".elan/bin/lake")
     run([*generator, "--check"])
