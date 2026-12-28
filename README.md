@@ -12,13 +12,17 @@ We hope to turn the conclusions in the literature about integrability and nonint
 
 ## Taking part
 
+**Working with an AI agent?** Copy this sentence into your agent. You can add a paper, a Hamiltonian or a target ID if you already have one in mind.
+
+> Please read `AGENTS.md` at https://github.com/rainshed/Lean4QIntegrability and help me choose a contribution based on my interests or material, do the work, run the relevant checks and prepare an issue or pull request for my review.
+
 A different person can take each step, and you are welcome to do just one.
 
 - **You know the literature on a model or a criterion.** Write its specification, or register an expected result. Neither requires writing Lean.
 - **You write Lean.** Formalize an existing specification, or prove a generated proposition.
 - **You use AI proving tools.** A generated proposition can serve directly as a proof target. Proofs submitted by people and by agents are verified to the same standard.
 
-The [contributing guide](CONTRIBUTING.md) lists the eight kinds of public contributions with their submission guides and PR title prefixes. The [status page](STATUS.md) lists the work that is open at each step.
+The [contributing guide](CONTRIBUTING.md) links the guides for all eight kinds of public contributions. The [status page](STATUS.md) lists the work that is open at each step. When submitting, choose a title prefix from the [PR guide](docs/pull_requests.md#titles).
 
 ## Goals
 

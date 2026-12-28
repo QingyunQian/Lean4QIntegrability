@@ -511,10 +511,10 @@ class RuleTests(Case):
         self.assertIn("Every automatic check passed on `c0ffee1`", english)
         self.assertIn("| `criterion-review` | `some_criterion` | a signed review", english)
         self.assertIn("| `lean-review` | `model/conditions/all` | the signed approval", english)
-        self.assertIn(f"]({site}/blob/HEAD/CONTRIBUTING.md#checks-that-need-a-signature)", english)
+        self.assertIn(f"]({site}/blob/HEAD/docs/pull_requests.md#checks-that-need-a-signature)", english)
         self.assertIn("**这个 PR 在等待维护者，你不需要再做修改。**", chinese)
         self.assertIn("| `lean-review` | `some_criterion/periodic` | 维护者重新签发回执", chinese)
-        self.assertIn(f"]({site}/blob/HEAD/CONTRIBUTING.zh.md#需要签名的检查)", chinese)
+        self.assertIn(f"]({site}/blob/HEAD/docs/pull_requests.zh.md#需要签名的检查)", chinese)
         self.assertEqual(english.count("\n| `"), 3)
         self.assertEqual(chinese.count("\n| `"), 3)
         # A failure names its jobs and the run, and still says what waits.

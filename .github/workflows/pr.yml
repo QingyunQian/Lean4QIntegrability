@@ -1,6 +1,6 @@
 name: pr
 # Whether a pull request keeps to one lane and whether its title and its description
-# follow CONTRIBUTING.md. The workflow `status` checks what the pull request changes,
+# follow docs/pull_requests.md. The workflow `status` checks what the pull request changes,
 # once for each commit. This one also runs when the title, the description or a label
 # changes, which is why it is a workflow of its own: a new title would otherwise build
 # the Lean library again.

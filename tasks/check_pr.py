@@ -24,7 +24,7 @@ import tomllib
 from catalog_markdown import SPEC_ID, visible_lines
 
 ROOT = Path(__file__).resolve().parents[1]
-GUIDE = "CONTRIBUTING.md#pull-requests-and-merging"
+GUIDE = "docs/pull_requests.md"
 
 STATEMENT, RESULT, INFRASTRUCTURE, LIBRARY = (
     "statement",

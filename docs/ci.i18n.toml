@@ -1,0 +1,23 @@
+["/continuous-integration"]
+en = "9c798c0bc59c9c2195a301b183912d9cb473d54a9e30d18c61dae7a00c3da17c"
+zh = "1b7eb1192a5c11f3bf9ee05c428148ae23128d7fa609f8c7c38245bf7c03731f"
+
+["/continuous-integration/which-workflow-runs"]
+en = "64a007273348b4f18f2369906df65e8fd0a61dc3be9288559d130177627102e5"
+zh = "99223796a7cb5810d7aca20789a27bfea20cbac9363f2aacb890af74078a8154"
+
+["/continuous-integration/how-the-merge-decision-works"]
+en = "941ded1e41a03c7e0dcc074e007d9109e396c0dd25423487d03a7dda58475c32"
+zh = "64f62b409fb495e20ebca0fa148b5b9c89e3bdfc526cd0b1f0c16669b7ea7a57"
+
+["/continuous-integration/signed-checks"]
+en = "9ea3f7fb924f27afaceecfcdc733a487fed4acc763e31613be7f6e41f0141df6"
+zh = "80153e19bb4ec8b6c2c022a9776f610138d20d89497548fde93549fbd5d4d22f"
+
+["/continuous-integration/proof-replay"]
+en = "4b57c2d65cc1d3d968d6912bb8a916b65d1ee8cb057e7b89bb6c176e0156f2e5"
+zh = "506588a2da6f263526ab6da3c0f19f2a4c12d435b6d454c1f73dac5db87df813"
+
+["/continuous-integration/repository-settings-and-publication"]
+en = "74f1a05d1b0220b9701a1b8839e647a7d22378feaab8da3bfb1ec1332c657ba4"
+zh = "6b5fc5e6c509e17aaceca58e7e03b62090b1943a6e56003c0f0bccbfea1cd491"

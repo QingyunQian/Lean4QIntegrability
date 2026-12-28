@@ -105,7 +105,7 @@ class LaneTests(unittest.TestCase):
                 self.assertEqual(lane(path), INFRASTRUCTURE)
 
     def test_a_file_shared_by_a_family_of_review_objects_is_a_tool(self):
-        # CONTRIBUTING.md keeps a submission from changing the tools that review it.
+        # The PR guide keeps a submission from changing the tools that review it.
         self.assertEqual(
             lane("tasks/lean_review/targets/spin_half/hooks.py"), INFRASTRUCTURE
         )
@@ -364,17 +364,22 @@ class BodyTests(unittest.TestCase):
         self.assertIn("For reviewers", problem)
         self.assertEqual(len(body_problems(None)), len(SECTIONS))
 
-    def test_contributing_guides_and_template_offer_the_checked_prefixes(self):
-        prefixes = {
+    def test_template_points_to_the_complete_prefix_table_in_each_language(self):
+        prefixes = [
             f"[{kind}]" for kind in check_pr.PUBLIC_TYPES + check_pr.PROJECT_TYPES
-        }
-        for name in ("CONTRIBUTING.md", "CONTRIBUTING.zh.md"):
-            guide = (ROOT / name).read_text(encoding="utf-8")
-            self.assertEqual(
-                set(re.findall(r"\| `(\[[A-Z][A-Za-z ]+\])` \|", guide)), prefixes
-            )
+        ]
         template = TEMPLATE.read_text(encoding="utf-8")
-        self.assertEqual(set(re.findall(r"\[[A-Z][A-Za-z ]+\]", template)), prefixes)
+        self.assertEqual(check_pr.GUIDE, "docs/pull_requests.md")
+        for name, heading in (
+            (check_pr.GUIDE, "Titles"),
+            ("docs/pull_requests.zh.md", "标题"),
+        ):
+            guide = (ROOT / name).read_text(encoding="utf-8")
+            self.assertIn(f"{name}#{heading.lower()}", template)
+            self.assertIn(f"## {heading}\n", guide)
+            self.assertCountEqual(
+                re.findall(r"\| `(\[[A-Z][A-Za-z ]+\])` \|", guide), prefixes
+            )
 
     def test_the_template_offers_each_heading_in_both_languages(self):
         headings = re.findall(

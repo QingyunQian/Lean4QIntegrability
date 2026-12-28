@@ -130,9 +130,9 @@ COMPARED = 300
 # Who may change the tools and still be taken at the word of the run.
 TRUSTED = ("OWNER",)
 ORDER = ("success", "pending", "error", "failure")
-# The section of the contributing guide on these checks, under the pages of the repository.
-GUIDE = "/blob/HEAD/CONTRIBUTING.md#checks-that-need-a-signature"
-GUIDE_ZH = "/blob/HEAD/CONTRIBUTING.zh.md#需要签名的检查"
+# The section of the PR guide on these checks, under the pages of the repository.
+GUIDE = "/blob/HEAD/docs/pull_requests.md#checks-that-need-a-signature"
+GUIDE_ZH = "/blob/HEAD/docs/pull_requests.zh.md#需要签名的检查"
 WAITS = {
     "unsigned": ("a signed review, which a maintainer issues", "维护者签发复核回执"),
     "stale": (
