@@ -1,0 +1,14 @@
+namespace ReviewChecks
+
+theorem perLengthVacuous : periodic.property vacuum := by
+  refine ⟨0, vacuumRange, ?_⟩
+  intro L _
+  have noIndex (a : Available (fun a => L + 2 * a) L) : False := by
+    have := a.property.1
+    have h := a.property.2
+    dsimp at h
+    omega
+  exact ⟨id, fun a => L + 2 * a, by decide, fun a _ => ⟨Nat.lt_succ_self a, Nat.le_add_left _ _⟩,
+    fun _ => 0, fun a => (noIndex a).elim, fun a _ => (noIndex a).elim⟩
+
+end ReviewChecks

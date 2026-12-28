@@ -75,3 +75,15 @@ Each index has a fixed exact range and a fixed threshold. The operators may vary
 Mizuki Sanatani, Yuuya Chiba and Naoto Shiraishi describe mutually commuting conserved quantities of increasing support in integrable periodic spin-1/2 chains. This motivates the integrable label in the sense of local conservation laws. [`Sanatani2026b`, Sec. II, Definitions 1–3 and the discussion after Theorem 1, and Sec. IV](https://arxiv.org/html/2411.02163v1#S2)
 
 This project extends [`LocalConservedQuantityHierarchy`](local_conserved_quantity_hierarchy.md) to physical spaces with a specified embedding. It retains the boundary, simultaneous choice at each length, possible gaps between ranges and separate thresholds, and measures both the interaction range and the exact ranges in the compressed spaces. For the identity embedding at every length, $W_{L,k}=\mathcal L_{L,k}$ for every $k$, so the scopes and conditions agree on unconstrained chains.
+
+## Lean correspondence
+
+| Specification | Lean declaration |
+| --- | --- |
+| Scope | `PhysicalChainFamily` fixes the boundary and on-site dimension and supplies the allowed positive lengths, physical bases, isometries and Hamiltonians. `PhysicalChainFamily.LocalChargeScope` requires dimension at least two on site, unbounded lengths, nonempty physical bases, self-adjoint Hamiltonians and a finite eventual range bound. |
+| Compressed range | `PhysicalChainFamily.localSpace` is the image of the full-chain local space under compression. `Locality.IsInteractionRange` takes the least eventual bound on the Hamiltonian via `PhysicalChainFamily.withinRange`. It can be zero. |
+| Clause 1 | `Satisfies` fixes both sequences before choosing operators. Only positive indices enter the growth and threshold conditions. `Available` selects those whose thresholds have been reached. |
+| Clauses 2 and 3 | At each allowed length, one family on `Available` witnesses self-adjointness, exact compressed range (`Locality.ExactRange`), commutation with the Hamiltonian and pairwise commutation on the physical space. |
+| Test cases | `of_even_ranges` chooses the even ranges starting at four. `available_at_twelve` identifies the second index as the only one required. `not_of_one_dimensional` excludes a hierarchy when every physical space has dimension one. |
+
+The registered periodic declaration is `CompressedLocalConservedQuantityHierarchy.periodic`. [Lean definitions](../../Lean4QIntegrability/Criteria/CompressedLocalConservedQuantityHierarchy/Basic.lean) · [Test case proofs](../../Lean4QIntegrability/Criteria/CompressedLocalConservedQuantityHierarchy/Examples.lean)

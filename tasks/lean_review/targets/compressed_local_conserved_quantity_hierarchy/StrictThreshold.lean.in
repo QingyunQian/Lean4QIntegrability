@@ -1,0 +1,33 @@
+namespace ReviewChecks
+
+/-- The fixed proposal at twelve loses its only active index. -/
+theorem strictEmptyAtTwelve : IsEmpty (Available proposal 12) := by
+  refine ⟨fun a => ?_⟩
+  have positive := a.property.1
+  have reached := a.property.2
+  unfold proposal at reached
+  split at reached <;> omega
+
+/-- After quantifying over all threshold sequences the hierarchy itself is
+unchanged. Strict witnesses can be reused with the closed thresholds B + 1. -/
+theorem strictEquivalent (H : PhysicalChainFamily .periodic) :
+    periodic.property H ↔ InclusiveProperty H := by
+  constructor
+  · rintro ⟨r, hr, k, B, first, step, witnesses⟩
+    refine ⟨r, hr, k, fun a => B a + 1, first, ?_, ?_⟩
+    · intro a ha
+      exact ⟨(step a ha).1, (step a ha).2.trans (Nat.le_succ _)⟩
+    · intro L hL
+      obtain ⟨Q, hQ, pair⟩ := witnesses L hL
+      let index (a : Inclusive (fun a => B a + 1) L) : Available B L :=
+        ⟨a.val, a.property.1, a.property.2⟩
+      exact ⟨fun a => Q (index a), fun a => hQ (index a), fun a c => pair (index a) (index c)⟩
+  · rintro ⟨r, hr, k, B, first, step, witnesses⟩
+    refine ⟨r, hr, k, B, first, step, ?_⟩
+    intro L hL
+    obtain ⟨Q, hQ, pair⟩ := witnesses L hL
+    let index (a : Available B L) : Inclusive B L :=
+      ⟨a.val, a.property.1, a.property.2.le⟩
+    exact ⟨fun a => Q (index a), fun a => hQ (index a), fun a c => pair (index a) (index c)⟩
+
+end ReviewChecks

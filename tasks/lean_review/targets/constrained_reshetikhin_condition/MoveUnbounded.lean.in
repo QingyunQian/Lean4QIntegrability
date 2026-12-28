@@ -1,0 +1,14 @@
+theorem emptyInside : Applicable emptyChain.toPhysical :=
+  ⟨emptyChain, rfl, by simp [emptyChain], 3, _, emptyRepresented⟩
+
+theorem emptyFails : ¬ Satisfies emptyChain.toPhysical := by
+  rintro ⟨B, e, hu, _⟩
+  exact emptyBounded B e hu
+
+theorem twoInside : Applicable twoChain.toPhysical :=
+  ⟨twoChain, rfl, fun _ _ => ⟨Matrix.isHermitian_zero, Submodule.zero_mem _⟩,
+    3, _, twoRepresented⟩
+
+theorem twoFails : ¬ Satisfies twoChain.toPhysical := by
+  rintro ⟨B, e, hu, _⟩
+  exact twoBounded B e hu

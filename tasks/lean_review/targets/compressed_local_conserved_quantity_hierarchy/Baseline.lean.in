@@ -1,0 +1,149 @@
+namespace ReviewChecks
+
+theorem vacuumFails : periodic.applicable vacuum ∧ ¬ periodic.property vacuum := by
+  refine ⟨vacuumScope, not_of_one_dimensional vacuumScope.2.1 ?_⟩
+  intro L hL
+  refine Fintype.card_eq_one_iff.mpr ⟨⟨fun _ => (0 : Fin 2), rfl⟩, ?_⟩
+  exact fun x => Subtype.ext x.property
+
+theorem singletonOutside : ¬ periodic.applicable singleton ∧ periodic.property singleton := by
+  constructor
+  · intro h
+    obtain ⟨L, hL, large⟩ := h.2.1 2
+    change L = 1 at hL
+    omega
+  refine ⟨0, ⟨⟨0, fun _ _ _ => Submodule.zero_mem _⟩, fun _ _ => Nat.zero_le _⟩, id, (2 * ·),
+    by decide, fun a _ => ⟨Nat.lt_succ_self a, le_rfl⟩, ?_⟩
+  intro L hL
+  change L = 1 at hL
+  have empty (a : Available (2 * ·) L) : False := by
+    have := a.property.1
+    have h := a.property.2
+    dsimp at h
+    omega
+  exact ⟨fun _ => 0, fun a => (empty a).elim, fun a _ => (empty a).elim⟩
+
+/-- A surjective nonidentity embedding is admitted. Its compression cancels the two signs. -/
+noncomputable def minusId : PhysicalChainFamily .periodic where
+  dim := 2
+  sizes := {L | 0 < L}
+  positive _ h := h
+  labels _ _ := .full
+  J L _ := -(1 : Op (Fin 2) (Fin L))
+  isometry L _ := by
+    change (-(1 : Op (Fin 2) (Fin L))).conjTranspose * (-1) = 1
+    simp
+  hamiltonian _ _ := 0
+
+theorem minusCompression (L : ℕ) (hL : L ∈ minusId.sizes) (A : Op (Fin 2) (Fin L)) :
+    minusId.compress L hL A = A := by
+  change Physical.compress (-(1 : Op (Fin 2) (Fin L))) A = A
+  simp [Physical.compress_apply]
+
+theorem minusSpace (L : ℕ) (hL : L ∈ minusId.sizes) (k : ℕ) :
+    minusId.localSpace L hL k = Chain.rangeLE (Fin 2) .periodic L k := by
+  ext Q
+  constructor
+  · rintro ⟨A, hA, rfl⟩
+    exact (congrArg (fun X => X ∈ Chain.rangeLE (Fin 2) .periodic L k)
+      (minusCompression L hL A)).mpr hA
+  · exact fun hQ => ⟨Q, hQ, minusCompression L hL Q⟩
+
+def prefixWord (N k : ℕ) : PauliWord N := fun i =>
+  if i.val < k then .Z else .I
+
+theorem prefixRange {b : Boundary} {N k : ℕ} (hk : 0 < k) (hN : 2 * k ≤ N) :
+    (prefixWord N k).matrix ∈ Chain.rangeLE (Fin 2) b N k ∧
+    (prefixWord N k).matrix ∉ Chain.rangeLE (Fin 2) b N (k - 1) := by
+  let j : Fin N := ⟨0, by omega⟩
+  let w : PauliWord k := fun _ => .Z
+  have fit : j.val + k ≤ N := by show 0 + k ≤ N; omega
+  have shape : prefixWord N k = placed j w := by
+    funext i
+    rw [placed_on_interval j w fit]
+    simp [prefixWord, j, w]
+  constructor
+  · have hm : k ≤ N := by omega
+    let e := Chain.shift j hm
+    have inside (a : Fin k) : placed j w (e a) = w a := placed_at j w hm a
+    have outside (i : Fin N) (hi : i ∉ Set.range e) : placed j w i = .I :=
+      placed_miss j w i (fun d hd => hi ⟨d, hd.symm⟩)
+    rw [shape, ← PauliWord.embed_matrix e w (placed j w) inside outside]
+    apply Chain.embed_shift_mem_rangeLE hm le_rfl
+    cases b <;> simp [Boundary.starts, fit]
+  · intro small
+    rw [shape] at small
+    have sharp : ¬ OpenWithin w (k - 1) := by
+      intro within
+      exact (lt_irrefl (k - 1)) (by
+        simpa using within ⟨0, hk⟩ ⟨k - 1, by omega⟩ (by decide) (by decide))
+    have vanishes := coeff_placed_zero small j w (by omega) sharp
+    simp at vanishes
+
+theorem prefixesCommute (N k l : ℕ) :
+    Commute (prefixWord N k).matrix (prefixWord N l).matrix := by
+  show _ * _ = _ * _
+  rw [PauliWord.matrix_mul, PauliWord.matrix_mul]
+  have phase (k l : ℕ) : (prefixWord N k).phase (prefixWord N l) = 1 := by
+    unfold PauliWord.phase
+    apply Finset.prod_eq_one
+    intro i _
+    unfold prefixWord
+    split_ifs <;> rfl
+  have combine : (prefixWord N k).combine (prefixWord N l) =
+      (prefixWord N l).combine (prefixWord N k) := by
+    funext i
+    unfold PauliWord.combine prefixWord
+    split_ifs <;> rfl
+  rw [phase, phase, combine]
+
+theorem minusHierarchy : periodic.applicable minusId ∧ periodic.property minusId := by
+  have zero : Locality.IsInteractionRange minusId.sizes minusId.withinRange 0 :=
+    ⟨⟨0, fun _ _ _ => Submodule.zero_mem _⟩, fun _ _ => Nat.zero_le _⟩
+  refine ⟨⟨le_rfl, fun m => ⟨m + 1, Nat.zero_lt_succ m, Nat.le_succ m⟩,
+    fun _ _ => ⟨fun _ => (0 : Fin 2)⟩, fun _ _ => Matrix.isHermitian_zero, 0, zero.1⟩,
+    0, zero, id, (2 * ·), by decide, fun a _ => ⟨Nat.lt_succ_self a, le_rfl⟩, ?_⟩
+  intro L hL
+  refine ⟨fun a => (prefixWord L a.val).matrix, ?_, fun a c => prefixesCommute L a.val c.val⟩
+  intro a
+  refine ⟨PauliString.toOp_isHermitian _, ⟨a.property.1, ?_⟩, Commute.zero_left _⟩
+  rw [PhysicalChainFamily.locality_space, PhysicalChainFamily.locality_space,
+    minusSpace, minusSpace]
+  exact prefixRange a.property.1 a.property.2
+
+theorem scalarHierarchy (z : ℂ) : periodic.property (scalarChain z).toPhysical := by
+  refine ⟨0, scalarRange z, id, (2 * ·), by decide,
+    fun a _ => ⟨Nat.lt_succ_self a, le_rfl⟩, ?_⟩
+  intro L hL
+  refine ⟨fun a => (prefixWord L a.val).matrix, ?_, fun a c => prefixesCommute L a.val c.val⟩
+  intro a
+  refine ⟨PauliString.toOp_isHermitian _, ⟨a.property.1, ?_⟩, ?_⟩
+  · rw [PhysicalChainFamily.locality_space, PhysicalChainFamily.locality_space,
+      (scalarChain z).toPhysical_localSpace L hL, (scalarChain z).toPhysical_localSpace L hL]
+    exact prefixRange a.property.1 a.property.2
+  · change Commute (z • (1 : Op (Fin 2) (Fin L))) (prefixWord L a.val).matrix
+    simp [commute_iff_eq]
+
+/-- The audit candidate has identity columns and zero Hamiltonian. The prefixes
+of Pauli Z have exact range a, with one simultaneous choice for B(a) = 2a. -/
+theorem prefixZCandidate : periodic.applicable (scalarChain 0).toPhysical ∧
+    periodic.property (scalarChain 0).toPhysical := by
+  refine ⟨⟨le_rfl, fun m => ⟨m + 1, Nat.zero_lt_succ m, Nat.le_succ m⟩,
+    fun _ _ => ⟨fun _ => (0 : Fin 2)⟩, ?_, 0, (scalarRange 0).1⟩, scalarHierarchy 0⟩
+  intro L _
+  change ((0 : ℂ) • (1 : Op (Fin 2) (Fin L))).IsHermitian
+  rw [zero_smul]
+  exact Matrix.isHermitian_zero
+
+theorem imaginaryOutside : ¬ periodic.applicable (scalarChain Complex.I).toPhysical ∧
+    periodic.property (scalarChain Complex.I).toPhysical :=
+  ⟨fun h => imaginaryNotHermitian (h.2.2.2.1 1 Nat.zero_lt_one), scalarHierarchy _⟩
+
+theorem inclusiveAtTwelve (a : ℕ) :
+    (∃ i : Available proposal 12, i.val = a) ↔ a = 2 :=
+  available_at_twelve (k := fun a => a + 4) proposalValid rfl rfl rfl a
+
+theorem inclusiveOriginal (H : PhysicalChainFamily .periodic) :
+    periodic.property H ↔ InclusiveProperty H := Iff.rfl
+
+end ReviewChecks

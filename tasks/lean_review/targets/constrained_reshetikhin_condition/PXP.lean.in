@@ -1,0 +1,147 @@
+/- The two controls below need the same vacuum-to-single-flip matrix element on
+   arbitrary rings. Derive it here directly from the compressed translation sum. -/
+variable {L : ℕ}
+
+def vacuum (L : ℕ) : Blockade.Basis .periodic L :=
+  ⟨fun _ => 0, fun _ _ => Or.inl rfl⟩
+
+def single [NeZero L] (h : 3 ≤ L) : Blockade.Basis .periodic L := by
+  refine ⟨fun i => if (0 : Fin L) = i then 1 else 0, ?_⟩
+  intro i _
+  by_cases hi : 0 = i
+  · subst i
+    right
+    have ne : Chain.offset (0 : Fin L) 1 ≠ 0 := by
+      intro e
+      have := congrArg Fin.val e
+      simp [Nat.mod_eq_of_lt (show 1 < L by omega)] at this
+    simp [ne.symm]
+  · left
+    simp [hi]
+
+theorem vacuumNe [NeZero L] (h : 3 ≤ L) : vacuum L ≠ single h := by
+  intro e
+  have := congrArg (fun x : Blockade.Basis .periodic L => x.val 0) e
+  simp [single, vacuum] at this
+
+private theorem tripleEntry (a b c : ℝ) (i : Fin 3) :
+    three a b c (fun _ => 0) (fun j => if i = j then 1 else 0) =
+      if i = 1 then (b : ℂ) else 0 := by
+  fin_cases i <;> simp [three, P, n, Pauli.matrix, Fin.prod_univ_succ]
+
+private theorem windowEntry [NeZero L] (h : 3 ≤ L) (a b c : ℝ) (e : Fin 3 ↪ Fin L) :
+    Op.embed e (three a b c) (vacuum L).val (single h).val =
+      if e 1 = 0 then (b : ℂ) else 0 := by
+  rw [Op.embed_apply]
+  by_cases hy : ∃ i, e i = 0
+  · obtain ⟨i, hi⟩ := hy
+    have off (k : Fin L) (hk : ∀ j, e j ≠ k) : (vacuum L).val k = (single h).val k := by
+      have ne : 0 ≠ k := hi ▸ hk i
+      simp [single, vacuum, ne]
+    have col : (single h).val ∘ e = fun j => if i = j then 1 else 0 := by
+      funext j
+      change (if (0 : Fin L) = e j then (1 : Fin 2) else 0) = _
+      simp only [← hi, e.injective.eq_iff]
+    rw [ite_eq_left off, col]
+    change three a b c (fun _ => 0) _ = _
+    simp only [tripleEntry, ← hi, e.injective.eq_iff, show (1 : Fin 3) = i ↔ i = 1 from eq_comm]
+  · have out := not_exists.mp hy
+    rw [ite_eq_right (out 1), ite_eq_right]
+    intro off
+    have := off 0 out
+    simp [single, vacuum] at this
+
+theorem singleEntry [NeZero L] (h : 3 ≤ L) (a b c : ℝ) :
+    densitySum h (three a b c) (vacuum L) (single h) = b := by
+  have center (j : Fin L) : Chain.shift j h 1 = j + 1 := by
+    apply Fin.ext
+    change (j.val + 1) % L = (j.val + 1 % L) % L
+    simp
+  rw [densitySum, Blockade.compress_apply, Chain.translationSum, Matrix.sum_apply]
+  simp only [windowEntry, center, Boundary.starts, add_eq_zero_iff_eq_neg, Finset.sum_ite_eq',
+    Finset.mem_univ, ite_true]
+
+private theorem two_diagonal {q : Density 2} (hq : q ∈ densitySpace 2) (h : 2 ≤ L) :
+    (densitySum h q).IsDiag := by
+  have hd : q.IsDiag := by
+    intro x y hxy
+    rw [densitySpace] at hq
+    induction hq using Submodule.span_induction with
+    | mem q hq =>
+      simp only [generators, Set.mem_insert_iff, Set.mem_singleton_iff] at hq
+      rcases hq with rfl | rfl | rfl
+      · simp [hxy]
+      all_goals
+        obtain ⟨i, hi⟩ := Function.ne_iff.mp hxy
+        rw [Op.tensor_apply]
+        apply Finset.prod_eq_zero (Finset.mem_univ i)
+        fin_cases i <;> simp_all [P]
+    | zero => rfl
+    | add A B _ _ ha hb => simp [ha, hb]
+    | smul c A _ ha => simp [ha]
+  intro x y hxy
+  rw [densitySum, Blockade.compress_apply, Chain.translationSum, Matrix.sum_apply]
+  apply Finset.sum_eq_zero
+  intro j _
+  rw [Op.embed_apply]
+  split
+  · rename_i hoff
+    apply hd
+    intro he
+    apply hxy
+    apply Subtype.ext
+    funext i
+    by_cases hi : ∃ a, Chain.shift j h a = i
+    · obtain ⟨a, rfl⟩ := hi
+      exact congrFun he a
+    · exact hoff i (not_exists.mp hi)
+  · rfl
+
+
+theorem outsideTwo (h : 3 ≤ L) {w : ℝ} (hw : w ≠ 0) :
+    ¬ InRange (show 2 ≤ L by omega) (densitySum h (three 0 w 0)) := by
+  let : NeZero L := ⟨by omega⟩
+  rintro ⟨q, hq, eq⟩
+  have hd := two_diagonal hq (show 2 ≤ L by omega)
+  rw [eq] at hd
+  have he := hd (vacuumNe h)
+  dsimp only at he
+  rw [singleEntry] at he
+  exact hw (Complex.ofReal_eq_zero.mp he)
+
+theorem withinThree (h : 3 ≤ L) (w : ℝ) :
+    InRange h (densitySum h (three 0 w 0)) := by
+  refine ⟨three 0 w 0, ?_, rfl⟩
+  simp only [three, Complex.ofReal_zero, zero_smul, zero_add, add_zero]
+  exact Submodule.smul_mem _ _ (Submodule.subset_span (Or.inr ⟨_, rfl⟩))
+
+theorem flipHermitian (w : ℝ) : (three 0 w 0).IsHermitian := by
+  have hP : P.conjTranspose = P := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [P]
+  have hX := (Pauli.matrix_isHermitian .X).eq
+  simp only [Matrix.IsHermitian, three, Complex.ofReal_zero, zero_smul, zero_add, add_zero,
+    Matrix.conjTranspose_smul, Op.tensor_conjTranspose, Complex.star_def, Complex.conj_ofReal]
+  congr 2
+  funext i
+  fin_cases i <;> simp [hP, hX]
+
+def weighted (m : ℕ) (hm : 3 ≤ m) (w : ℕ → ℝ) : BlockadeFamily .periodic where
+  sizes := {L | m ≤ L}
+  positive _ h := Nat.lt_of_lt_of_le (by decide : 0 < 3) (hm.trans h)
+  hamiltonian L h := densitySum (hm.trans h) (three 0 (w L) 0)
+
+theorem weightedLocal (m : ℕ) (hm : 3 ≤ m) (w : ℕ → ℝ) (L : ℕ)
+    (h : L ∈ (weighted m hm w).sizes) :
+    ((weighted m hm w).hamiltonian L h).IsHermitian ∧
+    (weighted m hm w).hamiltonian L h ∈ Blockade.localSpace .periodic L 4 := by
+  have hL := hm.trans (show m ≤ L from h)
+  exact ⟨Blockade.compress_hermitian (Chain.translationSum_isHermitian .periodic hL
+    (flipHermitian (w L))), _, Chain.translationSum_mem_rangeLE hL (by decide : 3 ≤ 4)
+      (three 0 (w L) 0), rfl⟩
+
+def missingSix := weighted 6 (by decide) fun L => if L = 6 then 0 else 1
+
+def parityWeight (L : ℕ) : ℝ := if L % 2 = 0 then 1 else 2
+
+def alternating := weighted 8 (by decide) parityWeight

@@ -1,0 +1,15 @@
+{
+  "compressed_local_conserved_quantity_hierarchy/periodic": {
+    "mutations": {
+      "0e61a79e97872f4060ca0e23cc76b48560bb984e138c90956406aff6587c74fa": "strict_threshold",
+      "3e28af3c1aa662d156dd4aaa78c287748c519e442a3263e2e5b12d9c8d60854f": "local_threshold",
+      "85b4c2136539c55e48bf07c4eebd4b9c3d859cf1434a3216539dcfbe605f4026": "move_hermitian"
+    },
+    "candidate": {
+      "sha256": "bd245e5e5b14609499d59838f20c4f13fb6b2bac68da37890083c18604eca85a",
+      "theorems": [
+        "prefixZCandidate"
+      ]
+    }
+  }
+}

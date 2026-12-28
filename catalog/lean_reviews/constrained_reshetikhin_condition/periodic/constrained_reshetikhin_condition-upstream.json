@@ -1,0 +1,859 @@
+{
+  "payload": {
+    "target": "constrained_reshetikhin_condition",
+    "specification": {
+      "sections": {
+        "Criterion condition": "93ad198b68e9790f7069bdaf753c410ce71d7fb2abdad5e86b297fd9c51972f4",
+        "Scope": "492103ffb3e7095af76a917754823bea3e12430103a61c01808c7288cdc74167",
+        "Test cases": "dd8fa069dcdbffadbbc70481fdd25008a91a0996826492db2efc407988cc5be8",
+        "Lean correspondence": "8e2c83d5d358373f95737ed086acddec5f3e2a0bee2c1dca02b9773360c870e7"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1",
+          "spinHalf": "bea137915f978a79294df4f610c9ea9794faf03daa9dd7491948e7107e049abb"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+          "periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc"
+        },
+        "catalog/terms.md": {
+          "General conventions": "e2cf260420e001622b7ab8988c7b435a01928eff7c32251eb64dd5a15cf4e955",
+          "chainFamily": "9bd5919c1ebc95b6675f4fae708ab0d08d8f7045fa11d0b2410e4bf41eafdeac",
+          "localSpace": "4cf0238ab8db8b94ea43d6863846c980f0645dfa6ad8ab694f1da963b32b23f1",
+          "trivialCharge": "da53c727c95b1e854c5b5a0b7a8db5597b8951677432ed5a6ff82aeda1181834",
+          "compressedLocalSpace": "ad7172741edcb476214bdef39201d97d59f6efb16adf4d848c4cc2102711dff3",
+          "densitySum": "81925e882d283f725c725000673ececa50a5fa423eebb3bd93816f45a1ffce54"
+        }
+      }
+    },
+    "upstream_payload_sha256": "db8a9ee6e2292ff8fa99727e4ff623cf81d7caf92b57bf2007126ed6907f45a4",
+    "evidence": {
+      "trees": [
+        {
+          "applicable": {
+            "op": "given",
+            "name": "H",
+            "domain": "chainFamily",
+            "depends": [],
+            "body": {
+              "op": "and",
+              "args": [
+                {
+                  "op": "atom",
+                  "text": "@H 的各格点均为 spinHalf，单点空间为 Complex^2，基依次为 |0⟩、|1⟩，使用目录给定的 Pauli 矩阵，P=(I+Z)/2，n=(I−Z)/2。"
+                },
+                {
+                  "op": "atom",
+                  "text": "@H 采用 periodic 边界，格点编号从 0 开始，所有格点指标按环长取模，连续区间可以跨越闭合键。"
+                },
+                {
+                  "op": "forall",
+                  "name": "L",
+                  "domain": "S(@H)",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "atom",
+                    "text": "@H(@L) 作用于物理空间 V(@L)，其有序基为按格点 0 最优先的字典序排列的所有长度 @L 的二进制串，任意相邻两位之积均为零，包括末位与首位。J(@L) 将这些基向量嵌入 (Complex^2)^{⊗@L} 的计算基，C(@L,A)=J(@L)† A J(@L)，I(@L) 为 V(@L) 上的恒等算子。"
+                  }
+                },
+                {
+                  "op": "atom",
+                  "text": "S(@H) ⊆ Nat ∩ [1,∞)，@H 是直接给定的链族，无须由某个规定模型的统一参数生成。"
+                },
+                {
+                  "op": "forall",
+                  "name": "M",
+                  "domain": "Nat",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "exists",
+                    "name": "L",
+                    "domain": "S(@H)",
+                    "depends": [
+                      "H",
+                      "M"
+                    ],
+                    "body": {
+                      "op": "atom",
+                      "text": "@L ≥ @M"
+                    }
+                  }
+                },
+                {
+                  "op": "forall",
+                  "name": "L",
+                  "domain": "S(@H)",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "@H(@L)† = @H(@L) ∈ End(V(@L))"
+                      },
+                      {
+                        "op": "atom",
+                        "text": "@H(@L) ∈ compressedLocalSpace(@L,4) = C(@L,localSpace(@L,4))。压缩前取全空间恒等算子及支撑在至多 4 个连续格点内的任意算子的复线性张成，允许位置和系数任意变化。当 @L ≤ 4 时该空间压缩后为 End(V(@L))。"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "op": "exists",
+                  "name": "r",
+                  "domain": "{3,4}",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "exists",
+                    "name": "h",
+                    "domain": "End((Complex^2)^{⊗@r})",
+                    "depends": [
+                      "H",
+                      "r"
+                    ],
+                    "body": {
+                      "op": "and",
+                      "args": [
+                        {
+                          "op": "or",
+                          "args": [
+                            {
+                              "op": "and",
+                              "args": [
+                                {
+                                  "op": "atom",
+                                  "text": "@r = 3"
+                                },
+                                {
+                                  "op": "exists",
+                                  "name": "c",
+                                  "domain": "Real^3",
+                                  "depends": [
+                                    "H",
+                                    "r",
+                                    "h"
+                                  ],
+                                  "body": {
+                                    "op": "and",
+                                    "args": [
+                                      {
+                                        "op": "atom",
+                                        "text": "@h = @c(1) PPP + @c(2) PXP + @c(3) PnP，张量因子按格点顺序排列。"
+                                      },
+                                      {
+                                        "op": "atom",
+                                        "text": "@c(2) ≠ 0"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "op": "and",
+                              "args": [
+                                {
+                                  "op": "atom",
+                                  "text": "@r = 4"
+                                },
+                                {
+                                  "op": "exists",
+                                  "name": "c",
+                                  "domain": "Real^6",
+                                  "depends": [
+                                    "H",
+                                    "r",
+                                    "h"
+                                  ],
+                                  "body": {
+                                    "op": "and",
+                                    "args": [
+                                      {
+                                        "op": "atom",
+                                        "text": "@h = (@c(1) PPP + @c(2) PXP + @c(3) PnP) ⊗ I + @c(4) PPPP + @c(5)(PXPP+PPXP) + (@c(6)/2)(PXXP+PYYP)"
+                                      },
+                                      {
+                                        "op": "atom",
+                                        "text": "(@c(2),@c(5),@c(6)) ≠ (0,0,0)，不另要求 @c(2) 非零。"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "op": "forall",
+                          "name": "L",
+                          "domain": "S(@H)",
+                          "depends": [
+                            "H"
+                          ],
+                          "body": {
+                            "op": "implies",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@L ≥ 2@r"
+                              },
+                              {
+                                "op": "and",
+                                "args": [
+                                  {
+                                    "op": "exists",
+                                    "name": "E",
+                                    "domain": "Real",
+                                    "depends": [
+                                      "H",
+                                      "r",
+                                      "h",
+                                      "L"
+                                    ],
+                                    "body": {
+                                      "op": "atom",
+                                      "text": "@H(@L) − D(@L,@h) = @E I(@L) 于 End(V(@L))，其中 D(@L,@h) 是将 @h 从格点 0 至 @L−1 各作一次周期平移求和后再用 J(@L)† 与 J(@L) 压缩所得。"
+                                    }
+                                  },
+                                  {
+                                    "op": "not",
+                                    "args": [
+                                      {
+                                        "op": "exists",
+                                        "name": "a",
+                                        "domain": "𝒜(@r−1)",
+                                        "depends": [
+                                          "H",
+                                          "r",
+                                          "h",
+                                          "L"
+                                        ],
+                                        "body": {
+                                          "op": "atom",
+                                          "text": "@H(@L) = D(@L,@a) 于 End(V(@L))。这里 𝒜(2)=span_Complex{II,PI,PP}，𝒜(3)=span_Complex{III,PII,PPI,P⊗End(Complex^2)⊗P}，D 为全环周期平移和的压缩。"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "property": {
+            "op": "given",
+            "name": "H",
+            "domain": "chainFamily",
+            "depends": [],
+            "body": {
+              "op": "exists",
+              "name": "r",
+              "domain": "{3,4}",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "exists",
+                "name": "h",
+                "domain": "End((Complex^2)^{⊗@r})",
+                "depends": [
+                  "H",
+                  "r"
+                ],
+                "body": {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "or",
+                      "args": [
+                        {
+                          "op": "and",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "@r = 3"
+                            },
+                            {
+                              "op": "exists",
+                              "name": "c",
+                              "domain": "Real^3",
+                              "depends": [
+                                "H",
+                                "r",
+                                "h"
+                              ],
+                              "body": {
+                                "op": "and",
+                                "args": [
+                                  {
+                                    "op": "atom",
+                                    "text": "@h = @c(1) PPP + @c(2) PXP + @c(3) PnP"
+                                  },
+                                  {
+                                    "op": "atom",
+                                    "text": "@c(2) ≠ 0"
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "op": "and",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "@r = 4"
+                            },
+                            {
+                              "op": "exists",
+                              "name": "c",
+                              "domain": "Real^6",
+                              "depends": [
+                                "H",
+                                "r",
+                                "h"
+                              ],
+                              "body": {
+                                "op": "and",
+                                "args": [
+                                  {
+                                    "op": "atom",
+                                    "text": "@h = (@c(1) PPP + @c(2) PXP + @c(3) PnP) ⊗ I + @c(4) PPPP + @c(5)(PXPP+PPXP) + (@c(6)/2)(PXXP+PYYP)"
+                                  },
+                                  {
+                                    "op": "atom",
+                                    "text": "(@c(2),@c(5),@c(6)) ≠ (0,0,0)"
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "op": "forall",
+                      "name": "L",
+                      "domain": "S(@H)",
+                      "depends": [
+                        "H"
+                      ],
+                      "body": {
+                        "op": "implies",
+                        "args": [
+                          {
+                            "op": "atom",
+                            "text": "@L ≥ 2@r"
+                          },
+                          {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "exists",
+                                "name": "E",
+                                "domain": "Real",
+                                "depends": [
+                                  "H",
+                                  "r",
+                                  "h",
+                                  "L"
+                                ],
+                                "body": {
+                                  "op": "atom",
+                                  "text": "@H(@L) − D(@L,@h) = @E I(@L) 于 End(V(@L))。V(@L) 是含闭合键的最近邻阻塞物理空间，I(@L) 是其恒等算子。D(@L,@h)=J(@L)†(∑_{j=0}^{@L−1} placement(@h,j))J(@L)，placement 从 j 起按张量顺序周期放置密度，其余格点取恒等。"
+                                }
+                              },
+                              {
+                                "op": "not",
+                                "args": [
+                                  {
+                                    "op": "exists",
+                                    "name": "a",
+                                    "domain": "𝒜(@r−1)",
+                                    "depends": [
+                                      "H",
+                                      "r",
+                                      "h",
+                                      "L"
+                                    ],
+                                    "body": {
+                                      "op": "atom",
+                                      "text": "@H(@L) = D(@L,@a) 于 End(V(@L))，即检验 @H(@L) 是否属于 𝒟(@L,@r−1)。𝒜(2)=span_Complex{II,PI,PP}，𝒜(3)=span_Complex{III,PII,PPI,P⊗End(Complex^2)⊗P}。"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "op": "exists",
+                      "name": "B1",
+                      "domain": "Nat",
+                      "depends": [
+                        "H",
+                        "r",
+                        "h"
+                      ],
+                      "body": {
+                        "op": "and",
+                        "args": [
+                          {
+                            "op": "atom",
+                            "text": "@B1 ≥ 2@r"
+                          },
+                          {
+                            "op": "forall",
+                            "name": "L",
+                            "domain": "S(@H) ∩ [@B1,∞)",
+                            "depends": [
+                              "H",
+                              "B1"
+                            ],
+                            "body": {
+                              "op": "not",
+                              "args": [
+                                {
+                                  "op": "exists",
+                                  "name": "a",
+                                  "domain": "𝒜(@r)",
+                                  "depends": [
+                                    "H",
+                                    "r",
+                                    "h",
+                                    "B1",
+                                    "L"
+                                  ],
+                                  "body": {
+                                    "op": "atom",
+                                    "text": "K(@L,@h) = D(@L,@a) 于 End(V(@L))。K(@L,@h)=J(@L)†(∑_{j=0}^{@L−1}∑_{d=1}^{@r−1}[placement(@h,j),placement(@h,j+d)])J(@L)，各指标模 @L，括号为全空间上按 AB−BA 计算的对易子。𝒜(3)=span_Complex{III,PII,PPI,P⊗End(Complex^2)⊗P}，𝒜(4)=span_Complex{IIII,PIII,PPII,P⊗End(Complex^2)⊗P⊗I,P⊗End((Complex^2)^{⊗2})⊗P}。"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "op": "exists",
+                      "name": "q",
+                      "domain": "𝒜(@r)",
+                      "depends": [
+                        "H",
+                        "r",
+                        "h"
+                      ],
+                      "body": {
+                        "op": "exists",
+                        "name": "B2",
+                        "domain": "Nat",
+                        "depends": [
+                          "H",
+                          "r",
+                          "h",
+                          "q"
+                        ],
+                        "body": {
+                          "op": "and",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "@B2 ≥ 2@r"
+                            },
+                            {
+                              "op": "forall",
+                              "name": "L",
+                              "domain": "S(@H) ∩ [@B2,∞)",
+                              "depends": [
+                                "H",
+                                "B2"
+                              ],
+                              "body": {
+                                "op": "atom",
+                                "text": "[@H(@L),D(@L,@q)] = −[@H(@L),K(@L,@h)] 于 End(V(@L))，等价于 [@H(@L),K(@L,@h)+D(@L,@q)]=0。两侧对易子均在整个物理空间计算，@q 是同一复密度，@q 与修正后的算子均不要求自伴。"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "negation": "先确认 applicable 成立，特别是 S 无界且 ℛ(H) 非空。此时 property 的否定为：对每一个 (r,h)∈ℛ(H)，以下两种失败至少有一种成立。第一种为 ∀B₁∈Nat，B₁≥2r ⇒ ∃L∈S，L≥B₁ 且 ∃a∈𝒜_r，K_L(h)=D_L(a)。第二种为 ∀q∈𝒜_r，∀B₂∈Nat，B₂≥2r ⇒ ∃L∈S，L≥B₂ 且 [H_L,K_L(h)+D_L(q)]≠0 于 End(V_L)。第一种的 a 可以逐尺寸选择，第二种的反例尺寸可以依赖 q 和 B₂。两种失败的选择可以依赖表示对。证明第一种可给出无界的允许尺寸序列及各自的密度见证。证明第二种可对每个候选阈值给出阈值以上有限多个允许尺寸的联合线性方程不相容证书，或直接给出对任意 q 都成立的矩阵元障碍。仅某个表示失败、某个固定小尺寸失败或某个 q 失败均不足以否定整个存在命题。若 ℛ(H) 为空、S 有界或其他适用前提不成立，则属于超出适用范围。"
+        },
+        {
+          "applicable": {
+            "op": "given",
+            "name": "H",
+            "domain": "chainFamily",
+            "depends": [],
+            "body": {
+              "op": "and",
+              "args": [
+                {
+                  "op": "atom",
+                  "text": "@H 的允许尺寸集 S(@H) ⊆ ℕ_{>0}，各尺寸均采用 spinHalf 和 periodic，单站有序基为 |0⟩,|1⟩，站点从 0 开始，所有站点指标按环长取模。"
+                },
+                {
+                  "op": "forall",
+                  "name": "L",
+                  "domain": "S(@H)",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "atom",
+                    "text": "𝒦(@L)=(ℂ²)^{⊗@L}，物理空间 V(@L) 的有序正交基为按站点 0 最显著的字典序排列的全部 x∈{0,1}^{@L} 且对每个 j∈ℤ/@Lℤ 满足 x(j)x(j+1)=0 的比特串，包括闭合键约束。J(@L):V(@L)→𝒦(@L) 为对应计算基嵌入，C(@L,A)=J(@L)† A J(@L)，I(@L)=id_{V(@L)}，@H(@L)∈End(V(@L))。"
+                  }
+                },
+                {
+                  "op": "forall",
+                  "name": "M",
+                  "domain": "Nat",
+                  "depends": [],
+                  "body": {
+                    "op": "exists",
+                    "name": "L",
+                    "domain": "S(@H)",
+                    "depends": [
+                      "H",
+                      "M"
+                    ],
+                    "body": {
+                      "op": "atom",
+                      "text": "@L ≥ @M"
+                    }
+                  }
+                },
+                {
+                  "op": "forall",
+                  "name": "L",
+                  "domain": "S(@H)",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "atom",
+                        "text": "@H(@L)† = @H(@L) 在 V(@L) 上成立。"
+                      },
+                      {
+                        "op": "atom",
+                        "text": "@H(@L) ∈ 𝓛phys(@L,4)（compressedLocalSpace）= {C(@L,A): A∈𝓛(@L,4)}，其中 𝓛(@L,4) 是 𝒦(@L) 上恒等算符及支撑包含于任意至多四个周期连续站点的算符的复线性张成，位置和系数可任意选择。@L≤4 时允许整个环上的算符。"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "op": "exists",
+                  "name": "r",
+                  "domain": "{3,4}",
+                  "depends": [
+                    "H"
+                  ],
+                  "body": {
+                    "op": "exists",
+                    "name": "h",
+                    "domain": "𝓗(@r)",
+                    "depends": [
+                      "H",
+                      "r"
+                    ],
+                    "body": {
+                      "op": "and",
+                      "args": [
+                        {
+                          "op": "or",
+                          "args": [
+                            {
+                              "op": "and",
+                              "args": [
+                                {
+                                  "op": "atom",
+                                  "text": "@r = 3"
+                                },
+                                {
+                                  "op": "atom",
+                                  "text": "@h = h11(@h)PPP + h12(@h)PXP + h22(@h)PnP ∈ End((ℂ²)^{⊗3})，三个系数均为实数且 h12(@h) ≠ 0。"
+                                }
+                              ]
+                            },
+                            {
+                              "op": "and",
+                              "args": [
+                                {
+                                  "op": "atom",
+                                  "text": "@r = 4"
+                                },
+                                {
+                                  "op": "atom",
+                                  "text": "@h = (h11(@h)PPP + h12(@h)PXP + h22(@h)PnP)⊗I + g11(@h)PPPP + g12(@h)(PXPP+PPXP) + g23(@h)(PXXP+PYYP)/2 ∈ End((ℂ²)^{⊗4})，六个系数均为实数且 (h12(@h),g12(@h),g23(@h)) ≠ (0,0,0)。"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "op": "forall",
+                          "name": "L",
+                          "domain": "S(@H)",
+                          "depends": [
+                            "H"
+                          ],
+                          "body": {
+                            "op": "implies",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@L ≥ 2@r"
+                              },
+                              {
+                                "op": "and",
+                                "args": [
+                                  {
+                                    "op": "exists",
+                                    "name": "c",
+                                    "domain": "Real",
+                                    "depends": [
+                                      "H",
+                                      "r",
+                                      "h",
+                                      "L"
+                                    ],
+                                    "body": {
+                                      "op": "atom",
+                                      "text": "@H(@L) − D(@L,@h) = @c I(@L) 在 V(@L) 上成立，其中 D(@L,@h)=C(@L,Σ_{j=0}^{@L−1} (@h)(j))，(@h)(j) 按站点顺序放在 j,…,j+@r−1，其余站点取恒等。"
+                                    }
+                                  },
+                                  {
+                                    "op": "atom",
+                                    "text": "@H(@L) ∉ 𝓓(@L,@r−1) = {D(@L,a): a∈𝓐(@r−1)}。对 2≤s≤4，𝓐(s) 是 End((ℂ²)^{⊗s}) 中 I^{⊗s}、P、PP 及全部 P⊗A⊗P（1≤m≤s−2，A∈End((ℂ²)^{⊗m})）的复线性张成，短词右补恒等，P=(I+Z)/2，n=(I−Z)/2。D 为周期平移和后压缩，成员测试中的 a 可逐尺寸选择。"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "property": {
+            "op": "given",
+            "name": "H",
+            "domain": "chainFamily",
+            "depends": [],
+            "body": {
+              "op": "exists",
+              "name": "r",
+              "domain": "{3,4}",
+              "depends": [
+                "H"
+              ],
+              "body": {
+                "op": "exists",
+                "name": "h",
+                "domain": "𝓗(@r)",
+                "depends": [
+                  "H",
+                  "r"
+                ],
+                "body": {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "or",
+                      "args": [
+                        {
+                          "op": "and",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "@r = 3"
+                            },
+                            {
+                              "op": "atom",
+                              "text": "@h = h11(@h)PPP + h12(@h)PXP + h22(@h)PnP ∈ End((ℂ²)^{⊗3})，(h11(@h),h12(@h),h22(@h)) ∈ ℝ³ 且 h12(@h) ≠ 0。"
+                            }
+                          ]
+                        },
+                        {
+                          "op": "and",
+                          "args": [
+                            {
+                              "op": "atom",
+                              "text": "@r = 4"
+                            },
+                            {
+                              "op": "atom",
+                              "text": "@h = (h11(@h)PPP + h12(@h)PXP + h22(@h)PnP)⊗I + g11(@h)PPPP + g12(@h)(PXPP+PPXP) + g23(@h)(PXXP+PYYP)/2 ∈ End((ℂ²)^{⊗4})，六个系数属于 ℝ，(h12(@h),g12(@h),g23(@h)) ≠ (0,0,0)，允许 h12(@h)=0。"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "op": "forall",
+                      "name": "L",
+                      "domain": "S(@H)",
+                      "depends": [
+                        "H"
+                      ],
+                      "body": {
+                        "op": "implies",
+                        "args": [
+                          {
+                            "op": "atom",
+                            "text": "@L ≥ 2@r"
+                          },
+                          {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "exists",
+                                "name": "c",
+                                "domain": "Real",
+                                "depends": [
+                                  "H",
+                                  "r",
+                                  "h",
+                                  "L"
+                                ],
+                                "body": {
+                                  "op": "atom",
+                                  "text": "@H(@L) − D(@L,@h) = @c I(@L) ∈ End(V(@L))，D(@L,@h)=J(@L)†(Σ_{j=0}^{@L−1} (@h)(j))J(@L)。"
+                                }
+                              },
+                              {
+                                "op": "atom",
+                                "text": "@H(@L) ∉ 𝓓(@L,@r−1) = {D(@L,a):a∈𝓐(@r−1)}，此处密度成员测试独立于其他尺寸。"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "op": "exists",
+                      "name": "B1",
+                      "domain": "Nat",
+                      "depends": [
+                        "H",
+                        "r",
+                        "h"
+                      ],
+                      "body": {
+                        "op": "and",
+                        "args": [
+                          {
+                            "op": "atom",
+                            "text": "@B1 ≥ 2@r"
+                          },
+                          {
+                            "op": "forall",
+                            "name": "L",
+                            "domain": "{L∈S(@H): L≥@B1}",
+                            "depends": [
+                              "H",
+                              "B1"
+                            ],
+                            "body": {
+                              "op": "atom",
+                              "text": "K(@L,@h) ∉ 𝓓(@L,@r) = {D(@L,a):a∈𝓐(@r)} ⊆ End(V(@L))。K(@L,@h)=J(@L)†(Σ_{j=0}^{@L−1} Σ_{d=1}^{@r−1} [(@h)(j),(@h)(j+d)])J(@L)，各交换子先在完整空间 (ℂ²)^{⊗@L} 上按 [A,B]=AB−BA 计算，站点按 @L 取模。𝓐(@r) 为含外侧投影的规定复密度空间，成员测试可在该尺寸独立选取密度。"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "op": "exists",
+                      "name": "q",
+                      "domain": "𝓐(@r)",
+                      "depends": [
+                        "H",
+                        "r",
+                        "h"
+                      ],
+                      "body": {
+                        "op": "and",
+                        "args": [
+                          {
+                            "op": "atom",
+                            "text": "@q ∈ span_ℂ{I^{⊗@r}, P, PP, P⊗A⊗P : 1≤m≤@r−2, A∈End((ℂ²)^{⊗m})} ⊆ End((ℂ²)^{⊗@r})，各短词右补恒等，P=(I+Z)/2，n=(I−Z)/2。@q 为一个不随尺寸改变的复密度，无自伴要求。"
+                          },
+                          {
+                            "op": "exists",
+                            "name": "B2",
+                            "domain": "Nat",
+                            "depends": [
+                              "H",
+                              "r",
+                              "h",
+                              "q"
+                            ],
+                            "body": {
+                              "op": "and",
+                              "args": [
+                                {
+                                  "op": "atom",
+                                  "text": "@B2 ≥ 2@r"
+                                },
+                                {
+                                  "op": "forall",
+                                  "name": "L",
+                                  "domain": "{L∈S(@H): L≥@B2}",
+                                  "depends": [
+                                    "H",
+                                    "B2"
+                                  ],
+                                  "body": {
+                                    "op": "atom",
+                                    "text": "[@H(@L),D(@L,@q)] = −[@H(@L),K(@L,@h)] 在整个 V(@L) 上成立，其中 D(@L,@q)=J(@L)†(Σ_{j=0}^{@L−1} (@q)(j))J(@L)。等价地 Q(@L,@h,@q)=K(@L,@h)+D(@L,@q) 与 @H(@L) 在物理空间上对易，Q 无自伴要求。"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "negation": "先证明 applicable 成立，特别是 S 为无界正整数尺寸集且 𝓡(H) 非空。在此前提下，否定 property 的充要证据为对每个 (r,h)∈𝓡(H)，证明下列两个分支至少一个成立，允许不同代表对采用不同分支。（一）∀B₁∈ℕ，B₁≥2r ⇒ ∃L∈S，L≥B₁ 且 ∃a∈𝓐_r，K_L(h)=D_L(a)。此处 a 可以依赖于该尺寸。（二）∀q∈𝓐_r，∀B₂∈ℕ，B₂≥2r ⇒ ∃L∈S，L≥B₂ 且 [H_L,K_L(h)+D_L(q)]≠0，非零在完整物理空间上判定，反例尺寸可以依赖于 q 和 B₂。对于第二分支，也可对每个阈值证明其允许尺寸尾部存在有限组尺寸，使相应的复线性方程对同一个 q 联立无解。由于 𝓐_r 有限维，非空仿射解空间的有限交若始终非空，则选取维数最小的有限交即可得到全部方程的公共解。单个代表失败、有限多个固定尺寸失败或某个特定 q 失败通常均不足以否定 property。若 𝓡(H) 为空、允许尺寸有界或其他适用前提失败，则该输入超出适用范围。判据失败本身也不推出不存在其他形式的守恒量。"
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEB31mHJdiPmac3925YRwHZghPoO1iku7jxJAr\n92/HDmkHaoOe3gCAh2YryP2G9CeEmsYqf0NfZ6OCN6woUxLekI\n-----END SSH SIGNATURE-----\n"
+}

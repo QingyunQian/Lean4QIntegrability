@@ -24,7 +24,7 @@ $$
 
 ### [Constrained Reshetikhin condition for ranges three and four](constrained_reshetikhin_condition.md)
 
-`ConstrainedReshetikhinCondition` · Awaiting formalization
+`ConstrainedReshetikhinCondition` · Lean declaration: `periodic` [`ConstrainedReshetikhinCondition.periodic`](../../Lean4QIntegrability/Criteria/ConstrainedReshetikhinCondition/Basic.lean)
 
 On a periodic Rydberg blockade chain, test whether a sum of commutators of Hamiltonian densities admits a correction that makes it a conserved quantity of strictly higher range.
 

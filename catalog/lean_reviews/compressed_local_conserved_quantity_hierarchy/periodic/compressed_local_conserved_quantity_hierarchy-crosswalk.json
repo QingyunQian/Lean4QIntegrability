@@ -1,0 +1,27 @@
+{
+  "payload": {
+    "stage": "compressed_local_conserved_quantity_hierarchy-crosswalk",
+    "parent": "6fe7351d843f25929807fbc018e35eb3c6647338461e6de77831916b4dbe5346",
+    "prompt_sha256": "10812c2b1b907c5426ea9112e09796440b6f4db13a6c3d2d8ce2f72779ff2326",
+    "model": "gpt-6.2-astra",
+    "session": "01a29ee0-92e3-72a2-a137-287f02034db9",
+    "answer": {
+      "lean:CompressedLocalConservedQuantityHierarchy.periodic": {
+        "status": "match",
+        "location": "Lean4QIntegrability/Criteria/CompressedLocalConservedQuantityHierarchy/Basic.lean, declarations `periodic`, `criterion`, `Satisfies`, and `Available`.",
+        "evidence": {
+          "registration": "`periodic` elaborates to `criterion Boundary.periodic` on `PhysicalChainFamily Boundary.periodic`. Its `applicable` field is `PhysicalChainFamily.LocalChargeScope` and its `property` field is `Satisfies`.",
+          "scope": "`PhysicalChainFamily` fixes one finite on-site dimension d and a set S of positive lengths. `LocalChargeScope` requires d ≥ 2, an L ∈ S with L ≥ m for every natural m, and a nonempty physical basis and Hermitian physical Hamiltonian at every L ∈ S. It also requires an eventual compressed-range bound. Sparse unbounded sets of lengths are allowed.",
+          "embedding": "At each allowed L, the family supplies a matrix J from the physical basis into the full tensor-product basis `Fin L → Fin d`, with J†J = I. Physical basis labels index its columns, and J determines their images. This permits arbitrary isometric embeddings, including any unitary on the full chain and the identity for an ordinary chain.",
+          "periodic_local_space": "`Chain.rangeLE` takes the complex span of the identity and arbitrary matrices on intervals of length m ≤ min(k,L). `Boundary.starts` permits every periodic start, `Chain.offset` wraps indices modulo L, and `Op.embed` acts as the identity outside the interval. This realizes the catalog’s `localSpace`, including scalar operators at k = 0 and all full-chain operators at k ≥ L. Terms can vary independently with position and length.",
+          "compression": "`PhysicalChainFamily.localSpace` takes the image of `Chain.rangeLE` under A ↦ J†AJ using the supplied J, including when J is surjective. With Π = JJ†, this is the catalog’s projector compression expressed in physical coordinates. Every local representative is eligible regardless of whether it preserves the image of J. `PhysicalChainFamily.locality` uses the same image at each range through `Locality.map`.",
+          "interaction_range": "`withinRange` tests membership of the supplied whole physical Hamiltonian in that compressed space. `EventualRange` chooses one natural M for a given t and tests every allowed L ≥ M. Scope requires existence of such a t, and `Satisfies` requires `IsInteractionRange`, which selects the least such t as r. The minimum may be zero.",
+          "clause_1": "`Satisfies` chooses both natural-valued sequences before quantifying over L. It requires r < k(1) and, for every a ≥ 1, both k(a) < k(a+1) and 2k(a) ≤ B(a). Values at zero are unused, so total functions on ℕ represent precisely the requested positive-index sequences. `Available B L` tests each positive index by its own B(a) ≤ L, with no monotonicity condition on B.",
+          "clauses_2_and_3": "For every L ∈ S, one existentially chosen function Q from `Available B L` to physical matrices witnesses both clauses. For every available a, `IsHermitian` requires self-adjointness, `ExactRange` requires membership in W at k(a) and exclusion at k(a)−1, and `Commute` requires Q(a) to commute with the whole physical Hamiltonian. The positivity guard in `ExactRange` already follows from r < k(1) and strict growth. The final universal quantifier tests every available pair a,c using that same Q. The family may vary with L, and neither H nor Q is required to be translation invariant.",
+          "previous": "No previous declaration was supplied for comparison."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAED4iCEKBrSnuaamVQ9aobh/sGYbEV8qmvrlW6\nc8GIJOVMKTdPadxv5zLcjKl9GhUGkwYly7hPvd1pd+55HUje4F\n-----END SSH SIGNATURE-----\n"
+}

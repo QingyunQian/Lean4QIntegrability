@@ -1,0 +1,212 @@
+{
+  "payload": {
+    "stage": "constrained_reshetikhin_condition-audit",
+    "parent": "d1f2baf388835b1f6f0c1175c3e2af1adbb72124ab60b5e1af0c283babfd65eb",
+    "prompt_sha256": "10e4a83bfbb0c7a3bfb7092a76a8e32a97afd45519ba76a14f139bdf03cb041f",
+    "model": "gpt-6.2-astra",
+    "session": "01a29ee2-20c0-7380-8f34-256359e3d433",
+    "answer": {
+      "checks": {
+        "applicable": {
+          "status": "match",
+          "location": "Scope 1–3; Applicable, Represents, HamiltonianForm",
+          "evidence": "The periodic blockade family has positive unbounded sizes, Hermitian four-local physical Hamiltonians at every allowed size, and one representing pair. The published crosswalk identifies the shorter-range exclusion as r−1.",
+          "left_to_right": "Package the specified sizes and matrices as B. Use the same r,h at every allowed L≥2r and use that size's real energy shift.",
+          "right_to_left": "Substitute H=B.toPhysical. The universal Hermiticity and locality clauses include short rings. Only the shift and shorter-range exclusion are guarded by L≥2r."
+        },
+        "property": {
+          "status": "match",
+          "location": "Criterion condition; Satisfies, Higher, Correctable, commutatorSum",
+          "evidence": "One representing pair occurs outside both tests. The forward offsets are 1 through r−1, with full-space brackets before compression. The published crosswalk identifies the Higher comparison width as r.",
+          "left_to_right": "Use the specified pair, cutoffs and complex q. Linearity gives [H,D(q)]=−[H,K] from conservation of K+D(q).",
+          "right_to_left": "Read the same r,h from both conjuncts. Higher excludes every allowed range-r sum on its tail. Adding the two physical commutators gives conservation on the Correctable tail."
+        },
+        "negation": {
+          "status": "match",
+          "location": "Both natural negations; blind negation; Satisfies",
+          "evidence": "On an applicable family, every representing pair must fail at least one test. The failing branch may depend on the pair.",
+          "left_to_right": "For any B with H=B.toPhysical, transport the failure to B. Failure of Higher supplies an in-range witness at some allowed L beyond each cutoff. Failure of Correctable supplies a violating L for each q and cutoff.",
+          "right_to_left": "A successful pair would exclude the first failure using B₁ and the second using its fixed q and B₂. A failure at one ring or for one representative alone does not establish the negation."
+        },
+        "uniformity": {
+          "status": "match",
+          "location": "Represents, InRange, Higher, Correctable",
+          "evidence": "The pair is family-wide. The real shift and InRange membership witness are size-local. The correction is one unrestricted complex density in the specified span.",
+          "left_to_right": "Choose r,h before checking representation and q before B₂ and L. Instantiate a size-local density only inside the corresponding membership test.",
+          "right_to_left": "Extract the outer witnesses once. If both tail conclusions are needed together, max(B₁,B₂) works without changing h or q."
+        },
+        "core": {
+          "status": "match",
+          "location": "Blockade.Legal, inclusion, compress_eq, Chain.rangeLE, translationSum, shift, Op.embed, Op.tensor, Pauli.matrix",
+          "evidence": "Periodic starts are all Fin L and offset is addition modulo L. Legal tests every bond, including the self-bond at L=1. Matrix indices are bit strings, so reading them in site-0-first lexicographic order gives the catalog convention.",
+          "left_to_right": "Place each density by shift and embed, which requires equal exterior bits. Sum over starts and restrict both matrix indices to legal strings. Arbitrary supported terms generate rangeLE before compression.",
+          "right_to_left": "The inclusion selects identity columns and compress_eq gives J†AJ. The tensor entry is the product of ordered site entries. For L≤4, rangeLE permits a full-ring generator and any physical matrix has a full-space lift."
+        },
+        "clause_placement": {
+          "status": "match",
+          "location": "periodic = Criterion.mk Applicable Satisfies",
+          "evidence": "Both predicates require the canonical blockade encoding and representation. Unboundedness, Hermiticity and four-site locality belong to applicability. Higher and Correctable belong to the property.",
+          "left_to_right": "Supply the scope hypotheses to the first projection and the successful pair to the second.",
+          "right_to_left": "The first projection requires no correction. The second can hold vacuously on a bounded family, which still fails applicability."
+        },
+        "typed_scope": {
+          "status": "match",
+          "location": "Scope table; registered_boundaries.periodic; periodic, BlockadeFamily.toPhysical",
+          "evidence": "The sole published boundary is periodic. The input type fixes it, while equality with B.toPhysical fixes dimension two, the legal basis and its inclusion.",
+          "left_to_right": "Encode the directly supplied periodic blockade matrices using their own positive size set. No model parameter is required.",
+          "right_to_left": "Read sizes and matrices from B and the periodic boundary from its type. Both projections enforce the same physical encoding."
+        },
+        "degeneracy": {
+          "status": "match",
+          "location": "HamiltonianForm, Represents, Higher, Correctable",
+          "evidence": "Range three requires h12≠0. Range four requires at least one of h12,g12,g23 nonzero. A nonunique representation is allowed. The range-four probe polynomial can vanish.",
+          "left_to_right": "The disjunction of the three four-site coefficient tests gives a nonzero tuple. A real shift preserves shorter-range membership since D_L(I)=L I and L>0.",
+          "right_to_left": "A nonzero tuple supplies a nonzero component. Padding a three-site density leaves its translated sum in the shorter range and fails the four-site exclusion. A vanishing probe entry alone decides neither Higher nor Correctable."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Published Lean correspondence; reference; blind ambiguities D14 and D11",
+          "evidence": "The crosswalk and explicit reference assign r−1 to Represents and r to Higher. D2 and D4 have the corresponding bounds. The pretty-printed original elides the implicit arguments, so their values are corroborated rather than independently visible.",
+          "left_to_right": "Expand each arbitrary middle matrix in the complex Pauli tensor basis. The enclosing P factors and right identity padding give the reference span. Reverse equality by symmetry where the reference writes D(a) on the opposite side.",
+          "right_to_left": "Every reference Pauli word is an allowed middle matrix. outerFour takes the full two-site matrix, and three and four reproduce the real coefficients including g23/2. The blind alternative widths are possible readings of an ellipsis, not counterexamples."
+        },
+        "0:structure:applicable.domain": {
+          "status": "match",
+          "location": "Tree 0 applicability input",
+          "evidence": "chainFamily is evaluated at the periodic scope with the specified physical basis.",
+          "left_to_right": "Represent its legal-string matrices as a PhysicalChainFamily .periodic via toPhysical.",
+          "right_to_left": "The type fixes periodicity and the body selects the specified physical family."
+        },
+        "0:structure:applicable.body": {
+          "status": "match",
+          "location": "Tree 0 scope conjunction versus Applicable's B witness",
+          "evidence": "toPhysical packages the explicit spin, basis and inclusion clauses. The remaining clauses compare the same sizes and Hamiltonians.",
+          "left_to_right": "Construct B from S and H_L. Keep the real coefficient witnesses, restrict the implication to L≥2r, and orient the density-sum equality by symmetry.",
+          "right_to_left": "Substitute B.toPhysical, expand HamiltonianForm and InRange, and introduce the implication hypothesis L≥2r. Positivity comes from B. A natural-number bound M ranges over all naturals for each fixed H."
+        },
+        "0:structure:property.domain": {
+          "status": "match",
+          "location": "Tree 0 property input",
+          "evidence": "The physical operators in the property are defined on the specified periodic blockade basis.",
+          "left_to_right": "Use that basis and its inclusion to type H as a periodic physical family.",
+          "right_to_left": "Forget the record packaging while retaining the boundary, legal indices and Hamiltonian."
+        },
+        "0:structure:property.body.domain": {
+          "status": "match",
+          "location": "Tree 0 first property witness versus Satisfies",
+          "evidence": "The apparent r-versus-B difference comes from inserting a family witness before r.",
+          "left_to_right": "Supply the canonical B for H, then the original r.",
+          "right_to_left": "Rewrite by H=B.toPhysical and extract the following r. HamiltonianForm excludes all widths except 3 and 4."
+        },
+        "0:structure:property.body.body": {
+          "status": "match",
+          "location": "Tree 0 property witnesses and tail tests",
+          "evidence": "After the encoding equality, D9 is the full density matrix type and HamiltonianForm imposes the coefficient clauses. Both range exclusions expand to negated size-local existentials.",
+          "left_to_right": "Use the same h, real coefficients, shifts, B₁,q,B₂. Package each lower bound with its cutoff and use symmetry for K=D(a) versus D(a)=K.",
+          "right_to_left": "Unpack the branch coefficients and the two cutoff proofs. Expand InRange at the published widths and distribute the bracket over the forward sum. No witness moves across the universal size quantifier."
+        },
+        "1:structure:applicable.domain": {
+          "status": "match",
+          "location": "Tree 1 applicability input",
+          "evidence": "The positive periodic spin-half chain family has the registered system type under the canonical encoding.",
+          "left_to_right": "Use S and its positivity proof to package the periodic legal-basis matrices.",
+          "right_to_left": "Read the system from B.toPhysical with the same S, inclusion and matrices."
+        },
+        "1:structure:applicable.body": {
+          "status": "match",
+          "location": "Tree 1 scope and restricted h binder versus Applicable",
+          "evidence": "Membership h∈ℋ_r includes the real coefficient witnesses. The shorter-range nonmembership atom includes the negated density witness.",
+          "left_to_right": "Package B, unpack ℋ_r to witness HamiltonianForm, and expand nonmembership for each allowed L≥2r. Keep the unboundedness and all-size locality witnesses.",
+          "right_to_left": "Recover the explicit physical data from B, bundle the coefficients as ℋ_r membership and fold the excluded existential into H_L∉𝒟_{L,r−1}."
+        },
+        "1:structure:property.domain": {
+          "status": "match",
+          "location": "Tree 1 property input",
+          "evidence": "The stated D and K use the canonical periodic legal-string embedding.",
+          "left_to_right": "Supply the periodic physical record with those labels and inclusion.",
+          "right_to_left": "Use the encoding equality to interpret every physical matrix on the published chain family."
+        },
+        "1:structure:property.body.domain": {
+          "status": "match",
+          "location": "Tree 1 outer r versus Satisfies' outer B",
+          "evidence": "The family witness fixes the input and leaves the subsequent representing-pair choice intact.",
+          "left_to_right": "Prepend the canonical B to the witnesses r,h.",
+          "right_to_left": "Transport along H=B.toPhysical and take the r from HamiltonianForm's successful branch."
+        },
+        "1:structure:property.body.body": {
+          "status": "match",
+          "location": "Tree 1 ℋ_r, 𝒟 and correction clauses",
+          "evidence": "The tree folds coefficient witnesses and density-space membership into domains and atoms. Its repeated q membership expresses the same span constraint twice.",
+          "left_to_right": "Unpack h∈ℋ_r and each range exclusion. Use q's membership proof once and keep q fixed before B₂ and all tail sizes.",
+          "right_to_left": "Bundle the successful form as h∈ℋ_r, fold InRange into size-local image membership, and reuse q's membership for both occurrences. The two thresholds retain their separate bounds."
+        },
+        "probe:case-103": {
+          "status": "match",
+          "location": "Test row 1; case-103",
+          "evidence": "The adjacent commutator is P⊗U⊗P. A distance-two overlap shares only P. On legal input and output the exterior projectors are redundant for a surviving exchange.",
+          "left_to_right": "Summing the compressed exchanges gives K, so the proposed negative exchange sum gives Q=0.",
+          "right_to_left": "The exchange moves 01 to 10 with nonzero amplitude. Every admissible three-site generator changes at most one bit, proving the proposed density inadmissible."
+        },
+        "probe:case-104": {
+          "status": "match",
+          "location": "Test row 2; case-104",
+          "evidence": "The e₁-to-e₀ ordered path through the vacuum has amplitude h12². The reversed first flip is blocked.",
+          "left_to_right": "The two flips give the published positive entry, including 1 for PXP.",
+          "right_to_left": "No translated A₃ correction connects states differing at both sites, so subtracting D(q) from Q recovers the same K entry."
+        },
+        "probe:case-105": {
+          "status": "match",
+          "location": "Test row 3; case-105",
+          "evidence": "With b=h12, e=g12, f=g23 the three signed contributions through e₁, the vacuum and the double excitation are f², (b+2e)² and −(b+e)².",
+          "left_to_right": "Expansion gives f²+2be+3e² as in the probe. A correction changing only an adjacent pair has zero e₂-to-e₀ entry.",
+          "right_to_left": "Regroup the polynomial into the three path contributions. A nonzero result excludes range four on that ring."
+        },
+        "probe:contrast": {
+          "status": "match",
+          "location": "Contrast probe versus rows 1–3",
+          "evidence": "Exact cancellation and admissibility are separate tests. The proposed exchange cancels K and violates the three-site generator constraint.",
+          "left_to_right": "Admitting arbitrary three-site densities would allow the proposed negative exchange and hence Q=0.",
+          "right_to_left": "Restoring the published span removes that witness. The two transition entries remain independent of admissible q, including when the four-site polynomial itself vanishes."
+        }
+      },
+      "candidate": {
+        "family": "Periodic canonical blockade family with S={2} and H₂=0.",
+        "applicable": false,
+        "property": true,
+        "derivation": "M=3 refutes unboundedness. For the property take r=3, h=2PXP, q=0 and B₁=B₂=6. The form is valid and there are no allowed sizes ≥6, so representation, Higher and Correctable all satisfy their size clauses."
+      },
+      "mutations": [
+        {
+          "change": "Replace the representation threshold L≥2r by L>2r.",
+          "discriminating_test": "Use all L≥6, with H₆=0 and H_L=D_L(PXP) for L>6. Original applicability is false and mutated applicability is true.",
+          "reason": "At six the zero matrix is in range two. Range four cannot represent the family because the tail is in range three. Above six the PXP vacuum-to-single-flip entry is nonzero while range two is diagonal, so the mutated three-site witness works."
+        },
+        {
+          "change": "Allow the representing density for a fixed r to be chosen separately at each allowed long size in Applicable.",
+          "discriminating_test": "For all L≥8 use H_L=D_L(PXP) on even rings and H_L=2D_L(PXP) on odd rings. Original applicability is false and mutated applicability is true.",
+          "reason": "The vacuum-to-e₀ entry of a fixed three-site form is h12 at every size and a scalar shift cannot alter it. Each individual ring admits the required three-site form and is outside diagonal range two. Membership in range three excludes r=4."
+        },
+        {
+          "change": "Move the unbounded-size requirement from Applicable to Satisfies.",
+          "discriminating_test": "Use the candidate S={2}, H₂=0. The original results (false,true) become (true,false).",
+          "reason": "The family satisfies all remaining applicability clauses, and its bounded sizes now falsify the property."
+        }
+      ],
+      "coverage": [
+        {
+          "row": "case-103",
+          "evidence": "The supplied analytic probe gives the local commutator, the legal-state compression argument and the two-bit obstruction. The Lean theorem compress_eq identifies the compression used. No row-specific Lean theorem or numerical run is supplied."
+        },
+        {
+          "row": "case-104",
+          "evidence": "The probe derives the all-L≥6 result by the vacuum path and the one-bit support bound. The PXP value 1 is a substitution in that derivation. No independent numerical evaluation or Lean theorem for this matrix element is supplied."
+        },
+        {
+          "row": "case-105",
+          "evidence": "The probe accounts for all three intermediate states and the zero correction entry for L≥8. The Lean definitions give the tensor coefficients and adjacent-middle support. The symbolic path sum is mathematical evidence, with no supplied row-specific Lean theorem or numerical run."
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAED3h/kz990O990twr7n06fTSaFdfWtMNIQbFf\nu4PaPHKqNIeG0AmhgkRAOmj5u08V8JSfV1uwDhw4iWfJAqtpcH\n-----END SSH SIGNATURE-----\n"
+}
