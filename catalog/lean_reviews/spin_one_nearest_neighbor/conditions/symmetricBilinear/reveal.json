@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "31c89a82d754fc762f9d28e9b94f95e09982eff2e75e8461b6db351ecbf07fe9",
+    "prompt_sha256": "f0ca3245df31cbd254d6faa4185328af92c65f072f88d4cd87efd078d0e05a13",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e7-594f-7201-8ed9-002a1fd6063f",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "symmetricBilinear row, definition of B, and Parameters.mk",
+          "evidence": "The kernel-proved reference requires exactly a symmetric K supported on its leading 3×3 block. The constructor accepts every real eight-vector v, and the predicate leaves v unrestricted."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameter and subdomain size statement and registered_sizes",
+          "evidence": "All rows apply to every allowed size of both boundaries, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for symmetricBilinear and definitions of symmetricBilinear and bilinear",
+          "evidence": "symmetricBilinear requires K = K.transpose and bilinear. The latter forces an entry to zero whenever either zero-based index is at least 3, exactly as the note states."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECl7HmRUrFOvVSbeoe/Y3Hc7ERXKwTUUR8Dl9\nfmxuw2rloK7xbMJimPa0B/imB8kXKGL5QXfVY8NvsFipKWzCgO\n-----END SSH SIGNATURE-----\n"
+}

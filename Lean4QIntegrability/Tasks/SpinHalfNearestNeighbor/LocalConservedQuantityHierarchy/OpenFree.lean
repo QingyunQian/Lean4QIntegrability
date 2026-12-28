@@ -10,6 +10,9 @@ namespace Lean4QIntegrability.Tasks.SpinHalfNearestNeighbor.LocalConservedQuanti
 
 namespace openFree
 
+nonrec abbrev chiralFullRankAxial : Prop :=
+  Claim SpinHalfNearestNeighbor.openFree LocalConservedQuantityHierarchy.openFree SpinHalfNearestNeighbor.chiralFullRankAxial
+
 nonrec abbrev chiralFullRankNonaxial : Prop :=
   FailsClaim SpinHalfNearestNeighbor.openFree LocalConservedQuantityHierarchy.openFree SpinHalfNearestNeighbor.chiralFullRankNonaxial
 
@@ -37,6 +40,12 @@ nonrec abbrev isingTransverse : Prop :=
 nonrec abbrev rankTwoDifferentKernels : Prop :=
   FailsClaim SpinHalfNearestNeighbor.openFree LocalConservedQuantityHierarchy.openFree SpinHalfNearestNeighbor.rankTwoDifferentKernels
 
+nonrec abbrev xxx : Prop :=
+  Claim SpinHalfNearestNeighbor.openFree LocalConservedQuantityHierarchy.openFree SpinHalfNearestNeighbor.xxx
+
+nonrec abbrev xxzAxialField : Prop :=
+  Claim SpinHalfNearestNeighbor.openFree LocalConservedQuantityHierarchy.openFree SpinHalfNearestNeighbor.xxzAxialField
+
 nonrec abbrev xxzOffAxisField : Prop :=
   FailsClaim SpinHalfNearestNeighbor.openFree LocalConservedQuantityHierarchy.openFree SpinHalfNearestNeighbor.xxzOffAxisField
 
@@ -48,6 +57,9 @@ nonrec abbrev xyNormalField : Prop :=
 
 nonrec abbrev xyzNonzeroField : Prop :=
   FailsClaim SpinHalfNearestNeighbor.openFree LocalConservedQuantityHierarchy.openFree SpinHalfNearestNeighbor.xyzNonzeroField
+
+nonrec abbrev xyzZeroField : Prop :=
+  Claim SpinHalfNearestNeighbor.openFree LocalConservedQuantityHierarchy.openFree SpinHalfNearestNeighbor.xyzZeroField
 
 end openFree
 

@@ -1,0 +1,37 @@
+{
+  "target": "XXZ_LocalConservedQuantityHierarchy_openFree_xxx",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "0c44022460e324f20227558384c1a0e7ca1ca69b1b26de644e6e996d8f0f3a0b",
+  "proof_sha256": "0b6390c95afdb4948413848c1d2b8f1cbebe76aa6f1bce41b90f684110d77eba",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 190.41,
+  "boundary": "openFree",
+  "condition": "xxx",
+  "criterion": "LocalConservedQuantityHierarchy",
+  "expectation": "holds",
+  "model": "XXZ",
+  "module": "Lean4QIntegrability.Tasks.XXZ.LocalConservedQuantityHierarchy",
+  "scientific_status": null,
+  "statement": "Tasks.XXZ.LocalConservedQuantityHierarchy.openFree.xxx",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.OpenInteracting",
+    "Lean4QIntegrability.Results.XXZ.Specializations"
+  ],
+  "proof": "Claim.specialize (Lean4QIntegrability.Results.SpinHalfNearestNeighbor.LocalConservedQuantityHierarchy.openFreeXXX) (Lean4QIntegrability.Results.XXZ.Specializations.openFreeXXXToSpinHalfXXX)",
+  "derived": {
+    "from": "SpinHalfNearestNeighbor_LocalConservedQuantityHierarchy_openFree_xxx",
+    "relation": "XXZ_openFree_xxx_specializes_SpinHalfNearestNeighbor_xxx"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "82bf6b79066ec1c873541255d0ddd25d00e189a90b711ec241a76b49de51432a",
+    "prompt_sha256": "b7d176859ce6bd80797130971a2d71b47eaf295dbe8842f0607f6e299e8b6a68",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3ea-08e9-7811-b9e6-fdb0daf185fb",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "SpinOneNearestNeighbor.perkSchultz and Parameters.mk",
+          "evidence": "The kernel proved equivalence to the reference, which requires λq ≠ 0, fixes all eight diagonal entries and both oriented entries as specified, and sets every unlisted coefficient to zero. Parameters.mk accepts any real 8×8 matrix and real 8-vector."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, registered_sizes",
+          "evidence": "The specification says “All rows apply to every allowed size of both boundaries.” A null registered_sizes admits every model chain length."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "perkSchultz, orientedBlocks and realBlocks",
+          "evidence": "For any nonzero λ, λq ≠ 0 allows either sign of nonzero real q. orientedBlocks passes t = λ(1/q − q)/12 and −t to realBlocks at one-based positions (3,5) and (5,3), respectively. perkSchultz explicitly requires v = 0."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAED7hKj5vRTD8LiSBnazrhz/tEmdXgQW8er2EU\nAAWe83yRLh7HvHhS5SJW+GsAFlfXOiMeUl0XTTCuiLampxnOkD\n-----END SSH SIGNATURE-----\n"
+}

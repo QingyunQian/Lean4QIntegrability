@@ -1,0 +1,20 @@
+namespace ReviewChecks
+
+theorem fullSpinApplicable (b : Boundary) : Applicable (fullSpin b) := by
+  refine ⟨fun M => ⟨M + 1, Nat.succ_pos M, Nat.le_succ M⟩, ?_, le_rfl, ?_⟩
+  · intro L hL
+    exact Matrix.isHermitian_zero
+  · intro L hL
+    exact ⟨fun _ => (0 : Fin 2)⟩
+
+theorem emptySizesOutside (b : Boundary) :
+    ¬ Applicable (emptySizes b) ∧ Satisfies (emptySizes b) := by
+  constructor
+  · intro h
+    obtain ⟨L, hL, _⟩ := h.1 0
+    exact hL
+  · intro n _
+    exact ⟨1, 1/2, by norm_num, by norm_num, by norm_num, 0,
+      fun _ hL => False.elim hL⟩
+
+end ReviewChecks

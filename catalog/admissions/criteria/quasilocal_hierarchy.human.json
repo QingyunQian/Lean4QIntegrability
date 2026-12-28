@@ -1,0 +1,9 @@
+{
+  "payload": {
+    "subject_sha256": "b5364008b4d52fff228120ebc570d9724104fc6dd0ae49a114a09ebbf7f7d8c7",
+    "reviewer": "Yupeng Wang（维护者本人裁决，Codex 按授权代签）",
+    "reason": "同意七问评估，按原文收录 QuasilocalHierarchy。统一控制整个对易空间的相对逼近误差可以排除局域部分相消产生的伪见证。该判据由严格局域层级自然推出，也适用于带指定嵌入的受约束链及没有统一有限作用程的模型，具有独立收录价值。可积标签限于本判据的守恒量意义，不要求热力学完备性。",
+    "decision": "accept"
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAAZY3JpdGVyaW9uLWFkbWlzc2lvbi1odW1hbgAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDQUi4F1wKa6G9R67mOcIhjF3SRJ1bfgiUMD+\nvExuDhE1dHNVzHYY6Iik7mQUrJiIwvaAOauWhr6sf8amAzPdEL\n-----END SSH SIGNATURE-----\n"
+}

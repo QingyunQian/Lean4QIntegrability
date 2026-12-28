@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "9814717cfe0060429431b2774efcc026c92ee6c805871e061bff0de5fd25df26",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3ea-27d1-7291-b38e-f0ba0a6c06f4",
+    "answer": {
+      "reference": "fun (p : Parameters) => let X : Matrix (Fin 3) (Fin 3) ℂ := ((Real.sqrt 2 : ℂ)⁻¹) • !![0, 1, 0; 1, 0, 1; 0, 1, 0]; let Y : Matrix (Fin 3) (Fin 3) ℂ := ((Real.sqrt 2 : ℂ)⁻¹) • !![0, -Complex.I, 0; Complex.I, 0, -Complex.I; 0, Complex.I, 0]; let Z : Matrix (Fin 3) (Fin 3) ℂ := !![1, 0, 0; 0, 0, 0; 0, 0, -1]; let T : Fin 8 → Matrix (Fin 3) (Fin 3) ℂ := ![X, Y, Z, X^2 - Y^2, 3 * Z^2 - 2, X * Y + Y * X, Y * Z + Z * Y, Z * X + X * Z]; let V : Matrix (Fin 3) (Fin 3) ℂ := ∑ a, (p.v a : ℂ) • T a; let B : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ := fun i j => ∑ a, ∑ b, (p.K a b : ℂ) * T a i.1 j.1 * T b i.2 j.2; let G : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ := fun i j => Z i.1 j.1 * (1 : Matrix (Fin 3) (Fin 3) ℂ) i.2 j.2 + (1 : Matrix (Fin 3) (Fin 3) ℂ) i.1 j.1 * Z i.2 j.2; p.K = p.K.transpose ∧ (∃ a b : Fin 8, (3 ≤ a ∨ 3 ≤ b) ∧ p.K a b ≠ 0) ∧ Commute Z V ∧ Commute G B",
+      "sizes": null,
+      "rationale": "Symmetry requires K to equal its transpose. With zero-based indices, ¬L means some nonzero bond coefficient has a row or column index at least 3. Every rotation about z fixes the potential and bond exactly when they commute with their respective generators, Z and Z ⊗ I + I ⊗ Z. The specification says “All rows apply to every allowed size of both boundaries”, so sizes is null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDBnvJLpMFlaS0lF7XaVlFMnO15td8zGIZwaG\nTvKLOS/XYoeXbi/2b0JNm2s0MISmyiaHW3w510b5pkGSXagN8L\n-----END SSH SIGNATURE-----\n"
+}

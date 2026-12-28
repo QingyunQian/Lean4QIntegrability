@@ -1,0 +1,19 @@
+{
+  "models/alternating_pxp": "e3caf198b9b4b3fb7f7a8d74d561dade0cabdb5848d7a5d46cd5387147d2c31e",
+  "models/rydberg_blockade4": "3a85c6d6b201955278eb1362a441afc6a5e4ee891239f2dd968357f5fce143f5",
+  "models/spin_half_nearest_neighbor": "59904d6f97d8b80b3654412b89c39f0c95cc82c9711b78176279ba3efa2ac000",
+  "models/spin_one_nearest_neighbor": "63394668ad4f6a09582f17975ae90e6ef59dd5966780921ed4e5c3edfda8b602",
+  "models/xxz": "a42f5aeb102070862ddfabd4a03f70fad7b9915d0a8bec92a6827a881839a227",
+  "criteria/compressed_local_conserved_quantity_hierarchy": "f610b3a3b0947b46913d5caffaee622ce9e0f5c99c8cf6253c65613b950e8a9b",
+  "criteria/constrained_reshetikhin_condition": "891361a337d2160f82f49cb81fa455e288354780154c70ad9427d64ae7b48037",
+  "criteria/generalized_reshetikhin_condition": "e887a707ef5bc55a732c6796fb826cb9ff15a709acb3cfefd7dca478d81bf9e6",
+  "criteria/hokkyo_nonintegrability": "8d19339d901dfb68b102b6ca94313c3b18db407d0f7f1de7c2fb627ec6d9d343",
+  "criteria/local_conserved_quantity_hierarchy": "8bffd4ff000fd7f7a8996a3ea7861cd63606595196461c2cb453ffc355c64749",
+  "criteria/no_higher_compressed_local_charges": "bff90489fd0dd47b682974162cfdc0063ddff3f647d6e1aac8b6c8ddedc962e0",
+  "criteria/no_higher_local_charges": "8ff7b3e56ad20dc67374f4dd8123cd063ef99c5b9ba36e147a101cfa804571a6",
+  "criteria/parametrized_reshetikhin_condition": "88589dc30d12a5c5deada1f65a18526b3aacfe117ec082117c78b328763969df",
+  "criteria/quasilocal_hierarchy": "532c36b76d85ae88ffda7d2688ca7d9e45e7feb488c23d5efda2f1cb72fd309c",
+  "criteria/regular_two_parameter_r_matrix": "285a0963b3fb728c5abe3c231a1f6fa3b220bd1f31219e4cfbb6b8ffb3aa64cd",
+  "criteria/reshetikhin_condition": "e47470d829f28dd5a67f23dcdda29b00ccd3779d5bd7f6aa364246c4de13f9cd",
+  "criteria/three_local_conserved_quantity": "0d55557a2f3d53a85009918ea93f304b200d716599abb78e3df5c3b5ec0bbd12"
+}

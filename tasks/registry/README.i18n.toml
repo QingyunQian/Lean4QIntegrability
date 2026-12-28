@@ -51,8 +51,16 @@ en = "4e78e18c385b3ae8fb71aec3c05a9ca37977b9c24c11c8edcdaedb1c7f295a5f"
 zh = "5f684c0841146f12c70723f14f27d644096a688f3ab8ff2b9ac10e1fa4578d73"
 
 ["/submit-an-expected-result/before-you-submit"]
-en = "4f73c8bfbf4a7bcec813470af2516fc90d2a87355563b7ec546c2e6e10e7334b"
-zh = "1700d100cb04ed2efe5d7aa21df018f7f9289ba98af908f5259c6ccf32a05f3a"
+en = "ae476dc02038b30a62b9de265d428653ffd9eb13ccbebcf3b7537429f29acc53"
+zh = "4f9e4f45771104c297a5dfd21b09244d83f2e0f56fcf62625fb24979da88639f"
+
+["/submit-an-expected-result/before-you-submit/resolving-conflicts-in-generated-statements"]
+en = "4c85a3a3f8ae14f22680459ea59aaf13e315ac7ea2c6c5f971f6f67ddc74295d"
+zh = "920ff0d90a9a30885afe5f5dba0aaea109962878e16a81f9b556c133d56938f5"
+
+["/submit-an-expected-result/before-you-submit/estimating-replay-work"]
+en = "7981c99cdf49d34f3b27e80b43c8afc02c7f0da65011b3c76451f44f61bfdf4f"
+zh = "88d329983a0b2d056a99fa30772ac6ea7878b488a3270b1d3cfc80e5d62657f7"
 
 ["/submit-an-expected-result/error-messages"]
 en = "df14c5dc4616bdef32005ecbe4482b1dfec6fb7c63d93b4dc5192b5d91fd4d58"

@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "1abe8ce19e886608f494ff94dafd0a42a3a62618d46ce3caef4a4ab5899e2bd8",
+    "prompt_sha256": "049c1f849e5b9ac7be0267a7fd2a06fc63941c442bab0810c1172ff8e5be2066",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3eb-f75c-7591-b717-35dc8a03e7ec",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "rankThree row and SpinOneNearestNeighbor.rankThree",
+          "evidence": "Both require symmetric K, zero entries outside its leading 3×3 block J, and rank J = 3. The parameter v is unrestricted."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, registered_sizes",
+          "evidence": "The specification admits every allowed size of both boundaries, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "rankThree Lean note, rankThree and dipoleBlock definitions",
+          "evidence": "rankThree requires symmetricBilinear p (the stated B) and Matrix.rank (dipoleBlock p) = 3. dipoleBlock selects rows and columns 0, 1, and 2 of K."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAyGSBjEawcsNqRUnc3JFNQdKOmgWYKmALPVw\nHs6kTPdj3/VY1C9BoufzEDh9AW7l3pjOU/Z57+v4GmPmrXNy4F\n-----END SSH SIGNATURE-----\n"
+}

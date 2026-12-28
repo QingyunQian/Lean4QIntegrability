@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "d992b958cfd2636e412059306fd209dac90149d676a3e2332f93d10eec777dea",
+    "prompt_sha256": "a3ea58ba4084e1e8265699fe13ae124763dba43b60d8290672756fd6c14d1901",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3f1-0fc3-77c0-8be0-c722c2932be4",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "hyc6 row and SpinOneNearestNeighbor.hyc6",
+          "evidence": "The kernel proved equivalence to the reference, which gives the row’s nonzero scale, both signs, both excluded x values, exact diagonal exchange matrix, and all eight potential entries. Parameters.mk accepts any real 8×8 matrix and real 8-vector."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, size statement",
+          "evidence": "The specification admits every allowed size of both boundaries, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "hyc6 Lean note, hyc6 and scaledAxial definitions",
+          "evidence": "hyc6 explicitly excludes x = 1/2 and x = -1/2 and passes all six listed expressions to scaledAxial in order. The sixth is 4(1−x²)/9, which scaledAxial multiplies by the scale to obtain p.v 4."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAWt7eW3/G5gx8bzv785jUzgNNZ/26QoYhJoz\nSIxcz8IRxJAbqozOFCfbMY8u9r7fBzZAc5HHlz/UCKOlIty1wG\n-----END SSH SIGNATURE-----\n"
+}

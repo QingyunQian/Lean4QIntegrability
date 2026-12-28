@@ -1,0 +1,10 @@
+namespace ReviewChecks
+
+/-- With a length-dependent prefactor, a range equal to the length suffices. -/
+theorem parityPasses (b : Boundary) : Satisfies (qubits b parity) := by
+  intro n _
+  refine ⟨1/2, by norm_num, by norm_num, n+2, ?_⟩
+  intro L hL large
+  exact ⟨prefactor L, prefactor_pos _, zWitness parity hL hL large (zPrefix_mem le_rfl hL)⟩
+
+end ReviewChecks

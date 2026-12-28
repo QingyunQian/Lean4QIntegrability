@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "be80237a27e0bab3993a495c7ecf7537267d53e1e8898edbf62dacfe129883a9",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3f0-1101-7951-93ce-5527c752de44",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ (lam t : ℝ), lam ≠ 0 ∧ 0 < t ∧ 2 * t * t = 1 ∧ (let a : Fin 8 → ℝ := fun i => if i = 0 then 1 else if i = 3 then t else 0; let b : Fin 8 → ℝ := fun i => if i = 1 then 1 else if i = 5 then -t else 0; ∀ i j : Fin 8, p.K i j = -lam * (a i * a j + b i * b j)) ∧ (∀ i : Fin 8, p.v i = if i = 4 then lam else 0)",
+      "sizes": null,
+      "rationale": "The positive solution of 2t² = 1 is 1/√2. With zero-based indices, a and b are the two listed vectors, and their outer products sum to S_c. The same nonzero lam sets the bond coefficient and the fifth potential entry, with every other potential entry zero. The specification says “All rows apply to every allowed size of both boundaries,” so sizes is null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAW33h8NtFfedV3ke3SJgw1J4H2t7ufi8i4bm\nQ/BlK+lnhDhtS2qkRsp67M36ZwFk9qXxZ5M034aA1J4AsgVpQJ\n-----END SSH SIGNATURE-----\n"
+}

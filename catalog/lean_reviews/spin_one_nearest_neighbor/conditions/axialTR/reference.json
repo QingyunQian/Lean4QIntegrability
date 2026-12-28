@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "ed127dad7512543d91c515b1887bc59e9f5e8b9420b036de07aa059447fe789f",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e8-7fac-7df0-90cb-61c9b9546505",
+    "answer": {
+      "reference": "fun (p : Parameters) => p.K 0 0 = p.K 1 1 ∧ p.K 0 1 = -p.K 1 0 ∧ p.K 7 7 = p.K 6 6 ∧ p.K 7 6 = -p.K 6 7 ∧ p.K 3 3 = p.K 5 5 ∧ p.K 3 5 = -p.K 5 3 ∧ (∀ i j : Fin 8, ¬ (i = j ∨ (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) ∨ (i = 7 ∧ j = 6) ∨ (i = 6 ∧ j = 7) ∨ (i = 3 ∧ j = 5) ∨ (i = 5 ∧ j = 3)) → p.K i j = 0) ∧ (∀ i : Fin 8, i ≠ 4 → p.v i = 0)",
+      "sizes": null,
+      "rationale": "With zero-based indices, the three paired equalities give six scalar equations. Every diagonal entry of K is listed, and only the six listed off-diagonal entries may be nonzero. Only v at index 4 may be nonzero. The field types already ensure that K₃₃, K₅₅ and v₅ are real. sizes is null because “All rows apply to every allowed size of both boundaries.”"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDvNgmRcalYEIlQVrONikof4y0rHD3IWWb7+/\n2dUxIqGhyVAm1b4mAf93jjFhmVYvZXbW3fr20mwqqWy9jUjPIJ\n-----END SSH SIGNATURE-----\n"
+}

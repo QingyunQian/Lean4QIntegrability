@@ -1,0 +1,15 @@
+{
+  "payload": {
+    "item": "criteria/quasilocal_hierarchy",
+    "input_sha256": "b0b6b4fd626cd4822dea98d5b8e2950012aea2c7795537ea1dc3918a4ffaf2e5",
+    "sections_sha256": "6494880ef3c553eda92a787e32d51514c62b1b25778ae578716c5912c41edfb0",
+    "date": "2026-12-26",
+    "web_search_calls": 26,
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "session": "01a2b404-24e7-7610-aa0d-5142cbc5202a",
+    "prompt_sha256": "5f10fcc74433e99949305261a513b8da3e13eef37a38097c05bf04c9dc394f42",
+    "report_sha256": "7f996ed698d8bbe2b08fe410259cf0101dd22d4d2d4bdc39fb1fbf9a667dc983"
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAga8Q9k9uoHTeN6P+GoFSrA/zcMp\n6KH5R60Zc17LfwwxQAAAAaY3JpdGVyaW9uLWFkbWlzc2lvbi1yZXZpZXcAAAAAAAAABnNo\nYTUxMgAAAFMAAAALc3NoLWVkMjU1MTkAAABATYobag/Uie1BYKGkHE94OUtJ7eOsV+Keqt\nXcmveoA6XClawKnPvKcaJ1Hm+Ylkj8857rxVIiwpPUR5PfqUyQBw==\n-----END SSH SIGNATURE-----\n"
+}

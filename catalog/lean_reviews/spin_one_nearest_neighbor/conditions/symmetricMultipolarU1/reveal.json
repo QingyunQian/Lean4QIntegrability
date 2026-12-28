@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "65a6ad845fe0caa26e7f573d1e832315097284842f03031d71971d38887d1806",
+    "prompt_sha256": "c5f6af50ea6153279244551b04c429c12a5287df8802f12351d87dd75cf1e211",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3ea-27d1-7291-b38e-f0ba0a6c06f4",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "Subdomain row symmetricMultipolarU1 and Parameters.mk",
+          "evidence": "The kernel proved equivalence to symmetric K with a nonzero entry outside the dipole block and invariance of both K and v under every z rotation. Parameters.mk accepts all real K and v of the stated dimensions."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, registered_sizes",
+          "evidence": "The specification says “All rows apply to every allowed size of both boundaries.” The registered size set is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for symmetricMultipolarU1, definitions of symmetricMultipolar, u1, rotationFixes and fixesCoefficients",
+          "evidence": "symmetricMultipolar requires symmetric exchange with a quadrupole coupling. For every real angle θ, u1 requires rotationFixes, which uses R = zRotation θ and checks R K Rᵀ = K and R v = v."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBTEBDyXM4Sq5I25cQM2KFwjuAGzpH5EjojpW\ntHs9OySWN1/h43HneHXVkhH8625DSV/dQ+ce2PC7OVWLSGghAB\n-----END SSH SIGNATURE-----\n"
+}

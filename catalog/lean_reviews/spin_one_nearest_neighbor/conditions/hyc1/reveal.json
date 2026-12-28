@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "8325225d7d32736aceed8db4a96b8339e608517f957c3b90aff6c729af291829",
+    "prompt_sha256": "f86abb5f82fbc7b93f59f4617a7dcaa330a875eb6c9d7ef778d915b993b129e0",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3f1-0f98-7001-baff-1a1342b12798",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "SpinOneNearestNeighbor.hyc1, axialExchange, onlyV5",
+          "evidence": "Substituting the row’s scaled coefficients gives K = diag(b,b,a,e/2,c,e/2,d,d). The potential equals λh₀ at Lean index 4 and vanishes elsewhere. The kernel proved equivalence to this reference for every parameter."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification admits every allowed size of both boundaries, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "hyc1, isSign, scaledAxial",
+          "evidence": "hyc1 applies isSign separately to v2, v3 and v4, allowing either +1 or −1 for each. It requires v1 ≠ 0, and scaledAxial uses that same scale for both the exchange coefficients and the free h₀ in p.v 4 = v1 * h₀."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEA032G/9dXGBjcIsD9Yiuwc5GF+LcXc5dJs9K\nFxNu1P7L0da7lgNqdNtCDaAQqv4meBZE4tOa8e7j9pQl0JROAH\n-----END SSH SIGNATURE-----\n"
+}

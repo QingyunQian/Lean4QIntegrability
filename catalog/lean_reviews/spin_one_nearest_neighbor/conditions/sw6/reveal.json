@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "9b030618cf8cf8550c4ef703af2ae9f8a7fce5cd5d9ad60c1a9ed8b93ac644e0",
+    "prompt_sha256": "8fefc4afd2ad754c01d33044c7d70ce75ad8d977f8a22a02860211262eafd85b",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e9-71d7-7661-9a9c-ab17d6db0182",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "sw6 row and SpinOneNearestNeighbor.sw6",
+          "evidence": "The kernel proved equivalence to the reference, which requires K₃₃ ≠ 0, both signed pair equalities, both pairs nonzero, all unlisted K entries zero, and vᵢ = 0 for i ≠ 5. The Parameters constructor accepts every real K and v of the stated dimensions."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, size statement",
+          "evidence": "“All rows apply to every allowed size of both boundaries” agrees with registered_sizes = null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes, sw6 row",
+          "evidence": "Beyond activeDipoles, sw6 requires (K₈₈, K₈₇) ≠ (0, 0), K₅₅ = 0, and (K₄₄, K₄₆) = (0, 0). These are exactly the three quadrupole channel conditions described in the note."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAzU/Kc0q6qPh2MiFR1ykKzPJZeFm9GKHONeg\nPnmOfwvbasOPzJ4ZXx3eOVqLGspZ4FRHq1WunRkxlvPnzz/6IJ\n-----END SSH SIGNATURE-----\n"
+}

@@ -11,12 +11,18 @@ keeps two files beside the Lean source.
    declarations a maintainer accepted and gives the reason.  `--check` fails
    while a declaration that other files can use appears in no approval.
    `--approve` signs the ones that are still missing and appends the record.
+
+A missing approval is nothing that the author of a pull request can supply.  With
+`--awaiting FILE` the check therefore passes while approvals are all that is
+missing and records them in FILE, see tasks/awaiting.py.  A stale snapshot is the
+author's to regenerate and fails as before.
 """
 
 import argparse
 import sys
 from pathlib import Path
 
+from awaiting import entry, record as record_awaiting
 from check_core import PREFIX, ROOT, compare, flat, lean, render_snapshot, snapshot
 from model_review import signatures
 from model_review.evaluate import require, words
@@ -98,6 +104,12 @@ def main():
     parser.add_argument(
         "--key", type=Path, help="with --approve: the maintainer's private signing key"
     )
+    parser.add_argument(
+        "--awaiting",
+        type=Path,
+        help="with --check: when an approval is all that is missing, exit with status 0 "
+        "and append the line awaiting=<JSON> to this file, see tasks/awaiting.py",
+    )
     args = parser.parse_args()
     fresh = current_interface()
     if args.approve:
@@ -126,8 +138,13 @@ def main():
             for name in names:
                 print(f"  {title}: {name}", file=sys.stderr)
     missing = unapproved(fresh, approved())
+    waits = bool(missing) and bool(args.awaiting) and not failed
+    if args.awaiting:
+        record_awaiting(
+            args.awaiting, [entry(name.removeprefix(PREFIX), "approval") for name in missing]
+        )
     if missing:
-        failed = True
+        failed = not waits
         print(
             f"{len(missing)} declaration(s) of Knowledge/ have no maintainer approval:",
             file=sys.stderr,
@@ -140,6 +157,8 @@ def main():
             "See Lean4QIntegrability/Knowledge/README.md.",
             file=sys.stderr,
         )
+    if waits:
+        print("Nothing else is missing, and nothing here is left to the author.")
     return 1 if failed else 0
 
 

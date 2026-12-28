@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "2cc102da5f6d655ebb0f4e1fd02329bb8e84cf43fa6a68d265cc1118e95e397e",
+    "prompt_sha256": "dd1cb74aaa984966bd344194d7efb368302087059e306958e7a3d8fa89b0134c",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3ea-bae9-76f1-b70f-60205f0bdb35",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "SpinOneNearestNeighbor.fullMotzkin",
+          "evidence": "The kernel proved equivalence to the entrywise reference, which uses one nonzero real g for all listed coefficients and sets every unlisted entry of K and v to zero. Parameters carries only K and v."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, size statement",
+          "evidence": "The specification admits every allowed size for both boundaries, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes, fullMotzkin row",
+          "evidence": "For nonzero g, orientedBlocks passes g/4 and g/12 to realBlocks, which places them at the one-based forward entries K₁₈ and K₃₅, respectively."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAyvcyEckPvMcucxOLc7Oynsq8PfVZWjR+aKP\nEvz5w+xjFWBHZDVP7fiyH7fs3vZd4gvuWrPonLvf1q7E2UHRwE\n-----END SSH SIGNATURE-----\n"
+}

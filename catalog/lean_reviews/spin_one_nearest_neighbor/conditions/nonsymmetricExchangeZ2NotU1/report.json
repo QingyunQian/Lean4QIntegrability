@@ -1,0 +1,122 @@
+{
+  "payload": {
+    "format": "lean-condition-v3",
+    "reviewer_model": "gpt-6.2-astra",
+    "target": "spin_one_nearest_neighbor",
+    "condition": "nonsymmetricExchangeZ2NotU1",
+    "declaration": "SpinOneNearestNeighbor.nonsymmetricExchangeZ2NotU1",
+    "policy": {
+      "tasks/catalog_paths.py": "64b085e628278951c3421c785ce9fbd49bbeab0616721694e64a8e53d1388782",
+      "tasks/lean_review/Inspect.lean": "a46114438e56518ff39da06d4477b73242d7bb21290d40383334a83e09f745a3",
+      "tasks/lean_review/checks.py": "1cc8aff024d2c11f37e43bb60e42e10ca0621a4782136a050a64bd6189cc49c9",
+      "tasks/lean_review/condition-reference.md": "43aa08418eea9a2fed98905cd3a1a366707b2c422ba9d1cb8d015a8c3c9a88d9",
+      "tasks/lean_review/condition-reveal.md": "ce5007bae93641b164ab787be7fa8974dd2ad1443bf87943aa3431a3ddec94ce",
+      "tasks/lean_review/conditions.py": "f0c28dc62b8a9a1ae6639a8afc7f2eb72a915413de87c16dbbbed01032094ce5",
+      "tasks/lean_review/evidence.py": "166c03e841e3e62cfc530da22cae410e74b6e2587d56001a2c6c7ecbb39b3c2c",
+      "tasks/lean_review/packet.py": "c8ead5e59ec21ccecb9b9bf8daded138c07e719b09288924eceddf369cda371a",
+      "tasks/lean_review/physical.py": "11a0633bd7508ded5b2d726c4e8839e4179d5af05eb8c4ab2231b01a0d3c1e42",
+      "tasks/lean_review/pipeline.py": "ec6daa547c19a280664fb90b796065353632b78c57383f3fcb74f2319f119648",
+      "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
+      "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
+      "tasks/lean_review/targets/spin_half/spin_one_nearest_neighbor/conditions/nonsymmetricExchangeZ2NotU1.lean": "009eac4b6523620143c05e30daa0bc34f3d96cb6adafc4c924305cedd3c52e62",
+      "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
+      "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
+      "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
+      "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
+    },
+    "stages": {
+      "reference": "87afb5c138f5e9b8c36e729e4485acd4c9160898ef9015004f10f03892528753",
+      "definition": "a92e1676b15a7d4485a55fe2bdce4e98bc87747047837c2eda60df1084c3f606",
+      "reveal": "2463618adcd76727d29c23c6c7b0437192e193fafb26af0be5c3f42c865966fd"
+    },
+    "result": {
+      "binding": {
+        "sections": {
+          "Hamiltonian": "2152f3a3e0aab1d1c535e8586cbcd2fd4e6a149a8e1277c3d422cdccd2e3ce1a",
+          "Parameters and subdomains": "10d5bf43e2bd9ca9d3c1d3864c7521664d16cc38e0d49c5d64591f072e5b3a0b",
+          "Subdomain": "be99d7b2a243deeefa751b9ec325baca9972335e8cdbf1abc854f1a6ecaff034",
+          "Lean notes": "bf6c5ab25e2660cc9ffb227050cc115bbfdac75357e5864860723f573abb1390"
+        },
+        "catalogs": {
+          "catalog/sites.md": {
+            "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1",
+            "spinOne": "801c9865717ff4345b99f56c8f0c5cf71af97c430d297dbbb5be220e237b5c94"
+          },
+          "catalog/boundaries.md": {
+            "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+          }
+        },
+        "registration": {
+          "id": "SpinOneNearestNeighbor",
+          "module": "Lean4QIntegrability.Models.SpinOneNearestNeighbor.Conditions",
+          "system": "ChainFamily",
+          "condition": "nonsymmetricExchangeZ2NotU1",
+          "sizes": null,
+          "roots": [
+            "Lean4QIntegrability.SpinOneNearestNeighbor.nonsymmetricExchangeZ2NotU1"
+          ]
+        },
+        "fields": {
+          "K": "K",
+          "v": "v"
+        },
+        "constants": {
+          "Lean4QIntegrability.Auxiliary.proof_f5b04a876c687028": "2ffa37498a493a3457b4c11da8df5ff12ca0513075a808c64e29f7aebe19e803",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters": "90e68ef7261fa2d7ab6da4b0badd093fe8904885ef49086d1ebc09076a073001",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.K": "02f690ceb18d455b8d0747cc1c30e70ea59f9f6a56d232e1be92ebbcd724112c",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.mk": "e88564393d04bbe46b95f93707e790431c6f779cb4e96876228855a3e432c9e7",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.Parameters.v": "1dd6c7e70e86627ee057da9dee0a4e97ffe7b2517995ec3ac8d0cab5451f5c6b",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.fixesAngleNotAll": "bbc4dd53cc983e7e2d4dbd6b852e337d4c5d97fa59f45b83906085438c2b99a8",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.fixesCoefficients": "2a8b8068ce3d92c80ac43a1d84040c8f754edfd3f882d43ca7b8bee7b8390266",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.halfTurn": "27e636ba4191cc591d03743314d03154ce16d21ef15e651f194e74fdc18c993e",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.nonsymmetricExchange": "1b82c365208aa245d13ff1adc62337ee60b2b3ea25a01989af9a499b78eeb5a5",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.nonsymmetricExchangeZ2NotU1": "003986ab73e50d933694860dc4c72145c5d50770c63a1817e06b5ca39d0107f0",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.rotationBlocks": "f60db60f47689d2a6c4ed8be67a23c86bbd30b41ff005ac8dd80373c0ac51178",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.rotationFixes": "a5b7d5d29b615f53253f8ac02a7b6113470a08a25cd6cbb0ce14f7b481d92138",
+          "Lean4QIntegrability.SpinOneNearestNeighbor.zRotation": "4f36267642e64c2db6d3398e36511c5c4601be21e219627d85393416329119a8"
+        },
+        "files": {
+          "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+          "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+        }
+      },
+      "kernel": {
+        "reference": "fun (p : Parameters) => let c : ℂ := ((1 / Real.sqrt 2 : ℝ) : ℂ); let X : Matrix (Fin 3) (Fin 3) ℂ := !![0, c, 0; c, 0, c; 0, c, 0]; let Y : Matrix (Fin 3) (Fin 3) ℂ := !![0, -Complex.I * c, 0; Complex.I * c, 0, -Complex.I * c; 0, Complex.I * c, 0]; let Z : Matrix (Fin 3) (Fin 3) ℂ := !![1, 0, 0; 0, 0, 0; 0, 0, -1]; let T : Fin 8 → Matrix (Fin 3) (Fin 3) ℂ := ![X, Y, Z, X^2 - Y^2, 3 * Z^2 - 2 * 1, X * Y + Y * X, Y * Z + Z * Y, Z * X + X * Z]; let V (i j : Fin 3) : ℂ := ∑ a : Fin 8, (p.v a : ℂ) * T a i j; let B (i k j l : Fin 3) : ℂ := ∑ a : Fin 8, ∑ b : Fin 8, (p.K a b : ℂ) * T a i j * T b k l; (∃ a b : Fin 8, p.K a b ≠ p.K b a) ∧ (∀ i j : Fin 3, i.val % 2 ≠ j.val % 2 → V i j = 0) ∧ (∀ i k j l : Fin 3, (i.val + k.val) % 2 ≠ (j.val + l.val) % 2 → B i k j l = 0) ∧ ((∃ i j : Fin 3, i.val ≠ j.val ∧ V i j ≠ 0) ∨ (∃ i k j l : Fin 3, i.val + k.val ≠ j.val + l.val ∧ B i k j l ≠ 0))",
+        "sizes": {
+          "reference": null,
+          "registered": null,
+          "proved": false
+        },
+        "axioms": {
+          "equivalent": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      },
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "nonsymmetricExchangeZ2NotU1 row and Parameters.mk",
+          "evidence": "The kernel-proved reference requires K ≠ Kᵀ, invariance of both K and v under a π rotation about z, and a z rotation that changes at least one of them. Parameters.mk accepts all 72 real coefficients freely."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification says all rows apply to every allowed size of both boundaries. The null registration admits exactly those sizes."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for nonsymmetricExchangeZ2NotU1; fixesAngleNotAll",
+          "evidence": "The predicate requires nonsymmetricExchange and passes halfTurn to fixesAngleNotAll. Its blocks use the sine and cosine values for angles π and 2π. fixesCoefficients checks both RKRᵀ = K and Rv = v, and fixesAngleNotAll requires a real angle where at least one equality fails."
+        }
+      }
+    },
+    "verdict": {
+      "decision": "pass",
+      "findings": []
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECBdoe16/oSO4ZoI5K4YkcYk2XuuGEd9gal0m\nDnasiM4P6y3M6LuNL4VQ9p9VGDwVvcLPhQ4NOi17dlztDALegA\n-----END SSH SIGNATURE-----\n"
+}

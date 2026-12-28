@@ -1,0 +1,48 @@
+{
+  "payload": {
+    "stage": "criterion-probes",
+    "parent": "5a55b389066e81b6910638cca30f521efa8b4dcdff0a5d570cf5e572cc8d3d94",
+    "prompt_sha256": "e251ab7a77c6a0b0e7c53fc74b58239f20dff381a1b41bea02cd0a4d7ffdf473",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b48c-84ce-7ab3-9b27-a290c719210c",
+    "answer": {
+      "case-79": {
+        "situation": "The approximation range is k = 0.",
+        "answer": "The range-zero condition applies. On every qualifying space it requires C ≥ 1.",
+        "reason": "The range-zero local space consists of scalar multiples of I. The best approximant to X is normalizedTrace(X)I, so the minimum squared error is exactly hsSquared(centered(X)). A positive dimension target forces V to contain a nonscalar X. If k instead denotes the dimension target, target zero imposes no requirement."
+      },
+      "case-80": {
+        "situation": "For a fixed target n ≥ 1, every allowed L ≥ B admits a structurally qualifying V_L contained in W_{L,r}, with r independent of L.",
+        "answer": "The property holds for this n. One may take q = 1/2, C = 2^r and threshold B.",
+        "reason": "At range k ≥ r, choose X itself as the approximant. At k < r, choose normalizedTrace(X)I. Its squared error is exactly hsSquared(centered(X)), and Cq^k = 2^(r−k) ≥ 1. The full criterion requires such a conclusion for every positive target n."
+      },
+      "case-81": {
+        "situation": "H_L is scalar on ordinary spin-1/2 rings.",
+        "answer": "The full property holds. For target n and L ≥ n, take V_L = span_ℝ{I_L, Z_0, …, Z_{n−1}}.",
+        "reason": "These n+1 matrices are linearly independent, Hermitian and pairwise commuting. The baseline span of I_L and H_L has dimension one, so V_L supplies exactly n extra dimensions. Every member belongs to W_{L,1}. At range zero the scalar projection attains the bound with C = 1, and at every positive range the error is zero for any fixed 0 < q < 1."
+      },
+      "case-82": {
+        "situation": "H_L = Z_0 and Q_L = H_L + e^(−L)P_L, where P_L = Z^{⊗L}. The proposed witness for n = 1 is span_ℝ{I_L, H_L, Q_L}.",
+        "answer": "The proposed spaces fail the uniform approximation condition, although they meet the structural and dimension conditions.",
+        "reason": "The span contains P_L = e^L(Q_L − H_L). This traceless Pauli string has normalized squared Hilbert–Schmidt norm one and is orthogonal to W_{L,L−1}, since each generating block omits a site carrying a traceless Z. Testing X = P_L at range L−1 therefore requires 1 ≤ Cq^(L−1), which fails for large L. The family itself admits a different witness for n = 1, namely span_ℝ{I_L, Z_0, Z_1}."
+      },
+      "case-83": {
+        "situation": "H_L = P_L on the same rings.",
+        "answer": "The property fails already for n = 1.",
+        "reason": "Every candidate V_L must contain H_L itself. At range L−1 the best squared approximation error for P_L is one, and its centered squared norm is also one. For every C > 0, 0 < q < 1 and threshold B, an allowed L ≥ B can be chosen with Cq^(L−1) < 1. At that L every candidate fails."
+      },
+      "case-84": {
+        "situation": "The physical space is zero at one allowed length, or one-dimensional at arbitrarily large allowed lengths.",
+        "answer": "A zero physical space at even one allowed length defeats applicability. One-dimensional spaces at arbitrarily large allowed lengths defeat the property for n = 1 if the family is applicable.",
+        "reason": "Applicability requires an inhabited physical basis at every allowed length, including lengths below any eventual threshold. A one-dimensional physical Hilbert space has an inhabited basis, but its Hermitian operators form only the real span of I. At each such length the baseline dimension is one and target n = 1 requires dimension at least two. Arbitrarily large such lengths defeat every threshold."
+      },
+      "contrast": {
+        "situation": "Cases 82 and 83 place the same long Pauli string in different roles.",
+        "answer": "In case 82 the string invalidates a proposed witness. In case 83 it invalidates every possible witness.",
+        "reason": "The criterion allows a choice of V_L and tests every member of the chosen space. In case 82, including Q_L puts P_L in that space by real linearity. In case 83, Hamiltonian containment forces P_L into the space regardless of the choice.",
+        "alternative": "With H_L = Z_0, choose span_ℝ{I_L, Z_0, Z_1} for n = 1 and L ≥ 2. It supplies the extra dimension entirely at range one."
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAED8BEwsnbkUyV+b6lL+ZqzjuyL15qKLYJX+yy\n0WUAR0hSbBqEjQjxxF5xn4ucdgCcQimOSQyt3YquTxQ0Ud1nsP\n-----END SSH SIGNATURE-----\n"
+}

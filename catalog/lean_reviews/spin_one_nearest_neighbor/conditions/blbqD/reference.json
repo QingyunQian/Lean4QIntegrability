@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "d6a1b35a9cfb83bdbd40953afef9bf8d6b665e350043ae8518371986496e9a2b",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e6-c396-7d10-98d7-c66472927977",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ x y : ℝ, (∀ i j : Fin 8, p.K i j = (if i = j then (if i < 3 then x else if i = 4 then y / 3 else y) else 0)) ∧ (∀ i : Fin 8, i ≠ 4 → p.v i = 0)",
+      "sizes": null,
+      "rationale": "With zero-based Fin 8 indices, the first three diagonal entries are x, the fifth is y/3, and the other four are y. Every off-diagonal entry vanishes. Only the fifth potential coefficient is unrestricted, including when x = y = 0. The specification says “All rows apply to every allowed size of both boundaries,” so sizes is null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDOIenUR47uAAXVQpKeabzuD4bJSWBP6xo/wz\n+oo3Bdf0/Y+wEl5OhpxDl5VveA2IVGafGLnVHyyKtSgSx8lywI\n-----END SSH SIGNATURE-----\n"
+}

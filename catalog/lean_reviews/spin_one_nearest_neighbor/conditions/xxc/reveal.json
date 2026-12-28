@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "3b43624d9f39a77a0a5593303789d2eeb610f3c3a3650f32962f05b59c258f10",
+    "prompt_sha256": "74eb6c87eb18cb5d13675d2c02b429e6d858f10daf5aaf36b3ec9a75a2b9d599",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3ea-53af-79f2-9b1b-3f7922516931",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "xxc row and SpinOneNearestNeighbor.xxc",
+          "evidence": "For real λ ≠ 0 and real x, diagonal entries 1, 2, 7 and 8 of K equal −λ/2, and K₅₅ = v₅ = −2λx/9. All unlisted entries vanish. The kernel proved equivalence to this entrywise condition."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, registered_sizes",
+          "evidence": "The specification says “All rows apply to every allowed size of both boundaries.” The registered size set is null, so every model chain length is admitted."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "xxc Lean note, SpinOneNearestNeighbor.xxc and diagonalField",
+          "evidence": "The fifth diagonal entry of K is −2λx/9. The call diagonalField 0 (−2λx/9) places its second argument in the fifth entry of v, and xxc explicitly requires λ ≠ 0."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBF9ODbp5XP1HVMnj5gE9vX8IfBdCp32eNSop\nEWEH3NAdld5c7PYTUhhaCwHJ1k/Ox8jYDV70xxZOnm+ZuoTdQF\n-----END SSH SIGNATURE-----\n"
+}

@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "35ddc67c4f4ca1a54aae81ef3bb6db9f3f54b74ea009322bb0cbeedccdec79d4",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3ea-53af-79f2-9b1b-3f7922516931",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ (a x : ℝ), a ≠ 0 ∧ (∀ (i j : Fin 8), p.K i j = (if i = j ∧ (i = 0 ∨ i = 1 ∨ i = 6 ∨ i = 7) then -a / 2 else if i = 4 ∧ j = 4 then -2 * a * x / 9 else 0)) ∧ (∀ (i : Fin 8), p.v i = (if i = 4 then -2 * a * x / 9 else 0))",
+      "sizes": null,
+      "rationale": "The one-based labels 1, 2, 7, 8 correspond to Fin 8 indices 0, 1, 6, 7, and label 5 corresponds to index 4. The shared value at K₅₅ and v₅ may vanish because x is unrestricted. All unlisted entries vanish. The specification says “All rows apply to every allowed size of both boundaries,” so sizes is null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEByjg4ejooZzuQYc/7P4yAUmfgAfHYqQ+bSsM\nBoOzL0UDha9Ksg1hYyB1KEZ4YLgVJFSfEoaxcmcXNt4ORg9eUD\n-----END SSH SIGNATURE-----\n"
+}
