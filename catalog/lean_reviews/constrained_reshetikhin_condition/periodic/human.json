@@ -1,0 +1,33 @@
+{
+  "payload": {
+    "target": "constrained_reshetikhin_condition",
+    "boundary": "periodic",
+    "declaration": "ConstrainedReshetikhinCondition.periodic",
+    "report_sha256": "5488052e549d41c41e03651a11c371cdb27f6f9d048c80eb4ac9a190b33d3b30",
+    "reviewer": "Yupeng Wang（维护者本人裁决，Codex 按授权代签）",
+    "reason": "批准周期判据及报告所绑定的公共单元。阻塞基检查首尾闭合键，包含映射的压缩取合法构型子矩阵，局域空间是全空间局域算符的像。代表密度固定，标量平移可随长度变化。对易子之和先在全空间计算再压缩，高阶性排除同范围的平凡项，修正密度在尾部统一选取。两项共用同一表示，阈值可以不同，符合双语规格。",
+    "units": {
+      "Lean4QIntegrability/Core/Blockade/Basic.lean": "4857dd31584aa1019141bef2acf07b3478d92fbd398941f7a47a18217a4f642f",
+      "Lean4QIntegrability/Core/Blockade/Compression.lean": "3fdc18b50a0c11a1a6ca281ad30fbb9f5a56da087a8e7df48a9e799e9f5b884a",
+      "Lean4QIntegrability/Core/Blockade/Locality.lean": "451994302e8a195963e0839a61f19ef707b8362b9e9e49f472f188a9f7464214",
+      "Lean4QIntegrability/Core/Catalog/Basic.lean": "946b8fefc44e2e81a511afab6869ec2937202e5f921031d9816435d977b7158e",
+      "Lean4QIntegrability/Core/Lattice/Chain.lean": "0a5270382bd6eaa7ee895b37cd307e61677ad4f3948bc5e3d04d42e7dff1d37d",
+      "Lean4QIntegrability/Core/Lattice/Locality.lean": "309900372ed757bc33fbdfa105a73e49ce76c899de340171b7c7154873afba30",
+      "Lean4QIntegrability/Core/Lattice/Operator.lean": "b5470db509591ede149536e5223e3d8527dbb3a1f6538af8d657b38735807499",
+      "Lean4QIntegrability/Core/Physical/Adapters.lean": "ccc5794ff86e627a0303e871de18bdcff9c4eb0cfa0ff00e845ba08721514b4c",
+      "Lean4QIntegrability/Core/Physical/Family.lean": "dd9ec07f108c95070486d2d34999e9be709452b98762c0e5717a07a683b83563",
+      "Lean4QIntegrability/Core/Spin/Pauli.lean": "02375956f945b665268e647dce806ae1d091cfeb9a68032899254a76f8b1002b",
+      "catalog/sites.md#General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1",
+      "catalog/sites.md#spinHalf": "bea137915f978a79294df4f610c9ea9794faf03daa9dd7491948e7107e049abb",
+      "catalog/boundaries.md#General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+      "catalog/boundaries.md#periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc",
+      "catalog/terms.md#General conventions": "e2cf260420e001622b7ab8988c7b435a01928eff7c32251eb64dd5a15cf4e955",
+      "catalog/terms.md#chainFamily": "9bd5919c1ebc95b6675f4fae708ab0d08d8f7045fa11d0b2410e4bf41eafdeac",
+      "catalog/terms.md#localSpace": "4cf0238ab8db8b94ea43d6863846c980f0645dfa6ad8ab694f1da963b32b23f1",
+      "catalog/terms.md#trivialCharge": "da53c727c95b1e854c5b5a0b7a8db5597b8951677432ed5a6ff82aeda1181834",
+      "catalog/terms.md#compressedLocalSpace": "ad7172741edcb476214bdef39201d97d59f6efb16adf4d848c4cc2102711dff3",
+      "catalog/terms.md#densitySum": "81925e882d283f725c725000673ececa50a5fa423eebb3bd93816f45a1ffce54"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAAYbGVhbi1mb3JtYWxpemF0aW9uLWh1bWFuAAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQNmhlETwBKWd1jVLAL60ljXSZ3gG+UHOf7220C\njMUBjpY3E7z031LORtpkeoED7v2kXOsgJGqaeqBooqjLoBywY=\n-----END SSH SIGNATURE-----\n"
+}
