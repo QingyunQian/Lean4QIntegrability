@@ -10,7 +10,7 @@ Criteria are grouped by label. A label records whether the literature calls mode
 
 ### [Hierarchy of commuting compressed local conserved quantities](compressed_local_conserved_quantity_hierarchy.md)
 
-`CompressedLocalConservedQuantityHierarchy` · Awaiting formalization
+`CompressedLocalConservedQuantityHierarchy` · Lean declaration: `periodic` [`CompressedLocalConservedQuantityHierarchy.periodic`](../../Lean4QIntegrability/Criteria/CompressedLocalConservedQuantityHierarchy/Basic.lean)
 
 On a finite-range chain family, test for mutually commuting conserved quantities of strictly increasing exact ranges measured after compression.
 

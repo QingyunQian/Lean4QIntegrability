@@ -10,7 +10,7 @@
 
 ### [对易压缩局域守恒量层级](compressed_local_conserved_quantity_hierarchy.zh.md)
 
-`CompressedLocalConservedQuantityHierarchy` · 待形式化
+`CompressedLocalConservedQuantityHierarchy` · Lean 声明：`periodic` [`CompressedLocalConservedQuantityHierarchy.periodic`](../../Lean4QIntegrability/Criteria/CompressedLocalConservedQuantityHierarchy/Basic.lean)
 
 在有限程链族上，检验是否存在一列彼此对易、压缩后确切范围严格递增的守恒量。
 

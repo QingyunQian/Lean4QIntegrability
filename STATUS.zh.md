@@ -11,7 +11,7 @@
 | 对象 | 已登记 | 表述完整 | 已形式化 | 已有证明 | 已验收 |
 | --- | --- | --- | --- | --- | --- |
 | 模型 | 5 | 5 | 3 |  |  |
-| 判据 | 12 | 12 | 10 |  |  |
+| 判据 | 12 | 12 | 11 |  |  |
 | 预期结果 | 229 | 229 | 229 | 196 | 196 |
 | 模型之间的特化 | 36 | 36 | 36 | 9 | 9 |
 | 判据之间的关系 | 22 | 22 | 19 | 19 | 19 |
@@ -33,7 +33,6 @@
 
 这些判据的自然语言表述已完整，还没有 Lean 表述。写法见[提交判据的 Lean 表述](Lean4QIntegrability/Criteria/README.zh.md)。
 
-- [对易压缩局域守恒量层级](catalog/criteria/compressed_local_conserved_quantity_hierarchy.zh.md)（`CompressedLocalConservedQuantityHierarchy`）
 - [无高阶压缩局域守恒量](catalog/criteria/no_higher_compressed_local_charges.zh.md)（`NoHigherCompressedLocalCharges`）
 
 ### 待形式化的关系
@@ -234,7 +233,7 @@
 
 | 判据 | ID | 各边界的 Lean 声明 |
 | --- | --- | --- |
-| [对易压缩局域守恒量层级](catalog/criteria/compressed_local_conserved_quantity_hierarchy.zh.md) | `CompressedLocalConservedQuantityHierarchy` | 待形式化 |
+| [对易压缩局域守恒量层级](catalog/criteria/compressed_local_conserved_quantity_hierarchy.zh.md) | `CompressedLocalConservedQuantityHierarchy` | `periodic` [`CompressedLocalConservedQuantityHierarchy.periodic`](Lean4QIntegrability/Criteria/CompressedLocalConservedQuantityHierarchy/Basic.lean) |
 | [范围三和四的受限 Reshetikhin 条件](catalog/criteria/constrained_reshetikhin_condition.zh.md) | `ConstrainedReshetikhinCondition` | `periodic` [`ConstrainedReshetikhinCondition.periodic`](Lean4QIntegrability/Criteria/ConstrainedReshetikhinCondition/Basic.lean) |
 | [广义 Reshetikhin 条件](catalog/criteria/generalized_reshetikhin_condition.zh.md) | `GeneralizedReshetikhinCondition` | `periodic` [`GeneralizedReshetikhinCondition.criterion`](Lean4QIntegrability/Criteria/GeneralizedReshetikhinCondition/Basic.lean) |
 | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md) | `LocalConservedQuantityHierarchy` | `periodic` [`LocalConservedQuantityHierarchy.periodic`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean)；`openFree` [`LocalConservedQuantityHierarchy.openFree`](Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean) |
