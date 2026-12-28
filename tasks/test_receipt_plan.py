@@ -320,6 +320,17 @@ class ReceiptPlanTests(unittest.TestCase):
             self.assertIn("Replay wall time excluding the build (longest shard)", core.receipt_summary(combined))
             self.assertFalse(self.summary.exists())
 
+    def test_historical_matches_or_unreadable_records_never_remove_work(self):
+        self.report = Path(self.enterContext(tempfile.TemporaryDirectory())) / "part.json"
+        complete = json.dumps([{"event": "push", "positions": [0, 1], "run": 1}])
+        for value in (complete, "unreadable"):
+            with self.subTest(value=value), mock.patch.dict(os.environ, {"RECEIPT_REUSE": value}):
+                self.replay.reset_mock()
+                part = self.execute("--receipt-shard", "0/1")
+                self.assertCountEqual([c.args[0] for c in self.replay.call_args_list], ["A", "B"])
+                self.assertEqual(sorted(shards.summarize(part)["times"]), ["A", "B"])
+                self.assertNotIn("reused", part)
+
     def test_shard_rejects_failed_replay_and_bad_arguments(self):
         self.replay.return_value = ["proof"]
         report = self.execute("--receipt-shard", "0/1", code=1)

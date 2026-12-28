@@ -517,6 +517,8 @@ jobs:
       - run: python3 -m unittest discover -s tasks -p test_receipt_impact.py
       - run: python3 -m unittest discover -s tasks -p test_receipt_plan.py
       - run: python3 -m unittest discover -s tasks -p test_receipt_shards.py
+      - run: python3 -m unittest discover -s tasks -p test_receipt_inputs.py
+      - run: python3 -m unittest discover -s tasks -p test_receipt_reuse.py
       - run: python3 tasks/check_core.py --check-receipt-metadata
       # The release inventory reads every target, proof and receipt of the real catalog.
       # Run it here so that a kind of target it cannot read fails before a release needs it.
