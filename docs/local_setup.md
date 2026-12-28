@@ -20,7 +20,7 @@ Lean source must compile with zero warnings under `lake build --wfail`, the same
 - Fix warnings in generated statements under `Lean4QIntegrability/Tasks/` by changing the [generator](../tasks/generate.py).
 - Editing a verified proof, even without touching its statement, changes the `proof_sha256` in its verification record. Rerun the verifier and update the corresponding record in `catalog/results/`.
 
-[Proof submission checks](../Lean4QIntegrability/Results/README.md#checks-before-submitting) · [Core checks](../tasks/core/README.md)
+[Where Lean code belongs](../Lean4QIntegrability/README.md) · [Proof submission checks](../Lean4QIntegrability/Results/README.md#checks-before-submitting) · [Core checks](../tasks/core/README.md)
 
 ## Local verification
 

@@ -1,12 +1,12 @@
 # Core 改动检查
 
-`Lean4QIntegrability/Core/` 存放命题的语法（`Model`、`Criterion`、`Claim` 等）以及模型和判据共同引用的定义。这里的一处改动可能改变每条登记命题的含义，所以每次改动都要回答三个问题。[检查脚本](../check_core.py) · [导出命令](Interface.lean)
+按 [Core 收录原则](../../Lean4QIntegrability/README.zh.md#core-收录原则)判断声明的归属。修改 `Lean4QIntegrability/Core/` 后，用以下检查核对影响。[检查脚本](../check_core.py) · [导出命令](Interface.lean)
 
 | 问题 | 命令 | 结果 |
 | --- | --- | --- |
 | 哪些声明的含义变了 | `python3 tasks/check_core.py --check` | 接口快照过期即失败 |
 | 下游是否都重新确认过 | `python3 tasks/check_core.py --check` 和 `--receipts` | 文档引用了不存在的 Lean 名字，或验收记录与重放结果不符，即失败 |
-| Core 里是否只有模型和判据共用的东西 | `python3 tasks/check_core.py --report origin/main` | 报告供[架构审核](../core_review/README.md)使用，维护者签批后才能合并 |
+| 哪些登记的陈述依赖改动的定义 | `python3 tasks/check_core.py --report origin/main` | 报告供[架构审核](../core_review/README.md)使用，维护者签批后才能合并 |
 
 CI 的 `core` 任务在推送到默认分支时可以合并多次推送的验证，在 PR 中只要改动涉及 Lean 源码、`catalog/`、`tasks/`、`verifier/`、工具链或工作流就运行，否则跳过。命令需要仓库锁定的 Lean 和 Python 3.11+，并会先构建本库。
 
@@ -26,7 +26,7 @@ PR 中快照的 diff 就是这次改动的含义清单。新增一行是新增�
 
 ## 下游的确认
 
-**文档中的 Lean 名字。** `--check` 从三份共用目录、模型和判据文档的「Lean correspondence」/「Lean 对照」部分以及 `Lean4QIntegrability/*/README` 中取出行内代码开头的标识符，要求它是一个 Lean 声明或命名空间。带点的名字都检查；不带点的名字只在讲 Lean 对照的部分检查，并且只检查首字母大写、长度至少为 2 的词。模型和判据文档中的名字可以相对于该条目的命名空间书写，也可以相对于它登记的系统类型的命名空间书写：`ChainFamily` 或 `PhysicalChainFamily`，登记中省略 `system` 时为 `ChainFamily`。例如登记为 `PhysicalChainFamily` 的判据可以直接写 `Charges.mono`。只存在于另一个条目或另一种系统类型下的短名仍然不能通过。Core 改名后没有同步的文档会在这里失败。
+**文档中的 Lean 名字。** `--check` 从三份共用目录、模型和判据文档的「Lean correspondence」/「Lean 对照」部分以及 `Lean4QIntegrability/` 及其一级子目录内的 `README.md` 和 `README.zh.md` 中取出行内代码开头的标识符，要求它是一个 Lean 声明或命名空间。带点的名字都检查；不带点的名字只在讲 Lean 对照的部分检查，并且只检查首字母大写、长度至少为 2 的词。模型和判据文档中的名字可以相对于该条目的命名空间书写，也可以相对于它登记的系统类型的命名空间书写：`ChainFamily` 或 `PhysicalChainFamily`，登记中省略 `system` 时为 `ChainFamily`。例如登记为 `PhysicalChainFamily` 的判据可以直接写 `Charges.mono`。只存在于另一个条目或另一种系统类型下的短名仍然不能通过。Core 改名后没有同步的文档会在这里失败。
 
 **安装 Lean 前的预检。** `python3 tasks/check_core.py --check-receipt-metadata` 只需 Python，核对所有验收记录与登记、推论生成器选定的证明、工具链、依赖清单和反例对照。即使没有编辑某条推论的记录，新增前提也可能改变它采用的证明。预检只检查导出摘要的格式，摘要的值仍由 `--receipts` 重放核对。CI 的 `status` 任务执行这项预检。各项轻量检查成功后才启动 Lean，网站预览的上传可以并行进行，合并仍需等预览成功。
 
@@ -50,4 +50,4 @@ python3 tasks/check_core.py --report origin/main
 
 报告有三部分：相对于给定提交新增、删除和改变的声明；含义依赖于被改动定义的登记条目，即各边界的模型、判据、参数域和已生成的命题；Core 中每个定义被多少个登记的模型和判据依赖。依赖关系从登记声明出发沿定义体和陈述计算，定理只计陈述。
 
-最后一张表用于判断一个定义是否应当留在 Core。计数为 0 而标注 `propositions only` 的是命题语法，只被生成的命题引用。计数为 0 且标注 `none` 的定义没有被任何登记的陈述引用，由审核者判断它是为即将登记的条目准备的，还是应当移出 Core。
+最后一张表提供查找使用者的线索。计数为 0 时，`propositions only` 表示只有生成的命题引用了该定义，`none` 表示没有登记的陈述引用它。报告不统计证明体或配套草稿 PR 中的使用。审核者还需查阅具体声明，不能仅凭引用次数决定是否收录。

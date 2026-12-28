@@ -20,7 +20,7 @@ Lean 源码须在 `lake build --wfail` 下零警告通过，CI 执行同一条�
 - `Lean4QIntegrability/Tasks/` 下生成的命题出现警告时，通过修改[生成器](../tasks/generate.py)解决。
 - 修改已验收的证明，即使不改动命题，也会改变验收记录中的 `proof_sha256`，须重新运行验证器并更新 `catalog/results/` 中对应的记录。
 
-[提交证明前的检查](../Lean4QIntegrability/Results/README.zh.md#提交前检查) · [Core 改动检查](../tasks/core/README.md)
+[Lean 源码的组织](../Lean4QIntegrability/README.zh.md) · [提交证明前的检查](../Lean4QIntegrability/Results/README.zh.md#提交前检查) · [Core 改动检查](../tasks/core/README.md)
 
 ## 本地验收
 

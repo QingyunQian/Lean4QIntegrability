@@ -2,6 +2,8 @@
 
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -9,7 +11,7 @@ import unittest
 from pathlib import Path
 
 from core_review.gate import CHOICES, QUESTIONS, parse_report
-from core_review.packet import CORE, LEDGER, LIBRARY
+from core_review.packet import BEGIN, CORE, END, GUIDE, LEDGER, LIBRARY, principles
 from merge_gate import result
 from merge_status import decide, label
 
@@ -47,6 +49,29 @@ def report(advice):
 
 
 class ReportTests(unittest.TestCase):
+    def test_both_source_guides_mark_four_numbered_principles(self):
+        for guide in (GUIDE, GUIDE.with_name("README.md")):
+            with self.subTest(guide=guide):
+                text = principles(guide.read_text(encoding="utf-8"))
+                self.assertEqual(
+                    re.findall(r"^(\d+)\. ", text, re.MULTILINE),
+                    ["1", "2", "3", "4"],
+                )
+
+    def test_ambiguous_or_empty_policy_blocks_are_rejected(self):
+        for lines in (
+            ["text"],
+            [BEGIN, "text"],
+            ["text", END],
+            [END, "text", BEGIN],
+            [BEGIN, " ", END],
+            [BEGIN, BEGIN, "text", END],
+            [BEGIN, "text", END, END],
+            [BEGIN, "text", "## Next section", END],
+        ):
+            with self.subTest(lines=lines), self.assertRaises(ValueError):
+                principles("\n".join(lines))
+
     def test_all_four_recommendations_are_advice(self):
         for choice in CHOICES:
             self.assertEqual(parse_report(report(choice))["recommendation"], choice)
@@ -66,6 +91,8 @@ class ReportTests(unittest.TestCase):
 
 
 class ReviewTests(unittest.TestCase):
+    tool = TOOL
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -108,7 +135,7 @@ class ReviewTests(unittest.TestCase):
 
     def cli(self, *args, fail=False):
         proc = subprocess.run(
-            [sys.executable, TOOL, "--root", self.root, *args],
+            [sys.executable, self.tool, "--root", self.root, *args],
             env=self.env,
             check=False,
             capture_output=True,
@@ -213,6 +240,56 @@ class ReviewTests(unittest.TestCase):
         self.sign(fail=True)
         self.env.pop("LEAN_REVIEW_PUBLIC_KEY")
         self.cli("check", *self.args, "--awaiting", self.work / "out", fail=True)
+
+    def test_only_the_trusted_policy_block_and_audit_prompt_bind_the_review(self):
+        trusted = self.work / "trusted"
+        self.tool = trusted / "tasks" / TOOL.name
+        shutil.copytree(
+            TOOL.parent / "core_review",
+            self.tool.parent / "core_review",
+            ignore=shutil.ignore_patterns("__pycache__"),
+        )
+        shutil.copyfile(TOOL, self.tool)
+        self.env["PYTHONPATH"] = str(TOOL.parent)
+        guide = trusted / "Lean4QIntegrability/README.zh.md"
+        guide.parent.mkdir()
+        block = f"{BEGIN}\n原则甲\n{END}"
+        guide.write_text(f"## 导航\n{block}\n提交说明")
+        self.write(
+            "Lean4QIntegrability/README.zh.md", block.replace("原则甲", "被审分支")
+        )
+        self.prepare()
+        material = self.work / "packet"
+        self.assertIn("原则甲", material.read_text())
+        for excluded in ("被审分支", "提交说明", BEGIN, END):
+            self.assertNotIn(excluded, material.read_text())
+
+        # Editing either guide outside the block preserves the packet and signatures.
+        (trusted / "CONTRIBUTING.zh.md").write_text("投稿入口")
+        guide.write_text(f"## 更名\n{block}\n新的提交说明")
+        self.sign()
+        self.approve()
+        guide.write_text(f"新导航\n{block}\n")
+        self.waiting(None)
+
+        guide.write_text(block.replace("原则甲", "原则乙"))
+        self.waiting("stale")
+        self.sign(fail=True)
+        self.approve(fail=True)
+        self.cli("check")  # Archived decisions retain their original binding.
+        material.write_text(self.cli("packet", *self.args))
+        self.sign()
+        self.waiting("approval")
+        self.approve()
+        self.waiting(None)
+
+        (self.tool.parent / "core_review/audit.md").write_text("更新审核提示词")
+        self.waiting("stale")
+        guide.write_text("缺少策略标记")
+        error = self.cli(
+            "check", *self.args, "--awaiting", self.work / "out", fail=True
+        )
+        self.assertIn("Core 收录原则", error)
 
     def test_tampering_fails_even_on_pr_and_archive_is_append_only(self):
         self.prepare()

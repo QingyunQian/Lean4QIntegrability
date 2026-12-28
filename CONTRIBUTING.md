@@ -43,20 +43,13 @@ Use `--json --lang zh` for Chinese output. You can combine filters. IDs are case
 ## General conventions
 
 <a id="one-lane-for-each-pr"></a>
+<a id="what-belongs-in-core"></a>
 <a id="lean-code-checks"></a>
 
 - Distinguish original work, conjectures and published proofs. Citations are encouraged. When citing, credit the authors, identify the equation, theorem or section and use the [literature library](catalog/references/README.md).
 - For pages and fields in [bilingual scope](docs/i18n/README.md), follow the translation and pairing rules in the same PR.
 - Keep each PR in [one review lane](docs/pull_requests.md#one-lane-for-each-pr). Leave the generated status and overview pages to CI. Preview changes with `python3 tasks/status.py --diff`.
-- Before adding Lean code, check [what belongs in Core](#what-belongs-in-core) and follow the [Lean code checks](docs/local_setup.md#lean-code-checks).
-
-## What belongs in Core
-
-1. **Keep Core small.** Core holds the grammar of propositions, definitions shared by model and criterion specifications, and the basic properties needed to use those interfaces. Name the users and explain why the change belongs here. A companion draft PR can demonstrate a need before its users merge.
-2. **Start from a proof goal.** Submit definitions, lemmas and tools for a particular proof with that proof in `Results/`. Defer tools without a concrete use.
-3. **Share proof tools in one place.** A separate PR for tools shared by many proofs may put them in `Results/` and list the proofs. Maintainers decide whether to collect an independent mathematical result in `Knowledge/`.
-
-For a Core change, describe the need, the users and any change in meaning or compatibility. A maintainer chooses an LLM for an independent [architecture review](tasks/core_review/README.md) outside CI. The six questions are for the reviewer. The recommendation is advisory. A maintainer reads the report and signs a decision with reasons before merging. CI checks both signatures and that they still cover the change.
+- Before adding Lean code, check [where it belongs](Lean4QIntegrability/README.md) and follow the [Lean code checks](docs/local_setup.md#lean-code-checks).
 
 ## Local preflight
 
