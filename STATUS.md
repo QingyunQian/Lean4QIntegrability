@@ -11,7 +11,7 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 | Object | Registered | Fully stated | Formalized | Proved | Verified |
 | --- | --- | --- | --- | --- | --- |
 | Models | 5 | 5 | 4 |  |  |
-| Criteria | 12 | 12 | 11 |  |  |
+| Criteria | 12 | 12 | 12 |  |  |
 | Expected results | 229 | 229 | 229 | 196 | 196 |
 | Model specializations | 36 | 36 | 36 | 9 | 9 |
 | Criterion relations | 22 | 22 | 19 | 19 | 19 |
@@ -27,12 +27,6 @@ Models and criteria are formalized one boundary at a time. A model counts as for
 These models have complete specifications and await Lean declarations. [Submit a Lean model](Lean4QIntegrability/Models/README.md)
 
 - [Alternating imaginary-time PXP chain](catalog/models/alternating_pxp.md) (`AlternatingPXP`)
-
-### Criteria ready for formalization
-
-These criteria have complete specifications and await Lean declarations. [Submit a Lean criterion](Lean4QIntegrability/Criteria/README.md)
-
-- [Absence of compressed local conserved quantities beyond the interaction range](catalog/criteria/no_higher_compressed_local_charges.md) (`NoHigherCompressedLocalCharges`)
 
 ### Relations awaiting formalization
 
@@ -247,7 +241,7 @@ A criterion specifies its scope and condition. Its label records whether the lit
 | Criterion | ID | Lean declaration by boundary |
 | --- | --- | --- |
 | [Hokkyo nonintegrability criterion](catalog/criteria/hokkyo_nonintegrability.md) | `HokkyoNonintegrability` | `periodic` [`HokkyoNonintegrability.criterion`](Lean4QIntegrability/Criteria/HokkyoNonintegrability/Basic.lean) |
-| [Absence of compressed local conserved quantities beyond the interaction range](catalog/criteria/no_higher_compressed_local_charges.md) | `NoHigherCompressedLocalCharges` | Awaiting formalization |
+| [Absence of compressed local conserved quantities beyond the interaction range](catalog/criteria/no_higher_compressed_local_charges.md) | `NoHigherCompressedLocalCharges` | `periodic` [`NoHigherCompressedLocalCharges.periodic`](Lean4QIntegrability/Criteria/NoHigherCompressedLocalCharges/Basic.lean) |
 | [Absence of local conserved quantities beyond the interaction range](catalog/criteria/no_higher_local_charges.md) | `NoHigherLocalCharges` | `periodic` [`NoHigherLocalCharges.periodic`](Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean); `openFree` [`NoHigherLocalCharges.openFree`](Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean) |
 
 ## Expected results

@@ -171,7 +171,7 @@ $$
 
 ### [Absence of compressed local conserved quantities beyond the interaction range](no_higher_compressed_local_charges.md)
 
-`NoHigherCompressedLocalCharges` · Awaiting formalization
+`NoHigherCompressedLocalCharges` · Lean declaration: `periodic` [`NoHigherCompressedLocalCharges.periodic`](../../Lean4QIntegrability/Criteria/NoHigherCompressedLocalCharges/Basic.lean)
 
 For each fixed range bound, test whether all compressed local conserved quantities within that bound admit a representation within the interaction range on sufficiently long chains.
 

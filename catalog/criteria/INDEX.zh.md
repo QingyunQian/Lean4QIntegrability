@@ -171,7 +171,7 @@ $$
 
 ### [无高阶压缩局域守恒量](no_higher_compressed_local_charges.zh.md)
 
-`NoHigherCompressedLocalCharges` · 待形式化
+`NoHigherCompressedLocalCharges` · Lean 声明：`periodic` [`NoHigherCompressedLocalCharges.periodic`](../../Lean4QIntegrability/Criteria/NoHigherCompressedLocalCharges/Basic.lean)
 
 对每个固定的范围上界，检验链长充分大时该上界内的所有压缩局域守恒量是否都能在相互作用范围内表示。
 

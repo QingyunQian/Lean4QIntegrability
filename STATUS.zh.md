@@ -11,7 +11,7 @@
 | 对象 | 已登记 | 表述完整 | 已形式化 | 已有证明 | 已验收 |
 | --- | --- | --- | --- | --- | --- |
 | 模型 | 5 | 5 | 4 |  |  |
-| 判据 | 12 | 12 | 11 |  |  |
+| 判据 | 12 | 12 | 12 |  |  |
 | 预期结果 | 229 | 229 | 229 | 196 | 196 |
 | 模型之间的特化 | 36 | 36 | 36 | 9 | 9 |
 | 判据之间的关系 | 22 | 22 | 19 | 19 | 19 |
@@ -27,12 +27,6 @@
 这些模型的自然语言表述已完整，还没有 Lean 表述。写法见[提交模型的 Lean 表述](Lean4QIntegrability/Models/README.zh.md)。
 
 - [交错虚时 PXP 链](catalog/models/alternating_pxp.zh.md)（`AlternatingPXP`）
-
-### 待形式化的判据
-
-这些判据的自然语言表述已完整，还没有 Lean 表述。写法见[提交判据的 Lean 表述](Lean4QIntegrability/Criteria/README.zh.md)。
-
-- [无高阶压缩局域守恒量](catalog/criteria/no_higher_compressed_local_charges.zh.md)（`NoHigherCompressedLocalCharges`）
 
 ### 待形式化的关系
 
@@ -247,7 +241,7 @@
 | 判据 | ID | 各边界的 Lean 声明 |
 | --- | --- | --- |
 | [Hokkyo 不可积性判据](catalog/criteria/hokkyo_nonintegrability.zh.md) | `HokkyoNonintegrability` | `periodic` [`HokkyoNonintegrability.criterion`](Lean4QIntegrability/Criteria/HokkyoNonintegrability/Basic.lean) |
-| [无高阶压缩局域守恒量](catalog/criteria/no_higher_compressed_local_charges.zh.md) | `NoHigherCompressedLocalCharges` | 待形式化 |
+| [无高阶压缩局域守恒量](catalog/criteria/no_higher_compressed_local_charges.zh.md) | `NoHigherCompressedLocalCharges` | `periodic` [`NoHigherCompressedLocalCharges.periodic`](Lean4QIntegrability/Criteria/NoHigherCompressedLocalCharges/Basic.lean) |
 | [无超出相互作用范围的局域守恒量](catalog/criteria/no_higher_local_charges.zh.md) | `NoHigherLocalCharges` | `periodic` [`NoHigherLocalCharges.periodic`](Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean)；`openFree` [`NoHigherLocalCharges.openFree`](Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean) |
 
 ## 预期结果
