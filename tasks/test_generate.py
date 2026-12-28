@@ -18,7 +18,13 @@ import check_core
 import explain
 import generate
 import relation_baseline
-from catalog_paths import SIZE_RESTRICTION, TARGETS, model_term, selected_proof, size_sets
+from catalog_paths import (
+    SIZE_RESTRICTION,
+    TARGETS,
+    model_term,
+    selected_proof,
+    size_sets,
+)
 from check_core import receipt_context
 from proof_graph import Candidate, select
 from relations import specialization_proposition, transfer
@@ -261,7 +267,7 @@ class SizeSetTests(unittest.TestCase):
             f"Model.Specializes {RESTRICTED} Demo.periodic Demo.staggered Demo.generic id",
         )
         self.assertIn(SIZE_RESTRICTION, imports)
-        files, index, rows = generate.relations(self.root)
+        files, _, _ = generate.relations(self.root)
         ((_, text),) = files.items()
         self.assertIn(f"public import {SIZE_RESTRICTION}\n", text)
         self.assertIn("  " + proposition + "\n", text)
@@ -804,6 +810,34 @@ class ScopeTrialTests(unittest.TestCase):
                 self.assertIsNone(path["receipts"][name])
                 self.record(name)
 
+    def test_explain_specialization_with_and_without_a_registered_proof(self):
+        self.register(SPECIALIZATION)
+        target = "Demo_periodic_staggered_specializes_Demo_generic"
+        report = explain.Survey(self.root).explain(target)
+        self.assertEqual(report["category"], "specialization")
+        self.assertEqual((report["condition"], report["general_condition"]), ("staggered", "generic"))
+        self.assertIsNone(report["expectation"])
+        self.assertIsNone(report["current_proof"])
+        self.assertEqual(report["candidates"], [])
+        self.prove(target)
+        report = explain.Survey(self.root).explain(target)
+        self.assertEqual(report["current_proof"]["term"], f"P.{target}")
+        self.assertEqual(report["statement"], generate.targets(self.root)[target]["statement"])
+
+    def test_explain_relation_and_whole_show_the_selected_proof(self):
+        self.model.write_text('whole = "all"\n' + self.model.read_text())
+        self.relation("AB", "implies", "A", "B")
+        self.prove("AB_periodic")
+        survey = explain.Survey(self.root)
+        relation = survey.explain("AB_periodic")
+        self.assertEqual((relation["category"], relation["kind"]), ("relation", "implies"))
+        self.assertEqual(relation["current_proof"]["term"], "P.AB_periodic")
+        whole = "Demo_whole_all"
+        self.assertEqual(survey.explain(whole)["current_proof"]["term"], generate.WHOLE_PROOF)
+        self.prove(whole)
+        report = explain.Survey(self.root).explain(whole)
+        self.assertEqual(report["current_proof"]["term"], f"P.{whole}")
+
     def test_json_is_read_only_and_a_receipt_or_expectation_cannot_supply_a_proof(self):
         source, goal = "Demo_A_periodic_generic", "custom"
         self.register(self.result("A"), self.result("B") + 'verification_target = "custom"\n')
@@ -824,6 +858,9 @@ class ScopeTrialTests(unittest.TestCase):
         self.assertEqual(before, files())
         report = json.loads(output.getvalue())
         self.assertEqual(report["current_proof"]["term"], "P.custom")
+        target = generate.targets(self.root)[goal]
+        self.assertEqual(report["module"], target["module"])
+        self.assertEqual(report["statement"], target["statement"])
         [path] = report["candidates"]
         self.assertFalse(path["complete"])
         self.assertEqual(path["gaps"], [{"proof": source}])

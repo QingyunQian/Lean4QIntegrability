@@ -42,6 +42,7 @@ import io
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -606,7 +607,20 @@ def proof_import_problems(root, generated):
             )
 
 
+def receipt_command(target):
+    """Command to run after checking the target's proof registration."""
+    return shlex.join([
+        "python3", "verifier/check.py", target, "--self-test",
+        "--receipt", f"{RESULTS}{target}.json",
+    ])
+
+
 def receipt_metadata_problems(generated=None):
+    for _, _, message in receipt_issues(generated):
+        yield message
+
+
+def receipt_issues(generated=None):
     """Check every receipt against the current proof choice without running Lean.
 
     As in verifier/check.py, a registered proof takes precedence over a composed
@@ -618,19 +632,19 @@ def receipt_metadata_problems(generated=None):
         generated = generated_targets()
     common = receipt_context(ROOT)
     for name in orphan_receipts(targets, results, generated):
-        yield f"{RESULTS}{name}.json: no registered or composed proof"
+        yield name, "orphan", f"{RESULTS}{name}.json: no registered or composed proof"
     for name in proofs(targets, generated):
         path = f"{RESULTS}{name}.json"
         try:
             stored = json.loads((ROOT / path).read_text())
         except FileNotFoundError:
-            yield f"{path}: missing receipt"
+            yield name, "missing", f"{path}: missing receipt"
             continue
         except (OSError, ValueError) as error:
-            yield f"{path}: unreadable receipt ({error})"
+            yield name, "unreadable", f"{path}: unreadable receipt ({error})"
             continue
         if not isinstance(stored, dict):
-            yield f"{path}: expected a JSON object"
+            yield name, "invalid", f"{path}: expected a JSON object"
             continue
         registration = targets.get(name, {})
         entry = generated.get(name, {})
@@ -640,11 +654,11 @@ def receipt_metadata_problems(generated=None):
         else:
             source = f"{TARGETS}{name}.toml"
         if not choice["proof_module"]:
-            yield f"{source}: missing proof_module"
+            yield name, "registration", f"{source}: missing proof_module"
             continue
         fields = receipt_mismatches(stored, expected_receipt(common, name, entry, choice, stored))
         if fields:
-            yield f"{path}: check {', '.join(fields)} ({source})"
+            yield name, "mismatch", f"{path}: check {', '.join(fields)} ({source})"
 
 
 def imported(modules, root=None):
@@ -856,7 +870,7 @@ def check_receipts(base, jobs=None, *, plan_only=False, record=None, draft=False
             if reasons.get(name, {}).get("derived"):
                 print(
                     f"Derived proof for {name} changed; check or renew its receipt if stale:\n"
-                    f"  python3 verifier/check.py {name} --self-test --receipt {RESULTS}{name}.json",
+                    f"  {receipt_command(name)}",
                     file=sys.stderr,
                 )
         return stale, orphans
@@ -1214,7 +1228,7 @@ def main():
             print(*problems, sep="\n", file=sys.stderr)
             print(
                 "Check the registrations and renew stale receipts with "
-                f"python3 verifier/check.py TARGET --self-test --receipt {RESULTS}TARGET.json",
+                + receipt_command("TARGET"),
                 file=sys.stderr,
             )
             return 1
@@ -1239,7 +1253,7 @@ def main():
         for target, keys in stale:
             print(
                 f"Receipt for {target} must be renewed: {', '.join(keys)}\n"
-                f"  python3 verifier/check.py {target} --self-test --receipt {RESULTS}{target}.json",
+                f"  {receipt_command(target)}",
                 file=sys.stderr,
             )
         for target in orphans:

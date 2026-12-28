@@ -207,6 +207,18 @@ class Survey:
     def explain(self, target):
         entry = self.index.get(target, {})
         choices = self.choices.get(target, ())
+        # These propositions supply premises for result proofs. They don't have
+        # a holds/fails expectation or candidate result paths of their own.
+        if "kind" in entry:
+            proof = self.selected.get(target)
+            return {
+                **{k: v for k, v in entry.items() if k not in ("proof", "proof_modules")},
+                "category": "relation" if "relation" in entry else entry["kind"],
+                "assessment": "Proof selection only. Verification requires replay.",
+                "expectation": None,
+                "current_proof": self._evidence(proof) if proof else None,
+                "candidates": [],
+            }
         if "expectation" in entry:
             region, criterion = Region.of(entry, self.models), entry["criterion"]
             category = "registered" if target in self.registered else "corollary"
@@ -214,7 +226,10 @@ class Survey:
             region, criterion = choices[0].region, choices[0].criterion
             category = "draft" if target in self.drafts else "unstated"
         else:
-            raise ValueError(f"unknown result target {target}")
+            raise ValueError(
+                f"unknown result target {target}. Find the target ID in "
+                "python3 tasks/generate.py --list or check STATUS.md for missing declarations."
+            )
 
         # Can each alternative stand on its own, even after removing the
         # original proof? Forbid reuse of the goal at *any* depth.
@@ -235,6 +250,8 @@ class Survey:
                 "receipt metadata. Export digests require replay."
             ),
             "category": category,
+            "statement": entry.get("statement"),
+            "module": entry.get("module"),
             **asdict(region),
             "criterion": criterion,
             "expectation": entry.get("expectation")
@@ -258,7 +275,14 @@ def main():
     if args.json:
         print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
-        print(f"{args.target} ({report['category']}, {report['expectation']})")
+        label = report["category"]
+        if report["expectation"]:
+            label += f", {report['expectation']}"
+        print(f"{args.target} ({label})")
+        if report["statement"]:
+            print(f"Statement: {report['statement']} in {report['module']}")
+            proof = report["current_proof"]
+            print("Proof:", proof["term"] if proof else "none registered or composed")
         print(report["assessment"])
         for path in report["candidates"]:
             print(path["rule"], path["direction"], *path["premises"], "=>", path["expectation"])

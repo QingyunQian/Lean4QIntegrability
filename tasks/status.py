@@ -41,8 +41,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-import tomllib
+import generate
 import references
+import tomllib
 from catalog_markdown import (
     CODE,
     RULE,
@@ -65,7 +66,6 @@ from catalog_paths import (
     specs,
 )
 from check_i18n import registry_fields
-import generate
 from expected_results import (
     EVIDENCE,
     RegistryError,
@@ -1789,6 +1789,65 @@ def diff(path, body):
     )
 
 
+def query(state, *, model=None, criterion=None, stage=None, boundary=None, condition=None):
+    """Return compact catalog and target rows with the same stages as the status pages."""
+    for group, name in (("models", model), ("criteria", criterion)):
+        ids = [entry["id"] for entry in state[group]]
+        if name is not None and name not in ids:
+            near = difflib.get_close_matches(name, ids, n=3)
+            raise ValueError(
+                f"Unknown ID {name!r} in {group}. See catalog/{group}/INDEX.md."
+                + (f" Similar: {', '.join(near)}" if near else "")
+            )
+
+    def matches(group, row):
+        # Conditional routes and alternative routes to a claim have no stage
+        # of their own. explain.py lists those separately under the target.
+        if not row.get("stage") or (stage and row["stage"] != stage):
+            return False
+        if group in ("models", "criteria"):
+            if boundary or condition:
+                return False
+            if group == "models":
+                return not criterion and (not model or row["id"] == model)
+            return not model and (not criterion or row["id"] == criterion)
+        if boundary and row.get("boundary") != boundary:
+            return False
+        if (
+            criterion
+            and row.get("criterion") != criterion
+            and criterion not in row.get("criteria", [])
+        ):
+            return False
+        if not (model or condition):
+            return True
+        # A model and condition must match the same end of a specialization.
+        # Criterion relations can instead restrict their domain to a model.
+        ends = [(row.get("model"), row.get("condition"))]
+        if row.get("general_model"):
+            ends.append((row["general_model"], row["general_condition"]))
+        scope = row.get("domain")
+        if isinstance(scope, dict):
+            ends.append((scope.get("model"), scope.get("condition")))
+        return any((not model or m == model) and (not condition or c == condition) for m, c in ends)
+
+    def compact(row):
+        fields = (
+            "id", "title", "spec", "waiting", "target", "stage", "kind", "model", "condition",
+            "general_model", "general_condition", "criterion", "criteria", "relation", "boundary",
+            "expectation", "registry", "document", "blockers", "gaps",
+        )
+        result = {k: row[k] for k in fields if k in row and row[k] not in (None, [], "")}
+        if isinstance(row.get("domain"), dict):
+            result["domain"] = row["domain"]
+        return result
+
+    return {
+        group: [compact(row) for row in state[group] if matches(group, row)]
+        for group in ("models", "criteria", "claims", "relations", "wholes", "derived")
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     mode = parser.add_mutually_exclusive_group()
@@ -1816,10 +1875,30 @@ def main():
         choices=("en", "zh"),
         help="select one language (JSON defaults to English)",
     )
+    filters = parser.add_argument_group("compact JSON query (exact IDs, combined with AND)")
+    filters.add_argument("--model", help="Model ID, including either side of a specialization")
+    filters.add_argument("--criterion", help="Criterion ID, including relations that mention it")
+    filters.add_argument(
+        "--stage", choices=(*NEEDS, "formalized", "draft", "waiting", "stated", "proved", "verified")
+    )
+    filters.add_argument("--boundary", help="Boundary ID of a target")
+    filters.add_argument("--condition", help="Parameter subdomain ID of a target")
     args = parser.parse_args()
+    selection = {
+        k: getattr(args, k)
+        for k in ("model", "criterion", "stage", "boundary", "condition")
+        if getattr(args, k) is not None
+    }
+    if selection and (not args.json or args.diff or args.base):
+        parser.error("Use query filters with --json and without --diff or --base.")
+    if any(not value.strip() for value in selection.values()):
+        parser.error("A filter needs a nonempty ID.")
     try:
         if args.json:
-            print(json.dumps(collect(args.lang or "en"), ensure_ascii=False, indent=2))
+            data = collect(args.lang or "en")
+            if selection:
+                data = query(data, **selection)
+            print(json.dumps(data, ensure_ascii=False, indent=None if selection else 2))
             return
         outputs = {
             path: body

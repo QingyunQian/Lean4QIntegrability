@@ -453,6 +453,21 @@ class RepositoryTests(unittest.TestCase):
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "change")
 
+    def test_worktree_includes_all_edits_without_touching_the_index(self):
+        self.write("catalog/models/xxz.md", "# Changed model\n")
+        self.git("add", "catalog/models/xxz.md")
+        self.write("catalog/models/xxz.toml", 'id = "New"\n')
+        self.write("verifier/targets/new name.toml", 'proof = "P"\n')
+        self.write("tasks/new.py", "")
+        before = check_pr.git("status", "--porcelain", root=self.root)
+        changes = check_pr.changed("HEAD", self.root, worktree=True)
+        self.assertCountEqual(changes, [
+            ("M", "catalog/models/xxz.md"), ("M", "catalog/models/xxz.toml"),
+            ("A", "verifier/targets/new name.toml"), ("A", "tasks/new.py"),
+        ])
+        self.assertEqual(check_pr.changed("HEAD", self.root), [])
+        self.assertEqual(check_pr.git("status", "--porcelain", root=self.root), before)
+
     @staticmethod
     def task(criterion, condition, expectation="holds"):
         return (
