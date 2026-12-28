@@ -27,8 +27,6 @@ from collections import defaultdict
 from itertools import groupby
 from pathlib import Path
 
-import tomllib
-
 import check_core
 import check_criteria
 import check_i18n
@@ -37,6 +35,7 @@ import check_references
 import check_relations
 import generate
 import status
+import tomllib
 import trusted_keys
 from expected_results import RegistryError, long_summaries, registry_files
 
@@ -163,7 +162,7 @@ def resolve_generated_conflicts():
 
 def prepare_registration(write):
     """Run the checks that must pass before reporting outstanding review and verification."""
-    stale = "已过期，去掉 --check 重新运行即可更新"
+    stale = "已过期，核对登记后运行 python3 tasks/prepare.py 更新"
 
     # 1. The registry itself.  Nothing derived from it is touched while it is wrong.
     try:

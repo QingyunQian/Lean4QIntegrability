@@ -548,6 +548,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           python3 tasks/status.py --check --base "$base"
       - run: python3 -m unittest discover -s tasks -p test_criteria.py
+      - run: python3 -m unittest discover -s tasks -p test_preflight.py
       - run: python3 -m unittest discover -s tasks -p test_trusted_keys.py
   results-site:
     if: *check-content

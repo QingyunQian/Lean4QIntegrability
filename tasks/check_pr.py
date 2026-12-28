@@ -336,11 +336,20 @@ def git(*arguments, root=ROOT):
     ).stdout
 
 
-def changed(base, root=ROOT):
-    """[(status, path)] for every file that differs from the base commit."""
-    lines = git("diff", "--name-status", "--no-renames", "-z", base, "HEAD", root=root)
+def changed(base, root=ROOT, *, worktree=False):
+    """Changes since base. Local preflight includes uncommitted and new files."""
+    end = [] if worktree else ["HEAD"]
+    lines = git("diff", "--name-status", "--no-renames", "-z", base, *end, "--", root=root)
     parts = lines.split("\0")
-    return list(zip(parts[0::2], parts[1::2], strict=False))
+    rows = list(zip(parts[0::2], parts[1::2], strict=False))
+    if worktree:
+        # A staged deletion may have been recreated as an untracked file.
+        tracked = {path: kind for kind, path in rows}
+        for path in git("ls-files", "--others", "--exclude-standard", "-z", root=root).split("\0"):
+            if path:
+                tracked[path] = "M" if path in tracked else "A"
+        return [(status, path) for path, status in tracked.items()]
+    return rows
 
 
 def tables(text, *keys):
@@ -490,19 +499,27 @@ def read_facts(changes, base, root=ROOT):
     }
 
 
-def check(
-    title, body, labels, changes, facts, is_file=lambda path: (ROOT / path).is_file()
-):
-    """[(level, message)] for a pull request, where level is `error` or `warning`."""
-    found = lanes(changes, is_file)
+def assess(found, facts, labels, *, title=None, body=None):
+    """Apply the PR rules, omitting only the fields a local draft hasn't supplied."""
     lane, notes = lane_problems(found, labels)
     # A lane exception permits any one of the affected lanes to be primary.
     options = set()
     for affected in found or [None]:
         options.update(title_types(affected, facts))
-    notes += [("error", line) for line in title_problems(title, options, facts)]
-    notes += [("error", line) for line in body_problems(body)]
+    if title is not None:
+        notes += [("error", line) for line in title_problems(title, options, facts)]
+    if body is not None:
+        notes += [("error", line) for line in body_problems(body)]
     notes += [("warning", line) for line in size_remarks(found, facts)]
+    return lane, options, notes
+
+
+def check(
+    title, body, labels, changes, facts, is_file=lambda path: (ROOT / path).is_file()
+):
+    """[(level, message)] for a pull request, where level is `error` or `warning`."""
+    found = lanes(changes, is_file)
+    lane, _, notes = assess(found, facts, labels, title=title or "", body=body or "")
     return lane, notes
 
 
