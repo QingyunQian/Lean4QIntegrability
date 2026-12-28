@@ -24,7 +24,7 @@ $$
 
 ### [范围三和四的受限 Reshetikhin 条件](constrained_reshetikhin_condition.zh.md)
 
-`ConstrainedReshetikhinCondition` · 待形式化
+`ConstrainedReshetikhinCondition` · Lean 声明：`periodic` [`ConstrainedReshetikhinCondition.periodic`](../../Lean4QIntegrability/Criteria/ConstrainedReshetikhinCondition/Basic.lean)
 
 在周期 Rydberg 阻塞链上，检验哈密顿量密度的对易子之和能否加上修正项，成为范围严格更大的守恒量。
 
