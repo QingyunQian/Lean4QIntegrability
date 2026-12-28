@@ -1,0 +1,16 @@
+{
+  "constrained_reshetikhin_condition/periodic": {
+    "mutations": {
+      "f4f0855334a098c7c57dad840abfb2af77ee1df33fecd998d37b7a8a18b3a871": "threshold",
+      "aad46be73f08e40ca2d16673695bcb0e634c26173be64c470c7a696aba2e7b4c": "per_length",
+      "9c008f7dc240557f31e4a2b0a4b3d9a0e0f74930f4c3b8b74131097c4c24732c": "move_unbounded"
+    },
+    "candidate": {
+      "sha256": "83e5dfc8f7230a4c0588df819b640621f644489c159c3ba773a17fd4697827b2",
+      "theorems": [
+        "twoOutside",
+        "twoPasses"
+      ]
+    }
+  }
+}

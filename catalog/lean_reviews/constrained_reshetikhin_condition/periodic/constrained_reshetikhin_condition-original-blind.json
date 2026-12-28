@@ -1,0 +1,453 @@
+{
+  "payload": {
+    "stage": "constrained_reshetikhin_condition-original-blind",
+    "parent": "c16f2df55275c63c1764deb3a40c2a15b5f3843158cb196f158a739932031f97",
+    "prompt_sha256": "47bbf12e00c9b3b9371ae9568d51f72cc48b1f83c416dc2f4da23f25596e1bea",
+    "model": "gpt-6.2-astra",
+    "session": "01a29ee0-a9a3-7b90-b17d-cd7103f9db3e",
+    "answer": {
+      "applicable": {
+        "op": "given",
+        "name": "H",
+        "domain": "PhysicalChainFamily(periodic)",
+        "depends": [],
+        "body": {
+          "op": "exists",
+          "name": "B",
+          "domain": "BlockadeFamily(periodic)",
+          "depends": [
+            "H"
+          ],
+          "body": {
+            "op": "and",
+            "args": [
+              {
+                "op": "atom",
+                "text": "@H = toPhysical(@B)"
+              },
+              {
+                "op": "forall",
+                "name": "m",
+                "domain": "ℕ",
+                "depends": [],
+                "body": {
+                  "op": "exists",
+                  "name": "n",
+                  "domain": "sizes(@B)",
+                  "depends": [
+                    "B",
+                    "m"
+                  ],
+                  "body": {
+                    "op": "atom",
+                    "text": "@m ≤ @n"
+                  }
+                }
+              },
+              {
+                "op": "forall",
+                "name": "n",
+                "domain": "sizes(@B)",
+                "depends": [
+                  "B"
+                ],
+                "body": {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "atom",
+                      "text": "IsHermitian(hamiltonian(@B,@n))"
+                    },
+                    {
+                      "op": "atom",
+                      "text": "hamiltonian(@B,@n) ∈ localSpace(periodic,@n,4)"
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "exists",
+                "name": "r",
+                "domain": "{3,4}",
+                "depends": [
+                  "B"
+                ],
+                "body": {
+                  "op": "exists",
+                  "name": "h",
+                  "domain": "D9(@r)",
+                  "depends": [
+                    "B",
+                    "r"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "or",
+                        "args": [
+                          {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@r = 3"
+                              },
+                              {
+                                "op": "exists",
+                                "name": "a",
+                                "domain": "ℝ³",
+                                "depends": [
+                                  "h"
+                                ],
+                                "body": {
+                                  "op": "and",
+                                  "args": [
+                                    {
+                                      "op": "atom",
+                                      "text": "@a[2] ≠ 0 (one-based indexing)"
+                                    },
+                                    {
+                                      "op": "atom",
+                                      "text": "@h = D24(@a[1],@a[2],@a[3])"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@r = 4"
+                              },
+                              {
+                                "op": "exists",
+                                "name": "a",
+                                "domain": "ℝ⁶",
+                                "depends": [
+                                  "h"
+                                ],
+                                "body": {
+                                  "op": "and",
+                                  "args": [
+                                    {
+                                      "op": "atom",
+                                      "text": "(@a[2],@a[5],@a[6]) ≠ (0,0,0) (one-based indexing)"
+                                    },
+                                    {
+                                      "op": "atom",
+                                      "text": "@h = D19(@a[1],@a[2],@a[3],@a[4],@a[5],@a[6])"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "op": "forall",
+                        "name": "n",
+                        "domain": "sizes(@B) ∩ [2*@r,∞)",
+                        "depends": [
+                          "B",
+                          "r"
+                        ],
+                        "body": {
+                          "op": "and",
+                          "args": [
+                            {
+                              "op": "exists",
+                              "name": "c",
+                              "domain": "ℝ",
+                              "depends": [
+                                "B",
+                                "h",
+                                "n"
+                              ],
+                              "body": {
+                                "op": "atom",
+                                "text": "hamiltonian(@B,@n) − D18(size=@n,@h) = @c • I"
+                              }
+                            },
+                            {
+                              "op": "not",
+                              "args": [
+                                {
+                                  "op": "exists",
+                                  "name": "x",
+                                  "domain": "D17(@r−1) (inferred D14 comparison width)",
+                                  "depends": [
+                                    "r",
+                                    "B",
+                                    "n"
+                                  ],
+                                  "body": {
+                                    "op": "atom",
+                                    "text": "D18(size=@n,@x) = hamiltonian(@B,@n)"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "property": {
+        "op": "given",
+        "name": "H",
+        "domain": "PhysicalChainFamily(periodic)",
+        "depends": [],
+        "body": {
+          "op": "exists",
+          "name": "B",
+          "domain": "BlockadeFamily(periodic)",
+          "depends": [
+            "H"
+          ],
+          "body": {
+            "op": "and",
+            "args": [
+              {
+                "op": "atom",
+                "text": "@H = toPhysical(@B)"
+              },
+              {
+                "op": "exists",
+                "name": "r",
+                "domain": "{3,4}",
+                "depends": [
+                  "B"
+                ],
+                "body": {
+                  "op": "exists",
+                  "name": "h",
+                  "domain": "D9(@r)",
+                  "depends": [
+                    "B",
+                    "r"
+                  ],
+                  "body": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "or",
+                        "args": [
+                          {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@r = 3"
+                              },
+                              {
+                                "op": "exists",
+                                "name": "a",
+                                "domain": "ℝ³",
+                                "depends": [
+                                  "h"
+                                ],
+                                "body": {
+                                  "op": "and",
+                                  "args": [
+                                    {
+                                      "op": "atom",
+                                      "text": "@a[2] ≠ 0 (one-based indexing)"
+                                    },
+                                    {
+                                      "op": "atom",
+                                      "text": "@h = D24(@a[1],@a[2],@a[3])"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "op": "and",
+                            "args": [
+                              {
+                                "op": "atom",
+                                "text": "@r = 4"
+                              },
+                              {
+                                "op": "exists",
+                                "name": "a",
+                                "domain": "ℝ⁶",
+                                "depends": [
+                                  "h"
+                                ],
+                                "body": {
+                                  "op": "and",
+                                  "args": [
+                                    {
+                                      "op": "atom",
+                                      "text": "(@a[2],@a[5],@a[6]) ≠ (0,0,0) (one-based indexing)"
+                                    },
+                                    {
+                                      "op": "atom",
+                                      "text": "@h = D19(@a[1],@a[2],@a[3],@a[4],@a[5],@a[6])"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "op": "forall",
+                        "name": "n",
+                        "domain": "sizes(@B) ∩ [2*@r,∞)",
+                        "depends": [
+                          "B",
+                          "r"
+                        ],
+                        "body": {
+                          "op": "and",
+                          "args": [
+                            {
+                              "op": "exists",
+                              "name": "c",
+                              "domain": "ℝ",
+                              "depends": [
+                                "B",
+                                "h",
+                                "n"
+                              ],
+                              "body": {
+                                "op": "atom",
+                                "text": "hamiltonian(@B,@n) − D18(size=@n,@h) = @c • I"
+                              }
+                            },
+                            {
+                              "op": "not",
+                              "args": [
+                                {
+                                  "op": "exists",
+                                  "name": "x",
+                                  "domain": "D17(@r−1) (inferred D14 comparison width)",
+                                  "depends": [
+                                    "r",
+                                    "B",
+                                    "n"
+                                  ],
+                                  "body": {
+                                    "op": "atom",
+                                    "text": "D18(size=@n,@x) = hamiltonian(@B,@n)"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "op": "exists",
+                        "name": "N",
+                        "domain": "ℕ ∩ [2*@r,∞)",
+                        "depends": [
+                          "B",
+                          "r",
+                          "h"
+                        ],
+                        "body": {
+                          "op": "forall",
+                          "name": "n",
+                          "domain": "sizes(@B) ∩ [@N,∞)",
+                          "depends": [
+                            "B",
+                            "N"
+                          ],
+                          "body": {
+                            "op": "not",
+                            "args": [
+                              {
+                                "op": "exists",
+                                "name": "x",
+                                "domain": "D17(@r) (inferred D11 comparison width)",
+                                "depends": [
+                                  "r",
+                                  "h",
+                                  "n"
+                                ],
+                                "body": {
+                                  "op": "atom",
+                                  "text": "D18(size=@n,@x) = D16(size=@n,@h)"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "op": "exists",
+                        "name": "q",
+                        "domain": "D17(@r) = span_ℂ(D20(@r))",
+                        "depends": [
+                          "B",
+                          "r",
+                          "h"
+                        ],
+                        "body": {
+                          "op": "exists",
+                          "name": "M",
+                          "domain": "ℕ ∩ [2*@r,∞)",
+                          "depends": [
+                            "B",
+                            "r",
+                            "h",
+                            "q"
+                          ],
+                          "body": {
+                            "op": "forall",
+                            "name": "n",
+                            "domain": "sizes(@B) ∩ [@M,∞)",
+                            "depends": [
+                              "B",
+                              "M"
+                            ],
+                            "body": {
+                              "op": "atom",
+                              "text": "[hamiltonian(@B,@n), D18(size=@n,@q)] = −[hamiltonian(@B,@n), D16(size=@n,@h)]"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "negation": "Exhibit one H satisfying the entire applicability tree. For every B representing that same H and every pair (r,h) satisfying D14 for B, establish at least one of two failures. Either arbitrarily large sizes in B admit a D17 comparison density whose compressed translation sum equals D16 of h at that size, or for every fixed q in D17(r) there are arbitrarily large sizes in B where the commutator identity fails for q. In the first failure the comparison density may vary with size. In the second failure the violating size may depend on q and on the proposed cutoff.",
+      "ambiguities": [
+        {
+          "location": "D14, the implicit width of D12 ⋯ (hamiltonian …)",
+          "reading_a": "The width is r−1, as suggested by the conclusion of D2.",
+          "reading_b": "The displayed application also type-checks at width r using D5. The omitted proof term would distinguish these readings.",
+          "impact": "The width selects the span from which a Hamiltonian representation is excluded at each size. The trees use r−1."
+        },
+        {
+          "location": "D11, the implicit width of D12 ⋯ (D16 ⋯ h)",
+          "reading_a": "The comparison width is r, consistent with D4 and the width of the correction in D8.",
+          "reading_b": "A smaller comparison width such as r−1 also satisfies the required size bound. The physical matrix returned by D16 records the chain size only.",
+          "impact": "The width determines which compressed translation sums must be excluded eventually, and which representations witness failure at arbitrarily large sizes. The property tree uses r."
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEA+m/ODh42sFgIPYSVAg+F0RWjuKX2i0t7MTu\nbmfR+kl4icAuGSjS36MLH6Ozs1UIXYOYKaAUcp15FvgARVX3cF\n-----END SSH SIGNATURE-----\n"
+}
