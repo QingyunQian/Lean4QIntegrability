@@ -2,11 +2,13 @@
 
 [English](README.md) | 中文
 
-交付物是一条已生成命题的 Lean 证明，放在 `Lean4QIntegrability/Results/<Model>/<Criterion>/`，人工或 Agent 均可。从[当前状态](../../STATUS.zh.md)的「待证明的命题」中选一个目标。
+人工或 Agent 均可为已生成的命题提交 Lean 证明。预期结果的证明放在 `Lean4QIntegrability/Results/<Model>/<Criterion>/`，关系的证明见[下表](#关系的证明)。从[当前状态](../../STATUS.zh.md)的「待证明的命题」中选一个目标。
 
 ## 认领
 
 命题可以先于证明合并。要认领它，在任务 Issue 中写明目标名、对应的 Git 提交和准备负责的整条定理或引理。尚无 Issue 时可用 **认领形式化或证明** 表单。已登记的证明见[验证目标目录](../../verifier/targets/)，验收记录是 `catalog/results/` 下以目标名命名的 JSON 文件。
+
+用 `python3 tasks/explain.py TARGET --json` 查看目标。`module` 和 `statement` 给出要导入的模块和要证明的声明。`current_proof` 显示当前选用的证明，`null` 表示尚无证明。是否通过验收要查看验收记录。
 
 ## 要证明什么
 
@@ -24,7 +26,7 @@
 
 可以直接证明判别条件，也可以引用知识库中已有的定理和 `Knowledge/` 中已有的证明工具。证明自己用到的引理和工具放在本目录，随证明一起提交，不放进 `Core/`，也不放进 `Knowledge/`。
 
-`Knowledge/` 和知识库只在有人决定收录时才增加条目，脚本和 Agent 不自动往里添加。认为某条引理值得收录时，在 PR 中说明，由维护者决定。CI 的 `knowledge` 任务会拦下 `Knowledge/` 中没有维护者签批的新增声明。[收录流程](../Knowledge/README.md) · [知识库](../../catalog/knowledge/README.zh.md)
+`Knowledge/` 和知识库只在有人决定收录时才增加条目，脚本和 Agent 不自动往里添加。认为某条引理值得收录时，在 PR 中说明，由维护者决定。`Knowledge/` 中的新增声明需要[维护者签批](../../docs/pull_requests.zh.md#需要签名的检查)。[收录流程](../Knowledge/README.md) · [知识库](../../catalog/knowledge/README.zh.md)
 
 ## 关系的证明
 
@@ -38,7 +40,7 @@
 
 两端是同一模型的特化用 `Model.Specializes.of_subset` 从子域非空和子域包含证明。
 
-当一条与预期一致的路径上所有前提都有证明时，生成器可以为登记结果或推论组合证明。用 `python3 tasks/explain.py TARGET --json` 检查当前证明和其他路径。`verifier/targets/` 中登记的手写 `proof` 优先。组合证明无需目标文件。无论采用哪一种证明，补齐最后一个前提或更换证明的 PR 都须附上新的验收记录。状态页的「待验收的证明」给出命令。[关系怎样传递结论](../../tasks/registry/relations/README.zh.md)
+当一条与预期一致的路径上所有前提都有证明时，生成器可以为登记结果或推论组合证明。上述命令的 `candidates` 列出候选路径和缺少的前提。`verifier/targets/` 中登记的手写 `proof` 优先。组合证明无需目标文件。无论采用哪一种证明，补齐最后一个前提或更换证明的 PR 都须附上新的验收记录。状态页的「待验收的证明」给出命令。[关系怎样传递结论](../../tasks/registry/relations/README.zh.md)
 
 ## 怎么提交
 

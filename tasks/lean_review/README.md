@@ -14,11 +14,22 @@ CI 的 `lean-review` 任务按登记对象与边界重放签名报告。PR 从�
 
 自旋 1/2 链的每个签发目标各用四个独立的 Codex CLI 会话编写符号参照式、盲读原版、揭题复核及盲读变异版。程序在固定的 Docker 镜像中逐元比较重建矩阵。普通链探测一至三个格点，周期阻塞链探测六至八个格点。每条变异的补丁，以及揭题会话所提的每条变异对应到哪条补丁，记在各目标的[对象目录](targets/spin_half/)中。
 
-在仓库根目录可运行与 CI 相同的检查。PR 的基线取目标分支提交，以下命令使用本地的 `origin/main`。需要 Git 历史来验证上游旧格式回执和变更前的判据声明。CI 只使用 [`tasks/trusted_keys.toml`](../trusted_keys.toml) 中的可信公钥，PR 读目标分支上的这份文件，重放过程中不调用模型。下面第一条命令把这些公钥载入当前 shell，不需要仓库的任何权限。
+以下命令在仓库根目录重放**全部**已登记的复核，`--base` 提供判据声明的对照版本。全量重放缺少签名时会失败。需要 Git 历史来验证上游旧格式回执和变更前的判据声明。CI 只使用 [`tasks/trusted_keys.toml`](../trusted_keys.toml) 中的可信公钥，PR 读目标分支上的这份文件，重放过程中不调用模型。下面第一条命令把这些公钥载入当前 shell，不需要仓库的任何权限。
 
 ```sh
 eval "$(python3 tasks/trusted_keys.py)"
 python3 tasks/review_lean.py check --base origin/main
+```
+
+要复现 [PR 的检查](../../.github/workflows/status.yml)，载入目标分支信任的公钥，再运行[增量重放](../replay_changed_reviews.py)。它按基线到 `HEAD` 的提交计算影响范围，工作区未提交的编辑不参与选取。只有维护者能补齐的签名写入等待清单，详见[需要签名的检查](../../docs/pull_requests.zh.md#需要签名的检查)。下例假定本地 `origin/main` 是目标基线。
+
+```sh
+eval "$(python3 tasks/trusted_keys.py --base origin/main)"
+(
+  out=$(mktemp) || exit 1
+  trap 'rm -f "$out"' EXIT
+  python3 tasks/replay_changed_reviews.py --base origin/main --awaiting "$out" && cat "$out"
+)
 ```
 
 下列命令以判据 `reshetikhin_condition` 为例签发和重放一个条目，其余条目替换对象和边界即可。报告何时须由领域审核者签批见「裁决」。签批命令与下文的 `approve` 相同，指定对应的对象和边界。

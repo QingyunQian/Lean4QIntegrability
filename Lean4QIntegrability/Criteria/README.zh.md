@@ -20,44 +20,37 @@
 - `System` 须与同一种边界上要配对的模型相同。对边界 `b`，`ChainFamily b` 携带单点维数、模型指定的正链长集合及各允许尺寸上作用于全链空间的哈密顿量。使用物理空间嵌入的判据接受 `PhysicalChainFamily b`，其中的哈密顿量作用在该物理空间上。只适用于某个单点维数的判据在 `applicable` 中写明这一限制，例如 `H.dim = 2`。[链族](../Core/Lattice/Family.lean)
 - 量词顺序要与自然语言表述的公式一致。例如“每个固定范围都有阈值”在 Lean 中须保留先取范围、再取阈值的顺序。
 - 判据文档有「测试用例」时，写完后逐行测试：在表中的每种情形下，Lean 谓词应给出预期的结论。能证明的情形可以写成 `example` 或小引理放在判据旁边。
-- 判据引用的术语定义在 `Core/` 中，由核心开发者维护。只有这条判据用到的定义放在判据旁边。关于判据的定理不属于判据本身，放进 `Knowledge/`，例如证明判别条件的路线，或两条判据之间的不相容。
+- 只有这条判据用到的定义放在判据旁边。共用定义和证明工具的归属见 [Core 收录原则](../../CONTRIBUTING.zh.md#core-收录原则)。两条判据之间的不相容可以登记为[判据关系](../../catalog/knowledge/README.zh.md#判据之间的关系)。
 
 ## 登记
 
-在判据文档旁添加同名 TOML，例如 `catalog/criteria/no_local_charges.toml`。
-
-```toml
-id = "NoLocalCharges"
-module = "Lean4QIntegrability.Criteria.NoLocalCharges.Basic"
-description = "For each fixed range, every conserved sum of local densities at all sufficiently large sizes in the model’s unbounded set of allowed ring lengths is a complex linear combination of the identity and the Hamiltonian."
-
-[boundaries]
-periodic = "NoLocalCharges.criterion"
-```
+在判据文档旁添加同名 TOML。现有示例见 [`catalog/criteria/reshetikhin_condition.toml`](../../catalog/criteria/reshetikhin_condition.toml)。
 
 可选的顶层字段 `system` 适用于 `[boundaries]` 的每一行。类型为 `Criterion (PhysicalChainFamily b)` 的判据，在第一个表之前写 `system = "PhysicalChainFamily"`。像上例那样省略时，默认采用 `system = "ChainFamily"`。在给定边界上，生成器要求一条关系中的全部判据和限定其作用域的模型使用同一系统类型。每一对模型与判据都要通过同样的检查，包括推论中的配对。
 
 `[boundaries]` 把边界 ID 映射到判据在这种边界上的 Lean 声明，每种已形式化的边界占一行。设定表列出了边界时，这里只能登记其中的边界。预期结果只在模型和判据都登记了它的边界时生成命题，另一种边界的声明不会被拿来代替。
 
-`lake build` 只编译根模块 `Lean4QIntegrability.lean` 直接或间接导入的模块。没有被导入的文件不会被编译，构建照样通过。在根模块中为 `module` 加一行 `public import`，判据目录下不经它导入的其他文件也各加一行。`python3 tasks/check_criteria.py` 检查 `module` 能从根模块沿 `import` 到达，目录下的其他文件它不检查。
+在 `Criteria/` 下，`lake build` 只编译根模块 `Lean4QIntegrability.lean` 直接或间接导入的模块。漏掉导入时，构建仍可能通过。在根模块中为 `module` 加一行 `public import`，判据目录下不经它导入的其他文件也各加一行。`python3 tasks/check_criteria.py` 检查 `module` 能从根模块沿 `import` 到达，目录下的其他文件它不检查。
 
 然后在判据文档末尾补写「Lean 对照」：链接 Lean 文件，用一张表列出适用范围和判别条件各自对应的声明，并解释关键记号和量词。
 
 ## 提交前检查
 
+按[双语文档指南](../../docs/i18n/README.zh.md)核对并记录两版表述。
+
 ```sh
-lake build --wfail
 python3 tasks/check_criteria.py
 python3 tasks/generate.py
+lake build --wfail
 python3 tasks/status.py
-python3 tasks/review_lean.py check --base origin/main
+python3 tasks/check_i18n.py
 ```
 
-把 Lean 源码、TOML、生成器更新的 `Lean4QIntegrability/Tasks/` 文件一起提交。状态页不要提交，合并后由 CI 重新生成。首次安装环境见[本地复现](../../docs/local_setup.zh.md)。
+把两版文档及配对记录、Lean 源码、TOML 和生成器更新的 `Lean4QIntegrability/Tasks/` 文件一起提交。状态页不要提交，合并后由 CI 重新生成。首次安装环境见[本地复现](../../docs/local_setup.zh.md)。
 
 ## 合并前的复核
 
-最后一条命令重放 Lean 表述的复核。CI 把它作为 `lean-review` 检查运行，通过后 PR 才能合并。它需要的公钥按 [Lean 表述复核流程](../../tasks/lean_review/README.md)设置。`[boundaries]` 中的每种边界都要在 PR 中有以下内容，命令才会通过。
+请准备[Lean 表述复核](../../tasks/lean_review/README.md)所需的对象目录，在 PR 中说明哪些复核还在[等待维护者签名](../../docs/pull_requests.zh.md#需要签名的检查)。合并前，`[boundaries]` 中的每种边界都须具备以下内容。
 
 - `tasks/lean_review/targets/` 下这个判据的对象目录，包括检查文件和 `proof_plan.json`。
 - `catalog/lean_reviews/<target>/<boundary>/` 下可以重放的签名回执，由复核运行者用 `python3 tasks/review_lean.py run` 签发。`<target>` 是对象目录的名称。

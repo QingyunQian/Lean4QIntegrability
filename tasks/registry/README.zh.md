@@ -12,18 +12,22 @@
 2. 运行 `python3 tasks/prepare.py`。它检查这条登记，更新生成的 Lean 命题和双语指纹，并确认状态页能够生成。
 3. 把注册表文件和这条命令改动的文件一起提交。
 
+[XXZ 注册表](xxz.toml)中已有下面这条登记。用下方命令查看它的命题和证明。新增登记时换成自己结果的 ID 和依据，重复添加同一组合会被检查拦下。
+
 ```toml
 [[task]]
-model = "MixedFieldIsing"
-criterion = "NoLocalCharges"
-condition = "nonzeroCouplings"
+model = "XXZ"
+criterion = "ReshetikhinCondition"
+condition = "xx"
 boundary = "periodic"
 expectation = "holds"
-summary = 'For fixed $k$ and $N\ge\max(9,2k+3)$, every $k$-local conserved quantity has the form $aI+bH_N$.'
-summary_zh = '固定 $k$，当 $N\ge\max(9,2k+3)$，所有 $k$ 局域守恒量均为 $aI+bH_N$。'
-scientific_status = "known_theorem"
-reference = "Chiba2024"
-locator = "§ III"
+summary = 'The self-adjoint density $h=X\otimes X+Y\otimes Y$ generates $H_N$ for every $N\ge2$, counting both directed bonds at $N=2$. Pauli multiplication gives $[h_{12}+h_{23},[h_{12},h_{23}]]=4(h_{23}-h_{12})$, so take $K=4h$.'
+summary_zh = '自伴密度 $h=X\otimes X+Y\otimes Y$ 在每个 $N\ge2$ 的周期链上生成 $H_N$，其中 $N=2$ 时两条有向键都计入。由 Pauli 矩阵乘法得 $[h_{12}+h_{23},[h_{12},h_{23}]]=4(h_{23}-h_{12})$，故可取 $K=4h$。'
+scientific_status = "explicit_witness"
+```
+
+```sh
+python3 tasks/explain.py XXZ_ReshetikhinCondition_periodic_xx --json
 ```
 
 本页把模型子域表中的一行称为子域，它在登记中的键是 `condition`。状态页上的「参数域」指子域对应的 Lean 谓词。
@@ -44,7 +48,7 @@ locator = "§ III"
 - **同一组模型、判据、子域和边界只有一条登记。** 所以同一个组合在三种预期中只取一种。
 - **边界须在判据设定表允许的范围内。** `not_applicable` 也不例外。边界不同的模型和判据在 Lean 中是不同的系统类型，无法写成一条命题，这样的组合不登记。除边界外，检查脚本不拿判据设定表去否决一条 `not_applicable`。
 - **模型和判据在该边界上须采用同一 Lean 系统类型。** 生成器从两者的目录映射中读取 `system`，省略时采用 `ChainFamily`。例如，模型登记的系统类型是 `PhysicalChainFamily .periodic` 时，判据也须接受 `PhysicalChainFamily .periodic`，即使预期为 `not_applicable`。不要在 `[[task]]` 中填写 `system`。
-- **`fails` 只否定这一条判据。** 横场 Ising 链上 `NoLocalCharges` 为 `fails`，并不给它「可积」标签。要有这个标签，仍须证明一条带该标签的判据。
+- **`fails` 只否定这一条判据。** 零场 `XXZ` 链上 `NoHigherLocalCharges` 为 `fails`，并不给它「可积」标签。要有这个标签，仍须证明一条带该标签的判据。
 
 ## 选哪种依据
 
@@ -110,60 +114,44 @@ locator = "§ III"
 
 **子域和边界只有一份定义。** 精确条件只写在模型文档的子域表里，状态页上的公式从那里读取，登记不重复书写。子域已在模型文档中定义的登记不能再写 `domain`。给已定稿的模型添加子域属于修改模型，须重新通过模型复核。模型写了「标准形」一节时，新子域还要在那里补上一行，见[模型指南](../../catalog/models/README.zh.md)。
 
-模型或判据日后退回草稿，或删去被引用的边界或子域时，引用它的定稿登记会让检查失败，据此可以找出需要重新核对的结果。模型、判据和预期结果可以在同一个 PR 中依次补全并定稿。
+新增边界或子域时，通常先合并表述，再用另一个 PR 将登记定稿。若已有草稿用 `domain` 提议该子域，模型文档一旦定义它，登记就必须同时删去 `domain` 及其译文。请按[一个 PR 只走一条通道](../../docs/pull_requests.zh.md#一个-pr-只走一条通道)与维护者协调这种无法拆开的改动。
+
+模型或判据日后退回草稿，或删去被引用的边界或子域时，引用它的定稿登记会让检查失败，据此可以找出需要重新核对的结果。
 
 ## 示例
 
 ### 草稿：提议一个新子域
 
-子域 `ferromagnetic` 还没有写进模型文档，所以登记带 `draft = true`，并用 `domain` 写出提议的定义。
+在 [XXZ 模型](../../catalog/models/xxz.zh.md)尚未列出 `zeroFieldDeltaTwo` 等新子域时，可以用 `draft = true` 提议该子域，在 `domain` 写出定义。下例沿用[注册表](xxz.toml)中已有的零场见证。
 
 ```toml
 [[task]]
 draft = true
-model = "MixedFieldIsing"
-criterion = "NoLocalCharges"
-condition = "ferromagnetic"
+model = "XXZ"
+criterion = "NoHigherLocalCharges"
+condition = "zeroFieldDeltaTwo"
 boundary = "periodic"
-expectation = "holds"
-domain = '$J>0,\ g\ne0,\ h\ne0$'
-summary = 'The general-parameter theorem specializes to $J>0$.'
-summary_zh = '一般参数定理在 $J>0$ 上的特化。'
-scientific_status = "known_theorem"
-reference = "Chiba2024"
-locator = "§ III"
+expectation = "fails"
+domain = '$\Delta=2,\ h_{N,j}=0$'
+summary = 'The range-three witness on the zero-field chain also works at $\Delta=2$.'
+summary_zh = '零场链上的范围三见证在 $\Delta=2$ 时也适用。'
+scientific_status = "explicit_witness"
 ```
 
 ### 判别条件不成立
 
-下例登记横场 Ising 链上的一个非平凡守恒量。对所选子域的每组参数，它都反驳 `NoLocalCharges` 的判别条件。
+[周期零场链的登记](xxz.toml)中，`NoHigherLocalCharges` 适用，但存在确切范围为三的守恒量，超出了相互作用范围二，因此登记为 `fails`。
 
-```toml
-[[task]]
-model = "MixedFieldIsing"
-criterion = "NoLocalCharges"
-condition = "transverseField"
-boundary = "periodic"
-expectation = "fails"
-summary = '$Q_N=\sum_j(Z_jY_{j+1}-Y_jZ_{j+1})$ is conserved for every $N\ge5$ and lies outside the span of $I,H_N$.'
-summary_zh = '$Q_N=\sum_j(Z_jY_{j+1}-Y_jZ_{j+1})$ 对每个 $N\ge5$ 都守恒，且不在 $I,H_N$ 张成的空间中。'
-scientific_status = "explicit_witness"
+```sh
+python3 tasks/explain.py XXZ_NoHigherLocalCharges_periodic_zeroField --json
 ```
 
 ### 判据不适用
 
-下例假设目录中有一个周期自旋 $1$ 链 `SpinOneChain`。`NoLocalCharges` 要求单点自由度为自旋 $1/2$，所以它对这个模型的全部参数都不适用。[定义](../../Lean4QIntegrability/Core/Catalog/NotApplicable.lean)
+[周期交错场链的登记](xxz.toml)中，仅看双格点环就能排除共用键密度。整个链族落在 `ReshetikhinCondition` 的适用范围之外，因此登记为 `not_applicable`。[定义](../../Lean4QIntegrability/Core/Catalog/NotApplicable.lean)
 
-```toml
-[[task]]
-model = "SpinOneChain"
-criterion = "NoLocalCharges"
-condition = "all"
-boundary = "periodic"
-expectation = "not_applicable"
-summary = 'The on-site dimension is $3$, whereas the criterion requires spin $1/2$.'
-summary_zh = '单点维数为 $3$，不满足判据要求的自旋 $1/2$。'
-scientific_status = "explicit_witness"
+```sh
+python3 tasks/explain.py XXZ_ReshetikhinCondition_periodic_staggeredField --json
 ```
 
 ## 提交前检查
@@ -184,6 +172,8 @@ python3 tasks/prepare.py
 | `关系签批：` | 已登记的关系所生成的命题用到的定义或前提谓词还在等维护者签批。签批前 CI 的 `relations` 任务把它列为等待项，PR 不能合并。这不是登记的错误，贡献者不运行签批命令。此时结尾写 `登记无误，可以提交`，提交的文件与上一行相同 |
 
 `python3 tasks/prepare.py --check` 只检查，不写入任何文件。`python3 tasks/generate.py --list` 列出已生成的命题。
+
+`prepare.py` 和 `prepare.py --check` 返回 0 表示登记检查通过。若输出「登记无误。提交前请先核对验证收据。」，请按[提交证明](../../Lean4QIntegrability/Results/README.zh.md#提交前检查)核对证明登记，补齐或更新验收记录，再运行 `python3 tasks/check_core.py --check-receipt-metadata`。验收记录由投稿人准备，不能等维护者签名来解决。
 
 判据按目标拆分后，证明只导入实际用到的命题模块。`prepare.py` 和 CI 的验证收据元数据检查都会拒绝 `Lean4QIntegrability/Results/` 中的聚合导入，并列出建议导入的单独模块。其他调用方仍可使用原有聚合模块。
 

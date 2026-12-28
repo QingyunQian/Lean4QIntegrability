@@ -10,7 +10,7 @@ body:
     attributes:
       label: 边界
       description: 两端共用的边界 ID。同一模型内可以用该模型自己的特殊边界，跨模型须用 catalog/boundaries.md 中的公用边界 ID。
-      placeholder: periodic
+      placeholder: openFree
     validations:
       required: true
   - type: input
@@ -18,7 +18,7 @@ body:
     attributes:
       label: 特例一端
       description: 写成「模型 ID.子域 ID」，使用模型一览和模型文档子域表中的 ID。
-      placeholder: MixedFieldIsing.unitCoupling
+      placeholder: XXZ.zeroField
     validations:
       required: true
   - type: input
@@ -26,7 +26,7 @@ body:
     attributes:
       label: 一般一端
       description: 写法相同。
-      placeholder: MixedFieldIsing.nonzeroCouplings
+      placeholder: SpinHalfNearestNeighbor.symmetricExchange
     validations:
       required: true
   - type: textarea
@@ -34,7 +34,7 @@ body:
     attributes:
       label: 参数映射
       description: 两端是不同模型时必填，把特例一端的参数写成一般一端的参数，可使用 LaTeX。两端是同一模型时留空，表示恒等映射。
-      placeholder: "$\\Delta=J_z,\\ h_{N,j}=h_z$"
+      placeholder: '$J=\operatorname{diag}(1,1,\Delta),\ \mathbf b=0$'
   - type: textarea
     id: subdomains
     attributes:
