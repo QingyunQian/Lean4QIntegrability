@@ -188,114 +188,126 @@ class LaneTests(unittest.TestCase):
 
 
 class TitleTests(unittest.TestCase):
-    def test_each_lane_has_its_verbs_in_both_languages(self):
-        for found, title in (
-            (STATEMENT, "Specify SpinOneNearestNeighbor"),
-            (STATEMENT, "Formalize XXZ (openFree)"),
-            (STATEMENT, "修订 XXZ：新增子域 staggeredField"),
-            (RESULT, "Register NoHigherLocalCharges on XXZ (periodic, zeroField)"),
+    def test_all_twelve_prefixes_with_english_or_chinese_summaries(self):
+        for lane, prefixes in (
+            (
+                STATEMENT,
+                ("Model Spec", "Criterion Spec", "Model Lean", "Criterion Lean"),
+            ),
             (
                 RESULT,
-                "证明 NoHigherLocalCharges 在 XXZ 上不成立（periodic，zeroField）",
+                ("Expectation", "Specialization", "Relation", "Proof", "Maintenance"),
             ),
-            (RESULT, "Correct ReshetikhinCondition on XXZ (periodic, staggeredField)"),
+            (INFRASTRUCTURE, ("Infra", "Docs")),
+            (LIBRARY, ("Library",)),
+            (None, ("Maintenance", "Docs")),
         ):
-            with self.subTest(title=title):
-                self.assertEqual(title_problems(title, found), [])
+            for prefix in prefixes:
+                for summary in ("Update XXZ", "修订 XXZ 的边界"):
+                    with self.subTest(lane=lane, prefix=prefix, summary=summary):
+                        title = f"[{prefix}] {summary}"
+                        self.assertEqual(
+                            title_problems(title, check_pr.title_types(lane, {})), []
+                        )
 
-    def test_a_verb_needs_a_space_after_it(self):
-        (problem,) = title_problems("证明周期 XXZ 链满足 ReshetikhinCondition", RESULT)
-        self.assertIn("Put a space after `证明`", problem)
-
-    def test_a_title_without_a_verb_of_the_lane_is_refused(self):
-        self.assertEqual(
-            len(title_problems("Disprove ReshetikhinCondition on XXZ", RESULT)), 1
-        )
-        self.assertEqual(
-            len(title_problems("prove ReshetikhinCondition on XXZ", RESULT)), 1
-        )
-
-    def test_a_verb_of_the_other_lane_is_refused(self):
-        (problem,) = title_problems("Formalize XXZ (openFree)", RESULT)
-        self.assertIn("Register / 登记", problem)
-
-    def test_infrastructure_takes_any_title_but_a_reserved_verb(self):
+    def test_one_exact_prefix_a_space_and_a_summary(self):
         for title in (
-            "Let the review of a subdomain read its Hamiltonian section",
-            "把 Covers 加为第三种判据关系",
-            # No space follows 登记, so this is a sentence about registration.
-            "登记命题不再重放全部验收记录，并把重放改为并行",
+            "Prove XXZ",
+            "证明 XXZ",
+            "[证明] XXZ",
+            "[proof] XXZ",
+            "[Proof]XXZ",
+            "[Proof]  XXZ",
+            "[Proof]\tXXZ",
+            "[Proof]",
+            "[Proof] ",
+            "[Proof] XXZ\nmore",
+            "[Proof][Infra] XXZ",
+            "[Proof] [Docs] XXZ",
+            "[Proof+Docs] XXZ",
+            "[Proof] WIP XXZ",
+            "[Proof] draft XXZ",
+            " [Proof] XXZ",
+            "[Proof] XXZ ",
+            "[Proof] XXZ.",
+            "[Proof] XXZ。",
+            "[Proof] XXZ (#12)",
         ):
-            for found in (INFRASTRUCTURE, LIBRARY, None):
-                with self.subTest(title=title, lane=found):
-                    self.assertEqual(title_problems(title, found), [])
-        (problem,) = title_problems(
-            "Prove that the generator terminates", INFRASTRUCTURE
-        )
-        self.assertIn("Open the title with another word", problem)
+            with self.subTest(title=title):
+                self.assertTrue(title_problems(title, {"Proof"}))
+        self.assertEqual(title_problems("  ", {"Proof"}), ["The title is empty."])
 
-    def test_the_form_of_a_title(self):
-        long = "Prove " + "X" * TITLE_LIMIT
+    def test_length_includes_prefix(self):
+        title = "[Proof] ".ljust(TITLE_LIMIT, "X")
+        self.assertEqual(title_problems(title, {"Proof"}), [])
+        self.assertTrue(title_problems(title + "X", {"Proof"}))
+
+    def test_a_wrong_prefix_suggests_the_relevant_choices(self):
+        (problem,) = title_problems("[Criterion Spec] XXZ", {"Model Spec"})
+        self.assertIn("[Model Spec]", problem)
+        self.assertNotIn("[Proof]", problem)
+
+    def test_a_lane_exception_still_checks_the_title_and_description(self):
+        changes = [
+            ("M", LEAN + "Core/Catalog/Relation.lean"),
+            ("M", "tasks/generate.py"),
+        ]
+        for title in ("[Library] Introduce Covers", "[Infra] Generate Covers"):
+            _, notes = check(title, FILLED, [EXCEPTION], changes, {})
+            self.assertEqual([level for level, _ in notes], ["warning"])
         for title in (
-            long,
-            "Prove ReshetikhinCondition holds on XXZ.",
-            "证明 ReshetikhinCondition 在 XXZ 上成立。",
-            "Prove ReshetikhinCondition holds on XXZ ",
-            "Prove ReshetikhinCondition holds on XXZ (#12)",
+            "Introduce Covers",
+            "[Proof] Introduce Covers",
+            "[Library] [Infra] Covers",
         ):
-            with self.subTest(title=title):
-                self.assertEqual(len(title_problems(title, RESULT)), 1)
-        for title in ("WIP: review tools", "[WIP] review tools", "Draft: review tools"):
-            with self.subTest(title=title):
-                self.assertEqual(len(title_problems(title, INFRASTRUCTURE)), 1)
-        self.assertEqual(title_problems("  ", RESULT), ["The title is empty."])
+            _, notes = check(title, FILLED, [EXCEPTION], changes, {})
+            self.assertEqual([level for level, _ in notes], ["warning", "error"])
+        _, notes = check("[Library] Introduce Covers", "", [EXCEPTION], changes, {})
+        self.assertEqual([level for level, _ in notes], ["warning"] + ["error"] * 3)
 
-    def test_the_longest_title_of_the_registered_names_fits(self):
-        title = (
-            "Prove ParametrizedReshetikhinCondition not applicable on "
-            "SpinHalfNearestNeighbor (periodic, 7 subdomains)"
-        )
-        self.assertLessEqual(len(title), TITLE_LIMIT)
+    def test_docs_and_infra_can_touch_the_same_files(self):
+        changes = [("M", ".github/workflows/status.yml"), ("M", "CONTRIBUTING.md")]
+        for title in ("[Docs] Explain the workflow", "[Infra] Change the workflow"):
+            self.assertEqual(
+                check(title, FILLED, [], changes, {}), (INFRASTRUCTURE, [])
+            )
+        for title in (
+            "[Proof] Prove XXZ",
+            "[Library] Add an interface",
+            "Fix a workflow",
+        ):
+            self.assertTrue(check(title, FILLED, [], changes, {})[1])
 
-    def test_prove_is_for_a_proof_and_register_for_none(self):
-        title = "Prove ReshetikhinCondition holds on XXZ (periodic, xxx)"
-        self.assertEqual(title_problems(title, RESULT, {"proves": True}), [])
-        self.assertEqual(len(title_problems(title, RESULT, {"proves": False})), 1)
-        title = "Register ReshetikhinCondition on XXZ (periodic, xxx)"
-        self.assertEqual(title_problems(title, RESULT, {"proves": False}), [])
-        self.assertEqual(len(title_problems(title, RESULT, {"proves": True})), 1)
-        # A correction may come with the proof that showed the registration wrong.
-        title = "Correct ReshetikhinCondition on XXZ (periodic, xxx)"
-        for proves in (True, False):
-            self.assertEqual(title_problems(title, RESULT, {"proves": proves}), [])
-
-    def test_specify_is_for_a_new_specification(self):
-        title = "Specify SpinOneNearestNeighbor"
-        self.assertEqual(title_problems(title, STATEMENT, {"specifies": True}), [])
-        self.assertEqual(len(title_problems(title, STATEMENT, {"specifies": False})), 1)
-        self.assertEqual(
-            title_problems("Revise XXZ", STATEMENT, {"specifies": False}), []
+    def test_the_prefix_itself_cannot_supply_a_registered_name(self):
+        self.assertTrue(
+            title_problems(
+                "[Model Spec] New item", {"Model Spec"}, {"names": {"Model"}}
+            )
         )
 
     def test_the_title_uses_a_registered_name_of_the_change(self):
         facts = {"names": {"XXZ", "xxz", "ReshetikhinCondition"}}
         for title in (
-            "Register ReshetikhinCondition on the periodic XX chain",
-            "登记 XXZ 的两条预期",
+            "[Expectation] ReshetikhinCondition on the periodic XX chain",
+            "[Expectation] 登记 XXZ 的两条预期",
             # A name counts next to Chinese text without a space between them.
-            "登记 xxz的两条预期",
+            "[Expectation] 登记 xxz的两条预期",
         ):
             with self.subTest(title=title):
-                self.assertEqual(title_problems(title, RESULT, facts), [])
+                self.assertEqual(
+                    title_problems(title, check_pr.RESULT_TYPES, facts), []
+                )
         (problem,) = title_problems(
-            "Register the Reshetikhin witness of the XX chain", RESULT, facts
+            "[Expectation] the Reshetikhin witness of the XX chain",
+            check_pr.RESULT_TYPES,
+            facts,
         )
         self.assertIn("ReshetikhinCondition, XXZ, xxz", problem)
 
     def test_a_name_inside_a_longer_name_is_not_named(self):
         facts = {"names": {"ReshetikhinCondition"}}
-        title = "Register GeneralizedReshetikhinCondition on the periodic chain"
-        self.assertEqual(len(title_problems(title, RESULT, facts)), 1)
+        title = "[Expectation] GeneralizedReshetikhinCondition on the periodic chain"
+        self.assertEqual(len(title_problems(title, check_pr.RESULT_TYPES, facts)), 1)
 
     def test_a_proof_states_the_registered_verdict(self):
         for verdict, words in (
@@ -303,31 +315,35 @@ class TitleTests(unittest.TestCase):
             ("fails", ("fails", "不成立")),
             ("not_applicable", ("not applicable", "不适用")),
         ):
-            facts = {"proves": True, "verdicts": {verdict}}
+            facts = {"verdicts": {verdict}}
             for word in words:
                 with self.subTest(word=word):
-                    title = f"Prove ReshetikhinCondition {word} on XXZ"
-                    self.assertEqual(title_problems(title, RESULT, facts), [])
-            title = "Prove ReshetikhinCondition on XXZ"
-            self.assertEqual(len(title_problems(title, RESULT, facts)), 1)
+                    title = f"[Proof] ReshetikhinCondition {word} on XXZ"
+                    self.assertEqual(
+                        title_problems(title, check_pr.RESULT_TYPES, facts), []
+                    )
+            title = "[Proof] ReshetikhinCondition on XXZ"
+            self.assertEqual(
+                len(title_problems(title, check_pr.RESULT_TYPES, facts)), 1
+            )
 
     def test_the_word_for_fails_does_not_state_holds(self):
-        facts = {"proves": True, "verdicts": {"holds"}}
-        title = "证明 ReshetikhinCondition 在 XXZ 上不成立"
-        self.assertEqual(len(title_problems(title, RESULT, facts)), 1)
+        facts = {"verdicts": {"holds"}}
+        title = "[Proof] 证明 ReshetikhinCondition 在 XXZ 上不成立"
+        self.assertEqual(len(title_problems(title, check_pr.RESULT_TYPES, facts)), 1)
         # Nor does a verdict of the other kind in English.
-        title = "Prove ReshetikhinCondition fails on XXZ"
-        self.assertEqual(len(title_problems(title, RESULT, facts)), 1)
+        title = "[Proof] ReshetikhinCondition fails on XXZ"
+        self.assertEqual(len(title_problems(title, check_pr.RESULT_TYPES, facts)), 1)
 
     def test_each_verdict_among_the_proved_targets_is_stated(self):
-        facts = {"proves": True, "verdicts": {"holds", "fails"}}
-        title = "Prove NoHigherLocalCharges holds on XXZ"
-        self.assertEqual(len(title_problems(title, RESULT, facts)), 1)
+        facts = {"verdicts": {"holds", "fails"}}
+        title = "[Proof] NoHigherLocalCharges holds on XXZ"
+        self.assertEqual(len(title_problems(title, check_pr.RESULT_TYPES, facts)), 1)
 
     def test_a_verdict_is_asked_of_a_proof_only(self):
-        facts = {"proves": False, "verdicts": {"holds"}}
-        title = "Register ReshetikhinCondition on XXZ"
-        self.assertEqual(title_problems(title, RESULT, facts), [])
+        facts = {"verdicts": {"holds"}}
+        title = "[Expectation] ReshetikhinCondition on XXZ"
+        self.assertEqual(title_problems(title, check_pr.RESULT_TYPES, facts), [])
 
 
 class BodyTests(unittest.TestCase):
@@ -347,6 +363,18 @@ class BodyTests(unittest.TestCase):
         (problem,) = body_problems("## 贡献内容\na\n## 验证依据\nc")
         self.assertIn("For reviewers", problem)
         self.assertEqual(len(body_problems(None)), len(SECTIONS))
+
+    def test_contributing_guides_and_template_offer_the_checked_prefixes(self):
+        prefixes = {
+            f"[{kind}]" for kind in check_pr.PUBLIC_TYPES + check_pr.PROJECT_TYPES
+        }
+        for name in ("CONTRIBUTING.md", "CONTRIBUTING.zh.md"):
+            guide = (ROOT / name).read_text(encoding="utf-8")
+            self.assertEqual(
+                set(re.findall(r"\| `(\[[A-Z][A-Za-z ]+\])` \|", guide)), prefixes
+            )
+        template = TEMPLATE.read_text(encoding="utf-8")
+        self.assertEqual(set(re.findall(r"\[[A-Z][A-Za-z ]+\]", template)), prefixes)
 
     def test_the_template_offers_each_heading_in_both_languages(self):
         headings = re.findall(
@@ -377,7 +405,7 @@ class SizeTests(unittest.TestCase):
             for n in range(40)
         ]
         _, notes = check(
-            "Prove ReshetikhinCondition holds on XXZ",
+            "[Proof] ReshetikhinCondition holds on XXZ",
             FILLED,
             [],
             changes,
@@ -450,6 +478,132 @@ class RepositoryTests(unittest.TestCase):
         changes = check_pr.changed("HEAD^1", self.root)
         return changes, read_facts(changes, "HEAD^1", self.root)
 
+    def test_registry_kinds_follow_the_changed_tables_not_the_filename(self):
+        path = "tasks/registry/xxz.toml"
+        tasks = (self.root / path).read_text()
+        specialization = (
+            '[[specialization]]\nmodel = "XXZ"\ncondition = "xxx"\n'
+            'boundary = "periodic"\ngeneral = "XXZ.zeroField"\n'
+        )
+        self.write(path, tasks + specialization)
+        changes, facts = self.facts()
+        title = "[Specialization] xxx specializes zeroField on XXZ (periodic)"
+        self.assertEqual(check(title, FILLED, [], changes, facts), (RESULT, []))
+        for wrong in ("[Expectation] XXZ", "[Relation] XXZ", "[Proof] XXZ"):
+            self.assertTrue(check(wrong, FILLED, [], changes, facts)[1])
+
+        self.write(
+            path,
+            tasks + self.task("Other", "xxx") + specialization.replace("xxx", "xx"),
+        )
+        changes, facts = self.facts()
+        self.assertEqual(facts["types"], {"Expectation", "Specialization"})
+        self.assertEqual(check_pr.title_types(RESULT, facts), {"Expectation"})
+
+    def test_new_proof_with_registration_takes_precedence_and_requires_a_verdict(self):
+        path = "tasks/registry/xxz.toml"
+        self.write(path, (self.root / path).read_text() + self.task("Other", "xxx"))
+        self.write(f"verifier/targets/{self.TARGET}.toml", 'proof = "t"\n')
+        self.record(self.TARGET, "ReshetikhinCondition", "holds")
+        changes, facts = self.facts()
+        self.assertEqual(check_pr.title_types(RESULT, facts), {"Proof"})
+        for wrong in ("[Expectation] XXZ", "[Maintenance] XXZ", "[Proof] XXZ"):
+            self.assertTrue(check(wrong, FILLED, [], changes, facts)[1])
+        self.assertEqual(
+            check(
+                "[Proof] XXZ 上 ReshetikhinCondition 成立", FILLED, [], changes, facts
+            ),
+            (RESULT, []),
+        )
+
+    def test_import_only_edits_are_maintenance_but_another_argument_can_be_a_proof(
+        self,
+    ):
+        path = LEAN + "Results/XXZ/Basic.lean"
+        self.write(path, "import A\ntheorem t : True := trivial\n")
+        self.commit()
+        self.write(path, "public import B\nimport C\n\ntheorem t : True := trivial\n")
+        changes, facts = self.facts()
+        self.assertEqual(check_pr.title_types(RESULT, facts), {"Maintenance"})
+        self.assertTrue(check("[Proof] XXZ", FILLED, [], changes, facts)[1])
+        self.assertEqual(
+            check("[Maintenance] Narrow XXZ imports", FILLED, [], changes, facts),
+            (RESULT, []),
+        )
+
+        self.write(path, "import C\ntheorem t : True := by decide\n")
+        _, facts = self.facts()
+        self.assertEqual(check_pr.title_types(RESULT, facts), {"Proof", "Maintenance"})
+
+    def test_deleting_a_handwritten_target_and_refreshing_its_receipt_is_maintenance(
+        self,
+    ):
+        path = f"verifier/targets/{self.TARGET}.toml"
+        self.write(path, 'proof = "t"\n')
+        self.record(self.TARGET, "ReshetikhinCondition", "holds")
+        self.commit()
+        (self.root / path).unlink()
+        self.write(f"catalog/results/{self.TARGET}.json", '{"derived": {}}\n')
+        changes, facts = self.facts()
+        self.assertEqual(check_pr.title_types(RESULT, facts), {"Maintenance"})
+        self.assertFalse(
+            check("[Maintenance] Use derived proofs", FILLED, [], changes, facts)[1]
+        )
+
+    def test_new_mapping_and_lean_source_identify_the_object(self):
+        for folder, kind, name in (
+            ("models", "Model", "XXZ"),
+            ("criteria", "Criterion", "Test"),
+        ):
+            with self.subTest(kind=kind):
+                self.write(f"{LEAN}{folder.title()}/{name}/Basic.lean", "def x := 1\n")
+                self.write(
+                    f"catalog/{folder}/{name.lower()}.toml",
+                    f'id = "{name}"\nmodule = "Basic"\n',
+                )
+                changes, facts = self.facts()
+                title = f"[{kind} Lean] Formalize {name}"
+                self.assertEqual(
+                    check(title, FILLED, [], changes, facts), (STATEMENT, [])
+                )
+                self.assertTrue(
+                    check(f"[{kind} Spec] Add {name}", FILLED, [], changes, facts)[1]
+                )
+
+    def test_lean_mapping_with_a_correspondence_section_is_a_formalization(self):
+        self.write("catalog/criteria/test.md", "# Test\n")
+        self.commit()
+        self.write("catalog/criteria/test.md", "# Test\n## Lean correspondence\n")
+        self.write("catalog/criteria/test.toml", 'id = "Test"\n')
+        _, facts = self.facts()
+        self.assertEqual(check_pr.title_types(STATEMENT, facts), {"Criterion Lean"})
+
+    def test_new_proof_for_an_existing_target_uses_its_updated_receipt(self):
+        path = LEAN + "Results/XXZ/Basic.lean"
+        self.write(path, "theorem t : True := trivial\n")
+        self.record(self.TARGET, "ReshetikhinCondition", "holds")
+        self.commit()
+        self.write(path, "theorem t : True := by decide\n")
+        receipt = self.root / f"catalog/results/{self.TARGET}.json"
+        data = json.loads(receipt.read_text())
+        data["proof_module"] = "Lean4QIntegrability.Results.XXZ.Basic"
+        receipt.write_text(json.dumps(data))
+        changes, facts = self.facts()
+        self.assertEqual(facts["verdicts"], {"holds"})
+        for title in ("[Proof] XXZ holds", "[Maintenance] Refactor XXZ proofs"):
+            self.assertEqual(check(title, FILLED, [], changes, facts), (RESULT, []))
+        self.assertTrue(check("[Proof] XXZ fails", FILLED, [], changes, facts)[1])
+
+    def test_exception_does_not_waive_registered_names_or_verdicts(self):
+        self.write("tasks/generate.py", "# tool\n")
+        self.write(f"verifier/targets/{self.TARGET}.toml", 'proof = "t"\n')
+        self.record(self.TARGET, "ReshetikhinCondition", "holds")
+        changes, facts = self.facts()
+        _, notes = check(
+            "[Proof] A different result", FILLED, [EXCEPTION], changes, facts
+        )
+        self.assertEqual([level for level, _ in notes], ["warning", "error", "error"])
+
     def test_a_registration_names_the_entries_it_adds(self):
         text = (self.root / "tasks/registry/xxz.toml").read_text()
         self.write(
@@ -459,7 +613,7 @@ class RepositoryTests(unittest.TestCase):
         changes, facts = self.facts()
         self.assertEqual(changes, [("M", "tasks/registry/xxz.toml")])
         self.assertEqual(facts["names"], {"XXZ", "HokkyoNonintegrability"})
-        self.assertFalse(facts["proves"])
+        self.assertEqual(facts["added"], {"Expectation"})
         self.assertEqual(facts["verdicts"], set())
 
     def test_a_correction_names_the_entry_it_alters(self):
@@ -482,18 +636,27 @@ class RepositoryTests(unittest.TestCase):
             self.COROLLARY, "ParametrizedReshetikhinCondition", "not_applicable"
         )
         changes, facts = self.facts()
-        self.assertTrue(facts["proves"])
+        self.assertEqual(facts["added"], {"Proof"})
         self.assertEqual(facts["verdicts"], {"holds"})
         self.assertEqual(facts["criteria"], {"ReshetikhinCondition"})
         self.assertEqual(
             facts["names"],
-            {"XXZ", "ReshetikhinCondition", "ParametrizedReshetikhinCondition"},
+            {"XXZ", "ReshetikhinCondition"},
+        )
+        self.assertTrue(
+            check(
+                "[Proof] ParametrizedReshetikhinCondition holds",
+                FILLED,
+                [],
+                changes,
+                facts,
+            )[1]
         )
         is_file = lambda path: (self.root / path).is_file()
-        good = "Prove ReshetikhinCondition holds on XXZ (periodic, xxx)"
+        good = "[Proof] ReshetikhinCondition holds on XXZ (periodic, xxx)"
         self.assertEqual(check(good, FILLED, [], changes, facts, is_file), (RESULT, []))
         _, notes = check(
-            "Prove the periodic XXX Reshetikhin condition",
+            "[Proof] The periodic XXX Reshetikhin condition",
             FILLED,
             [],
             changes,
@@ -513,7 +676,7 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(
             facts["names"], {"a_and_b_cover_xxz", "AAndBCoverXXZ", "A", "B", "XXZ"}
         )
-        title = "Register A and B cover XXZ (periodic)"
+        title = "[Relation] A and B cover XXZ (periodic)"
         self.assertEqual(check(title, FILLED, [], changes, facts), (RESULT, []))
 
     def test_a_relation_is_named_by_its_two_ends(self):
@@ -533,7 +696,7 @@ class RepositoryTests(unittest.TestCase):
         self.write("catalog/criteria/new_criterion.zh.md", "# 新\n")
         _, facts = self.facts()
         self.assertEqual(facts["names"], {"xxz", "XXZ", "new_criterion"})
-        self.assertTrue(facts["specifies"])
+        self.assertEqual(facts["added"], {"Criterion Spec"})
 
     def test_markdown_alone_names_a_new_criterion_and_model(self):
         for kind, stem, name in (
@@ -553,11 +716,21 @@ class RepositoryTests(unittest.TestCase):
                 self.write(f"catalog/{kind}/{stem}.zh.md", "# 示例\n")
                 changes, facts = self.facts()
                 self.assertEqual(facts["names"], {stem, name})
-                for title in (f"Specify {name}", f"表述 {name}", f"Specify {stem}"):
+                prefix = "Model Spec" if kind == "models" else "Criterion Spec"
+                for title in (
+                    f"[{prefix}] Add {name}",
+                    f"[{prefix}] 表述 {name}",
+                    f"[{prefix}] Add {stem}",
+                ):
                     self.assertEqual(
                         check(title, FILLED, [], changes, facts), (STATEMENT, [])
                     )
-                self.assertTrue(title_problems("Specify Unrelated", STATEMENT, facts))
+                for wrong in (
+                    f"[{prefix}] Unrelated",
+                    f"[Docs] {name}",
+                    f"[Model Lean] {name}",
+                ):
+                    self.assertTrue(check(wrong, FILLED, [], changes, facts)[1])
                 self.write(f"catalog/{kind}/{stem}.i18n.toml", "# pair\n")
                 _, facts = self.facts()
                 self.assertEqual(facts["names"], {stem, name})
@@ -586,18 +759,19 @@ class RepositoryTests(unittest.TestCase):
                 check_pr.main()
             self.assertFalse(receipt.exists())
             self.assertFalse(output.exists())
-            os.environ["PR_TITLE"] = "Update the checks"
+            os.environ["PR_TITLE"] = "[Infra] Update the checks"
             check_pr.main()
         expected = check_pr.format_receipt(
-            314, "main", "Update the checks", FILLED.replace("\n", "\r\n"), []
+            314, "main", "[Infra] Update the checks", FILLED.replace("\n", "\r\n"), []
         )
         self.assertEqual(receipt.read_text(), expected + "\n")
         self.assertEqual(output.read_text(), f"receipt={expected}\n")
 
-    def test_a_change_to_an_existing_specification_does_not_specify(self):
+    def test_a_revision_keeps_the_specification_type(self):
         self.write("catalog/models/xxz.md", "# XXZ\n\nA new subdomain.\n")
         _, facts = self.facts()
-        self.assertFalse(facts["specifies"])
+        self.assertEqual(facts["types"], {"Model Spec"})
+        self.assertFalse(facts["added"])
 
     def test_a_statement_and_a_registration_together_are_refused(self):
         self.write("catalog/models/xxz.md", "# XXZ\n\nA new subdomain.\n")
@@ -606,7 +780,7 @@ class RepositoryTests(unittest.TestCase):
             "tasks/registry/xxz.toml", text + self.task("HokkyoNonintegrability", "xx")
         )
         changes, facts = self.facts()
-        found, notes = check("Revise XXZ", FILLED, [], changes, facts)
+        found, notes = check("[Model Spec] Revise XXZ", FILLED, [], changes, facts)
         self.assertIsNone(found)
         self.assertEqual([level for level, _ in notes], ["error"])
 

@@ -1,6 +1,6 @@
 ["/contributing-to-lean4qintegrability"]
-en = "74c4266f93831f3537852ccea6ae42071c4072ee52b650a5da3bb5e2e232bc86"
-zh = "dc1f44914bd50e02a6c0f537dfaf68c120da3632866c1e6a593d7705bebe10aa"
+en = "73b1c185afedd6be1e47a77e4d29a9f4f74f9a707a4cd7ac27ced7e3ae195592"
+zh = "08379d56c4e4faaa2dc6adb63e244e20ec7f7a0bca461cd070d37954e3055807"
 
 ["/contributing-to-lean4qintegrability/current-status-and-next-steps"]
 en = "771739e9c22c474a5764704bc5724e83208f0fb1135d0b828afa4de86572cf0f"
@@ -19,16 +19,16 @@ en = "5b676b2383384ec481b26af02dc28c3d4eedbf7f5be57eb8bf13ab5e447b1dbc"
 zh = "f92d405acf8d4331100b8a4ddf12220c1346514ae29530f064fe4d847a33c9e2"
 
 ["/contributing-to-lean4qintegrability/pull-requests-and-merging"]
-en = "af626aa5b51e1862558c08ab9172197e4fa4351238b690f8b137901f5fcd1da4"
-zh = "ebfd5852efd18ee2fea4b31a52008c05347631dac2e61226c473f964effb2288"
+en = "1f72619fc925c621a262a7bdb135fd0759e5de0a534d3adc1eac7d2a47155cb5"
+zh = "821f774f6d4b870adb9a9e9e43136b72e17d990cb678742ef2b9b6cee86c2f78"
 
 ["/contributing-to-lean4qintegrability/pull-requests-and-merging/one-lane-for-each-pr"]
 en = "5fc9508ce77113300fc0da9286fec209fefe9f677c2dd2b56c26fc0898e102ff"
 zh = "a974e72f02c1c9c249cc15a7b3f385c4b15b41206d885e36612240e572203ca0"
 
 ["/contributing-to-lean4qintegrability/pull-requests-and-merging/titles"]
-en = "bce9230518d2e9bed57696c91c7ed625de4bcfde4fca2e20fb6f00f457189fb0"
-zh = "140f10b60d7b1943cfc5f7a4c9c92902da1cf1eb043be375bc575887da3d5e26"
+en = "91b8bc4e5fd0b932ef535d20898d74083c16da336385aafe7be587ed4ad33dc7"
+zh = "df03020e52e4e9c1a2e2ca0ae062720969af02239d4bf87fbe0fe92658822ac2"
 
 ["/contributing-to-lean4qintegrability/lean-code-checks"]
 en = "9f736886501be486beed5771067249374a50e2b16dda0f620a27c62bc86cd86d"

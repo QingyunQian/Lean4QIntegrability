@@ -4,16 +4,16 @@
 
 每类贡献有一页独立的指南，放在对应的目录里。在下表中找到你要做的事，从链接的那一页读起，它会链接到这项贡献要用到的表述、术语对照和其他页面。表中的指南和状态页都有中英文两版，各复核指南目前只有中文。
 
-| 我要提交 | 交付物 | 指南 |
-| --- | --- | --- |
-| 模型的自然语言表述 | `catalog/models/` 下的一份 Markdown | [提交模型的自然语言表述](catalog/models/README.zh.md) |
-| 判据的自然语言表述 | `catalog/criteria/` 下的一份 Markdown | [提交判据的自然语言表述](catalog/criteria/README.zh.md) |
-| 模型的 Lean 表述 | Lean 源码和模型文档旁的 TOML 映射 | [提交模型的 Lean 表述](Lean4QIntegrability/Models/README.zh.md) |
-| 判据的 Lean 表述 | Lean 源码和判据文档旁的 TOML 映射 | [提交判据的 Lean 表述](Lean4QIntegrability/Criteria/README.zh.md) |
-| 预期结果 | 任务注册表中的一条 `[[task]]` | [提交预期结果](tasks/registry/README.zh.md) |
-| 模型之间的精确特化 | 任务注册表中的一条 `[[specialization]]` | [提交模型之间的特化](tasks/registry/specializations.zh.md) |
-| 判据之间的关系（`implies`、`excludes`、`scope_le`、`same_scope`、`covers`） | 知识库中的一份文档，和文档旁 TOML 中的 `[relation]` 表 | [判据之间的关系](catalog/knowledge/README.zh.md#判据之间的关系) |
-| 证明 | 可编译的 Lean 源码和验收目标中的入口 | [提交证明](Lean4QIntegrability/Results/README.zh.md) |
+| 我要提交 | PR 标题前缀 | 交付物 | 指南 |
+| --- | --- | --- | --- |
+| 模型的自然语言表述 | `[Model Spec]` | `catalog/models/` 下的一份 Markdown | [提交模型的自然语言表述](catalog/models/README.zh.md) |
+| 判据的自然语言表述 | `[Criterion Spec]` | `catalog/criteria/` 下的一份 Markdown | [提交判据的自然语言表述](catalog/criteria/README.zh.md) |
+| 模型的 Lean 表述 | `[Model Lean]` | Lean 源码和模型文档旁的 TOML 映射 | [提交模型的 Lean 表述](Lean4QIntegrability/Models/README.zh.md) |
+| 判据的 Lean 表述 | `[Criterion Lean]` | Lean 源码和判据文档旁的 TOML 映射 | [提交判据的 Lean 表述](Lean4QIntegrability/Criteria/README.zh.md) |
+| 预期结果 | `[Expectation]` | 任务注册表中的一条 `[[task]]` | [提交预期结果](tasks/registry/README.zh.md) |
+| 模型之间的精确特化 | `[Specialization]` | 任务注册表中的一条 `[[specialization]]` | [提交模型之间的特化](tasks/registry/specializations.zh.md) |
+| 判据之间的关系（`implies`、`excludes`、`scope_le`、`same_scope`、`covers`） | `[Relation]` | 知识库中的一份文档，和文档旁 TOML 中的 `[relation]` 表 | [判据之间的关系](catalog/knowledge/README.zh.md#判据之间的关系) |
+| 证明 | `[Proof]` | 可编译的 Lean 源码和验收目标中的入口 | [提交证明](Lean4QIntegrability/Results/README.zh.md) |
 
 预期结果背后的见证或论证写在该条目的 `summary` 里。[知识库](catalog/knowledge/README.zh.md)收录独立成立的定理：引理、可复用的见证和不属于上述关系的定理。它只在维护者决定收录时增加条目，想提议收录时在 Issue 或 PR 中说明。
 
@@ -83,7 +83,7 @@ python3 tasks/status.py --json
 
 ## PR 与合并
 
-- 一个 PR 只走一条通道，标题以该通道的动词开头，并用登记名写出改动的对象。两条规则见下面两小节，由 CI 的 `pr-format` 检查。
+- 每个 PR 只走一条审核通道，标题只用一个类型前缀。CI 的 `pr-format` 检查下面两小节中的通道和[标题](#标题)规则。
 - 描述用中文或英文均可，保留 [PR 模板](.github/pull_request_template.md)的三个标题并在每个标题下填写：贡献内容、请审核者核对、验证依据（实际运行的命令及结果）。
 - 分支按改动命名，用小写英文和连字符，例如 `register-xxz-zerofield-reshetikhin`。分支名只是约定，CI 不检查。
 - 每个 PR 都运行 CI。`pr-format` 在每次提交、修改标题或描述、增减标签后运行。对指向默认分支的 PR，`merge-gate` 要求同一提交上最新的 `pr-format` 检查和 `status` 工作流的检查都通过。改动标题、描述或 `lane-exception` 标签会刷新合并状态，无需重新构建 Lean。变更目标分支时，即使没有新提交，也会在新的测试合并上重新运行检查。改为指向默认分支时，`merge-gate` 等待这次检查。格式检查的通过结果只对它核对过的 PR 文字和通道例外状态有效。从 PR 打开或头提交变化起，到该提交的检查跑完为止，它为等待。改动触及的检查有一项失败时它为失败，包括重放所有受影响的验收记录。检查全部通过而 PR 在等待维护者时它为等待：等待签名，等待维护者批准运行检查（GitHub 对首次贡献有这项要求），或者 PR 的改动不限于条目，例如修改了工作流、检查工具，或者对象目录中由检查运行的 `target.py` 或 `hooks.py`。最后一种情况下，维护者在主仓库的分支上开一个新的 PR 接手改动，链接原 PR 并注明贡献者。运行没有留下可读的结果时它为错误，更新分支后检查重新运行。其余情况它为通过。改动没有触及的检查可以跳过。
@@ -110,31 +110,32 @@ python3 tasks/status.py --json
 
 ### 标题
 
-```text
-<Verb> <object> [<verdict>] on <Model> (<boundary>[, <subdomains>])
-```
+标题以**一个英文前缀**开头，后接一个空格和中文或英文摘要。无论谁提交，都按这次 PR 的主要贡献选择前缀。页首表格列出八类公开贡献。修订条目沿用该类前缀。例如，新增参数子域时，自然语言表述用 `[Model Spec]`，形式化用 `[Model Lean]`。
 
-各部分依次是动词、对象、结论、模型、边界和子域。中文标题用同样的成分，语序按中文的习惯。
+| 项目维护工作 | PR 标题前缀 |
+| --- | --- |
+| `Core/` 或 `Knowledge/` 中的共用定义和定理 | `[Library]` |
+| 生成器、验收和复核工具、CI 或结果网站 | `[Infra]` |
+| 指南、模板、翻译和术语 | `[Docs]` |
+| 维护已有成果，例如精简导入、改用组合证明或重新签发回执 | `[Maintenance]` |
 
-| 通道 | 动词 | 用于 |
-| --- | --- | --- |
-| 陈述 | `Specify` / `表述` | 新增自然语言表述 |
-| 陈述 | `Formalize` / `形式化` | 新增 Lean 表述 |
-| 陈述 | `Revise` / `修订` | 修改已有的表述，包括新增边界或子域 |
-| 结果 | `Register` / `登记` | 登记预期结果、特化或关系，不含证明 |
-| 结果 | `Prove` / `证明` | 提交证明，可以同时含登记 |
-| 结果 | `Correct` / `更正` | 修正与文献或证明不符的登记 |
+- **一个主要目标。** 标题概括合并后有什么变化，配套的测试、文档和回执写在正文中。独立目标尽量分开提交。即使有 `lane-exception` 标签，也只选一个前缀。审核通道仍由改动文件决定。
+- **登记与证明。** 登记预期结果并附带配套特化时用 `[Expectation]`。提交新证明或给出新的数学论证时用 `[Proof]`，包括特化和判据关系的证明，也包括同时完成登记的情况。证明模型是否满足判据时，写明结论 `holds` / `成立`、`fails` / `不成立` 或 `not applicable` / `不适用`。
+- **登记名。** 使用模型、判据和边界的 ID。子域不超过两个时写出 ID，更多时写个数。关系的两端都写登记名，中间用 `implies`、`excludes`、`scope_le`、`same_scope`、`covers` 或 `specializes`。
+- **格式。** 标题含前缀不超过 130 个字符，句末不加句号，不写 Issue 或 PR 编号。未完成的工作开成草稿 PR，标题不加 WIP 或 Draft。
 
-- **动词后面有一个空格**，中文标题也一样。基建和共用 Lean 库的标题不限动词，但不以这六个动词加空格开头。
-- **对象用登记名**，写法与登记一致：模型和判据的 ID（如 `XXZ`、`NoHigherLocalCharges`）、边界 ID（如 `periodic`、`openFree`）、子域 ID（如 `zeroField`）。子域不超过两个时写出名字，更多时写个数。关系的两端都写登记名，中间用 `implies`、`excludes`、`scope_le`、`same_scope`、`covers` 或 `specializes`。`pr-format` 要求标题中至少出现一个改动涉及的登记名。新增表述时，写出英文页中的稳定 ID 即可，尚无 Lean 映射时也一样。
-- **证明写明登记的结论**：`holds` / `成立`、`fails` / `不成立`、`not applicable` / `不适用`。无论结论是哪一种，动词都是 `Prove`。`pr-format` 把标题与所证目标的登记对照。
-- **写法。** 不超过 110 个字符，句末不加句号，不写 Issue 或 PR 的编号。未完成的工作开成草稿 PR，标题不加 WIP。
+`pr-format` 核对前缀与改动是否相符，不相符时列出可选前缀。对于公开贡献，它能读出登记名时要求标题至少包含一个相关登记名，并对照直接证明的目标检查结论。新表述尚无 Lean 映射时，可用英文页上的稳定 ID。对于项目维护，作者按主要目的在合理的类型中选择。例如，修改工作流文件可能是为了说明一项政策，也可能是为了执行它。
 
 ```text
-Prove NoHigherLocalCharges fails on SpinHalfNearestNeighbor (openFree, 4 subdomains)
-Register ReshetikhinCondition on XXZ (periodic, xx)
-Revise SpinHalfNearestNeighbor: add subdomain xxzAxialField
-证明 NoHigherLocalCharges 在 XXZ 上不成立（periodic，zeroField）
+[Model Spec] Add 66 subdomains to SpinOneNearestNeighbor
+[Criterion Lean] Formalize QuasilocalHierarchy (periodic, openFree)
+[Expectation] ReshetikhinCondition holds on XXZ (periodic, xxx)
+[Specialization] xx specializes zeroFieldEasyPlane on XXZ (periodic)
+[Relation] ThreeLocalConservedQuantity implies GeneralizedReshetikhinCondition (periodic)
+[Proof] LocalConservedQuantityHierarchy holds on XXZ (openFree, zeroField)
+[Proof] 证明 NoHigherLocalCharges 在 XXZ 上不成立（periodic，zeroField）
+[Infra] Split generated RegularTwoParameterRMatrix statements by target
+[Maintenance] Narrow imports in existing RegularTwoParameterRMatrix proofs
 ```
 
 ## Lean 代码检查

@@ -91,7 +91,8 @@ JOBS = 4
 RESULTS = "catalog/results/"
 # One file per verification target, named after it.
 TARGETS = "verifier/targets/"
-# An import of a module of this library, in either syntax of the module system.
+# The former line matchers serve only as a conservative backstop if an
+# unrecognized header prefix would have hidden a previously detected import.
 IMPORT = re.compile(
     r"^(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?(Lean4QIntegrability(?:\.[\w']+)+)\s*$",
     re.MULTILINE,
@@ -507,11 +508,12 @@ def receipt_mismatches(stored, expected):
     return fields
 
 
-def proof_header_imports(text):
+def proof_header_imports(text, *, strict=False):
     """Read only the import header, including quoted module components."""
     header = re.compile(r"--[^\n]*|/-|(?:[\w'.]|«[^»\n]*»)+|\S")
     block_marker = re.compile(r"/-|-/")
     after_import = False
+    text = text.removeprefix("\ufeff")
     start = 0
     while match := header.search(text, start):
         token, start = match[0], match.end()
@@ -524,6 +526,8 @@ def proof_header_imports(text):
             while depth:
                 marker = block_marker.search(text, start)
                 if not marker:
+                    if strict:
+                        raise ValueError("Unterminated Lean header comment")
                     return
                 start = marker.end()
                 depth += 1 if marker[0] == "/-" else -1
@@ -533,10 +537,39 @@ def proof_header_imports(text):
             after_import = True
         elif after_import:
             # Strip quotes on simple identifiers only. «A.B» is one component.
-            yield re.sub(r"«([\w']+)»", r"\1", token)
+            name = re.sub(r"«([\w']+)»", r"\1", token)
+            if strict and (
+                not re.fullmatch(r"[\w']+(?:\.[\w']+)*", name)
+                or (
+                    start < len(text)
+                    and not text[start].isspace()
+                    and not text.startswith(("--", "/-"), start)
+                )
+            ):
+                raise ValueError(f"Unsupported Lean import: {token}")
+            yield name
             after_import = False
         else:
+            if strict and text.find("import", start) != -1:
+                rest = text[match.start():]
+                if IMPORT.search(rest) or IMPORT_LINE.search(rest):
+                    raise ValueError("Possible local import beyond the parsed header")
             break
+    if strict and after_import:
+        raise ValueError("Missing Lean import name")
+
+
+def local_imports(text):
+    """Read the same local edges for receipt selection and impact reporting.
+
+    The root aggregate has no ordinary module path below the library. As with
+    unsupported names, force a full replay and suppress partial reach counts.
+    """
+    for name in proof_header_imports(text, strict=True):
+        if name == ROOT_MODULE:
+            raise ValueError("Unscoped import of the root module")
+        if name.startswith(PREFIX):
+            yield name
 
 
 def proof_import_problems(root, generated):
@@ -624,10 +657,7 @@ def imported(modules, root=None):
             continue
         found.add(module)
         source = (root / (module.replace(".", "/") + ".lean")).read_text()
-        direct = IMPORT.findall(source)
-        if len(direct) != len(IMPORT_LINE.findall(source)):
-            raise ValueError(f"an import of {module} could not be read")
-        waiting += direct
+        waiting.extend(local_imports(source))
     return found
 
 
@@ -1044,22 +1074,28 @@ def receipt_summary(record):
     return "\n".join(lines) + "\n"
 
 
+def receipt_checkout(root):
+    """Git identity shared by the receipt report and its local diagnostics."""
+    commit, tree = subprocess.check_output(
+        ["git", "rev-parse", "HEAD", "HEAD^{tree}"], cwd=root, text=True
+    ).splitlines()
+    dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=root))
+    return {"commit": commit, "tree": tree, "dirty": dirty}
+
+
 def run_receipts(base, jobs, plan_only, report_path, *, draft=False, shard=None):
     """Write diagnostics even when the build or a replay fails."""
     if not plan_only and report_path is None:
         return check_receipts(base, jobs)
 
-    def git(*args):
-        return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
-
     if base is not None:
-        base = git("rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}")
-    commit, tree = git("rev-parse", "HEAD", "HEAD^{tree}").splitlines()
+        base = subprocess.check_output(
+            ["git", "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}"],
+            cwd=ROOT, text=True,
+        ).strip()
     record = {
         "base": base,
-        "commit": commit,
-        "tree": tree,
-        "dirty": bool(git("status", "--porcelain")),
+        **receipt_checkout(ROOT),
         "mode": "plan" if plan_only else "replay",
         "status": "incomplete",
     }
