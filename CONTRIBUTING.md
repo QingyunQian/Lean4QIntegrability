@@ -4,16 +4,16 @@ English | [中文](CONTRIBUTING.zh.md)
 
 Each kind of contribution has its own guide, kept in the directory it applies to. Find what you want to contribute in the table below. Start from the linked guide. It links the specifications, the glossary and the other pages that the contribution draws on. The guides in the table and the status page are available in English and Chinese. The review guides are in Chinese.
 
-| I want to contribute | What to submit | Guide |
-| --- | --- | --- |
-| A model specification | A Markdown file in `catalog/models/` | [Submit a model specification](catalog/models/README.md) |
-| A criterion specification | A Markdown file in `catalog/criteria/` | [Submit a criterion specification](catalog/criteria/README.md) |
-| A Lean formalization of a model | Lean source and a TOML mapping alongside the model specification | [Formalize a model in Lean](Lean4QIntegrability/Models/README.md) |
-| A Lean formalization of a criterion | Lean source and a TOML mapping alongside the criterion specification | [Formalize a criterion in Lean](Lean4QIntegrability/Criteria/README.md) |
-| An expected result | A `[[task]]` entry in the task registry | [Submit an expected result](tasks/registry/README.md) |
-| An exact specialization between models | A `[[specialization]]` entry in the task registry | [Submit a specialization between models](tasks/registry/specializations.md) |
-| A relation between criteria (`implies`, `excludes`, `scope_le`, `same_scope`, `covers`) | A document in the knowledge base and a `[relation]` table in the TOML file beside it | [Relations between criteria](catalog/knowledge/README.md#relations-between-criteria) |
-| A proof | Lean source that compiles and an entry in the verification targets | [Submit a proof](Lean4QIntegrability/Results/README.md) |
+| I want to contribute | PR title prefix | What to submit | Guide |
+| --- | --- | --- | --- |
+| A model specification | `[Model Spec]` | A Markdown file in `catalog/models/` | [Submit a model specification](catalog/models/README.md) |
+| A criterion specification | `[Criterion Spec]` | A Markdown file in `catalog/criteria/` | [Submit a criterion specification](catalog/criteria/README.md) |
+| A Lean formalization of a model | `[Model Lean]` | Lean source and a TOML mapping alongside the model specification | [Formalize a model in Lean](Lean4QIntegrability/Models/README.md) |
+| A Lean formalization of a criterion | `[Criterion Lean]` | Lean source and a TOML mapping alongside the criterion specification | [Formalize a criterion in Lean](Lean4QIntegrability/Criteria/README.md) |
+| An expected result | `[Expectation]` | A `[[task]]` entry in the task registry | [Submit an expected result](tasks/registry/README.md) |
+| An exact specialization between models | `[Specialization]` | A `[[specialization]]` entry in the task registry | [Submit a specialization between models](tasks/registry/specializations.md) |
+| A relation between criteria (`implies`, `excludes`, `scope_le`, `same_scope`, `covers`) | `[Relation]` | A document in the knowledge base and a `[relation]` table in the TOML file beside it | [Relations between criteria](catalog/knowledge/README.md#relations-between-criteria) |
+| A proof | `[Proof]` | Lean source that compiles and an entry in the verification targets | [Submit a proof](Lean4QIntegrability/Results/README.md) |
 
 The witness or the argument behind an expected result is written in the `summary` of its entry. The [knowledge base](catalog/knowledge/README.md) collects theorems that stand on their own: lemmas, reusable witnesses and theorems outside these kinds of relation. It gains an entry only when a maintainer decides to admit it, so propose one in an issue or in your PR.
 
@@ -83,7 +83,7 @@ Anyone can verify the existing signatures locally. The public keys that CI trust
 
 ## Pull requests and merging
 
-- A PR keeps to one lane. Its title opens with a verb of that lane and names what the change is about by its registered name. The two rules are in the subsections below, and the `pr-format` check of CI enforces them.
+- Each PR has one review lane and one title prefix. The `pr-format` check in CI applies the lane and [title](#titles) rules below.
 - Write the description in English or in Chinese. Keep the three headings of the [PR template](.github/pull_request_template.md) and write under each of them: what the PR contributes, what reviewers should check, and the commands you ran with their results.
 - Name the branch after the change, in lowercase English with hyphens, for example `register-xxz-zerofield-reshetikhin`. The branch name is a convention that CI does not check.
 - CI runs on every PR. `pr-format` runs on each commit and whenever the title, the description or a label changes. For a PR into the default branch, `merge-gate` requires both the latest `pr-format` check and the checks of the `status` workflow on the same commit. Editing the title, description or `lane-exception` label refreshes the gate without rebuilding Lean. Changing the target branch runs the checks again on the new test merge, even without a new commit. When the target becomes the default branch, `merge-gate` waits for those checks. A passing format check applies only to the PR text and lane exception it checked. It is pending from the moment the PR is opened or its head changes until the checks of that commit have finished. It is a failure when an affected check fails, including the replay of the full set of receipts the change reaches. It is pending when every check passed and the PR waits for a maintainer: for a signature, for the approval that GitHub asks for before the checks of a first contribution run, or because the PR changes more than entries, for instance the workflow, a check tool, or `target.py` or `hooks.py` of a review target, which the checks run. In the last case a maintainer takes the change into a PR from a branch of the main repository, which links the original one and credits the contributor. It is an error when the run left no result to read, and updating the branch runs the checks again. Otherwise it is a success. Checks outside the scope of the change may be skipped.
@@ -109,31 +109,32 @@ A lane is defined by who has to accept the change. A PR that mixes lanes waits a
 
 ### Titles
 
-```text
-<Verb> <object> [<verdict>] on <Model> (<boundary>[, <subdomains>])
-```
+Start with **one English prefix**, a single space and a summary in English or Chinese. Choose the prefix by what the PR delivers, whoever submits it. The table at the top lists the eight public contributions. Use the same prefix when revising an entry. For example, a new parameter subdomain goes under `[Model Spec]` for its specification and `[Model Lean]` for its formalization.
 
-The parts are the verb, the object, the verdict, the model, the boundary and the subdomains. A Chinese title has the same parts in the order that is natural in Chinese.
+| Project work | PR title prefix |
+| --- | --- |
+| Shared definitions and theorems in `Core/` or `Knowledge/` | `[Library]` |
+| Generators, verification and review tools, CI or the results site | `[Infra]` |
+| Guides, templates, translations and terminology | `[Docs]` |
+| Upkeep of existing results, such as narrowing imports, switching to derived proofs or reissuing receipts | `[Maintenance]` |
 
-| Lane | Verb | Used for |
-| --- | --- | --- |
-| Statement | `Specify` / `表述` | A new specification |
-| Statement | `Formalize` / `形式化` | A new Lean formalization |
-| Statement | `Revise` / `修订` | A change to an existing statement, including a new boundary or subdomain |
-| Result | `Register` / `登记` | The registration of an expected result, a specialization or a relation, without a proof |
-| Result | `Prove` / `证明` | A proof, with or without its registration |
-| Result | `Correct` / `更正` | The correction of a registration that disagrees with the literature or with a proof |
+- **One main change.** Summarize what changes after the merge. Describe supporting tests, documentation and receipts in the body. Prefer separate PRs for independent goals. Even with `lane-exception`, choose one prefix. The review lane still follows the files.
+- **Registration and proof.** Use `[Expectation]` when registering an expected result with supporting specializations. Use `[Proof]` for a new proof or a new mathematical argument, including proofs of specializations and relations, even when registering them in the same PR. For a model and criterion, state the verdict with `holds` / `成立`, `fails` / `不成立` or `not applicable` / `不适用`.
+- **Registered names.** Use the model and criterion IDs, boundary and up to two subdomain IDs. For more subdomains, give the count. Name both ends of a relation with `implies`, `excludes`, `scope_le`, `same_scope`, `covers` or `specializes` between them.
+- **Format.** Keep the entire title within 130 characters, including the prefix. Omit the final period and issue or PR numbers. Use a draft PR for unfinished work and leave WIP and Draft out of the title.
 
-- **A space follows the verb**, in a Chinese title too. A title for infrastructure or for the shared Lean library may open with any word, except one of these six verbs followed by a space.
-- **Name the object as it is registered**: the ID of the model and of the criterion (such as `XXZ`, `NoHigherLocalCharges`), the boundary ID (such as `periodic`, `openFree`) and the subdomain ID (such as `zeroField`). Name up to two subdomains and give the number of more. Name both ends of a relation, with `implies`, `excludes`, `scope_le`, `same_scope`, `covers` or `specializes` between them. `pr-format` requires the title to contain at least one registered name that the change is about. For a new specification, the stable ID on the English page suffices even before a Lean mapping exists.
-- **A proof states the registered verdict**: `holds` / `成立`, `fails` / `不成立`, `not applicable` / `不适用`. The verb is `Prove` whichever the verdict is. `pr-format` compares the title with the registration of the proved targets.
-- **Form.** At most 110 characters, no full stop at the end, and no issue or PR number. Open unfinished work as a draft PR and do not put WIP in the title.
+`pr-format` checks the prefix against the change and lists possible prefixes on a mismatch. For public contributions it checks for at least one affected registered name when available and checks proof verdicts against the direct targets. The stable ID on a new English specification works before a Lean mapping exists. For project work, the author chooses among plausible types. For example, a workflow file may change to explain a policy or to enforce it.
 
 ```text
-Prove NoHigherLocalCharges fails on SpinHalfNearestNeighbor (openFree, 4 subdomains)
-Register ReshetikhinCondition on XXZ (periodic, xx)
-Revise SpinHalfNearestNeighbor: add subdomain xxzAxialField
-证明 NoHigherLocalCharges 在 XXZ 上不成立（periodic，zeroField）
+[Model Spec] Add 66 subdomains to SpinOneNearestNeighbor
+[Criterion Lean] Formalize QuasilocalHierarchy (periodic, openFree)
+[Expectation] ReshetikhinCondition holds on XXZ (periodic, xxx)
+[Specialization] xx specializes zeroFieldEasyPlane on XXZ (periodic)
+[Relation] ThreeLocalConservedQuantity implies GeneralizedReshetikhinCondition (periodic)
+[Proof] LocalConservedQuantityHierarchy holds on XXZ (openFree, zeroField)
+[Proof] 证明 NoHigherLocalCharges 在 XXZ 上不成立（periodic，zeroField）
+[Infra] Split generated RegularTwoParameterRMatrix statements by target
+[Maintenance] Narrow imports in existing RegularTwoParameterRMatrix proofs
 ```
 
 ## Lean code checks

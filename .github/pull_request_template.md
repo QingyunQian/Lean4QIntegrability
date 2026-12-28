@@ -1,4 +1,16 @@
-<!-- 陈述和结果类 PR 的标题以所在通道的动词开头，后接空格，并写出登记名，例如 `Prove NoHigherLocalCharges fails on XXZ (periodic, zeroField)` 或「证明 NoHigherLocalCharges 在 XXZ 上不成立（periodic，zeroField）」。一个 PR 只走陈述、结果、基建或共用 Lean 库中的一条通道。规则见贡献指南的「PR 与合并」，CI 的 `pr-format` 检查标题、通道和下面三个标题下是否有内容。三个标题请保留，正文用中文或英文均可。 -->
+<!--
+标题用一个英文前缀、一个空格和中文或英文摘要。按主要贡献选择，配套改动写入正文。
+Choose one prefix for the main contribution, then a space and an English or Chinese summary.
+[Model Spec]  [Criterion Spec]  [Model Lean]  [Criterion Lean]
+[Expectation]  [Specialization]  [Relation]  [Proof]
+[Library]  [Infra]  [Docs]  [Maintenance]
+例如 / Examples
+[Proof] LocalConservedQuantityHierarchy holds on XXZ (openFree, zeroField)
+[Infra] 在 CI 中报告验收记录的重放耗时
+
+保留下面三个标题并分别填写。每个 PR 只走一条审核通道。见 CONTRIBUTING.zh.md 的「标题」。
+Keep and fill in all three sections. Stick to one review lane. See “Titles” in CONTRIBUTING.md.
+-->
 
 ## 贡献内容 / Contribution
 

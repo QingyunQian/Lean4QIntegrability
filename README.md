@@ -18,7 +18,7 @@ A different person can take each step, and you are welcome to do just one.
 - **You write Lean.** Formalize an existing specification, or prove a generated proposition.
 - **You use AI proving tools.** A generated proposition can serve directly as a proof target. Proofs submitted by people and by agents are verified to the same standard.
 
-The [contributing guide](CONTRIBUTING.md) points you to the one guide you need for each kind of contribution. The [status page](STATUS.md) lists the work that is open at each step.
+The [contributing guide](CONTRIBUTING.md) lists the eight kinds of public contributions with their submission guides and PR title prefixes. The [status page](STATUS.md) lists the work that is open at each step.
 
 ## Goals
 
