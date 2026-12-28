@@ -23,7 +23,7 @@ $$
 
 ## [相互作用至多跨四个格点的 Rydberg 阻塞链](rydberg_blockade4.zh.md)
 
-`RydbergBlockade4` · 待形式化
+`RydbergBlockade4` · Lean 声明：`periodic` [`RydbergBlockade4.periodic`](../../Lean4QIntegrability/Models/RydbergBlockade4/Basic.lean)
 
 这条自旋 1/2 链在最近邻阻塞约束下包含翻转、跃迁和密度相互作用。
 

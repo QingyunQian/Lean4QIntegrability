@@ -10,7 +10,7 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 
 | Object | Registered | Fully stated | Formalized | Proved | Verified |
 | --- | --- | --- | --- | --- | --- |
-| Models | 5 | 5 | 3 |  |  |
+| Models | 5 | 5 | 4 |  |  |
 | Criteria | 12 | 12 | 11 |  |  |
 | Expected results | 229 | 229 | 229 | 196 | 196 |
 | Model specializations | 36 | 36 | 36 | 9 | 9 |
@@ -27,7 +27,6 @@ Models and criteria are formalized one boundary at a time. A model counts as for
 These models have complete specifications and await Lean declarations. [Submit a Lean model](Lean4QIntegrability/Models/README.md)
 
 - [Alternating imaginary-time PXP chain](catalog/models/alternating_pxp.md) (`AlternatingPXP`)
-- [Rydberg blockade chain with interactions on up to four sites](catalog/models/rydberg_blockade4.md) (`RydbergBlockade4`)
 
 ### Criteria ready for formalization
 
@@ -220,7 +219,7 @@ These Lean propositions have been generated and await proofs. They include the p
 | Model | ID | Lean declaration by boundary |
 | --- | --- | --- |
 | [Alternating imaginary-time PXP chain](catalog/models/alternating_pxp.md) | `AlternatingPXP` | Awaiting formalization |
-| [Rydberg blockade chain with interactions on up to four sites](catalog/models/rydberg_blockade4.md) | `RydbergBlockade4` | Awaiting formalization |
+| [Rydberg blockade chain with interactions on up to four sites](catalog/models/rydberg_blockade4.md) | `RydbergBlockade4` | `periodic` [`RydbergBlockade4.periodic`](Lean4QIntegrability/Models/RydbergBlockade4/Basic.lean) |
 | [Uniform nearest-neighbor spin-1/2 chain](catalog/models/spin_half_nearest_neighbor.md) | `SpinHalfNearestNeighbor` | `periodic` [`SpinHalfNearestNeighbor.periodic`](Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean); `openFree` [`SpinHalfNearestNeighbor.openFree`](Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean) |
 | [Uniform nearest-neighbor spin-1 chain](catalog/models/spin_one_nearest_neighbor.md) | `SpinOneNearestNeighbor` | `openFree` [`SpinOneNearestNeighbor.openFree`](Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean); `periodic` [`SpinOneNearestNeighbor.periodic`](Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean) |
 | [XXZ chain](catalog/models/xxz.md) | `XXZ` | `periodic` [`XXZ.periodic`](Lean4QIntegrability/Models/XXZ/Basic.lean); `openFree` [`XXZ.openFree`](Lean4QIntegrability/Models/XXZ/Basic.lean) |

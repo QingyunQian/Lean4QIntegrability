@@ -23,7 +23,7 @@ Subdomains: `all`, `goldenRatio`, `nonGolden`
 
 ## [Rydberg blockade chain with interactions on up to four sites](rydberg_blockade4.md)
 
-`RydbergBlockade4` · Awaiting formalization
+`RydbergBlockade4` · Lean declaration: `periodic` [`RydbergBlockade4.periodic`](../../Lean4QIntegrability/Models/RydbergBlockade4/Basic.lean)
 
 This spin-1/2 chain combines flips, hopping and density interactions under a nearest-neighbor blockade.
 

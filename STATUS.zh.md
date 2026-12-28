@@ -10,7 +10,7 @@
 
 | 对象 | 已登记 | 表述完整 | 已形式化 | 已有证明 | 已验收 |
 | --- | --- | --- | --- | --- | --- |
-| 模型 | 5 | 5 | 3 |  |  |
+| 模型 | 5 | 5 | 4 |  |  |
 | 判据 | 12 | 12 | 11 |  |  |
 | 预期结果 | 229 | 229 | 229 | 196 | 196 |
 | 模型之间的特化 | 36 | 36 | 36 | 9 | 9 |
@@ -27,7 +27,6 @@
 这些模型的自然语言表述已完整，还没有 Lean 表述。写法见[提交模型的 Lean 表述](Lean4QIntegrability/Models/README.zh.md)。
 
 - [交错虚时 PXP 链](catalog/models/alternating_pxp.zh.md)（`AlternatingPXP`）
-- [相互作用至多跨四个格点的 Rydberg 阻塞链](catalog/models/rydberg_blockade4.zh.md)（`RydbergBlockade4`）
 
 ### 待形式化的判据
 
@@ -220,7 +219,7 @@
 | 模型 | ID | 各边界的 Lean 声明 |
 | --- | --- | --- |
 | [交错虚时 PXP 链](catalog/models/alternating_pxp.zh.md) | `AlternatingPXP` | 待形式化 |
-| [相互作用至多跨四个格点的 Rydberg 阻塞链](catalog/models/rydberg_blockade4.zh.md) | `RydbergBlockade4` | 待形式化 |
+| [相互作用至多跨四个格点的 Rydberg 阻塞链](catalog/models/rydberg_blockade4.zh.md) | `RydbergBlockade4` | `periodic` [`RydbergBlockade4.periodic`](Lean4QIntegrability/Models/RydbergBlockade4/Basic.lean) |
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `SpinHalfNearestNeighbor` | `periodic` [`SpinHalfNearestNeighbor.periodic`](Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean)；`openFree` [`SpinHalfNearestNeighbor.openFree`](Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean) |
 | [均匀最近邻自旋 1 链](catalog/models/spin_one_nearest_neighbor.zh.md) | `SpinOneNearestNeighbor` | `openFree` [`SpinOneNearestNeighbor.openFree`](Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean)；`periodic` [`SpinOneNearestNeighbor.periodic`](Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean) |
 | [XXZ 链](catalog/models/xxz.zh.md) | `XXZ` | `periodic` [`XXZ.periodic`](Lean4QIntegrability/Models/XXZ/Basic.lean)；`openFree` [`XXZ.openFree`](Lean4QIntegrability/Models/XXZ/Basic.lean) |
