@@ -1,0 +1,7 @@
+id = "CompressedLocalConservedQuantityHierarchy"
+module = "Lean4QIntegrability.Criteria.CompressedLocalConservedQuantityHierarchy.Basic"
+system = "PhysicalChainFamily"
+description = "One family of commuting self-adjoint conserved quantities at each allowed length, with strictly increasing exact compressed ranges above the eventual Hamiltonian range."
+
+[boundaries]
+periodic = "CompressedLocalConservedQuantityHierarchy.periodic"

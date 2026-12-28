@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "a5a7a9a7d0d4caa86125aaf740c84565104f75c8110d22a67485a3b9b9198bb4",
+    "model": "gpt-6.2-astra",
+    "session": "01a29ed8-6f25-7e71-b72f-f1e7617f8b71",
+    "answer": {
+      "applicable": "fun H : PhysicalChainFamily .periodic =>\n  2 ≤ H.dim ∧\n  (∀ (m : ℕ), ∃ (L : ℕ), L ∈ H.sizes ∧ m ≤ L) ∧\n  (∀ (L : ℕ) (hL : L ∈ H.sizes), Nonempty (H.Basis L hL)) ∧\n  (∀ (L : ℕ) (hL : L ∈ H.sizes), Matrix.IsHermitian (H.hamiltonian L hL)) ∧\n  (∃ (t M : ℕ), ∀ (L : ℕ) (hL : L ∈ H.sizes), M ≤ L → H.hamiltonian L hL ∈ H.localSpace L hL t)",
+      "property": "fun H : PhysicalChainFamily .periodic =>\n  ∃ (r : ℕ), Locality.IsInteractionRange H.sizes (fun (L : ℕ) (hL : L ∈ H.sizes) (t : ℕ) => H.hamiltonian L hL ∈ H.localSpace L hL t) r ∧\n    ∃ (k B : ℕ → ℕ), r < k 0 ∧\n      (∀ (a : ℕ), k a < k (a + 1) ∧ 2 * k a ≤ B a) ∧\n      (∀ (L : ℕ) (hL : L ∈ H.sizes),\n        ∃ (Q : {a : ℕ // B a ≤ L} → H.Phys L hL),\n          (∀ (a : {a : ℕ // B a ≤ L}),\n            Matrix.IsHermitian (Q a) ∧\n            (Q a ∈ H.localSpace L hL (k a.val) ∧ Q a ∉ H.localSpace L hL (k a.val - 1)) ∧\n            Commute (H.hamiltonian L hL) (Q a)) ∧\n          (∀ (a c : {a : ℕ // B a ≤ L}), Commute (Q a) (Q c)))",
+      "rationale": "The family type supplies positive lengths, a fixed finite on-site basis and the specified isometries. Nonempty physical bases express the nonzero-space premise. H.localSpace uses the family’s embedding and periodic boundary, and IsInteractionRange selects the least eventual range. Lean index 0 denotes published index 1, so k 0 is the first range. At each allowed length, a single Q indexed by the available charges witnesses both individual conservation and pairwise commutation."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDrRpPLLsVigPU7e+pAljj2sGt4Ka3yiuFXeZ\n7raKF32jkLDuYCyCrIX/iRU9tp7As7y3kEYw/LNdqXg+J7qeYK\n-----END SSH SIGNATURE-----\n"
+}

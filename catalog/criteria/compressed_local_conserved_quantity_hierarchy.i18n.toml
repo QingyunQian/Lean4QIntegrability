@@ -17,3 +17,7 @@ zh = "a4053b231683c44bf54e59d905bb7820c7584e06420165a82b2ee7182711e925"
 ["/hierarchy-of-commuting-compressed-local-conserved-quantities/sources-and-rationale"]
 en = "dae99a11eeee7fe8f19c6c97505a7d9a1e16bfc6d72d591111fab614403ca210"
 zh = "86231c5e637af308533a04fca525b3c64c244ac5b7e9852517459c654aae87c8"
+
+["/hierarchy-of-commuting-compressed-local-conserved-quantities/lean-correspondence"]
+en = "5838cc985c373615f74f20a82c1c371cd37723843f4297af562d41db694cd6ba"
+zh = "fd982ccc1a001b8652c0c9521edd8bbf2a9c1fe849bd3818bc2fae72506268d1"

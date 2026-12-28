@@ -1,0 +1,34 @@
+{
+  "payload": {
+    "specification": {
+      "sections": {
+        "Criterion condition": "a54a107a46a859d244d8212f01eca37a5d2b5e07f0cedc2029eeb40e6f1ca818",
+        "Scope": "cb6085d630144614867b8c31fbce1155cc0b4389fadaf5cbb3fb33979dea5f07",
+        "Test cases": "a3593cc0c784522306f0a48c6056b6dd2d4ee46357171c99ba55a4a93feeacd0",
+        "Lean correspondence": "5919e702114b6d6bd79e91bc16d8f6086e3978a1e684de77a961fee09d90a77e"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+        },
+        "catalog/terms.md": {
+          "General conventions": "e2cf260420e001622b7ab8988c7b435a01928eff7c32251eb64dd5a15cf4e955",
+          "chainFamily": "9bd5919c1ebc95b6675f4fae708ab0d08d8f7045fa11d0b2410e4bf41eafdeac",
+          "localSpace": "4cf0238ab8db8b94ea43d6863846c980f0645dfa6ad8ab694f1da963b32b23f1",
+          "compressedLocalSpace": "ad7172741edcb476214bdef39201d97d59f6efb16adf4d848c4cc2102711dff3"
+        }
+      }
+    },
+    "current": {
+      "declaration": "CompressedLocalConservedQuantityHierarchy.periodic",
+      "module": "Lean4QIntegrability.Criteria.CompressedLocalConservedQuantityHierarchy.Basic",
+      "path": "Lean4QIntegrability/Criteria/CompressedLocalConservedQuantityHierarchy/Basic.lean",
+      "source": "module\n\npublic import Lean4QIntegrability.Core.Catalog.Basic\npublic import Lean4QIntegrability.Core.Physical.Locality\n\n@[expose] public section\n\nnamespace Lean4QIntegrability.CompressedLocalConservedQuantityHierarchy\n\n/-- Positive indices whose own length thresholds have been reached. -/\nabbrev Available (threshold : ℕ → ℕ) (L : ℕ) :=\n  {a : ℕ // 1 ≤ a ∧ threshold a ≤ L}\n\n/-- The ranges and thresholds are fixed across lengths. At each length, one choice of\nphysical operators must witness all the required ranges and commutation relations. -/\ndef Satisfies {b : Boundary} (H : PhysicalChainFamily b) : Prop :=\n  ∃ r : ℕ, Locality.IsInteractionRange H.sizes H.withinRange r ∧\n    ∃ range threshold : ℕ → ℕ,\n      r < range 1 ∧\n      (∀ a : ℕ, 1 ≤ a → range a < range (a + 1) ∧ 2 * range a ≤ threshold a) ∧\n      ∀ L (hL : L ∈ H.sizes),\n        ∃ Q : Available threshold L → H.Phys L hL,\n          (∀ a, (Q a).IsHermitian ∧\n            (H.locality L hL).ExactRange (Q a) (range a.val) ∧\n            Commute (H.hamiltonian L hL) (Q a)) ∧\n          ∀ a c, Commute (Q a) (Q c)\n\ndef criterion (b : Boundary) : Criterion (PhysicalChainFamily b) where\n  applicable := PhysicalChainFamily.LocalChargeScope\n  property := Satisfies\n\ndef periodic : Criterion (PhysicalChainFamily .periodic) := criterion .periodic\n\nend Lean4QIntegrability.CompressedLocalConservedQuantityHierarchy\n"
+    },
+    "previous": null
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAmYcqFO7QcawmUFwp6S/uvoY2JEn6aMTCBnC\nZ7LVIuBHS+Z+AuVnoxanqlhg8MIcT72ssuh6AjDmpbCcJShNYG\n-----END SSH SIGNATURE-----\n"
+}

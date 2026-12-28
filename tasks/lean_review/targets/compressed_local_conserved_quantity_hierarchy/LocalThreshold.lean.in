@@ -1,0 +1,14 @@
+namespace ReviewChecks
+
+/-- Keep the order sequence fixed. Selecting just the thresholds after L
+is enough to make every simultaneous choice empty. -/
+theorem vacuumLocalThreshold : periodic.applicable vacuum ∧ periodic.property vacuum := by
+  refine ⟨vacuumScope, 0, vacuumRange, id, by decide, fun a _ => Nat.lt_succ_self a, ?_⟩
+  intro L _
+  let B (a : ℕ) := max (2 * a) (L + 1)
+  have empty (a : Available B L) : False :=
+    Nat.not_succ_le_self L ((le_max_right _ _).trans a.property.2)
+  exact ⟨B, fun _ _ => le_max_left _ _, fun _ => 0,
+    fun a => (empty a).elim, fun a _ => (empty a).elim⟩
+
+end ReviewChecks

@@ -1,0 +1,10 @@
+namespace ReviewChecks
+
+theorem upperBoundVacuous : periodic.property vacuum := by
+  refine ⟨0, vacuumRange, id, (2 * ·), by decide,
+    fun a _ => ⟨Nat.lt_succ_self a, le_rfl⟩, ?_⟩
+  intro L _
+  exact ⟨fun _ => 0, fun _ => ⟨Matrix.isHermitian_zero, Submodule.zero_mem _, Commute.zero_left _⟩,
+    fun _ _ => Commute.zero_left _⟩
+
+end ReviewChecks

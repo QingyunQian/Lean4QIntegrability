@@ -1,0 +1,9 @@
+namespace ReviewChecks
+
+theorem imaginaryInside : periodic.applicable (scalarChain Complex.I).toPhysical ∧
+    ¬ periodic.property (scalarChain Complex.I).toPhysical :=
+  ⟨⟨le_rfl, fun m => ⟨m + 1, Nat.zero_lt_succ m, Nat.le_succ m⟩,
+    fun _ _ => ⟨fun _ => (0 : Fin 2)⟩, 0, (scalarRange Complex.I).1⟩,
+    fun h => imaginaryNotHermitian (h.1 1 Nat.zero_lt_one)⟩
+
+end ReviewChecks

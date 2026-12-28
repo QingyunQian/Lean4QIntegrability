@@ -1,0 +1,11 @@
+namespace ReviewChecks
+
+theorem singletonInside : periodic.applicable singleton ∧ ¬ periodic.property singleton := by
+  refine ⟨⟨le_rfl, fun _ _ => ⟨fun _ => (0 : Fin 2)⟩, fun _ _ => Matrix.isHermitian_zero,
+    0, 0, fun _ _ _ => Submodule.zero_mem _⟩, ?_⟩
+  intro h
+  obtain ⟨L, hL, large⟩ := h.1 2
+  change L = 1 at hL
+  omega
+
+end ReviewChecks

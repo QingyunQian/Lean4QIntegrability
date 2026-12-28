@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "target": "compressed_local_conserved_quantity_hierarchy",
+    "boundary": "periodic",
+    "declaration": "CompressedLocalConservedQuantityHierarchy.periodic",
+    "report_sha256": "630d9a6e1a729309fa9add9f95c5e70f3df617546f1d0e017041a2028788c701",
+    "reviewer": "Yupeng Wang（维护者本人裁决，Codex 按授权代签）",
+    "reason": "批准周期判据及报告所绑定的公共单元。局域空间由连续区间支撑的算符取复线性张成，再按给定等距嵌入压缩。相互作用范围取最终成立的最小上界。先固定严格递增的确切范围与逐阶阈值，每个阈值至少为相应范围的两倍，再按链长同时选取所有已到阈值的自伴、两两对易的守恒算符。阈值取等及一维物理空间反例均符合规格。",
+    "units": {
+      "Lean4QIntegrability/Core/Catalog/Basic.lean": "946b8fefc44e2e81a511afab6869ec2937202e5f921031d9816435d977b7158e",
+      "Lean4QIntegrability/Core/Lattice/Chain.lean": "0a5270382bd6eaa7ee895b37cd307e61677ad4f3948bc5e3d04d42e7dff1d37d",
+      "Lean4QIntegrability/Core/Lattice/Locality.lean": "309900372ed757bc33fbdfa105a73e49ce76c899de340171b7c7154873afba30",
+      "Lean4QIntegrability/Core/Lattice/LocalityAdapter.lean": "f63fa751ecd0eb6d3929a05855c5e6f62e0db65fc19c17028d98ba0d10cc1d14",
+      "Lean4QIntegrability/Core/Lattice/Operator.lean": "b5470db509591ede149536e5223e3d8527dbb3a1f6538af8d657b38735807499",
+      "Lean4QIntegrability/Core/Locality/Basic.lean": "f68203067c66dcf2e9e536fae165d3a23ce6abb3613cf19f275697b1b10db062",
+      "Lean4QIntegrability/Core/Locality/InteractionRange.lean": "382ea2ab9724656a9e7d8c6257a1573128d13bf926902f0dd75bca537760ebbd",
+      "Lean4QIntegrability/Core/Physical/Compression.lean": "cfa9fe3e2f7e550d9f21846a7ef61c0b6191dff905b435b35ec9cfda486b2d92",
+      "Lean4QIntegrability/Core/Physical/Family.lean": "dd9ec07f108c95070486d2d34999e9be709452b98762c0e5717a07a683b83563",
+      "Lean4QIntegrability/Core/Physical/Locality.lean": "d39559008abffaf139d80c9629a7465ab4cf2fa2dc596a63c8cc92192a659c19",
+      "catalog/sites.md#General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1",
+      "catalog/boundaries.md#General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+      "catalog/terms.md#General conventions": "e2cf260420e001622b7ab8988c7b435a01928eff7c32251eb64dd5a15cf4e955",
+      "catalog/terms.md#chainFamily": "9bd5919c1ebc95b6675f4fae708ab0d08d8f7045fa11d0b2410e4bf41eafdeac",
+      "catalog/terms.md#localSpace": "4cf0238ab8db8b94ea43d6863846c980f0645dfa6ad8ab694f1da963b32b23f1",
+      "catalog/terms.md#compressedLocalSpace": "ad7172741edcb476214bdef39201d97d59f6efb16adf4d848c4cc2102711dff3"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAAYbGVhbi1mb3JtYWxpemF0aW9uLWh1bWFuAAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQGH1XN09fYCTPB7OqLdkODgGXu00pixclTpWbf\noA6kll8G5CMApEsnMjLcDvdOMscYNKWBeS2GB8pj20mosnwws=\n-----END SSH SIGNATURE-----\n"
+}
