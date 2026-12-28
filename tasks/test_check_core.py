@@ -216,6 +216,18 @@ class CitedNamespaceTests(unittest.TestCase):
         with mock.patch.object(check_core, "lean", side_effect=resolve):
             self.assertEqual(check_core.unresolved_names(), sorted(expected))
 
+    def test_source_guide_and_directory_guides_are_checked_in_both_languages(self):
+        source = check_core.ROOT / "Lean4QIntegrability"
+        (source / "Models").mkdir(parents=True)
+        guides = [
+            folder / name
+            for folder in (source, source / "Models")
+            for name in ("README.md", "README.zh.md")
+        ]
+        for path in guides:
+            path.write_text("`Model.Specializes.trans`")
+        self.assertEqual(check_core.documents(), {path: [] for path in guides})
+
     def test_unknown_system_cannot_supply_a_namespace(self):
         (self.criteria / "sample.toml").write_text('id = "Example"\nsystem = "OtherFamily"\n')
         with self.assertRaisesRegex(ValueError, "system"):

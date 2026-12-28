@@ -15,6 +15,7 @@ from core_review.packet import (
     commit,
     git,
     packet,
+    policy,
     subject,
 )
 from model_review.evaluate import require
@@ -85,11 +86,13 @@ def main():
     )
     delta = change(root, base, head)
     require(delta, "No Core change to review")
-    binding = subject(pr, delta)
+    # Bind the same policy text that the reviewer sees in the packet.
+    policy_text = policy()
+    binding = subject(pr, delta, policy_text=policy_text)
     if args.action == "approve":
         approve(folder, binding, args.reviewer, args.reason, args.key)
     else:
-        material = packet(root, base, head, pr, delta).encode()
+        material = packet(root, base, head, pr, delta, policy_text=policy_text).encode()
         if args.action == "packet":
             sys.stdout.buffer.write(
                 material + (args.context.read_bytes() if args.context else b"")

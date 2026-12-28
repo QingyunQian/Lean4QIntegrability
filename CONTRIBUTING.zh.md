@@ -43,20 +43,13 @@ python3 tasks/explain.py XXZ_ReshetikhinCondition_periodic_xx --json
 ## 通用约定
 
 <a id="一个-pr-只走一条通道"></a>
+<a id="core-收录原则"></a>
 <a id="lean-代码检查"></a>
 
 - 区分原创工作、猜想和文献已证结果。鼓励引用文献。引用时注明作者，定位到公式、定理或章节，并使用[文献库](catalog/references/README.zh.md)。
 - 对[双语范围](docs/i18n/README.zh.md)内的页面和字段，在同一个 PR 中按规则翻译并记录配对。
 - 每个 PR 只走[一条审核通道](docs/pull_requests.zh.md#一个-pr-只走一条通道)。状态页和一览页交给 CI 生成，可用 `python3 tasks/status.py --diff` 预览变化。
-- 添加 Lean 代码前，先阅读 [Core 收录原则](#core-收录原则)，确认代码归属并遵守 [Lean 代码检查](docs/local_setup.zh.md#lean-代码检查)的要求。
-
-## Core 收录原则
-
-1. **Core 保持精简。** Core 存放命题语法、模型和判据表述共用的定义，以及使用这些接口所需的基本性质。请列出使用者并说明进入 Core 的理由。使用方尚未合并时，可以用配套草稿 PR 说明需求。
-2. **从证明目标出发。** 具体证明所需的定义、引理和工具随证明提交到 `Results/`。没有明确使用目标的工具暂缓收录。
-3. **共享证明工具集中维护。** 多条证明确实共用的工具可单独提交到 `Results/`，并列出这些证明。具有独立数学价值的成果由维护者决定是否收入 `Knowledge/`。
-
-修改 Core 时，请说明需求、使用者，以及对数学含义或兼容性的影响。维护者在 CI 外选择大语言模型，发起独立的[架构审核](tasks/core_review/README.md)。六个问题由审核者回答。模型的建议供人类参考。合并前，维护者阅读报告，写明理由并签批。CI 校验两份签名及其是否仍覆盖本次改动。
+- 添加 Lean 代码前，先阅读 [Lean 源码的组织](Lean4QIntegrability/README.zh.md)，确认代码归属并遵守 [Lean 代码检查](docs/local_setup.zh.md#lean-代码检查)的要求。
 
 ## 投稿前检查
 

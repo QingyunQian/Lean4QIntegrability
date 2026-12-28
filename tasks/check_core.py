@@ -1,8 +1,8 @@
 """Checks for a change to Lean4QIntegrability/Core (Python 3.11+).
 
-Core holds the grammar of propositions and the definitions that models and
-criteria share, so a change there can alter the meaning of every registered
-statement.  This tool answers three questions about such a change.
+A change to Core can alter the meaning of registered statements. See
+Lean4QIntegrability/README.md for the inclusion criteria. This tool answers
+three questions about the impact of a change.
 
 1. Which declarations changed their meaning?  `Core/interface.json` records one
    digest per Core declaration: its statement, and for a definition also its
@@ -31,9 +31,9 @@ statement.  This tool answers three questions about such a change.
    the catalog pages and guides cite. Before installing Lean,
    CI uses `--check-receipt-metadata` to catch stale registrations and changes
    in a composed proof. Only replay checks the exports.
-3. Does Core still hold only what models and criteria share?  `--report` lists
-   the changed declarations, the registered entries they reach and how many
-   entries use each Core definition.  This part only informs.
+3. Which registered statements depend on the changed definitions?  `--report`
+   lists changed declarations, affected entries and usage counts to help the
+   architecture reviewer trace dependencies.
 """
 
 import argparse
@@ -270,8 +270,10 @@ def documents():
             stem = english_path(path).stem
             if english_path(path).name not in (GUIDE, INDEX) and stem in namespaces:
                 pages[path] = namespaces[stem]
-    for path in (ROOT / "Lean4QIntegrability").glob("*/README*.md"):
-        pages[path] = []
+    source = ROOT / "Lean4QIntegrability"
+    for pattern in ("README*.md", "*/README*.md"):
+        for path in source.glob(pattern):
+            pages[path] = []
     return pages
 
 
@@ -998,7 +1000,12 @@ def render_report(old, new, uses, base):
         ]
     else:
         lines += ["None.", ""]
-    lines += ["## Use of Core definitions by registered models and criteria", ""]
+    lines += [
+        "## Use of Core definitions by registered models and criteria",
+        "",
+        "Counts cover registered statements. Check proof bodies and companion PRs separately.",
+        "",
+    ]
     lines += ["| Definition | Kind | Entries | Used by |", "| --- | --- | --- | --- |"]
     statements = {k: v for k, v in uses.items() if not k.startswith("proposition ")}
     grammar = [v for k, v in uses.items() if k.startswith("proposition ")]

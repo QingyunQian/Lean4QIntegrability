@@ -13,8 +13,8 @@ Choose one prefix using docs/pull_requests.md#titles. Run python3 tasks/prefligh
 
 <!-- 指出需要核对的假设、出处、Lean 对照、证明入口和思路或修复影响。双语改动注明核对过的章节。 -->
 <!-- Identify key assumptions, sources, Lean correspondences, proof entry points and ideas, or the impact of a fix. For translations, name the sections reviewed. -->
-<!-- 修改 Core 时，按 CONTRIBUTING.zh.md#core-收录原则 说明需求、使用者和影响。 -->
-<!-- For Core changes, explain the need, uses and impact as described in CONTRIBUTING.md#what-belongs-in-core. -->
+<!-- 修改 Core 时，按 Lean4QIntegrability/README.zh.md#修改-core 说明需求、使用者和影响。 -->
+<!-- For Core changes, explain the need, uses and impact as described in Lean4QIntegrability/README.md#changing-core. -->
 
 ## 验证依据 / Verification
 

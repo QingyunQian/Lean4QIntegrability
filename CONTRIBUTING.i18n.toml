@@ -7,12 +7,8 @@ en = "df2fe3726553684079bdd1340d1ebfb72bd08f54c3ede91d35b3eef3873e93c2"
 zh = "64081e96e7ede61b9b6ee00313e7b5f4f74eab02506a9d8605418d8b17137c56"
 
 ["/contributing-to-lean4qintegrability/general-conventions"]
-en = "3b0835fdfd52df83d2a4834d561fb9c465796c2d6c2bd9d2d14a7138553c6f55"
-zh = "0165d38c54ae82ffdb5d474e8f4324d6357c6010f9bf9b7754c7df9ab2bd052b"
-
-["/contributing-to-lean4qintegrability/what-belongs-in-core"]
-en = "24db3d0a7e9ee8f0d502016907e39cd1cd8cecb011435153ce41592b55a795f1"
-zh = "b27352ae16da35152671fd7a1705972e9d155811d29a4a59947bb70e80dd0115"
+en = "5a0ad90ffa83e52883da35132f031fc2aeee79bbbd1e0c3c9e0cc47c6e6daacf"
+zh = "f13905f959868964c7a40a608795eaac0a75e4357f0d2cda5d65158397e55470"
 
 ["/contributing-to-lean4qintegrability/local-preflight"]
 en = "207fd2592e5a6f4829d886a46a849c83c4ce7be4e2b6d6098459eaa22b393267"
