@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "4eee6a146a1422fb14791372273c72b18e7cff32116b1bd7d334a6fb66536c63",
+    "prompt_sha256": "f645d434aae2f713726ba3a947b1c39729728d520ca6aa069f4e3c16da74709e",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3eb-5533-7131-8aba-a618b9e223da",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "Subdomain row `nonsymmetricExchangeOther` and `Parameters.mk`",
+          "evidence": "The kernel proved equivalence to requiring K ≠ Kᵀ and a change in (K,v) under each specified rotation. The constructor accepts every real 8×8 matrix K and real 8-vector v."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification says “every allowed size of both boundaries.” The null registered size set admits every model size."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for `nonsymmetricExchangeOther`; `breaksBoth` and `fixesCoefficients`",
+          "evidence": "`breaksBoth` separately negates `fixesCoefficients` for `halfTurn` (π) and `thirdTurn` (2π/3). For each rotation R, this requires RKRᵀ ≠ K or Rv ≠ v, exactly as the note states."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEA5ogS3VRASuD3tDj9k8R5uAi2rZV7Qi3iOl2\nE7u24rE9hQvdSizKG5+zOul5PtogIQ+IPyaLQMJ8c6kIvHjRoL\n-----END SSH SIGNATURE-----\n"
+}

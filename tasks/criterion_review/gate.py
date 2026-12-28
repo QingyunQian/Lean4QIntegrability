@@ -1,6 +1,7 @@
 """Signed review stages and the read-only CI gate."""
 
 import references
+from awaiting import Awaiting, Stale, Unapproved, Unsigned, entry, reason
 from catalog_paths import english_path
 from model_review.evaluate import require, words
 from model_review.gate import changed_paths, human_payload, is_draft
@@ -138,40 +139,52 @@ def report(root, name, freezes, audit, base):
 
 
 def verified_report(root, name, base=None):
+    """The receipt of a criterion, once it is found to cover the criterion as it stands.
+
+    The three ways to fail are told apart for tasks/awaiting.py. No receipt on file
+    raises `Unsigned`. A file without a trusted signature raises the error of the
+    signature check. A receipt that carries one and is refused afterwards was issued
+    for something else than what is here now, and raises `Stale`.
+    """
     path = root / FOLDER / f"{name}.json"
-    require(path.is_file(), f"缺少 {FOLDER}/{name}.json，请在双盲重建及揭题后签发回执")
+    if not path.is_file():
+        raise Unsigned(f"缺少 {FOLDER}/{name}.json，请在双盲重建及揭题后签发回执")
     data = authenticated(read(path), REVIEW)
-    identity = data["binding"]
-    require(data["stage"] == "review", f"{name} 回执须为揭题后签发的报告")
-    expired = stale(root, name, identity)
-    require(not expired, expired)
-    runs = open_runs(root, name, data["freezes"], whole=identity["policy"] == legacy.POLICY)
-    if base:
-        require(
-            data["impact"] == impact(root, name, base),
-            "修改影响与当前 PR 基线或登记不符，请重新揭题",
+    # A literature library that cannot be read is the author's to correct, whatever
+    # the receipt says, so it is read before anything can be called stale.
+    library = references.load_from(root)
+    try:
+        identity = data["binding"]
+        require(data["stage"] == "review", f"{name} 回执须为揭题后签发的报告")
+        expired = stale(root, name, identity)
+        require(not expired, expired)
+        runs = open_runs(
+            root, name, data["freezes"], whole=identity["policy"] == legacy.POLICY
         )
-    result = verdict(
-        (root / document(root, name)).read_text(),
-        identity,
-        runs,
-        data["impact"],
-        data["audit"],
-        references.load_from(root),
-    )
-    require(result == data["result"], "回执裁决与证据不符")
+        if base:
+            require(
+                data["impact"] == impact(root, name, base),
+                "修改影响与当前 PR 基线或登记不符，请重新揭题",
+            )
+        result = verdict(
+            (root / document(root, name)).read_text(),
+            identity,
+            runs,
+            data["impact"],
+            data["audit"],
+            library,
+        )
+        require(result == data["result"], "回执裁决与证据不符")
+    except ValueError as error:
+        raise Stale(str(error)) from error
     return data
-
-
-class AwaitingHuman(ValueError):
-    """Every receipt checked is sound and at least one waits for a signed human decision."""
 
 
 def awaiting(name, manual):
     """The findings a reviewer has to decide and the command that records the decision."""
     return "\n".join(
         [
-            f"{name} 等待人工裁决，共 {len(manual)} 项：",
+            f"等待人工裁决，共 {len(manual)} 项：",
             *(f"  {i}. {item}" for i, item in enumerate(manual, 1)),
             f"  签批：python3 tasks/review_criteria.py approve {name}"
             ' --key "$HUMAN_KEY" --reviewer "$REVIEWER" --reason "$REASON"',
@@ -180,12 +193,17 @@ def awaiting(name, manual):
 
 
 def check_person(root, name, subject):
+    """Require the signed decision of a person on exactly this subject.
+
+    A decision that is missing, or that carries a trusted signature and was made on
+    something else, raises `Unapproved`: a maintainer has to decide again.
+    """
     path = root / FOLDER / f"{name}.human.json"
+    if not path.is_file():
+        raise Unapproved(f"缺少 {FOLDER}/{name}.human.json，等待人工裁决")
     data = authenticated(read(path), HUMAN)
-    require(
-        data == human_payload(subject, data["reviewer"], data["reason"]),
-        "人工决定已过期",
-    )
+    if data != human_payload(subject, data["reviewer"], data["reason"]):
+        raise Unapproved("人工决定已过期")
 
 
 def revised(root, base, name, source):
@@ -197,17 +215,23 @@ def revised(root, base, name, source):
 
 
 def check(root, base=None):
+    """Verify the receipt of every complete criterion that the change reaches.
+
+    Raises `Awaiting` when every obstacle is a signature that only a maintainer can
+    supply, see tasks/awaiting.py, and ValueError when the change has to be corrected.
+    """
     if base:
         base = baseline(root, base)
     changed = changed_paths(root, base) if base else set()
     all_inputs = {*CATALOGS, *(f"tasks/criterion_review/{p}" for p in PROMPTS)}
     review_all = not base or not changed.isdisjoint(all_inputs)
-    errors, pending = [], []
+    errors, waiting = [], []
     count = 0
     for doc in specs(root / "catalog/criteria"):
         name = english_path(doc).stem
         rel = document(root, name)
         receipt = f"{FOLDER}/{name}.json"
+        approval = f"{FOLDER}/{name}.human.json"
         touched = rel in changed
         try:
             source = doc.read_text()
@@ -220,7 +244,7 @@ def check(root, base=None):
             if (
                 not review_all
                 and not (root / receipt).exists()
-                and changed.isdisjoint({rel, receipt, f"{FOLDER}/{name}.human.json"})
+                and changed.isdisjoint({rel, receipt, approval})
             ):
                 continue
             count += 1
@@ -231,15 +255,21 @@ def check(root, base=None):
             result = payload["result"]
             require(not result["fixes"], "需要修改：" + "、".join(result["fixes"]))
             if result["manual"]:
-                if not (root / FOLDER / f"{name}.human.json").is_file():
-                    pending.append(awaiting(name, result["manual"]))
-                    continue
+                if not (root / approval).is_file():
+                    raise Unapproved(awaiting(name, result["manual"]))
                 check_person(root, name, payload)
             print(f"{name} {'人工裁决通过' if result['manual'] else '自动通过'}")
         except (ValueError, KeyError, TypeError, IndexError, OSError) as exc:
-            errors.append(f"{name}：{exc}")
+            why = reason(
+                root, changed if base else None, exc, receipt=receipt, approval=approval
+            )
+            if why:
+                waiting.append((entry(name, why), f"{name}：{exc}"))
+            else:
+                errors.append(f"{name}：{exc}")
+    said = [message for _, message in waiting]
     if errors:
-        raise ValueError("\n".join([*errors, *pending]))
-    if pending:
-        raise AwaitingHuman("\n".join(pending))
+        raise ValueError("\n".join([*errors, *said]))
+    if waiting:
+        raise Awaiting([item for item, _ in waiting], "\n".join(said))
     print(f"本次需回执的完整判据 {count} 份")

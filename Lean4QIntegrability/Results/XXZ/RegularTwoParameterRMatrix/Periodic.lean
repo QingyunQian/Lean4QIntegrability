@@ -1,6 +1,7 @@
 module
 
-public import Lean4QIntegrability.Tasks.XXZ.RegularTwoParameterRMatrix
+public import Lean4QIntegrability.Tasks.XXZ.RegularTwoParameterRMatrix.Periodic.StaggeredField
+public import Lean4QIntegrability.Tasks.XXZ.RegularTwoParameterRMatrix.Periodic.Xxx
 import Lean4QIntegrability.Models.SpinHalfNearestNeighbor.Spectrum
 import Lean4QIntegrability.Models.XXZ.Lemmas
 import Lean4QIntegrability.Results.SpinHalfNearestNeighbor.RegularTwoParameterRMatrix.Periodic

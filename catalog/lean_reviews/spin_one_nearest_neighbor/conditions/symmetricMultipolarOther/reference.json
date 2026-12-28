@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "856e4bfdfd488dc6c2bc58305ff0a2e1e73048289b62899677c21b7beef07607",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3ea-b6ca-7591-8d3f-5a0d99a95892",
+    "answer": {
+      "reference": "fun (p : Parameters) => let E : Fin 3 → Fin 3 → Matrix (Fin 3) (Fin 3) ℂ := fun a b i j => if i = a ∧ j = b then 1 else 0; let s : ℂ := ((Real.sqrt 2 : ℝ) : ℂ); let X := s⁻¹ • (E 0 1 + E 1 0 + E 1 2 + E 2 1); let Y := (Complex.I / s) • (E 1 0 + E 2 1 - E 0 1 - E 1 2); let Z := E 0 0 - E 2 2; let T : Fin 8 → Matrix (Fin 3) (Fin 3) ℂ := ![X, Y, Z, X^2 - Y^2, 3 • Z^2 - 2 • (1 : Matrix (Fin 3) (Fin 3) ℂ), X*Y + Y*X, Y*Z + Z*Y, Z*X + X*Z]; let V : Matrix (Fin 3) (Fin 3) ℂ := ∑ a, (p.v a : ℂ) • T a; let B := fun (i j k l : Fin 3) => ∑ a : Fin 8, ∑ b : Fin 8, (p.K a b : ℂ) * T a i k * T b j l; let changes := fun (q : ℕ) => (∃ i k : Fin 3, i.val % q ≠ k.val % q ∧ V i k ≠ 0) ∨ (∃ i j k l : Fin 3, (i.val + j.val) % q ≠ (k.val + l.val) % q ∧ B i j k l ≠ 0); (∀ a b : Fin 8, p.K a b = p.K b a) ∧ (∃ a b : Fin 8, (3 ≤ a.val ∨ 3 ≤ b.val) ∧ p.K a b ≠ 0) ∧ changes 2 ∧ changes 3",
+      "sizes": null,
+      "rationale": "The first two conditions require symmetric K and a nonzero coupling with at least one quadrupole index. A site label i has magnetic quantum number 1 − i. A rotation by 2π/q therefore changes a nonzero matrix entry exactly when its row and column label sums differ modulo q. For each of q = 2 and q = 3, the potential or the bond must contain such an entry. These operator tests detect changes in (K,v) because the listed operators and their bond products are linearly independent. The specification says “All rows apply to every allowed size of both boundaries,” so sizes is null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDrJOFkKEhv1r55avGQyaIAf+2t6dz76AHuxa\noOEh+4sX7r7UADSKUwZb69sdcbRj0gUjgmOglm4M3mrr2/vD4D\n-----END SSH SIGNATURE-----\n"
+}

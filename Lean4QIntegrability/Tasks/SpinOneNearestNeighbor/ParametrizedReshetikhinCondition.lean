@@ -10,8 +10,65 @@ namespace Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.ParametrizedReshetikh
 
 namespace periodic
 
+nonrec abbrev beg : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.beg
+
+nonrec abbrev blumeCapel : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.blumeCapel
+
+nonrec abbrev classicalDiagonal : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.classicalDiagonal
+
+nonrec abbrev classicalIsing : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.classicalIsing
+
+nonrec abbrev freeMotzkin : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.freeMotzkin
+
 nonrec abbrev freeSpins : Prop :=
   Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.freeSpins
+
+nonrec abbrev hyc2 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.hyc2
+
+nonrec abbrev hyc3 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.hyc3
+
+nonrec abbrev hyc4 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.hyc4
+
+nonrec abbrev hyc5 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.hyc5
+
+nonrec abbrev hyc6 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.hyc6
+
+nonrec abbrev perkSchultz : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.perkSchultz
+
+nonrec abbrev potts : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.potts
+
+nonrec abbrev pureBiquadratic : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.pureBiquadratic
+
+nonrec abbrev rankOneNoCommonProjector : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.rankOneNoCommonProjector
+
+nonrec abbrev tb : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.tb
+
+nonrec abbrev tlQ : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.tlQ
+
+nonrec abbrev uls : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.uls
+
+nonrec abbrev xxc : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.xxc
+
+nonrec abbrev zf : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.zf
 
 end periodic
 

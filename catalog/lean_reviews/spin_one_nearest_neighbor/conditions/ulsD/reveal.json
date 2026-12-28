@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "0c708f12dbbc3e356b50251abd048e787cbefa5be6fc9f7d6112a5ce337d2274",
+    "prompt_sha256": "905c9f2136292425e65118c58a37fe86eb12b1f76d748b1f8311996303d71a0f",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e7-e77b-7c30-aabd-9085a09f1504",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "ulsD row and SpinOneNearestNeighbor.ulsD",
+          "evidence": "The kernel proved equivalence to the row’s condition. For nonzero real t, K is diagonal with fifth entry t/3 and all other diagonal entries t. Only the fifth coefficient of v is unrestricted."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, registered_sizes",
+          "evidence": "“All rows apply to every allowed size of both boundaries.” The registered size set is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "Lean notes for ulsD and the definition of SpinOneNearestNeighbor.ulsD",
+          "evidence": "The definition explicitly requires a real t with t ≠ 0, K = t • blbqExchange 1 1, and onlyV5."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAED3mX5Emnt5o4EgSyeysaBmUfWT8+lxUkOPxV\n6wzUssOkwm/HARBuZxaKUOGifFtrNplwLs1bzJv6u8WZszyzkF\n-----END SSH SIGNATURE-----\n"
+}

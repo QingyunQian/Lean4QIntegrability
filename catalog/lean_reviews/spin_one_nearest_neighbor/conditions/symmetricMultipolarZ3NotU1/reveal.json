@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "b47b58f7c630df300844a27fab58f5e0a12c44d0129f24fcb993d5b462bec71b",
+    "prompt_sha256": "e35c23f48d60ba75bac85920a457c6a2079e3456a1e83bafd0abce796277e706",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3ea-3480-7540-b75f-5838f29e65a7",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "symmetricMultipolarZ3NotU1, symmetricMultipolar, Parameters.mk",
+          "evidence": "The predicate requires symmetric K and a nonzero coupling involving a quadrupole. The proved equivalence gives the row’s rotation conditions exactly: magnetization is conserved modulo three, and some nonzero bond entry changes it by three. Parameters.mk accepts all 72 real coefficients."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains; registered_sizes",
+          "evidence": "The specification admits every allowed size of both boundaries, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "fixesAngleNotAll, thirdTurn, fixesCoefficients, rotationFixes",
+          "evidence": "thirdTurn uses the cosine and sine values at 2π/3 and its double angle. fixesAngleNotAll requires this rotation to satisfy both R K Rᵀ = K and R v = v, and requires a real angle at which at least one equality fails."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEB9kSvFQUGPSrK0yEEzJjgMDkftalmVlbt4ZC\nwCTUduwf69qOz/Vnmy6xUHbta2lnrF1o1tUIjvbNOuqve83aUL\n-----END SSH SIGNATURE-----\n"
+}

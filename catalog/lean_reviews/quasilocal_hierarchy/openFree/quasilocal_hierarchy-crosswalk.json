@@ -1,0 +1,24 @@
+{
+  "payload": {
+    "stage": "quasilocal_hierarchy-crosswalk",
+    "parent": "c61672436d15d862001e50ff8d67b8fb8d94e3ab5ee1f96ea95a818579a48b13",
+    "prompt_sha256": "575798235e027f90d0eb24f586dfa9319dabffb563f718952c07ad1bed7e8dfd",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b495-bca6-7981-8061-fab6c803f6dc",
+    "answer": {
+      "lean:QuasilocalHierarchy.openFree": {
+        "status": "match",
+        "location": "Lean4QIntegrability/Criteria/QuasilocalHierarchy/Basic.lean — openFree, criterion, Applicable, Satisfies, Witness, Approximable",
+        "evidence": [
+          "Registration and scope. openFree elaborates to criterion Boundary.openFree on PhysicalChainFamily Boundary.openFree. The two Criterion fields are Applicable and Satisfies, respectively. The family supplies positive allowed lengths, one finite on-site dimension d, the physical Hamiltonian at each allowed length, and a specified J with J†J = I. Applicable requires unbounded lengths, d ≥ 2, a Hermitian Hamiltonian and a nonempty physical basis at every allowed length, including lengths below B. The Hamiltonian is the supplied physical matrix, with no interaction-range restriction.",
+          "Quantifiers. For fixed H and each natural n ≥ 1, Satisfies chooses K > 0, 0 < ρ < 1 and a natural B before quantifying over every allowed L ≥ B. It then chooses one real subspace V for that length. Thus the constants are uniform in L, A and k, while V may depend on n and L. Choices for different n have no nesting condition.",
+          "Dimension and commutation. Witness requires every member of that same V to be Hermitian, requires I and H_L to belong to V, and bounds its real finrank below by n plus the real finrank of span{I,H_L}. This counts exactly the extra directions even when H_L is scalar. Commute A F holds for every pair in V under physical matrix multiplication, including pairs with H_L.",
+          "Locality and compression. Chain.rangeLE takes the complex span of I and arbitrary interval operators of length m ≤ min(k,L). Boundary.starts at openFree requires start + m ≤ L, so Chain.shift places every interval without wraparound. Op.embed acts as identity outside the interval. Terms and coefficients can vary with position and length. PhysicalChainFamily.localSpace maps this span by X ↦ J†XJ using the supplied J, including a surjective nonidentity J. Full labels with J = I realize the ordinary chain. Compression requires no invariance of the image of J. At k = 0 the empty-interval operators are scalars and J†J = I gives precisely the physical scalar space.",
+          "Approximation. Witness applies Approximable to every A in V, covering H_L and every real linear combination with length-dependent coefficients. For each natural k, including zero, Approximable chooses D in the complex compressed space, so D may depend on L, A and k and has no commutation requirement. Physical.normalizedTrace divides by the physical basis cardinality, centered subtracts that trace times I, and hsSquared takes the real normalized trace of A†A. On the finite nonzero physical space this is the squared normalized Hilbert–Schmidt norm. A nearest D exists in the finite-dimensional compressed subspace, so the English distance bound gives the Lean bound with K = C² and ρ = exp(−2μ). Conversely, taking square roots for a Lean witness gives the distance bound with C = √K and μ = −log(ρ)/2.",
+          "The supplied previous declaration is null, so there are no earlier clauses to compare."
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECMXNOme/S4oFsLDAcTDzjhuXVsNEfSArE3Bm\ntTs1Fwd7KBxWtUTBGIKTQ8I+iQGgjN34CMMSTd/oEK85/PqE8H\n-----END SSH SIGNATURE-----\n"
+}

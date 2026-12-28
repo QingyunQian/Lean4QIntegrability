@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "839cb90fa2487d33d404a46092d21414f0ee90c4a59cbedc4bd15540ce0493f7",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3ea-c5c9-7761-bef6-d63cd0c620ee",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ t : ℝ, t ≠ 0 ∧ (∀ i j : Fin 8, p.K i j = (if (i = 0 ∧ j = 0) ∨ (i = 1 ∧ j = 1) then -3 * t / 4 else if (i = 6 ∧ j = 6) ∨ (i = 7 ∧ j = 7) then -t / 4 else if (i = 0 ∧ j = 7) ∨ (i = 1 ∧ j = 6) then t / 4 else if (i = 7 ∧ j = 0) ∨ (i = 6 ∧ j = 1) then -t / 4 else if i = 2 ∧ j = 2 then -1 / 4 else if i = 2 ∧ j = 4 then (2 * t^2 - 1) / 12 else if i = 4 ∧ j = 2 then -(2 * t^2 - 1) / 12 else if i = 4 ∧ j = 4 then -1 / 12 else 0)) ∧ (∀ i : Fin 8, p.v i = (if i = 4 then -(t^2) / 3 else 0))",
+      "sizes": null,
+      "rationale": "The same nonzero real t determines every listed coefficient. The indices are shifted down by one for Fin 8, and both final else branches set unlisted entries to zero. The specification says “All rows apply to every allowed size of both boundaries,” so sizes is null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBgHo1qjvU8hqFP3erp+tTGtkkW/sB1M1qYDD\nLb5sjwOhFYB88o2KHfsenx9PhOwzHK4jwRab74F/N7GrlzLo0B\n-----END SSH SIGNATURE-----\n"
+}

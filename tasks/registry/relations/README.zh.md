@@ -56,7 +56,7 @@
 | 下文「Lean 对照」列出的关系定义，以及实际用到的 `Model.range`、`Model.restrictSizes`、`Criterion.withHyp`。`Criterion.SameScopeOn` 同时依赖 `Criterion.ScopeLEOn` | 与[特化指南](../specializations.zh.md)「一条特化断言什么」或[知识库](../../../catalog/knowledge/README.zh.md#判据之间的关系)「含义」逐项一致。覆盖的含义在[「覆盖」](../../../catalog/knowledge/README.zh.md#覆盖)一节 | 首次有命题用到它时，以及[接口快照](../../../Lean4QIntegrability/Core/interface.json)中它的摘要改变之后 |
 | 判据关系的前提谓词 | 与知识库文档「前提」一节的编号前提逐项一致 | 每条关系一次，以及谓词所在的源文件改变之后 |
 
-CI 的 `relations` 任务运行 `python3 tasks/check_relations.py --check`。已生成的命题用到没有签批的定义或谓词时失败，并列出等待签批的项目。贡献者和 Agent 不运行签批命令。
+CI 的 `relations` 任务运行 `python3 tasks/check_relations.py --check`。已生成的命题用到没有签批的定义或谓词时，它列出等待签批的项目。在 PR 上任务此时显示通过，提交状态 `merge-gate` 保持等待，维护者签批前 PR 不能合并。在默认分支上任务失败。贡献者和 Agent 不运行签批命令。
 
 ```sh
 eval "$(python3 tasks/trusted_keys.py)"

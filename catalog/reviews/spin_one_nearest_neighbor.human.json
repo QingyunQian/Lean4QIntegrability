@@ -1,8 +1,8 @@
 {
   "payload": {
-    "subject_sha256": "7a803235a4d558ec89f35042a7b4f161a45bb2f975c7a030f457a7da7e9d953d",
+    "subject_sha256": "9073f199b0c9cf8dad94622c9c72e6b1dda85a892d09c17f08516c00c50286e1",
     "reviewer": "Yupeng Wang (rainshed)",
-    "reason": "按构造者对 PR #43 的确认记录批准。八个无迹厄米单点算符固定键与单点势的坐标。自由开链切去闭合键，两端各保留完整单点势，单格点时 H₁=V。全参数域按键反射与四极矩耦合分成三支，对称双线性一支再按交换秩、共同非平凡投影及非零本征值的绝对值分成六个互斥且穷尽的子域。这三项属于项目约定。已签名的独立复核核对了 Hokkyo 式 (2)–(3)，7 次公开用例检验与 8 次隐藏全矩阵比较全部一致，未列出待修正项。本裁决批准模型表述及其参数域。"
+    "reason": "I accept the extension of the longitudinal field to all real u for classicalIsing, blumeCapel and beg. Thomaz2016, Sec. 2, Eqs. (1)–(2), assumes h ≥ 0, which gives u = −2h ≤ 0 in the catalog basis. For u > 0, conjugating every site by exp(iπ X) sends Z to −Z and fixes Z². It preserves the exchange and quadratic terms, the scalar shifts and the supports of local operators, and takes H(u) to H(−u) for both catalog boundaries at every allowed length. The matrices in the fixed basis can differ. The catalog defines the larger field range explicitly and the source normalization is correct. This scope extension is accepted without a change to the model."
   },
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAALbW9kZWwtaHVtYW4AAAAAAAAABnNoYTUxMgAAAFMAAAALc3No\nLWVkMjU1MTkAAABANVVTrGgFuQe4C+ZgxGOWeDYCsbTluPbFFA+pLDBrLp26QitbI16TEF\nzMtj3Kr/LrYy0ZTvFF6LXe/v75YzkGDg==\n-----END SSH SIGNATURE-----\n"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAALbW9kZWwtaHVtYW4AAAAAAAAABnNoYTUxMgAAAFMAAAALc3No\nLWVkMjU1MTkAAABAH06+dmdJ1UKR5Qelyjx49ZEiDFxBxMedEVTDm1lQYRsRUC/4906ujP\ni+gK3e9avrpq8y4tUvNbk+iRfQQiP4AQ==\n-----END SSH SIGNATURE-----\n"
 }

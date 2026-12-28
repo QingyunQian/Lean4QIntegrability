@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "492d08fa62b2f3131b6ae167b6ca624dd9b5db75399d5ebe7af11cd262dbc720",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e7-cb53-76f1-b663-f920f9773e57",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ x y : ℝ, (∀ i j : Fin 8, p.K i j = (if i = j then (if i.val < 3 then x else if i.val = 4 then y / 3 else y) else 0)) ∧ (∀ i : Fin 8, p.v i = 0) ∧ x ≠ -3 * y ∧ x ≠ -y ∧ x ≠ y",
+      "sizes": null,
+      "rationale": "With zero-based indices, the first three diagonal entries are x, the entry at index 4 is y/3, and the remaining diagonal entries are y. All off-diagonal entries and all components of v vanish. The row excludes exactly x = −3y, x = −y, and x = y. The phrase “every allowed size of both boundaries” gives sizes = null."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECm9SUCA0zVoKSxeEbQFnIA3jxj4pBWDx00sm\n8jOju3Z7gVd2t+b5095u7x+ZoVsPunpfYfQ+5K3KPWzPXNGuoM\n-----END SSH SIGNATURE-----\n"
+}

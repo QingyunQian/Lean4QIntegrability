@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "9ddea194544da0eec0753ed9ff0281eebd150bffaaa476c68a2d6b2cfd54a553",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3f1-0fc3-77c0-8be0-c722c2932be4",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ (a b c d e t s x : ℝ), t ≠ 0 ∧ (s = 1 ∨ s = -1) ∧ x ≠ 1 / 2 ∧ x ≠ -1 / 2 ∧ a = t * ((1 - 4 * x^2) / 2) ∧ b = t * ((s - 2 * x) / 2) ∧ c = t * ((4 * x^2 - 1) / 18) ∧ d = t * ((s + 2 * x) / 2) ∧ e = t ∧ p.v 4 = t * (4 * (1 - x^2) / 9) ∧ (∀ i : Fin 8, i ≠ 4 → p.v i = 0) ∧ (∀ i j : Fin 8, i ≠ j → p.K i j = 0) ∧ p.K 0 0 = b ∧ p.K 1 1 = b ∧ p.K 2 2 = a ∧ p.K 3 3 = e / 2 ∧ p.K 4 4 = c ∧ p.K 5 5 = e / 2 ∧ p.K 6 6 = d ∧ p.K 7 7 = d",
+      "sizes": null,
+      "rationale": "The fifth potential coefficient is p.v 4 in zero-based indexing. Both signs of s are admitted. The sizes value renders “All rows apply to every allowed size of both boundaries.”"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDvRFzOaC1eigk1CK6jr5hg5ehdarvuvlwQO7\nG9Hl9AX0TgYTZVVD9+crATHGvYSzsrnzzi5otzt0SckMbmjZcP\n-----END SSH SIGNATURE-----\n"
+}

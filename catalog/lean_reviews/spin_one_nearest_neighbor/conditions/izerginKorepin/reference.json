@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "7ee34e6fa5da9c8992075a669dc37de09f36b87a80dd0f6fa2dd538049031ab2",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3e9-e708-7781-b2df-1e639fa6d4a2",
+    "answer": {
+      "reference": "fun (p : Parameters) => ∃ (lam x : ℝ), lam ≠ 0 ∧ 0 < x ∧ x ≠ 1 ∧ (let h := fun (k : ℕ) => (x ^ k + 1 / x ^ k) / 2; let d := fun (k : ℕ) => (x ^ k - 1 / x ^ k) / 2; let a := h 5; let g := h 3; let c := h 1; let s := d 2; let t := lam / g; (∀ i j : Fin 8, p.K i j = (if (i = 0 ∧ j = 0) ∨ (i = 1 ∧ j = 1) then t * (g + s ^ 2) / 2 else if (i = 6 ∧ j = 6) ∨ (i = 7 ∧ j = 7) then t * (g - s ^ 2) / 2 else if (i = 0 ∧ j = 7) ∨ (i = 1 ∧ j = 6) then t * d 4 / 4 else if (i = 7 ∧ j = 0) ∨ (i = 6 ∧ j = 1) then -(t * d 4 / 4) else if i = 2 ∧ j = 2 then t * (a + g) / 4 else if (i = 3 ∧ j = 3) ∨ (i = 5 ∧ j = 5) then t * c / 2 else if i = 2 ∧ j = 4 then t * s * (g + c) / 6 else if i = 4 ∧ j = 2 then -(t * s * (g + c) / 6) else if i = 4 ∧ j = 4 then t * (4 * c + 3 * g - a) / 36 else 0)) ∧ (∀ i : Fin 8, p.v i = (if i = 4 then t * (2 * a + c - 3 * g) / 9 else 0)))",
+      "sizes": null,
+      "rationale": "Taking x = exp(η) identifies nonzero real η with positive x ≠ 1. Then h k = cosh(kη) and d k = sinh(kη). The cases use zero-based indices and set every unlisted entry to zero. The null sizes value renders “All rows apply to every allowed size of both boundaries.”"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDfKSfi2EGaYW4uZzETJGIK1PdhHE7bQgx0rl\nXUtCgGChwEA1XFdCmfwNbdzllL2Wq1ktE341nSlkjYg1kzxS0P\n-----END SSH SIGNATURE-----\n"
+}

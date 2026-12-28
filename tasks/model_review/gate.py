@@ -5,6 +5,8 @@ import re
 import subprocess
 from itertools import chain
 
+import references
+from awaiting import Awaiting, Stale, Unapproved, Unsigned, entry, reason
 from catalog_paths import specification
 from review_catalogs import definitions, units
 from review_sections import changes, snapshots
@@ -26,11 +28,17 @@ def human_payload(subject, reviewer, reason):
 
 
 def human_approved(path, subject):
+    """Require the signed decision of a person on exactly this subject.
+
+    A decision that is missing, or that carries a trusted signature and was made on
+    something else, raises `Unapproved`: a maintainer has to decide again. A file
+    without a trusted signature raises the error of the signature check.
+    """
+    if not path.is_file():
+        raise Unapproved(f"缺少人工决定 {path.name}")
     data = authenticated(json.loads(path.read_text()), "human")
-    require(
-        data == human_payload(subject, data["reviewer"], data["reason"]),
-        "人工决定已过期",
-    )
+    if data != human_payload(subject, data["reviewer"], data["reason"]):
+        raise Unapproved("人工决定已过期")
 
 
 def unit_subject(pages):
@@ -60,6 +68,8 @@ def catalogs_approved(root, path):
     signed digest authenticates.
     """
     subject = catalog_subject(root)
+    if not path.is_file():
+        raise Unapproved(f"缺少公共目录的人工决定 {path.name}")
     data = authenticated(json.loads(path.read_text()), "human")
     if data == human_payload(subject, data["reviewer"], data["reason"]):
         return
@@ -71,7 +81,7 @@ def catalogs_approved(root, path):
             and unit_subject(pages) == subject
         ):
             return
-    raise ValueError("人工决定已过期")
+    raise Unapproved("人工决定已过期")
 
 
 def stale(root, name, recorded):
@@ -86,35 +96,51 @@ def stale(root, name, recorded):
 
 def check_one(root, doc, *, fresh=False):
     """Verify one receipt.  A fresh receipt, added or rewritten by the change
-    under review, must also name the session of its audit."""
+    under review, must also name the session of its audit.
+
+    The ways to fail are told apart for tasks/awaiting.py. No receipt on file raises
+    `Unsigned`. A file without a trusted signature raises the error of the signature
+    check. A receipt that carries one and is refused afterwards was issued for
+    something else than what is here now, and raises `Stale`. A sound receipt whose
+    verdict asks for a revision is the author's, and one that asks for a person
+    raises `Unapproved` until that person has decided.
+    """
     doc = specification(doc)
     name = doc.stem
     folder = root / "catalog/reviews"
-    envelope = json.loads((folder / f"{name}.json").read_text())
-    payload = authenticated(envelope, "review")
-    recorded = payload["binding"]
-    expired = stale(root, name, recorded)
-    require(not expired, expired)
-    material = packet(root, name, whole=recorded.get("policy") == legacy.POLICY)
-    for run in payload["runs"]:
-        require(
-            run["packet_sha256"] == digest(material.encode()),
-            "盲重建材料与当前文档不符",
+    receipt = folder / f"{name}.json"
+    if not receipt.is_file():
+        raise Unsigned(f"缺少 catalog/reviews/{name}.json，请在双盲重建及审计后签发回执")
+    payload = authenticated(json.loads(receipt.read_text()), "review")
+    # A literature library that cannot be read is the author's to correct, whatever
+    # the receipt says, so it is read before anything can be called stale.
+    references.load_from(root)
+    try:
+        recorded = payload["binding"]
+        expired = stale(root, name, recorded)
+        require(not expired, expired)
+        material = packet(root, name, whole=recorded.get("policy") == legacy.POLICY)
+        for run in payload["runs"]:
+            require(
+                run["packet_sha256"] == digest(material.encode()),
+                "盲重建材料与当前文档不符",
+            )
+        result = verdict(
+            doc,
+            payload["runs"],
+            payload["audit"],
+            payload["outputs"],
+            material=material,
+            session=fresh,
         )
-    result = verdict(
-        doc,
-        payload["runs"],
-        payload["audit"],
-        payload["outputs"],
-        material=material,
-        session=fresh,
-    )
-    require(result == payload["result"], "回执裁决与运行证据不符")
+        require(result == payload["result"], "回执裁决与运行证据不符")
+    except ValueError as error:
+        raise Stale(str(error)) from error
     require(not result["fixes"], "需要修改：" + "、".join(result["fixes"]))
     if result["manual"]:
         approval = folder / f"{name}.human.json"
         if not approval.exists():
-            raise FileNotFoundError("待人工复核：" + "、".join(result["manual"]))
+            raise Unapproved("待人工复核：" + "、".join(result["manual"]))
         human_approved(approval, payload)
     return "通过人工复核" if result["manual"] else "通过双盲复核"
 
@@ -163,7 +189,11 @@ def is_draft(source, *, historical=False):
 
 
 def check(root, base=None):
-    """Baseline only limits legacy models which have never been changed or reviewed."""
+    """Baseline only limits legacy models which have never been changed or reviewed.
+
+    Raises `Awaiting` when every obstacle is a signature that only a maintainer can
+    supply, see tasks/awaiting.py, and ValueError when the change has to be corrected.
+    """
     if base:
         base = commit(root, base)
     changed = changed_paths(root, base) if base else set()
@@ -182,22 +212,31 @@ def check(root, base=None):
     )
     review_all = not base or catalog_change or revised_prompt
     receipts = root / "catalog/reviews"
-    errors = []
+    errors, waiting = [], []
     count = 0
 
-    def checked(label, operation, *args, **options):
+    def checked(label, item, files, operation, *args, **options):
+        """Run one check. `files` names its receipt and the decision of a person."""
         try:
             print(f"{label} {operation(*args, **options) or '通过'}")
         except (ValueError, KeyError, TypeError, IndexError, OSError) as exc:
-            errors.append(f"{label}：{exc}")
+            why = reason(root, changed if base else None, exc, **files)
+            if why:
+                waiting.append((entry(item, why), f"{label}：{exc}"))
+            else:
+                errors.append(f"{label}：{exc}")
 
     catalogs = receipts / "_catalogs.human.json"
-    if (
-        catalog_change
-        or catalogs.exists()
-        or catalogs.relative_to(root).as_posix() in changed
-    ):
-        checked("公共目录人工审核", catalogs_approved, root, catalogs)
+    shared = catalogs.relative_to(root).as_posix()
+    if catalog_change or catalogs.exists() or shared in changed:
+        checked(
+            "公共目录人工审核",
+            "catalogs",
+            {"approval": shared},
+            catalogs_approved,
+            root,
+            catalogs,
+        )
     for doc in specs(root / "catalog/models"):
         name = doc.stem
         rel = doc.relative_to(root).as_posix()
@@ -207,6 +246,8 @@ def check(root, base=None):
             if base and rel in changed and was_complete(root, base, rel):
                 checked(
                     f"{name} 完整表述转为草稿",
+                    name,
+                    {"approval": manual},
                     human_approved,
                     root / manual,
                     {"draft": binding(root, name)},
@@ -218,7 +259,18 @@ def check(root, base=None):
             or changed.intersection({rel, review, manual})
         ):
             count += 1
-            checked(name, check_one, root, doc, fresh=review in changed)
+            checked(
+                name,
+                name,
+                {"receipt": review, "approval": manual},
+                check_one,
+                root,
+                doc,
+                fresh=review in changed,
+            )
+    said = [message for _, message in waiting]
     if errors:
-        raise ValueError("\n".join(errors))
+        raise ValueError("\n".join([*errors, *said]))
+    if waiting:
+        raise Awaiting([item for item, _ in waiting], "\n".join(said))
     print(f"本次需回执的完整模型：{count} 份")

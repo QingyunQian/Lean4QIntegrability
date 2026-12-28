@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "c62c275ce85d67bd553c4bf91ca29558c9ce6eacee307aea7fbd75bb2b2e376b",
+    "prompt_sha256": "0f00e5f5e484d406e6ef1157110b404b8ff2db6224c4fb4465ede96937f27c86",
+    "model": "gpt-6.2-astra",
+    "session": "01a2b3eb-50ff-7041-b7bf-94d6150ce0ca",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "quadraticIsing row and SpinOneNearestNeighbor.quadraticIsing",
+          "evidence": "The kernel-proved reference requires K₃₃v₄ ≠ 0, leaves v₅ free over ℝ, and sets every unlisted entry to zero. Parameters.mk imposes no further constraint."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Parameters and subdomains, registered_sizes",
+          "evidence": "The specification says “All rows apply to every allowed size of both boundaries.” The null registration admits every model size."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "quadraticIsing Lean notes, singleChannel and quadraticIsing definitions",
+          "evidence": "singleChannel p 2 2 zeros every coupling except p.K 2 2, which is K₃₃. quadraticIsing requires p.K 2 2 * p.v 3 ≠ 0 and permits only p.v 4 as an additional nonzero field."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEA93rruqL2jJ/+NOKo/9N5yn+n5oUSSEfXsxT\noFwDZKa5U7+lqBdopXFlx+Hlar8ej5hdhWUfy/59m2ApR5VYAO\n-----END SSH SIGNATURE-----\n"
+}
