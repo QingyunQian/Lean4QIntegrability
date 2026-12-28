@@ -18,7 +18,7 @@ Lean4QIntegrability 用 [Lean 4](https://lean-lang.org/) 形式化量子可积�
 - **会写 Lean。** 把已有的自然语言表述形式化，或证明一条已生成的命题。
 - **使用 AI 证明工具。** 已生成的命题可以直接作为证明目标，人和 Agent 提交的证明按同一标准验收。
 
-[贡献指南](CONTRIBUTING.zh.md)会把你引到每类贡献只需读的那一页，[当前状态](STATUS.zh.md)列出每一步可以认领的工作。
+[贡献指南](CONTRIBUTING.zh.md)列出八类公开贡献、各自的投稿指南和 PR 标题前缀。[当前状态](STATUS.zh.md)列出每一步可以认领的工作。
 
 ## 目标
 

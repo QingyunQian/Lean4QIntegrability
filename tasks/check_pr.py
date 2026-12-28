@@ -1,15 +1,9 @@
 """Check that a pull request keeps to one lane and that its title says what it does.
 
-A pull request goes through one of three lanes, and the lane decides who has to
-accept it. A statement waits for a signed review. A result waits for the Lean kernel
-and the verifier and for no signature. Infrastructure is read by a maintainer as
-code. A change that needs two of them waits for the slower one as a whole, and so a
-pull request stays in one. The shared Lean library, `Core/` and `Knowledge/`, goes
-in a pull request of its own.
-
-The lane is read from the paths that the pull request changes, compared with the
-commit of the target branch it was merged onto for the test. The title then opens
-with a verb of that lane, and names what the change is about by its registered name.
+The paths determine the review lane. The author chooses one title prefix for the
+main contribution. Narrow the choices where the diff gives evidence, such as a
+new proof target or the kind of table edited in the registry. Supporting changes
+to guides, tests or receipts do not require additional prefixes.
 
     python3 tasks/check_pr.py --base HEAD^1
 
@@ -38,25 +32,19 @@ STATEMENT, RESULT, INFRASTRUCTURE, LIBRARY = (
     "infrastructure",
     "shared library",
 )
-# The verbs that open a title, each with its Chinese form. A title in either lane of
-# content opens with one of its verbs, and no other title does.
-VERBS = {
-    STATEMENT: {"Specify": "表述", "Formalize": "形式化", "Revise": "修订"},
-    RESULT: {"Register": "登记", "Prove": "证明", "Correct": "更正"},
-}
-RESERVED = {
-    word: lane
-    for lane, verbs in VERBS.items()
-    for pair in verbs.items()
-    for word in pair
-}
+# Both languages use the same prefixes. Review lanes and title types serve
+# different purposes. In particular, changing a proof can be maintenance.
+STATEMENT_TYPES = ("Model Spec", "Criterion Spec", "Model Lean", "Criterion Lean")
+RESULT_TYPES = ("Expectation", "Specialization", "Relation", "Proof")
+PUBLIC_TYPES = STATEMENT_TYPES + RESULT_TYPES
+PROJECT_TYPES = ("Library", "Infra", "Docs", "Maintenance")
 # How a title states each expectation of the registry.
 VERDICTS = {
     "holds": ("holds", "成立"),
     "fails": ("fails", "不成立"),
     "not_applicable": ("not applicable", "不适用"),
 }
-TITLE_LIMIT = 110
+TITLE_LIMIT = 130
 # A pull request above this many files draws a remark and is not refused.
 FILE_LIMIT = 30
 # A maintainer sets this label on a change that cannot be split, such as a new kind
@@ -73,7 +61,7 @@ LEAN = "Lean4QIntegrability/"
 REVIEW_TARGETS = "tasks/lean_review/targets/"
 RECORDS = "catalog/results/"
 TARGETS = "verifier/targets/"
-PROOFS = (LEAN + "Results/", TARGETS)
+PROOFS = LEAN + "Results/"
 SPECIFICATIONS = ("catalog/models/", "catalog/criteria/")
 # The first prefix that a path starts with gives its lane. None is for a file that
 # follows whatever the pull request is about: a generated file, an entry of the
@@ -210,12 +198,38 @@ def states(verdict, title):
     return named(english, title) or chinese in title
 
 
-def title_problems(title, lane, facts=None):
-    """What a title lacks, given the lane of the change and what the change is about.
+def title_types(lane, facts):
+    """Plausible primary contributions in a single review lane."""
+    if lane == LIBRARY:
+        return {"Library"}
+    if lane == INFRASTRUCTURE:
+        # A documentation PR may also touch workflow comments and docstrings.
+        return {"Infra", "Docs"}
+    if lane is None:
+        return {"Maintenance", "Docs"}  # e.g. receipts or a bibliography
 
-    `facts` holds `proves`, `specifies`, `names` and `verdicts`, as `read_facts` finds
-    them. A missing key is not checked.
-    """
+    public = STATEMENT_TYPES if lane == STATEMENT else RESULT_TYPES
+    added = set(public).intersection(facts.get("added", ()))
+    if "Proof" in added:
+        return {"Proof"}
+    if lane == STATEMENT and added:
+        # Adding a Lean mapping usually also edits the existing specification
+        # to document the correspondence. The new contribution is the mapping.
+        return added
+    options = set(public).intersection(facts.get("types", public))
+    if "Expectation" in added:
+        options.discard("Specialization")  # accompanying specializations
+    # An existing entry can be repaired or translated. A new submission must
+    # identify what it adds. A changed Lean proof may also be a new argument.
+    if not added:
+        options.add("Maintenance")
+        if facts.get("edits_text"):
+            options.add("Docs")
+    return options
+
+
+def title_problems(title, options, facts=None):
+    """Check one prefix and a summary in either language, even on a lane exception."""
     facts = facts or {}
     found = []
     if not title.strip():
@@ -226,63 +240,44 @@ def title_problems(title, lane, facts=None):
         )
     if title != title.strip() or title.endswith((".", "。")):
         found.append("The title ends without a full stop and without spaces around it.")
-    if re.match(r"\[?(wip|draft)\b", title, re.IGNORECASE):
-        found.append(
-            "Open unfinished work as a draft pull request and leave the title as it will be."
-        )
     if re.search(r"#\d+", title):
         found.append(
             "Link an issue or a pull request in the description, not in the title."
         )
 
-    first = title.split(" ", 1)[0]
-    verbs = VERBS.get(lane)
-    if verbs is None:
-        if first in RESERVED:
-            found.append(
-                f"`{first}` opens the title of a {RESERVED[first]}, and this pull request "
-                "changes none. Open the title with another word."
-            )
-        return found
-    listed = ", ".join(f"{english} / {chinese}" for english, chinese in verbs.items())
-    if first not in RESERVED:
-        glued = next((word for word in RESERVED if title.startswith(word)), None)
-        found.append(
-            f"The title of a {lane} opens with one of {listed}, followed by a space."
-            + (f" Put a space after `{glued}`." if glued else "")
+    match = re.fullmatch(r"\[([^\[\]]+)\] (\S.*)", title)
+    if not match or match[1] not in options:
+        choices = ", ".join(
+            f"[{kind}]" for kind in PUBLIC_TYPES + PROJECT_TYPES if kind in options
         )
-        return found
-    if RESERVED[first] != lane:
         found.append(
-            f"`{first}` opens the title of a {RESERVED[first]}, and the changed files "
-            f"are those of a {lane}. Use one of {listed}."
+            "Start the title with one prefix for the main change, a space and a "
+            f"summary. For this change use {choices}. See {GUIDE}."
         )
         return found
 
-    verb = next(
-        english for english, chinese in verbs.items() if first in (english, chinese)
-    )
-    if verb == "Prove" and facts.get("proves") is False:
+    kind, summary = match.groups()
+    if summary.startswith("["):
+        return found + [
+            "Use only one title prefix. Describe supporting work in the PR body."
+        ]
+    if re.match(r"(wip|draft)\b", summary, re.IGNORECASE):
         found.append(
-            "`Prove` is for a pull request with a proof under "
-            "`Lean4QIntegrability/Results/`. Use `Register` for a registration alone."
+            "Open unfinished work as a draft PR and leave WIP or Draft out of the title."
         )
-    if verb == "Register" and facts.get("proves"):
-        found.append("The pull request holds a proof. Open the title with `Prove`.")
-    if verb == "Specify" and facts.get("specifies") is False:
-        found.append(
-            "`Specify` is for a new specification under `catalog/models/` or "
-            "`catalog/criteria/`. Use `Revise` for a change to an existing one."
-        )
+    if kind in PROJECT_TYPES:
+        return found
+
     names = facts.get("names") or ()
-    if names and not any(named(name, title) for name in names):
+    if names and not any(named(name, summary) for name in names):
         found.append(
-            "The title names what the change is about as it is registered. "
-            "It has none of: " + ", ".join(sorted(names)) + "."
+            "Use a registered name of the change in the title. Choose from "
+            + ", ".join(sorted(names))
+            + "."
         )
-    if verb == "Prove":
+    if kind == "Proof":
         for verdict in sorted(facts.get("verdicts") or ()):
-            if not states(verdict, title):
+            if not states(verdict, summary):
                 english, chinese = VERDICTS[verdict]
                 found.append(
                     f"A proved target is registered as `{verdict}`. Say so in the title "
@@ -355,7 +350,7 @@ def tables(text, *keys):
     except tomllib.TOMLDecodeError:
         return {}
     return {
-        tuple(str(entry.get(key)) for key in keys): entry
+        (kind, *(str(entry.get(key)) for key in keys)): entry
         for kind in ("task", "specialization")
         for entry in data.get(kind, [])
         if isinstance(entry, dict)
@@ -374,20 +369,35 @@ def registered_names(table):
     return {value for value in values if isinstance(value, str)}
 
 
-def read_facts(changes, base, root=ROOT):
-    """What the change is about, read from the files it adds and alters.
+def without_imports(text):
+    """Recognize simple import-only edits without trying to interpret Lean proofs."""
+    return [
+        line
+        for line in text.splitlines()
+        if line.strip()
+        and not re.match(r"\s*(?:(?:public|private|meta)\s+)*import\s", line)
+    ]
 
-    `names` are the registered names that a title can use for it. `verdicts` and
-    `criteria` are those of the targets that it registers a proof for. A conclusion
-    that a relation carries over from such a target gets a record here too, with a
-    generated proof, and is not counted: it may be of another criterion.
+
+def read_facts(changes, base, root=ROOT):
+    """Find public contributions, newly registered objects and direct proofs.
+
+    Compare registry tables with the base because one file can hold both kinds
+    of registration. A proof can bring along receipts for generated corollaries.
+    Only the direct targets supply verdicts for its title.
     """
     names, verdicts, criteria = set(), set(), set()
-    proved = {
-        path.removeprefix(TARGETS).removesuffix(".toml")
+    types, added = set(), set()
+    targets = {
+        Path(path).stem: status
         for status, path in changes
-        if status == "A" and path.startswith(TARGETS)
+        if status != "D" and path.startswith(TARGETS) and path.endswith(".toml")
     }
+    proof_modules = set()
+    if targets:
+        types.add("Proof")
+        if "A" in targets.values():
+            added.add("Proof")
 
     def read(path):
         file = root / path
@@ -401,27 +411,36 @@ def read_facts(changes, base, root=ROOT):
 
     for status, path in changes:
         english = page(path)
-        stem = english.rsplit("/", 1)[-1].rsplit(".", 1)[0]
-        if path.startswith(RECORDS) and status == "A" and (text := read(path)):
-            record = json.loads(text)
-            names.update(registered_names(record))
-            if record.get("expectation") in VERDICTS and record.get("target") in proved:
-                verdicts.add(record["expectation"])
-                criteria.add(record.get("criterion"))
+        stem = Path(english).stem
+        if stem in ("README", "INDEX"):
+            continue
+        if path.startswith(PROOFS) and path.endswith(".lean"):
+            if targets or status == "D":
+                continue
+            before = old(path) if status == "M" else ""
+            if without_imports(before) != without_imports(read(path) or ""):
+                types.add("Proof")
+                proof_modules.add(path.removesuffix(".lean").replace("/", "."))
         elif re.fullmatch(r"tasks/registry/[^/]+\.toml", path):
             keys = ("model", "criterion", "condition", "boundary", "general")
             before, after = tables(old(path), *keys), tables(read(path) or "", *keys)
-            for key in before.keys() ^ after.keys() | {
-                key for key in before.keys() & after.keys() if before[key] != after[key]
-            }:
-                names.update(part for part in key[:2] if part != "None")
-        elif path.startswith(("catalog/knowledge/", *SPECIFICATIONS)) and stem not in (
-            "README",
-            "INDEX",
-        ):
+            for key in before.keys() | after.keys():
+                if before.get(key) == after.get(key):
+                    continue
+                kind = "Expectation" if key[0] == "task" else "Specialization"
+                types.add(kind)
+                if key not in before:
+                    added.add(kind)
+                names.update(part for part in key[1:3] if part != "None")
+        elif path.startswith(("catalog/knowledge/", *SPECIFICATIONS)):
             names.add(stem)
             # Before formalization the Markdown page alone carries the stable ID.
             if path.startswith(SPECIFICATIONS):
+                obj = "Model" if path.startswith("catalog/models/") else "Criterion"
+                kind = obj + (" Spec" if english.endswith(".md") else " Lean")
+                types.add(kind)
+                if status == "A" and english == path:
+                    added.add(kind)
                 source = read(f"{path.rsplit('/', 1)[0]}/{stem}.md") or ""
                 for line in visible_lines(source):
                     if match := SPEC_ID.match(line):
@@ -434,25 +453,37 @@ def read_facts(changes, base, root=ROOT):
                 data = {}
             if isinstance(data.get("id"), str):
                 names.add(data["id"])
-            # The mapping of a relation names its criteria, and a covering its model.
             relation = data.get("relation")
             if isinstance(relation, dict):
+                types.add("Relation")
+                if status == "A" and path == english and path.endswith(".toml"):
+                    added.add("Relation")
                 names.update(registered_names(relation))
                 names.update(registered_names(relation.get("domain")))
-        elif match := re.match(LEAN + r"(?:Models|Criteria)/([^/]+)/", path):
-            names.add(match[1])
+        elif match := re.match(LEAN + r"(Models|Criteria)/([^/]+)/", path):
+            types.add("Model Lean" if match[1] == "Models" else "Criterion Lean")
+            names.add(match[2])
+
+    for status, path in changes:
+        if status == "D" or not path.startswith(RECORDS) or not path.endswith(".json"):
+            continue
+        if not (targets or proof_modules):
+            continue
+        record = json.loads(read(path) or "{}")
+        module = record.get("proof_module")
+        direct = record.get("target") in targets or (
+            isinstance(module, str) and module in proof_modules
+        )
+        if not direct:
+            continue
+        names.update(registered_names(record))
+        if record.get("expectation") in VERDICTS:
+            verdicts.add(record["expectation"])
+            criteria.add(record.get("criterion"))
     return {
-        "proves": any(
-            page(path).startswith(PROOFS) and not page(path).endswith("README.md")
-            for _, path in changes
-        ),
-        "specifies": any(
-            status == "A"
-            and path.startswith(SPECIFICATIONS)
-            and path.endswith(".md")
-            and page(path).rsplit("/", 1)[-1] not in ("README.md", "INDEX.md")
-            for status, path in changes
-        ),
+        "types": types,
+        "added": added,
+        "edits_text": any(path.endswith(".md") for _, path in changes),
         "names": names,
         "verdicts": verdicts,
         "criteria": criteria - {None},
@@ -465,9 +496,11 @@ def check(
     """[(level, message)] for a pull request, where level is `error` or `warning`."""
     found = lanes(changes, is_file)
     lane, notes = lane_problems(found, labels)
-    # With files of several lanes there is no lane to hold the title to.
-    if len(found) <= 1:
-        notes += [("error", line) for line in title_problems(title, lane, facts)]
+    # A lane exception permits any one of the affected lanes to be primary.
+    options = set()
+    for affected in found or [None]:
+        options.update(title_types(affected, facts))
+    notes += [("error", line) for line in title_problems(title, options, facts)]
     notes += [("error", line) for line in body_problems(body)]
     notes += [("warning", line) for line in size_remarks(found, facts)]
     return lane, notes
