@@ -1,0 +1,54 @@
+import Lean4QIntegrability.Criteria.ConstrainedReshetikhinCondition.Basic
+import Mathlib.LinearAlgebra.Matrix.IsDiag
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
+
+open Lean4QIntegrability Lean4QIntegrability.ConstrainedReshetikhinCondition
+
+namespace ReviewChecks
+noncomputable section
+
+def emptyChain : BlockadeFamily .periodic where
+  sizes := ∅
+  positive := by simp
+  hamiltonian := fun _ _ => 0
+
+def sixChain : BlockadeFamily .periodic where
+  sizes := {6}
+  positive := by simp
+  hamiltonian := fun _ _ => 0
+
+theorem validFlip : HamiltonianForm 3 (three 0 1 0) :=
+  ⟨0, 1, 0, one_ne_zero, rfl⟩
+
+theorem emptyRepresented : Represents emptyChain 3 (three 0 1 0) :=
+  ⟨validFlip, by simp [emptyChain]⟩
+
+theorem emptyBounded (B : BlockadeFamily .periodic) (e : emptyChain.toPhysical = B.toPhysical) :
+    ¬ (∀ m : ℕ, ∃ L ∈ B.sizes, m ≤ L) := by
+  intro hu
+  obtain ⟨L, hL, _⟩ := hu 0
+  have hs : emptyChain.sizes = B.sizes := congrArg PhysicalChainFamily.sizes e
+  rw [← hs] at hL
+  exact hL
+
+/-- The proposed singleton size set is nonempty, but still bounded. -/
+def twoChain : BlockadeFamily .periodic where
+  sizes := {2}
+  positive := by simp
+  hamiltonian := fun _ _ => 0
+
+theorem twoRepresented : Represents twoChain 3 (three 0 2 0) := by
+  refine ⟨⟨0, 2, 0, by norm_num, rfl⟩, ?_⟩
+  intro L hL h
+  have : L = 2 := hL
+  omega
+
+theorem twoBounded (B : BlockadeFamily .periodic) (e : twoChain.toPhysical = B.toPhysical) :
+    ¬ (∀ m : ℕ, ∃ L ∈ B.sizes, m ≤ L) := by
+  intro hu
+  obtain ⟨L, hL, large⟩ := hu 3
+  have hs : twoChain.sizes = B.sizes := congrArg PhysicalChainFamily.sizes e
+  rw [← hs] at hL
+  have : L = 2 := hL
+  omega

@@ -1,0 +1,7 @@
+id = "ConstrainedReshetikhinCondition"
+module = "Lean4QIntegrability.Criteria.ConstrainedReshetikhinCondition.Basic"
+system = "PhysicalChainFamily"
+description = "On a periodic blockade chain, test whether a commutator sum of a representing density of range three or four has strictly higher range and admits one uniform correction."
+
+[boundaries]
+periodic = "ConstrainedReshetikhinCondition.periodic"

@@ -15,6 +15,7 @@ public import Lean4QIntegrability.Core.Lattice.Tensor
 public import Lean4QIntegrability.Core.Quasilocal.Charges
 public import Lean4QIntegrability.Core.Spin.Pauli
 public import Lean4QIntegrability.Criteria.CompressedLocalConservedQuantityHierarchy.Examples
+public import Lean4QIntegrability.Criteria.ConstrainedReshetikhinCondition.FourEntry
 public import Lean4QIntegrability.Criteria.GeneralizedReshetikhinCondition.Examples
 public import Lean4QIntegrability.Criteria.HokkyoNonintegrability.Examples
 public import Lean4QIntegrability.Criteria.LocalConservedQuantityHierarchy.Basic

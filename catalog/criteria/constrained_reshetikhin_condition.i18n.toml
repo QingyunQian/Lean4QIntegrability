@@ -17,3 +17,7 @@ zh = "c3d8cedffa80161e4c0e8ae32a35c0b3207641c16b9a827e59a62fef3671c8bd"
 ["/constrained-reshetikhin-condition-for-ranges-three-and-four/sources-and-rationale"]
 en = "be375f9fcdb6ebe9e6267952a0a6c161bde4ffe9510ca595972e39e71071f1a2"
 zh = "2bb335ab5b9576043ed04f63b05561bacbe7130c9945b0a02286053b0567b580"
+
+["/constrained-reshetikhin-condition-for-ranges-three-and-four/lean-correspondence"]
+en = "5f70520ef06a650d5dcbbb6a536d5b568169e97cf6aa23cec4f91b11f64ea34a"
+zh = "c952394c079d34853c5908ceaae85a52c0b05c860ed1cc2f7da1e407dba200ce"
