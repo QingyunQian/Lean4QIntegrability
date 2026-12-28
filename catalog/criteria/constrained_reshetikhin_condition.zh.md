@@ -127,3 +127,14 @@ q_{149}=-\frac{z^2(z^2-3)}{z^2-1}PUP+iz(PPYP-PYPP),
 $$
 
 式 (149) 中最后四个含 $Y$ 的算符串在输入或输出一侧含相邻激发，压缩后为零。对剩下的差 $YPn-nPY$，每个翻转的另一侧也可要求相邻格点为空。代入 $n=I-P$ 后较短的平移和相消。对式 (138)，最后一项测试给出 $1$。对式 (148)，由 $g_{12}=z$ 和 $h_{12}=-(1+z^2)/z$ 得 $z^2-1$。这些矩阵元只检验范围是否严格变大。
+
+## Lean 对应
+
+[定义](../../Lean4QIntegrability/Criteria/ConstrainedReshetikhinCondition/Basic.lean) · [登记](constrained_reshetikhin_condition.toml)
+
+| 自然语言表述 | Lean 声明 |
+| --- | --- |
+| 适用范围 | `ConstrainedReshetikhinCondition.periodic` 的输入为 `PhysicalChainFamily .periodic`。两个谓词都要求存在 `BlockadeFamily .periodic` 类型的 `B`，使输入等于 `B.toPhysical`，由此固定允许构型基和自然嵌入。`Applicable` 要求链长无上界、每个允许链长上均满足自伴性和压缩局域空间的四格上界，并存在一对代表。 |
+| 范围 | `densitySpace s` 是 `generators s` 的复线性张成空间。`outerFour` 允许中间两格上的任意矩阵。`densitySum` 对周期平移和施以压缩。`InRange` 可在给定链长上单独选取密度。 |
+| 代表 | `HamiltonianForm` 要求密度具有 `three` 或 `four` 的形式并满足相应的非零条件。`Represents` 在所有允许的 $L\ge2r$ 上使用同一密度，允许逐尺寸选取实数能量平移，并排除 $r-1$ 时的 `InRange`。 |
+| 判别条件 | `Satisfies` 要求同一对代表同时满足 `Higher` 与 `Correctable`。`commutatorSum` 在全空间取对易子后再压缩。两个谓词各自选取不小于 $2r$ 的阈值。`Correctable` 在阈值之前选定一份复修正密度，在物理空间检验对易子方程。 |

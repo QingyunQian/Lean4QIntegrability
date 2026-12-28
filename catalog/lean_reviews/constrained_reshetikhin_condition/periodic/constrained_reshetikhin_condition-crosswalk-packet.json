@@ -1,0 +1,38 @@
+{
+  "payload": {
+    "specification": {
+      "sections": {
+        "Criterion condition": "93ad198b68e9790f7069bdaf753c410ce71d7fb2abdad5e86b297fd9c51972f4",
+        "Scope": "492103ffb3e7095af76a917754823bea3e12430103a61c01808c7288cdc74167",
+        "Test cases": "dd8fa069dcdbffadbbc70481fdd25008a91a0996826492db2efc407988cc5be8",
+        "Lean correspondence": "8e2c83d5d358373f95737ed086acddec5f3e2a0bee2c1dca02b9773360c870e7"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1",
+          "spinHalf": "bea137915f978a79294df4f610c9ea9794faf03daa9dd7491948e7107e049abb"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+          "periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc"
+        },
+        "catalog/terms.md": {
+          "General conventions": "e2cf260420e001622b7ab8988c7b435a01928eff7c32251eb64dd5a15cf4e955",
+          "chainFamily": "9bd5919c1ebc95b6675f4fae708ab0d08d8f7045fa11d0b2410e4bf41eafdeac",
+          "localSpace": "4cf0238ab8db8b94ea43d6863846c980f0645dfa6ad8ab694f1da963b32b23f1",
+          "trivialCharge": "da53c727c95b1e854c5b5a0b7a8db5597b8951677432ed5a6ff82aeda1181834",
+          "compressedLocalSpace": "ad7172741edcb476214bdef39201d97d59f6efb16adf4d848c4cc2102711dff3",
+          "densitySum": "81925e882d283f725c725000673ececa50a5fa423eebb3bd93816f45a1ffce54"
+        }
+      }
+    },
+    "current": {
+      "declaration": "ConstrainedReshetikhinCondition.periodic",
+      "module": "Lean4QIntegrability.Criteria.ConstrainedReshetikhinCondition.Basic",
+      "path": "Lean4QIntegrability/Criteria/ConstrainedReshetikhinCondition/Basic.lean",
+      "source": "module\n\npublic import Lean4QIntegrability.Core.Catalog.Basic\npublic import Lean4QIntegrability.Core.Physical.Adapters\npublic import Lean4QIntegrability.Core.Spin.Pauli\npublic import Mathlib.Algebra.Ring.Commute\n\n@[expose] public section\n\nnamespace Lean4QIntegrability.ConstrainedReshetikhinCondition\nnoncomputable section\n\nabbrev Density (s : ℕ) := Op (Fin 2) (Fin s)\n\ndef P : Matrix (Fin 2) (Fin 2) ℂ := Matrix.diagonal ![1, 0]\n\ndef n : Matrix (Fin 2) (Fin 2) ℂ := Matrix.diagonal ![0, 1]\n\n/-- Put the full two-site matrix between the empty-site projectors. -/\ndef outerFour (A : Density 2) : Density 4 :=\n  Matrix.of fun x y =>\n    P (x 0) (y 0) * A ![x 1, x 2] ![y 1, y 2] * P (x 3) (y 3)\n\n/-- The shorter words have identity factors to their right. The cases outside\ntwo through four are never used by a representing pair. -/\ndef generators : (s : ℕ) → Set (Density s)\n  | 2 => {1, Op.tensor ![P, 1], Op.tensor ![P, P]}\n  | 3 => {1, Op.tensor ![P, 1, 1], Op.tensor ![P, P, 1]} ∪\n      Set.range fun A => Op.tensor ![P, A, P]\n  | 4 => {1, Op.tensor ![P, 1, 1, 1], Op.tensor ![P, P, 1, 1]} ∪\n      (Set.range fun A => Op.tensor ![P, A, P, 1]) ∪ Set.range outerFour\n  | _ => ∅\n\n/-- The complex density space `𝒜_s`, with no Hermiticity restriction. -/\ndef densitySpace (s : ℕ) : Submodule ℂ (Density s) :=\n  Submodule.span ℂ (generators s)\n\ndef three (h₁₁ h₁₂ h₂₂ : ℝ) : Density 3 :=\n  (h₁₁ : ℂ) • Op.tensor ![P, P, P] +\n  (h₁₂ : ℂ) • Op.tensor ![P, Pauli.matrix .X, P] +\n  (h₂₂ : ℂ) • Op.tensor ![P, n, P]\n\ndef four (h₁₁ h₁₂ h₂₂ g₁₁ g₁₂ g₂₃ : ℝ) : Density 4 :=\n  let X := Pauli.matrix .X\n  let Y := Pauli.matrix .Y\n  (h₁₁ : ℂ) • Op.tensor ![P, P, P, 1] +\n  (h₁₂ : ℂ) • Op.tensor ![P, X, P, 1] +\n  (h₂₂ : ℂ) • Op.tensor ![P, n, P, 1] +\n  (g₁₁ : ℂ) • Op.tensor ![P, P, P, P] +\n  (g₁₂ : ℂ) • (Op.tensor ![P, X, P, P] + Op.tensor ![P, P, X, P]) +\n  ((g₂₃ : ℂ) / 2) • (Op.tensor ![P, X, X, P] + Op.tensor ![P, Y, Y, P])\n\n/-- In the four-site case the bare flip coefficient is allowed to vanish. -/\ndef HamiltonianForm : (r : ℕ) → Density r → Prop\n  | 3, h => ∃ h₁₁ h₁₂ h₂₂ : ℝ, h₁₂ ≠ 0 ∧ h = three h₁₁ h₁₂ h₂₂\n  | 4, h => ∃ h₁₁ h₁₂ h₂₂ g₁₁ g₁₂ g₂₃ : ℝ, (h₁₂, g₁₂, g₂₃) ≠ (0, 0, 0) ∧\n      h = four h₁₁ h₁₂ h₂₂ g₁₁ g₁₂ g₂₃\n  | _, _ => False\n\nvariable {r s L : ℕ}\n\n/-- Sum over the full ring, then compress to the legal bit strings. -/\ndef densitySum (hL : s ≤ L) (q : Density s) : Blockade.Phys .periodic L :=\n  Blockade.compress .periodic L (Chain.translationSum .periodic hL q)\n\n/-- Membership in `𝒟_{L,s}` allows a fresh choice of density at each size. -/\ndef InRange (hL : s ≤ L) (Q : Blockade.Phys .periodic L) : Prop :=\n  ∃ q ∈ densitySpace s, densitySum hL q = Q\n\n/-- One density at all allowed sizes from `2r`, with a real shift for each size. -/\ndef Represents (B : BlockadeFamily .periodic) (r : ℕ) (h : Density r) : Prop :=\n  HamiltonianForm r h ∧\n  ∀ L (hL : L ∈ B.sizes) (_ : 2 * r ≤ L),\n    (∃ c : ℝ, B.hamiltonian L hL - densitySum (by omega) h = (c : ℂ) • 1) ∧\n    ¬ InRange (show r - 1 ≤ L by omega) (B.hamiltonian L hL)\n\n/-- The products inside each commutator are full-space products. The offsets\n`i.val + 1` run from one through `r − 1`. -/\ndef commutatorSum (hL : r ≤ L) (h : Density r) : Blockade.Phys .periodic L :=\n  let atSite := fun j : Fin L => Op.embed (Chain.shift j hL) h\n  Blockade.compress .periodic L\n    (∑ j : Fin L, ⁅atSite j, ∑ i : Fin (r - 1), atSite (Chain.offset j (i.val + 1))⁆)\n\ndef Higher (B : BlockadeFamily .periodic) (r : ℕ) (h : Density r) : Prop :=\n  ∃ t : ℕ, ∃ _ : 2 * r ≤ t, ∀ L (_ : L ∈ B.sizes) (_ : t ≤ L),\n    ¬ InRange (show r ≤ L by omega) (commutatorSum (show r ≤ L by omega) h)\n\n/-- A single complex correction density works on the entire tail. Both\ncommutators here are taken in the physical space. -/\ndef Correctable (B : BlockadeFamily .periodic) (r : ℕ) (h : Density r) : Prop :=\n  ∃ q ∈ densitySpace r, ∃ t : ℕ, ∃ _ : 2 * r ≤ t, ∀ L (hL : L ∈ B.sizes) (_ : t ≤ L),\n    ⁅B.hamiltonian L hL, densitySum (show r ≤ L by omega) q⁆ =\n      -⁅B.hamiltonian L hL, commutatorSum (show r ≤ L by omega) h⁆\n\ndef Applicable (H : PhysicalChainFamily .periodic) : Prop :=\n  ∃ B : BlockadeFamily .periodic, H = B.toPhysical ∧\n    (∀ m : ℕ, ∃ L ∈ B.sizes, m ≤ L) ∧\n    (∀ L (hL : L ∈ B.sizes), (B.hamiltonian L hL).IsHermitian ∧\n      B.hamiltonian L hL ∈ Blockade.localSpace .periodic L 4) ∧\n    ∃ r h, Represents B r h\n\ndef Satisfies (H : PhysicalChainFamily .periodic) : Prop :=\n  ∃ B : BlockadeFamily .periodic, H = B.toPhysical ∧\n    ∃ r h, Represents B r h ∧ Higher B r h ∧ Correctable B r h\n\ndef periodic : Criterion (PhysicalChainFamily .periodic) where\n  applicable := Applicable\n  property := Satisfies\n\nend\nend Lean4QIntegrability.ConstrainedReshetikhinCondition\n"
+    },
+    "previous": null
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECZy+9B+Qbj3xzMXh2CFdq3qZv6ntZm0Mve5u\ngydcXJqpdd0NYgDwy+Dpeuf0yoNTkz5HQ7BsUUWlkPCiMOpBsA\n-----END SSH SIGNATURE-----\n"
+}

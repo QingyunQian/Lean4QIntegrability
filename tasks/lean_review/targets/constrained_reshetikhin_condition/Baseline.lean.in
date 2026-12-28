@@ -1,0 +1,67 @@
+/-- Bounded sizes violate the scope, while the tail conditions hold vacuously. -/
+theorem emptyOutside : ¬ Applicable emptyChain.toPhysical := by
+  rintro ⟨B, e, hu, _⟩
+  exact emptyBounded B e hu
+
+theorem emptyPasses : Satisfies emptyChain.toPhysical :=
+  ⟨emptyChain, rfl, 3, _, emptyRepresented, ⟨6, le_rfl, by simp [emptyChain]⟩,
+    0, Submodule.zero_mem _, 6, le_rfl, by simp [emptyChain]⟩
+
+/-- At exactly twice the proposed range the zero operator is already in range two. -/
+theorem sixRejected : ¬ Represents sixChain 3 (three 0 1 0) := by
+  intro h
+  apply (h.2 6 rfl le_rfl).2
+  exact ⟨0, Submodule.zero_mem _, by simp [densitySum, Chain.translationSum, sixChain]⟩
+
+theorem twoOutside : ¬ Applicable twoChain.toPhysical := by
+  rintro ⟨B, e, hu, _⟩
+  exact twoBounded B e hu
+
+theorem twoPasses : Satisfies twoChain.toPhysical := by
+  refine ⟨twoChain, rfl, 3, _, twoRepresented, ⟨6, le_rfl, ?_⟩, 0, Submodule.zero_mem _,
+    6, le_rfl, ?_⟩ <;> intro L hL large <;> have : L = 2 := hL <;> omega
+
+private theorem canonical {B C : BlockadeFamily .periodic} (e : B.toPhysical = C.toPhysical) :
+    B = C := by
+  cases B
+  cases C
+  cases e
+  rfl
+
+/-- All rings of this weighted family are in the three-site density space, excluding
+a four-site representation. The remaining form determines a single common weight. -/
+private theorem commonWeight (m : ℕ) (hm : 3 ≤ m) (w : ℕ → ℝ)
+    (h : Applicable (weighted m hm w).toPhysical) :
+    ∃ b : ℝ, b ≠ 0 ∧ ∀ L, m ≤ L → 6 ≤ L → w L = b := by
+  obtain ⟨B, e, _, _, r, q, hq⟩ := h
+  obtain rfl := canonical e
+  match r with
+  | 0 | 1 | 2 | _ + 5 => exact False.elim hq.1
+  | 4 =>
+    have long := hq.2 (max m 8) (le_max_left m 8) (le_max_right m 8)
+    exact False.elim (long.2 (withinThree (hm.trans (le_max_left m 8)) _))
+  | 3 =>
+    obtain ⟨a, b, c, hb, rfl⟩ := hq.1
+    refine ⟨b, hb, ?_⟩
+    intro L hL h6
+    let : NeZero L := ⟨by omega⟩
+    obtain ⟨z, shift⟩ := (hq.2 L hL h6).1
+    have he := congrArg (fun A : Blockade.Phys .periodic L =>
+      A (vacuum L) (single (hm.trans hL))) shift
+    change (densitySum (hm.trans hL) (three 0 (w L) 0) - densitySum (hm.trans hL)
+      (three a b c)) (vacuum L) (single (hm.trans hL)) = _ at he
+    simp only [Matrix.sub_apply, singleEntry, Matrix.smul_apply, Matrix.one_apply,
+      vacuumNe, ite_false, smul_zero] at he
+    exact Complex.ofReal_injective (sub_eq_zero.mp he)
+
+theorem missingSixOutside : ¬ Applicable missingSix.toPhysical := by
+  intro h
+  obtain ⟨b, _, eq⟩ := commonWeight 6 (by decide) (fun L => if L = 6 then 0 else 1) h
+  have e := (eq 6 le_rfl le_rfl).trans (eq 7 (by decide) (by decide)).symm
+  norm_num at e
+
+theorem alternatingOutside : ¬ Applicable alternating.toPhysical := by
+  intro h
+  obtain ⟨b, _, eq⟩ := commonWeight 8 (by decide) parityWeight h
+  have e := (eq 8 le_rfl (by decide)).trans (eq 9 (by decide) (by decide)).symm
+  norm_num [parityWeight] at e

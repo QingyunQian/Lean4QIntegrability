@@ -1,0 +1,17 @@
+theorem sixAccepted : Represents sixChain 3 (three 0 1 0) := by
+  refine ⟨validFlip, ?_⟩
+  intro L hL h
+  have : L = 6 := hL
+  omega
+
+theorem missingSixInside : Applicable missingSix.toPhysical := by
+  refine ⟨missingSix, rfl, fun m => ⟨max 6 m, le_max_left 6 m, le_max_right 6 m⟩,
+    weightedLocal 6 (by decide) (fun L => if L = 6 then 0 else 1),
+    3, _, validFlip, ?_⟩
+  intro L hL large
+  have hl : 3 ≤ L := by omega
+  have flip : missingSix.hamiltonian L hL = densitySum hl (three 0 1 0) := by
+    change densitySum hl (three 0 (if L = 6 then 0 else 1) 0) = _
+    rw [ite_eq_right (by omega)]
+  rw [flip]
+  exact ⟨⟨0, by simp⟩, outsideTwo hl one_ne_zero⟩

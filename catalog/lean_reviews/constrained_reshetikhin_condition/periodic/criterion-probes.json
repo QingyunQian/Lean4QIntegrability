@@ -1,0 +1,33 @@
+{
+  "payload": {
+    "stage": "criterion-probes",
+    "parent": "5649899fbc2ec8665d276a12a9e8e2ef1f4719c3158a15cd4e6b6fd24df746ef",
+    "prompt_sha256": "5ebe49664adb4a26ca1bf981b30e972a8e5dda2df084b261140e99826bc24253",
+    "model": "gpt-6.2-astra",
+    "session": "01a29ee0-a9a3-7b90-b17d-cd7103f9db3e",
+    "answer": {
+      "case-103": {
+        "situation": "r = 3, h = PXP, L ≥ 6, and q = −U ⊗ I.",
+        "answer": "No. Its compressed translation sum equals −K_L(h), so it cancels K_L(h) exactly, but q is outside A₃.",
+        "reason": "The commutator of adjacent PXP translates is P ⊗ U ⊗ P. Translates two sites apart commute. On legal configurations, a nearest-neighbor exchange survives compression only when both exterior sites are empty, so the compressed translation sums of P ⊗ U ⊗ P and U coincide. Every A₃ generator has zero matrix element between distinct one-excitation states after translation and compression, whereas U moves that excitation."
+      },
+      "case-104": {
+        "situation": "r = 3, L ≥ 6, q ∈ A₃, and h = D24(a,b,c), with b the PXP coefficient.",
+        "answer": "⟨e₀|K_L(h)|e₁⟩ = ⟨e₀|Q_L(h,q)|e₁⟩ = b². For h = PXP, both equal 1.",
+        "reason": "The contributing ordered product removes the excitation at site 1 and creates one at site 0. Each flip has amplitude b. The reverse order is blocked because site 1 is occupied. An A₃ correction acts off-diagonally on at most one site per term, so it cannot connect e₁ to e₀."
+      },
+      "case-105": {
+        "situation": "r = 4, L ≥ 8, q ∈ A₄, and h = D19(a,b,c,d,e,f) in the supplied coefficient order.",
+        "answer": "⟨e₀|K_L(h)|e₂⟩ = ⟨e₀|Q_L(h,q)|e₂⟩ = (b+2e)² − (b+e)² + f² = 2be + 3e² + f².",
+        "reason": "The two-flip path through the vacuum contributes (b+2e)². The opposite order goes through the legal state with excitations at 0 and 2. Each excitation disables one of the other flip’s two e terms, giving the subtracted contribution (b+e)². Two successive nearest-neighbor exchanges through e₁ contribute f². Each A₄ correction term can change bits only within an adjacent pair, so its matrix element between e₂ and e₀ vanishes."
+      },
+      "contrast": {
+        "situation": "Exact cancellation by a proposed density versus cancellation by an admissible correction.",
+        "answer": "The density in case-103 gives an exact cancellation if admitted. Within A₃ and A₄, the respective matrix elements in cases 104 and 105 are independent of the correction.",
+        "reason": "At range three the admissible terms can change one bit, while the tested transition changes two adjacent bits. At range four they can change an adjacent pair, while the tested transition changes two bits separated by two sites. The range-four matrix element can still vanish through the coefficients of h itself.",
+        "alternative": "If arbitrary three-site densities were allowed in case-103, −U ⊗ I would be admissible and would give Q_L(h,q) = 0 for every L ≥ 6."
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAED75Z2Bh0UZlkOO8lM047/BzKG1WFUyOo8uJD\nr17LFiB08pgjKck28AboyrWXiiD9OkxsYtJacjw9JWH+PlfVQB\n-----END SSH SIGNATURE-----\n"
+}

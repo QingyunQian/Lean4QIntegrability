@@ -1,0 +1,25 @@
+{
+  "payload": {
+    "stage": "constrained_reshetikhin_condition-crosswalk",
+    "parent": "e08904340f436cd9a26b7f935062d5e513ad51c1cfc589226b0524c04b19c7d1",
+    "prompt_sha256": "973783e36c9764f5ff36d8901d07bc519a4d81ce2ba0509727b85e69e378dc05",
+    "model": "gpt-6.2-astra",
+    "session": "01a29ee4-94d6-7d41-aa81-f563418fdfb5",
+    "answer": {
+      "lean:ConstrainedReshetikhinCondition.periodic": {
+        "status": "match",
+        "location": "Lean4QIntegrability/Criteria/ConstrainedReshetikhinCondition/Basic.lean, declaration `periodic` and its fields `Applicable` and `Satisfies`.",
+        "evidence": [
+          "The elaborated declaration is `Criterion.mk Applicable Satisfies` on `PhysicalChainFamily .periodic`. Both fields require the input H to equal `B.toPhysical` for a periodic blockade family B. The adapter preserves B’s allowed sizes and Hamiltonians and fixes on-site dimension 2. `Blockade.Legal` checks every site against its successor modulo L, including the closing bond. Matrix indices are the legal bit strings themselves, so listing them lexicographically from site 0 gives the stated basis. `Blockade.inclusion` selects their computational-basis columns, and `compress_eq` identifies compression with J†AJ.",
+          "`BlockadeFamily.positive` supplies positivity. `Applicable` requires an allowed L ≥ M for every natural M, Hermiticity and membership in `Blockade.localSpace .periodic L 4` at every allowed L, and existence of a representing pair. The local space is the compressed complex span of the identity and arbitrary operators placed on individual cyclic intervals of length at most four. This bound applies even when L < 2r. Only the representation clauses carry the L ≥ 2r guard.",
+          "`densitySpace s` takes the complex span of the specified identity, P and PP words with right identity padding, and every admissible P–A–P word. At s = 4, `outerFour` accepts an arbitrary two-site matrix on sites 1 and 2, with P on sites 0 and 3. `densitySum` embeds the density with identity elsewhere, sums once per cyclic start, then compresses. `InRange` binds its density at the given size, so its witness may vary with L.",
+          "`HamiltonianForm` admits exactly r = 3 or 4. `three` and `four` use the catalog Pauli matrices, P and n, the displayed tensor words and real coefficients, including the factor g₂₃/2. The three-site branch requires h₁₂ ≠ 0. The four-site branch requires only (h₁₂, g₁₂, g₂₃) ≠ (0, 0, 0). `Represents` fixes r and h across all allowed L ≥ 2r. At each such L it requires both a real scalar shift in H_L − D_L(h) and exclusion of H_L from `InRange` at r − 1. The shift is quantified inside the size quantifier.",
+          "`Satisfies` binds one pair (r,h) for `Represents`, `Higher` and `Correctable`. `commutatorSum` embeds that h on the full ring, takes each commutator with the sum of forward translates at offsets 1 through r − 1, sums over every starting site, and compresses once. `Higher` chooses B₁ ≥ 2r and excludes this uncorrected sum from the whole density-sum space at range r for every allowed L ≥ B₁. This includes exclusion of the catalog’s trivial charges because the range space contains the identity and the represented Hamiltonian.",
+          "`Correctable` chooses one q in the complex `densitySpace r`, then its own B₂ ≥ 2r. For every allowed L ≥ B₂ it requires [H_L,D_L(q)] = −[H_L,K_L(h)] on the physical space. Thus the same q works throughout that tail, with no Hermiticity condition on q or on K_L(h) + D_L(q).",
+          "The supplied `previous` value is null, so there are no prior clauses to compare."
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBkZeAlY1FFb2i7UUBJxf5L365cE+BDuAPNPW\nvJ12IJ8xmvrY6skTsyzEa+ueTtCGkDa6cAY8ftSwCT8MWMKvYC\n-----END SSH SIGNATURE-----\n"
+}

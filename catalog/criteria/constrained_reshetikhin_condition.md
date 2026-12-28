@@ -127,3 +127,14 @@ q_{149}=-\frac{z^2(z^2-3)}{z^2-1}PUP+iz(PPYP-PYPP),
 $$
 
 For Eq. (149) the last four words containing $Y$ vanish after compression, because they contain adjacent excitations on the input or output side. In the remaining difference $YPn-nPY$, an empty neighbor can be required on the other side of each flip. Substituting $n=I-P$ then cancels the shorter translated sums. For Eq. (138) the last test gives $1$. For Eq. (148), $g_{12}=z$ and $h_{12}=-(1+z^2)/z$ give $z^2-1$. These entries test the higher range alone.
+
+## Lean correspondence
+
+[Definitions](../../Lean4QIntegrability/Criteria/ConstrainedReshetikhinCondition/Basic.lean) · [Registration](constrained_reshetikhin_condition.toml)
+
+| Specification | Lean declaration |
+| --- | --- |
+| Scope | `ConstrainedReshetikhinCondition.periodic` takes a `PhysicalChainFamily .periodic`. Both predicates require it to be `B.toPhysical` for some `B` of type `BlockadeFamily .periodic`. This fixes the legal basis and the inclusion. `Applicable` requires unbounded sizes, Hermiticity and the compressed four-site bound at every allowed size, and a representing pair. |
+| Ranges | `densitySpace s` is the complex span of `generators s`. `outerFour` allows any matrix on the two middle sites. `densitySum` compresses the cyclic sum. `InRange` chooses its density at the specified size. |
+| Representation | `HamiltonianForm` requires `three` or `four` with the corresponding nonzero condition. `Represents` uses one such density for all allowed $L\ge2r$, allows a real scalar shift at each size and excludes `InRange` at $r-1$. |
+| Criterion condition | `Satisfies` requires one representing pair for both `Higher` and `Correctable`. `commutatorSum` forms full-space commutators before compression. Each predicate chooses its own threshold at least $2r$. `Correctable` fixes a complex density before the threshold and tests the commutator equation on the physical space. |

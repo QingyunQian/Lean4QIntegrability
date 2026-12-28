@@ -1,0 +1,11 @@
+theorem alternatingInside : Applicable alternating.toPhysical := by
+  refine ⟨alternating, rfl, fun m => ⟨max 8 m, le_max_left 8 m, le_max_right 8 m⟩,
+    weightedLocal 8 (by decide) parityWeight, 3, ?_⟩
+  intro L hL large
+  have hw : parityWeight L ≠ 0 := by
+    unfold parityWeight
+    split <;> norm_num
+  refine ⟨three 0 (parityWeight L) 0, ⟨0, _, 0, hw, rfl⟩, ⟨0, ?_⟩,
+    outsideTwo (show 3 ≤ L by omega) hw⟩
+  change densitySum _ (three 0 (parityWeight L) 0) - _ = _
+  simp
