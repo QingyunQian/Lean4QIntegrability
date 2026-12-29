@@ -1,0 +1,12 @@
+id = "CompressedLocalConservedQuantityHierarchyExcludesNoHigherCompressedLocalCharges"
+description = "No periodic physical chain family in the common scope both admits a commuting compressed local conserved-quantity hierarchy and lacks higher compressed local charges."
+
+[relation]
+kind = "excludes"
+from = "CompressedLocalConservedQuantityHierarchy"
+to = "NoHigherCompressedLocalCharges"
+extra_hypotheses = false
+
+[relation.domain]
+kind = "universal"
+boundaries = ["periodic"]

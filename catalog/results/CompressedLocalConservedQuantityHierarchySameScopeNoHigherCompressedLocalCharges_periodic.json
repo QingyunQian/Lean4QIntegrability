@@ -1,0 +1,37 @@
+{
+  "target": "CompressedLocalConservedQuantityHierarchySameScopeNoHigherCompressedLocalCharges_periodic",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "a7602266dfdcd7addee15f1fbdea33576851da8c500eb79fb48f434df7f965d3",
+  "proof_sha256": "76956115b8d4a77f08df2cd4c2572378f58b2b4652f8a24759e50d14f1de491d",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 149.03,
+  "boundary": "periodic",
+  "criteria": [
+    "CompressedLocalConservedQuantityHierarchy",
+    "NoHigherCompressedLocalCharges"
+  ],
+  "domain": {
+    "kind": "universal"
+  },
+  "extra_hypotheses": false,
+  "from": "CompressedLocalConservedQuantityHierarchy",
+  "hypothesis": null,
+  "kind": "same_scope",
+  "module": "Lean4QIntegrability.Tasks.Relations.CompressedLocalConservedQuantityHierarchySameScopeNoHigherCompressedLocalCharges",
+  "relation": "CompressedLocalConservedQuantityHierarchySameScopeNoHigherCompressedLocalCharges",
+  "statement": "Tasks.Relations.CompressedLocalConservedQuantityHierarchySameScopeNoHigherCompressedLocalCharges.periodic",
+  "to": "NoHigherCompressedLocalCharges",
+  "proof_module": "Lean4QIntegrability.Results.Relations.CompressedLocalConservedQuantityHierarchySameScopeNoHigherCompressedLocalCharges.Basic",
+  "proof": "Lean4QIntegrability.Results.Relations.CompressedLocalConservedQuantityHierarchySameScopeNoHigherCompressedLocalCharges.periodic",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
