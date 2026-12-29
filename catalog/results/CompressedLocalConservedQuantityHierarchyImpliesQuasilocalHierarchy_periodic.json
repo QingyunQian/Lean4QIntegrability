@@ -1,0 +1,37 @@
+{
+  "target": "CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy_periodic",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "243f80d89df77a79e09e177ea335054ca1f716eaecd5d3fe83cc33a664c53d02",
+  "proof_sha256": "2030003a439f1460f5e42e2d96a930b49c1a63706d5f0fcb79746716ad9d0c9f",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 323.8,
+  "boundary": "periodic",
+  "criteria": [
+    "CompressedLocalConservedQuantityHierarchy",
+    "QuasilocalHierarchy"
+  ],
+  "domain": {
+    "kind": "universal"
+  },
+  "extra_hypotheses": false,
+  "from": "CompressedLocalConservedQuantityHierarchy",
+  "hypothesis": null,
+  "kind": "implies",
+  "module": "Lean4QIntegrability.Tasks.Relations.CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy",
+  "relation": "CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy",
+  "statement": "Tasks.Relations.CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy.periodic",
+  "to": "QuasilocalHierarchy",
+  "proof_module": "Lean4QIntegrability.Results.Relations.CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy.Basic",
+  "proof": "Lean4QIntegrability.Results.Relations.CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy.periodic",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
