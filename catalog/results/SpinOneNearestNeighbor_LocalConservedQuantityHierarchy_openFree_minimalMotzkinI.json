@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_LocalConservedQuantityHierarchy_openFree_minimalMotzkinI",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "2b0e14a8e49049703400137dc9c90b66143bf675277558e5fe8276d9267ac692",
+  "proof_sha256": "5754a445720bf6de83019db0eb7d6127b8c5458912244491e7fb9b8f9e7d9bb8",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2254.07,
+  "boundary": "openFree",
+  "condition": "minimalMotzkinI",
+  "criterion": "LocalConservedQuantityHierarchy",
+  "expectation": "holds",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.openFree.minimalMotzkinI",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.DiagonalAndMotzkin",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.openFreeMinimalMotzkinI",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
