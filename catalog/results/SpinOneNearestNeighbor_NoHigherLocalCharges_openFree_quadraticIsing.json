@@ -1,0 +1,44 @@
+{
+  "target": "SpinOneNearestNeighbor_NoHigherLocalCharges_openFree_quadraticIsing",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "8a782628f152160f971c39956d07c4893d6f82d95a00c116b63c51757e1bd0a7",
+  "proof_sha256": "76377f704c0857fbfd020a5006c3072a05d763ec3c87b092acad9ba72cdf161e",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 3147.25,
+  "boundary": "openFree",
+  "condition": "quadraticIsing",
+  "criterion": "NoHigherLocalCharges",
+  "expectation": "fails",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.NoHigherLocalCharges",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.NoHigherLocalCharges.openFree.quadraticIsing",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.Basic",
+    "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.Basic",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.OpenFree",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations"
+  ],
+  "proof": "let result := (Claim.specialize (Lean4QIntegrability.Results.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.openFreeRankOneCommonProjector) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.openFreeQuadraticIsingToRankOneCommonProjector)); Claim.excludeOn result (Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.openFree) (fun _ _ => trivial) (fun \u03b8 h => (Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.openFree).1 _ ((fun _ _ => trivial) \u03b8 h) (result.applicable \u03b8 h))",
+  "derived": {
+    "dependencies": [
+      "SpinOneNearestNeighbor_LocalConservedQuantityHierarchy_openFree_quadraticIsing",
+      "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree",
+      "LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges_openFree"
+    ],
+    "from": "SpinOneNearestNeighbor_LocalConservedQuantityHierarchy_openFree_quadraticIsing",
+    "relation": "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

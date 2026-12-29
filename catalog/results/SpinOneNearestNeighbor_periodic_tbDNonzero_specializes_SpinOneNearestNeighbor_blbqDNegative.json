@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_periodic_tbDNonzero_specializes_SpinOneNearestNeighbor_blbqDNegative",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "bcf5733f786b215eb926c728d89fecde4c2a7a01f9157ca89f306c245fc43552",
+  "proof_sha256": "d56e80152b16172062dafa7648fd2e96468009f06a89269d8bbf1fa3f83a58cd",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2333.43,
+  "boundary": "periodic",
+  "condition": "tbDNonzero",
+  "general_condition": "blbqDNegative",
+  "general_model": "SpinOneNearestNeighbor",
+  "kind": "specialization",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.Specializations.SpinOneNearestNeighbor",
+  "statement": "Tasks.Specializations.SpinOneNearestNeighbor.periodic.tbDNonzero_to_SpinOneNearestNeighbor_blbqDNegative",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicTbDNonzeroToBlbqDNegative",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

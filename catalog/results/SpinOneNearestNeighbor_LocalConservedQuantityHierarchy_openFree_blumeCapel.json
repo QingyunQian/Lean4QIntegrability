@@ -1,0 +1,37 @@
+{
+  "target": "SpinOneNearestNeighbor_LocalConservedQuantityHierarchy_openFree_blumeCapel",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "baef92cddd484568198320fd6adcbeb81a7facadefb85b8661def9eb16de76a1",
+  "proof_sha256": "c32cae374d81a0a9638776636b4bdc3f965a31e065d8fbe7bb1d9ac1a896771f",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 3039.12,
+  "boundary": "openFree",
+  "condition": "blumeCapel",
+  "criterion": "LocalConservedQuantityHierarchy",
+  "expectation": "holds",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.openFree.blumeCapel",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.DiagonalAndMotzkin",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations"
+  ],
+  "proof": "Claim.specialize (Lean4QIntegrability.Results.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.openFreeClassicalDiagonal) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.openFreeBlumeCapelToClassicalDiagonal)",
+  "derived": {
+    "from": "SpinOneNearestNeighbor_LocalConservedQuantityHierarchy_openFree_classicalDiagonal",
+    "relation": "SpinOneNearestNeighbor_openFree_blumeCapel_specializes_SpinOneNearestNeighbor_classicalDiagonal"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

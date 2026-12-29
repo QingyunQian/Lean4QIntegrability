@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_periodic_freeMotzkin_specializes_SpinOneNearestNeighbor_xxc",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "c9b7f0dba2b8bb6dd0065d9fed642bb46700f6b0dacc130576fbdbbdb3008b37",
+  "proof_sha256": "27dabb34950c45e26d8c59645a4d20350b10d27d84321d08f723d06eacc637b7",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2324.56,
+  "boundary": "periodic",
+  "condition": "freeMotzkin",
+  "general_condition": "xxc",
+  "general_model": "SpinOneNearestNeighbor",
+  "kind": "specialization",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.Specializations.SpinOneNearestNeighbor",
+  "statement": "Tasks.Specializations.SpinOneNearestNeighbor.periodic.freeMotzkin_to_SpinOneNearestNeighbor_xxc",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicFreeMotzkinToXxc",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

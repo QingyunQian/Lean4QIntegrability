@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_periodic_classicalIsing_specializes_SpinOneNearestNeighbor_blumeCapel",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "ef3c967c9b7d4ae776727c8d2ad833daeac930add6b643d1c529b9fdbdac0852",
+  "proof_sha256": "6265d841859647dc50bd1d9e8cc5242325501affd44fa83882b3b2dc54eba2cf",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2092.02,
+  "boundary": "periodic",
+  "condition": "classicalIsing",
+  "general_condition": "blumeCapel",
+  "general_model": "SpinOneNearestNeighbor",
+  "kind": "specialization",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.Specializations.SpinOneNearestNeighbor",
+  "statement": "Tasks.Specializations.SpinOneNearestNeighbor.periodic.classicalIsing_to_SpinOneNearestNeighbor_blumeCapel",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicClassicalIsingToBlumeCapel",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

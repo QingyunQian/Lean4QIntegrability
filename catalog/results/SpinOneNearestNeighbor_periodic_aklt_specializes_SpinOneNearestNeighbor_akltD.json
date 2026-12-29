@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_periodic_aklt_specializes_SpinOneNearestNeighbor_akltD",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "26e2dfbb0a908562735905c25195013d7711b666a0086542b2e53cc99a5e98f1",
+  "proof_sha256": "d48ee0f5cbf728aab89874f34024b764b0e9e7c6bf37ed5d9b590acd4cb3c5e8",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 1811.06,
+  "boundary": "periodic",
+  "condition": "aklt",
+  "general_condition": "akltD",
+  "general_model": "SpinOneNearestNeighbor",
+  "kind": "specialization",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.Specializations.SpinOneNearestNeighbor",
+  "statement": "Tasks.Specializations.SpinOneNearestNeighbor.periodic.aklt_to_SpinOneNearestNeighbor_akltD",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicAkltToAkltD",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

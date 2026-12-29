@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_periodic_tb_specializes_SpinOneNearestNeighbor_hyc6",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "7b060131ec662a62cedfcd450d6313b1636ebdac5e7a5836061eaf8662850143",
+  "proof_sha256": "b74e24b4dd028fc73db0f4504a75f385c115120e8e5fd446cac322e3c6a51a53",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2188.81,
+  "boundary": "periodic",
+  "condition": "tb",
+  "general_condition": "hyc6",
+  "general_model": "SpinOneNearestNeighbor",
+  "kind": "specialization",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.Specializations.SpinOneNearestNeighbor",
+  "statement": "Tasks.Specializations.SpinOneNearestNeighbor.periodic.tb_to_SpinOneNearestNeighbor_hyc6",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicTbToHyc6",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
