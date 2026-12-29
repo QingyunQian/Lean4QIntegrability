@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_chiralPotts",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "f9cdcd2456b4961907ba4923519d7822e06c7543d5e116cacb5c8ebc4537a45a",
+  "proof_sha256": "30d27db7dc4e4117f3a964dfccd0a71750d4704acfe891931a803a7c06c6a7a5",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2272.29,
+  "boundary": "periodic",
+  "condition": "chiralPotts",
+  "criterion": "HokkyoNonintegrability",
+  "expectation": "not_applicable",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability.periodic.chiralPotts",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.KitaevAndChiralPotts",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.periodicChiralPotts",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

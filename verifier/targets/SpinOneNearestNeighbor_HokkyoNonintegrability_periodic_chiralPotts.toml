@@ -1,0 +1,2 @@
+proof_module = "Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.KitaevAndChiralPotts"
+proof = "Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.periodicChiralPotts"
