@@ -17,3 +17,7 @@ zh = "376db655c4ecf93159f50ab9fe5e4e4bd618d4ad8bb4439ed5bb6e0a2a9992d8"
 ["RydbergBlockade4/periodic/diagonal/ConstrainedReshetikhinCondition/summary"]
 en = "bec6157939083648cc07ba9fbf2b746008df35c35829c34c6fc59bb00226aab2"
 zh = "4bc24209989c4960fa6819a55ce5193ede944ba6c65c891e14292973fee51f97"
+
+["RydbergBlockade4/periodic/diagonal/CompressedLocalConservedQuantityHierarchy/summary"]
+en = "700e9535f73419dc8dc9863031a102d9bf94670abdb014b0e694935ab7d2624f"
+zh = "f398e9da81af414dc8e8c7039464dc30726614c4d0c005be863f2d96ed4c105a"

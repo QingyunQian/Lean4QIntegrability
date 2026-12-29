@@ -34,6 +34,16 @@ summary = 'At $L=8$ the Hamiltonian is diagonal. The vacuum flip forces $h_{12}=
 summary_zh = '在 $L=8$ 时哈密顿量为对角矩阵。对范围三密度，真空中的翻转迫使 $h_{12}=0$。对范围四密度，在真空和格点 2 被占据时分别翻转格点 0，得到 $h_{12}+2g_{12}=h_{12}+g_{12}=0$，再由格点 1 到格点 0 的跃迁得到 $g_{23}=0$。两种形式都违反所需的非零条件，故不存在表示对。'
 scientific_status = "explicit_witness"
 
+[[task]]
+model = "RydbergBlockade4"
+criterion = "CompressedLocalConservedQuantityHierarchy"
+condition = "diagonal"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For $a=b=k=0$ and arbitrary $u,v,w$, the Hamiltonian and occupation products are diagonal in the legal basis. For every $r\ge 5$ and $L\ge 2r$, the conserved quantity $n_0 n_{r-1}$ has exact range $r$. Let $E_{xy}$ be the diagonal entry with endpoint occupations $x,y$ and all other sites vacant. All four configurations are legal. Then $E_{11}+E_{00}-E_{10}-E_{01}$ is one for this product and zero for every shorter block, even across the periodic seam.'
+summary_zh = '当 $a=b=k=0$ 且 $u,v,w$ 任意时，哈密顿量和占据数的乘积在合法构型基下均为对角矩阵。对任意 $r\ge 5$ 和 $L\ge 2r$，守恒量 $n_0 n_{r-1}$ 的确切范围为 $r$。以 $E_{xy}$ 表示两端占据数为 $x,y$、其余格点均为空时的对角元。四种构型都合法。差分 $E_{11}+E_{00}-E_{10}-E_{01}$ 对该乘积为一，对任意更短的区块均为零，包括跨越周期接缝的区块。'
+scientific_status = "explicit_witness"
+
 [[specialization]]
 model = "RydbergBlockade4"
 condition = "pxp"
