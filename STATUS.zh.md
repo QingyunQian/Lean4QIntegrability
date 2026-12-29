@@ -14,7 +14,7 @@
 | 判据 | 12 | 12 | 12 |  |  |
 | 预期结果 | 229 | 229 | 229 | 196 | 196 |
 | 模型之间的特化 | 36 | 36 | 36 | 9 | 9 |
-| 判据之间的关系 | 22 | 22 | 19 | 19 | 19 |
+| 判据之间的关系 | 24 | 24 | 21 | 21 | 21 |
 
 预期结果的「表述完整」指已定稿：引用的模型和判据都有完整的自然语言表述，边界和子域已在模型文档中定义，依据齐全。「已形式化」指模型和判据在所登记的边界上都已有 Lean 声明，参数域已有 Lean 谓词，命题已自动生成。
 
@@ -541,6 +541,8 @@
 
 | 定理 | 关系 | 边界 | 额外前提 | 进度 |
 | --- | --- | --- | --- | --- |
+| [`CompressedLocalConservedQuantityHierarchyExcludesNoHigherCompressedLocalCharges`](catalog/knowledge/compressed_local_conserved_quantity_hierarchy_excludes_no_higher_compressed_local_charges.zh.md) | [对易压缩局域守恒量层级](catalog/criteria/compressed_local_conserved_quantity_hierarchy.zh.md)（可积） `excludes` [无高阶压缩局域守恒量](catalog/criteria/no_higher_compressed_local_charges.zh.md)（不可积）（全部链族） | `periodic` | 无 | [已验收](catalog/results/CompressedLocalConservedQuantityHierarchyExcludesNoHigherCompressedLocalCharges_periodic.json) `CompressedLocalConservedQuantityHierarchyExcludesNoHigherCompressedLocalCharges_periodic` |
+| [`CompressedLocalConservedQuantityHierarchySameScopeNoHigherCompressedLocalCharges`](catalog/knowledge/compressed_local_conserved_quantity_hierarchy_same_scope_no_higher_compressed_local_charges.zh.md) | [对易压缩局域守恒量层级](catalog/criteria/compressed_local_conserved_quantity_hierarchy.zh.md)（可积） `same_scope` [无高阶压缩局域守恒量](catalog/criteria/no_higher_compressed_local_charges.zh.md)（不可积）（全部链族） | `periodic` | 无 | [已验收](catalog/results/CompressedLocalConservedQuantityHierarchySameScopeNoHigherCompressedLocalCharges_periodic.json) `CompressedLocalConservedQuantityHierarchySameScopeNoHigherCompressedLocalCharges_periodic` |
 | [`GeneralizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/generalized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.zh.md) | [广义 Reshetikhin 条件](catalog/criteria/generalized_reshetikhin_condition.zh.md)（可积） `implies` [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积）（全部链族） | `periodic` | 有 | 等待：边界 `periodic` 的前提谓词待形式化，登记到 `[relation.hypotheses]` |
 | [`GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity`](catalog/knowledge/generalized_reshetikhin_condition_implies_three_local_conserved_quantity.zh.md) | [广义 Reshetikhin 条件](catalog/criteria/generalized_reshetikhin_condition.zh.md)（可积） `implies` [确切范围为三的局域守恒量](catalog/criteria/three_local_conserved_quantity.zh.md)（可积）（全部链族） | `periodic` | 无 | [已验收](catalog/results/GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity_periodic.json) `GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity_periodic` |
 | [`GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity`](catalog/knowledge/generalized_reshetikhin_condition_same_scope_three_local_conserved_quantity.zh.md) | [广义 Reshetikhin 条件](catalog/criteria/generalized_reshetikhin_condition.zh.md)（可积） `same_scope` [确切范围为三的局域守恒量](catalog/criteria/three_local_conserved_quantity.zh.md)（可积）（全部链族） | `periodic` | 无 | [已验收](catalog/results/GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity_periodic.json) `GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity_periodic` |
