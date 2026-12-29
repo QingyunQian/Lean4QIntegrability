@@ -1,0 +1,29 @@
+{
+  "target": "RydbergBlockade4_periodic_constrainedXXZ_specializes_RydbergBlockade4_rangeFour",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "13c4cf037953f5b431cec329fa08960d2a62b65b5985d89587cc4b6cad130f2b",
+  "proof_sha256": "90c4090aeac2084ec70fd3208d2a63f8d05203ee2389c640d2cd2dd1c179631a",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 105.7,
+  "boundary": "periodic",
+  "condition": "constrainedXXZ",
+  "general_condition": "rangeFour",
+  "general_model": "RydbergBlockade4",
+  "kind": "specialization",
+  "model": "RydbergBlockade4",
+  "module": "Lean4QIntegrability.Tasks.Specializations.RydbergBlockade4",
+  "statement": "Tasks.Specializations.RydbergBlockade4.periodic.constrainedXXZ_to_RydbergBlockade4_rangeFour",
+  "proof_module": "Lean4QIntegrability.Results.RydbergBlockade4.Specializations",
+  "proof": "Lean4QIntegrability.Results.RydbergBlockade4.Specializations.periodicConstrainedXXZToRangeFour",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

@@ -1,0 +1,19 @@
+["RydbergBlockade4/periodic/rsos/ConstrainedReshetikhinCondition/summary"]
+en = "6b195a0e1966559a73f4d21409832ea9cca5e9bbffe120126c02355de1246aad"
+zh = "5b13a5395b8435b894d11a7f303a29a76ba76440c9cf3f7c609767ee9dc53db3"
+
+["RydbergBlockade4/periodic/rsos/ConstrainedReshetikhinCondition/locator"]
+en = "fad88e38404b2c270a67fb71f19dcf850611940e0a90667a2b2ffb34020827d6"
+zh = "376db655c4ecf93159f50ab9fe5e4e4bd618d4ad8bb4439ed5bb6e0a2a9992d8"
+
+["RydbergBlockade4/periodic/pxp/ConstrainedReshetikhinCondition/summary"]
+en = "3d3556c75220233d3c4279f2e4dc208f21bf89c66acc095f160458d44f7baac6"
+zh = "ca2a43461a1b8eee3a9d44fafbe13a43804e7e075143463fb4ae52a2bcf3002f"
+
+["RydbergBlockade4/periodic/pxp/ConstrainedReshetikhinCondition/locator"]
+en = "fad88e38404b2c270a67fb71f19dcf850611940e0a90667a2b2ffb34020827d6"
+zh = "376db655c4ecf93159f50ab9fe5e4e4bd618d4ad8bb4439ed5bb6e0a2a9992d8"
+
+["RydbergBlockade4/periodic/diagonal/ConstrainedReshetikhinCondition/summary"]
+en = "bec6157939083648cc07ba9fbf2b746008df35c35829c34c6fc59bb00226aab2"
+zh = "4bc24209989c4960fa6819a55ce5193ede944ba6c65c891e14292973fee51f97"
