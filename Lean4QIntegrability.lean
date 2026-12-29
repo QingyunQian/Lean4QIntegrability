@@ -29,6 +29,8 @@ public import Lean4QIntegrability.Criteria.ThreeLocalConservedQuantity.Examples
 public import Lean4QIntegrability.Knowledge.Pauli.ContractWord
 public import Lean4QIntegrability.Knowledge.Pauli.NearestNeighbor
 public import Lean4QIntegrability.Knowledge.Pauli.RangeReduction
+public import Lean4QIntegrability.Models.AlternatingPXP.Conditions
+public import Lean4QIntegrability.Models.AlternatingPXP.Examples
 public import Lean4QIntegrability.Models.RydbergBlockade4.Conditions
 public import Lean4QIntegrability.Models.RydbergBlockade4.Examples
 public import Lean4QIntegrability.Models.RydbergBlockade4.Lemmas

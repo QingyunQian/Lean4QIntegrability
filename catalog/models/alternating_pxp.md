@@ -158,3 +158,19 @@ Translation interchanges the layers, so $TDT^{-1}=D^\dagger$ and $TUT^{-1}=U^\da
 ### Boundary `periodic`
 
 The author of research note 072 contributed this original construction to the project to study the dependence of constrained dynamics on the imaginary-time step. The definition follows “从四个荷到一个单参数试探族”, in particular “怎样恢复一格平移”, and “两个对角方向相等选出黄金比”. It uses the continuous-transport version throughout, with unit flip amplitude in the generators, the full logarithm and even rings of length $L\ge6$.
+
+## Lean correspondence
+
+[Basic.lean](../../Lean4QIntegrability/Models/AlternatingPXP/Basic.lean) stores the positive real pair $(c,s)$ in `Parameters`. The subtype of the second field enforces positivity of both entries and $c^2-s^2=1$. The lemma `step_pos` proves that `step`, defined as $\log(c+s)$, is strictly positive.
+
+### Boundary `periodic`
+
+`AlternatingPXP.periodic` uses `BlockadeFamily.toPhysical` on even rings with $L\ge6$. Each matrix index is a legal word, with the closing bond included. `Blockade.evenFlips` and `Blockade.oddFlips` give $A$ and $B$ on this basis, numbering sites from zero.
+
+`hamiltonian` uses [TransportedLog.lean](../../Lean4QIntegrability/Models/AlternatingPXP/TransportedLog.lean). In `MatrixPath`, `splitProduct` is the ordered product $D(x)$, `splitPositive` is $S(x)$ and `splitUnitary` is $U(x)$. The transport `splitTransport` starts at the identity and follows the generator $U'(x)U(x)^\dagger/2$. The definition `transportedLog` conjugates the self-adjoint logarithm by this transport and divides by $t$.
+
+[Orbits.lean](../../Lean4QIntegrability/Models/AlternatingPXP/Orbits.lean) embeds the eight normalized orbit sums in the six-site space. In [Examples.lean](../../Lean4QIntegrability/Models/AlternatingPXP/Examples.lean), `Examples.intertwine_hamiltonian` relates the full physical Hamiltonian to `Examples.reducedHamiltonian`, the matrix $h$. With the vacuum as input, `allOdd_from_vacuum` and `singleOdd_from_vacuum` give $h_{6,0}$ and $h_{1,0}/\sqrt3$. The third entry vanishes by occupation parity in `doubleOdd_from_vacuum`. These equalities hold for every allowed pair.
+
+### Parameter subdomains
+
+[Conditions.lean](../../Lean4QIntegrability/Models/AlternatingPXP/Conditions.lean) defines `all` on the full parameter type. The predicates `goldenRatio` and `nonGolden` test $s^2=c$ and $s^2\ne c$, respectively. The file proves the partition and gives a witness for each part.

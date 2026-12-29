@@ -158,3 +158,19 @@ $$
 ### 边界 `periodic`
 
 研究笔记 072 的作者向本项目贡献了这一原创构造，用于研究受限动力学怎样依赖虚时步长。定义依据笔记中的「从四个荷到一个单参数试探族」，特别是其中的「怎样恢复一格平移」，以及「两个对角方向相等选出黄金比」。本文统一采用连续输运版本，生成元中的翻转振幅为一，保留完整对数，尺寸取长度 $L\ge6$ 的偶环。
+
+## Lean 对应
+
+[Basic.lean](../../Lean4QIntegrability/Models/AlternatingPXP/Basic.lean) 用 `Parameters` 存储正实数对 $(c,s)$。第二个字段的子类型要求两个分量都为正且 $c^2-s^2=1$。引理 `step_pos` 证明了步长 `step` 即 $\log(c+s)$ 严格为正。
+
+### 边界 `periodic`
+
+`AlternatingPXP.periodic` 通过 `BlockadeFamily.toPhysical` 给出偶数长度且 $L\ge6$ 的环。矩阵以合法比特串为指标，阻塞约束包括闭合键。格点从零编号，`Blockade.evenFlips` 和 `Blockade.oddFlips` 分别给出这组基下的 $A$ 和 $B$。
+
+`hamiltonian` 使用 [TransportedLog.lean](../../Lean4QIntegrability/Models/AlternatingPXP/TransportedLog.lean)。在 `MatrixPath` 中，`splitProduct` 对应有序乘积 $D(x)$，`splitPositive` 对应 $S(x)$，`splitUnitary` 对应 $U(x)$。输运 `splitTransport` 从恒等矩阵出发，生成元为 $U'(x)U(x)^\dagger/2$。`transportedLog` 用该输运对自伴对数作共轭变换，再除以 $t$。
+
+[Orbits.lean](../../Lean4QIntegrability/Models/AlternatingPXP/Orbits.lean) 将八个归一化轨道和嵌入六格点物理空间。[Examples.lean](../../Lean4QIntegrability/Models/AlternatingPXP/Examples.lean) 中的 `Examples.intertwine_hamiltonian` 联系了完整的物理哈密顿量与约化矩阵 `Examples.reducedHamiltonian`，即 $h$。输入为真空态时，`allOdd_from_vacuum` 和 `singleOdd_from_vacuum` 分别给出 $h_{6,0}$ 和 $h_{1,0}/\sqrt3$。`doubleOdd_from_vacuum` 由占据数奇偶性证明第三个矩阵元为零。这些等式对所有允许的参数对成立。
+
+### 参数子域
+
+[Conditions.lean](../../Lean4QIntegrability/Models/AlternatingPXP/Conditions.lean) 中的 `all` 覆盖整个参数类型。`goldenRatio` 和 `nonGolden` 分别检验 $s^2=c$ 和 $s^2\ne c$。文件证明了这两个子域构成划分，并分别给出参数见证。
