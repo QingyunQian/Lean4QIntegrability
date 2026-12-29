@@ -1,0 +1,29 @@
+{
+  "target": "RydbergBlockade4_CompressedLocalConservedQuantityHierarchy_periodic_diagonal",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "c0563ce04ac46ef3917b3f7dcdba66d7c2b6cadadf755190af82a3bd964a62b1",
+  "proof_sha256": "b5dcfa596e70e75c07134bbabd77ad86b3b70819544821898de371f777386038",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 643.54,
+  "boundary": "periodic",
+  "condition": "diagonal",
+  "criterion": "CompressedLocalConservedQuantityHierarchy",
+  "expectation": "holds",
+  "model": "RydbergBlockade4",
+  "module": "Lean4QIntegrability.Tasks.RydbergBlockade4.CompressedLocalConservedQuantityHierarchy",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.RydbergBlockade4.CompressedLocalConservedQuantityHierarchy.periodic.diagonal",
+  "proof_module": "Lean4QIntegrability.Results.RydbergBlockade4.CompressedLocalConservedQuantityHierarchy.Periodic",
+  "proof": "Lean4QIntegrability.Results.RydbergBlockade4.CompressedLocalConservedQuantityHierarchy.periodicDiagonal",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
