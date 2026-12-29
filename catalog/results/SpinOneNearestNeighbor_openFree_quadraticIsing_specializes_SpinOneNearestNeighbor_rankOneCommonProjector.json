@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_openFree_quadraticIsing_specializes_SpinOneNearestNeighbor_rankOneCommonProjector",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "a45a26608972b616ceb294e934b46149f917ce85467cd4bfd09bdb3691aac118",
+  "proof_sha256": "6488faf81b28e8b25fc6a80919fda52e7b13d50c5e4b51334eac560d9b130850",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2198.27,
+  "boundary": "openFree",
+  "condition": "quadraticIsing",
+  "general_condition": "rankOneCommonProjector",
+  "general_model": "SpinOneNearestNeighbor",
+  "kind": "specialization",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.Specializations.SpinOneNearestNeighbor",
+  "statement": "Tasks.Specializations.SpinOneNearestNeighbor.openFree.quadraticIsing_to_SpinOneNearestNeighbor_rankOneCommonProjector",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.openFreeQuadraticIsingToRankOneCommonProjector",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

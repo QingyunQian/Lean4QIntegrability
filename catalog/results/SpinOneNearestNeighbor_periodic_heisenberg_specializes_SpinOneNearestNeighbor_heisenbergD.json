@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_periodic_heisenberg_specializes_SpinOneNearestNeighbor_heisenbergD",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "ae97923dc5cb311a2ff54a4ab7f24c01e918752aaa336d5ef7e628cae4e3c235",
+  "proof_sha256": "df3c4bd1d7be25f99bf7fa006f8a68fee8edd88afd5c6dcad17672a079281859",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 1947.7,
+  "boundary": "periodic",
+  "condition": "heisenberg",
+  "general_condition": "heisenbergD",
+  "general_model": "SpinOneNearestNeighbor",
+  "kind": "specialization",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.Specializations.SpinOneNearestNeighbor",
+  "statement": "Tasks.Specializations.SpinOneNearestNeighbor.periodic.heisenberg_to_SpinOneNearestNeighbor_heisenbergD",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicHeisenbergToHeisenbergD",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

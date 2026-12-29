@@ -1,0 +1,29 @@
+{
+  "target": "RydbergBlockade4_periodic_rsos_specializes_RydbergBlockade4_hardBoson",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "8891936e3c04164d4b4a7d85cb924e0456e728f5feda8fff5f8ca0005ad36f32",
+  "proof_sha256": "a441847426998ebcb923459893edb5ebb4e869cac1a38605b8c9d6ffc57f1082",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 105.46,
+  "boundary": "periodic",
+  "condition": "rsos",
+  "general_condition": "hardBoson",
+  "general_model": "RydbergBlockade4",
+  "kind": "specialization",
+  "model": "RydbergBlockade4",
+  "module": "Lean4QIntegrability.Tasks.Specializations.RydbergBlockade4",
+  "statement": "Tasks.Specializations.RydbergBlockade4.periodic.rsos_to_RydbergBlockade4_hardBoson",
+  "proof_module": "Lean4QIntegrability.Results.RydbergBlockade4.Specializations",
+  "proof": "Lean4QIntegrability.Results.RydbergBlockade4.Specializations.periodicRsosToHardBoson",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

@@ -1,0 +1,2 @@
+proof_module = "Lean4QIntegrability.Results.RydbergBlockade4.ConstrainedReshetikhinCondition.Diagonal"
+proof = "Lean4QIntegrability.Results.RydbergBlockade4.ConstrainedReshetikhinCondition.periodicDiagonal"

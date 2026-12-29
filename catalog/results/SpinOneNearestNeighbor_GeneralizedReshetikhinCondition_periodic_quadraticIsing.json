@@ -1,0 +1,37 @@
+{
+  "target": "SpinOneNearestNeighbor_GeneralizedReshetikhinCondition_periodic_quadraticIsing",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "d24dc6c433de396f295569a968ac053f61955b04e3150784d9ac2c46dc230169",
+  "proof_sha256": "8b13461db28e1cba3ebf07adbf43682aa8e68e64825104aeaf8f4fe1e3f6bffd",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 1674.29,
+  "boundary": "periodic",
+  "condition": "quadraticIsing",
+  "criterion": "GeneralizedReshetikhinCondition",
+  "expectation": "fails",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodic.quadraticIsing",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.Periodic",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations"
+  ],
+  "proof": "Claim.specialize (Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodicRankOneCommonProjector) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicQuadraticIsingToRankOneCommonProjector)",
+  "derived": {
+    "from": "SpinOneNearestNeighbor_GeneralizedReshetikhinCondition_periodic_rankOneCommonProjector",
+    "relation": "SpinOneNearestNeighbor_periodic_quadraticIsing_specializes_SpinOneNearestNeighbor_rankOneCommonProjector"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

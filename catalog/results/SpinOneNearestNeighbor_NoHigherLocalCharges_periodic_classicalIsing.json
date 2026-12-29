@@ -1,0 +1,44 @@
+{
+  "target": "SpinOneNearestNeighbor_NoHigherLocalCharges_periodic_classicalIsing",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "6a39f599cd81cc350ebcf445bbbc89ae136e0dfa2c094c7416f958c98eb29235",
+  "proof_sha256": "450e2c892f357750506a12cb3650185c162fe6bb9ece212f55cbd992c40561a0",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2668.72,
+  "boundary": "periodic",
+  "condition": "classicalIsing",
+  "criterion": "NoHigherLocalCharges",
+  "expectation": "fails",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.NoHigherLocalCharges",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.NoHigherLocalCharges.periodic.classicalIsing",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.Basic",
+    "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.Basic",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.DiagonalAndMotzkin",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations"
+  ],
+  "proof": "let result := (Claim.specialize (Claim.specialize (Lean4QIntegrability.Results.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.periodicClassicalDiagonal) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicBlumeCapelToClassicalDiagonal)) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicClassicalIsingToBlumeCapel)); Claim.excludeOn result (Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.periodic) (fun _ _ => trivial) (fun \u03b8 h => (Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.periodic).1 _ ((fun _ _ => trivial) \u03b8 h) (result.applicable \u03b8 h))",
+  "derived": {
+    "dependencies": [
+      "SpinOneNearestNeighbor_LocalConservedQuantityHierarchy_periodic_classicalIsing",
+      "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic",
+      "LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges_periodic"
+    ],
+    "from": "SpinOneNearestNeighbor_LocalConservedQuantityHierarchy_periodic_classicalIsing",
+    "relation": "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

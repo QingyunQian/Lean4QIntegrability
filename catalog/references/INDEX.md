@@ -41,6 +41,10 @@ Formulas and theorems are numbered as in: arXiv v3.
 
 Cited by: [Rydberg blockade chain with interactions on up to four sites](../models/rydberg_blockade4.md) · [Constrained Reshetikhin condition for ranges three and four](../criteria/constrained_reshetikhin_condition.md)
 
+Expected results:
+- [`RydbergBlockade4` × `rsos` × `ConstrainedReshetikhinCondition` (`periodic`), Section 6, Eq. (107), Eqs. (109)–(113) and the text following Eq. (111)](https://doi.org/10.21468/SciPostPhys.18.4.139)
+- [`RydbergBlockade4` × `pxp` × `ConstrainedReshetikhinCondition` (`periodic`), Section 6, Eq. (107), Eqs. (109)–(113) and the text following Eq. (111)](https://doi.org/10.21468/SciPostPhys.18.4.139)
+
 ## de Leeuw et al. 2020
 
 `deLeeuw2020` · Marius de Leeuw, Chiara Paletta, Anton Pribytok, Ana L. Retore and Paul Ryan. *Classifying nearest-neighbour interactions and deformations of AdS*. Physical Review Letters 125, 031604 (2020). · [doi:10.1103/PhysRevLett.125.031604](https://doi.org/10.1103/PhysRevLett.125.031604) · [arXiv:2003.04332](https://arxiv.org/abs/2003.04332)

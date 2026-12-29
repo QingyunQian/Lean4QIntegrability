@@ -1,0 +1,43 @@
+{
+  "target": "RydbergBlockade4_NoHigherCompressedLocalCharges_periodic_diagonal",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "acc66a7b0720271329592a1879dad7059a0576e72a20e6ee9d1109b3c659837e",
+  "proof_sha256": "0bc8cdd4fc06541f40c26e1768e2ff2ad9c52479f2d9a138ff7fa4325bd575f5",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 52.34,
+  "boundary": "periodic",
+  "condition": "diagonal",
+  "criterion": "NoHigherCompressedLocalCharges",
+  "expectation": "fails",
+  "model": "RydbergBlockade4",
+  "module": "Lean4QIntegrability.Tasks.RydbergBlockade4.NoHigherCompressedLocalCharges",
+  "scientific_status": null,
+  "statement": "Tasks.RydbergBlockade4.NoHigherCompressedLocalCharges.periodic.diagonal",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.Relations.CompressedLocalConservedQuantityHierarchyExcludesNoHigherCompressedLocalCharges.Basic",
+    "Lean4QIntegrability.Results.Relations.CompressedLocalConservedQuantityHierarchySameScopeNoHigherCompressedLocalCharges.Basic",
+    "Lean4QIntegrability.Results.RydbergBlockade4.CompressedLocalConservedQuantityHierarchy.Periodic"
+  ],
+  "proof": "let result := (Lean4QIntegrability.Results.RydbergBlockade4.CompressedLocalConservedQuantityHierarchy.periodicDiagonal); Claim.excludeOn result (Lean4QIntegrability.Results.Relations.CompressedLocalConservedQuantityHierarchyExcludesNoHigherCompressedLocalCharges.periodic) (fun _ _ => trivial) (fun \u03b8 h => (Lean4QIntegrability.Results.Relations.CompressedLocalConservedQuantityHierarchySameScopeNoHigherCompressedLocalCharges.periodic).1 _ ((fun _ _ => trivial) \u03b8 h) (result.applicable \u03b8 h))",
+  "derived": {
+    "dependencies": [
+      "RydbergBlockade4_CompressedLocalConservedQuantityHierarchy_periodic_diagonal",
+      "CompressedLocalConservedQuantityHierarchyExcludesNoHigherCompressedLocalCharges_periodic",
+      "CompressedLocalConservedQuantityHierarchySameScopeNoHigherCompressedLocalCharges_periodic"
+    ],
+    "from": "RydbergBlockade4_CompressedLocalConservedQuantityHierarchy_periodic_diagonal",
+    "relation": "CompressedLocalConservedQuantityHierarchyExcludesNoHigherCompressedLocalCharges_periodic"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

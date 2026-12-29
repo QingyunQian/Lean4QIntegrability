@@ -1,0 +1,37 @@
+{
+  "target": "SpinOneNearestNeighbor_ReshetikhinCondition_periodic_beg",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "6536a59f81bf99c2550d71b8ff324e33dc3f986dc0509beb267598e88a0f8178",
+  "proof_sha256": "0e2734fffeaf419e9f9561f30d84b1339939446118ae957cf0ac75e9d285a6b6",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2045.56,
+  "boundary": "periodic",
+  "condition": "beg",
+  "criterion": "ReshetikhinCondition",
+  "expectation": "holds",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.ReshetikhinCondition",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.ReshetikhinCondition.periodic.beg",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.ReshetikhinCondition.ClassicalDiagonal",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations"
+  ],
+  "proof": "Claim.specialize (Lean4QIntegrability.Results.SpinOneNearestNeighbor.ReshetikhinCondition.periodicClassicalDiagonal) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicBegToClassicalDiagonal)",
+  "derived": {
+    "from": "SpinOneNearestNeighbor_ReshetikhinCondition_periodic_classicalDiagonal",
+    "relation": "SpinOneNearestNeighbor_periodic_beg_specializes_SpinOneNearestNeighbor_classicalDiagonal"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

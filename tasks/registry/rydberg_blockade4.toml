@@ -1,5 +1,41 @@
 [[task]]
 model = "RydbergBlockade4"
+criterion = "ConstrainedReshetikhinCondition"
+condition = "rsos"
+boundary = "periodic"
+expectation = "holds"
+summary = 'The RSOS density $h=vPPP+aPXP+(u+3v)PnP$ gives $H_L=D_L(h)-LvI_L$. For every $L\ge6$, the commutator sum $K_L(h)$ commutes with $H_L$, so take $q=0$. Its matrix element from a single excitation at site 1 to one at site 0 is $a^2\ne0$, whereas every element of $\mathcal D_{L,3}$ has zero there.'
+summary_zh = 'RSOS 密度 $h=vPPP+aPXP+(u+3v)PnP$ 给出 $H_L=D_L(h)-LvI_L$。对每个 $L\ge6$，对易子之和 $K_L(h)$ 与 $H_L$ 对易，故取 $q=0$。它从格点 1 的单激发态到格点 0 的单激发态的矩阵元为 $a^2\ne0$，而 $\mathcal D_{L,3}$ 中每个算符的这一矩阵元均为零。'
+scientific_status = "explicit_witness"
+reference = "Corcoran2025"
+locator = "Section 6, Eq. (107), Eqs. (109)–(113) and the text following Eq. (111)"
+locator_zh = "第 6 节，式 (107)、式 (109)–(113) 及式 (111) 后的文字"
+
+[[task]]
+model = "RydbergBlockade4"
+criterion = "ConstrainedReshetikhinCondition"
+condition = "pxp"
+boundary = "periodic"
+expectation = "fails"
+summary = 'The only representing pair is $(3,aPXP)$. For every $L\ge6$, the entries of $[H_L,K_L(aPXP)]$ from the excitation at 0 to the pairs $\{0,2\}$ and $\{0,-2\}$ are $-a^3$ and $a^3$. Reflection makes the corresponding entries of $[H_L,D_L(q)]$ equal for every complex $q\in\mathcal A_3$, ruling out a correction.'
+summary_zh = '唯一的表示对是 $(3,aPXP)$。对每个 $L\ge6$，$[H_L,K_L(aPXP)]$ 从格点 0 的单激发态到双激发态 $\{0,2\}$ 和 $\{0,-2\}$ 的矩阵元分别为 $-a^3$ 和 $a^3$。由反射对称性，$[H_L,D_L(q)]$ 的这两个矩阵元对任意复密度 $q\in\mathcal A_3$ 都相等，故不存在允许的修正项。'
+scientific_status = "explicit_witness"
+reference = "Corcoran2025"
+locator = "Section 6, Eq. (107), Eqs. (109)–(113) and the text following Eq. (111)"
+locator_zh = "第 6 节，式 (107)、式 (109)–(113) 及式 (111) 后的文字"
+
+[[task]]
+model = "RydbergBlockade4"
+criterion = "ConstrainedReshetikhinCondition"
+condition = "diagonal"
+boundary = "periodic"
+expectation = "not_applicable"
+summary = 'At $L=8$ the Hamiltonian is diagonal. The vacuum flip forces $h_{12}=0$ at range three. At range four, flipping site 0 in the vacuum and with site 2 occupied gives $h_{12}+2g_{12}=h_{12}+g_{12}=0$, and hopping from 1 to 0 gives $g_{23}=0$. Both forms violate the required nonzero condition, so there is no representing pair.'
+summary_zh = '在 $L=8$ 时哈密顿量为对角矩阵。对范围三密度，真空中的翻转迫使 $h_{12}=0$。对范围四密度，在真空和格点 2 被占据时分别翻转格点 0，得到 $h_{12}+2g_{12}=h_{12}+g_{12}=0$，再由格点 1 到格点 0 的跃迁得到 $g_{23}=0$。两种形式都违反所需的非零条件，故不存在表示对。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "RydbergBlockade4"
 criterion = "CompressedLocalConservedQuantityHierarchy"
 condition = "diagonal"
 boundary = "periodic"
@@ -7,3 +43,27 @@ expectation = "holds"
 summary = 'For $a=b=k=0$ and arbitrary $u,v,w$, the Hamiltonian and occupation products are diagonal in the legal basis. For every $r\ge 5$ and $L\ge 2r$, the conserved quantity $n_0 n_{r-1}$ has exact range $r$. Let $E_{xy}$ be the diagonal entry with endpoint occupations $x,y$ and all other sites vacant. All four configurations are legal. Then $E_{11}+E_{00}-E_{10}-E_{01}$ is one for this product and zero for every shorter block, even across the periodic seam.'
 summary_zh = '当 $a=b=k=0$ 且 $u,v,w$ 任意时，哈密顿量和占据数的乘积在合法构型基下均为对角矩阵。对任意 $r\ge 5$ 和 $L\ge 2r$，守恒量 $n_0 n_{r-1}$ 的确切范围为 $r$。以 $E_{xy}$ 表示两端占据数为 $x,y$、其余格点均为空时的对角元。四种构型都合法。差分 $E_{11}+E_{00}-E_{10}-E_{01}$ 对该乘积为一，对任意更短的区块均为零，包括跨越周期接缝的区块。'
 scientific_status = "explicit_witness"
+
+[[specialization]]
+model = "RydbergBlockade4"
+condition = "pxp"
+boundary = "periodic"
+general = "RydbergBlockade4.hardBoson"
+
+[[specialization]]
+model = "RydbergBlockade4"
+condition = "rsos"
+boundary = "periodic"
+general = "RydbergBlockade4.hardBoson"
+
+[[specialization]]
+model = "RydbergBlockade4"
+condition = "constrainedXXZ"
+boundary = "periodic"
+general = "RydbergBlockade4.rangeFour"
+
+[[specialization]]
+model = "RydbergBlockade4"
+condition = "doubleGolden"
+boundary = "periodic"
+general = "RydbergBlockade4.rangeFour"

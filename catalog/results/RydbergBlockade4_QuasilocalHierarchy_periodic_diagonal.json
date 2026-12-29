@@ -1,0 +1,37 @@
+{
+  "target": "RydbergBlockade4_QuasilocalHierarchy_periodic_diagonal",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "bad539ad3970f15d1f3349fc552bdeb7cbfa90e6e4ab19433d2546d2571c026e",
+  "proof_sha256": "2414570fc19f8123efe3dc2df1df2c6ef37a4b09f8acb3fca707e104805c18f8",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 86.92,
+  "boundary": "periodic",
+  "condition": "diagonal",
+  "criterion": "QuasilocalHierarchy",
+  "expectation": "holds",
+  "model": "RydbergBlockade4",
+  "module": "Lean4QIntegrability.Tasks.RydbergBlockade4.QuasilocalHierarchy",
+  "scientific_status": null,
+  "statement": "Tasks.RydbergBlockade4.QuasilocalHierarchy.periodic.diagonal",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.Relations.CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy.Basic",
+    "Lean4QIntegrability.Results.RydbergBlockade4.CompressedLocalConservedQuantityHierarchy.Periodic"
+  ],
+  "proof": "Claim.imply (Lean4QIntegrability.Results.RydbergBlockade4.CompressedLocalConservedQuantityHierarchy.periodicDiagonal) (Lean4QIntegrability.Results.Relations.CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy.periodic) (fun _ _ => trivial)",
+  "derived": {
+    "from": "RydbergBlockade4_CompressedLocalConservedQuantityHierarchy_periodic_diagonal",
+    "relation": "CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy_periodic"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

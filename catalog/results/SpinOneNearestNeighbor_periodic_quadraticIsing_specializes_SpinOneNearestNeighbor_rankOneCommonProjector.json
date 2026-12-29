@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_periodic_quadraticIsing_specializes_SpinOneNearestNeighbor_rankOneCommonProjector",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "4bddcf05ca93d7b74199e9d74dec1fc53d88f877663998e8af1b29dc8928eb3c",
+  "proof_sha256": "de4ffe1ea26d290c3c51f6dcef62115f588ed17d7676ed3d39fe9d4aad121f45",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2667.95,
+  "boundary": "periodic",
+  "condition": "quadraticIsing",
+  "general_condition": "rankOneCommonProjector",
+  "general_model": "SpinOneNearestNeighbor",
+  "kind": "specialization",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.Specializations.SpinOneNearestNeighbor",
+  "statement": "Tasks.Specializations.SpinOneNearestNeighbor.periodic.quadraticIsing_to_SpinOneNearestNeighbor_rankOneCommonProjector",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicQuadraticIsingToRankOneCommonProjector",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

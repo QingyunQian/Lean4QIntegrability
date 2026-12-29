@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_periodic_ulsD_specializes_SpinOneNearestNeighbor_ulsDiagonal",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "4fd7bfa417eef0c8ee368a6d0deb3efc6fe0d35f481444422cfd4ba2dcba26b8",
+  "proof_sha256": "29aed569474874f3c8adbc4caf5d02119f77c2475d2f0c2bdf1886a72e0ecbe6",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 1995.77,
+  "boundary": "periodic",
+  "condition": "ulsD",
+  "general_condition": "ulsDiagonal",
+  "general_model": "SpinOneNearestNeighbor",
+  "kind": "specialization",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.Specializations.SpinOneNearestNeighbor",
+  "statement": "Tasks.Specializations.SpinOneNearestNeighbor.periodic.ulsD_to_SpinOneNearestNeighbor_ulsDiagonal",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicUlsDToUlsDiagonal",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

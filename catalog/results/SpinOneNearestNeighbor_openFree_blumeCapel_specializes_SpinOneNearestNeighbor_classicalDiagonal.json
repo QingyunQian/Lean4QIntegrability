@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_openFree_blumeCapel_specializes_SpinOneNearestNeighbor_classicalDiagonal",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "67a06d522d8728b77b7d1a3d3a63545b93e9a12f351625b124195a25e482e1fc",
+  "proof_sha256": "e500fcd7423eb2f682f3f72e34ff3e95791ba90ae1f800fc088f60bd8dbbe8a2",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 1720.04,
+  "boundary": "openFree",
+  "condition": "blumeCapel",
+  "general_condition": "classicalDiagonal",
+  "general_model": "SpinOneNearestNeighbor",
+  "kind": "specialization",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.Specializations.SpinOneNearestNeighbor",
+  "statement": "Tasks.Specializations.SpinOneNearestNeighbor.openFree.blumeCapel_to_SpinOneNearestNeighbor_classicalDiagonal",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.openFreeBlumeCapelToClassicalDiagonal",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "target": "SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_kitaev",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "370a66081c080e69fda1ba930ad791363429f8f168fb5bdb684048eeb47486ec",
+  "proof_sha256": "f031f91af9080a401ad60bcab75be93cf5fbd735702e74d2934b2deaa45281fd",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2954.15,
+  "boundary": "periodic",
+  "condition": "kitaev",
+  "criterion": "HokkyoNonintegrability",
+  "expectation": "not_applicable",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability.periodic.kitaev",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.KitaevAndChiralPotts",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations"
+  ],
+  "proof": "NotApplicableClaim.specialize (Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.periodicKitaevD) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicKitaevToKitaevD)",
+  "derived": {
+    "from": "SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_kitaevD",
+    "relation": "SpinOneNearestNeighbor_periodic_kitaev_specializes_SpinOneNearestNeighbor_kitaevD"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

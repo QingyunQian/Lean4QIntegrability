@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_openFree_beg_specializes_SpinOneNearestNeighbor_classicalDiagonal",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "f96771f9af175b9dcd7cce7982e1d7f22733c09a3f91acb9b4e14d2d4f351ac5",
+  "proof_sha256": "98c1275123886b975a3382188fca2f9274d83fccbeaef9b8e2ab88c0be88ec62",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2118.44,
+  "boundary": "openFree",
+  "condition": "beg",
+  "general_condition": "classicalDiagonal",
+  "general_model": "SpinOneNearestNeighbor",
+  "kind": "specialization",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.Specializations.SpinOneNearestNeighbor",
+  "statement": "Tasks.Specializations.SpinOneNearestNeighbor.openFree.beg_to_SpinOneNearestNeighbor_classicalDiagonal",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.openFreeBegToClassicalDiagonal",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
