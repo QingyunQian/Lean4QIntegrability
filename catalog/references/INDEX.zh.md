@@ -41,6 +41,10 @@
 
 引用它的表述：[相互作用至多跨四个格点的 Rydberg 阻塞链](../models/rydberg_blockade4.zh.md) · [范围三和四的受限 Reshetikhin 条件](../criteria/constrained_reshetikhin_condition.zh.md)
 
+引用它的预期结果：
+- [`RydbergBlockade4` × `rsos` × `ConstrainedReshetikhinCondition`（`periodic`），第 6 节，式 (107)、式 (109)–(113) 及式 (111) 后的文字](https://doi.org/10.21468/SciPostPhys.18.4.139)
+- [`RydbergBlockade4` × `pxp` × `ConstrainedReshetikhinCondition`（`periodic`），第 6 节，式 (107)、式 (109)–(113) 及式 (111) 后的文字](https://doi.org/10.21468/SciPostPhys.18.4.139)
+
 ## de Leeuw 等 2020
 
 `deLeeuw2020` · Marius de Leeuw、Chiara Paletta、Anton Pribytok、Ana L. Retore、Paul Ryan. *Classifying nearest-neighbour interactions and deformations of AdS*. Physical Review Letters 125, 031604 (2020). · [doi:10.1103/PhysRevLett.125.031604](https://doi.org/10.1103/PhysRevLett.125.031604) · [arXiv:2003.04332](https://arxiv.org/abs/2003.04332)
