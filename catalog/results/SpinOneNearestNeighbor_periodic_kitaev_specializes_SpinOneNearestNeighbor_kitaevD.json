@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_periodic_kitaev_specializes_SpinOneNearestNeighbor_kitaevD",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "b7114f43327746983c70c961281741f71dff09c291d7c1f1346a35141cfeb84e",
+  "proof_sha256": "7459ef47e5e0dcc08bc1cc8cc7c1625970e28f8ddba4b1b9bcb59bf005b60365",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 1911.72,
+  "boundary": "periodic",
+  "condition": "kitaev",
+  "general_condition": "kitaevD",
+  "general_model": "SpinOneNearestNeighbor",
+  "kind": "specialization",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.Specializations.SpinOneNearestNeighbor",
+  "statement": "Tasks.Specializations.SpinOneNearestNeighbor.periodic.kitaev_to_SpinOneNearestNeighbor_kitaevD",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicKitaevToKitaevD",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_openFree_kitaev_specializes_SpinOneNearestNeighbor_kitaevD",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "1b556c7edc6faa62f5282455ba7b72c2846dc757d56297c64dff6b71396a8e05",
+  "proof_sha256": "afd3c1966542e435f061afebd939f7f89719bc8b345799d5b542d447fab973c6",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2169.95,
+  "boundary": "openFree",
+  "condition": "kitaev",
+  "general_condition": "kitaevD",
+  "general_model": "SpinOneNearestNeighbor",
+  "kind": "specialization",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.Specializations.SpinOneNearestNeighbor",
+  "statement": "Tasks.Specializations.SpinOneNearestNeighbor.openFree.kitaev_to_SpinOneNearestNeighbor_kitaevD",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.openFreeKitaevToKitaevD",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

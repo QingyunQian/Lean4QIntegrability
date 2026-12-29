@@ -1,0 +1,37 @@
+{
+  "target": "SpinOneNearestNeighbor_GeneralizedReshetikhinCondition_periodic_classicalIsing",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "8ab896c345ba867110d42a3f8427af347d55ee98b68e292332851f4ce358779b",
+  "proof_sha256": "544a6861f5e9853632b79fca9a46e4849cc59f8c450ffb30f0163f73e433fb6b",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2293.05,
+  "boundary": "periodic",
+  "condition": "classicalIsing",
+  "criterion": "GeneralizedReshetikhinCondition",
+  "expectation": "fails",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodic.classicalIsing",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.Periodic",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations"
+  ],
+  "proof": "Claim.specialize (Claim.specialize (Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodicRankOneCommonProjector) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicBlumeCapelToRankOneCommonProjector)) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicClassicalIsingToBlumeCapel)",
+  "derived": {
+    "from": "SpinOneNearestNeighbor_GeneralizedReshetikhinCondition_periodic_blumeCapel",
+    "relation": "SpinOneNearestNeighbor_periodic_classicalIsing_specializes_SpinOneNearestNeighbor_blumeCapel"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

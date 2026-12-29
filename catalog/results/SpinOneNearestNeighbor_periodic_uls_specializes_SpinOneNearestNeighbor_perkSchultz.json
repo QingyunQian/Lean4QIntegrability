@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_periodic_uls_specializes_SpinOneNearestNeighbor_perkSchultz",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "a9c58d59a32c3e2c361d0783e8f18a884eb2bb3bebae4dd1f9c3919eb3246354",
+  "proof_sha256": "681b828ad29ea7435e4b72f5d3919d519f3441d598048fc7286d21aea2ce995a",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2068.88,
+  "boundary": "periodic",
+  "condition": "uls",
+  "general_condition": "perkSchultz",
+  "general_model": "SpinOneNearestNeighbor",
+  "kind": "specialization",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.Specializations.SpinOneNearestNeighbor",
+  "statement": "Tasks.Specializations.SpinOneNearestNeighbor.periodic.uls_to_SpinOneNearestNeighbor_perkSchultz",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicUlsToPerkSchultz",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

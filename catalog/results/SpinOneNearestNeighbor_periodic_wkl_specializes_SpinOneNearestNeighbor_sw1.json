@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_periodic_wkl_specializes_SpinOneNearestNeighbor_sw1",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "389275eccf3cbe695f773b8c71a02869e5f9178b39890f05a38769c90bee977b",
+  "proof_sha256": "c8bb0670463dbd4976eeee3163c0e4dc0caf7dee2915e66d93b046495c38d7ae",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2372.77,
+  "boundary": "periodic",
+  "condition": "wkl",
+  "general_condition": "sw1",
+  "general_model": "SpinOneNearestNeighbor",
+  "kind": "specialization",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.Specializations.SpinOneNearestNeighbor",
+  "statement": "Tasks.Specializations.SpinOneNearestNeighbor.periodic.wkl_to_SpinOneNearestNeighbor_sw1",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicWklToSw1",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "target": "SpinOneNearestNeighbor_ThreeLocalConservedQuantity_periodic_classicalIsing",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "02672508cd0a3a495dc7a575b75f87d6567ae4d820a9cb6fc5a667ce3cb9a17c",
+  "proof_sha256": "2fdff8d2bc8f87526c8ae34aa05516dd7ac0b14b7dac2a361534100731fefe27",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2820.39,
+  "boundary": "periodic",
+  "condition": "classicalIsing",
+  "criterion": "ThreeLocalConservedQuantity",
+  "expectation": "holds",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.ThreeLocalConservedQuantity",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.ThreeLocalConservedQuantity.periodic.classicalIsing",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.ThreeLocalConservedQuantity.Periodic"
+  ],
+  "proof": "Claim.specialize (Claim.specialize (Lean4QIntegrability.Results.SpinOneNearestNeighbor.ThreeLocalConservedQuantity.periodicRankOneCommonProjector) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicBlumeCapelToRankOneCommonProjector)) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicClassicalIsingToBlumeCapel)",
+  "derived": {
+    "from": "SpinOneNearestNeighbor_ThreeLocalConservedQuantity_periodic_blumeCapel",
+    "relation": "SpinOneNearestNeighbor_periodic_classicalIsing_specializes_SpinOneNearestNeighbor_blumeCapel"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

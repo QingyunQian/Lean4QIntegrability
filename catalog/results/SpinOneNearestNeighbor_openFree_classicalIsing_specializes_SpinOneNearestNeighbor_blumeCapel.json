@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_openFree_classicalIsing_specializes_SpinOneNearestNeighbor_blumeCapel",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "4583f1d5a081b92223b83ff1ddff2285453106537def437bbaa3723fc74317d7",
+  "proof_sha256": "0611ab26456d81cb9148680f1f3afdcabc9bca6d1b0565b5f79b33160e49d847",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 1635.35,
+  "boundary": "openFree",
+  "condition": "classicalIsing",
+  "general_condition": "blumeCapel",
+  "general_model": "SpinOneNearestNeighbor",
+  "kind": "specialization",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.Specializations.SpinOneNearestNeighbor",
+  "statement": "Tasks.Specializations.SpinOneNearestNeighbor.openFree.classicalIsing_to_SpinOneNearestNeighbor_blumeCapel",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.openFreeClassicalIsingToBlumeCapel",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

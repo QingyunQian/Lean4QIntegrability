@@ -1,0 +1,37 @@
+{
+  "target": "SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_classicalIsing",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "54b2fc8695ee74f136d551f13bb3ea9196caf1aadae02ee999ae4f7321c78663",
+  "proof_sha256": "8b93659d827d118ed93e18ae792f51fc4682183b47e5073dce260421694491e1",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 1373.14,
+  "boundary": "periodic",
+  "condition": "classicalIsing",
+  "criterion": "HokkyoNonintegrability",
+  "expectation": "not_applicable",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability.periodic.classicalIsing",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.Periodic",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations"
+  ],
+  "proof": "NotApplicableClaim.specialize (NotApplicableClaim.specialize (Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.periodicRankOneCommonProjector) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicBlumeCapelToRankOneCommonProjector)) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicClassicalIsingToBlumeCapel)",
+  "derived": {
+    "from": "SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_blumeCapel",
+    "relation": "SpinOneNearestNeighbor_periodic_classicalIsing_specializes_SpinOneNearestNeighbor_blumeCapel"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

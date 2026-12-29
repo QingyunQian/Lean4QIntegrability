@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_openFree_blumeCapel_specializes_SpinOneNearestNeighbor_rankOneCommonProjector",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "eebc7bd4eb643168996527939a40174254aa31ac04e5a83de4aeb8e27b3b9808",
+  "proof_sha256": "f97d77710bded626ed7ae8a70ad6ed4c6f182e8237a827bb419bc4ca11d183f8",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2087.18,
+  "boundary": "openFree",
+  "condition": "blumeCapel",
+  "general_condition": "rankOneCommonProjector",
+  "general_model": "SpinOneNearestNeighbor",
+  "kind": "specialization",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.Specializations.SpinOneNearestNeighbor",
+  "statement": "Tasks.Specializations.SpinOneNearestNeighbor.openFree.blumeCapel_to_SpinOneNearestNeighbor_rankOneCommonProjector",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.openFreeBlumeCapelToRankOneCommonProjector",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_periodic_pureBiquadratic_specializes_SpinOneNearestNeighbor_hyc2",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "f3c62194ec08b8620c5b65177b36b3d510bbf5e9aba20e62c71739c3c5bf9db8",
+  "proof_sha256": "45e67c6581ac68ab21d801ff18c842af17dc9adbf4242223c7033e2493d6ba4b",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 1523.27,
+  "boundary": "periodic",
+  "condition": "pureBiquadratic",
+  "general_condition": "hyc2",
+  "general_model": "SpinOneNearestNeighbor",
+  "kind": "specialization",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.Specializations.SpinOneNearestNeighbor",
+  "statement": "Tasks.Specializations.SpinOneNearestNeighbor.periodic.pureBiquadratic_to_SpinOneNearestNeighbor_hyc2",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicPureBiquadraticToHyc2",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

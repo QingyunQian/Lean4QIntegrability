@@ -1,0 +1,37 @@
+{
+  "target": "SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_potts",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "7277808ca656852928ad5a09b11d6927cb91c45f0c03981845e18b0b88c53165",
+  "proof_sha256": "f83addea61d0987446ad056306a28dfdcdccb97f8db1ba17b61b8db69a1ad463",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2981.36,
+  "boundary": "periodic",
+  "condition": "potts",
+  "criterion": "HokkyoNonintegrability",
+  "expectation": "not_applicable",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability.periodic.potts",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.KitaevAndChiralPotts",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations"
+  ],
+  "proof": "NotApplicableClaim.specialize (Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.periodicChiralPotts) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicPottsToChiralPotts)",
+  "derived": {
+    "from": "SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_chiralPotts",
+    "relation": "SpinOneNearestNeighbor_periodic_potts_specializes_SpinOneNearestNeighbor_chiralPotts"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
