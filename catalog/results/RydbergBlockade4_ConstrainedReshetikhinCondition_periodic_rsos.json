@@ -1,0 +1,29 @@
+{
+  "target": "RydbergBlockade4_ConstrainedReshetikhinCondition_periodic_rsos",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "aa8cfef1297739316fda25c47655460882ea99bac9c6d7dc244b125b0ad5c963",
+  "proof_sha256": "361cb31bcb89e9da785d97fe5046f8bcf25d7a5b05d44d31b831c310f4bee2c9",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 100.03,
+  "boundary": "periodic",
+  "condition": "rsos",
+  "criterion": "ConstrainedReshetikhinCondition",
+  "expectation": "holds",
+  "model": "RydbergBlockade4",
+  "module": "Lean4QIntegrability.Tasks.RydbergBlockade4.ConstrainedReshetikhinCondition",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.RydbergBlockade4.ConstrainedReshetikhinCondition.periodic.rsos",
+  "proof_module": "Lean4QIntegrability.Results.RydbergBlockade4.ConstrainedReshetikhinCondition.Periodic",
+  "proof": "Lean4QIntegrability.Results.RydbergBlockade4.ConstrainedReshetikhinCondition.periodicRsos",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

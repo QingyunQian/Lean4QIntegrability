@@ -1,0 +1,29 @@
+{
+  "target": "RydbergBlockade4_periodic_doubleGolden_specializes_RydbergBlockade4_rangeFour",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "de1a5a89fbea6d2e483a74feb19de0db6447756957c48af6bdd425e1deda4cda",
+  "proof_sha256": "ed0728aedfa46a9af27090baac0e7c8fd2cea16cac870317fe102058da0e83e8",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 99.38,
+  "boundary": "periodic",
+  "condition": "doubleGolden",
+  "general_condition": "rangeFour",
+  "general_model": "RydbergBlockade4",
+  "kind": "specialization",
+  "model": "RydbergBlockade4",
+  "module": "Lean4QIntegrability.Tasks.Specializations.RydbergBlockade4",
+  "statement": "Tasks.Specializations.RydbergBlockade4.periodic.doubleGolden_to_RydbergBlockade4_rangeFour",
+  "proof_module": "Lean4QIntegrability.Results.RydbergBlockade4.Specializations",
+  "proof": "Lean4QIntegrability.Results.RydbergBlockade4.Specializations.periodicDoubleGoldenToRangeFour",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

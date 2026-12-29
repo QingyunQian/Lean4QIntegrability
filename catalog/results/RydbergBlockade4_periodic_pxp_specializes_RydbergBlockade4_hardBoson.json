@@ -1,0 +1,29 @@
+{
+  "target": "RydbergBlockade4_periodic_pxp_specializes_RydbergBlockade4_hardBoson",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "30ac0a2e493301148ae65c5aff82ceb85c7e05db1206f9f93c2ce87b5da95098",
+  "proof_sha256": "3890abf46395b53bc56818a52d9ed49838142a95ddb117869b9ce587098ce7d0",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 110.76,
+  "boundary": "periodic",
+  "condition": "pxp",
+  "general_condition": "hardBoson",
+  "general_model": "RydbergBlockade4",
+  "kind": "specialization",
+  "model": "RydbergBlockade4",
+  "module": "Lean4QIntegrability.Tasks.Specializations.RydbergBlockade4",
+  "statement": "Tasks.Specializations.RydbergBlockade4.periodic.pxp_to_RydbergBlockade4_hardBoson",
+  "proof_module": "Lean4QIntegrability.Results.RydbergBlockade4.Specializations",
+  "proof": "Lean4QIntegrability.Results.RydbergBlockade4.Specializations.periodicPXPToHardBoson",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
