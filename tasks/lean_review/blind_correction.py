@@ -87,6 +87,7 @@ class Attempts:
                 issues = blind_replay.check_rejection(
                     cases,
                     saved["samples"],
+                    samples,
                     rows,
                     control,
                     label=prefix,

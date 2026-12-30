@@ -77,9 +77,10 @@ def execute(code, request, *, observer=None):
                     check=False,
                 )
             except subprocess.TimeoutExpired:
-                subprocess.run(
-                    ["docker", "rm", "-f", container], capture_output=True, check=False
-                )
+                if observer is None:
+                    subprocess.run(
+                        ["docker", "rm", "-f", container], capture_output=True, check=False
+                    )
                 raise ResourceLimit("timeout", "重建执行超时")
             if result.returncode in (137, 152):
                 raise ResourceLimit(result.returncode, "重建执行失败：" + result.stderr[-2000:])

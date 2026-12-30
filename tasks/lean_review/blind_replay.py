@@ -2,7 +2,7 @@
 
 import json
 
-from model_review.evaluate import require
+from model_review.evaluate import compare, require
 from model_review.signatures import authenticated
 from model_review.storage import read
 
@@ -24,7 +24,7 @@ def flatten(rows):
     return [issue for row in rows for issue in row]
 
 
-def check_rejection(cases, samples, rows, control, *, portable, label):
+def check_rejection(cases, samples, live, rows, control, *, portable, label):
     """Recompute the exact original rejection and compare every new observation.
 
     A different interruption can explain a changed observation only when the
@@ -32,14 +32,21 @@ def check_rejection(cases, samples, rows, control, *, portable, label):
     elsewhere. The live program already passed the basis, exact and predicate
     checks on every completed request. Never grant a retry on this basis.
     """
-    require(len(cases) == len(samples) == len(rows), "Incomplete rejection evidence")
+    require(len(cases) == len(samples) == len(live) == len(rows), "Incomplete rejection evidence")
     prior = [assess(*case, sample, control) for case, sample in zip(cases, samples, strict=True)]
-    stable = set()
+    stable = []
     changes = []
     for i, (before, now) in enumerate(zip(prior, rows, strict=True)):
+        # A matching first disagreement does not identify the remaining cells.
+        if "output" in samples[i] and "output" in live[i]:
+            pair = [samples[i]["output"], live[i]["output"]]
+            require(
+                compare(cases[i][0], pair)["cross"] is None,
+                f"Changed blind matrix at {label}, request {i}",
+            )
         if fingerprint(before) == fingerprint(now):
             if before and before[0]["kind"] == "numerical":
-                stable.add(fingerprint(cases[i][0]["input"]))
+                stable.append(cases[i][0]["input"])
             continue
         kinds = {r["kind"] for r in [*before, *now]}
         require(
@@ -48,8 +55,13 @@ def check_rejection(cases, samples, rows, control, *, portable, label):
         )
         changes.append((i, before, now))
     if changes:
-        changed_inputs = {fingerprint(cases[i][0]["input"]) for i, _, _ in changes}
-        require(stable - changed_inputs, "No independent numerical rejection reproduced")
+        # Compare actual numerical inputs, not their serialization. Signed
+        # evidence still distinguishes 1 from 1.0 and 0.0 from -0.0.
+        changed_inputs = [cases[i][0]["input"] for i, _, _ in changes]
+        require(
+            any(point not in changed_inputs for point in stable),
+            "No independent numerical rejection reproduced",
+        )
         for i, before, now in changes:
             print(
                 "Rejected program timing variation",

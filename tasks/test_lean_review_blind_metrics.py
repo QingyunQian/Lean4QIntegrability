@@ -107,14 +107,40 @@ class MetricsTests(TestCase):
 
     def test_wall_timeout_is_reported_and_cleaned_up(self):
         obs = metrics.Observation()
+        state = {
+            "State": {"ExitCode": 137, "OOMKilled": False},
+            "ImageManifestDescriptor": {"platform": {"os": "linux", "architecture": "arm64"}},
+        }
         with (
             patch.object(metrics, "sample"),
-            patch.object(metrics, "inspect_exit", side_effect=OSError),
+            patch.object(metrics, "docker", side_effect=["", json.dumps([state]), ""]) as docker,
+            patch.object(subprocess, "run", side_effect=subprocess.TimeoutExpired("docker", 45)),
+            self.assertRaises(runner.ResourceLimit),
+        ):
+            runner.execute("program", {}, observer=obs)
+        self.assertEqual(obs.data["termination"], "wall-timeout")
+        self.assertEqual(obs.data["platform"], "linux/arm64")
+        self.assertEqual([c.args[0] for c in docker.call_args_list], ["kill", "inspect", "rm"])
+        self.assertEqual(len({c.args[-1] for c in docker.call_args_list}), 1)
+
+    def test_failed_cleanup_is_not_a_repairable_error(self):
+        with (
+            patch.object(metrics, "sample"),
+            patch.object(
+                metrics, "docker", side_effect=[OSError(), OSError(), OSError("cleanup failed")]
+            ),
+            patch.object(subprocess, "run", side_effect=subprocess.TimeoutExpired("docker", 45)),
+            self.assertRaisesRegex(OSError, "cleanup failed"),
+        ):
+            runner.execute("program", {}, observer=metrics.Observation())
+
+    def test_unobserved_timeout_still_removes_container(self):
+        with (
             patch.object(
                 subprocess, "run", side_effect=[subprocess.TimeoutExpired("docker", 45), None]
             ) as run,
             self.assertRaises(runner.ResourceLimit),
         ):
-            runner.execute("program", {}, observer=obs)
-        self.assertEqual(obs.data["termination"], "wall-timeout")
+            runner.execute("program", {})
+        self.assertIn("--rm", run.call_args_list[0].args[0])
         self.assertEqual(run.call_args_list[-1].args[0][:3], ["docker", "rm", "-f"])

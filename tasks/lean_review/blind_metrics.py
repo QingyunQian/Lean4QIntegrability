@@ -133,11 +133,17 @@ class Observation:
             self.data["wall_ms"] = (time.monotonic_ns() - start) // 1_000_000
             stop.set()
             try:
+                if self.data["termination"] == "wall-timeout":
+                    # Stop first. Keep the stopped container until its platform
+                    # and OOM state have been inspected, even on wall timeout.
+                    try:
+                        docker("kill", container)
+                    except ERRORS:
+                        pass
                 reader.join(timeout=2)
                 try:
                     inspect_exit(container, self.data)
                 except ERRORS:
                     pass
             finally:
-                if self.data["termination"] != "wall-timeout":
-                    docker("rm", "-f", container)
+                docker("rm", "-f", container)

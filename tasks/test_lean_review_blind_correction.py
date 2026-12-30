@@ -423,11 +423,14 @@ class CorrectionTests(TestCase):
                         raise runner.ResourceLimit(137, "late interruption")
                     return matrix(off=1e-6 if drift == "changed" else 1e-7)
                 if p == 2.25:
-                    return matrix(off=1e-9)
+                    out = matrix(off=1e-9)
+                    if drift == "hidden":
+                        out["matrix"][3][5] = 500.0
+                    return out
                 if p == 1.75:
                     if drift == "exact":
                         return matrix(1)
-                    if drift == "completed":
+                    if drift in ("completed", "hidden"):
                         return matrix()
                     if drift == "another error":
                         raise ValueError("Docker unavailable")
@@ -455,7 +458,7 @@ class CorrectionTests(TestCase):
                 self.assertEqual(self.run_mixed(drift), result)
         self.assertEqual(before, {p: p.read_bytes() for p in self.work.glob("*.json")})
         self.assertEqual(len(self.called), 5)
-        for drift in ("changed", "format", "another error", "final", "exact"):
+        for drift in ("changed", "format", "another error", "final", "exact", "hidden"):
             with self.subTest(drift=drift), self.assertRaises(ValueError):
                 self.run_mixed(drift)
         # The signing path never uses the cross-platform exception.
@@ -625,17 +628,33 @@ class ScreenTests(TestCase):
         resource = {"kind": "resource", "status": 137}
         sample = {"output": matrix(off=1e-8)}
         case = (CASE, [matrix(), matrix()], [])
-        numerical = blind_screen.assess(*case, sample, False)
-        interrupted = blind_screen.assess(*case, resource, False)
         for before, after in (
-            ([sample, sample], [numerical, interrupted]),
-            ([resource], [[]]),
-            ([resource], [numerical]),
-            ([{"output": matrix()}], [interrupted]),
+            ([sample, sample], [sample, resource]),
+            ([resource], [{"output": matrix()}]),
+            ([resource], [sample]),
+            ([{"output": matrix()}], [resource]),
         ):
+            rows = [blind_screen.assess(*case, value, False) for value in after]
             with self.assertRaises(ValueError):
                 repair.blind_replay.check_rejection(
-                    [case] * len(before), before, after, False, portable=True, label="test"
+                    [case] * len(before), before, after, rows, False, portable=True, label="test"
+                )
+
+    def test_equivalent_numbers_are_not_independent_inputs(self):
+        sample = {"output": matrix(off=1e-8)}
+        live = [sample, {"kind": "resource", "status": 137}]
+        for points in ((1, 1.0), (0.0, -0.0)):
+            cases = [
+                (dict(CASE, input=dict(BASE, parameters={"private": p})), [matrix(), matrix()], [])
+                for p in points
+            ]
+            rows = [
+                blind_screen.assess(*case, value, False)
+                for case, value in zip(cases, live, strict=True)
+            ]
+            with self.subTest(points=points), self.assertRaisesRegex(ValueError, "independent"):
+                repair.blind_replay.check_rejection(
+                    cases, [sample, sample], live, rows, False, portable=True, label="test"
                 )
 
 
