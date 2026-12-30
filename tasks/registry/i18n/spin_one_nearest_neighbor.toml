@@ -241,3 +241,11 @@ zh = "1229ff23b7e4583e2ee37c00ef7f213506f6fc7bc306278e8a8b2209bcb9c1ed"
 ["SpinOneNearestNeighbor/periodic/areaMotzkin/NoHigherLocalCharges/locator"]
 en = "d6b01d978ec89848f1979d9b2c89423d2ab3ba62c7a4e21fcf0ba354f26bdfff"
 zh = "4cc3b403a7f595800eb8c21a6406571a482c22dc3722ca6eac7da9edf6d84f9f"
+
+["SpinOneNearestNeighbor/periodic/tb/LocalConservedQuantityHierarchy/summary"]
+en = "f2c735f2146391617a16677b6f63480a01ebd9b06a1328a73e2c06fdc4763e23"
+zh = "8372284df9f56dddd899d298962e2eeee33c6d0f010ffc1856458161a3992030"
+
+["SpinOneNearestNeighbor/periodic/pureBiquadratic/LocalConservedQuantityHierarchy/summary"]
+en = "b2577c9075a8296d3bb6dedf54dddba815d5a1e2a53e7d5942121e0e23605b33"
+zh = "c4b3d1bfc779f31037cf347b08f212c057fd06f68165975bfdfe98fb06ebb4b0"
