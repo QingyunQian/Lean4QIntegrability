@@ -3,7 +3,7 @@
 import json
 
 from model_review import runner
-from model_review.evaluate import compare, output, require
+from model_review.evaluate import compare, output, require, scalar
 from model_review.packet import digest
 
 from . import physical, separation
@@ -60,7 +60,10 @@ def probes(natural, table, audit, boundary, control=False):
     sizes = physical.reviewed_sizes(natural["cases"], boundary)
     groups = {}
     for exact, row, col, test in points:
-        require(exact["boundary"] == boundary and exact["n"] in sizes, "Invalid screen input")
+        require(
+            exact["boundary"] == boundary and exact["n"] in sizes,
+            "Invalid screen input",
+        )
         separation.validate(test)
         request, _ = separation.screen_input(exact)
         case = {"kind": "hidden", "input": request}
@@ -71,7 +74,10 @@ def probes(natural, table, audit, boundary, control=False):
             pair = None  # Intentional changes must not be fit to the unmutated matrix.
         else:
             pair = [runner.execute(code, case["input"]) for code in natural["programs"]]
-            require(compare(case, pair)["cross"] is None, "Upstream disagreement before repair")
+            require(
+                compare(case, pair)["cross"] is None,
+                "Upstream disagreement before repair",
+            )
             for value in pair:
                 physical.check_basis(case["input"]["n"], value["basis"])
                 for row, col, test in tests:
@@ -83,16 +89,41 @@ def probes(natural, table, audit, boundary, control=False):
     return result
 
 
-def screen(code, aliases, cases, *, control=False, initial=False):
+def check_exact(case, upstream, actual, comparison):
+    # compare returns only the first cross discrepancy. A later integer part
+    # (including one component of a complex entry) is still an exact claim.
+    if case["kind"] == "exact":
+        require(
+            not any(comparison["public"]) and comparison["cross"] is None,
+            "Exact public or matrix disagreement",
+        )
+    for left, right in zip(upstream["matrix"], actual["matrix"], strict=True):
+        for a, b in zip(left, right, strict=True):
+            for x, y in zip(scalar(a), scalar(b), strict=True):
+                require(
+                    type(x) is not int or type(y) is not int or x == y,
+                    "Exact integer component disagreement",
+                )
+
+
+def screen(code, aliases, cases, *, control=False):
     """Classify only blind failures. Upstream and infrastructure errors escape."""
     require(cases, "No blind tests")
     problems = []
     for case, pair, tests in cases:
         point = case["input"]
-        request = {**point, "parameters": {aliases[k]: v for k, v in point["parameters"].items()}}
+        request = {
+            **point,
+            "parameters": {aliases[k]: v for k, v in point["parameters"].items()},
+        }
         item = {"input": point}
         if not control:
-            require(compare(case, pair)["cross"] is None, "Upstream disagreement before repair")
+            upstream = compare(case, pair)
+            require(
+                upstream["cross"] is None
+                and (case["kind"] != "exact" or not any(upstream["public"])),
+                "Upstream disagreement before repair",
+            )
         try:
             actual = runner.execute(code, request)
         except runner.ResourceLimit as exc:
@@ -104,7 +135,10 @@ def screen(code, aliases, cases, *, control=False, initial=False):
         try:
             output(actual)
         except (ValueError, TypeError, KeyError):
-            problems.append(dict(item, kind="format", output_sha256=fingerprint(actual)))
+            # NaN and Infinity are invalid scalars. Bind a digest of the invalid
+            # output without ever placing a non-finite value in signed JSON.
+            encoded = json.dumps(actual, sort_keys=True).encode()
+            problems.append(dict(item, kind="format", output_sha256=digest(encoded)))
             continue
         physical.check_basis(point["n"], actual["basis"])
         for row, col, test in tests:
@@ -114,15 +148,10 @@ def screen(code, aliases, cases, *, control=False, initial=False):
             )
         if control:
             continue
-        diff = compare(case, [pair[0], actual])["cross"]
+        comparison = compare(case, [pair[0], actual])
+        check_exact(case, pair[0], actual, comparison)
+        diff = comparison["cross"]
         if diff:
-            # Let the first audit see differences on the original upstream cases.
-            # Exact claims and structural disagreements never authorize a repair.
-            exact = type(diff.get("actual")) is int and type(diff.get("expected")) is int
-            require(
-                "index" in diff and case["kind"] != "exact" and not exact,
-                "Exact or structural disagreement cannot trigger numerical repair",
-            )
-            if not initial:
-                problems.append(dict(item, kind="numerical", difference=diff))
+            require("index" in diff, "Structural disagreement cannot trigger repair")
+            problems.append(dict(item, kind="numerical", difference=diff))
     return problems

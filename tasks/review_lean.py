@@ -443,8 +443,10 @@ def adjudicate(name, audit, result, boundary="periodic", unreviewed=()):
     if TARGETS[name] == "models":
         observations = [*result["observations"], result["candidate"]["observation"]]
         # A repair cannot clear a discrepancy the original auditor saw.
-        earlier = result.get("blind_repairs", {}).get("original_observations", [])
-        for row in [*observations, *earlier]:
+        repairs = result.get("blind_repairs", {})
+        observations.extend(repairs.get("original_observations", []))
+        observations.extend(repairs.get("failed_observations", []))
+        for row in observations:
             if row["difference"] is not None:
                 findings.append(
                     {

@@ -5,8 +5,8 @@ import json
 from model_review import runner
 from model_review.evaluate import require
 from model_review.packet import digest
-from model_review.signatures import authenticated
-from model_review.storage import read
+from model_review.signatures import authenticated, sign
+from model_review.storage import read, save
 
 from . import blind_history, registry, sessions
 from .blind_screen import BUDGET, base_cases, feedback, probes, screen
@@ -26,6 +26,15 @@ class Attempts:
         self.turns = [body]
         self.parent = fingerprint(envelope)
         self.answer = body["answer"]
+        require(
+            isinstance(self.answer, dict)
+            and isinstance(self.answer.get("code"), str)
+            and self.answer["code"].strip()
+            and isinstance(self.answer.get("reading"), str)
+            and self.answer["reading"].strip()
+            and isinstance(self.answer.get("ambiguities"), list),
+            "A frozen mathematical reading, ambiguities and code are required",
+        )
         self.aliases = aliases["parameters"]
         self.history = []
 
@@ -42,10 +51,13 @@ class Attempts:
             }
         )
         while True:
-            issues = screen(
-                self.answer["code"], self.aliases, cases, control=control, initial=audit is None
-            )
-            if not issues:
+            issues = screen(self.answer["code"], self.aliases, cases, control=control)
+            kinds = {issue["kind"] for issue in issues}
+            if audit is None:
+                # Let a complete execution reach the audit with its differences
+                # intact. With partial output, sign ALL issues before resuming.
+                kinds.discard("numerical")
+            if not kinds:
                 if self.history and audit is not None:
                     self.pilot.evidence(
                         self.label + "accepted",
@@ -77,13 +89,16 @@ class Attempts:
                 i <= MAX_REPAIRS,
                 "Blind repair limit reached. Preserve all signed records for review.",
             )
-            prompt = feedback({issue["kind"] for issue in issues})
+            prompt = feedback(kinds)
             label = prefix + "-code"
             fresh = self.pilot.new_stage(label)
             if fresh and self.pilot.key:
                 blind_history.verify(self.turns)
             response = self.pilot.review(
-                label, prompt, parent=fingerprint(failure), resume=self.turns[0]["session"]
+                label,
+                prompt,
+                parent=fingerprint(failure),
+                resume=self.turns[0]["session"],
             )
             self.pilot.keep(label, response)
             body = response["payload"]
@@ -129,7 +144,10 @@ class NumericalPilot(ModelPilot):
     def new_stage(self, label):
         if (self.work / (label + ".json")).exists():
             return False
-        require(not self.closed and not self.remaining, "Missing or out-of-order repair stage")
+        require(
+            not self.closed and not self.remaining,
+            "Missing or out-of-order repair stage",
+        )
         return True
 
     def keep(self, label, envelope):
@@ -146,9 +164,18 @@ class NumericalPilot(ModelPilot):
         path = self.work / (name + ".json")
         if (name == self.audit_label or name.endswith("-blind")) and not path.exists():
             require(
-                not self.closed and not self.remaining, "Missing original stage in repair history"
+                not self.closed and not self.remaining,
+                "Missing original stage in repair history",
             )
         if name == self.audit_label:
+            if self.initial_failures:
+                # The original auditor must also see disagreements from partial
+                # runs that could not produce every matrix before a correction.
+                prefix = (HERE / "audit.md").read_text() + "\n"
+                reveal = json.loads(prompt.removeprefix(prefix))
+                reveal["pre_audit_failures"] = self.initial_failures
+                parent = fingerprint(reveal)
+                prompt = prefix + json.dumps(reveal, ensure_ascii=False)
             self.reveal = prompt
             if self.rechecking:
                 # The first pass verified the old prompt, observations and signature.
@@ -172,6 +199,10 @@ class NumericalPilot(ModelPilot):
         if variant == "original":
             self.original_table = table
             answer = chain.resolve(self.base)
+            self.initial_failures = [
+                {"answer": turn["answer"], "failure": record["failure"]}
+                for turn, record in zip(chain.turns[:-1], chain.history, strict=True)
+            ]
             self.before_audit = answer
             return table, {"payload": {"answer": answer}}
 
@@ -212,7 +243,7 @@ class NumericalPilot(ModelPilot):
             result = super().run_target(name, reference, blocks, frozen, boundary)
         if self.stages:
             require(
-                self.remaining <= {name + "-repair-audit"},
+                self.remaining <= {name + "-repair-audit", name + "-repair-audit-request"},
                 "Extraneous repair stages after first success",
             )
             if self.key and not self.closed:
@@ -263,11 +294,22 @@ class NumericalPilot(ModelPilot):
             "proposal_ids": [fingerprint(m) for m in audit["mutations"]],
         }
         label = name + "-repair-audit"
-        self.new_stage(label)
         prompt = (
             (HERE / "audit-repair.md").read_text() + "\n" + json.dumps(material, ensure_ascii=False)
         )
-        response = self.review(label, prompt, parent=fingerprint(material))
+        request = label + "-request"
+        requested = (self.work / (request + ".json")).exists()
+        answered = (self.work / (label + ".json")).exists()
+        require(requested == answered, "Incomplete independent audit. Do not resample.")
+        data = {"material": fingerprint(material), "prompt_sha256": digest(prompt.encode())}
+        if not requested:
+            self.new_stage(request)
+            require(self.key is not None, "Missing independent repair audit request")
+            # Only one process may start the new reviewer, even on a concurrent run.
+            ticket = sign({"stage": request, **data}, self.key, sessions.ROLE)
+            save(self.work / (request + ".json"), ticket, exclusive=True)
+        ticket = self.evidence(request, data)
+        response = self.review(label, prompt, parent=fingerprint(ticket))
         self.keep(label, response)
         checks = response["payload"]["answer"]
         require(
@@ -282,8 +324,15 @@ class NumericalPilot(ModelPilot):
                 and row["evidence"].strip(),
                 f"Independent repair audit did not confirm {key}",
             )
+        earlier = [
+            issue
+            for record in self.chains["original"].history
+            for issue in record["failure"]["issues"]
+            if issue["kind"] == "numerical"
+        ]
         return {
             "stages": dict(self.stages),
             "checks": checks,
             "original_observations": original["machine"],
+            "failed_observations": earlier,
         }

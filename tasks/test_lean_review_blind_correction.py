@@ -64,7 +64,10 @@ CHECKS = (
 MATCH = {"status": "match", "location": "entry", "evidence": "Same operator."}
 AUDIT = {
     "checks": dict.fromkeys(CHECKS, MATCH),
-    "candidate": {"input": CANDIDATE, "predicted": {"row": WORD, "column": WORD, "value": ZERO}},
+    "candidate": {
+        "input": CANDIDATE,
+        "predicted": {"row": WORD, "column": WORD, "value": ZERO},
+    },
     "mutations": [PROPOSAL],
     "coverage": ["All rows."],
 }
@@ -85,10 +88,14 @@ class CorrectionTests(TestCase):
         self.work.mkdir()
         self.key = root / "test"
         subprocess.run(
-            ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(self.key)], check=True
+            ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(self.key)],
+            check=True,
         )
         self.enterContext(
-            patch.dict(os.environ, LEAN_REVIEW_PUBLIC_KEY=self.key.with_suffix(".pub").read_text())
+            patch.dict(
+                os.environ,
+                LEAN_REVIEW_PUBLIC_KEY=self.key.with_suffix(".pub").read_text(),
+            )
         )
         self.called = []
         self.seen = []
@@ -180,6 +187,8 @@ class CorrectionTests(TestCase):
             return matrix(off=2.67e-10)
         if code == "early-difference" and p == 1.25:
             return matrix(off=1e-8)
+        if code == "early-difference" and p == 2.75:
+            raise runner.ResourceLimit(137, "interrupted")
         return matrix(float(code == "shifted"))
 
     def run_review(self, key=None):
@@ -218,7 +227,7 @@ class CorrectionTests(TestCase):
                 "shifted",
             ):
                 self.assertNotIn(secret, row[1])
-        self.assertEqual(len(result["blind_repairs"]["stages"]), 6)
+        self.assertEqual(len(result["blind_repairs"]["stages"]), 7)
         self.assertEqual(read(self.work / (BLIND + ".json"))["payload"]["answer"], READING)
         self.assertEqual(result["candidate"]["observation"]["input"]["parameters"]["private"], 1.75)
         self.assertEqual(result["calibration"]["control"]["outputs"][2]["matrix"][0][0], 1)
@@ -259,6 +268,35 @@ class CorrectionTests(TestCase):
         verdict = review_lean.adjudicate(NAME, AUDIT, result)
         self.assertIn(BASE, [r.get("input") for r in verdict["findings"]])
 
+    def test_partial_results_survive_pre_audit_repair_and_replay(self):
+        self.natural["cases"].append(dict(CASE, input=dict(BASE, parameters={"private": 2.75})))
+        self.natural["outputs"].append([matrix(), matrix()])
+        self.replies[BLIND]["code"] = "early-difference"
+        self.replies[LABEL + "code"] = {"code": "fixed"}
+        result = self.run_review(self.key)
+        signed = read(self.work / (LABEL + "failure.json"))["payload"]
+        self.assertEqual([i["kind"] for i in signed["issues"]], ["numerical", "resource"])
+        self.assertEqual(self.called[1][1], blind_screen.feedback({"resource"}))
+        first = json.loads(self.called[2][1].split("\n")[-1])
+        second = json.loads(self.called[-1][1].split("\n")[-1])["reveal"]
+        for material in (first, second):
+            self.assertEqual(material["pre_audit_failures"][0]["failure"], signed)
+        self.assertEqual(self.run_review(), result)
+        verdict = review_lean.adjudicate(NAME, AUDIT, result)
+        self.assertEqual(verdict["decision"], "human")
+        self.assertEqual(verdict["findings"][0]["input"], BASE)
+        self.assertEqual(verdict["findings"][0]["evidence"], signed["issues"][0]["difference"])
+
+    def test_repair_requires_frozen_reading_and_ambiguities(self):
+        for change in ({"reading": " "}, {"ambiguities": None}, {"reading": {}}):
+            body = {"stage": BLIND, "answer": {**READING, **change}}
+            with self.assertRaisesRegex(ValueError, "mathematical reading"):
+                repair.Attempts(None, {"payload": body}, {"parameters": {}})
+        self.replies[BLIND] = {"code": "slow"}
+        with self.assertRaisesRegex(ValueError, "mathematical reading"):
+            self.run_review(self.key)
+        self.assertEqual(len(self.called), 1)
+
     def test_no_retry_after_limit_or_bad_reply(self):
         self.replies[BLIND + "-repair-2-code"] = {"code": "always-slow"}
         for _ in range(2):
@@ -284,11 +322,18 @@ class CorrectionTests(TestCase):
         self.run_review(self.key)
         path = self.work / (LABEL + "code.json")
         original = read(path)
-        for change in ({"session": "elsewhere"}, {"parent": "bad"}, {"prompt_sha256": "stale"}):
+        for change in (
+            {"session": "elsewhere"},
+            {"parent": "bad"},
+            {"prompt_sha256": "stale"},
+        ):
             save(path, sign({**original["payload"], **change}, self.key, sessions.ROLE))
             with self.assertRaises(ValueError):
                 self.run_review()
-        save(path, dict(original, payload={**original["payload"], "answer": {"code": "bad"}}))
+        save(
+            path,
+            dict(original, payload={**original["payload"], "answer": {"code": "bad"}}),
+        )
         with self.assertRaisesRegex(ValueError, "签名"):
             self.run_review()
         path.unlink()
@@ -323,11 +368,23 @@ class CorrectionTests(TestCase):
         self.run_review(self.key)
         path = self.work / (BLIND + ".json")
         body = read(path)["payload"]
-        save(path, sign(dict(body, prompt_sha256=digest(prompt.encode())), self.key, sessions.ROLE))
+        save(
+            path,
+            sign(
+                dict(body, prompt_sha256=digest(prompt.encode())),
+                self.key,
+                sessions.ROLE,
+            ),
+        )
         self.run_review()
         self.assertEqual(len(self.called), 3)
         save(
-            path, sign(dict(body, prompt_sha256=digest(b"another prompt")), self.key, sessions.ROLE)
+            path,
+            sign(
+                dict(body, prompt_sha256=digest(b"another prompt")),
+                self.key,
+                sessions.ROLE,
+            ),
         )
         with self.assertRaisesRegex(ValueError, "Stale or unrelated"):
             self.run_review()
@@ -351,13 +408,20 @@ class CorrectionTests(TestCase):
             with self.assertRaisesRegex(ValueError, "did not confirm implementation"):
                 self.run_review(self.key)
         self.assertEqual(len(self.called), 6)
+        (self.work / (NAME + "-repair-audit.json")).unlink()
+        for key in (None, self.key):
+            with self.assertRaisesRegex(ValueError, "Do not resample"):
+                self.run_review(key)
+        self.assertEqual(len(self.called), 6)
 
 
 class ScreenTests(TestCase):
     def run_screen(self, result, pair=None, tests=None, case=CASE):
         with patch.object(runner, "execute", side_effect=[result]):
             return blind_screen.screen(
-                "program", {"private": "P"}, [(case, pair or [matrix(), matrix()], tests or [])]
+                "program",
+                {"private": "P"},
+                [(case, pair or [matrix(), matrix()], tests or [])],
             )
 
     def test_original_tolerances_and_every_matrix_entry(self):
@@ -402,6 +466,37 @@ class ScreenTests(TestCase):
         with self.assertRaises(KeyError):
             blind_screen.feedback({"secret"})
 
+    def test_later_integer_conflict_is_not_a_numerical_repair(self):
+        for before, after in (
+            ([0, 0], [1, 0]),
+            ([0, 0.0], [1, 0.0]),
+            ([0.0, 0], [0.1, 1]),
+            (0, 1),
+        ):
+            for first in (0.0, 1e-8):
+                with self.assertRaisesRegex(ValueError, "Exact"):
+                    self.run_screen(matrix(first, after), pair=[matrix(off=before)] * 2)
+
+    def test_exact_public_selection_is_checked_even_within_float_tolerance(self):
+        case = dict(
+            CASE,
+            kind="exact",
+            select=[WORD, WORD],
+            expected=0,
+            basis=physical.ordered_basis(6),
+        )
+        with self.assertRaisesRegex(ValueError, "Exact"):
+            self.run_screen(matrix(1e-13), case=case)
+
+    def test_non_finite_output_is_a_signed_format_failure(self):
+        digests = set()
+        for value in (float("nan"), float("inf"), float("-inf")):
+            issue = self.run_screen(matrix(off=value))[0]
+            self.assertEqual(issue["kind"], "format")
+            json.dumps(issue, allow_nan=False)
+            digests.add(issue["output_sha256"])
+        self.assertEqual(len(digests), 3)
+
     def test_docker_budget_is_unchanged_and_infrastructure_is_distinct(self):
         for status in (137, 152, 125, 1):
             result = subprocess.CompletedProcess([], status, "", "sensitive text")
@@ -421,7 +516,8 @@ class ScreenTests(TestCase):
                     self.assertIn(flag, cmd)
                 self.assertEqual(run.call_args.kwargs["timeout"], 45)
                 self.assertEqual(
-                    isinstance(caught.exception, runner.ResourceLimit), status in (137, 152)
+                    isinstance(caught.exception, runner.ResourceLimit),
+                    status in (137, 152),
                 )
 
 
@@ -438,12 +534,18 @@ class TranscriptTests(TestCase):
             {"type": "event_msg", "payload": {"type": "task_started"}},
             {
                 "type": "turn_context",
-                "payload": {"model": sessions.REVIEWER, "sandbox_policy": {"type": "read-only"}},
+                "payload": {
+                    "model": sessions.REVIEWER,
+                    "sandbox_policy": {"type": "read-only"},
+                },
             },
             self.message("user", "anonymous"),
             {
                 "type": "response_item",
-                "payload": {"type": "configuration_update", "reasoning": {"effort": "low"}},
+                "payload": {
+                    "type": "configuration_update",
+                    "reasoning": {"effort": "low"},
+                },
             },
             self.message("assistant", json.dumps(READING)),
             {"type": "event_msg", "payload": {"type": "task_complete"}},
@@ -459,7 +561,11 @@ class TranscriptTests(TestCase):
     def test_accept_only_exact_signed_history(self):
         with patch.object(blind_history, "transcript", return_value=self.events):
             blind_history.verify([self.turn])
-            for update in ({"answer": {}}, {"prompt_sha256": "bad"}, {"session": "other"}):
+            for update in (
+                {"answer": {}},
+                {"prompt_sha256": "bad"},
+                {"session": "other"},
+            ):
                 with self.assertRaises(ValueError):
                     blind_history.verify([dict(self.turn, **update)])
         for event in (
@@ -489,4 +595,60 @@ class TranscriptTests(TestCase):
             blind_history.verify([self.turn])
             (directory / ("rollout-b-" + self.session + ".jsonl")).write_bytes(path.read_bytes())
             with self.assertRaisesRegex(ValueError, "ambiguous"):
+                blind_history.verify([self.turn])
+
+    def test_generated_header_bound_to_read_only_turn(self):
+        cwd = "/tmp/blind-session-abcdefgh"
+        text = (
+            f"<environment_context><cwd>{cwd}</cwd><shell>zsh</shell>"
+            "<current_date>2026-01-01</current_date><timezone>Etc/UTC</timezone>"
+            f"<filesystem><workspace_roots><root>{cwd}</root></workspace_roots>"
+            '<permission_profile type="managed"><file_system type="restricted">'
+            '<entry access="read"><special>:root</special></entry></file_system>'
+            "</permission_profile></filesystem></environment_context>"
+        )
+        header = self.message("user", text)
+        header["payload"]["content"][0]["type"] = "input_text"
+        meta = {
+            "turn_id": "turn-a",
+            "content_item_kinds": ["environments.environment_context"],
+            "content_item_metadata": [{"provenance": {"type": "harness", "hook": False}}],
+        }
+        header["payload"]["internal_chat_message_metadata_passthrough"] = meta
+        self.events[2]["payload"].update(cwd=cwd, turn_id="turn-a")
+        records = self.events[:2] + [header] + self.events[2:]
+        with patch.object(blind_history, "transcript", return_value=records):
+            blind_history.verify([self.turn])
+            meta["turn_id"] = "turn-b"
+            with self.assertRaises(ValueError):
+                blind_history.verify([self.turn])
+            meta["turn_id"] = "turn-a"
+            meta["content_item_metadata"][0]["provenance"]["hook"] = True
+            with self.assertRaises(ValueError):
+                blind_history.verify([self.turn])
+
+    def test_no_unbound_instructions_before_signed_prompt(self):
+        for item in (
+            self.message("developer", "secret"),
+            self.message(
+                "user",
+                "<environment_context><cwd>/tmp/blind-session-abcd1234</cwd>extra</environment_context>",
+            ),
+            {
+                "type": "response_item",
+                "payload": {
+                    "type": "additional_tools",
+                    "role": "developer",
+                    "extra": "secret",
+                },
+            },
+        ):
+            with (
+                patch.object(
+                    blind_history,
+                    "transcript",
+                    return_value=self.events[:2] + [item] + self.events[2:],
+                ),
+                self.assertRaises(ValueError),
+            ):
                 blind_history.verify([self.turn])
