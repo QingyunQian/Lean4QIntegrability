@@ -4,13 +4,13 @@
   "toolchain": "leanprover/lean4:v4.36.0",
   "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
   "challenge_sha256": "1d1b3d2fe38a7b427cb73275e3f62b988128880128456d9794e7c573593be2a8",
-  "proof_sha256": "f25cc400b7d99754363ffa041670b83d3199220e42d9300cd9b03ceefc44593e",
+  "proof_sha256": "a6172a810f8e849d43e9524e1f27945979a4333541dc2de8c6df82da535c4683",
   "checks": [
     "compareAt",
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 385.83,
+  "seconds": 1006.09,
   "boundary": "periodic",
   "condition": "tlQ",
   "criterion": "ParametrizedReshetikhinCondition",
@@ -21,13 +21,13 @@
   "statement": "Tasks.SpinOneNearestNeighbor.ParametrizedReshetikhinCondition.periodic.tlQ",
   "proof_module": [
     "Lean4QIntegrability.Core.Catalog.Relation",
-    "Lean4QIntegrability.Results.Relations.ReshetikhinConditionImpliesParametrizedReshetikhinCondition.Periodic",
-    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.ReshetikhinCondition.Periodic"
+    "Lean4QIntegrability.Results.Relations.RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition.Periodic",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.RegularTwoParameterRMatrix.OtherFamilies"
   ],
-  "proof": "Claim.imply (Lean4QIntegrability.Results.SpinOneNearestNeighbor.ReshetikhinCondition.periodicTlQ) (Lean4QIntegrability.Results.Relations.ReshetikhinConditionImpliesParametrizedReshetikhinCondition.periodic) (fun _ _ => trivial)",
+  "proof": "Claim.imply (Lean4QIntegrability.Results.SpinOneNearestNeighbor.RegularTwoParameterRMatrix.periodicTLQ) (Lean4QIntegrability.Results.Relations.RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition.periodic) (fun _ _ => trivial)",
   "derived": {
-    "from": "SpinOneNearestNeighbor_ReshetikhinCondition_periodic_tlQ",
-    "relation": "ReshetikhinConditionImpliesParametrizedReshetikhinCondition_periodic"
+    "from": "SpinOneNearestNeighbor_RegularTwoParameterRMatrix_periodic_tlQ",
+    "relation": "RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition_periodic"
   },
   "rejected_controls": [
     "sorryAx",

@@ -1,0 +1,37 @@
+{
+  "target": "SpinOneNearestNeighbor_ParametrizedReshetikhinCondition_periodic_potts",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "223881829b52906d03ad4bbd91a6f325fb6745dd47eebe703a420490701e7232",
+  "proof_sha256": "680f4e302b64a12b1fb8a65f4cb679bd603f2b648c387f4fcb4bcc01c37247da",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 694.16,
+  "boundary": "periodic",
+  "condition": "potts",
+  "criterion": "ParametrizedReshetikhinCondition",
+  "expectation": "holds",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.ParametrizedReshetikhinCondition",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.ParametrizedReshetikhinCondition.periodic.potts",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.Relations.RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition.Periodic",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.RegularTwoParameterRMatrix.OtherFamilies"
+  ],
+  "proof": "Claim.imply (Lean4QIntegrability.Results.SpinOneNearestNeighbor.RegularTwoParameterRMatrix.periodicPotts) (Lean4QIntegrability.Results.Relations.RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition.periodic) (fun _ _ => trivial)",
+  "derived": {
+    "from": "SpinOneNearestNeighbor_RegularTwoParameterRMatrix_periodic_potts",
+    "relation": "RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition_periodic"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

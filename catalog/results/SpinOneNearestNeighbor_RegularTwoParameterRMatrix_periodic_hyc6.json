@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_RegularTwoParameterRMatrix_periodic_hyc6",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "b9d836645ab0aed8c517cad6ea110fc33c37e2100bd438487e1a86f1078d53f1",
+  "proof_sha256": "c935348e33da998cbd465c4339eeef5d9ba05fe07df02464aa0820e64bfdec2b",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 549.02,
+  "boundary": "periodic",
+  "condition": "hyc6",
+  "criterion": "RegularTwoParameterRMatrix",
+  "expectation": "holds",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.RegularTwoParameterRMatrix.Periodic.Hyc6",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.SpinOneNearestNeighbor.RegularTwoParameterRMatrix.periodic.hyc6",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.RegularTwoParameterRMatrix.FusionFamilies",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.RegularTwoParameterRMatrix.periodicHYC6",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
