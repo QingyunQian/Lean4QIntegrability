@@ -19,6 +19,7 @@ from lean_review import (
     separation,
     units,
 )
+from lean_review.blind_correction import ModelPilot, NumericalPilot
 from lean_review.crosswalk import review_crosswalk
 from lean_review.packet import (
     HERE,
@@ -49,13 +50,17 @@ from lean_review.pipeline import (
     proof_plan,
     reference_prompt,
 )
-from lean_review_versions import predates_subdomain_reviews, published_pilot, replay_pilot
+from lean_review_versions import (
+    predates_subdomain_reviews,
+    published_pilot,
+    replay_pilot,
+)
 from model_review.evaluate import require
 from model_review.packet import digest
 from model_review.signatures import authenticated
 from model_review.storage import read
 
-FORMAT = "lean-review-v12"
+FORMAT = "lean-review-v13"
 # Tools that only the receipts of subdomain predicates run. They bind these themselves.
 CONDITION_TOOLS = ("conditions.py", "condition-reference.md", "condition-reveal.md")
 # The exit status of a run that stopped for the author of a check file. 0 is a pass,
@@ -437,6 +442,10 @@ def adjudicate(name, audit, result, boundary="periodic", unreviewed=()):
         findings.append(finding)
     if TARGETS[name] == "models":
         observations = [*result["observations"], result["candidate"]["observation"]]
+        # A repair cannot clear a discrepancy the original auditor saw.
+        repairs = result.get("blind_repairs", {})
+        observations.extend(repairs.get("original_observations", []))
+        observations.extend(repairs.get("failed_observations", []))
         for row in observations:
             if row["difference"] is not None:
                 findings.append(
@@ -525,11 +534,14 @@ def review_target(name, boundary, work, key, base, seen):
     check_shared_text(name)
     if key:
         folder.mkdir(parents=True, exist_ok=True)
-    pilot = Pilot(folder, key, issue_command(name, boundary, work))
+    analytic = TARGETS[name] == "models" and separation.enabled(name)
+    driver = ModelPilot if TARGETS[name] == "models" else Pilot
+    if analytic:
+        driver = NumericalPilot
+    pilot = driver(folder, key, issue_command(name, boundary, work))
     print(f"Checking {name}/{boundary} ({entry})", flush=True)
     blocks, frozen = pilot.prepare(name, boundary)
     prompt = reference_prompt(name, blocks, boundary)
-    analytic = TARGETS[name] == "models" and separation.enabled(name)
     signed = (
         matrix_reference.freeze(pilot, name, boundary, prompt)
         if analytic else pilot.review("reference", prompt)
@@ -540,6 +552,8 @@ def review_target(name, boundary, work, key, base, seen):
         reference.check_matrix_prefix(name, boundary, answer)
     result = pilot.run_target(name, signed, blocks, frozen, boundary)
     stages = ["reference", name + "-upstream", name + "-audit"]
+    if analytic:
+        stages.extend(pilot.stages)
     if TARGETS[name] == "criteria":
         result["crosswalk"] = review_crosswalk(pilot, blocks, base, name, boundary)
         stages.extend(
