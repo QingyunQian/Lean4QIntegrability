@@ -161,7 +161,7 @@ $$
 
 ## Lean 对应
 
-[Basic.lean](../../Lean4QIntegrability/Models/AlternatingPXP/Basic.lean) 用 `Parameters` 存储正实数对 $(c,s)$。第二个字段的子类型要求两个分量都为正且 $c^2-s^2=1$。引理 `step_pos` 证明了步长 `step` 即 $\log(c+s)$ 严格为正。
+[Basic.lean](../../Lean4QIntegrability/Models/AlternatingPXP/Basic.lean) 用 `Parameters` 存储正实数对 $(c,s)$。证明字段 `valid` 要求实数域上的两个字段 `c`、`s` 都为正，且满足 $c^2-s^2=1$。引理 `step_pos` 证明了步长 `step` 即 $\log(c+s)$ 严格为正。
 
 ### 边界 `periodic`
 

@@ -14,19 +14,20 @@ noncomputable section
 /-- Positive gate parameters on the unit hyperbola. The zero step is excluded. -/
 structure Parameters where
   c : ℝ
-  s : {s : ℝ // 0 < c ∧ 0 < s ∧ c ^ 2 - s ^ 2 = 1}
+  s : ℝ
+  valid : 0 < c ∧ 0 < s ∧ c ^ 2 - s ^ 2 = 1
 
-theorem Parameters.c_pos (p : Parameters) : 0 < p.c := p.s.property.1
+theorem Parameters.c_pos (p : Parameters) : 0 < p.c := p.valid.1
 
-theorem Parameters.s_pos (p : Parameters) : 0 < (p.s : ℝ) := p.s.property.2.1
+theorem Parameters.s_pos (p : Parameters) : 0 < p.s := p.valid.2.1
 
 theorem Parameters.hyperbola (p : Parameters) :
-    p.c ^ 2 - (p.s : ℝ) ^ 2 = 1 := p.s.property.2.2
+    p.c ^ 2 - p.s ^ 2 = 1 := p.valid.2.2
 
 theorem Parameters.one_lt_c (p : Parameters) : 1 < p.c := by
   nlinarith [p.hyperbola, p.c_pos, sq_pos_of_pos p.s_pos]
 
-def step (p : Parameters) : ℝ := Real.log (p.c + (p.s : ℝ))
+def step (p : Parameters) : ℝ := Real.log (p.c + p.s)
 
 theorem step_pos (p : Parameters) : 0 < step p :=
   Real.log_pos (p.one_lt_c.trans (lt_add_of_pos_right _ p.s_pos))

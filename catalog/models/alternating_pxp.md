@@ -161,7 +161,7 @@ The author of research note 072 contributed this original construction to the pr
 
 ## Lean correspondence
 
-[Basic.lean](../../Lean4QIntegrability/Models/AlternatingPXP/Basic.lean) stores the positive real pair $(c,s)$ in `Parameters`. The subtype of the second field enforces positivity of both entries and $c^2-s^2=1$. The lemma `step_pos` proves that `step`, defined as $\log(c+s)$, is strictly positive.
+[Basic.lean](../../Lean4QIntegrability/Models/AlternatingPXP/Basic.lean) stores the positive real pair $(c,s)$ in `Parameters`. The proof field `valid` requires both real fields `c` and `s` to be positive and to satisfy $c^2-s^2=1$. The lemma `step_pos` proves that `step`, defined as $\log(c+s)$, is strictly positive.
 
 ### Boundary `periodic`
 

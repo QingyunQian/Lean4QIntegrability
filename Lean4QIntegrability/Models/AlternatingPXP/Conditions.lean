@@ -11,9 +11,9 @@ namespace Lean4QIntegrability.AlternatingPXP
 
 def all (_ : Parameters) : Prop := True
 
-def goldenRatio (p : Parameters) : Prop := (p.s : ℝ) ^ 2 = p.c
+def goldenRatio (p : Parameters) : Prop := p.s ^ 2 = p.c
 
-def nonGolden (p : Parameters) : Prop := (p.s : ℝ) ^ 2 ≠ p.c
+def nonGolden (p : Parameters) : Prop := p.s ^ 2 ≠ p.c
 
 theorem partition (p : Parameters) :
     (goldenRatio p ∨ nonGolden p) ∧ ¬ (goldenRatio p ∧ nonGolden p) := by
@@ -31,10 +31,10 @@ theorem exists_goldenRatio : ∃ p, goldenRatio p := by
   have hc : φ ^ 2 - φ = 1 := by
     unfold φ
     nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5)]
-  exact ⟨⟨φ, ⟨Real.sqrt φ, hp, Real.sqrt_pos.mpr hp, by rw [hs, hc]⟩⟩, hs⟩
+  exact ⟨⟨φ, Real.sqrt φ, hp, Real.sqrt_pos.mpr hp, by rw [hs, hc]⟩, hs⟩
 
 theorem exists_nonGolden : ∃ p, nonGolden p := by
-  refine ⟨⟨5 / 4, ⟨3 / 4, by norm_num, by norm_num, by norm_num⟩⟩, ?_⟩
+  refine ⟨⟨5 / 4, 3 / 4, by norm_num⟩, ?_⟩
   norm_num [nonGolden]
 
 end Lean4QIntegrability.AlternatingPXP

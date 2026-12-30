@@ -13,9 +13,11 @@ VARIANTS = {
     ),
 }
 
-# The specification's rational sample, exactly represented in binary.
-SAMPLE = {"n": 6, "boundary": "periodic", "parameters": {"c": 1.25, "s": 0.75}}
+# Both control entries vanish by excitation parity before the indicated shift.
+SAMPLE = {"n": 6, "boundary": "periodic", "parameters": {"c": [5, 4], "s": [3, 4]}}
+ZERO = {"part": "re", "op": "eq", "threshold": [0, 1], "holds": True}
+NONZERO = {**ZERO, "holds": False}
 CASES = {
-    "residualDetuning": (SAMPLE, "000101", "000101", 0, 2),
-    "identityShift": (SAMPLE, "000000", "000000", 0, 1),
+    "residualDetuning": (SAMPLE, "000101", "000101", ZERO, NONZERO),
+    "identityShift": (SAMPLE, "000000", "000000", ZERO, NONZERO),
 }
