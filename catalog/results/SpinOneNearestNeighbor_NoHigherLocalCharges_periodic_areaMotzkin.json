@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_NoHigherLocalCharges_periodic_areaMotzkin",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "cb5567efaf855ca3facd9769ce398ff06b52b6a473bad6eb394b4dc88b5a9cf2",
+  "proof_sha256": "3bdf8eef82ba5da146d0fbc0e99441fe8e777494523a2e4e73c085b751bf8142",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 318.89,
+  "boundary": "periodic",
+  "condition": "areaMotzkin",
+  "criterion": "NoHigherLocalCharges",
+  "expectation": "holds",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.NoHigherLocalCharges",
+  "scientific_status": "known_theorem",
+  "statement": "Tasks.SpinOneNearestNeighbor.NoHigherLocalCharges.periodic.areaMotzkin",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.NoHigherLocalCharges.Motzkin",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.NoHigherLocalCharges.periodicAreaMotzkin",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

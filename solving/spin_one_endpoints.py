@@ -1,0 +1,173 @@
+"""Generate the Lean certificates for the spin-one endpoint tests.
+
+Run python3 solving/spin_one_endpoints.py --check from the repository root.
+The 22 entry is subtracted as a scalar for elimination only. The Lean proofs
+use the actual entries of arbitrary site matrices and check each identity.
+"""
+
+import argparse
+from pathlib import Path
+from itertools import product
+from fractions import Fraction as Q
+
+def unit(*coords):
+    return tuple(sum(c for x,y,c in coords if x==i and y==j) for i in range(3) for j in range(3))
+def tr(A): return tuple(A[j*3+i] for i in range(3) for j in range(3))
+def lie(A,B):
+    return tuple(sum(A[3*i+k]*B[3*k+j]-B[3*i+k]*A[3*k+j] for k in range(3)) for i in range(3) for j in range(3))
+S=unit((0,1,1),(1,2,1))
+Qp=unit((0,1,1),(1,2,-1))
+E=unit((0,2,1))
+Z=unit((0,0,1),(2,2,-1))
+W=unit((0,0,1),(1,1,-2),(2,2,1))
+basis={'s':S,'t':tr(S),'z':Z,'q':Qp,'p':tr(Qp),'e':E,'f':tr(E),'w':W}
+atoms=[unit((i//3,i%3,1)) for i in range(8)]
+def ranktest(B):
+    # unknowns are slices normalized by subtracting the 22 diagonal entry
+    rows={}
+    for i,j,k in product(range(len(B)),range(len(B)),range(9)):
+        row={}
+        for t,V in enumerate(atoms):
+            row[8*i+t]=lie(V,B[j])[k]
+            row[8*(len(B)+j)+t]=-lie(B[i],V)[k]
+        row={u:Q(x) for u,x in row.items() if x}
+        if row:rows[(i,j,k)]=row
+    return rows
+
+def subtract(dest, mult, src):
+    new = dest.copy()
+    for i, x in src.items():
+        new[i] = new.get(i, Q(0)) - mult*x
+        if not new[i]: del new[i]
+    return new
+
+def solve(rows):
+    basis={}
+    def reduce(row, coeffs):
+        while row:
+            i=min(row)
+            if i not in basis:
+                break
+            vec,rec=basis[i]
+            c=row[i]
+            row=subtract(row,c,vec)
+            coeffs=subtract(coeffs,c,rec)
+        return row,coeffs
+    for key,y in sorted(rows.items(),key=lambda kv:(len(kv[1]),kv[0])):
+        row,cert=reduce(y,{key:Q(1)})
+        if not row: continue
+        p=min(row)
+        basis[p]=[{i:Q(c)/row[p] for i,c in d.items()} for d in (row,cert)]
+
+    def express(row):
+        rest,coeffs=reduce(row,{})
+        assert not rest,rest
+        return {k:-v for k,v in coeffs.items()}
+    return express
+
+def detect(B):
+    rows={}
+    for i,k in product(range(2),range(9)):
+        row={t:Q(lie(B[i],V)[k]) for t,V in enumerate(atoms)}
+        rows[(i,k)]={j:c for j,c in row.items() if c}
+    combine=solve(rows)
+    return [combine({t:Q(1)}) for t in range(8)]
+
+def fixes(B):
+    rows=ranktest(B)
+    combine=solve(rows)
+    return [[combine(subtract({8*i+t:Q(1)},B[i][t]-B[i][8]*(t in [0,4]),{1:Q(1)}))
+             for t in range(8)] for i in [0,1]]
+
+def name(key):
+    return "e"+''.join(map(str,key))
+
+def expression(cert):
+    parts=[]
+    for key,c in sorted(cert.items()):
+        term=name(key)
+        if abs(c.numerator)!=1:term=str(abs(c.numerator))+' * '+term
+        if c.denominator!=1:term=term+" / "+str(c.denominator)
+        if not parts:
+            parts.append(("-" if c<0 else "")+term)
+        else:
+            parts.append((" - " if c<0 else " + ")+term)
+    return ''.join(parts) or '0'
+
+def proof(frame,lists,easy):
+    out=[]
+    used=sorted({key for cert in lists for key in cert})
+    for key in used:
+        *ij,k=key
+        h=('h'+str(ij[0])) if len(ij)==1 else f"h {ij[0]} {ij[1]}"
+        out.append(f"    have {name(key)} := congrFun (congrFun ({h}) {k//3}) {k%3}")
+    for j in range(0,len(used),9):
+        out.append("    simp only [Ring.lie_def, Matrix.sub_apply, Matrix.mul_apply,\n      Fin.sum_univ_three] at "+
+                   ' '.join(map(name,used[j:j+9])))
+    out.append("    apply scalar_of_entries")
+    for i,cert in enumerate(lists):
+        if not cert:
+            out.append("    · simp ["+frame+"]")
+        else:
+            extra = "" if i in easy else "; ring"
+            line="    · linear_combination (norm := (simp ["+frame+"]"+extra+"))"
+            out.append(line+"\n        "+expression(cert))
+    return '\n'.join(out)
+
+def create(frame,keys):
+    B=[basis[i] for i in keys]
+    first,second=fixes(B)
+    out=f"""theorem {frame}_rigid : Rigid {frame} where
+  detects A h0 h1 := by
+{proof(frame,detect(B),range(8))}
+  fixes U V h := by
+    unfold Link at h
+    refine ⟨U 0 0 1, ?_, ?_⟩
+"""
+    # Which of the eight entries simplify without polynomial normalization?
+    short = ([0,6],[0]) if frame=='dipole' else ([0,2,4],[0,6])
+    for vals,easy in zip([first,second],short):
+        block=proof(frame,vals,easy).splitlines()
+        out+='    · '+block[0].strip()+'\n'
+        out+=''.join('  '+s+'\n' for s in block[1:])
+    return out
+
+header="""module
+
+public import Lean4QIntegrability.Results.SpinOneNearestNeighbor.NoHigherLocalCharges.Rigidity
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Ring
+
+/-!
+# Dipole and quadrupole rigidity
+
+Generated by `solving/spin_one_endpoints.py`. Each linear combination is
+a certificate over the original complex entries. The common scale is
+read from the 01 entry of the first matrix on the left.
+-/
+
+@[expose] public section
+
+namespace Lean4QIntegrability.Results.SpinOneNearestNeighbor.NoHigherLocalCharges.Axial
+
+attribute [local instance] LieRing.ofAssociativeRing
+
+"""
+footer="""
+end Lean4QIntegrability.Results.SpinOneNearestNeighbor.NoHigherLocalCharges.Axial
+"""
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check',action='store_true')
+    args=parser.parse_args()
+    path=Path('Lean4QIntegrability/Results/SpinOneNearestNeighbor/NoHigherLocalCharges/Frames.lean')
+    source=header+create('dipole','stz')+'\n'+create('quadrupole','qpwef')+footer
+    if args.check:
+        if source.encode('utf8')!=path.read_bytes():
+            raise SystemExit('Endpoint certificate mismatch')
+        print('Endpoint certificates match.')
+    else:
+        path.write_bytes(source.encode('utf8'))
+if __name__=='__main__':
+    main()
