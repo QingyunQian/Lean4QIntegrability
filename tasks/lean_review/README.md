@@ -54,7 +54,7 @@ python3 tasks/review_lean.py replay --target reshetikhin_condition --boundary pe
 
 **报告由冻结的阶段和对象目录导出。** 各阶段文件一经签名就不再改写。`report.json` 不是这样的阶段：各阶段通过验证后，`run` 按当前的对象目录重新导出报告，结果与已有报告不同时签发新报告并替换旧的，相同时保留原文件和原签名。例如裁决为 `needs_proof` 的报告，补全证明对应表后再次 `run` 即可，不必移走旧报告，也不启动任何会话。有两种报告 `run` 不替换。目标目录里有 `human.json` 时，报告已获签批，签批只对这一份报告有效：`run` 在开始时比较报告绑定的文件，有变化就报错并说明选择，即用 `replay` 验证原报告，或者撤销签批之后的改动，或者删除 `human.json` 后重新签发。列在存档表中的报告见上文。`replay` 不签名，报告与当前导出的结果不同时报错。
 
-**冻结的回答形式不合格时。** 会话的回答一返回就签名冻结为阶段文件，运行者随后才核对它的形式。含会话回答的阶段文件是 `reference.json`、`<对象>-original-blind.json`、`<对象>-audit.json` 和 `<对象>-<变异>-blind.json`，判据另有 `criterion-probes.json` 和 `<对象>-crosswalk.json`，子域回执是 `reference.json` 和 `reveal.json`。其余阶段文件由运行者生成。回答不是合法的 JSON、会话调用了工具或没有正常结束时，什么都不冻结，再次 `run` 重问。回答是合法的 JSON 而形式不合要求时，阶段文件已经写下：本次运行报错，再次 `run` 读到同一份回答，报同样的错，不启动会话。例如审计回答的 `mutations` 中有一项不是「模型边界的 `proof_plan.json`」所述的对象，报 `Invalid proposed mutation`。
+**冻结的回答形式不合格时。** 以下删除重问规则不适用于 `separation` 的参照式。它的每轮签名记录都必须保留，见「冻结前的矩阵表达式检查」。其他会话的回答一返回就签名冻结为阶段文件，运行者随后才核对它的形式。含会话回答的阶段文件是 `reference.json`、`<对象>-original-blind.json`、`<对象>-audit.json` 和 `<对象>-<变异>-blind.json`，判据另有 `criterion-probes.json` 和 `<对象>-crosswalk.json`，子域回执是 `reference.json` 和 `reveal.json`。其余阶段文件由运行者生成。回答不是合法的 JSON、会话调用了工具或没有正常结束时，什么都不冻结，再次 `run` 重问。回答是合法的 JSON 而形式不合要求时，阶段文件已经写下：本次运行报错，再次 `run` 读到同一份回答，报同样的错，不启动会话。例如审计回答的 `mutations` 中有一项不是「模型边界的 `proof_plan.json`」所述的对象，报 `Invalid proposed mutation`。
 
 这时运行者删除目标目录里这一个阶段文件，上例中是 `<对象>-audit.json`，再 `run`。被删的阶段重问：独立会话的阶段另开新会话，判据的情形题和子域的揭题按设计接在原会话之后。其余已冻结的阶段逐个验证后沿用，不重问，报告由 `run` 重新导出。以被删阶段的回答为输入的后续阶段不能沿用，它的提示词摘要对不上，验证时报 `Stale or unrelated response`，须一并删除后重问：参照式和盲读回答都写在揭题提示词里。形式检查排在后续阶段启动之前，所以首次签发时，出错的阶段之后还没有这样的阶段。
 
@@ -185,11 +185,18 @@ python3 tasks/review_lean.py plan --target mixed_field_ising --boundary openFree
 
 审计提出的变异在 `VARIANTS` 中还没有对应的补丁时，作者把它加进这种边界自己的 `VARIANTS`，写在 `boundaries/<边界>/target.py` 中，不改顶层的 `target.py`，再在对应表中写上它的名字，然后重新 `run`。这次运行不启动任何会话，只重做内核检查并重新签发报告。
 
+**冻结前的矩阵表达式检查。** 只有使用 `PROBE_MODE = "separation"` 的周期阻塞链启用此流程。参照会话从规格推导矩阵元和允许尺寸。它只读哈密顿量、物理约束、参数说明、格点基、允许尺寸和公开的行列位置，以及下列固定的数学词汇。它看不到登记实现及其依赖图、数值答案、变异、检查文件或其他审核意见。
+
+- [通用矩阵接口](MatrixReference.lean)提供矩阵指数、正平方根、对数、导数及演化端点所需的环境。`ReviewMatrix.evolve A X t` 按选择公理取轨道的端点。用 `evolve_eq` 指认这个端点时，须给出满足初值和微分方程的轨道，并证明所有解的端点相同。接口没有指定生成元、初值或演化时间。`ReviewMatrix.row1`、`col1` 等由上游已核验的基矢生成。
+- [预检](matrix_reference.py)只接收受限的单行表达式。临时环境从项目中只导入公共 `Core`，以同名实数数据字段代替实际参数结构。运行者只反馈出错字段和固定类别，如语法错误、类型不匹配。不会传回编译器原文，也不求值比对或试证等价。公共环境自身编译失败时停止，修好环境后沿用原答复。
+- 每轮合法 JSON 先签名写入 `reference-turn-1.json` 等文件。只有形式检查失败时才恢复同一会话，已经通过的字段必须逐字保留。至多四轮，耗尽后停止，保留记录交审核者检查。第一份全部通过的答复立即冻结到 `reference.json`，即使答案可能有数学错误，也不能以证明困难为由更换。随后才由证明作者接手。
+- 重放时逐轮验签，核对环境、提示词、会话标识和前一轮的摘要，在本机重新编译并核对错误记录。缺轮、换会话、通过后追加答复或改变历史都会使验证失败。重放不调用审核会话。参照式与实际声明的等价仍由后续内核证明和审计核对。
+
 **检查文件的声明。** 模型每种边界的 `Checks.lean` 含下列声明，名称和陈述的形式是固定的。参照定义的首行占一行，签名的参照式在下一行，缩进两格，与签名原文逐字节相同。定理都写在 `namespace ReviewChecks` 之内，文件至少有一条定理，每条定理的公理依赖都受检查。
 
 | 声明 | 形式 | 由谁写，工具怎样核对 |
 | --- | --- | --- |
-| `expand_entry` | 策略宏，写在 `namespace ReviewChecks` 之前，证出登记声明在给定输入上的一个矩阵元 | 作者写。运行者生成的用例引理、探测和变异检查都以 `by expand_entry` 为证明，并把文件中 `namespace ReviewChecks` 之前的部分用作这些引理的开头 |
+| `expand_entry` | 策略宏，通常写在 `namespace ReviewChecks` 之前，证出登记声明在给定输入上的一个矩阵元 | 作者写。运行者生成的用例引理、探测和变异检查都以 `by expand_entry` 为证明，通常用文件中 `namespace ReviewChecks` 之前的部分作为引理的开头，精确判别模式的位置见表后 |
 | `allowed_size` | 可选的策略宏，位置同上，见「模型用例」 | 作者写。只有允许尺寸不是全体正整数的模型需要 |
 | `refOneSite` | `noncomputable def refOneSite : Parameters → (Fin 1 → Fin d) → (Fin 1 → Fin d) → ℂ :=` | `reference --write` 写入，工具逐字节核对。测试用例表在这种边界上有一行以符号形式给出整个一格点矩阵时使用，判定规则见「模型用例」 |
 | `refOneSiteHypothesis` | `def refOneSiteHypothesis : Parameters → Prop :=` | 同上，与 `refOneSite` 同时使用。它是那一行对参数的前提，没有前提时是 `fun (p : Parameters) => True` |
@@ -199,6 +206,8 @@ python3 tasks/review_lean.py plan --target mixed_field_ising --boundary openFree
 | `sizes` | `theorem sizes (p : Parameters) (N : ℕ) : N ∈ (<边界>.family p).sizes ↔ refSizes N` | 作者证明。工具按文字核对陈述，内核检查证明 |
 | `oneSite` | `theorem oneSite (p : Parameters) (h : refOneSiteHypothesis p) (s t : Fin 1 → Fin d) : (<边界>.family p).hamiltonian 1 <尺寸证明> s t = refOneSite p s t` | 作者证明，使用 `refOneSite` 时需要。名称和参数顺序固定。运行者在文件末尾追加一条陈述在登记声明全名上的 `example`，以 `ReviewChecks.oneSite p h s t` 证出 |
 | `referenceEntry` | `theorem referenceEntry (p : Parameters) : <矩阵元> = refEntry p`，见「模型用例」 | 作者证明，使用 `refEntry` 时需要。运行者同样追加一条 `example`，以 `ReviewChecks.referenceEntry p` 证出 |
+
+使用 `separation` 时，`reference --write` 新建检查文件会写入公共矩阵接口和签名定义。保留这段生成内容，额外的 `import` 行加在文件开头。把核验矩阵元所需的宏写在生成的参照定义之后、`theorem sizes` 之前。探测和变异检查只沿用 `sizes` 之前的内容。
 
 子域的检查文件 `conditions/<子域>.lean` 含 `def reference : Parameters → Prop :=` 和 `theorem equivalent (p : Parameters) : <谓词> p ↔ reference p`。子域登记了尺寸集合而参照会话也写出了链长条件时，另含 `def referenceSizes : ℕ → Prop :=` 和 `theorem sizesEquivalent (N : ℕ) : 0 < N → (N ∈ <尺寸集合> ↔ referenceSizes N)`。见「参数域用例」。判据的检查文件用自己取的名字陈述两个参照命题，工具只要求每个签名的参照式各占一行、缩进两格。
 
@@ -628,7 +637,7 @@ theorem equivalent (p : Parameters) :
 
 ## 回执
 
-新签发的分边界 Lean 回执使用 `lean-review-v11`，参数子域回执使用 `lean-condition-v4`。这两个版本的复核工具都区分参数数据与参数前提，沿用 `lean-review-v10`、`lean-condition-v3` 的系统登记。两者都绑定系统类型。此前签发的普通链回执用[归档规则](../lean_review_versions.py)重放，系统类型改成物理链时须重新复核。
+新签发的分边界 Lean 回执使用 `lean-review-v12`，参数子域回执使用 `lean-condition-v4`。主分支没有已签发的 `lean-review-v11` 报告。新边界格式在精确判别模式下绑定每次编译预检的记录。两个现行版本的复核工具都区分参数数据与参数前提，沿用 `lean-review-v10`、`lean-condition-v3` 的系统登记。两者都绑定系统类型。此前签发的普通链回执用[归档规则](../lean_review_versions.py)重放，系统类型改成物理链时须重新复核。
 
 分边界报告沿用 `lean-review-v9` 的其他约定，它的文档摘要和对象目录都按边界计算，结果中的 `mutations` 逐条记录揭题会话所提变异的裁决，`kernel.reference` 记录参照式与登记声明之间由内核核对的陈述，`unreviewed_core` 项在待签批的单元定义开链时带有 `linear_interval` 字段。此前的格式是 `lean-review-v8`、`lean-review-v7` 和 `lean-review-v6`，较早的参数子域回执使用 `lean-condition-v2`，它的参照阶段多回答这一行允许的链长，结果中的 `kernel.sizes` 记录尺寸集合的核对；此前的格式是 `lean-condition-v1`。仍在使用的四份 `lean-review-v4` 回执在签名结果中另有一份影响面清单，重放时沿用签名时的清单。确认当前自然语言审核有效和重现签发当时的审核证据，是重放时分别执行的两项检查。
 

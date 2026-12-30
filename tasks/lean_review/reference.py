@@ -12,7 +12,7 @@ from model_review.evaluate import require
 from model_review.signatures import authenticated
 from model_review.storage import read
 
-from . import checks, conditions, sessions
+from . import checks, conditions, matrix_reference, separation, sessions
 from .packet import PREFIX, ROOT, TARGETS, mapping
 
 NAMESPACE = "namespace ReviewChecks\n"
@@ -108,12 +108,26 @@ def placed(source, found, label):
     return source
 
 
-def skeleton(name):
+def skeleton(name, boundary=None):
     """A check file with nothing but its frame. The author adds the proofs."""
     spec = mapping(name)
+    shared = matrix_reference.header(name, boundary) if boundary and separation.enabled(name) else ""
     return (
-        f"import {spec['module']}\n\n"
+        f"import {spec['module']}\n\n{shared}"
         f"open Lean4QIntegrability {PREFIX}{spec['id']}\n\n" + NAMESPACE + "\n" + CLOSING
+    )
+
+
+def check_matrix_prefix(name, boundary, answer):
+    """Allow extra proof imports, but no declarations before the signed terms."""
+    source = checks.check_file(name, boundary).read_text()
+    found = definitions(name, answer, boundary, None)
+    required = placed(skeleton(name, boundary), found, name).split(CLOSING)[0].rstrip() + "\n"
+    before, match, _ = source.partition(required)
+    require(
+        match and all(not line.strip() or re.fullmatch(r"import [\w.]+", line)
+                      for line in before.splitlines()),
+        "Keep the generated matrix header and signed terms together after imports",
     )
 
 
@@ -146,7 +160,7 @@ def show(name, boundary, condition, work, write):
             print("-- " + statement.replace("\n", "\n-- "))
         return 0
     created = not path.exists()
-    source = skeleton(name) if created else path.read_text()
+    source = skeleton(name, boundary) if created else path.read_text()
     updated = placed(source, found, label)
     if updated != source or created:
         path.parent.mkdir(parents=True, exist_ok=True)
