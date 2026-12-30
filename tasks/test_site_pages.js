@@ -209,8 +209,11 @@ function everyView() {
   const drawn = run('Object.values(OPT).some(o => o.der)');
   const derived = on => run(`for (const s of scopes()) (OPT[s.key] ??= {ctx: true, der: false}).der = ${on}`);
   derived(true);
-  const marked = headings2(show(at('criteria')));
+  const sections = headings2(show(at('criteria')));
   run('scopes()').forEach((s, i) => {
+    const section = sections['c' + i];
+    assert.ok(section, s.key);
+    checkRelationCards(s, section);
     if (s.kind !== 'universal') return;
     // What is verified decides: a form that is only registered without the hypotheses does not lift them.
     const bound = kind => {
@@ -222,27 +225,9 @@ function everyView() {
       return [...pairs.values()].filter(rows => rows.some(r => r.stage === 'verified')
         ? !rows.some(r => r.stage === 'verified' && !r.extra_hypotheses) : rows.every(r => r.extra_hypotheses)).length;
     };
-    assert.equal(count(marked['c' + i], 'class="plus"'), bound('implies'), s.key);
-    const rows = [...marked['c' + i].matchAll(/<button class="thm"[^>]*>([^<]*)<\/button>/g)].map(found => found[1]);
+    assert.equal(count(section, 'class="plus"'), bound('implies'), s.key);
+    const rows = [...section.matchAll(/<button class="thm"[^>]*>([^<]*)<\/button>/g)].map(found => found[1]);
     assert.equal(rows.filter(state => state.includes(run('esc(W.state_extra)'))).length, bound('excludes'), s.key);
-  });
-  // A relation with extra hypotheses spells them out where its document lists them, names the Lean
-  // predicate once there is one, and is not worded as proved before it is verified.
-  const listed = show(at('criteria'));
-  for (const r of D.relations) {
-    const card = listed.split(`data-relation="${r.relation || r.target}"`)[1].split('<div class="meta">')[0];
-    assert.equal(card.includes('class="hyp"'), !!r.extra_hypotheses, r.target);
-    if (!r.extra_hypotheses) continue;
-    assert.equal(card.includes(run('esc(W.hypotheses_elsewhere)')), !r.hypotheses, r.target);
-    assert.equal(card.includes(run('esc(W.hypotheses_unstated)')), !r.hypothesis, r.target);
-    if (r.hypothesis) assert.ok(card.includes(r.hypothesis), r.target);
-  }
-  const sections = headings2(listed);
-  run('scopes()').forEach((s, i) => {
-    for (const [relation, rows] of Map.groupBy(s.rels, r => r.relation || r.target)) {
-      const card = sections['c' + i].split(`data-relation="${relation}"`)[1].split('<div class="meta">')[0];
-      assert.equal(card.includes(run('esc(W.rel_due)')), rows.every(r => r.stage !== 'verified'), `${s.key}:${relation}`);
-    }
   });
   derived(drawn);
   const overlay = on => run(`for (const s of scopes()) (OPT[s.key] ??= {ctx: true, der: false}).ctx = ${on}`);
@@ -259,6 +244,25 @@ function everyView() {
   }
   // The address of a result on the earlier page still leads to it.
   if (D.results.length) assert.ok(show('#' + D.results[0].target).includes('<code>' + D.results[0].target + '</code>'));
+}
+
+// Each scope has its own card for a relation. The verification status and the Lean predicate
+// for its extra hypotheses can both differ from one boundary to the next.
+function checkRelationCards(s, section) {
+  for (const [relation, rows] of Map.groupBy(s.rels, r => r.relation || r.target)) {
+    const where = `${s.key}:${relation}`;
+    const cards = section.split(`data-relation="${relation}"`).slice(1);
+    assert.equal(cards.length, 1, where);
+    const card = cards[0].split('<div class="meta">')[0];
+    assert.equal(card.includes(run('esc(W.rel_due)')), rows.every(r => r.stage !== 'verified'), where);
+    for (const r of rows) {
+      assert.equal(card.includes('class="hyp"'), !!r.extra_hypotheses, r.target);
+      if (!r.extra_hypotheses) continue;
+      assert.equal(card.includes(run('esc(W.hypotheses_elsewhere)')), !r.hypotheses, r.target);
+      assert.equal(card.includes(run('esc(W.hypotheses_unstated)')), !r.hypothesis, r.target);
+      if (r.hypothesis) assert.ok(card.includes(r.hypothesis), r.target);
+    }
+  }
 }
 
 // Invented criteria and relations, several times what the registry holds, to see that the layout keeps up.
@@ -356,6 +360,13 @@ function grow() {
     // A draft may also propose a subdomain. It belongs to the boundary of the draft alone.
     D.results.push({...one, target: 'Invented_draft_on_a_proposed_subdomain', condition: 'inventedProposed', domain: '$y=1$',
       domain_suggested: true, stage: 'draft'});
+  }
+  // One relation has a different Lean predicate on each boundary. Its first card must still
+  // say it is unverified even though the second boundary has a proof.
+  const relation = 'inventedAcrossBoundaries';
+  for (const [b, stage] of [[boundary, 'stated'], ['inventedOtherBoundary', 'verified']]) {
+    rel('implies', LI[3][0], LI[3][1], {relation, target: relation + '_' + b, boundary: b, stage,
+      extra_hypotheses: true, hypotheses: '1. The operator is self-adjoint.', hypothesis: 'Invented.Hypothesis.' + b});
   }
   // The page gives a result its place once, when it first reads the data: have it read them again.
   D.indexed = false;
