@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_RegularTwoParameterRMatrix_periodic_tlQ",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "8a8771ea3c0a66351cf5cf502aefbc70fe41fba4a2e8e302dae6533ee263bf2c",
+  "proof_sha256": "1d6df464b930c02f73adb304beb6a6071c72be867f2cdfc3177b32a56e7c0e1e",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 643.76,
+  "boundary": "periodic",
+  "condition": "tlQ",
+  "criterion": "RegularTwoParameterRMatrix",
+  "expectation": "holds",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.RegularTwoParameterRMatrix.Periodic.TlQ",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.SpinOneNearestNeighbor.RegularTwoParameterRMatrix.periodic.tlQ",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.RegularTwoParameterRMatrix.OtherFamilies",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.RegularTwoParameterRMatrix.periodicTLQ",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

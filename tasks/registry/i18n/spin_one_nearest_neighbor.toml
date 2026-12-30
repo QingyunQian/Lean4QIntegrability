@@ -242,6 +242,50 @@ zh = "406319b268e57e195899e8d53781a434c254189df6f9d97f8f6431c22e7d4c05"
 en = "7a5b894d82cef87a0cab04804ec0e463cd496aa4e6936d0725acf40ad52dd6e2"
 zh = "18861cbc1e3bbfeb2b4700bbdb564e65bd235a8dad787416b1fa3d8d5b4b7c19"
 
+["SpinOneNearestNeighbor/periodic/xxc/RegularTwoParameterRMatrix/summary"]
+en = "87d8744d05c67b13514b29a91dcce1cbd29eb3426f2d4098c149056043029530"
+zh = "86fb6d9a9ebc1d507169c7ace54d86018edd70e02b5b7979405dc5f383d7cda9"
+
+["SpinOneNearestNeighbor/periodic/hyc6/RegularTwoParameterRMatrix/summary"]
+en = "f93cb34151a1a74ba7284439225f7105bdd54b50587779a30ec039a772dcf43d"
+zh = "aae37bc7d80678afbba815839376997b3427102a8a4b54af076f9aeb45109d9b"
+
+["SpinOneNearestNeighbor/periodic/zf/RegularTwoParameterRMatrix/summary"]
+en = "3870b1d456a09cd2c1af2e86aba130fc6aee0d6fd7654c463a85c8a06ad56ffc"
+zh = "d59b6b38fba55804273209b97356d13a56afa689db53874ce508e8969f37f712"
+
+["SpinOneNearestNeighbor/periodic/hyc3/RegularTwoParameterRMatrix/summary"]
+en = "5df45a6f5347ef9db1c656b0b2febd362dc108b6fdc8663d45cdc0a8ea78c353"
+zh = "60ac15050e30ed30da79b4789871fe67a6b70707d197237bc2c9e36da1cacd95"
+
+["SpinOneNearestNeighbor/periodic/hyc4/RegularTwoParameterRMatrix/summary"]
+en = "8cd6c79c5e4b343016b21f80c22b77514e7a29744b1505908ce81de9bc679df8"
+zh = "88c15559eb3ffdbb4fbc47944f375b1ef105a685da26d94798151b5898b996de"
+
+["SpinOneNearestNeighbor/periodic/hyc5/RegularTwoParameterRMatrix/summary"]
+en = "086c610e07199141bb2643c547da1fdc2f0afa6a5a6147d2858317a336bff31d"
+zh = "7d61ed53ec0931be68246b112adb42516f74fdd60a0f608cc8f129674f1aeaa5"
+
+["SpinOneNearestNeighbor/periodic/potts/RegularTwoParameterRMatrix/summary"]
+en = "75a6679b03ff8e27462e31809d384edc7efeb22dd26ec4af95b3554e7b57bcf7"
+zh = "46207b652202367be7ba3bb572463e32fbde7e967ae6c1d8b89edcbaa5e02410"
+
+["SpinOneNearestNeighbor/periodic/hyc2/RegularTwoParameterRMatrix/summary"]
+en = "d1a5d27a0ecd08ad0199ca1689200fa345e30b1bba6f34ed422db36ff40bec1d"
+zh = "6fab94ba33c608310204dd4806793cd1b4f97586231472466884b5d1ccebd196"
+
+["SpinOneNearestNeighbor/periodic/tlQ/RegularTwoParameterRMatrix/summary"]
+en = "1fd93c43b271164dc98cce8e8546d55786f801a74947918a328f4f20f9a4c602"
+zh = "d5f2e27df746fd095cd4c62ddf4d9312edc688adc14225f628437ee41afa7d1f"
+
+["SpinOneNearestNeighbor/periodic/perkSchultz/RegularTwoParameterRMatrix/summary"]
+en = "ae75eda77603484013d4dc48af503a08fa26192e78a2a49c8e5e28fa34dc3bba"
+zh = "0d9ce796a1ab452c0f0f9b6b3872d6c1456dafe499341fc9c491786e9bb623af"
+
+["SpinOneNearestNeighbor/periodic/hyc1/RegularTwoParameterRMatrix/summary"]
+en = "2b38b8db33bdb881119c9f0bdd2fcec66851358e9625b1112f261dbac4a2e1ee"
+zh = "7a3c6eb04513e3916eaf099fc72519d84718e245a939e572025dc612c4c6de86"
+
 ["SpinOneNearestNeighbor/periodic/fullMotzkin/NoHigherLocalCharges/summary"]
 en = "29ae61532bb6f5b79213f831242a8475ac827ad2010ee79f203dcb6ad27e9ae9"
 zh = "059ac66d62c6ef796cab445d474571d6fe062b229a17995feaac459f8d03322a"

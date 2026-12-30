@@ -28,6 +28,9 @@ nonrec abbrev freeMotzkin : Prop :=
 nonrec abbrev freeSpins : Prop :=
   Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.freeSpins
 
+nonrec abbrev hyc1 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.hyc1
+
 nonrec abbrev hyc2 : Prop :=
   Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.hyc2
 

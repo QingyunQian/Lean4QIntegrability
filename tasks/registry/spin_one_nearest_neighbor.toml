@@ -724,6 +724,116 @@ scientific_status = "explicit_witness"
 
 [[task]]
 model = "SpinOneNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
+condition = "xxc"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Color the outer levels alike and the middle level differently. Put $z=-i\ell(u-v)$, $k^2=x^2-1$, $C=\cosh(kz)$, $S=\sinh(kz)/k$ with $S=z$ at $k=0$. Use $(C+xS)I$ on equal colors and $I+SP$ on unlike colors, with swap $P$. The addition laws give the braid. The scalar factor $1-5xz/9$ restores the split-field density, with nonzero exchange and a regular analytic solution for every real $x$.'
+summary_zh = '两端能级同色，中间能级用另一色。取 $z=-i\ell(u-v)$，$k^2=x^2-1$，$C=\cosh(kz)$，$S=\sinh(kz)/k$，在 $k=0$ 时令 $S=z$。同色用 $(C+xS)I$，异色用 $I+SP$，其中 $P$ 为交换算符。由加法公式得到辫子方程。乘标量因子 $1-5xz/9$ 后导数给出平分势的密度，交换振幅非零，对所有实数 $x$ 均有正则解析解。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
+condition = "hyc6"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Set $z=it(u-v)$, $q=-2x$, $k^2=q^4/4-q^2$, $S=\sinh(kz)/k$ (use $z$ at $k=0$), $L=\cosh(kz)-q^2S/2$. Use diagonal weights $L(L+S),L,1,1-SL$ at $00,01,02,11$, with single exchange $sSL$, conversion $qS$ and double exchange $S(L+q^2S)$. Extend by reflection and spin reversal. The conic addition law gives the braid. The factor $1+(16x^2-1)z/9$ restores the split density.'
+summary_zh = '令 $z=it(u-v)$，$q=-2x$，$k^2=q^4/4-q^2$，$S=\sinh(kz)/k$（用 $z$ 表示 $k=0$ 的极限），$L=\cosh(kz)-q^2S/2$。在 $00,01,02,11$ 处取对角权重 $L(L+S),L,1,1-SL$，单交换、转换、双交换振幅依次取 $sSL$、$qS$、$S(L+q^2S)$。由反射和自旋反转补全。圆锥曲线加法给出辫子方程，因子 $1+(16x^2-1)z/9$ 恢复平分势的密度。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
+condition = "zf"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Use the nineteen-vertex formula for the unrestricted sign-minus HYC6 weights at $z=-it(u-v)$, with conversion parameter $q=-2x$ and scalar factor $1+(16x^2-1)z/9$. The braid follows from the same polynomial addition law. The negated coupling gives the ZF split density for every real $x$, including $x=\pm 1/2$ and the zero-frequency limits.'
+summary_zh = '取不限制参数的 HYC6 负号支十九顶点公式，令 $z=-it(u-v)$，转换参数 $q=-2x$，标量因子 $1+(16x^2-1)z/9$。同一多项式加法公式给出辫子方程。耦合取反后便得到 ZF 平分势的密度，覆盖全部实数 $x$，包括 $x=\pm 1/2$ 及零频极限。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
+condition = "hyc3"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Use $z=it(u-v)$ and $X=\exp z$. The diagonal weights at $00,01,02,11$ are $2-X,2-X,X,X$. Single exchange vanishes. Double exchange has weight $X(X-1)$ and conversion has weight $sX(X-1)$. Complete by reflection and spin reversal. Multiplication of spectral arguments gives the braid, and the scalar factor $1+z/3$ restores the split density.'
+summary_zh = '取 $z=it(u-v)$ 与 $X=\exp z$。在 $00,01,02,11$ 处的对角权重为 $2-X,2-X,X,X$。单交换振幅为零，双交换权重为 $X(X-1)$，转换权重为 $sX(X-1)$，由反射和自旋反转补全。谱变量相乘给出辫子方程，标量因子 $1+z/3$ 恢复平分势的密度。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
+condition = "hyc4"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Write $\phi=(1+\sqrt5)/2$, $z=it(u-v)$, $X=\exp(\phi z/4)$, $r=s/\sqrt\phi$, $U=X^4-1$, $A=1-r^2U$. Use diagonal weights $A,XA,X^4,X^2(1+r^4U)$ at $00,01,02,11$, zero single exchange, conversion $rX^3U$ and double exchange $r^2X^4U$. Complete by reflection and spin reversal. The braid uses $r^4=1-r^2$. Multiply by $1+(14-9\phi)z/18$ to recover the split density.'
+summary_zh = '记 $\phi=(1+\sqrt5)/2$，$z=it(u-v)$，$X=\exp(\phi z/4)$，$r=s/\sqrt\phi$，$U=X^4-1$，$A=1-r^2U$。取对角权重 $A,XA,X^4,X^2(1+r^4U)$，依次对应 $00,01,02,11$。单交换振幅为零，转换和双交换权重为 $rX^3U$ 与 $r^2X^4U$，由反射和自旋反转补全。辫子方程用到 $r^4=1-r^2$。乘以 $1+(14-9\phi)z/18$ 恢复平分势的密度。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
+condition = "hyc5"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Set $z=it(u-v)$, $X=\exp(3z/8)$, $U=X^4-1$ and $L=1-U/3$. Use diagonal weights $XL,L,X(1+U/3),X^3$ at $00,01,02,11$, zero single exchange, conversion $-s\sqrt2 X^2U/3$ and double exchange $2XU/3$. Complete by reflection and spin reversal. The polynomial braid identity follows from the sign condition. The scalar factor $1-5z/72$ restores the split density.'
+summary_zh = '取 $z=it(u-v)$，$X=\exp(3z/8)$，$U=X^4-1$ 和 $L=1-U/3$。取对角权重 $XL,L,X(1+U/3),X^3$，依次对应 $00,01,02,11$。单交换振幅为零，转换和双交换权重为 $-s\sqrt2 X^2U/3$ 与 $2XU/3$，由反射和自旋反转补全。利用符号条件得到多项式辫子恒等式，标量因子 $1-5z/72$ 恢复平分势的密度。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
+condition = "potts"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Let $D$ be three times the middle-level projector and $B$ the identity plus both opposite clock shifts. For $z=-it(u-v)/2$, $k^2=-3/4$, $S=\sinh(kz)/k$, use $G(A)=(\cosh(kz)-3S/2)I+SA$. The checked matrix is $(1+2z)G(B)G(D_1)G(D_2)G(B)$. Alternating Temperley–Lieb relations give the braid. Its derivative includes both halves of the single-site potential.'
+summary_zh = '记 $D$ 为中间能级投影的三倍，$B$ 为恒等算符与两种反向钟移位之和。取 $z=-it(u-v)/2$，$k^2=-3/4$，$S=\sinh(kz)/k$，令 $G(A)=(\cosh(kz)-3S/2)I+SA$。辫子形式的矩阵为 $(1+2z)G(B)G(D_1)G(D_2)G(B)$。交替的 Temperley–Lieb 关系给出辫子方程，导数包含等分到两端的单站势。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
+condition = "hyc2"
+boundary = "periodic"
+expectation = "holds"
+summary = 'On $02,11,20$ take the contraction $E=ww^T$ with $w=(1,-s,1)$, extended by zero. Set $z=it(u-v)$, $k^2=5/4$, $S=\sinh(kz)/k$. The matrix $(1+7z/6)((\cosh(kz)-3S/2)I+SE)$ is regular and entire. The two sandwich identities give the braid and the derivative yields the density $t(E-I/3)$.'
+summary_zh = '在 $02,11,20$ 上取收缩 $E=ww^T$，其中 $w=(1,-s,1)$，其余部分补零。令 $z=it(u-v)$，$k^2=5/4$，$S=\sinh(kz)/k$。矩阵 $(1+7z/6)((\cosh(kz)-3S/2)I+SE)$ 正则且整解析。两条夹乘恒等式给出辫子方程，导数给出密度 $t(E-I/3)$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
+condition = "tlQ"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Use $E=ww^T$ on $02,11,20$ with $w=(q,-1,q^{-1})$. Put $d=w^Tw$, $z=i\ell(u-v)$, $k^2=d^2/4-1$ and $S=\sinh(kz)/k$. The Temperley–Lieb solution $(1+7dz/18)((\cosh(kz)-dS/2)I+SE)$ has density $\ell(E-dI/9)$. Its difference from the split density is $\ell(q^2-q^{-2})(Z_1-Z_2)/6$, whose periodic sum vanishes.'
+summary_zh = '取 $E=ww^T$，作用于 $02,11,20$，其中 $w=(q,-1,q^{-1})$。令 $d=w^Tw$，$z=i\ell(u-v)$，$k^2=d^2/4-1$，$S=\sinh(kz)/k$。Temperley–Lieb 解 $(1+7dz/18)((\cosh(kz)-dS/2)I+SE)$ 给出密度 $\ell(E-dI/9)$。它比平分势密度多 $\ell(q^2-q^{-2})(Z_1-Z_2)/6$，此项在周期链上求和为零。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
+condition = "perkSchultz"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Write $d=q-q^{-1}$, $w=q+q^{-1}$. The Hecke operator $T$ multiplies equal pairs by $q$, swaps unequal pairs and adds $d$ times the input for decreasing pairs. With $z=-i\ell(u-v)$, $k=d/2$ and $S=\sinh(kz)/k$ (limit $z$), take $(1-wz/6)((\cosh(kz)-kS)I+ST)$. The density differs from the split density by $\ell d(Z_1-Z_2)/3$, which telescopes on the ring.'
+summary_zh = '令 $d=q-q^{-1}$，$w=q+q^{-1}$。Hecke 算符 $T$ 对相同能级乘以 $q$，交换不同能级，对标签递减的输入另加原向量的 $d$ 倍。取 $z=-i\ell(u-v)$，$k=d/2$ 和 $S=\sinh(kz)/k$（极限为 $z$），令解为 $(1-wz/6)((\cosh(kz)-kS)I+ST)$。所得密度比平分势密度多 $\ell d(Z_1-Z_2)/3$，此差分在环上抵消。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
+condition = "hyc1"
+boundary = "periodic"
+expectation = "holds"
+summary = 'The signed swap $T$ has diagonal signs $s_1,s_3,s_1$ and exchange signs $s_2,1,s_2$ on $01,02,12$. Set $z=it(u-v)$, $c=-(2s_1+s_3)/9$ and $V=t(h_0-2(s_1-s_3)/9)\,\mathrm{diag}(1,-2,1)$. The solution $e^{iuV_1}(1+cz)(I+zT)e^{-ivV_1}$ preserves the braid by total-field symmetry. The density is Hermitian along the real diagonal for every field.'
+summary_zh = '带符号交换算符 $T$ 的同色对角符号为 $s_1,s_3,s_1$，交换符号 $s_2,1,s_2$ 分别对应 $01,02,12$。设 $z=it(u-v)$，$c=-(2s_1+s_3)/9$，$V=t(h_0-2(s_1-s_3)/9)\,\mathrm{diag}(1,-2,1)$。解 $e^{iuV_1}(1+cz)(I+zT)e^{-ivV_1}$ 由总场对称性保持辫子方程。对任意场，实对角线上的密度处处自伴。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
 criterion = "NoHigherLocalCharges"
 condition = "fullMotzkin"
 boundary = "periodic"
