@@ -237,10 +237,13 @@ function everyView() {
     assert.equal(card.includes(run('esc(W.hypotheses_unstated)')), !r.hypothesis, r.target);
     if (r.hypothesis) assert.ok(card.includes(r.hypothesis), r.target);
   }
-  for (const [relation, rows] of Map.groupBy(D.relations, r => r.relation || r.target)) {
-    const card = listed.split(`data-relation="${relation}"`)[1].split('<div class="meta">')[0];
-    assert.equal(card.includes(run('esc(W.rel_due)')), rows.every(r => r.stage !== 'verified'), relation);
-  }
+  const sections = headings2(listed);
+  run('scopes()').forEach((s, i) => {
+    for (const [relation, rows] of Map.groupBy(s.rels, r => r.relation || r.target)) {
+      const card = sections['c' + i].split(`data-relation="${relation}"`)[1].split('<div class="meta">')[0];
+      assert.equal(card.includes(run('esc(W.rel_due)')), rows.every(r => r.stage !== 'verified'), `${s.key}:${relation}`);
+    }
+  });
   derived(drawn);
   const overlay = on => run(`for (const s of scopes()) (OPT[s.key] ??= {ctx: true, der: false}).ctx = ${on}`);
   for (const c of [null, ...D.criteria]) {
