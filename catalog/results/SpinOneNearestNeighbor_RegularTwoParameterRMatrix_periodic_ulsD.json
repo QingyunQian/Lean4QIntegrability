@@ -1,0 +1,37 @@
+{
+  "target": "SpinOneNearestNeighbor_RegularTwoParameterRMatrix_periodic_ulsD",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "7d53bc94045419dac68c96502fb9619da444fc9907e4fc51202d2446ec2097ae",
+  "proof_sha256": "ac024b4624073cc16c0e2dd6a05887bde0510e7f82d6d252ffbdf5061f4525ec",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 225.26,
+  "boundary": "periodic",
+  "condition": "ulsD",
+  "criterion": "RegularTwoParameterRMatrix",
+  "expectation": "holds",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.RegularTwoParameterRMatrix.Periodic.UlsD",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.RegularTwoParameterRMatrix.periodic.ulsD",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.RegularTwoParameterRMatrix.ULSField",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations"
+  ],
+  "proof": "Claim.specialize (Lean4QIntegrability.Results.SpinOneNearestNeighbor.RegularTwoParameterRMatrix.periodicULSDiagonal) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicUlsDToUlsDiagonal)",
+  "derived": {
+    "from": "SpinOneNearestNeighbor_RegularTwoParameterRMatrix_periodic_ulsDiagonal",
+    "relation": "SpinOneNearestNeighbor_periodic_ulsD_specializes_SpinOneNearestNeighbor_ulsDiagonal"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

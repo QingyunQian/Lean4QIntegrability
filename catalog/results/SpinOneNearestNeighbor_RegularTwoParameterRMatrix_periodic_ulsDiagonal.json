@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_RegularTwoParameterRMatrix_periodic_ulsDiagonal",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "0cebce500cc8bc876004a37f46df1f926ae29450f90fa7a497b9135ce9cf6646",
+  "proof_sha256": "f8ea4c96e0814d60631fad2aa659728cb6bb6a7aa57ab0e312dc08786fc4613a",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 342.13,
+  "boundary": "periodic",
+  "condition": "ulsDiagonal",
+  "criterion": "RegularTwoParameterRMatrix",
+  "expectation": "holds",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.RegularTwoParameterRMatrix.Periodic.UlsDiagonal",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.SpinOneNearestNeighbor.RegularTwoParameterRMatrix.periodic.ulsDiagonal",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.RegularTwoParameterRMatrix.ULSField",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.RegularTwoParameterRMatrix.periodicULSDiagonal",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
