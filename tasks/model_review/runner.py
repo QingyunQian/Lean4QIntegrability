@@ -25,6 +25,14 @@ def frozen_run(root, name, folder, model, session):
     }
 
 
+class ResourceLimit(ValueError):
+    """A wall timeout or a container killed within its budget, never a Docker setup error."""
+
+    def __init__(self, status, message):
+        super().__init__(message)
+        self.status = status
+
+
 def execute(code, request):
     with tempfile.TemporaryDirectory() as tmp:
         script = Path(tmp, "reconstruction.py")
@@ -68,7 +76,9 @@ def execute(code, request):
             subprocess.run(
                 ["docker", "rm", "-f", container], capture_output=True, check=False
             )
-            raise ValueError("重建执行超时")
+            raise ResourceLimit("timeout", "重建执行超时")
+        if result.returncode in (137, 152):
+            raise ResourceLimit(result.returncode, "重建执行失败：" + result.stderr[-2000:])
         require(result.returncode == 0, "重建执行失败：" + result.stderr[-2000:])
         return json.loads(result.stdout)
 
