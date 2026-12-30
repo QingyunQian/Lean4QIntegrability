@@ -12,9 +12,11 @@ from lean_review import (
     checks,
     conditions,
     discrepancy,
+    matrix_reference,
     proposals,
     reference,
     registry,
+    separation,
     units,
 )
 from lean_review.crosswalk import review_crosswalk
@@ -53,7 +55,7 @@ from model_review.packet import digest
 from model_review.signatures import authenticated
 from model_review.storage import read
 
-FORMAT = "lean-review-v11"
+FORMAT = "lean-review-v12"
 # Tools that only the receipts of subdomain predicates run. They bind these themselves.
 CONDITION_TOOLS = ("conditions.py", "condition-reference.md", "condition-reveal.md")
 # The exit status of a run that stopped for the author of a check file. 0 is a pass,
@@ -526,9 +528,17 @@ def review_target(name, boundary, work, key, base, seen):
     pilot = Pilot(folder, key, issue_command(name, boundary, work))
     print(f"Checking {name}/{boundary} ({entry})", flush=True)
     blocks, frozen = pilot.prepare(name, boundary)
-    reference = pilot.review("reference", reference_prompt(name, blocks, boundary))
-    stated_reference(name, boundary, reference["payload"]["answer"], folder, work)
-    result = pilot.run_target(name, reference, blocks, frozen, boundary)
+    prompt = reference_prompt(name, blocks, boundary)
+    analytic = TARGETS[name] == "models" and separation.enabled(name)
+    signed = (
+        matrix_reference.freeze(pilot, name, boundary, prompt)
+        if analytic else pilot.review("reference", prompt)
+    )
+    answer = signed["payload"]["answer"]
+    stated_reference(name, boundary, answer, folder, work)
+    if analytic:
+        reference.check_matrix_prefix(name, boundary, answer)
+    result = pilot.run_target(name, signed, blocks, frozen, boundary)
     stages = ["reference", name + "-upstream", name + "-audit"]
     if TARGETS[name] == "criteria":
         result["crosswalk"] = review_crosswalk(pilot, blocks, base, name, boundary)
@@ -557,7 +567,7 @@ def review_target(name, boundary, work, key, base, seen):
     report = pilot.report(
         {
             "format": FORMAT,
-            "reviewer_model": reference["payload"]["model"],
+            "reviewer_model": signed["payload"]["model"],
             **identity,
             "policy": rules,
             "stages": {s: fingerprint(read(folder / (s + ".json"))) for s in stages},

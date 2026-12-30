@@ -1,0 +1,2 @@
+proof_module = "Lean4QIntegrability.Results.SpinOneNearestNeighbor.ReshetikhinCondition.Potts"
+proof = "Lean4QIntegrability.Results.SpinOneNearestNeighbor.ReshetikhinCondition.periodicPotts"

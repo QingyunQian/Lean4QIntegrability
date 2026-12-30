@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_ReshetikhinCondition_periodic_xxc",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "b427a0af96a143aadfa420769a8836db4393c23412775257307fb25d4aacafe8",
+  "proof_sha256": "0e9d39e0b3c29a36d180a6014bb7a976a0d968ed6df64a837d68f727d3cc4f66",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 199.72,
+  "boundary": "periodic",
+  "condition": "xxc",
+  "criterion": "ReshetikhinCondition",
+  "expectation": "holds",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.ReshetikhinCondition",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.SpinOneNearestNeighbor.ReshetikhinCondition.periodic.xxc",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.ReshetikhinCondition.AxialFamilies",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.ReshetikhinCondition.periodicXXC",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

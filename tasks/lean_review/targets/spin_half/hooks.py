@@ -45,11 +45,11 @@ import json
 
 from model_review.evaluate import require
 
-from ... import physical, separation
+from ... import matrix_reference, physical, separation
 from ...checks import basis_label, entry_term, prove, scalar, site_basis
 from ...controls import each, patch_definition, patches
-from ...packet import PARAMETERS, declaration, inspect, mapping, module_source
-from ...pipeline import core_vocabulary, one_site_row, one_site_rows, proof_plan
+from ...packet import PARAMETERS, declaration, mapping, module_source
+from ...pipeline import one_site_row, one_site_rows, proof_plan
 from ...proposals import assignments
 from ...registry import boundary_file, settings
 
@@ -109,14 +109,15 @@ def reference_prompt(name, blocks, boundary):
         )
         domain = ""
         if separation.enabled(name):
-            # The analytic operators may require shared vocabulary. Keep the
-            # implementation, the test answers and all numerical samples hidden.
+            # Fixed vocabulary, independent even of the model's dependency graph.
+            field_types = " ".join(matrix_reference.fields(name)) + " : ℝ"
             domain = (
                 "\nUse the stated parameter domain for every symbolic equality. "
-                "Only the following additional Core declarations are available.\n"
-                + json.dumps(core_vocabulary(inspect(name, boundary=boundary)), ensure_ascii=False)
+                + matrix_reference.INSTRUCTIONS
                 + "\n\n## Parameters\n\n" + blocks[PARAMETERS]
             )
+        else:
+            field_types = settings(name, boundary).FIELD_TYPES
         return (
             "You are an independent reference author. Use only the specification and "
             "type information below. No tools. Return only a JSON object with "
@@ -124,7 +125,7 @@ def reference_prompt(name, blocks, boundary):
             "Derive each entry of the compressed Hamiltonian on this periodic chain for "
             "all real parameters. Each model_entry_i is a single-line Lean term of type "
             "Parameters → ℂ beginning 'fun (p : Parameters) =>'. Use explicit complex casts. "
-            "The fields are " + settings(name, boundary).FIELD_TYPES + ".\n"
+            "The fields are " + field_types + ".\n"
             + basis + positions + "\n\n## Hamiltonian\n\n" + blocks["Hamiltonian"]
             + "\n\n## Physical constraint\n\n" + blocks["Physical constraint"]
             + domain
@@ -265,14 +266,14 @@ def entry_source(name, req, row, col, expected, rejected=None):
     )
     separated = separation.enabled(name)
     pars = separation.parameters(name, req) if separated else settings(name, boundary).parameters(req)
-    head = template(name, boundary).read_text().split("namespace ReviewChecks", 1)[0]
+    source = template(name, boundary).read_text()
     target = declaration(spec, boundary)
     expr = entry_term(name, target, boundary, pars, n, row, col)
     if separated:
-        return (
-            head + "\nnamespace ReviewChecks\n" + separation.proof(expr, expected, rejected)
-            + "end ReviewChecks\n"
-        )
+        # Proof macros follow the signed definitions in the generated namespace.
+        head = source.split("theorem sizes", 1)[0]
+        return head + separation.proof(expr, expected, rejected) + "end ReviewChecks\n"
+    head = source.split("namespace ReviewChecks", 1)[0]
     text = (
         head
         + f"\nnamespace ReviewChecks\ntheorem value : {expr} = {scalar(expected)} := by expand_entry\n"
