@@ -63,7 +63,7 @@ from .packet import (
 )
 from .pipeline import Pilot, core_vocabulary, fingerprint
 
-FORMAT = "lean-condition-v3"
+FORMAT = "lean-condition-v4"
 FOLDER = "conditions"
 CHECKS = ("condition", "sizes", "lean_crosswalk")
 STATUSES = ("match", "mismatch", "extension", "unclear")
@@ -85,6 +85,7 @@ TOOLS = (
     "physical.py",
     "pipeline.py",
     "registry.py",
+    "separation.py",
     "sessions.py",
     "units.py",
 )

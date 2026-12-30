@@ -3,7 +3,9 @@
 Each chain supplies its tables in two places. `target.py` at the top of its directory
 holds what every boundary shares: CATEGORY, FIELDS (upstream parameter name to Lean
 projection, in constructor order), FIELD_TYPES (the types of the fields) and
-parameters(req), which renders a request as a Lean term. `boundaries/<boundary>/target.py`
+parameters(req), which renders an integer request as a Lean term. With the shared
+PROBE_MODE = "separation", the runner renders rational parameters and supplies
+proofs for the fields in PROOF_FIELDS. `boundaries/<boundary>/target.py`
 holds what belongs to one boundary: BLIND_CONTROL (the mutation of the blind control)
 and CASES (a matrix entry that tells a mutation apart, for the blind control and for
 each mutation that no proposal of the audit uses). Beside it lie the `Checks.lean` and
@@ -43,11 +45,11 @@ import json
 
 from model_review.evaluate import require
 
-from ... import physical
+from ... import physical, separation
 from ...checks import basis_label, entry_term, prove, scalar, site_basis
 from ...controls import each, patch_definition, patches
-from ...packet import declaration, mapping, module_source
-from ...pipeline import one_site_row, one_site_rows, proof_plan
+from ...packet import PARAMETERS, declaration, inspect, mapping, module_source
+from ...pipeline import core_vocabulary, one_site_row, one_site_rows, proof_plan
 from ...proposals import assignments
 from ...registry import boundary_file, settings
 
@@ -105,6 +107,16 @@ def reference_prompt(name, blocks, boundary):
             f"model_entry_{i}: n={n}, row={row}, column={col}"
             for i, (n, row, col) in enumerate(physical.entries(name, boundary), 1)
         )
+        domain = ""
+        if separation.enabled(name):
+            # The analytic operators may require shared vocabulary. Keep the
+            # implementation, the test answers and all numerical samples hidden.
+            domain = (
+                "\nUse the stated parameter domain for every symbolic equality. "
+                "Only the following additional Core declarations are available.\n"
+                + json.dumps(core_vocabulary(inspect(name, boundary=boundary)), ensure_ascii=False)
+                + "\n\n## Parameters\n\n" + blocks[PARAMETERS]
+            )
         return (
             "You are an independent reference author. Use only the specification and "
             "type information below. No tools. Return only a JSON object with "
@@ -115,6 +127,7 @@ def reference_prompt(name, blocks, boundary):
             "The fields are " + settings(name, boundary).FIELD_TYPES + ".\n"
             + basis + positions + "\n\n## Hamiltonian\n\n" + blocks["Hamiltonian"]
             + "\n\n## Physical constraint\n\n" + blocks["Physical constraint"]
+            + domain
         )
     located = reference_entry(name, boundary)
     if located is not None:
@@ -212,7 +225,10 @@ def preflight(name, boundary):
     )
     dim, _ = site_basis(name)
     sizes = physical.probe_sizes(name, boundary)
-    for variant, (request, row, column, _, _) in cases.items():
+    for variant, (request, row, column, original, mutated) in cases.items():
+        if separation.enabled(name):
+            separation.parameters(name, request)
+            separation.pair(original, mutated)
         require(
             request["boundary"] == boundary,
             f"{name}/{boundary}: the case of {variant} is on another boundary",
@@ -247,10 +263,16 @@ def entry_source(name, req, row, col, expected, rejected=None):
         and n in physical.probe_sizes(name, boundary),
         "Invalid probe size/boundary",
     )
-    pars = settings(name, boundary).parameters(req)
+    separated = separation.enabled(name)
+    pars = separation.parameters(name, req) if separated else settings(name, boundary).parameters(req)
     head = template(name, boundary).read_text().split("namespace ReviewChecks", 1)[0]
     target = declaration(spec, boundary)
     expr = entry_term(name, target, boundary, pars, n, row, col)
+    if separated:
+        return (
+            head + "\nnamespace ReviewChecks\n" + separation.proof(expr, expected, rejected)
+            + "end ReviewChecks\n"
+        )
     text = (
         head
         + f"\nnamespace ReviewChecks\ntheorem value : {expr} = {scalar(expected)} := by expand_entry\n"
@@ -310,17 +332,24 @@ def reveal(name, material, boundary):
             "Use only physical basis labels, with no adjacent ones even across the "
             "closing bond. The column is the input. "
         )
-    material["probe_protocol"] = (
-        f"Give a new integer input at an allowed size of {sizes} sites, with the "
-        "original protocol keys "
-        + ", ".join(table.FIELDS)
-        + ". For a site profile supply an array of length n. State row and column as "
-        f"strings of n site labels, each a digit from 0 to {site_basis(name)[0] - 1}. "
-        + constraint + "Give the matrix entry as an integer, or as [real part, "
-        "imaginary part] with integer parts when it is not real. Choose the size and the "
-        "entry so that the terms that the published test rows constrain least contribute "
-        "to it."
-    )
+    if separation.enabled(name):
+        allowed = ", ".join(map(str, physical.probe_sizes(name, boundary)))
+        material["probe_protocol"] = (
+            f"Choose a new input with n among {allowed}, and parameters "
+            + ", ".join(table.FIELDS) + ". " + constraint + separation.PROTOCOL
+        )
+    else:
+        material["probe_protocol"] = (
+            f"Give a new integer input at an allowed size of {sizes} sites, with the "
+            "original protocol keys "
+            + ", ".join(table.FIELDS)
+            + ". For a site profile supply an array of length n. State row and column as "
+            f"strings of n site labels, each a digit from 0 to {site_basis(name)[0] - 1}. "
+            + constraint + "Give the matrix entry as an integer, or as [real part, "
+            "imaginary part] with integer parts when it is not real. Choose the size and the "
+            "entry so that the terms that the published test rows constrain least contribute "
+            "to it."
+        )
     # The reviewer proposes the mutations. Each frozen proposal is then settled by the
     # kernel on the entry it names, see `proposals.settle_all`.
     material["proposed_controls"] = (
@@ -332,7 +361,7 @@ def reveal(name, material, boundary):
         + ". Give each as an object with change, input, row, column, original, "
         "mutated and reason, as the instructions describe a mutation of a model: one "
         "input of the probe protocol and one matrix entry that tell the change apart, "
-        "with the exact value of that entry before and after the change. Add other gaps "
+        "with the two predictions in the form required by probe_protocol. Add other gaps "
         "you find in the same form."
     )
 

@@ -9,7 +9,7 @@ import math
 
 from model_review.evaluate import require, scalar
 
-from . import physical, registry
+from . import physical, registry, separation
 from .checks import basis_label, prove, site_basis
 from .evidence import matrices
 
@@ -106,6 +106,13 @@ def settle(name, boundary, natural, blind, aliases, check, *, mutation_baseline=
     if found is None:
         return {"outcome": UNVERIFIED, "reason": reason}
     request, row, column, registered = found
+    if separation.enabled(name):
+        # The programs compute approximations and cannot establish the exact
+        # specification side of a discrepancy. Keep it for the domain reviewer.
+        return {
+            "outcome": UNVERIFIED,
+            "reason": "A numerical screen cannot resolve a disputed exact matrix entry.",
+        }
     source = registry.hooks(name).entry_source
     try:
         # Rendering rejects an input outside the exact Lean fragment of this target.
