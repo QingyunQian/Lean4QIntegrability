@@ -1,0 +1,15 @@
+{
+  "payload": {
+    "target": "alternating_pxp",
+    "condition": "all",
+    "declaration": "AlternatingPXP.all",
+    "report_sha256": "c39f40097c2f6ddf6a284b8c7eb44d39941f9f719a9718222b342cc3b25e869f",
+    "reviewer": "Yupeng Wang（维护者本人裁决，Codex 按授权代签）",
+    "reason": "已核对 Parameters.valid 的正性与双曲线约束，确认 all 恰好覆盖完整合法参数域，排除零步长。另已核对两个子域的定义、划分证明及存在性见证，文档说明属实。",
+    "units": {
+      "catalog/sites.md#General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1",
+      "catalog/boundaries.md#General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAAYbGVhbi1mb3JtYWxpemF0aW9uLWh1bWFuAAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQKawgSWtZizbUKjMMyp6if9x9WoiYAne9rYjqT\npscc3tL9G5LFMR/fyU0tfaewCr0eSG8XiNxDBZMIYsxXZfMQI=\n-----END SSH SIGNATURE-----\n"
+}
