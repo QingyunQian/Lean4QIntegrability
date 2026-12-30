@@ -24,7 +24,7 @@
 
 证明 `holds` 或 `fails` 时先完成 `applicable`。如果它证不出来，而且能证明其否定，说明登记、模型表述、判据的适用范围和所引文献中至少有一处有误，不要继续证明 `satisfies`。先按[贡献指南](../../CONTRIBUTING.zh.md#审核和报错)「审核和报错」中「与文献或登记不符的结果」一行报告，查明出错的一处并修正。确认判据确实不适用后，再把登记改为 `not_applicable`，写法见[预期结果指南](../../tasks/registry/README.zh.md#判据不适用)。
 
-可以直接证明判别条件，也可以引用知识库中已有的定理和 `Knowledge/` 中已有的证明工具。证明自己用到的引理和工具放在本目录，随证明一起提交，不放进 `Core/`，也不放进 `Knowledge/`。
+可以直接证明判别条件，也可以引用知识库中已有的定理和 `Knowledge/` 中已有的证明工具。证明用到的 Lean 引理和证明工具放在本目录，随证明一起提交。
 
 `Knowledge/` 和知识库只在有人决定收录时才增加条目，脚本和 Agent 不自动往里添加。认为某条引理值得收录时，在 PR 中说明，由维护者决定。`Knowledge/` 中的新增声明需要[维护者签批](../../docs/pull_requests.zh.md#需要签名的检查)。[收录流程](../Knowledge/README.md) · [知识库](../../catalog/knowledge/README.zh.md)
 
@@ -44,12 +44,19 @@
 
 ## 怎么提交
 
-- 提交可审阅的 Lean 源码。引理随用到它的证明在同一个 PR 中提交。只增加引理的 PR 不予收录，除非这条引理被很多证明引用。这样的 PR 要列出这些证明，引理同样放在本目录。
-- 搜索脚本或证书生成程序放在 `solving/`，并说明如何复现。
+为已有目标提交纯证明 PR 时，只可改动以下三类文件。
+
+| 提交内容 | 路径 |
+| --- | --- |
+| Lean 证明及辅助引理 | `Lean4QIntegrability/Results/` 下的 `.lean` 文件 |
+| 每个手写证明的登记 | `verifier/targets/<target>.toml` |
+| 直接证明和组合推论的验收记录 | `catalog/results/<target>.json` |
+
+- 提交可审阅的 Lean 源码。许多证明共用的引理可以在本目录单独提交，PR 中列出用到它的证明。
 - PR 写明任务、入口定理、证明思路及参与者分工。使用 Agent 时可注明其负责的部分。
 - `lake build` 编译本目录下的每个 Lean 文件，新文件不必在根模块 `Lean4QIntegrability.lean` 中导入。
 - 证明 `RegularTwoParameterRMatrix` 时，只导入证明用到的目标各自的模块。用 `python3 tasks/generate.py --list` 查看每个目标的 `module`，例如可写成 `public import Lean4QIntegrability.Tasks.XXZ.RegularTwoParameterRMatrix.Periodic.ZeroField`。声明名仍为 `Tasks.XXZ.RegularTwoParameterRMatrix.periodic.zeroField`。旧模块仍导入全部目标，证明如果导入旧模块，每次新增目标时 CI 都会重放这份证明。
-- 手写任务或关系的证明时，新建 `verifier/targets/<target>.toml`，文件名是目标名，内容是下面这样的 `proof_module` 和 `proof` 两行。每个目标一个文件，两份提交不会改到同一个文件。目标命题由生成器提供，不在这里重写。文件只含这两行：出现其他字段时，`python3 tasks/generate.py --check` 和验证器都会拒绝。同一个 PR 须附上验证器写出的 `catalog/results/<target>.json`。登记了 `proof` 却没有验收记录时，CI 的 `core` 任务失败。验收记录背后没有登记的证明或组合证明时，它同样失败。PR 新增或修改的每份验收记录都由它重放。
+- 登记手写证明时，每个目标用一个文件，只填下例中的 `proof_module` 和 `proof` 两个字段。命题由生成器提供。`python3 tasks/generate.py --check` 和验证器都会检查登记。同一个 PR 须附上验证器写出的验收记录。CI 的 `core` 任务核对每份记录对应的登记证明或组合证明，并重放每份新增或修改的记录。
 
 ```toml
 proof_module = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.XXX"

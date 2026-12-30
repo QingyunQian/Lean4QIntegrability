@@ -24,7 +24,7 @@ The generator writes a `Claim` for `holds` and a `FailsClaim` for `fails`. Both 
 
 When you prove `holds` or `fails`, finish `applicable` first. If it cannot be proved and its negation can, then at least one of the registry entry, the model specification, the scope of the criterion and the cited source is wrong. Do not go on to prove `satisfies`. First report it as described in the row “A result that disagrees with the literature or with a registered expectation or relation” under “Reviews and issue reports” in the [contributing guide](../../CONTRIBUTING.md#reviews-and-issue-reports), find the part that is wrong and correct it. Once you have confirmed that the criterion really does not apply, change the entry to `not_applicable` as described in the [expected-result guide](../../tasks/registry/README.md#the-criterion-does-not-apply).
 
-You can prove the condition directly, or cite existing theorems in the knowledge base and existing proof tools in `Knowledge/`. Lemmas and tools that your proof uses go in this directory and are submitted with the proof. They do not go in `Core/` or in `Knowledge/`.
+You can prove the condition directly, or cite existing theorems in the knowledge base and existing proof tools in `Knowledge/`. Include the supporting Lean lemmas and proof tools in this directory with the proof.
 
 `Knowledge/` and the knowledge base grow only when someone decides to admit an entry. Scripts and agents do not add to them automatically. If you think a lemma is worth admitting, say so in the PR, and a maintainer decides. New declarations in `Knowledge/` need [maintainer approval](../../docs/pull_requests.md#checks-that-need-a-signature). [Admission process](../Knowledge/README.md) · [Knowledge base](../../catalog/knowledge/README.md)
 
@@ -44,12 +44,19 @@ The generator can compose a proof for a registered result or a corollary once al
 
 ## How to submit
 
-- Submit Lean source that can be reviewed. A lemma is submitted in the same PR as a proof that uses it. A PR that adds only lemmas is not accepted, unless many proofs use the lemma. Such a PR names these proofs, and the lemma also goes in this directory.
-- Search scripts or certificate generators go in `solving/`, with instructions to reproduce them.
+When submitting proofs for existing targets, limit the PR to these three types of files.
+
+| Contribution | Path |
+| --- | --- |
+| Lean proofs and supporting lemmas | `.lean` files under `Lean4QIntegrability/Results/` |
+| Proof registration for each hand-written proof | `verifier/targets/<target>.toml` |
+| Verification records for direct proofs and derived results | `catalog/results/<target>.json` |
+
+- Submit reviewable Lean source. A lemma used by many proofs can have its own PR in this directory. List the proofs that use it.
 - The PR states the task, the entry theorem, the idea of the proof and how the work was divided among the participants. If you used an agent, you can note the part it was responsible for.
 - `lake build` compiles every Lean file in this directory, so a new file needs no import in the root module `Lean4QIntegrability.lean`.
 - For `RegularTwoParameterRMatrix`, import the modules for just the targets the proof uses. Find each `module` in `python3 tasks/generate.py --list`. For example, write `public import Lean4QIntegrability.Tasks.XXZ.RegularTwoParameterRMatrix.Periodic.ZeroField`. The declaration remains `Tasks.XXZ.RegularTwoParameterRMatrix.periodic.zeroField`. The old module still imports all the targets, so importing it makes CI replay the proof whenever another target is added.
-- For a hand-written proof of a task or relation, create `verifier/targets/<target>.toml`, named after the target, with the two lines `proof_module` and `proof` as below. Each target has its own file, so two submissions never edit the same file. The target proposition comes from the generator and is not restated here. The file holds these two lines and nothing else: `python3 tasks/generate.py --check` and the verifier both reject any other field. The same PR attaches the `catalog/results/<target>.json` written by the verifier. If a `proof` is registered without a verification record, the `core` job in CI fails. It also fails for a record with no registered or composed proof behind it, and it replays every record that the PR adds or edits.
+- For each hand-written proof, create one file per target using only the two fields `proof_module` and `proof` shown below. The generator supplies the statement. Both `python3 tasks/generate.py --check` and the verifier check the registration. Include the records written by the verifier in the same PR. The `core` job in CI checks that each record corresponds to a registered or composed proof and replays each new or updated record.
 
 ```toml
 proof_module = "Lean4QIntegrability.Results.XXZ.ReshetikhinCondition.XXX"
