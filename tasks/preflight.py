@@ -54,7 +54,9 @@ def pull_request(changes, base, title, body, labels):
         # The receipt or registry check below will identify the malformed input.
         problems.append(f"Cannot read contribution metadata: {error}")
         facts = {}
-    lane, options, notes = check_pr.assess(found, facts, labels, title=title, body=body)
+    lane, options, notes = check_pr.assess(
+        found, facts, labels, changes=changes, title=title, body=body
+    )
     problems.extend(line for level, line in notes if level == "error")
     return {
         "lane": lane,

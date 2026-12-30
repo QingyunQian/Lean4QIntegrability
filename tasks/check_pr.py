@@ -89,9 +89,8 @@ RULES = (
     (REVIEW_TARGETS, STATEMENT),
     ("tasks/registry/", RESULT),
     ("catalog/knowledge/", RESULT),
-    (LEAN + "Results/", RESULT),
+    (PROOFS, RESULT),
     (TARGETS, RESULT),
-    ("solving/", RESULT),
     (RECORDS, RESULT),
 )
 
@@ -499,9 +498,45 @@ def read_facts(changes, base, root=ROOT):
     }
 
 
-def assess(found, facts, labels, *, title=None, body=None):
+def proof_file(path):
+    """Proof modules can be nested. Registrations and records are keyed by target."""
+    file = Path(path)
+    return (
+        (path.startswith(PROOFS) and file.suffix == ".lean")
+        or (file.parent == Path(TARGETS) and file.suffix == ".toml")
+        or (file.parent == Path(RECORDS) and file.suffix == ".json")
+    )
+
+
+def proof_path_problems(changes, kinds):
+    """Check the entire diff, including files that do not count towards a lane."""
+    # Registering a result and proving it together also changes the registry,
+    # generated statements and, for a relation, its bilingual specification.
+    combined = {"Expectation", "Specialization", "Relation"}.intersection(kinds)
+    extra = [
+        path
+        for _, path in changes
+        if (not combined or path.startswith((PROOFS, TARGETS, RECORDS, "solving/")))
+        and not proof_file(path)
+    ]
+    if not extra:
+        return []
+    message = (
+        f"Files outside the proof submission paths: {', '.join(sorted(extra))}. "
+        f"Submit Lean proofs under {PROOFS} (*.lean), registrations in "
+        f"{TARGETS}<target>.toml and verification records in {RECORDS}<target>.json. "
+        f"See {PROOFS}README.md."
+    )
+    return [("error", message)]
+
+
+def assess(found, facts, labels, *, changes, title=None, body=None):
     """Apply the PR rules, omitting only the fields a local draft hasn't supplied."""
     lane, notes = lane_problems(found, labels)
+    kinds = facts.get("types", ())
+    if "Proof" in kinds or (RESULT in found and (title or "").startswith("[Proof] ")):
+        # A lane exception cannot waive the proof paths. Avoid suggesting one.
+        notes = proof_path_problems(changes, kinds) or notes
     # A lane exception permits any one of the affected lanes to be primary.
     options = set()
     for affected in found or [None]:
@@ -519,7 +554,9 @@ def check(
 ):
     """[(level, message)] for a pull request, where level is `error` or `warning`."""
     found = lanes(changes, is_file)
-    lane, _, notes = assess(found, facts, labels, title=title or "", body=body or "")
+    lane, _, notes = assess(
+        found, facts, labels, changes=changes, title=title or "", body=body or ""
+    )
     return lane, notes
 
 

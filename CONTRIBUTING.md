@@ -13,7 +13,7 @@ English | [中文](CONTRIBUTING.zh.md)
 | Register a result from a paper or a conjecture | A `[[task]]` entry, optionally a draft | [Expected results](tasks/registry/README.md) |
 | Show how one model or subdomain specializes another | A `[[specialization]]` entry | [Specializations](tasks/registry/specializations.md) |
 | Relate two or more criteria | A document and a `[relation]` table | [Criterion relations](catalog/knowledge/README.md#relations-between-criteria) |
-| Prove a generated proposition | Lean source, a proof registration and a verification record | [Proofs](Lean4QIntegrability/Results/README.md) |
+| Prove a generated proposition | Only Lean proofs (including lemmas), proof registrations and verification records | [Proofs](Lean4QIntegrability/Results/README.md) |
 
 Put an argument or witness for an expected result in the entry’s `summary`. To propose a standalone theorem for the [knowledge base](catalog/knowledge/README.md), explain its independent value in an issue or PR. Maintainers decide on admission.
 

@@ -90,6 +90,7 @@ class LaneTests(unittest.TestCase):
     def test_tools_guides_and_anything_unlisted_are_infrastructure(self):
         for path in (
             "tasks/generate.py",
+            "solving/spin_one_endpoints.py",
             "tasks/lean_review/review.py",
             "verifier/check.py",
             ".github/workflows/status.yml",
@@ -523,6 +524,7 @@ class RepositoryTests(unittest.TestCase):
     def test_new_proof_with_registration_takes_precedence_and_requires_a_verdict(self):
         path = "tasks/registry/xxz.toml"
         self.write(path, (self.root / path).read_text() + self.task("Other", "xxx"))
+        self.write(LEAN + "Tasks/XXZ/Other.lean", "-- generated\n")
         self.write(f"verifier/targets/{self.TARGET}.toml", 'proof = "t"\n')
         self.record(self.TARGET, "ReshetikhinCondition", "holds")
         changes, facts = self.facts()
@@ -614,7 +616,42 @@ class RepositoryTests(unittest.TestCase):
             self.assertEqual(check(title, FILLED, [], changes, facts), (RESULT, []))
         self.assertTrue(check("[Proof] XXZ fails", FILLED, [], changes, facts)[1])
 
-    def test_exception_does_not_waive_registered_names_or_verdicts(self):
+    def test_proof_paths_include_lemmas_and_records_of_corollaries(self):
+        self.write(LEAN + "Results/XXZ/ReshetikhinCondition/Aux.lean", "def x := 1")
+        self.write(f"verifier/targets/{self.TARGET}.toml", 'proof = "t"\n')
+        self.record(self.TARGET, "ReshetikhinCondition", "holds")
+        self.record(self.COROLLARY, "ParametrizedReshetikhinCondition", "holds")
+        changes, facts = self.facts()
+        title = "[Proof] ReshetikhinCondition holds on XXZ"
+        self.assertEqual(check(title, FILLED, [], changes, facts), (RESULT, []))
+        for path in (
+            "solving/spin_one_endpoints.py",
+            LEAN + "Results/XXZ/frames.py",
+            LEAN + "Results/XXZ/Notes.md",
+            "verifier/targets/generator.py",
+            "verifier/targets/subdir/T.toml",
+            "catalog/results/T.txt",
+            "catalog/results/subdir/T.json",
+            "catalog/references/references.bib",
+            LEAN + "Tasks/XXZ/Other.lean",
+            "Lean4QIntegrability.lean",
+            "tasks/registry/i18n/xxz.toml",
+        ):
+            with self.subTest(path=path):
+                _, notes = check(title, FILLED, [], changes + [("A", path)], facts)
+                self.assertTrue(any(level == "error" and path in msg for level, msg in notes))
+
+    def test_relation_registration_and_proof_can_share_a_pr(self):
+        self.write("catalog/knowledge/r.toml", 'id = "R"\n[relation]\nkind = "implies"\n')
+        self.write("catalog/knowledge/r.md", "# R\n")
+        self.write("catalog/knowledge/r.zh.md", "# R\n")
+        self.write(LEAN + "Tasks/Relations/R.lean", "-- generated\n")
+        self.write(LEAN + "Results/Relations/R/Basic.lean", "theorem t : True := trivial")
+        self.write("verifier/targets/R_periodic.toml", 'proof = "t"\n')
+        changes, facts = self.facts()
+        self.assertEqual(check("[Proof] Prove R", FILLED, [], changes, facts), (RESULT, []))
+
+    def test_exception_does_not_waive_proof_paths_registered_names_or_verdicts(self):
         self.write("tasks/generate.py", "# tool\n")
         self.write(f"verifier/targets/{self.TARGET}.toml", 'proof = "t"\n')
         self.record(self.TARGET, "ReshetikhinCondition", "holds")
@@ -622,7 +659,10 @@ class RepositoryTests(unittest.TestCase):
         _, notes = check(
             "[Proof] A different result", FILLED, [EXCEPTION], changes, facts
         )
-        self.assertEqual([level for level, _ in notes], ["warning", "error", "error"])
+        self.assertEqual([level for level, _ in notes], ["error"] * 3)
+        self.assertIn("tasks/generate.py", notes[0][1])
+        self.assertIn("registered name", notes[1][1])
+        self.assertIn("holds", notes[2][1])
 
     def test_a_registration_names_the_entries_it_adds(self):
         text = (self.root / "tasks/registry/xxz.toml").read_text()

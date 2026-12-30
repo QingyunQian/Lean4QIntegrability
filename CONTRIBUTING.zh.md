@@ -13,7 +13,7 @@
 | 登记文献结论或猜想 | 一条 `[[task]]` 登记，可先交草稿 | [预期结果](tasks/registry/README.zh.md) |
 | 说明模型或子域之间的特化 | 一条 `[[specialization]]` 登记 | [模型之间的特化](tasks/registry/specializations.zh.md) |
 | 建立多条判据之间的关系 | 一份文档和一张 `[relation]` 表 | [判据之间的关系](catalog/knowledge/README.zh.md#判据之间的关系) |
-| 证明已生成的命题 | Lean 源码、证明登记和验收记录 | [提交证明](Lean4QIntegrability/Results/README.zh.md) |
+| 证明已生成的命题 | 只提交 Lean 证明及辅助引理、证明登记和验收记录 | [提交证明](Lean4QIntegrability/Results/README.zh.md) |
 
 预期结果的论证或见证写在条目的 `summary` 中。想向[知识库](catalog/knowledge/README.zh.md)提议收录一条独立的定理，请在 Issue 或 PR 中说明它的独立价值，由维护者决定是否收录。
 

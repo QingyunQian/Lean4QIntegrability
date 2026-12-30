@@ -85,6 +85,15 @@ class PreflightTests(unittest.TestCase):
         for check in ("pr-format", "generated-pages"):
             self.assertEqual(data["checks"][check]["status"], "failed")
 
+    def test_proof_paths_are_checked_even_before_a_title_is_supplied(self):
+        path = "solving/spin_one_endpoints.py"
+        self.changes.append(("A", path))
+        code, data = self.run_cli()
+        self.assertEqual(code, 1)
+        problems = data["checks"]["pr-format"]["problems"]
+        self.assertIn(path, problems[0])
+        self.assertIn("verifier/targets/", problems[0])
+
     def test_wait_is_not_an_author_error_and_cannot_hide_a_missing_record(self):
         item = awaiting.entry("model", "unsigned")
         self.gate.side_effect = lambda cmd, keys: (
