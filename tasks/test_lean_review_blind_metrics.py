@@ -123,6 +123,27 @@ class MetricsTests(TestCase):
         self.assertEqual([c.args[0] for c in docker.call_args_list], ["kill", "inspect", "rm"])
         self.assertEqual(len({c.args[-1] for c in docker.call_args_list}), 1)
 
+    def test_running_container_has_no_final_exit_or_oom_status(self):
+        obs = metrics.Observation()
+        state = {
+            "State": {"Running": True, "Status": "running", "ExitCode": 0, "OOMKilled": False},
+            "ImageManifestDescriptor": {"digest": "test-manifest"},
+        }
+        with (
+            patch.object(metrics, "sample"),
+            patch.object(
+                metrics, "docker", side_effect=[OSError(), json.dumps([state]), ""]
+            ) as docker,
+            patch.object(subprocess, "run", side_effect=subprocess.TimeoutExpired("docker", 45)),
+            self.assertRaises(runner.ResourceLimit),
+        ):
+            runner.execute("program", {}, observer=obs)
+        self.assertEqual(obs.data["termination"], "wall-timeout")
+        self.assertIsNone(obs.data["exit"])
+        self.assertIsNone(obs.data["oom_killed"])
+        self.assertEqual(obs.data["manifest"], "test-manifest")
+        self.assertEqual(docker.call_args.args[:2], ("rm", "-f"))
+
     def test_failed_cleanup_is_not_a_repairable_error(self):
         with (
             patch.object(metrics, "sample"),

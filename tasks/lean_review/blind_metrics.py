@@ -81,8 +81,11 @@ def sample(container, row, stopped):
 def inspect_exit(container, row):
     info = json.loads(docker("inspect", "--type", "container", container))[0]
     state = info["State"]
-    row.update(exit=state["ExitCode"], oom_killed=state["OOMKilled"])
-    if row["termination"] != "wall-timeout":
+    # A failed or delayed kill can leave Docker reporting a provisional 0.
+    stopped = not state.get("Running") and state.get("Status", "exited") == "exited"
+    if stopped:
+        row.update(exit=state["ExitCode"], oom_killed=state["OOMKilled"])
+    if stopped and row["termination"] != "wall-timeout":
         if row["oom_killed"]:
             row["termination"] = "docker-oom"
         elif row["exit"] == 0:
