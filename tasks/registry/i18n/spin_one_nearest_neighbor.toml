@@ -226,6 +226,22 @@ zh = "39277978122ce24e8d72554028da95efc048861dd7d4565a4ce95fa232a9ca9f"
 en = "a986d8eec35901c15ab99f1634fb3f91f1804ffdf208baeb930d6332ce8fb6aa"
 zh = "a150b8027010a61aae0e808cfc5b06ef1505bb71acb79d9b61ab963aba84fb9d"
 
+["SpinOneNearestNeighbor/periodic/uls/RegularTwoParameterRMatrix/summary"]
+en = "1111a9de1cbc42c970078ad6643399fa75ab6b2f03d996580208e8d3e558bf6b"
+zh = "92e687886dcf49fe4ca1d79da08bc7b0055204cddac02ed43e8c2bf9754faa82"
+
+["SpinOneNearestNeighbor/periodic/tb/RegularTwoParameterRMatrix/summary"]
+en = "bc711fed8425e05214415a6736e22bd9306c6f2695ca5156c66e359e4e3b0621"
+zh = "1f9288128954f9f7d11d4eab0319c203156a5efb661396a23b38e62f7da1d463"
+
+["SpinOneNearestNeighbor/periodic/pureBiquadratic/RegularTwoParameterRMatrix/summary"]
+en = "d603d4f7c6f0228cf1ff152a75c9c15bfaeb881418f512f5332d2caa74864d7f"
+zh = "406319b268e57e195899e8d53781a434c254189df6f9d97f8f6431c22e7d4c05"
+
+["SpinOneNearestNeighbor/periodic/ulsDiagonal/RegularTwoParameterRMatrix/summary"]
+en = "7a5b894d82cef87a0cab04804ec0e463cd496aa4e6936d0725acf40ad52dd6e2"
+zh = "18861cbc1e3bbfeb2b4700bbdb564e65bd235a8dad787416b1fa3d8d5b4b7c19"
+
 ["SpinOneNearestNeighbor/periodic/fullMotzkin/NoHigherLocalCharges/summary"]
 en = "29ae61532bb6f5b79213f831242a8475ac827ad2010ee79f203dcb6ad27e9ae9"
 zh = "059ac66d62c6ef796cab445d474571d6fe062b229a17995feaac459f8d03322a"
@@ -241,3 +257,11 @@ zh = "1229ff23b7e4583e2ee37c00ef7f213506f6fc7bc306278e8a8b2209bcb9c1ed"
 ["SpinOneNearestNeighbor/periodic/areaMotzkin/NoHigherLocalCharges/locator"]
 en = "d6b01d978ec89848f1979d9b2c89423d2ab3ba62c7a4e21fcf0ba354f26bdfff"
 zh = "4cc3b403a7f595800eb8c21a6406571a482c22dc3722ca6eac7da9edf6d84f9f"
+
+["SpinOneNearestNeighbor/periodic/tb/LocalConservedQuantityHierarchy/summary"]
+en = "f2c735f2146391617a16677b6f63480a01ebd9b06a1328a73e2c06fdc4763e23"
+zh = "8372284df9f56dddd899d298962e2eeee33c6d0f010ffc1856458161a3992030"
+
+["SpinOneNearestNeighbor/periodic/pureBiquadratic/LocalConservedQuantityHierarchy/summary"]
+en = "b2577c9075a8296d3bb6dedf54dddba815d5a1e2a53e7d5942121e0e23605b33"
+zh = "c4b3d1bfc779f31037cf347b08f212c057fd06f68165975bfdfe98fb06ebb4b0"

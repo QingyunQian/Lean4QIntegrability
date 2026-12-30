@@ -82,6 +82,12 @@ nonrec abbrev tlQ : Prop :=
 nonrec abbrev uls : Prop :=
   Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.uls
 
+nonrec abbrev ulsD : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.ulsD
+
+nonrec abbrev ulsDiagonal : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.ulsDiagonal
+
 nonrec abbrev wkl : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.wkl
 

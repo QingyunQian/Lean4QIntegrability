@@ -4,13 +4,13 @@
   "toolchain": "leanprover/lean4:v4.36.0",
   "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
   "challenge_sha256": "b2767447092b5752aa455e62ea7b7f8b06ef514745d3fe7fec2428a8865f72de",
-  "proof_sha256": "e17f60eec599c457dedfb0eef082664e60eaecfe564419fbf8b3fb19fa929149",
+  "proof_sha256": "5b942bacd3f921b7c150dcec745c411d0c103a07388b27e2d764cdb4999df8f6",
   "checks": [
     "compareAt",
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 445.39,
+  "seconds": 280.39,
   "boundary": "periodic",
   "condition": "pureBiquadratic",
   "criterion": "ParametrizedReshetikhinCondition",
@@ -21,13 +21,13 @@
   "statement": "Tasks.SpinOneNearestNeighbor.ParametrizedReshetikhinCondition.periodic.pureBiquadratic",
   "proof_module": [
     "Lean4QIntegrability.Core.Catalog.Relation",
-    "Lean4QIntegrability.Results.Relations.ReshetikhinConditionImpliesParametrizedReshetikhinCondition.Periodic",
-    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.ReshetikhinCondition.BLBQ"
+    "Lean4QIntegrability.Results.Relations.RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition.Periodic",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.RegularTwoParameterRMatrix.BLBQ"
   ],
-  "proof": "Claim.imply (Lean4QIntegrability.Results.SpinOneNearestNeighbor.ReshetikhinCondition.periodicPureBiquadratic) (Lean4QIntegrability.Results.Relations.ReshetikhinConditionImpliesParametrizedReshetikhinCondition.periodic) (fun _ _ => trivial)",
+  "proof": "Claim.imply (Lean4QIntegrability.Results.SpinOneNearestNeighbor.RegularTwoParameterRMatrix.periodicPureBiquadratic) (Lean4QIntegrability.Results.Relations.RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition.periodic) (fun _ _ => trivial)",
   "derived": {
-    "from": "SpinOneNearestNeighbor_ReshetikhinCondition_periodic_pureBiquadratic",
-    "relation": "ReshetikhinConditionImpliesParametrizedReshetikhinCondition_periodic"
+    "from": "SpinOneNearestNeighbor_RegularTwoParameterRMatrix_periodic_pureBiquadratic",
+    "relation": "RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition_periodic"
   },
   "rejected_controls": [
     "sorryAx",

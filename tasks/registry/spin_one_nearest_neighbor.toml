@@ -684,6 +684,46 @@ url = "https://arxiv.org/pdf/2608.17548#page=10"
 
 [[task]]
 model = "SpinOneNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
+condition = "uls"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For $z=2it(u-v)$ and the swap $P$, use $\check R=(1-z/3)(I+zP)$. The permutation relations give the braid equation. This polynomial is regular and gives the density $2t(P-I/3)$ everywhere on the real diagonal. Both partial traces vanish and the exchange amplitude is nonzero.'
+summary_zh = '取 $z=2it(u-v)$，记 $P$ 为交换算符。令 $\check R=(1-z/3)(I+zP)$，由置换关系得到辫子方程。此多项式解正则，在实对角线上处处给出密度 $2t(P-I/3)$。两侧偏迹均为零，交换振幅非零。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
+condition = "tb"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Set $z=2it(u-v)$, let $P$ swap the sites and let $E$ be three times the singlet projector. Take $\check R=(1+5z/3)((1-2z)(I-zP)+2zE)$. Swaps and singlet contractions give the braid equation. This regular polynomial yields the density $2t(2E-P-I/3)$ everywhere on the real diagonal, with zero partial traces and a nonzero exchange amplitude.'
+summary_zh = '取 $z=2it(u-v)$，记 $P$ 为交换算符，$E$ 为单态投影的三倍。令 $\check R=(1+5z/3)((1-2z)(I-zP)+2zE)$。由交换及单态收缩得到辫子方程。此正则多项式解在实对角线上处处给出密度 $2t(2E-P-I/3)$，两侧偏迹均为零，交换振幅非零。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
+condition = "pureBiquadratic"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Set $z=2it(u-v)$, $a=(3+\sqrt5)/2$, $b=(3-\sqrt5)/2$ and let $E$ be three times the singlet projector. Use $\check R=(1-z/3)((ae^{bz}-be^{az})I+(e^{az}-e^{bz})E)/(a-b)$. The Temperley–Lieb relations give the braid equation. This regular entire solution gives the nonzero density $2t(E-I/3)$ with zero partial traces everywhere on the real diagonal.'
+summary_zh = '取 $z=2it(u-v)$，$a=(3+\sqrt5)/2$，$b=(3-\sqrt5)/2$，记 $E$ 为单态投影的三倍。令 $\check R=(1-z/3)((ae^{bz}-be^{az})I+(e^{az}-e^{bz})E)/(a-b)$。由 Temperley–Lieb 关系得到辫子方程。此正则整函数解在实对角线上处处给出非零密度 $2t(E-I/3)$，两侧偏迹均为零。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "RegularTwoParameterRMatrix"
+condition = "ulsDiagonal"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Write $F=V\otimes I$ for the uniform potential on the first site, $P$ for the swap and $z=iJ(u-v)$. Then $\check R=e^{iuF}(1-z/3)(I+zP)e^{-ivF}$ is analytic and regular. The swap commutes with $V\otimes I+I\otimes V$, so the field factors preserve the braid equation. At real diagonal points the density is $F$ plus a unitary conjugate of $J(P-I/3)$. At zero this gives the required periodic chain and a nonzero strict exchange.'
+summary_zh = '记 $F=V\otimes I$ 为作用于第一站的均匀势，$P$ 为交换算符，取 $z=iJ(u-v)$。令 $\check R=e^{iuF}(1-z/3)(I+zP)e^{-ivF}$，此解解析且正则。交换算符与 $V\otimes I+I\otimes V$ 对易，因此场因子保持辫子方程。在实对角线上，密度为 $F$ 加上 $J(P-I/3)$ 的酉共轭。在零点得到指定的周期链，严格交换部分非零。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
 criterion = "NoHigherLocalCharges"
 condition = "fullMotzkin"
 boundary = "periodic"
@@ -715,3 +755,23 @@ model = "SpinOneNearestNeighbor"
 condition = "wkl"
 boundary = "periodic"
 general = "SpinOneNearestNeighbor.sw1"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "tb"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Write $P$ for the swap and $K$ for three times the singlet projector. Use the checked gate $B(u)=(1-2u)(I-uP)+2uK$. The braid and crossing relations give commuting transfer matrices with $T(u)^*=T(1/2-\bar u)$. For $k\ge 1$, the order-$k$ coefficient of $T^{\prime}(u)T(u)^{-1}$ has the same leading part as the length-$k+2$ nested commutator of $B^{\prime}(0)$. On rings of size $N\ge 2(k+2)$ at least one Hermitian component has exact range $k+2$. All these choices commute with one another and the Hamiltonian.'
+summary_zh = '记 $P$ 为交换算符，$K$ 为单态投影的三倍。取辫子形式的局域算符 $B(u)=(1-2u)(I-uP)+2uK$。由辫子方程和交叉关系得到转移矩阵的对易性和伴随公式 $T(u)^*=T(1/2-\bar u)$。对 $k\ge 1$，$T^{\prime}(u)T(u)^{-1}$ 的 $k$ 阶系数与 $B^{\prime}(0)$ 的长度 $k+2$ 的嵌套对易子有相同的最高范围部分。在 $N\ge 2(k+2)$ 的环上，至少一个厄米分量的确切范围为 $k+2$。这些守恒量彼此对易，也都与哈密顿量对易。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "pureBiquadratic"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Write $P$ for the swap and $K$ for three times the singlet projector. Use the checked gate $B(u)=(1-u)I+uK$. The Temperley–Lieb and crossing relations give commuting transfer matrices with $T(u)^*=T(1-\bar u)$. For $k\ge 1$, the order-$k$ coefficient of $T^{\prime}(u)T(u)^{-1}$ has the same leading part as the length-$k+2$ nested commutator of $B^{\prime}(0)$. On rings of size $N\ge 2(k+2)$ at least one Hermitian component has exact range $k+2$. All these choices commute with one another and the Hamiltonian.'
+summary_zh = '记 $P$ 为交换算符，$K$ 为单态投影的三倍。取辫子形式的局域算符 $B(u)=(1-u)I+uK$。由 Temperley–Lieb 关系和交叉关系得到转移矩阵的对易性和伴随公式 $T(u)^*=T(1-\bar u)$。对 $k\ge 1$，$T^{\prime}(u)T(u)^{-1}$ 的 $k$ 阶系数与 $B^{\prime}(0)$ 的长度 $k+2$ 的嵌套对易子有相同的最高范围部分。在 $N\ge 2(k+2)$ 的环上，至少一个厄米分量的确切范围为 $k+2$。这些守恒量彼此对易，也都与哈密顿量对易。'
+scientific_status = "explicit_witness"
