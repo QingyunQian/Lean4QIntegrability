@@ -177,7 +177,7 @@ class CorrectionTests(TestCase):
         }
         save(work / (label + ".json"), sign(payload, key, sessions.ROLE), exclusive=True)
 
-    def execute(self, code, req):
+    def execute(self, code, req, *, observer=None):
         if code.startswith("up-"):
             return matrix()
         p = req["parameters"]["P"]
@@ -227,7 +227,7 @@ class CorrectionTests(TestCase):
                 "shifted",
             ):
                 self.assertNotIn(secret, row[1])
-        self.assertEqual(len(result["blind_repairs"]["stages"]), 7)
+        self.assertEqual(len(result["blind_repairs"]["stages"]), 9)
         self.assertEqual(read(self.work / (BLIND + ".json"))["payload"]["answer"], READING)
         self.assertEqual(result["candidate"]["observation"]["input"]["parameters"]["private"], 1.75)
         self.assertEqual(result["calibration"]["control"]["outputs"][2]["matrix"][0][0], 1)
@@ -414,6 +414,99 @@ class CorrectionTests(TestCase):
                 self.run_review(key)
         self.assertEqual(len(self.called), 6)
 
+    def run_mixed(self, drift=None, *, key=None):
+        def execute(code, req, **kwargs):
+            if code == "slow":
+                p = req["parameters"]["P"]
+                if p == 1.25:
+                    if drift == "interrupted":
+                        raise runner.ResourceLimit(137, "late interruption")
+                    return matrix(off=1e-6 if drift == "changed" else 1e-7)
+                if p == 2.25:
+                    return matrix(off=1e-9)
+                if p == 1.75:
+                    if drift == "exact":
+                        return matrix(1)
+                    if drift == "completed":
+                        return matrix()
+                    if drift == "another error":
+                        raise ValueError("Docker unavailable")
+                    if drift == "format":
+                        return {}
+                    if drift == "status":
+                        raise runner.ResourceLimit(152, "different interruption")
+            if code == "fixed" and drift == "final":
+                raise runner.ResourceLimit(137, "accepted code timed out")
+            return self.execute(code, req, **kwargs)
+
+        self.replies[LABEL + "code"] = {"code": "fixed"}
+        with (
+            patch.object(runner, "execute", side_effect=execute),
+            patch.object(evidence, "execute", side_effect=execute),
+        ):
+            return self.run_review(key)
+
+    def test_live_disagreement_required_and_signed_history_unchanged(self):
+        result = self.run_mixed(key=self.key)
+        self.assertEqual(review_lean.adjudicate(NAME, AUDIT, result)["decision"], "human")
+        before = {p: p.read_bytes() for p in self.work.glob("*.json")}
+        for drift in ("interrupted", "completed", "status"):
+            with self.subTest(drift=drift):
+                self.assertEqual(self.run_mixed(drift), result)
+        self.assertEqual(before, {p: p.read_bytes() for p in self.work.glob("*.json")})
+        self.assertEqual(len(self.called), 5)
+        for drift in ("changed", "format", "another error", "final", "exact"):
+            with self.subTest(drift=drift), self.assertRaises(ValueError):
+                self.run_mixed(drift)
+        # The signing path never uses the cross-platform exception.
+        with self.assertRaises(ValueError):
+            self.run_mixed("completed", key=self.key)
+        self.assertEqual(len(self.called), 5)
+
+    def test_change_cannot_authorize_another_attempt(self):
+        self.run_mixed(key=self.key)
+        (self.work / (LABEL + "code.json")).unlink()
+        with self.assertRaises(ValueError):
+            self.run_mixed("completed")
+        self.assertEqual(len(self.called), 5)
+
+    def test_old_failure_requires_an_exact_reproduction_before_backfill(self):
+        self.replies[LABEL + "code"]["reading"] = "bad"
+        with self.assertRaises(ValueError):
+            self.run_review(self.key)
+        path = self.work / (LABEL + "trace.json")
+        path.unlink()
+        with self.assertRaisesRegex(ValueError, "Missing signed stage"):
+            self.run_review()
+        with self.assertRaisesRegex(ValueError, "only a changed"):
+            self.run_review(self.key)
+        self.assertTrue(path.exists())
+        self.assertEqual(len(self.called), 4)
+
+    def test_trace_is_immutable_and_bound_to_the_failed_program(self):
+        self.run_mixed(key=self.key)
+        path = self.work / (LABEL + "trace.json")
+        original = read(path)
+        payload = original["payload"]
+        for change in (
+            {"failure": "different"},
+            {"program": "different"},
+            {"machine": []},
+            {"samples": payload["samples"][:-1]},
+            {"metrics": []},
+            {"samples": [{"output": matrix()}] + payload["samples"][1:]},
+        ):
+            save(path, sign({**payload, **change}, self.key, sessions.ROLE))
+            with self.assertRaises(ValueError):
+                self.run_mixed()
+        save(path, dict(original, payload=dict(payload, metrics=[])))
+        with self.assertRaisesRegex(ValueError, "签名"):
+            self.run_mixed()
+        path.unlink()
+        with self.assertRaisesRegex(ValueError, "Missing"):
+            self.run_mixed()
+        self.assertEqual(len(self.called), 5)
+
 
 class ScreenTests(TestCase):
     def run_screen(self, result, pair=None, tests=None, case=CASE):
@@ -526,6 +619,23 @@ class ScreenTests(TestCase):
                 self.assertEqual(
                     isinstance(caught.exception, runner.ResourceLimit),
                     status in (137, 152),
+                )
+
+    def test_duplicate_or_unrelated_inputs_cannot_justify_interruption(self):
+        resource = {"kind": "resource", "status": 137}
+        sample = {"output": matrix(off=1e-8)}
+        case = (CASE, [matrix(), matrix()], [])
+        numerical = blind_screen.assess(*case, sample, False)
+        interrupted = blind_screen.assess(*case, resource, False)
+        for before, after in (
+            ([sample, sample], [numerical, interrupted]),
+            ([resource], [[]]),
+            ([resource], [numerical]),
+            ([{"output": matrix()}], [interrupted]),
+        ):
+            with self.assertRaises(ValueError):
+                repair.blind_replay.check_rejection(
+                    [case] * len(before), before, after, False, portable=True, label="test"
                 )
 
 
@@ -660,3 +770,52 @@ class TranscriptTests(TestCase):
                 self.assertRaises(ValueError),
             ):
                 blind_history.verify([self.turn])
+
+    def test_compact_header_requires_the_same_verified_workspace(self):
+        def header(cwd, turn, full):
+            prefix = f"<cwd>{cwd}</cwd><shell>zsh</shell>" if full else ""
+            msg = self.message(
+                "user",
+                f"<environment_context>{prefix}"
+                "<current_date>2026-12-31</current_date><timezone>Asia/Shanghai</timezone>"
+                f"<filesystem><workspace_roots><root>{cwd}</root></workspace_roots>"
+                '<permission_profile type="managed"><file_system type="restricted">'
+                '<entry access="read"><special>:root</special></entry></file_system>'
+                "</permission_profile></filesystem></environment_context>",
+            )
+            msg["payload"]["content"][0]["type"] = "input_text"
+            msg["payload"]["internal_chat_message_metadata_passthrough"] = {
+                "turn_id": turn,
+                "content_item_kinds": [blind_history.ENVIRONMENT],
+                "content_item_metadata": [{"provenance": blind_history.HARNESS}],
+            }
+            return msg
+
+        cwd = "/tmp/blind-session-abcdefgh"
+
+        def events(turn, full, root=cwd, context=cwd):
+            block = json.loads(json.dumps(self.events[1:]))
+            block[1]["payload"].update(cwd=context, turn_id=turn)
+            return [block[0], header(root, turn, full), *block[1:]]
+
+        first = [self.events[0]] + events("first", True)
+        second = events("second", False)
+        with patch.object(blind_history, "transcript", return_value=first + second):
+            blind_history.verify([self.turn] * 2)
+        other = "/tmp/blind-session-12345678"
+        for block in (
+            events("first", False),
+            events("second", False, other, other),
+            events("second", False, cwd, other),
+            events("second", False, other, cwd),
+        ):
+            with (
+                patch.object(blind_history, "transcript", return_value=first + block),
+                self.assertRaises(ValueError),
+            ):
+                blind_history.verify([self.turn] * 2)
+        with (
+            patch.object(blind_history, "transcript", return_value=[self.events[0]] + second),
+            self.assertRaises(ValueError),
+        ):
+            blind_history.verify([self.turn])
