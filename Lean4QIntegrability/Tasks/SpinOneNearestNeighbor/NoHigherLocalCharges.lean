@@ -122,6 +122,15 @@ nonrec abbrev tb : Prop :=
 nonrec abbrev tbDNonzero : Prop :=
   Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.tbDNonzero
 
+nonrec abbrev uls : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.uls
+
+nonrec abbrev ulsD : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.ulsD
+
+nonrec abbrev ulsDiagonal : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.ulsDiagonal
+
 nonrec abbrev wkl : Prop :=
   Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.wkl
 

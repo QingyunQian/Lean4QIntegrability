@@ -1,0 +1,37 @@
+{
+  "target": "ThreeLocalConservedQuantityScopeLELocalConservedQuantityHierarchy_periodic",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "b3dfd4308893f301e8fcc06e9d149bf2ac40ea96caf6988bda43e66ffa10072a",
+  "proof_sha256": "b51d3aa6d699110760d0926b35295a163103c0c8d672b28fe53f09bcf67d8aaa",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 1708.36,
+  "boundary": "periodic",
+  "criteria": [
+    "ThreeLocalConservedQuantity",
+    "LocalConservedQuantityHierarchy"
+  ],
+  "domain": {
+    "kind": "universal"
+  },
+  "extra_hypotheses": false,
+  "from": "ThreeLocalConservedQuantity",
+  "hypothesis": null,
+  "kind": "scope_le",
+  "module": "Lean4QIntegrability.Tasks.Relations.ThreeLocalConservedQuantityScopeLELocalConservedQuantityHierarchy",
+  "relation": "ThreeLocalConservedQuantityScopeLELocalConservedQuantityHierarchy",
+  "statement": "Tasks.Relations.ThreeLocalConservedQuantityScopeLELocalConservedQuantityHierarchy.periodic",
+  "to": "LocalConservedQuantityHierarchy",
+  "proof_module": "Lean4QIntegrability.Results.Relations.ThreeLocalConservedQuantityScopeLELocalConservedQuantityHierarchy.Basic",
+  "proof": "Lean4QIntegrability.Results.Relations.ThreeLocalConservedQuantityScopeLELocalConservedQuantityHierarchy.periodic",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

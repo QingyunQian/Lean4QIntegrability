@@ -1,0 +1,12 @@
+id = "ThreeLocalConservedQuantityScopeLERegularTwoParameterRMatrix"
+description = "Every periodic chain family in the scope of ThreeLocalConservedQuantity lies in the scope of RegularTwoParameterRMatrix."
+
+[relation]
+kind = "scope_le"
+from = "ThreeLocalConservedQuantity"
+to = "RegularTwoParameterRMatrix"
+extra_hypotheses = false
+
+[relation.domain]
+kind = "universal"
+boundaries = ["periodic"]
