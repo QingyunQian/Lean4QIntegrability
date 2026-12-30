@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "stage": "reference",
+    "prompt_sha256": "c7c63116758f35b9dda3931a4569f3b85173ae7b23ddaf8b3a3162de79c3cdaa",
+    "model": "gpt-6.2-astra",
+    "session": "01a2c68c-2391-7a50-b936-9bb66cafda0f",
+    "answer": {
+      "reference": "fun (p : Parameters) => 0 < p.c ∧ 0 < p.s ∧ p.c ^ 2 - p.s ^ 2 = 1",
+      "sizes": null,
+      "rationale": "The row requires membership in Θ, so c and s must be positive and satisfy c² − s² = 1. Strict positivity of s excludes t = 0. The row places no restriction on chain length."
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEA3IxIou+WpwG033pgnI0FKoio4bi2eAmbTll\nxMB35q2fFYJ4BZjPO9C0IqyK+ZxSLfpmXenhNbvmOpO0zhhWoO\n-----END SSH SIGNATURE-----\n"
+}

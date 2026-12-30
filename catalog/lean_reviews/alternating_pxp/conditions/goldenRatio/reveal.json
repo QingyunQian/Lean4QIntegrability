@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "7c89c9a56b4f028144c906a8a0bbeb000f5cdc3047724f0fe7b1e3b72ec7933a",
+    "prompt_sha256": "d6d7a33b0ba797be7059ca1611d57dbd667032fcefc0906a88367da1a0906f64",
+    "model": "gpt-6.2-astra",
+    "session": "01a2c68c-2391-7822-bd3e-4e6419c999eb",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "Parameters.valid and AlternatingPXP.goldenRatio",
+          "evidence": "Parameters.valid encodes exactly membership in Θ, and goldenRatio tests the row’s remaining condition s² = c."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "goldenRatio row and registered_sizes",
+          "evidence": "The row admits every model chain length, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "unclear",
+          "location": "Lean notes on Conditions.lean",
+          "evidence": "The supplied definition confirms that goldenRatio tests s² = c. The supplied declarations do not establish the definitions of all and nonGolden or verify that the file proves the partition and gives both witnesses."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBuyyTB7amQV5DbxCIXLA2+sEcmdawLr4ynAB\nHi9svSlWW7KA2VcEmm3KNxo2ObHJZw16G6Nn8r1QvpX27bA+MP\n-----END SSH SIGNATURE-----\n"
+}
