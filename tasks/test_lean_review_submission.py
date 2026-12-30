@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from lean_review import checks, crosswalk, discrepancy, pipeline, registry
+from lean_review import checks, crosswalk, discrepancy, physical, pipeline, registry, separation
 from lean_review.packet import HERE, TARGETS
 from lean_review.targets.spin_half import hooks as spin_half
 from lean_review.targets.spin_half.probes import number, prediction
@@ -235,10 +235,15 @@ class SharedPromptTests(unittest.TestCase):
                     self.assertFalse(hasattr(table, prompt), f"{name}/{boundary}: {prompt}")
                 material = {}
                 spin_half.reveal(name, material, boundary)
-                size = ("six, seven or eight" if getattr(table, "BASIS", None) == "blockade"
-                        else "at most three")
-                self.assertIn(size + " sites", material["probe_protocol"])
-                self.assertIn("[real part, imaginary part]", material["probe_protocol"])
+                if separation.enabled(name):
+                    sizes = ", ".join(map(str, physical.probe_sizes(name, boundary)))
+                    self.assertIn("n among " + sizes, material["probe_protocol"])
+                    self.assertIn(separation.PROTOCOL, material["probe_protocol"])
+                else:
+                    size = ("six, seven or eight" if getattr(table, "BASIS", None) == "blockade"
+                            else "at most three")
+                    self.assertIn(size + " sites", material["probe_protocol"])
+                    self.assertIn("[real part, imaginary part]", material["probe_protocol"])
                 self.assertIn("for every term its sign reversed", material["proposed_controls"])
 
     def test_no_target_writes_what_a_reviewer_reads(self):

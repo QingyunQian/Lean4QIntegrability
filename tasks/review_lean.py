@@ -53,7 +53,7 @@ from model_review.packet import digest
 from model_review.signatures import authenticated
 from model_review.storage import read
 
-FORMAT = "lean-review-v10"
+FORMAT = "lean-review-v11"
 # Tools that only the receipts of subdomain predicates run. They bind these themselves.
 CONDITION_TOOLS = ("conditions.py", "condition-reference.md", "condition-reveal.md")
 # The exit status of a run that stopped for the author of a check file. 0 is a pass,
@@ -492,8 +492,9 @@ def replay_archived(name, selection, work, key, base, seen, published):
         f"{name}/{selection}: the report on file is listed in the archive table "
         "tasks/lean_review_versions.py and is replayed with the tools of its "
         "commit, so a run does not write it again. `replay` verifies it. To issue "
-        "a report with the current tools, remove its row from the archive table, "
-        "and its human.json if a person approved it, and run again",
+        "a report with the current tools, use a fresh --work directory. For an "
+        "individual archive entry you can also remove its row and human.json "
+        "before reissuing it. Keep shared release entries in place",
     )
     return replay_pilot(ROOT, name, selection, work, base, seen, published)
 

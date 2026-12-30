@@ -41,6 +41,7 @@ private partial def graph (env : Environment) (todo : List Name)
     | _ => pure ""
   let row := Json.mkObj [("name", toJson n.toString), ("module", toJson mod.toString),
     ("type", toJson (← display ci.type)), ("body", toJson val),
+    ("proof", toJson (← isProp ci.type)),
     ("fields", toJson (fields.map (fun f => (n ++ f).toString)))]
   graph env (rest ++ deps) (seen.insert n) (rows.push row)
 

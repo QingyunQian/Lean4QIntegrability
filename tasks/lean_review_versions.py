@@ -8,11 +8,14 @@ with the tools of that commit.
 import inspect
 import io
 import json
+import re
 import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
+import tomllib
+from dataclasses import dataclass
 from pathlib import Path
 
 from model_review.evaluate import require
@@ -93,26 +96,102 @@ ARCHIVES.update({
 })
 PER_OBJECT_POLICIES = set(BASIS_REVIEW_POLICIES.values()) | set(FULL_CHAIN_POLICIES.values())
 
+# From lean-review-v10 and lean-condition-v3 on, the signed bindings know
+# which system they use. At a change of format, register the last published
+# commit containing both those reports and their tools.
+PHYSICAL_CHAIN_COMMIT = "4247d8868ddfdda22a0fe7f7c50b9227c243e24a"
+RELEASES = {
+    "lean-review-v10": PHYSICAL_CHAIN_COMMIT,
+    "lean-condition-v3": PHYSICAL_CHAIN_COMMIT,
+}
+
+
+@dataclass(frozen=True)
+class ReleasedPolicy:
+    version: str
+    rules: dict
+
+
+def archive_for(name, selection, report):
+    """Select a candidate. Only the live, authenticated report can be replayed."""
+    from lean_review.pipeline import fingerprint
+
+    rules = report["policy"]
+    old = ARCHIVES.get(fingerprint(rules))
+    if old and (name, selection) in old[1]:
+        return rules
+    version = report.get("format")
+    if version in RELEASES:
+        return ReleasedPolicy(version, rules)
+    return None
+
+
+def release_commit(root, name, selection, work, candidate):
+    """A format is only a lookup key. The signed report itself must be published.
+
+    A report in a scratch directory, even if signed by a trusted reviewer, cannot
+    select a different revision or pass as another object of the same release.
+    The child still recomputes the *complete* policy from the archived tree.
+    """
+    from catalog_paths import system_type
+    from lean_review.packet import TARGETS, WORK, mapping
+    from lean_review.pipeline import fingerprint
+
+    commit = RELEASES.get(candidate.version)
+    require(
+        isinstance(commit, str) and re.fullmatch("[0-9a-f]{40}", commit),
+        "An archived release needs a pinned commit",
+    )
+
+    def blob(path):
+        found = subprocess.run(
+            ["git", "cat-file", "blob", f"{commit}:{path}"], cwd=root, capture_output=True
+        )
+        require(found.returncode == 0, f"Not published at the archived release: {path}")
+        return found.stdout
+
+    relative = Path(name) / selection / "report.json"
+    envelope = read(work / relative)
+    data = authenticated(envelope, "lean-review")
+    require(
+        data["format"] == candidate.version and data["policy"] == candidate.rules
+        and fingerprint(envelope) == fingerprint(json.loads(blob(Path(WORK) / relative))),
+        f"{name}/{selection}: signed report differs from the published release",
+    )
+    path = f"catalog/{TARGETS[name]}/{name}.toml"
+    original = system_type(tomllib.loads(blob(path).decode()), path)
+    require(
+        original == system_type(mapping(name), name),
+        f"{name}: system changed since the archived release",
+    )
+    return commit
+
 
 def predates_subdomain_reviews(rules):
     from lean_review.pipeline import fingerprint
 
-    return rules is not None and fingerprint(rules) not in PER_OBJECT_POLICIES
+    return (
+        rules is not None and not isinstance(rules, ReleasedPolicy)
+        and fingerprint(rules) not in PER_OBJECT_POLICIES
+    )
 
 
 def published_pilot(name, boundary, work):
+    path = work / name / boundary / "report.json"
+    old = any((name, boundary) in targets for _, targets in ARCHIVES.values())
+    if not path.exists() or not (old or RELEASES):
+        return None
+    envelope = read(path)
+    if not old and envelope.get("payload", {}).get("format") not in RELEASES:
+        return None
+    return archive_for(name, boundary, authenticated(envelope, "lean-review"))
+
+
+def verify_policy(expected, restored):
+    """The child compares the complete manifest, including object-specific files."""
     from lean_review.pipeline import fingerprint
 
-    path = work / name / boundary / "report.json"
-    if not path.exists() or not any(
-        (name, boundary) in targets for _, targets in ARCHIVES.values()
-    ):
-        return None
-    rules = authenticated(read(path), "lean-review")["policy"]
-    archive = ARCHIVES.get(fingerprint(rules))
-    if archive and (name, boundary) in archive[1]:
-        return rules
-    return None
+    require(fingerprint(restored) == expected, "Archived verifier differs from the signed policy")
 
 
 def check_target_files(root, name, selection, signed):
@@ -152,16 +231,21 @@ def replay_pilot(root, name, boundary, work, base, seen, policy, approval_sha=No
     from lean_review.packet import mapping
     from lean_review.pipeline import fingerprint
 
+    version = None
+    if isinstance(policy, ReleasedPolicy):
+        commit = release_commit(root, name, boundary, work, policy)
+        version, policy = policy.version, policy.rules
+    else:
+        expected = fingerprint(policy)
+        require(expected in ARCHIVES, "Unknown archived Lean policy")
+        commit, targets = ARCHIVES[expected]
+        require((name, boundary) in targets, "Target outside archived Lean policy")
+        # Old untyped reports can only cover ordinary chains.
+        require(
+            system_type(mapping(name), name) == "ChainFamily",
+            f"{name}: archived review is only valid for ChainFamily",
+        )
     expected = fingerprint(policy)
-    require(expected in ARCHIVES, "Unknown archived Lean policy")
-    commit, targets = ARCHIVES[expected]
-    require((name, boundary) in targets, "Target outside archived Lean policy")
-    # Archived reviewers predate the system field. Do not let a change of
-    # family acquire the old declaration's approval, even for a subdomain.
-    require(
-        system_type(mapping(name), name) == "ChainFamily",
-        f"{name}: archived review is only valid for ChainFamily",
-    )
     upstream(name)
     with tempfile.TemporaryDirectory(prefix="lean-review-v4-") as tmp:
         tree = Path(tmp)
@@ -182,7 +266,7 @@ def replay_pilot(root, name, boundary, work, base, seen, policy, approval_sha=No
         # the archived command line still imports them. They come from the same commit.
         # So does this table: the one of today lists the report, and the archived
         # command line would hand it on to an archive once more.
-        if expected in PER_OBJECT_POLICIES:
+        if version is not None or expected in PER_OBJECT_POLICIES:
             check_target_files(root, name, boundary, policy)
             # Restore the complete historical reviewer, including target discovery.
             # A subdomain manifest lists the check file but not its enclosing model tables.
@@ -219,6 +303,7 @@ def replay_pilot(root, name, boundary, work, base, seen, policy, approval_sha=No
             expected,
             str(output),
             approval_sha,
+            version,
         ]
         try:
             subprocess.run(
@@ -260,14 +345,15 @@ def drive(request):
     from lean_review.pipeline import fingerprint
     from review_lean import policy, review_target
 
-    name, boundary, work, base, previous, expected, output, approval_sha = request
+    name, boundary, work, base, previous, expected, output, approval_sha, version = request
+    require(expected in ARCHIVES or version in RELEASES, "Unknown archived Lean policy")
     seen = set(previous)
     if boundary.startswith("conditions/"):
         from lean_review import conditions
 
         key = boundary.split("/")[1]
         rules = conditions.policy(name, key)
-        require(fingerprint(rules) == expected, "Archived verifier differs from the signed policy")
+        verify_policy(expected, rules)
         if approval_sha is not None:
             decision = conditions.awaiting(name, key, Path(work), approval_sha)
         else:
@@ -279,10 +365,7 @@ def drive(request):
     shared = "rules" in inspect.signature(review_target).parameters
     scope = [name, boundary][: len(inspect.signature(policy).parameters)]
     rules = policy(*scope)
-    require(
-        fingerprint(rules) == expected and expected in ARCHIVES,
-        "Archived verifier differs from the signed policy",
-    )
+    verify_policy(expected, rules)
     if approval_sha is not None:
         from types import SimpleNamespace
         from review_lean import awaiting

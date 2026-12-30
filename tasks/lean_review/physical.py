@@ -10,18 +10,20 @@ from itertools import product
 from model_review.evaluate import require
 from model_review.storage import read
 
-from . import packet, registry
+from . import packet, registry, separation
 
 BLOCKADE_SIZES = (6, 7, 8)
 
 
 def blockade(name, boundary):
     """Only the supported physical basis may use the constrained protocol."""
-    basis = getattr(registry.settings(name), "BASIS", None)
-    require(
-        getattr(registry.settings(name, boundary), "BASIS", None) == basis,
-        f"{name}: BASIS must be shared by all boundaries",
-    )
+    shared, local = registry.settings(name), registry.settings(name, boundary)
+    for field in ("BASIS", "PROBE_MODE", "PROOF_FIELDS"):
+        require(
+            getattr(local, field, None) == getattr(shared, field, None),
+            f"{name}: {field} must be shared by all boundaries",
+        )
+    basis = getattr(shared, "BASIS", None)
     if packet.mapping(name)["system"] == "ChainFamily":
         require(basis is None, f"{name}: a full chain cannot register a physical BASIS")
         return False
@@ -32,9 +34,30 @@ def blockade(name, boundary):
     return True
 
 
+def signed_cases(name):
+    path = packet.ROOT / "catalog/reviews" / (name + ".json")
+    return read(path)["payload"]["audit"]["cases"]
+
+
+def reviewed_sizes(cases, boundary):
+    """A nonintegral probe uses one of the sizes of the signed upstream evidence."""
+    sizes = set()
+    for case in cases:
+        req = case["input"]
+        if req["boundary"] == boundary:
+            check_size(req["n"])
+            sizes.add(req["n"])
+    require(sizes, "No signed upstream probe sizes")
+    return tuple(sorted(sizes))
+
+
 def probe_sizes(name, boundary):
     """Keep enumeration bounded. Lean also proves that each probe size is allowed."""
-    return BLOCKADE_SIZES if blockade(name, boundary) else (1, 2, 3)
+    if not blockade(name, boundary):
+        return (1, 2, 3)
+    if separation.enabled(name):
+        return reviewed_sizes(signed_cases(name), boundary)
+    return BLOCKADE_SIZES
 
 
 def legal(label):
@@ -66,8 +89,7 @@ def entries(name, boundary, cases=None):
     requested. A replay also checks the positions against its frozen evidence.
     """
     if cases is None:
-        path = packet.ROOT / "catalog/reviews" / (name + ".json")
-        cases = read(path)["payload"]["audit"]["cases"]
+        cases = signed_cases(name)
     positions = {}
     for case in cases:
         req = case["input"]

@@ -7,7 +7,7 @@ from model_review.evaluate import require
 from review_catalogs import definitions, units
 from status import CODE, settings
 
-from . import packet, physical, registry
+from . import packet, physical, registry, separation
 from .packet import ALLOWED, ROOT, TARGETS, WORK, declaration, lean, mapping
 
 # The definitions of a model's check file that state the frozen reference: the field of
@@ -386,7 +386,14 @@ def exact_cases(name, cases, boundary="periodic", entry="periodic"):
         require(integer(n) and n > 0, "Invalid chain size")
         if not all(map(integer_parameter, values)):
             continue
-        pars = settings.parameters(req)
+        if separation.enabled(name):
+            # A signed exact integer row still requires an exact equality, even
+            # if the independent mutation probes use separating predicates.
+            require(all(map(integer, values)), "Expected real scalar parameters")
+            point = {key: [value, 1] for key, value in p.items()}
+            pars = separation.parameters(name, {**req, "parameters": point})
+        else:
+            pars = settings.parameters(req)
         column = select[0] if len(select) == 1 else None
         if not select:
             cells = [
@@ -475,6 +482,11 @@ def base_checks(name, reference, cases, boundary="periodic"):
         source += f"example : {entry} = {checked} := rfl\n"
         if physical.blockade(name, boundary):
             positions = physical.entries(name, boundary, cases)
+            if separation.enabled(name):
+                require(
+                    physical.reviewed_sizes(cases, boundary) == physical.probe_sizes(name, boundary),
+                    "Probe sizes differ from the frozen upstream evidence",
+                )
             require(
                 positions == physical.entries(name, boundary),
                 "The sampled entries differ from the frozen upstream evidence",

@@ -19,10 +19,11 @@ from model_review.packet import digest
 from model_review.signatures import authenticated, canonical
 from model_review.storage import read, save
 
-from . import physical, registry, sessions
+from . import physical, registry, separation, sessions
 from .checks import basis_label, prove, site_basis
 from .controls import each, patches
 from .discrepancy import REFUTED, finding, settle
+from .evidence import matrices
 from .packet import ROOT
 
 # What a reviewer gives for each proposed mutation of a model.
@@ -30,6 +31,8 @@ FIELDS = ("change", "input", "row", "column", "original", "mutated", "reason")
 ENTRY = ("input", "row", "column")
 # What an entry of the proof plan can restate: the mutated value, and the entry.
 RESTATED = ("variant", "mutated", *ENTRY)
+PREDICATE = "proved_predicate"
+UNPROVED = "unproved_predicate"
 # caught: the kernel proved the proposal's own numbers. restated: it proved the
 # author's. named: the mutation is caught by proofs of its own and not at an entry.
 # differs: the registered declaration was not shown to have the specified value.
@@ -53,6 +56,11 @@ def number(value):
     return None
 
 
+def prediction(value):
+    """A predicate has already been validated against its opposite."""
+    return value if isinstance(value, dict) else number(value)
+
+
 def entry_fault(name, found, boundary):
     """Why an object names no matrix entry on this boundary, or None when it names one.
 
@@ -65,6 +73,8 @@ def entry_fault(name, found, boundary):
     n = request["n"]
     sizes = physical.probe_sizes(name, boundary)
     if type(n) is not int or n not in sizes:
+        if separation.enabled(name):
+            return f"n must be among the signed probe sizes {sizes}"
         return f"n is an integer from {min(sizes)} to {max(sizes)}"
     if request["boundary"] != boundary:
         return f"the input is on the boundary {boundary} under review"
@@ -80,8 +90,7 @@ def entry_fault(name, found, boundary):
 def validate(name, boundary, mutations):
     """Require every proposed mutation of a model in the form the audit is asked for.
 
-    The parameters have to be exact: the target renders them as a Lean term, which
-    rejects a value outside its integer fragment.
+    Parameters must render as exact Lean terms in the selected probe protocol.
     """
     require(
         isinstance(mutations, list) and mutations, "The audit proposes no mutations"
@@ -100,13 +109,16 @@ def validate(name, boundary, mutations):
             )
         fault = entry_fault(name, row, boundary)
         require(fault is None, label + str(fault))
-        for key in ("original", "mutated"):
-            require(
-                number(row[key]) is not None,
-                label + f"{key} is an integer or [real part, imaginary part] of integers",
-            )
+        if separation.enabled(name):
+            separation.pair(row["original"], row["mutated"])
+        else:
+            for key in ("original", "mutated"):
+                require(
+                    number(row[key]) is not None,
+                    label + f"{key} is an integer or [real part, imaginary part] of integers",
+                )
         try:
-            source(name, row["input"], row["row"], row["column"], 0)
+            source(name, row["input"], row["row"], row["column"], row["original"])
         except (ValueError, KeyError, TypeError) as error:
             raise ValueError(label + f"the input is not exact: {error}") from error
     marks = [fingerprint(row) for row in mutations]
@@ -133,10 +145,13 @@ def assignment(name, value, boundary, label):
         label + "an assignment is the name of a mutation, or an object with variant "
         "and mutated that may also give input, row and column",
     )
-    require(
-        number(value["mutated"]) is not None,
-        label + "mutated is an integer or [real part, imaginary part] of integers",
-    )
+    if separation.enabled(name):
+        separation.validate(value["mutated"])
+    else:
+        require(
+            number(value["mutated"]) is not None,
+            label + "mutated is an integer or [real part, imaginary part] of integers",
+        )
     given = [key for key in ENTRY if key in value]
     require(
         not given or len(given) == len(ENTRY),
@@ -172,6 +187,23 @@ def specified(name, boundary, natural, blind, aliases, where, registered=None):
     value, and the kernel proves that the registered declaration has it, or that it
     has the value read by the reviewer instead.
     """
+    if separation.enabled(name):
+        req, row, col = (where[k] for k in ENTRY)
+        try:
+            source = registry.hooks(name).entry_source(name, req, row, col, registered)
+            axioms = prove(name, source, boundary=boundary)
+        except ValueError:
+            return {"outcome": UNPROVED, "reason": "Missing proof of the original predicate."}
+        screen, rounded = separation.screen_input(req)
+        observed = matrices(natural, blind, aliases, boundary=boundary, extra=screen)[0]
+        if observed["difference"] is not None or not all(
+            separation.compatible(output, row, col, registered) for output in observed["outputs"]
+        ):
+            return {"outcome": UNPROVED, "reason": "The numerical screen disagrees."}
+        return {
+            "outcome": PREDICATE, "specified": registered, "axioms": axioms,
+            "screen": {"input": screen, "rounded_fields": rounded},
+        }
     return settle(
         name, boundary, natural, blind, aliases, {"discrepancy": {**where, "registered": registered}},
         mutation_baseline=True,
@@ -216,9 +248,12 @@ def settle_all(name, boundary, natural, blind, aliases, mutations, plan):
         proposal = row["proposal"]
         row["own"] = fingerprint([place(proposal), proposal["original"]])
         asked[row["own"]] = (place(proposal), proposal["original"])
-        if "input" in row["plan"]:
-            row["moved"] = fingerprint([place(row["plan"]), None])
-            asked[row["moved"]] = (place(row["plan"]), None)
+        plan_entry = row["plan"]
+        if "input" in plan_entry or (separation.enabled(name) and "mutated" in plan_entry):
+            where = place(plan_entry if "input" in plan_entry else proposal)
+            expected = separation.opposite(plan_entry["mutated"]) if separation.enabled(name) else None
+            row["moved"] = fingerprint([where, expected])
+            asked[row["moved"]] = (where, expected)
     baselines = each(
         list(asked),
         lambda key: specified(name, boundary, natural, blind, aliases, *asked[key]),
@@ -257,8 +292,8 @@ def settle_all(name, boundary, natural, blind, aliases, mutations, plan):
             continue
         exact = (
             where == place(proposal)
-            and claimed == number(proposal["mutated"])
-            and value == number(proposal["original"])
+            and claimed == prediction(proposal["mutated"])
+            and value == prediction(proposal["original"])
         )
         row.update(
             outcome=CAUGHT if exact else RESTATEMENT,
@@ -269,10 +304,15 @@ def settle_all(name, boundary, natural, blind, aliases, mutations, plan):
             baseline_axioms=baselines[moved or own]["axioms"],
             axioms=axioms,
         )
+        if "screen" in baselines[moved or own]:
+            row["screen"] = baselines[moved or own]["screen"]
         if not exact:
             # Both sets of numbers are kept: those of the reviewer and those of the author.
             row["proposed"] = {k: proposal[k] for k in (*ENTRY, "original", "mutated")}
             row["proposed"]["specified"] = baselines[own]["specified"]
+            if "screen" in baselines[own]:
+                row["proposed"]["screen"] = baselines[own]["screen"]
+                row["proposed"]["baseline_axioms"] = baselines[own]["axioms"]
             row["restated"] = restates
     return rows
 
@@ -285,7 +325,10 @@ def claim(row, baselines):
     """
     proposal, plan_entry = row["proposal"], row["plan"]
     own = baselines[row["own"]]
-    if own["outcome"] != REFUTED:
+    if own["outcome"] == UNPROVED:
+        row.update(outcome=UNSETTLED, reason=own["reason"])
+        return
+    if own["outcome"] not in (REFUTED, PREDICATE):
         # The registered declaration itself was not shown to have the specified value.
         row.update(outcome=DIFFERS, variant=plan_entry["variant"], baseline=own)
         return
@@ -293,15 +336,16 @@ def claim(row, baselines):
     restates = "mutated" in plan_entry
     if "moved" in row:
         moved = baselines[row["moved"]]
-        if moved["outcome"] != REFUTED:
+        if moved["outcome"] not in (REFUTED, PREDICATE):
             row.update(
                 outcome=UNSETTLED,
                 reason="At the entry that the plan restates, the registered declaration "
                 "was not shown to have the specified value. " + moved.get("reason", ""),
             )
             return
-        where, value = place(plan_entry), moved["specified"]
-    elif not restates and number(proposal["original"]) != value:
+        where = place(plan_entry) if "input" in plan_entry else where
+        value = moved["specified"]
+    elif not restates and prediction(proposal["original"]) != value:
         row.update(
             outcome=UNSETTLED,
             reason=f"The specification gives {value} at this entry and the proposal "
@@ -309,7 +353,7 @@ def claim(row, baselines):
             "the value of the patched declaration.",
         )
         return
-    claimed = number(plan_entry["mutated"] if restates else proposal["mutated"])
+    claimed = prediction(plan_entry["mutated"] if restates else proposal["mutated"])
     if claimed == value:
         row.update(
             outcome=UNSETTLED,

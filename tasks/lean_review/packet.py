@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 import tempfile
+from functools import lru_cache
 from pathlib import Path
 
 import tomllib
@@ -14,7 +15,7 @@ from model_review.packet import digest
 from review_catalogs import catalog_binding
 from status import CODE, ROOT, RULE, SUBDOMAIN, sections, table_cells, visible_lines
 
-from . import registry
+from . import registry, separation
 
 HERE = registry.HERE
 # Where the signed stages and reports of every review lie, unless a run names another place.
@@ -121,8 +122,62 @@ def variant_sources(name, variant, boundary="periodic"):
     return registry.hooks(name).variant_sources(name, variant, boundary)
 
 
+@lru_cache(maxsize=256)
+def dependency_paths(exe, search, text):
+    """Cache only the import list for identical input in the same Lean environment."""
+    env = dict(os.environ, LEAN_PATH=search)
+    return command([exe, "--deps", "--stdin"], env=env, source=text).splitlines()
+
+
+def affected_sources(exe, search, library, source, replacements):
+    """Recompile imported project modules that depend on the changed definitions.
+
+    A check can import auxiliary lemmas in addition to the registered module.
+    A compiled lemma about the original definition cannot be used as a proof
+    about its replacement. Let Lean read the imports, including public imports,
+    and rebuild the affected part of that graph in dependency order.
+    """
+    library = library.resolve()
+    rebuilt, visited, active = {}, set(), set()
+
+    def dependencies(text):
+        for line in dependency_paths(exe, search, text):
+            path = Path(line)
+            if path.is_relative_to(library):
+                stem = path.relative_to(library).with_suffix("")
+                if stem.parts[0] == "Lean4QIntegrability":
+                    yield ".".join(stem.parts)
+
+    def visit(module):
+        require(module not in active, f"Import cycle in review sources at {module}")
+        if module in visited:
+            return
+        active.add(module)
+        if module in replacements:
+            text = replacements[module]
+        else:
+            # Read the live source even when the build directory is a symlink.
+            path = ROOT / module_file(module)
+            require(path.is_file(), f"Missing review dependency source: {path}")
+            text = path.read_text()
+        imports = list(dependencies(text))
+        for dependency in imports:
+            visit(dependency)
+        if module in replacements or any(dep in rebuilt for dep in imports):
+            rebuilt[module] = text
+        visited.add(module)
+        active.remove(module)
+
+    for module in replacements:
+        visit(module)
+    for module in dependencies(source):
+        visit(module)
+    return rebuilt
+
+
 def lean(name, body, *, variant="original", boundary="periodic"):
     spec = mapping(name)
+    check = f"import {spec['module']}\n" + body
     with tempfile.TemporaryDirectory(prefix="lean-review-") as tmp:
         folder = Path(tmp)
         prefix = command(["lake", "env", "lean", "--print-prefix"]).strip()
@@ -136,6 +191,7 @@ def lean(name, body, *, variant="original", boundary="periodic"):
             # Lean selects a search root for the whole top-level namespace.
             # Link unaffected artifacts; every output of a rebuilt module stays private.
             library = ROOT / ".lake/build/lib/lean"
+            replacements = affected_sources(exe, os.pathsep.join(paths), library, check, replacements)
             replaced = {module_file(mod).with_suffix("") for mod in replacements}
             for artifact in (library / "Lean4QIntegrability").rglob("*"):
                 rel = artifact.relative_to(library)
@@ -158,7 +214,7 @@ def lean(name, body, *, variant="original", boundary="periodic"):
             [exe, "-DwarningAsError=true", "--stdin"],
             cwd=folder,
             env=env,
-            source=f"import {spec['module']}\n" + body,
+            source=check,
         )
 
 
@@ -282,6 +338,18 @@ def anonymous(name, graph, aliases=None):
             r for r in rows if r["name"] == PREFIX + spec["id"] + ".Parameters"
         )
         projections = {n.rsplit(".", 1)[1]: aliases[n] for n in record["fields"]}
+        if separation.enabled(name):
+            # Keep all declarations and domain hypotheses in the blind material.
+            # Only a field whose projection Lean proves proof-valued can be
+            # absent from the JSON data. A Boolean is a data field.
+            proofs = {r["name"] for r in rows if r.get("proof")}
+            premises = {n.rsplit(".", 1)[1] for n in record["fields"] if n in proofs}
+            require(
+                premises == set(getattr(registry.settings(name), "PROOF_FIELDS", ())),
+                f"{name}: PROOF_FIELDS differs from the proof fields found by Lean",
+            )
+            for field in premises:
+                projections.pop(field)
         fields = registry.settings(name).FIELDS
         require(
             set(fields.values()) == set(projections),

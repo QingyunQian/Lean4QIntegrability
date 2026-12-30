@@ -16,15 +16,22 @@ import lean_review_versions
 import replay_changed_reviews as replay
 import trusted_keys
 from awaiting import Stale, Unsigned, handed_back
-from lean_review import conditions, registry
+from lean_review import conditions, packet, registry
 from lean_review.packet import REVIEW_BOUNDARIES, ROOT, TARGETS
 from lean_review.pipeline import fingerprint
 from lean_review_versions import (
     ARCHIVES,
+    RELEASES,
+    archive_for,
+    predates_subdomain_reviews,
+    published_pilot,
+    release_commit,
+    verify_policy,
     check_target_files,
     frozen_impact,
     replay_pilot,
 )
+from model_review.signatures import sign
 from model_review.storage import read
 from review_lean import issue_command, policy, registrations
 from test_lean_review_boundaries import load
@@ -39,6 +46,7 @@ class PolicyTests(unittest.TestCase):
         self.assertIn("tasks/lean_review/pipeline.py", shared)
         self.assertIn("tasks/catalog_paths.py", shared)
         self.assertIn("tasks/lean_review/physical.py", shared)
+        self.assertIn("tasks/lean_review/separation.py", shared)
         self.assertIn("tasks/lean_review/audit.md", shared)
         # The reports of one target, or of one family, share files below `targets/`.
         # What each may bind there is checked report by report.
@@ -165,10 +173,11 @@ class ArchivedReplayTests(unittest.TestCase):
                     if path is None:
                         continue
                     current = fingerprint(policy(name, boundary))
-                    signed = fingerprint(read(path)["payload"]["policy"])
+                    report = read(path)["payload"]
+                    signed = fingerprint(report["policy"])
                     if signed != current:
-                        self.assertIn(signed, ARCHIVES, f"{name}/{boundary}: unknown rules")
-                        self.assertIn((name, boundary), ARCHIVES[signed][1])
+                        self.assertIsNotNone(archive_for(name, boundary, report),
+                                             f"{name}/{boundary}: unknown rules")
 
     def test_subdomain_receipts_remain_in_full_replay_after_a_boundary_is_archived(self):
         work = ROOT / replay.REPORTS
@@ -182,10 +191,10 @@ class ArchivedReplayTests(unittest.TestCase):
                     report = read(path)["payload"]
                     signed = fingerprint(report["policy"])
                     if signed != fingerprint(conditions.policy(name, key)):
-                        self.assertIn((name, selection), ARCHIVES[signed][1])
+                        self.assertIsNotNone(archive_for(name, selection, report))
                         boundary = next(iter(REVIEW_BOUNDARIES[name]))
                         path = self.report_path(name, boundary=boundary)
-                        rules = read(path)["payload"]["policy"] if path else None
+                        rules = archive_for(name, boundary, read(path)["payload"]) if path else None
                         with patch("review_lean.published_pilot", return_value=rules):
                             self.assertIn((name, None, key), registrations(work))
                     check_target_files(ROOT, name, selection, report["policy"])
@@ -212,7 +221,10 @@ class ArchivedReplayTests(unittest.TestCase):
         rules = {"tasks/lean_review/checks.py": "old rules"}
         with TemporaryDirectory() as tmp:
             output = Path(tmp) / "driver.json"
-            request = ["demo", "conditions/all", tmp, None, [], fingerprint(rules), str(output), None]
+            request = [
+                "demo", "conditions/all", tmp, None, [], fingerprint(rules),
+                str(output), None, "lean-condition-v3",
+            ]
             with (
                 patch.object(conditions, "policy", return_value=rules),
                 patch.object(conditions, "review", side_effect=refusal),
@@ -277,6 +289,93 @@ class ArchivedReplayTests(unittest.TestCase):
         self.assertEqual(frozen_impact(signed, live), signed)
         with self.assertRaisesRegex(ValueError, "Definition modules differ"):
             frozen_impact(signed, {**live, "definition_modules": []})
+
+
+class PublishedReleaseTests(unittest.TestCase):
+    """One trusted commit, two report formats, three independent objects."""
+
+    def setUp(self):
+        tmp = Path(self.enterContext(TemporaryDirectory()))
+        self.root = tmp / "repo"
+        self.root.mkdir()
+        self.key = tmp / "runner"
+        subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", self.key], check=True)
+        public = self.key.with_suffix(".pub").read_text().strip()
+        self.enterContext(patch.dict(os.environ, LEAN_REVIEW_PUBLIC_KEY=public))
+        self.enterContext(patch.object(packet, "ROOT", self.root))
+        self.enterContext(patch.dict(packet.TARGETS, {"demo": "models", "test": "criteria"}))
+        self.work = self.root / packet.WORK
+        self.entries = [("demo", "periodic"), ("demo", "conditions/active"), ("test", "periodic")]
+        for name, selection in self.entries:
+            mapping = self.root / "catalog" / packet.TARGETS[name] / (name + ".toml")
+            mapping.parent.mkdir(exist_ok=True, parents=True)
+            mapping.write_text('system = "PhysicalChainFamily"\n')
+            folder = self.work / name / selection
+            folder.mkdir(parents=True)
+            version = "condition" if selection.startswith("conditions/") else "boundary"
+            data = {"format": version, "target": name, "policy": {"tools": selection + name}}
+            (folder / "report.json").write_text(json.dumps(sign(data, self.key, "lean-review")))
+
+        def git(*args):
+            return subprocess.check_output(["git", *args], cwd=self.root, text=True).strip()
+
+        git("init", "-q")
+        git("add", "catalog")
+        git("-c", "user.name=Fixture", "-c", "user.email=test@example.org",
+            "commit", "--no-gpg-sign", "-qm", "Published")
+        self.commit = git("rev-parse", "HEAD")
+        self.enterContext(patch.dict(RELEASES, dict.fromkeys(("boundary", "condition"), self.commit)))
+
+    def release(self, name, selection):
+        selected = published_pilot(name, selection, self.work)
+        self.assertFalse(predates_subdomain_reviews(selected))
+        return release_commit(self.root, name, selection, self.work, selected)
+
+    def test_each_object_requires_its_own_published_report(self):
+        for entry in self.entries:
+            self.assertEqual(self.release(*entry), self.commit)
+        # Even a signed copy of a report at the right revision is not evidence
+        # for the other target, or for a boundary added after that revision.
+        original = self.work / "demo/periodic/report.json"
+        other = self.work / "test/periodic/report.json"
+        other.write_bytes(original.read_bytes())
+        with self.assertRaisesRegex(ValueError, "differs from the published release"):
+            self.release("test", "periodic")
+        new = self.work / "demo/openFree/report.json"
+        new.parent.mkdir()
+        new.write_bytes(original.read_bytes())
+        with self.assertRaisesRegex(ValueError, "Not published"):
+            self.release("demo", "openFree")
+
+    def test_live_mapping_must_keep_the_published_system(self):
+        for name, selection in self.entries:
+            (self.root / "catalog" / packet.TARGETS[name] / (name + ".toml")).write_text("")
+            with self.subTest(name=name, selection=selection), self.assertRaisesRegex(
+                ValueError, "system changed"
+            ):
+                self.release(name, selection)
+
+    def test_format_alone_never_selects_the_tools(self):
+        path = self.work / "demo/periodic/report.json"
+        changed = read(path)
+        changed["payload"]["policy"]["tools"] = "different"
+        path.write_text(json.dumps(changed))
+        with self.assertRaisesRegex(ValueError, "签名"):
+            self.release("demo", "periodic")
+        path.write_text(json.dumps(sign(changed["payload"], self.key, "lean-review")))
+        with self.assertRaisesRegex(ValueError, "differs from the published release"):
+            self.release("demo", "periodic")
+        with patch.dict(RELEASES, boundary="HEAD"):
+            with self.assertRaisesRegex(ValueError, "pinned commit"):
+                self.release("demo", "periodic")
+
+    def test_reconstructed_policy_still_needs_the_complete_signed_manifest(self):
+        rules = {"tasks/lean_review/checks.py": "common", "tasks/target.py": "specific"}
+        expected = fingerprint(rules)
+        verify_policy(expected, rules)
+        for path in rules:
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "signed policy"):
+                verify_policy(expected, rules | {path: "changed"})
 
 
 if __name__ == "__main__":

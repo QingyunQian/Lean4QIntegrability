@@ -199,8 +199,10 @@ class KernelFixture(Fixture):
 
     def setUp(self):
         super().setUp()
-        # The runner reads the built library below the root of the repository.
+        # The runner checks the live imports as well as the build artifacts.
         (self.root / ".lake").symlink_to(ROOT / ".lake")
+        (self.root / "Lean4QIntegrability").mkdir()
+        (self.root / "Lean4QIntegrability/Core").symlink_to(ROOT / "Lean4QIntegrability/Core")
         shutil.rmtree(self.target / registry.BOUNDARIES)
         self.write(self.target, BOUNDARY_TABLES, CHAIN_CHECKS)
         self.mapping.write_text(
