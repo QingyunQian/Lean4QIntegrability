@@ -167,5 +167,8 @@ boundaries = ["<boundary ID>"]
 | [对易压缩局域守恒量层级与无超出相互作用范围的压缩局域守恒量互斥](compressed_local_conserved_quantity_hierarchy_excludes_no_higher_compressed_local_charges.zh.md) | 在周期物理链族的共同适用范围内，`CompressedLocalConservedQuantityHierarchy` 与 `NoHigherCompressedLocalCharges` 不能同时成立，无额外前提。 |
 | [对易压缩局域守恒量层级的适用范围包含于准局域守恒量层级](compressed_local_conserved_quantity_hierarchy_scope_le_quasilocal_hierarchy.zh.md) | 周期物理链上 `CompressedLocalConservedQuantityHierarchy` 适用时，`QuasilocalHierarchy` 也适用。 |
 | [对易压缩局域守恒量层级蕴含准局域守恒量层级](compressed_local_conserved_quantity_hierarchy_implies_quasilocal_hierarchy.zh.md) | 对于周期物理链，`CompressedLocalConservedQuantityHierarchy` 蕴含 `QuasilocalHierarchy`，无额外前提。 |
+| [受约束 Reshetikhin 条件的适用范围包含于对易压缩局域守恒量层级](constrained_reshetikhin_condition_scope_le_compressed_local_conserved_quantity_hierarchy.zh.md) | 周期物理链上 `ConstrainedReshetikhinCondition` 适用时，`CompressedLocalConservedQuantityHierarchy` 也适用。 |
+| [确切范围为三的局域守恒量判据的适用范围包含于正则双参数 R 矩阵判据](three_local_conserved_quantity_scope_le_regular_two_parameter_r_matrix.zh.md) | 周期链上 `ThreeLocalConservedQuantity` 适用时，`RegularTwoParameterRMatrix` 也适用。 |
+| [确切范围为三的局域守恒量判据的适用范围包含于对易局域守恒量层级](three_local_conserved_quantity_scope_le_local_conserved_quantity_hierarchy.zh.md) | 周期链上 `ThreeLocalConservedQuantity` 适用时，`LocalConservedQuantityHierarchy` 也适用。 |
 
 带「可积」或「不可积」标签的判据列在[判据目录](../../STATUS.zh.md#判据)，本目录的定理不带标签。可独立验收的引理另见[辅助定理](../../STATUS.zh.md#辅助定理)。

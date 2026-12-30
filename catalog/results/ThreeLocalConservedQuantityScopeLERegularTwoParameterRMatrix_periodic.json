@@ -1,0 +1,37 @@
+{
+  "target": "ThreeLocalConservedQuantityScopeLERegularTwoParameterRMatrix_periodic",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "9dcdf7d4c1151efcc1891c05d13bf6d5cd45e9012cfb70a12bea51eeb2a9fc3b",
+  "proof_sha256": "4c4c97b0e907c16ef6cd292ff1b14743fdecdbe1a14ab47a948f9cfb16f6a2c9",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 3348.67,
+  "boundary": "periodic",
+  "criteria": [
+    "ThreeLocalConservedQuantity",
+    "RegularTwoParameterRMatrix"
+  ],
+  "domain": {
+    "kind": "universal"
+  },
+  "extra_hypotheses": false,
+  "from": "ThreeLocalConservedQuantity",
+  "hypothesis": null,
+  "kind": "scope_le",
+  "module": "Lean4QIntegrability.Tasks.Relations.ThreeLocalConservedQuantityScopeLERegularTwoParameterRMatrix",
+  "relation": "ThreeLocalConservedQuantityScopeLERegularTwoParameterRMatrix",
+  "statement": "Tasks.Relations.ThreeLocalConservedQuantityScopeLERegularTwoParameterRMatrix.periodic",
+  "to": "RegularTwoParameterRMatrix",
+  "proof_module": "Lean4QIntegrability.Results.Relations.ThreeLocalConservedQuantityScopeLERegularTwoParameterRMatrix.Basic",
+  "proof": "Lean4QIntegrability.Results.Relations.ThreeLocalConservedQuantityScopeLERegularTwoParameterRMatrix.periodic",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

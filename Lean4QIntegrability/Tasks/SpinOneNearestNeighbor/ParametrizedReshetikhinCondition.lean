@@ -55,6 +55,24 @@ nonrec abbrev pureBiquadratic : Prop :=
 nonrec abbrev rankOneNoCommonProjector : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.rankOneNoCommonProjector
 
+nonrec abbrev sw1 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.sw1
+
+nonrec abbrev sw2 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.sw2
+
+nonrec abbrev sw3 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.sw3
+
+nonrec abbrev sw4 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.sw4
+
+nonrec abbrev sw5 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.sw5
+
+nonrec abbrev sw6 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.sw6
+
 nonrec abbrev tb : Prop :=
   Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.tb
 
@@ -63,6 +81,9 @@ nonrec abbrev tlQ : Prop :=
 
 nonrec abbrev uls : Prop :=
   Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.uls
+
+nonrec abbrev wkl : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.wkl
 
 nonrec abbrev xxc : Prop :=
   Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.xxc

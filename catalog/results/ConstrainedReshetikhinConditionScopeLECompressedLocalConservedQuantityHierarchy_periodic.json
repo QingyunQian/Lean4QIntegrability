@@ -1,0 +1,37 @@
+{
+  "target": "ConstrainedReshetikhinConditionScopeLECompressedLocalConservedQuantityHierarchy_periodic",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "50e1f36adb956a6adf85c6f390bedc53075fe40d52eb568f749f4123e9a92491",
+  "proof_sha256": "6daff0109fc4e23947ebdb4175c823124dcad67d7f5d6a3fa418d722fa1b37f5",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 1955.07,
+  "boundary": "periodic",
+  "criteria": [
+    "ConstrainedReshetikhinCondition",
+    "CompressedLocalConservedQuantityHierarchy"
+  ],
+  "domain": {
+    "kind": "universal"
+  },
+  "extra_hypotheses": false,
+  "from": "ConstrainedReshetikhinCondition",
+  "hypothesis": null,
+  "kind": "scope_le",
+  "module": "Lean4QIntegrability.Tasks.Relations.ConstrainedReshetikhinConditionScopeLECompressedLocalConservedQuantityHierarchy",
+  "relation": "ConstrainedReshetikhinConditionScopeLECompressedLocalConservedQuantityHierarchy",
+  "statement": "Tasks.Relations.ConstrainedReshetikhinConditionScopeLECompressedLocalConservedQuantityHierarchy.periodic",
+  "to": "CompressedLocalConservedQuantityHierarchy",
+  "proof_module": "Lean4QIntegrability.Results.Relations.ConstrainedReshetikhinConditionScopeLECompressedLocalConservedQuantityHierarchy.Basic",
+  "proof": "Lean4QIntegrability.Results.Relations.ConstrainedReshetikhinConditionScopeLECompressedLocalConservedQuantityHierarchy.periodic",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
