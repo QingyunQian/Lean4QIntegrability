@@ -27,6 +27,7 @@ from lean_review_versions import (
     published_pilot,
     release_commit,
     verify_policy,
+    check_condition_fields,
     check_target_files,
     frozen_impact,
     replay_pilot,
@@ -314,6 +315,8 @@ class PublishedReleaseTests(unittest.TestCase):
             folder.mkdir(parents=True)
             version = "condition" if selection.startswith("conditions/") else "boundary"
             data = {"format": version, "target": name, "policy": {"tools": selection + name}}
+            if version == "condition":
+                data["result"] = {"binding": {"fields": {"a": "a", "b": "b"}}}
             (folder / "report.json").write_text(json.dumps(sign(data, self.key, "lean-review")))
 
         def git(*args):
@@ -346,6 +349,20 @@ class PublishedReleaseTests(unittest.TestCase):
         new.write_bytes(original.read_bytes())
         with self.assertRaisesRegex(ValueError, "Not published"):
             self.release("demo", "openFree")
+
+    def test_only_the_signed_field_mapping_follows_an_archived_condition(self):
+        name, selection = "demo", "conditions/active"
+        policy = published_pilot(name, selection, self.work)
+        with patch.object(registry, "settings") as settings:
+            settings.return_value.FIELDS = {"b": "b", "a": "a"}
+            settings.return_value.VARIANTS = {"unrelated": "changed"}
+            check_condition_fields(name, selection, self.work)
+            settings.return_value.FIELDS = {"a": "b", "b": "a"}
+            for approval in (None, "pending"):
+                with self.subTest(approval=approval), self.assertRaisesRegex(
+                    Stale, "Parameter fields changed"
+                ):
+                    replay_pilot(self.root, name, selection, self.work, None, set(), policy, approval)
 
     def test_live_mapping_must_keep_the_published_system(self):
         for name, selection in self.entries:

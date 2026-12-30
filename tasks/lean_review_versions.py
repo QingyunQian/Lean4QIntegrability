@@ -225,6 +225,16 @@ def check_target_files(root, name, selection, signed):
         raise Stale(f"Review target files changed since the archived review: {name}/{selection}")
 
 
+def check_condition_fields(name, selection, work):
+    """The archived reviewer imports its own target.py, so compare the live map here."""
+    from awaiting import Stale
+    from lean_review import registry
+
+    report = authenticated(read(work / name / selection / "report.json"), "lean-review")
+    if report["result"]["binding"]["fields"] != dict(registry.settings(name).FIELDS):
+        raise Stale(f"Parameter fields changed since the archived review: {name}/{selection}")
+
+
 def replay_pilot(root, name, boundary, work, base, seen, policy, approval_sha=None):
     from catalog_paths import system_type
     from lean_review.evidence import upstream
@@ -245,6 +255,10 @@ def replay_pilot(root, name, boundary, work, base, seen, policy, approval_sha=No
             system_type(mapping(name), name) == "ChainFamily",
             f"{name}: archived review is only valid for ChainFamily",
         )
+    if boundary.startswith("conditions/"):
+        # Both per-object and per-release archives bind the parameter mapping
+        # separately from the Lean check. Other model tables belong to boundaries.
+        check_condition_fields(name, boundary, work)
     expected = fingerprint(policy)
     upstream(name)
     with tempfile.TemporaryDirectory(prefix="lean-review-v4-") as tmp:
