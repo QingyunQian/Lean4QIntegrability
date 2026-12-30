@@ -1,0 +1,433 @@
+{
+  "payload": {
+    "stage": "alternating_pxp-audit",
+    "parent": "2adf89f65d6ef73cee74c8232ac79c16bdced3d3b469db3788ec388d0e4cea88",
+    "prompt_sha256": "56924d4b3f01ce2e099f634c9e4782a09a610427b6cff5951da9c8a328393039",
+    "model": "gpt-6.2-astra",
+    "session": "01a2c753-cab6-7530-9d2c-dc995317e57b",
+    "answer": {
+      "checks": {
+        "basis": {
+          "status": "match",
+          "location": "Blockade.Bits, Blockade.Basis, Physical.Basis, Blockade.inclusion",
+          "evidence": "The checked embedding gives dimension two and legal-word labels. The inclusion selects the corresponding columns of the full identity. Lean indexes by words directly.",
+          "left_to_right": "Read the published string from the left to obtain the function j ↦ w_j. Its cyclic legality supplies the subtype proof.",
+          "right_to_left": "Read a subtype value at 0 through L−1 to recover its unique string. Listing those strings lexicographically gives the published matrix, with the second index as input."
+        },
+        "operator_terms": {
+          "status": "match",
+          "location": "Blockade.flip, evenFlips, oddFlips, MatrixPath.splitProduct through transportedLog",
+          "evidence": "Each eligible toggle has amplitude +1. D is the even exponential times the odd exponential, both at x/2. The final expression is V† log(DD†) V/t on the physical space, with no finite-range truncation.",
+          "left_to_right": "Between legal words an X transition already requires both neighbors empty, so the two P factors leave its entry unchanged. Same-parity eligibility depends only on the opposite sublattice, giving commuting gates whose product is the layer exponential.",
+          "right_to_left": "Each compressed X exchanges legal toggle partners and annihilates blocked words, giving F³=F and the published gate polynomial. Taking DD† combines the middle odd half-steps into exp(xB), since both layers are self-adjoint."
+        },
+        "boundaries": {
+          "status": "match",
+          "location": "Boundary.starts .periodic, Chain.offset, Blockade.Legal, evenFlips, oddFlips",
+          "evidence": "Periodic starts are all of Fin L. The successor is (j+1)%L, including L−1 to 0. Every registered size is at least six, so the three sites of a projected flip are distinct.",
+          "left_to_right": "For 0≤i<L/2 the centers 2i and 2i+1 occur once in their respective Fin sums. Legality tests the closing pair at start L−1.",
+          "right_to_left": "Each Fin index has exactly one such parity decomposition. The modulo successor gives precisely the ring bonds, and no shorter-chain case is admitted."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "AlternatingPXP.family, BlockadeFamily.toPhysical, PhysicalChainFamily.positive",
+          "evidence": "The adapter preserves {L | 6 ≤ L ∧ Even L} and its positivity proof. The Hamiltonian helper takes every natural number, but registered evaluation requires a membership proof.",
+          "left_to_right": "An even L≥6 supplies both conjuncts of membership.",
+          "right_to_left": "Membership supplies evenness and the lower bound, hence positivity."
+        },
+        "parameters": {
+          "status": "match",
+          "location": "Parameters.mk, Parameters.valid, step, step_pos",
+          "evidence": "One positive real pair satisfying c²−s²=1 supplies t=log(c+s) to the whole family. The transport starts at zero while the registered endpoint is strictly positive.",
+          "left_to_right": "Every published pair constructs Parameters directly with its three proofs.",
+          "right_to_left": "valid recovers all three restrictions. Since (c+s)(c−s)=1, the registered step gives c=cosh(t), s=sinh(t). Testing s²=c yields the published golden point and its complement."
+        },
+        "constraints": {
+          "status": "match",
+          "location": "Blockade.Legal, Blockade.compress, compress_eq, inclusion_isometry",
+          "evidence": "At each periodic start at least one of the two bits must be zero. Compression selects both legal indices and equals J†MJ.",
+          "left_to_right": "A zero adjacent-bit product supplies a zero endpoint at every start, so the published word is a registered label.",
+          "right_to_left": "The registered disjunction forces every cyclic adjacent product to vanish. The identity-column inclusion sends that legal word to the same full-space ket."
+        },
+        "core": {
+          "status": "match",
+          "location": "Pauli.matrix, Blockade.singleX, Chain.shift, Op.embed, BlockadeFamily.toPhysical",
+          "evidence": "X has unit off-diagonals, Z has diagonal (+1,−1), and a one-site shift sends local index zero to the selected center. Op.embed requires equality away from that center. The adapter forwards the physical Hamiltonian.",
+          "left_to_right": "The catalog tensor-product X entry is its local entry multiplied by equality indicators on all other bits, exactly the embed condition.",
+          "right_to_left": "A nonzero embedded entry flips just the selected bit with weight one. Restricting both indices to legal words gives the catalog physical flip."
+        },
+        "blind_findings": {
+          "status": "match",
+          "location": "Blind reading and solver; machine sampled and hidden records; MatrixPath.transport",
+          "evidence": "The blind reading recovers the interval ODE and ordered layers. Its solver uses floating-point SVD and refined RK4, substitutes A+B for very small nt, and checks positivity without checking the hyperbola. These are properties of the reconstruction. The three repeated rational-point records approximate the published transposed single-flip value 1.01950079408 within 2.7×10⁻¹⁰. The three repeated golden-point records approximate the transposed all-odd value 0.000356088445638 within 1.1×10⁻¹¹. The real symmetric Hamiltonian gives the same entries in either orientation. The hidden eight-site values agree within 2.7×10⁻¹⁰; no published eight-site target is supplied.",
+          "left_to_right": "Differentiating D=PU gives the published Sylvester equation. In singular-vector coordinates its solution gives the blind generator with denominator 4(σ_i+σ_j), including the half factor for transport.",
+          "right_to_left": "The blind singular-value weights 2 log σ are the eigenvalues of log(DD†). Its numerical endpoint approximates the specified IVP; the observed spreads do not establish a different registered value."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "MatrixPath.polar, generator, Solves, exists_unitary_transport, splitTransport, transportedLog; reference_theorem",
+          "evidence": "The polar factor uses inverse positive square root on the left. Solves fixes the identity initial value and left multiplication by U′U†/2 throughout [0,t]. The kernel checked all three six-site entries against the supplied full-space-of-legal-words reference expressions for every Parameters value. At other allowed sizes the same definition uses the corresponding Fin L sums.",
+          "left_to_right": "Invertibility of the exponential product makes DD† positive definite, so CFC.sqrt and CFC.log give the published spectral functions. The smooth linear IVP has a unique endpoint, independent of the chosen witness.",
+          "right_to_left": "Restrict the chosen transport to [0,t]. It satisfies the published initial condition and differential equation there, and evaluation uses only V(t). Real scalar multiplication by t⁻¹ divides each complex entry by t."
+        }
+      },
+      "candidate": {
+        "input": {
+          "n": 8,
+          "boundary": "periodic",
+          "parameters": {
+            "c": [
+              5,
+              3
+            ],
+            "s": [
+              4,
+              3
+            ]
+          }
+        },
+        "predicted": {
+          "row": "00000000",
+          "column": "00000000",
+          "value": {
+            "part": "re",
+            "op": "eq",
+            "threshold": [
+              0,
+              1
+            ],
+            "holds": true
+          }
+        },
+        "derivation": "The pair satisfies (25−16)/9=1. Let Q multiply each word by its occupation-parity sign. It negates A and B, hence QDQ=(D†)⁻¹. Writing D=PU gives QDQ=P⁻¹U, so polar uniqueness gives QUQ=U and QSQ=S⁻¹. IVP uniqueness then gives QVQ=V, whereas Q log(S) Q=−log(S). Thus the vacuum diagonal is exactly zero."
+      },
+      "mutations": [
+        {
+          "change": "Reverse the sign of the even layer A throughout the construction.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "c": [
+                2000002000001,
+                2000002000000
+              ],
+              "s": [
+                2000001,
+                2000002000000
+              ]
+            }
+          },
+          "row": "100000",
+          "column": "000000",
+          "original": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              1,
+              2
+            ],
+            "holds": true
+          },
+          "mutated": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              1,
+              2
+            ],
+            "holds": false
+          },
+          "reason": "The leading even toggle changes from +1 to −1. The following common exact bound applies to all small-step controls below. Here c+s=1+10⁻⁶, so 0<t<10⁻⁶. For the indicated original and changed layers, ||A||+||B||≤16 by the triangle inequality. The exponential product series gives ||S−I−t(A+B)||≤exp(16t)−1−16t and ||S−I||≤exp(16t)−1. The log series then gives ||log(S)/t−(A+B)||<0.001. For 0≤x≤t, ||D′||≤8 exp(8x) and λmin(P)≥exp(−8x). The Sylvester inverse Y↦∫₀∞ exp(−uP)Y exp(−uP)du gives ||V′||≤4 exp(16x), hence ||V−I||<5t. Conjugation changes A+B by at most 160t. Thus each tested entry differs from its leading value by less than 0.002."
+        },
+        {
+          "change": "Reverse the sign of the odd layer B throughout the construction.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "c": [
+                2000002000001,
+                2000002000000
+              ],
+              "s": [
+                2000001,
+                2000002000000
+              ]
+            }
+          },
+          "row": "010000",
+          "column": "000000",
+          "original": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              1,
+              2
+            ],
+            "holds": true
+          },
+          "mutated": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              1,
+              2
+            ],
+            "holds": false
+          },
+          "reason": "Only the odd center 1 connects these words in A+B. Its leading value changes from +1 to −1, with error below 0.002 on each side."
+        },
+        {
+          "change": "Double the coefficient of A throughout the construction.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "c": [
+                2000002000001,
+                2000002000000
+              ],
+              "s": [
+                2000001,
+                2000002000000
+              ]
+            }
+          },
+          "row": "100000",
+          "column": "000000",
+          "original": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              3,
+              2
+            ],
+            "holds": false
+          },
+          "mutated": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              3,
+              2
+            ],
+            "holds": true
+          },
+          "reason": "The center-zero toggle has leading values 1 and 2, each within 0.002 of the exact entry."
+        },
+        {
+          "change": "Double the coefficient of B throughout the construction.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "c": [
+                2000002000001,
+                2000002000000
+              ],
+              "s": [
+                2000001,
+                2000002000000
+              ]
+            }
+          },
+          "row": "010000",
+          "column": "000000",
+          "original": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              3,
+              2
+            ],
+            "holds": false
+          },
+          "mutated": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              3,
+              2
+            ],
+            "holds": true
+          },
+          "reason": "The center-one toggle has leading values 1 and 2, each within 0.002 of the exact entry."
+        },
+        {
+          "change": "Use A in place of B in the second exponential of D(x).",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "c": [
+                2000002000001,
+                2000002000000
+              ],
+              "s": [
+                2000001,
+                2000002000000
+              ]
+            }
+          },
+          "row": "010000",
+          "column": "000000",
+          "original": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              1,
+              2
+            ],
+            "holds": true
+          },
+          "mutated": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              1,
+              2
+            ],
+            "holds": false
+          },
+          "reason": "The original odd toggle is within 0.002 of one. The changed D=exp(xA) is positive, so U=V=I and the changed H=2A has zero entry."
+        },
+        {
+          "change": "Add a unit longitudinal field Z₀ compressed to the physical basis to the final Hamiltonian.",
+          "input": {
+            "n": 8,
+            "boundary": "periodic",
+            "parameters": {
+              "c": [
+                5,
+                3
+              ],
+              "s": [
+                4,
+                3
+              ]
+            }
+          },
+          "row": "00000000",
+          "column": "00000000",
+          "original": {
+            "part": "re",
+            "op": "eq",
+            "threshold": [
+              0,
+              1
+            ],
+            "holds": true
+          },
+          "mutated": {
+            "part": "re",
+            "op": "eq",
+            "threshold": [
+              0,
+              1
+            ],
+            "holds": false
+          },
+          "reason": "The parity argument gives zero originally, and the empty site has Z eigenvalue +1."
+        },
+        {
+          "change": "Omit the odd flip centered at L−1 from B.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "c": [
+                2000002000001,
+                2000002000000
+              ],
+              "s": [
+                2000001,
+                2000002000000
+              ]
+            }
+          },
+          "row": "000001",
+          "column": "000000",
+          "original": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              1,
+              2
+            ],
+            "holds": true
+          },
+          "mutated": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              1,
+              2
+            ],
+            "holds": false
+          },
+          "reason": "This center uses the closing bond. Omitting it changes its leading toggle entry from one to zero, with errors below 0.002."
+        },
+        {
+          "change": "Count the odd flip centered at L−1 twice in B.",
+          "input": {
+            "n": 8,
+            "boundary": "periodic",
+            "parameters": {
+              "c": [
+                2000002000001,
+                2000002000000
+              ],
+              "s": [
+                2000001,
+                2000002000000
+              ]
+            }
+          },
+          "row": "00000001",
+          "column": "00000000",
+          "original": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              3,
+              2
+            ],
+            "holds": false
+          },
+          "mutated": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              3,
+              2
+            ],
+            "holds": true
+          },
+          "reason": "The extra wraparound term changes the leading entry at site seven from one to two, with errors below 0.002. The closing legality predicate itself is Boolean, so repeating that predicate would give identical labels."
+        }
+      ],
+      "coverage": [
+        {
+          "row": "010101 ← 000000, L=6",
+          "lean": "The kernel checked refEntry1 for every allowed pair. The specification cites intertwine_hamiltonian and allOdd_from_vacuum for its identification with h[6,0].",
+          "mathematics": "Both translation-by-two orbits are singletons, so orbit reduction introduces no normalization factor.",
+          "numerical": "Published values are 3.371289386×10⁻⁵ at the rational sample and 3.56088445638×10⁻⁴ at the golden sample. The golden probe reports the latter in transposed orientation. The rational machine records show a different entry. The published negative rational sample uses an intentionally changed endpoint transport."
+        },
+        {
+          "row": "000001 ← 000000, L=6",
+          "lean": "The kernel checked refEntry2 for every allowed pair. The specification cites intertwine_hamiltonian and singleOdd_from_vacuum for the reduced value.",
+          "mathematics": "The orbit of 000001 has three distinct translates with equal vacuum amplitudes, so each amplitude is h[1,0]/√3.",
+          "numerical": "Published values are 1.01950079408 and 1.04447753173. The rational probe reports the first in transposed orientation. The golden machine records show a different entry."
+        },
+        {
+          "row": "000101 ← 000000, L=6",
+          "lean": "The kernel checked refEntry3 for every allowed pair. The specification cites doubleOdd_from_vacuum for the exact zero.",
+          "mathematics": "Both occupations are even and parity conjugation negates H, forcing this entry to equal its negative.",
+          "numerical": "No numerical value for this entry appears in the machine records."
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAjhwNshGuKsI5uQWodrM7g2OQXqTP4f1a9q2\nPduGruUHh27wH72ZZhqSUB3n6KgmNhTPOb3MVzXN8lbWtuR5AI\n-----END SSH SIGNATURE-----\n"
+}
