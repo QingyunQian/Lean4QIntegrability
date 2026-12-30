@@ -477,6 +477,14 @@ class ScreenTests(TestCase):
                 with self.assertRaisesRegex(ValueError, "Exact"):
                     self.run_screen(matrix(first, after), pair=[matrix(off=before)] * 2)
 
+    def test_both_upstream_programs_enforce_exact_components_in_either_order(self):
+        for n in (0, 10**12):
+            pair = [matrix(off=float(n)), matrix(off=n)]
+            for order in (pair, pair[::-1]):
+                with self.assertRaisesRegex(ValueError, "Exact"):
+                    self.run_screen(matrix(off=n + 1), pair=order)
+                self.assertEqual(self.run_screen(matrix(off=n), pair=order), [])
+
     def test_exact_public_selection_is_checked_even_within_float_tolerance(self):
         case = dict(
             CASE,

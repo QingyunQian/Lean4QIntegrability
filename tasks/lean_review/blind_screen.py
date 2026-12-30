@@ -148,10 +148,16 @@ def screen(code, aliases, cases, *, control=False):
             )
         if control:
             continue
-        comparison = compare(case, [pair[0], actual])
-        check_exact(case, pair[0], actual, comparison)
-        diff = comparison["cross"]
-        if diff:
+        # One upstream program can emit an integer where the other emits a
+        # float. Check both, even if the first comparison succeeds or differs.
+        differences = []
+        for expected in pair:
+            comparison = compare(case, [expected, actual])
+            check_exact(case, expected, actual, comparison)
+            diff = comparison["cross"]
+            if diff and diff not in differences:
+                differences.append(diff)
+        for diff in differences:
             require("index" in diff, "Structural disagreement cannot trigger repair")
             problems.append(dict(item, kind="numerical", difference=diff))
     return problems
