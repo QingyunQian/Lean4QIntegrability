@@ -1,0 +1,37 @@
+{
+  "target": "SpinOneNearestNeighbor_ReshetikhinCondition_periodic_aklt",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "97f67203228104ee21a399506e10bc692e1cdae98e6de341ac12d9d8b68eb1db",
+  "proof_sha256": "3b2f264b30127e04abb35e85f220fda5a8e98672ac40f11a4ab9b7fec81a41d2",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 305.05,
+  "boundary": "periodic",
+  "condition": "aklt",
+  "criterion": "ReshetikhinCondition",
+  "expectation": "fails",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.ReshetikhinCondition",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.ReshetikhinCondition.periodic.aklt",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.ReshetikhinCondition.Obstructions",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations"
+  ],
+  "proof": "Claim.specialize (Claim.specialize (Lean4QIntegrability.Results.SpinOneNearestNeighbor.ReshetikhinCondition.periodicBLBQNegative) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicAkltDToBlbqDNegative)) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicAkltToAkltD)",
+  "derived": {
+    "from": "SpinOneNearestNeighbor_ReshetikhinCondition_periodic_akltD",
+    "relation": "SpinOneNearestNeighbor_periodic_aklt_specializes_SpinOneNearestNeighbor_akltD"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_ReshetikhinCondition_periodic_blbqDNegative",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "2339014625b19a555ac02f0a3ffb565fff6a90a4197247631e183b6ff9d49721",
+  "proof_sha256": "16b88c3c11aa13bb50b5b650381f02c4515da29b8ed23d1feb9d859974937f42",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 304.33,
+  "boundary": "periodic",
+  "condition": "blbqDNegative",
+  "criterion": "ReshetikhinCondition",
+  "expectation": "fails",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.ReshetikhinCondition",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.SpinOneNearestNeighbor.ReshetikhinCondition.periodic.blbqDNegative",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.ReshetikhinCondition.Obstructions",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.ReshetikhinCondition.periodicBLBQNegative",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
