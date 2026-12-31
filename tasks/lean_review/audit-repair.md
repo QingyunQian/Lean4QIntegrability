@@ -14,4 +14,6 @@ must retain its own changed operator. Check candidate against its original input
 and prediction. For each proposal ID in order, check the corresponding original
 mutation, including its input, labels and both predictions. Reassess any prior
 discrepancies. Neither the original findings nor the tests can be replaced.
+Check the signed failure history, including interruptions that might occur at
+different times on another host. A killed request supplies no mathematical result.
 Use unclear when evidence is insufficient. A numerical match alone is insufficient.

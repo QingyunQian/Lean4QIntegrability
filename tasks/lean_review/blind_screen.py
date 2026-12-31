@@ -1,12 +1,14 @@
 """Isolated screening. Failures are signed privately to the review, never sent as text."""
 
 import json
+import re
 
 from model_review import runner
 from model_review.evaluate import compare, output, require, scalar
 from model_review.packet import digest
 
 from . import physical, separation
+from .blind_metrics import Observation
 from .pipeline import fingerprint
 from .targets.spin_half.probes import prediction
 
@@ -106,17 +108,80 @@ def check_exact(case, upstream, actual, comparison):
                 )
 
 
-def screen(code, aliases, cases, *, control=False):
-    """Classify only blind failures. Upstream and infrastructure errors escape."""
+def observe(code, request, metrics):
+    observer = Observation()
+    try:
+        actual = runner.execute(code, request, observer=observer)
+    except runner.ResourceLimit as exc:
+        # Keep the runner's status even when the daemon cannot report counters.
+        if exc.status == "timeout":
+            observer.data["termination"] = "wall-timeout"
+        elif observer.data["exit"] is None:
+            observer.data["exit"] = exc.status
+        return {"kind": "resource", "status": exc.status}
+    except json.JSONDecodeError as exc:
+        return {"kind": "format", "output_sha256": digest(exc.doc.encode())}
+    finally:
+        metrics.append(observer.data)
+    try:
+        output(actual)
+    except (ValueError, TypeError, KeyError):
+        encoded = json.dumps(actual, sort_keys=True).encode()
+        return {"kind": "format", "output_sha256": digest(encoded)}
+    return {"output": actual}
+
+
+def assess(case, pair, tests, sample, control):
+    """Use the same complete checks on a recorded rejection and on live output."""
+    point = case["input"]
+    item = {"input": point}
+    if "output" not in sample:
+        require(
+            (
+                sample.keys() == {"kind", "status"}
+                and sample["kind"] == "resource"
+                and sample["status"] in (137, 152, "timeout")
+            )
+            or (
+                sample.keys() == {"kind", "output_sha256"}
+                and sample["kind"] == "format"
+                and re.fullmatch("[0-9a-f]{64}", sample["output_sha256"])
+            ),
+            "Invalid negative observation",
+        )
+        return [{**item, **sample}]
+    require(sample.keys() == {"output"}, "Unexpected matrix fields")
+    actual = sample["output"]
+    output(actual)
+    physical.check_basis(point["n"], actual["basis"])
+    for row, col, test in tests:
+        require(
+            separation.compatible(actual, row, col, test),
+            "Blind predicate disagreement: retain the reading for review",
+        )
+    if control:
+        return []
+    differences = []
+    for expected in pair:
+        comparison = compare(case, [expected, actual])
+        check_exact(case, expected, actual, comparison)
+        diff = comparison["cross"]
+        if diff and diff not in differences:
+            require("index" in diff, "Structural disagreement cannot trigger repair")
+            differences.append(diff)
+    return [dict(item, kind="numerical", difference=d) for d in differences]
+
+
+def examine(code, aliases, cases, *, control=False):
+    """An ordered sample per request, including duplicate inputs. Never skip live checks."""
     require(cases, "No blind tests")
-    problems = []
+    samples, metrics, rows = [], [], []
     for case, pair, tests in cases:
         point = case["input"]
         request = {
             **point,
             "parameters": {aliases[k]: v for k, v in point["parameters"].items()},
         }
-        item = {"input": point}
         if not control:
             upstream = compare(case, pair)
             require(
@@ -124,40 +189,12 @@ def screen(code, aliases, cases, *, control=False):
                 and (case["kind"] != "exact" or not any(upstream["public"])),
                 "Upstream disagreement before repair",
             )
-        try:
-            actual = runner.execute(code, request)
-        except runner.ResourceLimit as exc:
-            problems.append(dict(item, kind="resource", status=exc.status))
-            continue
-        except json.JSONDecodeError as exc:
-            problems.append(dict(item, kind="format", output_sha256=digest(exc.doc.encode())))
-            continue
-        try:
-            output(actual)
-        except (ValueError, TypeError, KeyError):
-            # NaN and Infinity are invalid scalars. Bind a digest of the invalid
-            # output without ever placing a non-finite value in signed JSON.
-            encoded = json.dumps(actual, sort_keys=True).encode()
-            problems.append(dict(item, kind="format", output_sha256=digest(encoded)))
-            continue
-        physical.check_basis(point["n"], actual["basis"])
-        for row, col, test in tests:
-            require(
-                separation.compatible(actual, row, col, test),
-                "Blind predicate disagreement: retain the reading for review",
-            )
-        if control:
-            continue
-        # One upstream program can emit an integer where the other emits a
-        # float. Check both, even if the first comparison succeeds or differs.
-        differences = []
-        for expected in pair:
-            comparison = compare(case, [expected, actual])
-            check_exact(case, expected, actual, comparison)
-            diff = comparison["cross"]
-            if diff and diff not in differences:
-                differences.append(diff)
-        for diff in differences:
-            require("index" in diff, "Structural disagreement cannot trigger repair")
-            problems.append(dict(item, kind="numerical", difference=diff))
-    return problems
+        sample = observe(code, request, metrics)
+        rows.append(assess(case, pair, tests, sample, control))
+        samples.append(sample)
+    return samples, metrics, rows
+
+
+def screen(code, aliases, cases, *, control=False):
+    _, _, rows = examine(code, aliases, cases, control=control)
+    return [issue for row in rows for issue in row]

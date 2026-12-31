@@ -4,6 +4,7 @@ import json
 import subprocess
 import tempfile
 import uuid
+from contextlib import nullcontext
 from pathlib import Path
 
 from .evaluate import require, validate_plan, verdict
@@ -33,7 +34,7 @@ class ResourceLimit(ValueError):
         self.status = status
 
 
-def execute(code, request):
+def execute(code, request, *, observer=None):
     with tempfile.TemporaryDirectory() as tmp:
         script = Path(tmp, "reconstruction.py")
         script.write_text(code)
@@ -42,7 +43,7 @@ def execute(code, request):
         cmd = [
             "docker",
             "run",
-            "--rm",
+            *([] if observer else ["--rm"]),
             "-i",
             "--name",
             container,
@@ -63,24 +64,28 @@ def execute(code, request):
             "-IB",
             "/model.py",
         ]
-        try:
-            result = subprocess.run(
-                cmd,
-                input=json.dumps(request),
-                text=True,
-                capture_output=True,
-                timeout=45,
-                check=False,
-            )
-        except subprocess.TimeoutExpired:
-            subprocess.run(
-                ["docker", "rm", "-f", container], capture_output=True, check=False
-            )
-            raise ResourceLimit("timeout", "重建执行超时")
-        if result.returncode in (137, 152):
-            raise ResourceLimit(result.returncode, "重建执行失败：" + result.stderr[-2000:])
-        require(result.returncode == 0, "重建执行失败：" + result.stderr[-2000:])
-        return json.loads(result.stdout)
+        # An observer inspects the stopped container and owns its cleanup. It
+        # receives no program, request, stdout or stderr.
+        with observer.track(container) if observer else nullcontext():
+            try:
+                result = subprocess.run(
+                    cmd,
+                    input=json.dumps(request),
+                    text=True,
+                    capture_output=True,
+                    timeout=45,
+                    check=False,
+                )
+            except subprocess.TimeoutExpired:
+                if observer is None:
+                    subprocess.run(
+                        ["docker", "rm", "-f", container], capture_output=True, check=False
+                    )
+                raise ResourceLimit("timeout", "重建执行超时")
+            if result.returncode in (137, 152):
+                raise ResourceLimit(result.returncode, "重建执行失败：" + result.stderr[-2000:])
+            require(result.returncode == 0, "重建执行失败：" + result.stderr[-2000:])
+            return json.loads(result.stdout)
 
 
 def evaluate(root, name, runs, audit, *, prompt_dir=HERE, archived=False):
