@@ -74,6 +74,20 @@ def scope(changed, tools=(), library=(), *, work=None, registrations=None):
 
 
 class ReachTests(unittest.TestCase):
+    def test_exception_462_pins_even_unimported_model_sources(self):
+        work = Path(self.enterContext(TemporaryDirectory()))
+        path = "Lean4QIntegrability/Models/AlternatingPXP/Extra.lean"
+        reg = ("alternating_pxp", "periodic", None)
+
+        def selected():
+            return scope({path: "A"}, work=work, registrations=[reg]).selected
+
+        self.assertEqual(selected(), [])
+        record = work / "alternating_pxp/periodic/exception-462.json"
+        record.parent.mkdir(parents=True)
+        record.touch()
+        self.assertEqual(selected(), [reg])
+
     def reached(self, path, status="M", **given):
         found = scope({path: status}, **given)
         return EVERY if found.everything else found.selected

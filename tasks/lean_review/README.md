@@ -611,6 +611,14 @@ theorem equivalent (p : Parameters) :
 | `human`、`needs_proof` | 尚待领域审核者裁决，或尚待补全证明对应表 | 2 |
 | `revise` | 退回修改 | 1 |
 
+### PR #462 的一次性人工例外
+
+[AlternatingPXP 的周期边界](https://github.com/rainshed/Lean4QIntegrability/pull/462)在 [bb5ab966](https://github.com/rainshed/Lean4QIntegrability/commit/bb5ab96675fd933cd184c84bbecd2486b95cc4f3) 的 v17 数值复核未完成。原版在第四次请求报告奇异值精度不足。余下的矩阵、揭题审计、独立对照及逐项变异均未完成。三份参数子域报告各自重放。
+
+这个版本只有经维护者单独审核，才可用 `lean-human` 签署[固定声明](exception_462.py)并将签名封装存入 `catalog/lean_reviews/alternating_pxp/periodic/exception-462.json`。声明绑定模型目录的 Lean 源码、登记表、上游回执、该边界检查文件与四轮记录。修改绑定内容即失效。文件不存在时仍走正常流程。
+
+重放必须核验原签名、会话隔离、规格和 Lean 证明，前三次请求须通过，第四次须复现相同错误。超时、其他错误和矩阵不一致均不能使用例外。符合条件时 CI 允许合并，单列 `incomplete_exception_462` 并打印签批摘要。它不生成周期报告，不在单元账本中增加签批，也不计作自动通过。完整复核时移除例外文件，保留历史证据。
+
 ### 复用 `Core/`
 
 报告绑定登记声明依赖的 `Core/` 源文件和所引用的公共目录单元，各有一个摘要。「已审」是关于摘要的事实：领域审核者签批一份报告时，签名中列出该报告绑定的每个文件和单元及其摘要，并存入 `catalog/lean_reviews/approved_units/<报告摘要>.json`。任何报告绑定同一摘要时，这个文件或单元都算作已审，不论那份被签批的报告后来是否过期、被替换或被退回，不论它属于哪个条目，也不论绑定它的报告签发在这次签批之前还是之后。条目自己早先获得的签批同样有效，所以只因触发章节或模型定义改变而重新签发时，没有变过的 `Core/` 和目录单元不再转人工。

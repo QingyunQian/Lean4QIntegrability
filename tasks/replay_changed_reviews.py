@@ -213,9 +213,18 @@ class Scope:
             if not path.endswith(".lean"):
                 return []
             module = ".".join(PurePosixPath(path).with_suffix("").parts)
-            return [
+            selected = [
                 r for name, found in self.modules.items() if module in found for r in self.of(name)
             ]
+            # The #462 exception also pins files outside the declaration's imports.
+            if path.startswith("Lean4QIntegrability/Models/AlternatingPXP/"):
+                from lean_review import exception_462
+
+                case = (exception_462.TARGET, "periodic", None)
+                record = self.work / case[0] / case[1] / exception_462.FILE
+                if case not in selected and record.is_file():
+                    selected.append(case)
+            return selected
         if parts[0] == "tasks":
             return self.reach_tasks(path)
         if parts[0] == "catalog":

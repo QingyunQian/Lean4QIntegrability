@@ -116,6 +116,15 @@ def check_exact(case, upstream, actual, comparison):
                 )
 
 
+class Nonconvergence(ValueError):
+    """Preserve an explicit stop separately from invalid output and resource failures."""
+
+    def __init__(self, request, output):
+        super().__init__(f"Original blind program reported nonconvergence at request {request}")
+        self.request = request
+        self.output = output
+
+
 def screen(code, aliases, cases, *, control=False):
     """Reject the first failed request. Never treat the changed operator as the original."""
     require(cases, "No blind tests")
@@ -133,6 +142,11 @@ def screen(code, aliases, cases, *, control=False):
             "parameters": {aliases[k]: v for k, v in point["parameters"].items()},
         }
         actual = runner.execute(code, request)
+        if (
+            not control and isinstance(actual, dict)
+            and set(actual) == {"error", "detail"} and actual["error"] == "nonconvergence"
+        ):
+            raise Nonconvergence(i + 1, actual)
         output(actual)
         physical.check_basis(point["n"], actual["basis"])
         for row, col, test in tests:

@@ -12,6 +12,7 @@ from lean_review import (
     checks,
     conditions,
     discrepancy,
+    exception_462,
     matrix_reference,
     proposals,
     reference,
@@ -19,7 +20,7 @@ from lean_review import (
     separation,
     units,
 )
-from lean_review.blind_screen import ModelPilot, NumericalPilot
+from lean_review.blind_screen import ModelPilot, Nonconvergence, NumericalPilot
 from lean_review.crosswalk import review_crosswalk
 from lean_review.packet import (
     HERE,
@@ -69,7 +70,8 @@ CONDITION_TOOLS = ("conditions.py", "condition-reference.md", "condition-reveal.
 WAITING_FOR_AUTHOR = 3
 # The decisions with which a review is done: the report passed, a domain reviewer
 # approved this very report, or it waited on units alone and each is approved since.
-DONE = ("pass", "human_approved", units.SETTLED)
+# The exceptional outcome permits a merge but never counts as a signed report.
+DONE = ("pass", "human_approved", units.SETTLED, exception_462.DECISION)
 HELP = {
     "reference": "Print the frozen reference as the check file states it, or write it there",
     "plan": "List the proposed mutations of the frozen audit with their place in the proof plan",
@@ -518,6 +520,9 @@ def review_condition(name, subdomain, work, key, seen):
 def review_target(name, boundary, work, key, base, seen):
     """Issue or independently replay exactly one registered declaration."""
     folder = work / name / boundary
+    exception = None
+    if (folder / exception_462.FILE).exists():
+        exception = exception_462.verify(ROOT, folder, name, boundary, key)
     if any(folder.glob("*-repair-*.json")):
         require(key is None, "Historical blind corrections are read-only. Do not reissue.")
         require(not (folder / "report.json").exists(), "Unexpected history beside a report")
@@ -550,7 +555,18 @@ def review_target(name, boundary, work, key, base, seen):
     stated_reference(name, boundary, answer, folder, work)
     if analytic:
         reference.check_matrix_prefix(name, boundary, answer)
-    result = pilot.run_target(name, signed, blocks, frozen, boundary)
+    try:
+        result = pilot.run_target(name, signed, blocks, frozen, boundary)
+    except Nonconvergence as stop:
+        if exception is None:
+            raise
+        require(policy(name, boundary) == rules, "Review rules changed during replay")
+        require(
+            exception_462.verify(ROOT, folder, name, boundary, key) == exception,
+            "Exception #462 changed during replay",
+        )
+        return exception_462.finish(stop, pilot.sessions, seen, exception)
+    require(exception is None, "Exception #462 requires the original numerical stop")
     stages = ["reference", name + "-upstream", name + "-audit"]
     if TARGETS[name] == "criteria":
         result["crosswalk"] = review_crosswalk(pilot, blocks, base, name, boundary)
