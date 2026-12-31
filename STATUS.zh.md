@@ -2,9 +2,7 @@
 
 [English](STATUS.md) | 中文
 
-**想看仓库里已有的结果，请打开[结果总览](https://rainshed.github.io/Lean4QIntegrability/)。** 每个模型一张表，可以查看每个子域的哈密顿量和参数取值，以及每条判据的判别条件。本页记录进度，并列出可以认领的工作。
-
-每次合并后，CI 运行 `python3 tasks/status.py --write`，根据 `catalog/`、`tasks/registry/`、`verifier/targets/` 和 `catalog/results/` 生成本页，请勿手工修改。各环节的含义见[项目流程](README.zh.md#怎样运作)，投稿方法见[贡献指南](CONTRIBUTING.zh.md)。
+[按模型浏览研究成果](https://rainshed.github.io/Lean4QIntegrability/) · [查询项目进展](#查询项目进展) · [下一步可以做什么](#下一步可以做什么) · [贡献指南](CONTRIBUTING.zh.md)
 
 ## 概览
 
@@ -16,21 +14,46 @@
 | 模型之间的特化 | 40 | 40 | 40 | 40 | 40 |
 | 判据之间的关系 | 29 | 29 | 26 | 26 | 26 |
 
-预期结果的「表述完整」指已定稿：引用的模型和判据都有完整的自然语言表述，边界和子域已在模型文档中定义，依据齐全。「已形式化」指模型和判据在所登记的边界上都已有 Lean 声明，参数域已有 Lean 谓词，命题已自动生成。
+模型和判据只要有一种边界完成了形式化，就计入「已形式化」。预期结果定稿后计入「表述完整」，生成 Lean 命题后计入「已形式化」。只有「已验收」表示证明通过了项目验证。
 
-模型和判据按边界逐一形式化。模型的「已形式化」指至少一种边界已有 Lean 声明。每种边界的进度见「模型」和「判据」表的「各边界的 Lean 声明」一栏，已有 Lean 表述但还缺声明的边界列在「待形式化的边界」。
+**完整数据**　[模型](#模型) · [判据](#判据) · [预期结果](#预期结果) · [关系](#关系) · [推论](#由关系推出的结论) · [候选证明路径](#候选证明路径) · [辅助定理](#辅助定理)
+
+## 查询项目进展
+
+查阅[预期结果](#预期结果)时，分开看三列。
+
+| 想知道什么 | 看哪一列 |
+| --- | --- |
+| 这条论断有什么依据？ | [依据](tasks/registry/README.zh.md#选哪种依据)区分文献定理、待核对的文献结果、显式见证和猜想。 |
+| 对指定边界和整个参数子域作出了什么断言？ | [预期](tasks/registry/README.zh.md#选哪种预期)说明判别条件成立、不成立，或判据不适用。 |
+| 证明到了哪一步？ | 进度列出待补事项、待证明的命题、待验收的证明或验收记录。 |
+
+**让 AI 帮你查询。** 复制 [README 提示词](README.zh.md#从自己的研究开始)的第一句，再加上你的问题。
+
+> 周期 XXZ 链上，哪些结果已通过验收？哪些命题还缺证明？请区分直接登记的结果和通过关系得到的推论。
+
+**在本地查询。** 在仓库根目录按模型、判据或阶段筛选。第三条命令列出待证明的命题。用查询结果中的 `target` 替换最后一条命令的 `TARGET`，查看命题、当前证明和缺少的前提。
+
+```sh
+python3 tasks/status.py --model XXZ --boundary periodic --json
+python3 tasks/status.py --criterion NoHigherLocalCharges --json
+python3 tasks/status.py --stage stated --json
+python3 tasks/explain.py TARGET --json
+```
+
+`tasks/status.py` 的筛选条件可以组合，ID 区分大小写。加上 `--lang zh` 获取中文输出，完整选项见 `python3 tasks/status.py --help`。
 
 ## 下一步可以做什么
 
 ### 待形式化的模型
 
-这些模型的自然语言表述已完整，还没有 Lean 表述。写法见[提交模型的 Lean 表述](Lean4QIntegrability/Models/README.zh.md)。
+[将已有模型写成 Lean 定义](Lean4QIntegrability/Models/README.zh.md)
 
 - [交错虚时 PXP 链](catalog/models/alternating_pxp.zh.md)（`AlternatingPXP`）
 
 ### 待形式化的关系
 
-补齐每条关系所缺的 Lean 声明或登记信息后，生成器就能写出相应的命题。写法见[提交模型之间的特化](tasks/registry/specializations.zh.md)和[判据之间的关系](catalog/knowledge/README.zh.md#判据之间的关系)。
+[模型之间的特化](tasks/registry/specializations.zh.md) · [判据之间的关系](catalog/knowledge/README.zh.md#判据之间的关系)
 
 - [`GeneralizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/generalized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.zh.md)（`periodic`）：边界 `periodic` 的前提谓词待形式化，登记到 `[relation.hypotheses]`
 - [`ParametrizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/parametrized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.zh.md)（`periodic`）：边界 `periodic` 的前提谓词待形式化，登记到 `[relation.hypotheses]`
@@ -38,16 +61,37 @@
 
 ### 待证明的命题
 
-模型和判据在所登记的边界上都已有 Lean 表述，参数域已有 Lean 谓词，命题已自动生成，还没有证明。关系的命题和推论的命题也列在这里。写法见[提交证明](Lean4QIntegrability/Results/README.zh.md)。
+这些命题还缺 Lean 证明，其中可能已有文献证明。展开各组可查看目标和命题。[提交证明](Lean4QIntegrability/Results/README.zh.md)
+
+<details>
+<summary>文献定理 (1)</summary>
 
 - `SpinOneNearestNeighbor_NoHigherLocalCharges_periodic_blbqDNegative`：[Tasks.SpinOneNearestNeighbor.NoHigherLocalCharges.periodic.blbqDNegative](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/NoHigherLocalCharges.lean)
+
+</details>
+
+<details>
+<summary>显式见证，可直接验算 (1)</summary>
+
 - `SpinOneNearestNeighbor_GeneralizedReshetikhinCondition_periodic_ulsDiagonal`：[Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodic.ulsDiagonal](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/GeneralizedReshetikhinCondition.lean)
+
+</details>
+
+<details>
+<summary>文献结果，表述待核对 (6)</summary>
+
 - `SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_sw1`：[Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability.periodic.sw1](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/HokkyoNonintegrability.lean)
 - `SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_sw2`：[Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability.periodic.sw2](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/HokkyoNonintegrability.lean)
 - `SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_sw3`：[Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability.periodic.sw3](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/HokkyoNonintegrability.lean)
 - `SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_sw4`：[Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability.periodic.sw4](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/HokkyoNonintegrability.lean)
 - `SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_sw5`：[Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability.periodic.sw5](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/HokkyoNonintegrability.lean)
 - `SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_sw6`：[Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability.periodic.sw6](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/HokkyoNonintegrability.lean)
+
+</details>
+
+<details>
+<summary>由关系推出的命题 (66)</summary>
+
 - `SpinOneNearestNeighbor_GeneralizedReshetikhinCondition_periodic_sw1`：[Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodic.sw1](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/GeneralizedReshetikhinCondition.lean)
 - `SpinOneNearestNeighbor_GeneralizedReshetikhinCondition_periodic_sw2`：[Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodic.sw2](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/GeneralizedReshetikhinCondition.lean)
 - `SpinOneNearestNeighbor_GeneralizedReshetikhinCondition_periodic_sw3`：[Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodic.sw3](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/GeneralizedReshetikhinCondition.lean)
@@ -115,6 +159,8 @@
 - `SpinOneNearestNeighbor_ThreeLocalConservedQuantity_periodic_ulsDiagonal`：[Tasks.SpinOneNearestNeighbor.ThreeLocalConservedQuantity.periodic.ulsDiagonal](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/ThreeLocalConservedQuantity.lean)
 - `SpinOneNearestNeighbor_ThreeLocalConservedQuantity_periodic_wkl`：[Tasks.SpinOneNearestNeighbor.ThreeLocalConservedQuantity.periodic.wkl](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/ThreeLocalConservedQuantity.lean)
 
+</details>
+
 ## 模型
 
 | 模型 | ID | 各边界的 Lean 声明 |
@@ -127,7 +173,7 @@
 
 ## 判据
 
-每条判据由适用范围和判别条件组成。标签记录文献惯例把满足它的模型称为可积还是不可积，只供人阅读，在 Lean 中没有对应物。「模型在判据 X 意义下可积（或不可积）」指模型落在 X 的适用范围内并满足其判别条件，且 X 带有相应标签。
+[判据一览](catalog/criteria/INDEX.zh.md)列出各条判据的适用范围和判别条件。
 
 ### 标为可积
 
@@ -153,11 +199,10 @@
 
 ## 预期结果
 
-三种预期都要求参数域非空。`holds` 和 `fails` 还要求判据在全域适用：`holds` 断言每组参数都满足判别条件，`fails` 断言每组参数都不满足。`not_applicable` 断言判据对每组参数都不适用，此时判别条件既不成立也不被否定。只有已验收的行可作为已证结论复用。
+[草稿与定稿](tasks/registry/README.zh.md#草稿与定稿)描述登记是否完整。猜想也可以定稿。判断证明是否通过验收，请看「进度」。
 
-「登记」一栏与证明进度无关。定稿的行已经说清要证明什么：引用的模型和判据都有完整的自然语言表述，边界和参数域取自模型文档。草稿的行在「进度」一栏列出还缺什么，其中标注「提议」的参数域尚未写进模型文档。猜想也可以定稿。
-
-[结果总览](https://rainshed.github.io/Lean4QIntegrability/)把这些行按模型排成表格，并给出每个子域的哈密顿量和每条判据的判别条件。
+<details>
+<summary>展开全部预期结果</summary>
 
 | 模型 | 边界 | 参数域 | 判据（标签） | 预期 | 具体结论 | 登记 | 依据 | 进度 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -412,9 +457,11 @@
 | [XXZ 链](catalog/models/xxz.zh.md) | `periodic` | 所有 $h_{N,j}=0$，$\Delta\in\mathbb R$（`zeroField`） | [双参数正则 R 矩阵](catalog/criteria/regular_two_parameter_r_matrix.zh.md)（可积） | `holds` | 令 $x=2i(u-v)$，$r^2=\Delta^2-1$，取 $b=\sinh(rx)/r$（$r=0$ 时取 $b=x$），$a=\cosh(rx)+\Delta b$。取 $PR$ 为六顶点矩阵乘以 $1-\Delta x/2$，其中平行自旋权重为 $a$，反平行自旋块为 $\left(\begin{smallmatrix}1&b\\b&1\end{smallmatrix}\right)$。加法公式给出编织恒等式。前因子消去密度中的标量项，使密度在整条实对角线上均为 $XX+YY+\Delta ZZ$。 | 定稿 | 显式见证，可直接验算：[Kitanine 等 2007，体相六顶点权重与 Yang–Baxter 方程，式 (2.2)–(2.4)](https://arxiv.org/html/0707.1995#S2.E2) | [已验收](catalog/results/XXZ_RegularTwoParameterRMatrix_periodic_zeroField.json) `XXZ_RegularTwoParameterRMatrix_periodic_zeroField` |
 | [XXZ 链](catalog/models/xxz.zh.md) | `openFree` | 所有 $h_{N,j}=0$，$\Delta\in\mathbb R$（`zeroField`） | [对易局域守恒量层级](catalog/criteria/local_conserved_quantity_hierarchy.zh.md)（可积） | `holds` | 对任意实数 $\Delta$ 与零场，自由端开链 XXZ 在任意长度 $N\ge1$ 上均与对角自旋 1/2 链 $J=\operatorname{diag}(1,1,\Delta)$、$\mathbf b=0$ 完全重合。形式幂级数开链 Sklyanin 双行转移矩阵对所有 $a\ge1$ 及 $N\ge4a+4$ 给出两两对易自伴守恒量族，确切范围为 $2a+2$，严格大于相互作用范围（$r=2$）。 | 定稿 | 显式见证，可直接验算 | [已验收](catalog/results/XXZ_LocalConservedQuantityHierarchy_openFree_zeroField.json) `XXZ_LocalConservedQuantityHierarchy_openFree_zeroField` |
 
+</details>
+
 ## 关系
 
-登记的关系各有自己的 Lean 命题，证明和验收的要求与预期结果相同。模型之间的特化生成 `Model.Specializes`，判据之间的蕴含和互斥按边界各生成一条 `Criterion.Implies` 或 `Criterion.Excludes`。一组判据对一个子域的覆盖在它列出的每种边界上生成一条 `Criterion.Covers`。写法见[提交模型之间的特化](tasks/registry/specializations.zh.md)和[判据之间的关系](catalog/knowledge/README.zh.md#判据之间的关系)。
+每条关系都有独立的证明进度。使用关系时，请核对边界、作用域和额外前提。
 
 ### 模型之间的特化
 
@@ -463,7 +510,7 @@
 
 ### 覆盖整个参数空间的子域
 
-模型可以用 `whole` 登记在每组参数下都成立的子域。这条断言是独立的 Lean 命题，用到它的证明把它列为前提。写法见[模型指南](Lean4QIntegrability/Models/README.zh.md)。
+模型用 `whole` 登记覆盖整个参数空间的子域。[模型指南](Lean4QIntegrability/Models/README.zh.md)
 
 | 子域 | 证明 | 进度 |
 | --- | --- | --- |
@@ -505,7 +552,10 @@
 
 ### 由关系推出的结论
 
-每一行是一条定稿的预期结果沿登记的关系得到的结论。结论未登记时，一条不留待办的路径生成推论：关系的作用域包含该子域，关系没有额外前提，否定的结论所需的适用性由登记的关系给出。覆盖在其余关系不再给出新结论之后读取，其余分支都须有否定的结论。推论只取决于登记，不取决于证明是否已有。每个组合证明都须有自己的验收回执。规则见[关系怎样传递结论](tasks/registry/relations/README.zh.md)。
+登记的关系可以产生新的证明目标。每条推论都需要自己的验收记录。[关系怎样传递结论](tasks/registry/relations/README.zh.md#结论怎么传递)
+
+<details>
+<summary>展开推论及其来源</summary>
 
 | 模型 | 边界 | 参数域 | 判据（标签） | 推出的结论 | 来自 | 进度 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -939,9 +989,14 @@
 | [XXZ 链](catalog/models/xxz.zh.md) | `periodic` | 所有 $h_{N,j}=0$，$\Delta\in\mathbb R$（`zeroField`） | [确切范围为三的局域守恒量](catalog/criteria/three_local_conserved_quantity.zh.md)（可积） | `holds` | `XXZ_GeneralizedReshetikhinCondition_periodic_zeroField` 经 `GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity_periodic` | [已验收](catalog/results/XXZ_ThreeLocalConservedQuantity_periodic_zeroField.json) `XXZ_ThreeLocalConservedQuantity_periodic_zeroField` |
 | [XXZ 链](catalog/models/xxz.zh.md) | `periodic` | 零场，$\Delta=\cos\gamma$，$0<\gamma<\pi$（`zeroFieldEasyPlane`） | [确切范围为三的局域守恒量](catalog/criteria/three_local_conserved_quantity.zh.md)（可积） | `holds` | `XXZ_GeneralizedReshetikhinCondition_periodic_zeroFieldEasyPlane` 经 `GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity_periodic`；`XXZ_ThreeLocalConservedQuantity_periodic_zeroField` 经 `XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField` | [已验收](catalog/results/XXZ_ThreeLocalConservedQuantity_periodic_zeroFieldEasyPlane.json) `XXZ_ThreeLocalConservedQuantity_periodic_zeroFieldEasyPlane` |
 
+</details>
+
 ### 候选证明路径
 
-每行独立核对一条路径，包括指向未生成命题的路径。受阻表示有反例排除了所需前提，不能据此对整个子域下结论。证明项齐全的路径仍可能与已有命题的取值冲突。只有双方及每项前提都有匹配的验收记录时才报告已证矛盾。路径状态不改变验收进度和结果计数。运行 `python3 tasks/explain.py TARGET --json` 可查看完整证据链。CI 通过重放记录核对导出摘要。
+同一个目标可能有多条路径。路径状态只说明这条路线能否使用，目标的验收进度另行记录。[路径状态与冲突](tasks/registry/relations/README.zh.md#登记之后)
+
+<details>
+<summary>展开各条路径的前提、证据与缺口</summary>
 
 | 目标 | 候选取值 | 路径状态 | 依次所用的前提 | 依据与缺口 |
 | --- | --- | --- | --- | --- |
@@ -1768,8 +1823,14 @@
 | `XXZ_ThreeLocalConservedQuantity_periodic_zeroFieldEasyPlane` | `holds` | 证明项齐全 | `XXZ_GeneralizedReshetikhinCondition_periodic_zeroFieldEasyPlane` → `GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity_periodic` |  |
 | `XXZ_ThreeLocalConservedQuantity_periodic_zeroFieldEasyPlane` | `holds` | 证明项齐全 | `XXZ_ThreeLocalConservedQuantity_periodic_zeroField` → `XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField` |  |
 
+</details>
+
 ## 辅助定理
 
-下表列出可单独验收的证明步骤。引理的适用范围、单个守恒量见证和模型应用见[知识库](catalog/knowledge/README.zh.md)。
+这些证明步骤可以单独验收。可复用的数学结论见[知识库](catalog/knowledge/README.zh.md)。
 
 暂无。
+
+---
+
+CI 在每次合并后自动生成本页。修改[页面模板](tasks/status_templates/status.zh.md)或登记内容后，可用 `python3 tasks/status.py --diff` 预览变化。
