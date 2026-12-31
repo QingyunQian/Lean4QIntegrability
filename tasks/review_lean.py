@@ -612,6 +612,11 @@ def awaiting(args):
     """The folder, identity and binding of the report that a domain reviewer is to sign."""
     condition = getattr(args, "condition", None)
     selection = f"conditions/{condition}" if condition else args.boundary
+    if not condition:
+        require(
+            not any((args.work / args.target / selection).glob("*-repair-*.json")),
+            "Unexpected history beside a report",
+        )
     published = published_pilot(args.target, selection, args.work)
     if published is not None and not predates_subdomain_reviews(published):
         identity, bound = replay_pilot(

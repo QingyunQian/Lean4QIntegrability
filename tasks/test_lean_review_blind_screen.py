@@ -100,7 +100,7 @@ class FrozenTests(TestCase):
             MUTANT: dict(READING, code="shifted"),
             NAME + "-audit": AUDIT,
         }
-        self.natural = self.natural = {
+        self.natural = {
             "cases": [CASE],
             "programs": ["up-a", "up-b"],
             "outputs": [[matrix(), matrix()]],
@@ -214,6 +214,26 @@ class FrozenTests(TestCase):
             with self.assertRaisesRegex(ValueError, "matrix disagreement"):
                 self.run_review(key)
         self.assertEqual([x[0] for x in self.called], [BLIND])
+
+    def test_missing_answer_cannot_be_resampled_after_a_later_stage_or_report(self):
+        self.run_review(self.key)
+        for label in [BLIND, NAME + "-audit", MUTANT]:
+            with self.subTest(label=label):
+                if label == MUTANT:
+                    stages = {
+                        p.stem: pipeline.fingerprint(read(p)) for p in self.work.glob("*.json")
+                    }
+                    pipeline.Pilot(self.work, self.key).report({"stages": stages})
+                path = self.work / (label + ".json")
+                original = path.read_bytes()
+                path.unlink()
+                with self.assertRaisesRegex(ValueError, "Missing frozen numerical stage"):
+                    self.run_review(self.key)
+                self.assertFalse(path.exists())
+                self.assertEqual(len(self.called), 3)
+                path.write_bytes(original)
+        self.run_review(self.key)
+        self.assertEqual(len(self.called), 3)
 
     def test_all_proposals_run_independent_of_empty_proof_plan(self):
         self.replies[BLIND]["code"] = "inaccurate"

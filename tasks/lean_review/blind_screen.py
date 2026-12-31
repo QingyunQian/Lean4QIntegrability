@@ -148,13 +148,33 @@ class ModelPilot(Pilot):
 class NumericalPilot(Pilot):
     """The original and control each run once through the normal v12 audit sequence."""
 
+    audit_label = None  # Reference compilation turns precede run_target.
+
     def run_target(self, name, reference, blocks, frozen, boundary="periodic"):
         self.natural = frozen["evidence"]
         self.base = base_cases(self.natural, boundary)
         self.audit_label = name + "-audit"
+        # A partial run can resume only at the end of its frozen sequence.
+        control = name + "-" + registry.settings(name, boundary).BLIND_CONTROL
+        stages = [
+            name + "-original-packet",
+            name + "-original-blind",
+            self.audit_label,
+            control + "-packet",
+            control + "-blind",
+            "report",
+        ]
+        gap = False
+        for label in stages:
+            if (self.work / (label + ".json")).exists():
+                require(not gap, "Missing frozen numerical stage before " + label)
+            else:
+                gap = True
         return super().run_target(name, reference, blocks, frozen, boundary)
 
     def review(self, name, prompt, parent=None, resume=None):
+        if (self.work / "report.json").exists():
+            require((self.work / (name + ".json")).exists(), "Missing frozen numerical stage")
         if name.endswith("-blind"):
             # No fallback to a pre-repair prompt if a history has been removed.
             prompt = NUMERICAL_BUDGET + prompt
