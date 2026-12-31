@@ -2,9 +2,7 @@
 
 English | [中文](STATUS.zh.md)
 
-**To read the results that the repository holds, open the [results site](https://rainshed.github.io/Lean4QIntegrability/).** It has one table per model and shows the Hamiltonian and the parameter values of each subdomain and the condition of each criterion. This page tracks progress and lists the work that is open.
-
-After each merge, CI runs `python3 tasks/status.py --write` to generate this page from `catalog/`, `tasks/registry/`, `verifier/targets/` and `catalog/results/`. See [how the stages work](README.md#how-it-works) and [how to contribute](CONTRIBUTING.md).
+[Browse results by model](https://rainshed.github.io/Lean4QIntegrability/) · [Find results and tasks](#find-results-and-tasks) · [Open work](#open-work) · [Contributing guide](CONTRIBUTING.md)
 
 ## Overview
 
@@ -16,21 +14,46 @@ After each merge, CI runs `python3 tasks/status.py --write` to generate this pag
 | Model specializations | 40 | 40 | 40 | 40 | 40 |
 | Criterion relations | 29 | 29 | 26 | 26 | 26 |
 
-An expected result has a complete statement once its registration is final, its model and criterion have full specifications, its boundary and subdomain are defined, and its evidence is recorded. It is formalized once the model and the criterion have Lean declarations for its boundary, the subdomain has a Lean predicate, and the proposition has been generated.
+A model or criterion counts as formalized once it has a Lean declaration for at least one boundary. An expected result counts as fully stated when its registration is final and as formalized when its Lean proposition has been generated. Only the Verified column counts proofs that passed verification.
 
-Models and criteria are formalized one boundary at a time. A model counts as formalized once at least one of its boundaries has a Lean declaration. The column “Lean declaration by boundary” in the model and criterion tables shows the progress on each boundary. Boundaries still missing a declaration on an entry that already has a Lean formalization are listed under “Boundaries awaiting formalization”.
+**Full data** · [Models](#models) · [Criteria](#criteria) · [Expected results](#expected-results) · [Relations](#relations) · [Corollaries](#conclusions-carried-by-relations) · [Candidate proof paths](#candidate-proof-paths) · [Auxiliary theorems](#auxiliary-theorems)
+
+## Find results and tasks
+
+Read three columns separately in the [expected results](#expected-results) table.
+
+| Question | Column to read |
+| --- | --- |
+| What supports the claim? | [Evidence](tasks/registry/README.md#choose-the-kind-of-evidence) distinguishes published theorems, literature results to adapt, explicit witnesses and conjectures. |
+| What does it assert for the given boundary and the entire parameter subdomain? | [Expectation](tasks/registry/README.md#choose-the-expectation) says whether the criterion is expected to hold, fail or be inapplicable. |
+| How far has the proof progressed? | Progress shows missing prerequisites, a proposition awaiting proof, a proof awaiting verification or a verification record. |
+
+**Ask an AI agent.** Copy the first sentence of the [README prompt](README.md#start-with-your-own-research) and add your question.
+
+> For the periodic XXZ chain, which results have been verified and which propositions still need proofs? Separate directly registered results from corollaries of relations.
+
+**Query locally.** From the repository root, filter by model, criterion or stage. The third command lists propositions awaiting proof. Replace `TARGET` in the last command with a `target` from the results to inspect the statement, current proof and missing premises.
+
+```sh
+python3 tasks/status.py --model XXZ --boundary periodic --json
+python3 tasks/status.py --criterion NoHigherLocalCharges --json
+python3 tasks/status.py --stage stated --json
+python3 tasks/explain.py TARGET --json
+```
+
+You can combine filters in `tasks/status.py`. IDs are case sensitive. Add `--lang zh` for Chinese output. See `python3 tasks/status.py --help` for all options.
 
 ## Open work
 
 ### Models ready for formalization
 
-These models have complete specifications and await Lean declarations. [Submit a Lean model](Lean4QIntegrability/Models/README.md)
+[Formalize a model in Lean](Lean4QIntegrability/Models/README.md)
 
 - [Alternating imaginary-time PXP chain](catalog/models/alternating_pxp.md) (`AlternatingPXP`)
 
 ### Relations awaiting formalization
 
-Supply the missing Lean declarations or registration details so the generator can state each relation as a proposition. [Model specialization guide](tasks/registry/specializations.md) · [Criterion relations](catalog/knowledge/README.md#relations-between-criteria)
+[Model specializations](tasks/registry/specializations.md) · [Criterion relations](catalog/knowledge/README.md#relations-between-criteria)
 
 - [`GeneralizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/generalized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.md) (`periodic`): register the hypothesis predicate for `periodic` in `[relation.hypotheses]`
 - [`ParametrizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy`](catalog/knowledge/parametrized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.md) (`periodic`): register the hypothesis predicate for `periodic` in `[relation.hypotheses]`
@@ -38,16 +61,37 @@ Supply the missing Lean declarations or registration details so the generator ca
 
 ### Propositions awaiting proof
 
-These Lean propositions have been generated and await proofs. They include the propositions of relations and of corollaries. [Submit a proof](Lean4QIntegrability/Results/README.md)
+These propositions still need Lean proofs. Some may already have proofs in the literature. Expand a group to see its targets and statements. [Submit a proof](Lean4QIntegrability/Results/README.md)
+
+<details>
+<summary>Theorem in the literature (1)</summary>
 
 - `SpinOneNearestNeighbor_NoHigherLocalCharges_periodic_blbqDNegative`: [Tasks.SpinOneNearestNeighbor.NoHigherLocalCharges.periodic.blbqDNegative](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/NoHigherLocalCharges.lean)
+
+</details>
+
+<details>
+<summary>Explicit witness (1)</summary>
+
 - `SpinOneNearestNeighbor_GeneralizedReshetikhinCondition_periodic_ulsDiagonal`: [Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodic.ulsDiagonal](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/GeneralizedReshetikhinCondition.lean)
+
+</details>
+
+<details>
+<summary>Literature result to adapt (6)</summary>
+
 - `SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_sw1`: [Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability.periodic.sw1](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/HokkyoNonintegrability.lean)
 - `SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_sw2`: [Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability.periodic.sw2](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/HokkyoNonintegrability.lean)
 - `SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_sw3`: [Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability.periodic.sw3](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/HokkyoNonintegrability.lean)
 - `SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_sw4`: [Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability.periodic.sw4](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/HokkyoNonintegrability.lean)
 - `SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_sw5`: [Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability.periodic.sw5](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/HokkyoNonintegrability.lean)
 - `SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_sw6`: [Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability.periodic.sw6](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/HokkyoNonintegrability.lean)
+
+</details>
+
+<details>
+<summary>Corollaries (66)</summary>
+
 - `SpinOneNearestNeighbor_GeneralizedReshetikhinCondition_periodic_sw1`: [Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodic.sw1](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/GeneralizedReshetikhinCondition.lean)
 - `SpinOneNearestNeighbor_GeneralizedReshetikhinCondition_periodic_sw2`: [Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodic.sw2](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/GeneralizedReshetikhinCondition.lean)
 - `SpinOneNearestNeighbor_GeneralizedReshetikhinCondition_periodic_sw3`: [Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodic.sw3](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/GeneralizedReshetikhinCondition.lean)
@@ -115,6 +159,8 @@ These Lean propositions have been generated and await proofs. They include the p
 - `SpinOneNearestNeighbor_ThreeLocalConservedQuantity_periodic_ulsDiagonal`: [Tasks.SpinOneNearestNeighbor.ThreeLocalConservedQuantity.periodic.ulsDiagonal](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/ThreeLocalConservedQuantity.lean)
 - `SpinOneNearestNeighbor_ThreeLocalConservedQuantity_periodic_wkl`: [Tasks.SpinOneNearestNeighbor.ThreeLocalConservedQuantity.periodic.wkl](Lean4QIntegrability/Tasks/SpinOneNearestNeighbor/ThreeLocalConservedQuantity.lean)
 
+</details>
+
 ## Models
 
 | Model | ID | Lean declaration by boundary |
@@ -127,7 +173,7 @@ These Lean propositions have been generated and await proofs. They include the p
 
 ## Criteria
 
-A criterion specifies its scope and condition. Its label records whether the literature calls a model satisfying it integrable or nonintegrable. The label is for readers. Calling a model integrable (or nonintegrable) in the sense of a criterion means that it lies in the scope, satisfies the condition and the criterion carries that label.
+See the [criterion overview](catalog/criteria/INDEX.md) for each criterion’s scope and condition.
 
 ### Labeled integrable
 
@@ -153,13 +199,12 @@ A criterion specifies its scope and condition. Its label records whether the lit
 
 ## Expected results
 
+[Draft and final](tasks/registry/README.md#drafts-and-final-entries) describe how complete a registration is. A conjecture can be final. Check Progress for verification.
+
 <a id="预期结果"></a>
 
-Every expectation requires a nonempty parameter domain. `holds` and `fails` also require the criterion to be applicable throughout: for every parameter choice, `holds` asserts that the condition holds and `fails` asserts that it fails. `not_applicable` asserts that the criterion is applicable at no parameter choice, so its condition is neither claimed nor refuted. Only verified rows can be reused as proved conclusions.
-
-Registration records whether the statement is final, independently of proof progress. A final entry has complete model and criterion specifications and draws its boundary and subdomain from the model. A draft lists outstanding items under Progress. A proposed subdomain still needs to be added to the model. Conjectures can also have final registrations.
-
-The [results site](https://rainshed.github.io/Lean4QIntegrability/) shows these rows as one table per model, with the Hamiltonian of each subdomain and the condition of each criterion.
+<details>
+<summary>Show all expected results</summary>
 
 | Model | Boundary | Subdomain | Criterion (label) | Expectation | Conclusion | Registration | Evidence | Progress |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -414,9 +459,11 @@ The [results site](https://rainshed.github.io/Lean4QIntegrability/) shows these 
 | [XXZ chain](catalog/models/xxz.md) | `periodic` | Every $h_{N,j}=0$, $\Delta\in\mathbb R$ (`zeroField`) | [Regular two-parameter R-matrix](catalog/criteria/regular_two_parameter_r_matrix.md) (integrable) | `holds` | For $x=2i(u-v)$ and $r^2=\Delta^2-1$, set $b=\sinh(rx)/r$ (for $r=0$ take $b=x$) and $a=\cosh(rx)+\Delta b$. Take $PR$ to be $1-\Delta x/2$ times the six-vertex matrix with parallel weight $a$ and antiparallel block $\left(\begin{smallmatrix}1&b\\b&1\end{smallmatrix}\right)$. The addition formulas give the braid identity. The prefactor removes the scalar term from the density, leaving $XX+YY+\Delta ZZ$ along the entire real diagonal. | Final | Explicit witness: [Kitanine et al. 2007, Bulk six-vertex weights and Yang–Baxter equation, Eqs. (2.2)–(2.4)](https://arxiv.org/html/0707.1995#S2.E2) | [Verified](catalog/results/XXZ_RegularTwoParameterRMatrix_periodic_zeroField.json) `XXZ_RegularTwoParameterRMatrix_periodic_zeroField` |
 | [XXZ chain](catalog/models/xxz.md) | `openFree` | Every $h_{N,j}=0$, $\Delta\in\mathbb R$ (`zeroField`) | [Hierarchy of commuting local conserved quantities](catalog/criteria/local_conserved_quantity_hierarchy.md) (integrable) | `holds` | For every real $\Delta$ and zero field, the open free-end XXZ chain coincides identically at every length $N\ge1$ with the diagonal spin-1/2 chain $J=\operatorname{diag}(1,1,\Delta)$, $\mathbf b=0$. The formal-power-series open Sklyanin double-row transfer matrix yields mutually commuting Hermitian charges of exact range $2a+2$ for all $a\ge1$ and $N\ge4a+4$, exceeding the interaction range ($r=2$). | Final | Explicit witness | [Verified](catalog/results/XXZ_LocalConservedQuantityHierarchy_openFree_zeroField.json) `XXZ_LocalConservedQuantityHierarchy_openFree_zeroField` |
 
+</details>
+
 ## Relations
 
-Each registered relation has a Lean proposition of its own, proved and verified like an expected result. A specialization of models states `Model.Specializes`. An implication or exclusion of criteria states one `Criterion.Implies` or `Criterion.Excludes` per boundary. A cover of a subdomain by criteria states one `Criterion.Covers` on each boundary it lists. [Model specialization guide](tasks/registry/specializations.md) · [Criterion relations](catalog/knowledge/README.md#relations-between-criteria)
+Each relation has its own proof status. Check the boundary, domain and extra hypotheses before applying it.
 
 ### Model specializations
 
@@ -465,7 +512,7 @@ Each registered relation has a Lean proposition of its own, proved and verified 
 
 ### Whole subdomains
 
-A model can register the subdomain that holds at every parameter value as `whole`. That claim is a Lean proposition of its own, and a proof that relies on it lists it as a premise. [Model guide](Lean4QIntegrability/Models/README.md)
+A model uses `whole` to register a subdomain that covers its entire parameter space. [Model guide](Lean4QIntegrability/Models/README.md)
 
 | Subdomain | Proof | Progress |
 | --- | --- | --- |
@@ -507,7 +554,10 @@ A model can register the subdomain that holds at every parameter value as `whole
 
 ### Conclusions carried by relations
 
-Each row is a conclusion that a registered relation carries from a final expected result. When the conclusion is unregistered, a route that leaves nothing open generates a corollary: the domain of the relation contains the subdomain, the relation has no extra hypotheses, and registered relations give the applicability that a negative conclusion needs. A cover is read after the other relations give no new conclusion, and every other branch must have a negative conclusion. A corollary depends on the registrations only, not on which proofs exist. Every composed proof needs its own verification receipt. [How relations carry conclusions](tasks/registry/relations/README.md)
+Registered relations can generate new proof targets. Each corollary needs its own verification record. [How conclusions are carried](tasks/registry/relations/README.md#how-conclusions-are-carried)
+
+<details>
+<summary>Show conclusions and their sources</summary>
 
 | Model | Boundary | Subdomain | Criterion (label) | Conclusion | Carried from | Progress |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -941,9 +991,14 @@ Each row is a conclusion that a registered relation carries from a final expecte
 | [XXZ chain](catalog/models/xxz.md) | `periodic` | Every $h_{N,j}=0$, $\Delta\in\mathbb R$ (`zeroField`) | [Conserved quantity of exact range three](catalog/criteria/three_local_conserved_quantity.md) (integrable) | `holds` | `XXZ_GeneralizedReshetikhinCondition_periodic_zeroField` by `GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity_periodic` | [Verified](catalog/results/XXZ_ThreeLocalConservedQuantity_periodic_zeroField.json) `XXZ_ThreeLocalConservedQuantity_periodic_zeroField` |
 | [XXZ chain](catalog/models/xxz.md) | `periodic` | Zero field, $\Delta=\cos\gamma$, $0<\gamma<\pi$ (`zeroFieldEasyPlane`) | [Conserved quantity of exact range three](catalog/criteria/three_local_conserved_quantity.md) (integrable) | `holds` | `XXZ_GeneralizedReshetikhinCondition_periodic_zeroFieldEasyPlane` by `GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity_periodic`; `XXZ_ThreeLocalConservedQuantity_periodic_zeroField` by `XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField` | [Verified](catalog/results/XXZ_ThreeLocalConservedQuantity_periodic_zeroFieldEasyPlane.json) `XXZ_ThreeLocalConservedQuantity_periodic_zeroFieldEasyPlane` |
 
+</details>
+
 ### Candidate proof paths
 
-Each row checks one route independently, including routes to unstated targets. A blocked route has a counterexample to a required premise. It gives no verdict for the whole subdomain. A path with all proof terms can still conflict with the stated value. A proved contradiction requires matching verification records for both sides and every premise. These diagnostics leave verification progress and result counts unchanged. Run `python3 tasks/explain.py TARGET --json` for the full chain. CI replays the records to check export digests.
+A target can have several paths. Each path has its own status, separate from verification of the target. [Path status and conflicts](tasks/registry/relations/README.md#after-registration)
+
+<details>
+<summary>Show premises, evidence and gaps for each path</summary>
 
 | Target | Candidate | Path status | Premises in order | Evidence and gaps |
 | --- | --- | --- | --- | --- |
@@ -1770,8 +1825,14 @@ Each row checks one route independently, including routes to unstated targets. A
 | `XXZ_ThreeLocalConservedQuantity_periodic_zeroFieldEasyPlane` | `holds` | Proof terms available | `XXZ_GeneralizedReshetikhinCondition_periodic_zeroFieldEasyPlane` → `GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity_periodic` |  |
 | `XXZ_ThreeLocalConservedQuantity_periodic_zeroFieldEasyPlane` | `holds` | Proof terms available | `XXZ_ThreeLocalConservedQuantity_periodic_zeroField` → `XXZ_periodic_zeroFieldEasyPlane_specializes_XXZ_zeroField` |  |
 
+</details>
+
 ## Auxiliary theorems
 
-These proof steps can be verified independently. The [knowledge catalog](catalog/knowledge/README.md) records lemma scopes, individual witnesses and model applications.
+These proof steps can be verified independently. See the [knowledge base](catalog/knowledge/README.md) for reusable mathematical results.
 
 None.
+
+---
+
+CI generates this page after each merge. After editing the [page template](tasks/status_templates/status.md) or registrations, preview the changes with `python3 tasks/status.py --diff`.

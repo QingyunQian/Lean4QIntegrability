@@ -2,9 +2,13 @@
 
 English | [中文](INDEX.zh.md)
 
-After each merge, CI runs `python3 tasks/status.py --write` to generate this page from the criterion specifications in this directory. It is for browsing only. Each entry quotes the linked specification, which is the authoritative statement. To add a criterion, see [Submitting a criterion specification](README.md). Progress is tracked in [Current status](../../STATUS.md).
+Check the scope before reading the condition. The labels [integrable](#labeled-integrable) and [nonintegrable](#labeled-nonintegrable) follow how the literature describes models satisfying each criterion. Conditions and settings are provisional for entries needing a rigorous specification.
 
-Criteria are grouped by label. A label records whether the literature calls models that satisfy the criterion integrable or nonintegrable. The condition and settings of a criterion that still needs a rigorous specification are provisional.
+[Check formalization progress](../../STATUS.md#criteria) · [Submit a criterion](README.md)
+
+With the [README prompt](../../README.md#start-with-your-own-research), ask “Which criteria apply to my model? Check each hypothesis and explain what remains to be proved.”
+
+This page is generated from the linked criterion specifications. Edit the source to make corrections.
 
 ## Labeled integrable
 

@@ -2,17 +2,17 @@
 
 English | [中文](specializations.zh.md)
 
-A specialization states that, on one boundary, substituting the parameters of one subdomain into the model of another subdomain gives the same Hamiltonian on both sides at every allowed size. You submit one `[[specialization]]` entry in `tasks/registry/<model>.toml`, in the file of the model on the special side, next to its `[[task]]` entries. The two subdomains may belong to the same model: a subdomain that lies inside another one specializes to it. A specialization carries no evidence, and comparing the two model specifications is enough to check it.
+Register a specialization when a parameter substitution on the **same boundary** gives exactly equal Hamiltonians at every allowed size. This includes subdomain inclusion within one model. Check the [three mathematical conditions](#what-a-specialization-asserts) or use the [specialization form](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=specialization.yml).
 
-You can also fill in the “提交模型特化” (submit a model specialization) form under **Issues → New issue** on GitHub, and a maintainer or a volunteer will turn it into a `[[specialization]]`. A correspondence up to an overall constant, an overall factor or a change of basis, and any comparison between different boundaries, is not a specialization. Write it as a theorem in the [knowledge base](../../catalog/knowledge/README.md).
+For a constant shift, overall factor, change of basis or comparison across boundaries, state a theorem in the [knowledge base](../../catalog/knowledge/README.md).
 
 ## Register in three steps
 
-1. Make sure both subdomains are in the subdomain tables of their model specifications. The IDs of models and subdomains are listed in the [model overview](../../catalog/models/INDEX.md).
-2. Add a `[[specialization]]` at the end of the registry file of the model on the special side, following the example below.
-3. Run `python3 tasks/prepare.py`, and commit the registry file together with the files the command changes. When the command has generated a proposition, CI compiles it. If Lean is installed, you can run `lake build --wfail` first.
+1. Open both specifications from the [model overview](../../catalog/models/INDEX.md) and check that each subdomain and boundary is defined.
+2. Add a `[[specialization]]` alongside the `[[task]]` entries in `tasks/registry/<model>.toml` on the special side.
+3. Run `python3 tasks/prepare.py` and follow the [registration checks](README.md#before-you-submit) to review the output and include the relevant files.
 
-The [XXZ registry](xxz.toml) already contains the following specialization. Inspect it with the command below. Use a different pair or boundary for a new entry.
+This specialization is in the [XXZ registry](xxz.toml). Inspect its proposition and proof with the command below.
 
 ```toml
 [[specialization]]
@@ -84,16 +84,14 @@ A message about a specialization begins with the registry file and the line. Whe
 
 ## After the merge
 
-After the merge, every run of `python3 tasks/prepare.py` checks again the models, subdomains and the boundary that the specialization refers to, so the check fails when a model specification later drops one of them.
+Registration checks continue to validate both models, subdomains and boundaries. Removing a referenced item fails the check.
 
 ### The generated proposition
 
-Once both models have Lean declarations for the boundary and both subdomains have Lean predicates, the generator states the specialization as the proposition `Tasks.Specializations.<Model>.<boundary>.<condition>_to_<GeneralModel>_<generalCondition>`, which is one `Model.Specializes`. A specialization across models also needs the Lean declaration of its parameter map, given as `map_lean` in the entry. Until then the [status page](../../STATUS.md#relations) shows it as waiting and names what is missing. Its verification target is `<Model>_<boundary>_<condition>_specializes_<GeneralModel>_<generalCondition>`.
+Each end needs a Lean declaration for the boundary and a subdomain predicate. Across models, supply `map_lean` as well. [Relation progress](../../STATUS.md#relations) lists missing prerequisites. [Statement and target names](relations/README.md#after-registration) depend on both ends and the boundary.
 
-The definition `Model.Specializes` that the proposition uses needs a maintainer’s approval. Until it has one, the `relations` job in CI lists it as waiting and the PR cannot merge. The definition is approved when the first specialization states a proposition, and again only after it changes. `python3 tasks/prepare.py` ends by listing what still waits for approval. That is not an error in the registration, and it is enough to say in the PR that an approval is pending. Contributors do not run the approval command. [Approval](relations/README.md#approval-of-definitions-and-hypothesis-predicates)
-
-The three obligations of the proposition are the three items under “What a specialization asserts”. When both sides are the same model the parameter map is the identity, and `Model.Specializes.of_subset` proves the proposition from a nonempty special subdomain and its inclusion in the general one. When the subdomain of one side has a registered size set, that side is the model that `Model.restrictSizes` restricts to the set. A specialization requires equal chain families on both sides, so both sides have to admit the same sizes. `of_subset` still applies when both sides register the same size set. Otherwise the equality of the two chain families is proved directly. The proof goes in `Lean4QIntegrability/Results/<Model>/Specializations.lean`, and it is registered and verified in the same steps as the proof of an expected result. A specialization counts as verified only once its proof has passed verification. [Submit a proof](../../Lean4QIntegrability/Results/README.md)
+An end with restricted sizes uses `Model.restrictSizes`. Within one model with matching size restrictions, apply `Model.Specializes.of_subset` and prove nonemptiness and inclusion. If the registered size sets differ, prove equality of the families directly, including equality of the allowed sizes. [Submit a relation proof](../../Lean4QIntegrability/Results/README.md#proofs-of-relations)
 
 ### Conclusions carried to the special side
 
-A final expected result on the general subdomain also holds on the special subdomain, and it needs no `[[task]]` of its own. When no expected result is registered for the same proposition on the special subdomain, the generator states the carried conclusion as a proposition. Once the result on the general subdomain and the specialization both have registered proofs, the generator writes its proof with `Claim.specialize`, and running the verifier is all that remains. From then on it needs a verification record like a registered proof, and without one the `core` job in CI fails. When the special subdomain has a registered result, the status page compares the two and reports different values as conflicting expectations. [How relations carry conclusions](relations/README.md)
+A final result on the general subdomain can carry to the special one without another `[[task]]`. See [how relations carry conclusions](relations/README.md#how-conclusions-are-carried) for corollaries, proof selection and conflicting expectations.

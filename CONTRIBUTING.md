@@ -2,7 +2,9 @@
 
 English | [中文](CONTRIBUTING.zh.md)
 
-**Working with an agent?** Copy the [request in the README](README.md#taking-part) and add a paper, Hamiltonian or target ID if you have one. To work directly, choose a guide below. You can contribute a single step of the [process from proposal to verification](README.md#how-it-works).
+Start with a paper, a Hamiltonian or a conjecture. You can contribute a single step. To work with an AI agent, try the [prompt in the README](README.md#start-with-your-own-research).
+
+## What can I contribute?
 
 | I want to… | What to submit | Guide |
 | --- | --- | --- |
@@ -15,43 +17,30 @@ English | [中文](CONTRIBUTING.zh.md)
 | Relate two or more criteria | A document and a `[relation]` table | [Criterion relations](catalog/knowledge/README.md#relations-between-criteria) |
 | Prove a generated proposition | Only Lean proofs (including lemmas), proof registrations and verification records | [Proofs](Lean4QIntegrability/Results/README.md) |
 
-Put an argument or witness for an expected result in the entry’s `summary`. To propose a standalone theorem for the [knowledge base](catalog/knowledge/README.md), explain its independent value in an issue or PR. Maintainers decide on admission.
+<a id="current-status-and-next-steps"></a>
+
+Looking for a task? [Filter research tasks](https://rainshed.github.io/Lean4QIntegrability/#/participate) or check the [status page](STATUS.md). To propose a standalone theorem for the [knowledge base](catalog/knowledge/README.md), explain its independent value in an issue or PR. Maintainers decide on admission.
 
 You can also [submit an issue](https://github.com/rainshed/Lean4QIntegrability/issues/new/choose) without editing the repository. A volunteer or maintainer can prepare a pull request (PR) that links your issue and credits you.
 
 ## Working with an agent
 
-Follow [AGENTS.md](AGENTS.md) and work in the contributor’s language. Start with their material or goal. If they have neither, ask what interests them and suggest a few options from the [open work](STATUS.md#open-work). Explain what each would establish and what remains.
+Start with the contributor’s material or goal. If they have neither, ask what interests them, then suggest a few open tasks. Explain what each would establish and what remains.
 
-1. **Check what exists.** Compare the paper or Hamiltonian with the catalog, including boundary conditions and parameter subdomains. Check open issues and PRs for overlapping work when you have access.
-2. **Prepare the contribution.** Follow the relevant guide above. Handle [local setup](docs/local_setup.md), editing, translation and checks as needed. Ask the contributor about unresolved mathematical choices such as quantifiers or boundary conventions. [Report discrepancies](#reviews-and-issue-reports) before changing a claim.
-3. **Return a draft for review.** Run the [local preflight](#local-preflight). Summarize the claim, changed files, checks run, remaining uncertainties and who acts next. Prepare a PR or, if you cannot edit the repository, an issue with supporting evidence. Get the contributor’s authorization before publishing.
+1. **Check what exists.** Compare the material with the models, boundary conditions and parameter subdomains in the catalog. Check open issues and PRs for overlapping work when you have access.
+2. **Prepare the contribution.** Choose the relevant guide above. Handle [local setup](docs/local_setup.md), editing and translation as needed. Ask the contributor about unresolved choices such as quantifiers or boundary conventions. If the evidence conflicts with the target, [report the discrepancy](#reviews-and-issue-reports).
+3. **Return a draft for review.** Run the checks below and prepare a PR draft. If you cannot edit the repository, draft an issue with supporting evidence. Summarize the claim, changes, checks run, remaining uncertainties and who acts next. Get the contributor’s authorization before publishing.
 
-<a id="current-status-and-next-steps"></a>
+## Local preflight
 
-Search by model, criterion or stage. The third command finds propositions awaiting proof. Pass a result’s `target` to the last command to inspect its statement, proofs and missing premises.
-
-```sh
-python3 tasks/status.py --model XXZ --json
-python3 tasks/status.py --criterion NoHigherLocalCharges --json
-python3 tasks/status.py --stage stated --json
-python3 tasks/explain.py XXZ_ReshetikhinCondition_periodic_xx --json
-```
-
-Use `--json --lang zh` for Chinese output. You can combine filters. IDs are case sensitive. Use `--boundary` and `--condition` to narrow the search. Either end of a specialization can match, but model and subdomain must match the same end. A relation matches any participating criterion. See `python3 tasks/status.py --help` for all options.
-
-## General conventions
-
+<a id="general-conventions"></a>
 <a id="one-lane-for-each-pr"></a>
 <a id="what-belongs-in-core"></a>
 <a id="lean-code-checks"></a>
 
-- Distinguish original work, conjectures and published proofs. Citations are encouraged. When citing, credit the authors, identify the equation, theorem or section and use the [literature library](catalog/references/README.md).
-- For pages and fields in [bilingual scope](docs/i18n/README.md), follow the translation and pairing rules in the same PR.
-- Keep each PR in [one review lane](docs/pull_requests.md#one-lane-for-each-pr). Leave the generated status and overview pages to CI. Preview changes with `python3 tasks/status.py --diff`.
+- Distinguish original work, conjectures and published results. When citing a source, credit the authors and identify the passage using the [literature library guide](catalog/references/README.md).
+- Update both languages and record the pair as described in the [bilingual documentation guide](docs/i18n/README.md). Leave generated status and overview pages to CI.
 - Before adding Lean code, check [where it belongs](Lean4QIntegrability/README.md) and follow the [Lean code checks](docs/local_setup.md#lean-code-checks).
-
-## Local preflight
 
 Run this from the repository root. Omit `--json` for a human-readable report. Add `--lean` when contributing Lean code.
 
@@ -59,19 +48,15 @@ Run this from the repository root. Omit `--json` for a human-readable report. Ad
 python3 tasks/preflight.py --json
 ```
 
-- Fix problems in `checks`. Authors supply missing proof verification records. Check the proof registration before running the suggested command.
-- Leave `waiting_on_review` to maintainers. List pending signatures in your PR.
-- Read `not_run` before reporting success. Exit code 0 covers only checks that ran. See [preflight details](docs/pull_requests.md#preflight-details) for options and exit codes.
+Fix problems in `checks`, read `not_run` before reporting results and list any items in `waiting_on_review` in your PR for maintainers. [Preflight details](docs/pull_requests.md#preflight-details)
 
-## Pull requests and merging
+## Submit your contribution
 
+<a id="pull-requests-and-merging"></a>
 <a id="titles"></a>
 <a id="checks-that-need-a-signature"></a>
 
-Choose a [title](docs/pull_requests.md#titles), fill in the [PR template](.github/pull_request_template.md) and follow the [PR guide](docs/pull_requests.md). A maintainer may need to approve the first CI run.
-
-- `waiting-on-author` means a check failed. Review the output and update your PR.
-- `waiting-on-review` means maintainers act next. Check the merge status or PR comment for [signatures](docs/pull_requests.md#checks-that-need-a-signature), CI approval or a maintainer takeover.
+Keep each PR in one review lane. Follow the [PR guide](docs/pull_requests.md) to choose the lane, write the title and fill in the [PR template](.github/pull_request_template.md). After submission, check the [merge status](docs/pull_requests.md#after-submission) to see who acts next.
 
 ## Reviews and issue reports
 

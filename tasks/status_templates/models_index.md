@@ -2,6 +2,12 @@
 
 English | [中文](INDEX.zh.md)
 
-After each merge, CI runs `python3 tasks/status.py --write` to generate this page from the model specifications in this directory. It is for browsing only. Each entry quotes the linked specification, which is the authoritative statement. To add a model, see [Submitting a model specification](README.md). Progress is tracked in [Current status](../../STATUS.md).
+Use the Hamiltonian and settings to find a possible match. Open the model specification to check the boundary conditions, allowed sizes and parameter subdomains.
+
+[Check formalization progress](../../STATUS.md#models) · [Submit a model](README.md)
+
+With the [README prompt](../../README.md#start-with-your-own-research), ask “Which model and subdomain match my Hamiltonian? Give the parameter map and check the boundary and normalization.”
+
+This page is generated from the linked model specifications. Edit the source to make corrections.
 
 {entries}

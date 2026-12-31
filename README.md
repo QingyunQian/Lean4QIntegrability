@@ -2,71 +2,84 @@
 
 English | [中文](README.zh.md)
 
-[![CI](https://github.com/rainshed/Lean4QIntegrability/actions/workflows/status.yml/badge.svg)](https://github.com/rainshed/Lean4QIntegrability/actions/workflows/status.yml)
+Lean4QIntegrability is an open research project where people and AI work together to build a **continually evolving, machine-verifiable knowledge base for quantum integrability**.
 
-Lean4QIntegrability formalizes the models and criteria studied in quantum integrability in [Lean 4](https://lean-lang.org/). Pair a model with a criterion and you get a proposition that a machine can check: does this model meet this criterion?
+We formalize quantum many-body models and integrability criteria separately, then automatically generate Lean propositions about whether a model satisfies a given criterion. Researchers can ask AI to prove or disprove these propositions directly. Lean checks the resulting proofs.
 
-We hope to turn the conclusions in the literature about integrability and nonintegrability into verified theorems, one at a time, and to let people and AI reach new conclusions faster on these precise propositions.
+We aim to formalize existing results in quantum integrability and use established theorems to study new models and criteria. Once verified, new results become part of the knowledge base for others to build on.
 
-**To see the results so far, open the [results site](https://rainshed.github.io/Lean4QIntegrability/).** Choose a model to read what each subdomain of its parameters concludes, with its Hamiltonian, the criteria that give the conclusion and whether each proof is verified. A second view draws the relations between criteria.
+By systematically studying the logical relationships between integrability criteria and comparing where they agree and differ, we also hope to **move closer to a better definition of quantum integrability.**
 
-## Taking part
+**[Results](https://rainshed.github.io/Lean4QIntegrability/)** · **[Criteria](https://rainshed.github.io/Lean4QIntegrability/#/criteria)** · **[Contribute](https://rainshed.github.io/Lean4QIntegrability/#/participate)**
 
-**Working with an AI agent?** Copy this sentence into your agent. You can add a paper, a Hamiltonian or a target ID if you already have one in mind.
+## Core idea and results
 
-> Please read `AGENTS.md` at https://github.com/rainshed/Lean4QIntegrability and help me choose a contribution based on my interests or material, do the work, run the relevant checks and prepare an issue or pull request for my review.
+<a id="how-it-works"></a>
 
-A different person can take each step, and you are welcome to do just one.
+The table shows selected results we verified in [Lean 4](https://lean-lang.org/) for periodic boundary conditions.
 
-- **You know the literature on a model or a criterion.** Write its specification, or register an expected result. Neither requires writing Lean.
-- **You write Lean.** Formalize an existing specification, or prove a generated proposition.
-- **You use AI proving tools.** A generated proposition can serve directly as a proof target. Proofs submitted by people and by agents are verified to the same standard.
+| Model \ Criterion | [Reshetikhin condition](https://rainshed.github.io/Lean4QIntegrability/#/criteria/ReshetikhinCondition) | [Generalized Reshetikhin condition](https://rainshed.github.io/Lean4QIntegrability/#/criteria/GeneralizedReshetikhinCondition) | [Hierarchy of commuting local conserved quantities](https://rainshed.github.io/Lean4QIntegrability/#/criteria/LocalConservedQuantityHierarchy) | [No local conserved quantities beyond the interaction range](https://rainshed.github.io/Lean4QIntegrability/#/criteria/NoHigherLocalCharges) |
+| :--- | :---: | :---: | :---: | :---: |
+| [Zero-field XXZ](https://rainshed.github.io/Lean4QIntegrability/#/model/XXZ/periodic/zeroField) | ✅ | ✅ | ✅ | ❌ |
+| [Staggered-field XXZ](https://rainshed.github.io/Lean4QIntegrability/#/model/XXZ/periodic/staggeredField) ($h_s\Delta\neq0$, even chain lengths) | ➖ | ➖ | ❌ | ✅ |
+| [Transverse-field Ising](https://rainshed.github.io/Lean4QIntegrability/#/model/SpinHalfNearestNeighbor/periodic/isingTransverse) | ✅ | ❌ | ✅ | ❌ |
+| [Mixed-field Ising](https://rainshed.github.io/Lean4QIntegrability/#/model/SpinHalfNearestNeighbor/periodic/isingMixed) | ❌ | ❌ | ❌ | ✅ |
 
-The [contributing guide](CONTRIBUTING.md) links the guides for all eight kinds of public contributions. The [status page](STATUS.md) lists the work that is open at each step. When submitting, choose a title prefix from the [PR guide](docs/pull_requests.md#titles).
+✅ Proved to hold　　❌ Proved to fail　　➖ Proved inapplicable
 
-## Goals
+Select a model to see its parameter range, propositions, proofs and verification records. Select a criterion to explore its logical relationships with other criteria.
 
-Models and criteria are formalized separately. Once a model has a Lean formalization, it can be combined with every criterion whose scope covers it. Once a criterion has a Lean formalization, it can be applied to every model in its scope. The formalization work grows with the number of models plus the number of criteria, while the questions that can be stated precisely grow with their combinations. We hope that this collection will:
+Each new model adds a row of questions, and each new criterion adds a column. Once we prove that one model is a special case of another or that one criterion implies or excludes another, we can answer some of these questions directly from existing theorems.
 
-- **Give formal proofs of conclusions in the literature.** A claim in the literature that a model is integrable or nonintegrable is registered as an expected result, written as a Lean proposition by the generator, and then paired with a proof that passes verification.
-- **Make it easier for AI to take part in proving.** Each combination is an independent, precisely stated question whose answer a machine can check. The prover does not have to translate the physics into Lean.
-- **Reach new conclusions about quantum integrability faster.** A conjecture can also be registered as an expected result and generate a proposition. Once proved, specializations between models and relations between criteria also carry a conclusion to other subdomains and criteria.
+## Contribute with AI
 
-## How it works
+<a id="taking-part"></a>
 
-Whether it comes from the literature or is a new conjecture, a conclusion goes through the same five steps from proposal to verification.
+**You can contribute even if you have never used Lean.**
 
-1. **Specification.** Each model and each criterion starts as a Markdown file that gives a rigorous definition in mathematical notation and prose and records its sources and rationale.
-2. **Lean formalization.** A contributor writes the specification as Lean definitions. A model is declared one boundary condition at a time, and each of its parameter subdomains becomes a predicate.
-3. **Expected result.** A registry entry picks a model, a boundary condition, a subdomain and a criterion. It states that the criterion condition holds on the whole subdomain, fails on the whole subdomain, or that the criterion does not apply, and it cites evidence.
-4. **Proposition.** Once the model, the subdomain and the criterion all have Lean formalizations, the generator combines the entry into a Lean proposition. A tool generates the proposition, so the prover cannot change what is to be proved.
-5. **Proof and verification.** A person or an agent submits a Lean proof. The verifier compares it with an independently generated proposition, checks the axioms it uses, and leaves a verification record.
+### Start with an existing task
 
-The verifier can confirm that a proof is valid. It cannot confirm that the proposition says what was meant. If a Lean formalization differs subtly from the definition in the literature, even a rigorous proof proves the wrong thing. The first two steps are therefore each reviewed: a specification goes through independent blind reconstruction, and a Lean formalization is checked item by item against the reviewed specification.
+[Browse research tasks](https://rainshed.github.io/Lean4QIntegrability/#/participate), choose one that interests you and copy its prompt into your AI agent.
 
-## Current status
+You can also ask AI to suggest tasks that match your research background or challenge it to find a Lean proof for one of the remaining propositions.
 
-Models, criteria, expected results and proofs all enter the repository one at a time through public submission and review. CI regenerates the pages below after each merge, so they always match the contents of the repository.
+### Start with your own research
 
-- [Results site](https://rainshed.github.io/Lean4QIntegrability/): the place to read the results. Open a subdomain of a model to see every criterion there, what each result says and its Lean proposition, proof and receipt.
-- [Current status](STATUS.md): how far each model, criterion and expected result has come, and the work that is open.
-- [Model overview](catalog/models/INDEX.md) and [criterion overview](catalog/criteria/INDEX.md): everything in the catalog.
-- [Literature overview](catalog/references/INDEX.md): the works that the catalog cites, and who cites each of them.
+If you have a paper, a Hamiltonian or a conjecture, send it to your AI agent along with this prompt.
 
-An expected result is only a registered claim. It counts as verified once a proof passes verification.
+> First, read [AGENTS.md](AGENTS.md) at the root of https://github.com/rainshed/Lean4QIntegrability. Compare the material I provide with the project's existing results, then help me investigate it further or contribute new results.
 
-## Building and verifying
+To contribute directly, see the [contributing guide](CONTRIBUTING.md).
 
-You need [elan](https://lean-lang.org/install/), Git and Python 3.11 or later. [mathlib](https://github.com/leanprover-community/mathlib4) is the only mathematical library the project depends on.
+## Learn more about the project
 
-```sh
-lake exe cache get
-python3 tasks/generate.py --check
-lake build --wfail
-```
+**Lean can check that a mathematical proof is correct. How do we know the theorem captures the physics we set out to study?**
 
-A target with a registered proof is verified again with `python3 verifier/check.py TARGET --self-test`. The verifier allows only the axioms `propext`, `Quot.sound` and `Classical.choice`, and checks the result again with `leanchecker`. Details are in the [local setup guide](docs/local_setup.md).
+We review the mathematical specifications of models and criteria, check that the formal definitions faithfully capture those specifications, and verify the proofs. The definitions, proofs and review records are public.
 
-## License
+You can ask an AI agent to answer your questions using the project’s current documentation, code and review records.
+
+> First, read [AGENTS.md](AGENTS.md) at the root of https://github.com/rainshed/Lean4QIntegrability. Use the current files in the repository to answer my question. Give concrete examples where possible and link to the relevant files.
+
+**Correctness and trust**
+
+- How does the project check that the results in the knowledge base are correct? What must we trust, and what are the limits of these checks?
+- How does the project check that Lean definitions faithfully capture the original mathematical specifications?
+- How does the project check that an AI hasn’t changed the proposition it was asked to prove?
+- When the definition of a model or criterion changes, how does the project check that existing results still hold?
+
+**How the project is designed and run**
+
+- What is the overall architecture of the project? How do its modules work together?
+- What reviews does each of the eight types of external contributions require? How do AI, automated tools and human reviewers share the work?
+- How does continuous integration (CI) determine what a change affects and which checks to rerun?
+
+[Project status](STATUS.md) · [Models](catalog/models/INDEX.md) · [Criteria](catalog/criteria/INDEX.md) · [Literature](catalog/references/INDEX.md)
+
+[Contributing guide](CONTRIBUTING.md) · [Review and merge process](docs/pull_requests.md) · [Local setup](docs/local_setup.md) · [CI guide](docs/ci.md)
+
+---
+
+Join the discussion on [GitHub Issues](https://github.com/rainshed/Lean4QIntegrability/issues) or [Discord](https://discord.gg/MjvGh2Tsw).
 
 The project is released under the [Apache License 2.0](LICENSE).

@@ -2,31 +2,18 @@
 
 [English](README.md) | 中文
 
-表述和预期结果引用的每篇文献，在 [references.bib](references.bib) 中都有一个条目，引用时写这个条目的键名。这样一篇文献只描述一次，改正一处就对所有引用生效，CI 也能不联网地检查每处引用。[文献一览](INDEX.zh.md)列出全部文献以及谁引用了它们。
+先在[文献一览](INDEX.zh.md)中查找论文。已收录就[引用现有键名](#引用文献)，找不到再[添加条目](#添加文献)。每篇文献只在 [references.bib](references.bib) 维护一次。
 
-引用文献是建议，不是要求。没有引用的表述或预期结果能通过所有检查，CI 只把它列为建议。
+建议提供引用。表述和预期结果缺少引用时，CI 只给出提示。
 
 ## 添加文献
 
-1. 在 [references.bib](references.bib) 中搜索 DOI 或 arXiv 编号。文献已在库中时，引用已有的键名。
-2. 否则把出版社、arXiv 或文献管理软件导出的 BibTeX 粘贴到文件中任意位置，并按下文给它起键名。
-3. 运行 `python3 tasks/check_references.py --write`。它把文件整理成统一写法，然后做检查。
-4. 在同一个 PR 中引用这篇文献。没有被引用的条目不能通过检查，同一篇文献登记两次也不能。
+1. 在 [references.bib](references.bib) 中按 DOI 或 arXiv 编号确认无重复。
+2. 粘贴出版社、arXiv 或文献管理软件导出的 BibTeX，按下文设置键名和字段。
+3. 在同一 PR 的表述或预期结果中引用新键名。未使用的条目无法通过检查。
+4. 运行 `python3 tasks/check_references.py --write`，统一格式并检查引用。
 
-```bibtex
-@article{Chiba2024,
-  author = {Chiba, Yuuya},
-  title = {Proof of absence of local conserved quantities in the mixed-field {Ising} chain},
-  journal = {Physical Review B},
-  volume = {109},
-  pages = {035123},
-  year = {2024},
-  doi = {10.1103/PhysRevB.109.035123},
-  eprint = {2307.16703},
-  archiveprefix = {arXiv},
-  numbering = {published},
-}
-```
+示例见 [references.bib](references.bib) 中的 `Chiba2024`。引用公式或定理编号前，请核对条目的 `numbering`。
 
 ## 键名
 
@@ -57,12 +44,6 @@
 
 ## CI 检查什么
 
-`references` 任务运行 `python3 tasks/check_references.py`，全程不联网。
-
-- 文件是统一写法，每个条目完整，没有重复的 DOI 或 arXiv 编号。
-- 被引用的每个键名都是文献库的条目。
-- 模型和判据表述中的每个外部链接都落在某个条目之内，且所在行写出了该条目的键名。
-- 预期结果的 `url` 落在它的 `reference` 之内。
-- 每个条目都被某份表述或某条预期结果引用。
+`references` 任务离线运行 `python3 tasks/check_references.py`，核对条目格式、完整性和唯一性，再检查键名、链接和引用是否符合上面的规则。
 
 模型复核和判据复核把所引的每篇文献与表述逐一对照。回执记录所对照文献的 `doi`、`eprint`、`numbering`、`edition`、`isbn` 和 `url`。改正标题或作者不影响回执，改动这几个字段中的任何一个则使回执过期。

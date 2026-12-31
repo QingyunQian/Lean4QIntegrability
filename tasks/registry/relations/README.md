@@ -2,14 +2,9 @@
 
 English | [中文](README.zh.md)
 
-This page is for reviewers. It explains how a registered relation carries an expected result to another subdomain or another criterion, and how to judge a derived conclusion that differs from an existing entry. The status page lists the derived conclusions by the rules of this page and marks the rows that differ from an existing entry. [Lean definitions](../../../Lean4QIntegrability/Core/Catalog/Relation.lean)
+To review a [conclusion carried by a relation](../../../STATUS.md#conclusions-carried-by-relations), check the [transfer rules](#how-conclusions-are-carried), then [assess premises and conflicts](#judging-conflicting-conclusions). To identify which registrations the proof used, [trace the chosen proof](#trace-the-chosen-proof).
 
-The two kinds of relation are registered separately. Each guide explains how to fill one in.
-
-| Relation | Where it is registered | Guide |
-| --- | --- | --- |
-| Exact specialization of models | A `[[specialization]]` in `tasks/registry/<model>.toml`, the registry file of the model at the special end | [Submit a specialization between models](../specializations.md) |
-| Implication (`implies`), exclusion (`excludes`), scope inclusion (`scope_le`), equal scope (`same_scope`) and cover (`covers`) of criteria | A document in the knowledge base, plus a `[relation]` table in the TOML file beside it | [Relations between criteria](../../../catalog/knowledge/README.md#relations-between-criteria) |
+For new registrations, use the [model specialization guide](../specializations.md) or the [criterion relation guide](../../../catalog/knowledge/README.md#relations-between-criteria).
 
 Other relations are written only as theorems in the [knowledge base](../../../catalog/knowledge/README.md), for example unitary equivalence, duality, $H\to aH+b$, comparisons across boundaries, and general statements with a set of conditions at each end. Whether a criterion is invariant under such a transformation has to be proved case by case and cannot be used as an unconditional rule for carrying conclusions.
 
@@ -17,18 +12,20 @@ Other relations are written only as theorems in the [knowledge base](../../../ca
 
 For each listed boundary, the generator compares the `system` values of the available Lean mappings. Both models in a specialization must agree. In a criterion relation, every criterion and any model defining the domain must agree. The generator reports incompatible types and never inserts a conversion between `ChainFamily` and `PhysicalChainFamily`.
 
-Registration only records that someone asserts the relation. Once the required Lean declarations are in place, the generator writes a proposition per boundary, only on the boundaries that the domain lists. A relation counts as “verified” only when this proposition has a proof and a matching verification record. Registering the proof, running the verifier and the replay in CI follow the same requirements as for an expected result. [Submit a proof](../../../Lean4QIntegrability/Results/README.md)
+The generator states propositions only on registered boundaries. [Relation progress](../../../STATUS.md#relations) lists missing declarations. A relation can be registered before it has a proof. Verification requires both a proof and its matching record. See [proofs of relations](../../../Lean4QIntegrability/Results/README.md#proofs-of-relations) for paths and verification steps.
 
-| Relation | Proposition | Verification target | Where the proof goes |
-| --- | --- | --- | --- |
-| Specialization | `Tasks.Specializations.<Model>.<boundary>.<condition>_to_<GeneralModel>_<generalCondition>` | `<Model>_<boundary>_<condition>_specializes_<GeneralModel>_<generalCondition>` | `Lean4QIntegrability/Results/<Model>/Specializations.lean` |
-| Criterion relation | `Tasks.Relations.<id>.<boundary>` | `<id>_<boundary>` | `Lean4QIntegrability/Results/Relations/<id>/` |
+| Relation | Proposition | Verification target |
+| --- | --- | --- |
+| Specialization | `Tasks.Specializations.<Model>.<boundary>.<condition>_to_<GeneralModel>_<generalCondition>` | `<Model>_<boundary>_<condition>_specializes_<GeneralModel>_<generalCondition>` |
+| Criterion relation | `Tasks.Relations.<id>.<boundary>` | `<id>_<boundary>` |
 
-A relation can be merged before its proof. The status page then lists it under “Propositions awaiting proof”.
+**Which conclusions get a proposition?**
 
 The generator first decides which propositions to state, from the registrations alone and not from which proofs exist. When a conclusion is unregistered, a route that leaves nothing open generates a corollary: the domain of the relation contains the subdomain, the relation has no extra hypotheses, and a registered `scope_le` or `same_scope` gives the applicability that a `fails` conclusion needs. Specializations, binary relations and covers all follow this one rule, and none takes precedence. A corollary carries on like a registered result. A cover concludes from the branches that have no negative conclusion, so it is read only after the other relations give no new conclusion. A route that leaves something open is only compared with existing conclusions and states no proposition. A draft registration holds its place: it states no proposition and serves as no premise, and a conclusion that reaches it is only compared with the value of the draft, never stated there as a corollary. The status page, the candidate proof paths and `tasks/explain.py` all call that place by the target of the draft. A registered result keeps its target name, evidence and place in the registry even when a relation supplies the proof.
 
 A corollary has one value. When two routes that leave nothing open give different values to an unregistered conclusion at the same time, the generator reports an error and lists both routes. Once a corollary has its value, a route with another value is listed as conflicting expectations on the status page and states no second proposition.
+
+**Which proof is selected?**
 
 For both registered results and corollaries, a hand-written proof takes precedence. The generator then prefers fewer generated steps, then fewer premises for the same number of steps, with stable IDs breaking the remaining ties. All inputs must trace back to proof terms without a cycle. A missing premise leaves the target awaiting proof unless another route works. Existing verification records play no part in this choice.
 
@@ -72,7 +69,7 @@ A conclusion carried along a relation is an ordinary `Claim`, `FailsClaim` or `N
 
 ## How conclusions are carried
 
-`holds` and `fails` both require a nonempty subdomain and a model that is in the scope of the criterion at every parameter. `holds` asserts that the condition of the criterion holds on the whole domain, and `fails` asserts that it fails on the whole domain. `not_applicable` asserts that the model is outside the scope at every parameter. To be carried as a proved conclusion, the relation, the starting point and the required hypotheses all need Lean proofs and the corresponding verification evidence.
+Check each row against the [three expectations](../README.md#choose-the-expectation). To reuse a conclusion as proved, require Lean proofs and matching verification evidence for the relation, the starting result and every premise.
 
 | Existing conclusion | Relation | Derived conclusion | What else is needed |
 | --- | --- | --- | --- |
@@ -84,7 +81,7 @@ A conclusion carried along a relation is an ordinary `Claim`, `FailsClaim` or `N
 | $B$ is `not_applicable` | `A same_scope B` ($A,B$ can be swapped) | $A$ is `not_applicable` | Every parameter satisfies the extra hypotheses |
 | Every other branch is `fails` or `not_applicable` | `covers` | The remaining branch is `holds` | The cover contains the whole named, nonempty target subdomain on this boundary |
 
-A specialization carries conclusions only from the general subdomain to the special one. Each binary relation must cover the image of the entire target subdomain on the same boundary, after any size restriction. This includes every step that establishes applicability via `scope_le` or `same_scope`. The generator accepts a universal domain, the same model subdomain, an explicit membership proof for the subdomain that the model registers as `whole`, or a chain of proved exact specializations leading to such a witness. The name `all` alone proves nothing: the subdomain registered as `whole` must hold at every parameter. That claim is a target of its own, `<Model>_whole_<subdomain>`, with the proposition `∀ θ, P θ`. The verifier checks it and records a receipt, as for any other target. The proof that the generator supplies is `fun _ => trivial`, which holds only when the predicate unfolds to `True`. Any other predicate needs a hand-written proof registered for the target like any other, and the generator and `tasks/explain.py` both use that proof from then on. A route through `whole` lists it as a premise, so without that receipt a conflicting route is not counted as a proved contradiction. An extra hypothesis still requires a separate proof and blocks automatic composition.
+A binary relation must cover the entire image of the target subdomain on the same boundary after size restrictions. Check each step when using `scope_le` or `same_scope` for applicability. The generator supports the universal domain, the same model subdomain, membership in the [registered `whole` subdomain](../../../Lean4QIntegrability/Models/README.md#registration) and proved specialization chains to those witnesses. The name `all` alone does not establish containment. A path using `whole` requires its verification record to establish a proved contradiction. Extra hypotheses require separate proofs and prevent automatic composition.
 
 For a cover, the generator checks the same containment after size restrictions. It takes the nonemptiness witness from the first excluded branch. In a cover of $A,B,C$, for example, $A$ can fail and $C$ can be inapplicable throughout the same target subdomain. Then $B$ holds there. Different branches may hold at different points, so two remaining branches or a partial overlap give no conclusion. If all branches are excluded, compare each proposed positive result with its opposing value using the conflict checks above. A proof that uses the proposed result to exclude a branch cannot establish that result.
 
@@ -116,28 +113,17 @@ In the table below, `G` selects the chain families to which the relation applies
 | `same_scope` | `Criterion.SameScopeOn G A B` | `Criterion.SameScopeOn.symm` swaps the endpoints. Scope inclusion works in either direction |
 | `covers` | `Criterion.Covers [C₁, …, Cₙ] (Model.range M P)` | `Criterion.Covers.restrict` restricts to a nonempty subdomain. `Criterion.Covers.claim` yields the target claim after all other branches are ruled out |
 
-A person only writes two kinds of Lean object, and then adds the declaration names to the entry:
-
-| Field | When it is needed | Content |
-| --- | --- | --- |
-| `map_lean` | A specialization between two different models | The declaration of the parameter map, of type `M₁.Param → M₂.Param`, written as `{ module = "...", declaration = "..." }` |
-| `[relation.hypotheses]` | A criterion relation with extra hypotheses | One predicate that combines all extra hypotheses, of type `System → Prop`, one line per boundary |
-
-When formalizing, look up the Lean mapping of the model and boundary at each end. If one end has no declaration on this boundary yet, that end still awaits formalization. When both ends correspond to the same Lean model declaration, the identity map and `Model.Specializes.of_subset` give the specialization from the nonemptiness of the subdomain and the inclusion of subdomains.
+For cross-model specializations, check the parameter map `map_lean` against `M₁.Param → M₂.Param`. For relations with extra hypotheses, check the `System → Prop` predicate in `[relation.hypotheses]` for each boundary.
 
 The domain `D` of a model subdomain is `Model.range M P`. Apply `Model.restrictSizes` to the model first if sizes are restricted. Without extra hypotheses use `G = D`. With extra hypotheses use `G = Criterion.withHyp D hyp`, requiring both the domain and the hypotheses. The universal domain adds no condition to the proposition: without extra hypotheses `G` is the always-true predicate `(fun _ => True)`, and with extra hypotheses `G` is the hypothesis predicate `hyp` itself. A boundary with a missing required predicate awaits formalization.
 
-`holds` generates a `Claim` and `fails` generates a `FailsClaim`. The latter keeps the scope and proves the negation of the condition at each parameter. Both can be restricted to the special case with `Claim.specialize`, and the derived proposition is verified by the same process. `not_applicable` generates a `NotApplicableClaim`, which is restricted to the special case with `NotApplicableClaim.specialize`.
+For a specialization, restrict `Claim` and `FailsClaim` with `Claim.specialize` and `NotApplicableClaim` with `NotApplicableClaim.specialize`.
 
 ## How far the scripts go
 
-- **In place.** `python3 tasks/prepare.py` checks the fields of each `[[specialization]]` and the models, subdomains and boundaries it refers to. CI runs the same checks.
-- **In place.** `python3 tasks/check_criteria.py` checks the TOML files beside the knowledge documents: the `id` matches the document, both endpoints of `[relation]` are in the criterion catalog, the table says whether there are extra hypotheses, and no relation is duplicated. For `covers` it checks the list of criteria and the model, subdomain and boundaries it refers to. Every relation registers its domain, and there is no default.
-- **In place.** Once the declarations needed at both ends are in place (including boundaries, parameter maps or hypothesis predicates), `python3 tasks/generate.py` writes the relation proposition, and the “Relations” section of the status page lists the progress of each relation and the missing declarations. The proof of a relation is registered in the [directory of verification targets](../../../verifier/targets/), one file per target, and verified by the [verifier](../../../verifier/check.py), and the `core` job in CI replays the verification records.
-- **In place.** “Conclusions derived from relations” on the status page compares expectations by the same single set of rules. The progress of each registered result and corollary reflects the selected proof. In `python3 tasks/generate.py --list`, a composed proof records `derived.from` and `derived.relation`. With additional premises, `derived.dependencies` lists all inputs in order, including repeated uses. `derived` describes the selected composed proof only, and a hand-written proof has none. A corollary also has an `origin`, the route that first led to it, which says why it is stated. The two can differ. `origin` does not change with the proofs and is not written into receipts. Under “Conclusions derived from relations”, a `fails` conclusion names after its source the relations that supply the applicability, and the results site names them with the source of a corollary.
-- **In place.** `python3 tasks/check_relations.py --check` requires a maintainer approval for the relation definitions and hypothesis predicates that the propositions use.
-- **In place.** After `lake build`, run `python3 tasks/test_cover_lean.py` with Python and Node.js. In a temporary catalog it prepares the registry, checks existing approvals and independently verifies each selected proof with negative controls. It checks a binary cover for a registered result and a ternary cover for a corollary on both status pages and the results site before and after verification.
-- **In place.** The candidate paths supplement the comparison of expectations with proof obligations, counterexamples and links to the relevant verification records.
+- **Check registrations.** The [registration checks](../README.md#before-you-submit) cover models, subdomains, boundaries, criteria and relation domains. See [approvals](#approval-of-definitions-and-hypothesis-predicates) for definitions and predicates.
+- **Distinguish origin from proof.** In `python3 tasks/generate.py --list`, `origin` records the path that first led to a corollary. It stays fixed when proofs change and is omitted from verification records. Only a selected composed proof has `derived`. These paths can differ. For `fails` the status pages and results site also name the relations supplying applicability.
+- **Test covers.** After `lake build`, run `python3 tasks/test_cover_lean.py` with Python and Node.js available. It checks registrations and approvals in a temporary catalog, verifies selected proofs independently with negative controls and checks a registered binary cover result and a ternary cover corollary on both status pages and the results site before and after verification.
 
 ## Maintaining a composed proof
 
@@ -149,7 +135,7 @@ python3 tasks/explain.py "$target" --json
 python3 tasks/generate.py --list
 ```
 
-Read `current_proof` for the term and imports. Follow `derived.dependencies` in order, or `derived.from` and `derived.relation` for a two-input proof. Look up each hand-written premise in `verifier/targets/` and check its `proof` and `proof_module`. Compare the candidate's direction, domain, hypotheses and applicability with the chosen term. In this example `NoHigherLocalCharges` holds, the exclusion runs in reverse, and `same_scope` supplies applicability of `LocalConservedQuantityHierarchy`. Both claims use `XXZ.staggeredFieldSizes` (even lengths). The registered result remains `fails`.
+Read `current_proof` for the term and imports. Follow all inputs in `derived.dependencies` in order, including repeated premises, or `derived.from` and `derived.relation` for a two-input proof. Look up each hand-written premise in `verifier/targets/` and check its `proof` and `proof_module`. Compare the candidate's direction, domain, hypotheses and applicability with the chosen term. In this example `NoHigherLocalCharges` holds, the exclusion runs in reverse, and `same_scope` supplies applicability of `LocalConservedQuantityHierarchy`. Both claims use `XXZ.staggeredFieldSizes` (even lengths). The registered result remains `fails`.
 
 ### Restore a batch
 

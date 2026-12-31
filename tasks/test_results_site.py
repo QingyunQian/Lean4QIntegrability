@@ -8,6 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import proof_graph
 import relations
 import results_site
 import scoped
@@ -320,6 +321,32 @@ class WordingTests(unittest.TestCase):
         self.assertEqual(used, set(self.wording["en"]))
 
 
+class ResearchTests(unittest.TestCase):
+    def test_impact_needs_only_one_new_proof_and_counts_each_result_once(self):
+        def step(target, *inputs, **kw):
+            return proof_graph.Candidate(target, "holds", "implies", inputs, **kw)
+
+        routes = [
+            step("B", "A"), step("C", "A"), step("D", "B", "C"),
+            step("A", "D"), step("D", "C", "known"), step("known", "A"),
+            step("gap", "A", hypotheses=None), step("wrong", "A"),
+            step("needs_two", "A", "other"),
+        ]
+        roots = {"known": {"proof": "p", "proof_module": ["M"]}}
+        expectations = {"wrong": "fails"}
+        survey = SimpleNamespace(
+            roots=roots, routes=routes, expectations=expectations,
+            selected=proof_graph.select(routes, roots, expectations=expectations),
+        )
+        pending = {r.target for r in routes} | {"other"}
+        effects = results_site.consequences(survey, "A", pending)
+        self.assertEqual([(e["id"], e["level"]) for e in effects], [("B", 1), ("C", 1), ("D", 2)])
+        self.assertEqual(set(survey.roots), {"known"})
+        self.assertEqual(set(survey.selected), {"known"})
+        # A downstream proposition remains an independent starting point.
+        self.assertEqual(results_site.consequences(survey, "B", pending), [])
+
+
 class BuildTests(unittest.TestCase):
     def test_the_page_of_the_repository_shows_the_same_results_in_both_languages(self):
         site = site_of(results_site.build("https://example.org/blob/main/"))
@@ -329,7 +356,18 @@ class BuildTests(unittest.TestCase):
             [row["target"] for row in english["results"]],
             [row["target"] for row in chinese["results"]],
         )
+        self.assertNotIn("OnlyInMemory", json.dumps(site))
         for data in (english, chinese):
+            pending = {
+                r["target"] for key in ("results", "relations", "specializations", "wholes")
+                for r in data[key] if r["stage"] == "stated"
+            }
+            self.assertEqual(set(site["work"]), pending)
+            for target, task in site["work"].items():
+                ids = [e["id"] for e in task["effects"]]
+                self.assertTrue(set(ids) <= pending - {target})
+                self.assertEqual(len(set(ids)), len(ids))
+                self.assertTrue(task["lean"][0], target)
             models = {model["id"]: model for model in data["models"]}
             criteria = {criterion["id"] for criterion in data["criteria"]}
             for row in data["results"]:
