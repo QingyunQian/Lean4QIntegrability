@@ -11,15 +11,17 @@ const script = html.split('<script>').at(-1).split('</script>')[0];
 
 const elements = {}, scrolled = [];
 const element = id => ({
+  addEventListener() {}, setAttribute() {}, querySelector: () => element(), after() {},
   innerHTML: '', dataset: {}, style: {setProperty() {}},
   classList: {toggle() {}, add() {}, remove() {}, contains: () => false}, scrollIntoView() { scrolled.push(id); },
 });
-// The three elements of the empty page, and whatever the view that is open has drawn.
-const exists = id => ['top', 'app', 'foot'].includes(id) || (elements.app ? elements.app.innerHTML : '').includes(`id="${id}"`);
+// The fixed elements of the page, and whatever the view that is open has drawn.
+const frame = html.split('<script')[0];
+const exists = id => frame.includes(`id="${id}"`) || (elements.app ? elements.app.innerHTML : '').includes(`id="${id}"`);
 const location = {hash: '', search: '?lang=en', pathname: '/'};
 const page = vm.createContext({
   URLSearchParams, location, window: {}, navigator: {language: 'en'}, scrollY: 0,
-  scrollTo() {}, addEventListener() {},
+  scrollTo() {}, addEventListener() {}, matchMedia: () => ({matches: false, addEventListener() {}}),
   history: {replaceState(state, title, address) { location.hash = address; }},
   document: {
     documentElement: {}, addEventListener() {}, querySelectorAll: () => [],
@@ -375,8 +377,52 @@ function grow() {
   run('for (const s of scopes()) OPT[s.key] = {ctx: true, der: true}');
 }
 
+// Open the actual task URLs, including a proposition reachable from another one.
+function participationView() {
+  const {tasks, byId} = run('researchWork(D, SITE.work)');
+  assert.equal(Object.keys(byId).length, tasks.length);
+  const open = address => {
+    location.hash = address;
+    run('route()');
+    assert.equal(elements.app.hidden, true);
+    assert.equal(elements.work.hidden, false);
+    assert.match(elements.top.innerHTML, /href="#\/participate" class="active"/);
+    assert.equal(count(elements.tabs.innerHTML, 'data-act="category"'), 7);
+    for (const id of ['list', 'inspector', 'intro', 'newwork'])
+      assert.doesNotMatch(elements[id].innerHTML, /\bundefined\b|\bNaN\b|\[object /, address);
+  };
+  open('#/participate');
+  const ranked = tasks.sort(run('byImpact'));
+  if (ranked.length) assert.ok(elements.list.innerHTML.includes(`data-task-row="${ranked[0].id}"`));
+  const examples = new Map();
+  for (const task of tasks) {
+    examples.set(task.category, task);
+    for (const e of task.effects) {
+      assert.ok(byId[e.id].upstream.includes(task.id));
+      assert.equal(byId[e.id].category, 'proof');
+      examples.set('downstream', byId[e.id]);
+    }
+  }
+  for (const item of examples.values()) {
+    const address = '#/participate?task=' + encodeURIComponent(item.id);
+    open(address);
+    assert.ok(elements.inspector.innerHTML.includes(item.id));
+    assert.ok(elements.inspector.innerHTML.includes('AGENTS.md'));
+    if (item.category === 'proof' && item.criterion)
+      assert.ok(run(`why(RES[${JSON.stringify(item.id)}])`).includes(address));
+    for (const view of ['paths', 'impact']) open(address + '&view=' + view);
+  }
+  for (const cat of ['proof', 'model', 'criterion', 'expectation', 'specialization', 'relation']) {
+    open('#/participate?cat=' + cat);
+    if (!examples.has(cat)) assert.ok(elements.newwork.innerHTML.includes('AGENTS.md'));
+  }
+  show('#/');
+  assert.equal(elements.work.hidden, true);
+}
+
 for (const language of ['en', 'zh']) {
   run(`setLanguage(${JSON.stringify(language)})`);
+  participationView();
   everyView();
 }
 for (const language of ['en', 'zh']) {
