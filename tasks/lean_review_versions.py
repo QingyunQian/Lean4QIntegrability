@@ -235,6 +235,40 @@ def check_condition_fields(name, selection, work):
         raise Stale(f"Parameter fields changed since the archived review: {name}/{selection}")
 
 
+REPAIR_COMMIT = "6ea783fad7ebada466056c27dbedb60836386957"
+
+
+def inspect_repairs(root, name, boundary, work, base):
+    """Diagnose unfinished v13/v14 histories under v14 rules. No success path.
+
+    No signed report was released with this protocol. Keep its prompts, limits
+    and failure checks together in Git, outside the new reviewer's policy.
+    """
+    from lean_review import registry, separation
+
+    require(separation.enabled(name), "Unexpected correction outside a numerical review")
+    target = registry.folder(name)
+    with tempfile.TemporaryDirectory(prefix="lean-review-repairs-") as tmp:
+        tree = Path(tmp)
+        for path in root.iterdir():
+            if path.name != "tasks":
+                (tree / path.name).symlink_to(path)
+        archive = subprocess.check_output(["git", "archive", REPAIR_COMMIT, "tasks"], cwd=root)
+        with tarfile.open(fileobj=io.BytesIO(archive)) as files:
+            files.extractall(tree, filter="data")
+        # A new model can be absent from the pinned commit. Use its live
+        # object-specific inputs, with the family hooks of that commit.
+        dest = tree / target.relative_to(root)
+        if dest.exists():
+            shutil.rmtree(dest)
+        shutil.copytree(target, dest, ignore=shutil.ignore_patterns("__pycache__"))
+        args = [sys.executable, "-B", "tasks/review_lean.py", "replay", "--work",
+                str(work.resolve()), "--target", name, "--boundary", boundary]
+        if base:
+            args.extend(["--base", base])
+        subprocess.run(args, cwd=tree, check=True)
+
+
 def replay_pilot(root, name, boundary, work, base, seen, policy, approval_sha=None):
     from catalog_paths import system_type
     from lean_review.evidence import upstream

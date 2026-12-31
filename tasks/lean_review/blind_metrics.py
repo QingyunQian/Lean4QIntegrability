@@ -149,4 +149,7 @@ class Observation:
                 except ERRORS:
                     pass
             finally:
-                docker("rm", "-f", container)
+                try:
+                    docker("rm", "-f", container)
+                finally:
+                    print("Blind execution metrics", json.dumps(self.data), flush=True)
