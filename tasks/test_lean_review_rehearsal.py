@@ -16,9 +16,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+import lean_review_inputs as inputs
 import rehearse_submission
 
-TARGETS = Path(rehearse_submission.TARGETS)
+TARGETS = Path(inputs.TARGETS)
 FAMILY = TARGETS / "spin_half"
 CHAIN = FAMILY / "demo_chain"
 CRITERION = TARGETS / "demo_criterion"
@@ -28,6 +29,7 @@ class RehearsalTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(TemporaryDirectory()))
         self.enterContext(patch.object(rehearse_submission, "ROOT", self.root))
+        self.enterContext(patch.object(inputs, "ROOT", self.root))
         self.git("init", "-q")
         for path in (
             "tasks/review_lean.py",
@@ -41,6 +43,9 @@ class RehearsalTests(unittest.TestCase):
         ):
             self.write(path)
         self.base = self.commit()
+
+    def tools(self):
+        return inputs.tool_changes(self.base, inputs.changes(self.base))
 
     def git(self, *args):
         return subprocess.run(
@@ -103,23 +108,21 @@ class RehearsalTests(unittest.TestCase):
         ):
             self.write(path, "# submitted\n")
         self.commit()
-        self.assertEqual(rehearse_submission.tool_changes(self.base), [])
+        self.assertEqual(self.tools(), [])
         status, printed = self.main("--base", self.base)
         self.assertEqual(status, 0)
         self.assertIn(f"No review tool changed since {self.base}, rehearsal skipped", printed)
         # Withdrawing an entry is no change of a tool either.
         self.git("rm", "-rq", str(CHAIN))
         self.commit()
-        self.assertEqual(rehearse_submission.tool_changes(self.base), [])
+        self.assertEqual(self.tools(), [])
 
     def test_a_change_of_a_shared_tool_is_rehearsed(self):
         for path in ("tasks/review_lean.py", FAMILY / "hooks.py", FAMILY / "probes.py"):
             with self.subTest(path=str(path)):
                 self.write(path, "# changed\n")
                 self.commit()
-                self.assertEqual(
-                    rehearse_submission.tool_changes(self.base), [Path(path).as_posix()]
-                )
+                self.assertEqual(self.tools(), [Path(path).as_posix()])
                 # The receipts are looked for only once a tool changed.
                 status, printed = self.main("--base", self.base)
                 self.assertNotEqual(status, 0)
@@ -131,7 +134,7 @@ class RehearsalTests(unittest.TestCase):
         self.write(FAMILY / "demo_chain.py")
         self.commit()
         self.assertCountEqual(
-            rehearse_submission.tool_changes(self.base),
+            self.tools(),
             [(FAMILY / "demo_chain.py").as_posix(), (TARGETS / "shared.py").as_posix()],
         )
 
@@ -153,7 +156,7 @@ class RehearsalTests(unittest.TestCase):
         ):
             self.write(path, "# changed\n")
         self.commit()
-        self.assertEqual(rehearse_submission.tool_changes(self.base), [])
+        self.assertEqual(self.tools(), [])
         status, printed = self.main("--base", self.base)
         self.assertEqual(status, 0)
         self.assertIn("rehearsal skipped", printed)
@@ -162,7 +165,7 @@ class RehearsalTests(unittest.TestCase):
         self.write("tasks/lean_review/latest.py", "# changed\n")
         self.commit()
         self.assertCountEqual(
-            rehearse_submission.tool_changes(self.base),
+            self.tools(),
             ["tasks/registered.py", "tasks/lean_review/latest.py"],
         )
 
@@ -176,7 +179,18 @@ class RehearsalTests(unittest.TestCase):
             "tasks/merge_status.py",
             "tasks/lean_build_scope.py",
             "tasks/check_relations.py",
+            "tasks/preflight.py",
+            "tasks/explain.py",
+            "tasks/check_core.py",
+            "tasks/receipt_impact.py",
+            "tasks/receipt_inputs.py",
+            "tasks/receipt_reuse.py",
+            "tasks/receipt_shards.py",
             "tasks/results_site.py",
+            "tasks/status_templates/site.css",
+            "tasks/status_templates/participate.js",
+            "tasks/status_templates/status.zh.md",
+            "tasks/status_templates/models_index.md",
             "tasks/status_templates/site.html",
             "tasks/status_templates/site.toml",
             "tasks/test_merge_gate.py",
@@ -184,7 +198,7 @@ class RehearsalTests(unittest.TestCase):
         ):
             self.write(path)
         self.commit()
-        self.assertEqual(rehearse_submission.tool_changes(self.base), [])
+        self.assertEqual(self.tools(), [])
         status, printed = self.main("--base", self.base)
         self.assertEqual(status, 0)
         self.assertIn("rehearsal skipped", printed)
@@ -200,16 +214,74 @@ class RehearsalTests(unittest.TestCase):
             "tasks/awaiting.py",
             "tasks/trusted_keys.toml",
             "tasks/new_tool.py",
+            "tasks/status_templates/new_tool.py",
+            "tasks/status_templates/extra.lean",
+            "tasks/status_templates/unknown.dat",
         ]
         for path in shared:
             self.write(path)
         self.commit()
-        self.assertCountEqual(rehearse_submission.tool_changes(self.base), shared)
+        self.assertCountEqual(self.tools(), shared)
+
+    def test_only_page_and_query_bodies_are_independent(self):
+        path = "tasks/status.py"
+        original = (
+            "from catalog_markdown import visible_lines\n"
+            "def render(page): return 'old'\n"
+            "def query(state): return 1\n"
+            "def main(): print('help')\n"
+        )
+        self.write(path, original)
+        self.base = self.commit()
+        display = original.replace("old", "new").replace("1", "2").replace("help", "usage")
+        self.write(path, display)
+        self.write("tasks/status_templates/new.js")
+        self.commit()
+        self.assertEqual(self.tools(), [])
+        self.assertIn("rehearsal skipped", self.main("--base", self.base)[1])
+        for text in (
+            display.replace("visible_lines", "sections"),
+            display.replace("page", "page=run()"),
+            display.replace("def render", "@decorate\ndef render"),
+            display + "DRAFT = 'new'\n",
+            display + "def parse(): return 1\n",
+            "def invalid(",
+        ):
+            with self.subTest(text=text):
+                self.write(path, text)
+                self.commit()
+                self.assertEqual(self.tools(), [path])
+        self.git("rm", "-q", path)
+        self.commit()
+        self.assertEqual(self.tools(), [path])
+
+    def test_push_rehearsal_uses_issuance_inputs(self):
+        self.write("tasks/replay_changed_reviews.py")
+        self.commit()
+        self.assertIn("rehearsal skipped", self.main("--base", self.base)[1])
+        self.write("lean-toolchain")
+        self.commit()
+        status, printed = self.main("--base", self.base)
+        self.assertNotEqual(status, 0)  # The demo repo has no XXZ receipts.
+        self.assertIn("Review tools changed: lean-toolchain", printed)
+
+    def test_the_review_imports_do_not_load_the_excluded_commands(self):
+        # A new transitive import must prompt a review of the exclusions.
+        subprocess.run(
+            [sys.executable, "-c", (
+                "import sys, review_lean, review_criteria, review_models, lean_review_inputs; "
+                "unused = {p[6:-3] for p in lean_review_inputs.OTHER_TASKS if p.endswith('.py')}; "
+                "loaded = unused.intersection(sys.modules); "
+                "assert not loaded, sorted(loaded)"
+            )],
+            cwd=Path(__file__).resolve().parent,
+            check=True,
+        )
 
     def test_moving_a_tool_to_an_unread_path_still_reaches_the_old_path(self):
         self.git("mv", "tasks/review_lean.py", "tasks/check_pr.py")
         self.commit()
-        self.assertEqual(rehearse_submission.tool_changes(self.base), ["tasks/review_lean.py"])
+        self.assertEqual(self.tools(), ["tasks/review_lean.py"])
 
     def test_the_tables_of_a_boundary_make_no_entry(self):
         # As in the registry, a `target.py` below `boundaries/` makes no directory the
@@ -217,9 +289,7 @@ class RehearsalTests(unittest.TestCase):
         orphan = TARGETS / "orphan" / "boundaries" / "periodic"
         self.write(orphan / "target.py")
         self.commit()
-        self.assertEqual(
-            rehearse_submission.tool_changes(self.base), [(orphan / "target.py").as_posix()]
-        )
+        self.assertEqual(self.tools(), [(orphan / "target.py").as_posix()])
 
 
 if __name__ == "__main__":
