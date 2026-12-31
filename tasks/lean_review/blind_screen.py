@@ -29,10 +29,19 @@ Keep types, discrete and exact constraints, signs and inequalities strict. Never
 this tolerance to alter inputs, choose a formula or compare matrix entries.
 """
 
+NUMERICAL_GUIDANCE = """Plan numerical work around the required accuracy of the final matrix entries.
+For iterative methods, estimate the error in those entries using a method-appropriate
+check, such as a refinement or extrapolation estimate. Account for roundoff at the
+working precision. Avoid demanding changes below the attainable resolution.
+A plateau or an exhausted budget alone does not establish convergence.
+Reuse computations and avoid unnecessary high precision within the stated limits.
+"""
+
 BUDGET = budget("8:10", 45)
 NUMERICAL_BUDGET = (
     budget(runner.NumericalProgram.cpu, runner.NumericalProgram.wall)
     + PARAMETER_RULE
+    + NUMERICAL_GUIDANCE
     + """Only this first answer is accepted. Preserve the domain, reject invalid inputs
 and report nonconvergence explicitly. Do not specialize the program to test points.
 """

@@ -199,11 +199,13 @@ class FrozenTests(TestCase):
             self.assertIn("1e-10", prompt)
             self.assertIn("1e-12", prompt)
             self.assertEqual(prompt.count(blind_screen.PARAMETER_RULE), 1)
+            self.assertEqual(prompt.count(blind_screen.NUMERICAL_GUIDANCE), 1)
             self.assertIn("nonconvergence", prompt)
             for secret in ("SECRET_SPEC", "private", "candidate", "proposal_ids", "SECRET_ERROR"):
                 self.assertNotIn(secret, prompt)
         self.assertIn("SECRET_SPEC", self.called[1][1])
         self.assertNotIn(blind_screen.PARAMETER_RULE, self.called[1][1])
+        self.assertNotIn(blind_screen.NUMERICAL_GUIDANCE, self.called[1][1])
         self.assertEqual(self.seen, [self.replies[BLIND]])
         self.assertFalse(list(self.work.glob("*-repair-*")))
         original = {p: p.read_bytes() for p in self.work.glob("*.json")}
@@ -236,6 +238,7 @@ class FrozenTests(TestCase):
         pilot = blind_screen.ModelPilot
         signed = pilot(self.work, self.key).review(BLIND, "packet")
         self.assertIn(blind_screen.PARAMETER_RULE, self.called[0][1])
+        self.assertNotIn(blind_screen.NUMERICAL_GUIDANCE, self.called[0][1])
         self.assertEqual(pilot(self.work).review(BLIND, "packet"), signed)
         for prefix in ("", blind_screen.BUDGET):
             payload = {**signed["payload"], "prompt_sha256": digest((prefix + "packet").encode())}
@@ -307,6 +310,18 @@ class FrozenTests(TestCase):
             self.run_review(self.key)
         self.assertEqual(len(self.called), 1)
 
+    def test_v16_numerical_prompt_is_rejected_without_resampling(self):
+        self.run_review(self.key)
+        path = self.work / (BLIND + ".json")
+        payload = read(path)["payload"]
+        old = self.called[0][1].replace(blind_screen.NUMERICAL_GUIDANCE, "")
+        payload["prompt_sha256"] = digest(old.encode())
+        save(path, sign(payload, self.key, sessions.ROLE))
+        for key in (None, self.key):
+            with self.assertRaisesRegex(ValueError, "unrelated"):
+                self.run_review(key)
+        self.assertEqual(len(self.called), 3)
+
     def test_session_reuse_or_old_prompt_cannot_downgrade(self):
         self.run_review(self.key)
         p = self.work / (MUTANT + ".json")
@@ -315,7 +330,10 @@ class FrozenTests(TestCase):
             {"session": BLIND},
             {
                 "prompt_sha256": digest(
-                    self.called[2][1].replace(blind_screen.PARAMETER_RULE, "").encode()
+                    self.called[2][1]
+                    .replace(blind_screen.NUMERICAL_GUIDANCE, "")
+                    .replace(blind_screen.PARAMETER_RULE, "")
+                    .encode()
                 )
             },
             {
