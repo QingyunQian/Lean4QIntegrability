@@ -1,0 +1,420 @@
+"""Protocol regressions with throwaway signatures and synthetic, anonymous programs."""
+
+import json
+import os
+import subprocess
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest import TestCase
+from unittest.mock import patch
+
+import review_lean
+from lean_review import (
+    blind_screen,
+    evidence,
+    physical,
+    pipeline,
+    registry,
+    sessions,
+)
+from lean_review.targets.spin_half import hooks, probes
+from model_review import runner
+from model_review.packet import digest
+from model_review.signatures import sign
+from model_review.storage import read, save
+
+NAME, BOUNDARY = "sample", "periodic"
+BLIND, MUTANT = NAME + "-original-blind", NAME + "-control-blind"
+WORD = "000000"
+ZERO = {"op": "eq", "part": "re", "threshold": [0, 1], "holds": True}
+OTHER = dict(ZERO, holds=False)
+BASE = {"n": 6, "boundary": BOUNDARY, "parameters": {"private": 1.25}}
+CONTROL = dict(BASE, parameters={"private": [3, 2]})
+CANDIDATE = dict(BASE, parameters={"private": [7, 4]})
+MUTATION = dict(BASE, parameters={"private": [9, 4]})
+PROPOSAL = {
+    "input": MUTATION,
+    "row": WORD,
+    "column": WORD,
+    "original": ZERO,
+    "mutated": OTHER,
+    "change": "Shift the spectrum.",
+    "reason": "Vacuum changes.",
+}
+TABLE = SimpleNamespace(
+    BLIND_CONTROL="control", CASES={"control": (CONTROL, WORD, WORD, ZERO, OTHER)}
+)
+CASE = {"kind": "hidden", "input": BASE}
+READING = {"code": "slow", "reading": "fixed mathematics", "ambiguities": ["retained"]}
+CHECKS = (
+    "basis",
+    "operator_terms",
+    "boundaries",
+    "sizes",
+    "parameters",
+    "constraints",
+    "core",
+    "blind_findings",
+    "lean_crosswalk",
+)
+MATCH = {"status": "match", "location": "entry", "evidence": "Same operator."}
+AUDIT = {
+    "checks": dict.fromkeys(CHECKS, MATCH),
+    "candidate": {
+        "input": CANDIDATE,
+        "predicted": {"row": WORD, "column": WORD, "value": ZERO},
+    },
+    "mutations": [PROPOSAL],
+    "coverage": ["All rows."],
+}
+
+
+def matrix(value=0.0, off=0.0):
+    labels = physical.ordered_basis(6)
+    data = [[0.0] * len(labels) for _ in labels]
+    data[0][:2] = [value, off]
+    return {"basis": labels, "matrix": data}
+
+
+class FrozenTests(TestCase):
+    def setUp(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        self.work = root / "periodic"
+        self.work.mkdir()
+        self.key = root / "test"
+        subprocess.run(
+            ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(self.key)],
+            check=True,
+        )
+        self.enterContext(
+            patch.dict(
+                os.environ,
+                LEAN_REVIEW_PUBLIC_KEY=self.key.with_suffix(".pub").read_text(),
+            )
+        )
+        self.called = []
+        self.seen = []
+        self.replies = {
+            BLIND: dict(READING, code="fixed"),
+            MUTANT: dict(READING, code="shifted"),
+            NAME + "-audit": AUDIT,
+        }
+        self.natural = {
+            "cases": [CASE],
+            "programs": ["up-a", "up-b"],
+            "outputs": [[matrix(), matrix()]],
+        }
+        for context in (
+            patch.dict(pipeline.TARGETS, {NAME: "models"}),
+            patch.object(pipeline, "inspect", return_value={"roots": [{"name": NAME}]}),
+            patch.object(
+                pipeline,
+                "anonymous",
+                return_value=(
+                    {"opaque": "anonymous"},
+                    {"parameters": {"private": "P"}, "constants": {}},
+                ),
+            ),
+            patch.object(pipeline, "binding", return_value={"catalogs": {}}),
+            patch.object(pipeline, "section_text", return_value="SECRET_SPEC"),
+            patch.object(
+                pipeline,
+                "base_checks",
+                return_value={
+                    "reference": {"statement": "theorem", "definitions": []},
+                    "embedding": {},
+                },
+            ),
+            patch.object(pipeline, "controls", return_value={}),
+            patch.object(pipeline, "inventory", return_value={}),
+            patch.object(pipeline, "proof_plan", return_value={"mutations": {}}),
+            patch.object(pipeline.proposals, "validate"),
+            patch.object(pipeline.proposals, "settle_all", side_effect=self.settle),
+            patch.object(registry, "settings", return_value=TABLE),
+            patch.object(probes, "settings", return_value=TABLE),
+            patch.object(registry, "hooks", return_value=hooks),
+            patch.object(registry, "optional", return_value=None),
+            patch.object(physical, "blockade", return_value=True),
+            patch.object(probes.separation, "enabled", return_value=True),
+            patch.object(probes, "entry_source", return_value="entry"),
+            patch.object(probes, "site_basis", return_value=(2, None)),
+            patch.object(probes, "basis_label", return_value=True),
+            patch.object(probes, "prove", return_value=[]),
+            patch.object(sessions, "answer", side_effect=self.answer),
+            patch.object(runner, "execute", side_effect=self.execute),
+            patch.object(evidence, "execute", side_effect=self.execute),
+        ):
+            self.enterContext(context)
+
+    def settle(self, name, boundary, natural, blind, aliases, mutations, plan):
+        self.assertEqual(mutations, [PROPOSAL])
+        self.seen.append(blind)
+        return []
+
+    def answer(self, work, label, prompt, key, *, parent, resume=None):
+        self.called.append((label, prompt, resume))
+        payload = {
+            "stage": label,
+            "parent": parent,
+            "model": sessions.REVIEWER,
+            "session": resume or label,
+            "prompt_sha256": digest(prompt.encode()),
+            "answer": self.replies[label],
+        }
+        save(work / (label + ".json"), sign(payload, key, sessions.ROLE), exclusive=True)
+
+    def execute(self, code, req, *, observer=None):
+        if code.startswith("up-"):
+            self.assertNotIsInstance(code, runner.NumericalProgram)
+            return matrix()
+        self.assertIsInstance(code, runner.NumericalProgram)
+        p = req["parameters"]["P"]
+        if code == "slow" and p == 1.75 or code == "always-slow":
+            raise runner.ResourceLimit(137, "SECRET_ERROR with values")
+        if code == "inaccurate" and p == 2.25:
+            return matrix(off=2.67e-10)
+        if code == "early-difference" and p == 1.25:
+            return matrix(off=1e-8)
+        if code == "early-difference" and p == 2.75:
+            raise runner.ResourceLimit(137, "interrupted")
+        return matrix(float(code == "shifted"))
+
+    def run_review(self, key=None):
+        pilot = blind_screen.NumericalPilot(self.work, key)
+        ref = {"payload": {"answer": {}}}
+        return pilot.run_target(
+            NAME, ref, {}, {"evidence": self.natural, "specification": {"catalogs": {}}}
+        )
+
+    def test_one_answer_per_role_and_signed_offline_replay(self):
+        first = self.run_review(self.key)
+        self.assertEqual([row[0] for row in self.called], [BLIND, NAME + "-audit", MUTANT])
+        self.assertTrue(all(row[2] is None for row in self.called))
+        for index in [0, 2]:
+            prompt = self.called[index][1]
+            self.assertIn("30/40, 90", prompt)
+            self.assertIn("1e-10", prompt)
+            self.assertIn("1e-12", prompt)
+            self.assertIn("nonconvergence", prompt)
+            for secret in ("SECRET_SPEC", "private", "candidate", "proposal_ids", "SECRET_ERROR"):
+                self.assertNotIn(secret, prompt)
+        self.assertIn("SECRET_SPEC", self.called[1][1])
+        self.assertEqual(self.seen, [self.replies[BLIND]])
+        self.assertFalse(list(self.work.glob("*-repair-*")))
+        original = {p: p.read_bytes() for p in self.work.glob("*.json")}
+        self.assertEqual(self.run_review(), first)
+        self.assertEqual(self.run_review(self.key), first)
+        self.assertEqual({p: p.read_bytes() for p in self.work.glob("*.json")}, original)
+        self.assertEqual(len(self.called), 3)
+
+    def test_base_disagreement_stops_before_reveal(self):
+        self.replies[BLIND]["code"] = "early-difference"
+        for key in (self.key, self.key, None):
+            with self.assertRaisesRegex(ValueError, "matrix disagreement"):
+                self.run_review(key)
+        self.assertEqual([x[0] for x in self.called], [BLIND])
+
+    def test_missing_answer_cannot_be_resampled_after_a_later_stage_or_report(self):
+        self.run_review(self.key)
+        for label in [BLIND, NAME + "-audit", MUTANT]:
+            with self.subTest(label=label):
+                if label == MUTANT:
+                    stages = {
+                        p.stem: pipeline.fingerprint(read(p)) for p in self.work.glob("*.json")
+                    }
+                    pipeline.Pilot(self.work, self.key).report({"stages": stages})
+                path = self.work / (label + ".json")
+                original = path.read_bytes()
+                path.unlink()
+                with self.assertRaisesRegex(ValueError, "Missing frozen numerical stage"):
+                    self.run_review(self.key)
+                self.assertFalse(path.exists())
+                self.assertEqual(len(self.called), 3)
+                path.write_bytes(original)
+        self.run_review(self.key)
+        self.assertEqual(len(self.called), 3)
+
+    def test_all_proposals_run_independent_of_empty_proof_plan(self):
+        self.replies[BLIND]["code"] = "inaccurate"
+        for key in (self.key, None, self.key):
+            with self.assertRaisesRegex(ValueError, "matrix disagreement"):
+                self.run_review(key)
+        self.assertEqual(len(self.called), 3)
+        self.assertFalse(self.seen)
+
+    def test_candidate_interruption_does_not_resume_or_replace(self):
+        self.replies[BLIND]["code"] = "slow"
+        for key in (self.key, None, self.key):
+            with self.assertRaises(runner.ResourceLimit):
+                self.run_review(key)
+        self.assertEqual(len(self.called), 3)
+        self.assertFalse(list(self.work.glob("*-repair-*")))
+
+    def test_active_control_must_execute_and_reverse_the_predicate(self):
+        self.replies[MUTANT]["code"] = "always-slow"
+        with self.assertRaises(runner.ResourceLimit):
+            self.run_review(self.key)
+        with self.assertRaises(runner.ResourceLimit):
+            self.run_review()
+        self.assertEqual(len(self.called), 3)
+
+    def test_unchanged_operator_fails_the_control(self):
+        self.replies[MUTANT]["code"] = "fixed"
+        with self.assertRaisesRegex(ValueError, "predicate disagreement"):
+            self.run_review(self.key)
+
+    def test_reading_and_ambiguities_are_mandatory(self):
+        self.replies[BLIND].pop("reading")
+        with self.assertRaisesRegex(ValueError, "mathematical reading"):
+            self.run_review(self.key)
+        self.assertEqual(len(self.called), 1)
+
+    def test_session_reuse_or_old_prompt_cannot_downgrade(self):
+        self.run_review(self.key)
+        p = self.work / (MUTANT + ".json")
+        payload = read(p)["payload"]
+        for changes in (
+            {"session": BLIND},
+            {
+                "prompt_sha256": digest(
+                    self.called[2][1].removeprefix(blind_screen.NUMERICAL_BUDGET).encode()
+                )
+            },
+        ):
+            save(p, sign({**payload, **changes}, self.key, sessions.ROLE))
+            with self.assertRaisesRegex(ValueError, "independent|unrelated"):
+                self.run_review()
+        self.assertEqual(len(self.called), 3)
+
+    def test_legacy_never_issues_or_passes_even_if_archived_child_returns(self):
+        work = self.work.parent
+        folder = work / NAME / BOUNDARY
+        folder.mkdir(parents=True)
+        sentinel = folder / (BLIND + "-repair-1-failure.json")
+        sentinel.write_bytes(b"history")
+        with patch.object(review_lean, "inspect_repairs") as archived:
+            with self.assertRaisesRegex(ValueError, "read-only"):
+                review_lean.review_target(NAME, BOUNDARY, work, self.key, None, set())
+            archived.assert_not_called()
+            with self.assertRaisesRegex(ValueError, "cannot issue"):
+                review_lean.review_target(NAME, BOUNDARY, work, None, None, set())
+            archived.assert_called_once()
+            (folder / "report.json").write_text("{}")
+            with self.assertRaisesRegex(ValueError, "Unexpected history"):
+                review_lean.review_target(NAME, BOUNDARY, work, None, None, set())
+        self.assertEqual(sentinel.read_bytes(), b"history")
+        self.assertFalse(self.called)
+
+
+class ScreenTests(TestCase):
+    def run_screen(self, result, pair=None, tests=None, case=CASE):
+        with patch.object(runner, "execute", side_effect=[result]):
+            return blind_screen.screen(
+                "program",
+                {"private": "P"},
+                [(case, pair or [matrix(), matrix()], tests or [])],
+            )
+
+    def test_original_tolerances_and_every_matrix_entry(self):
+        for error, fails in ((1e-12, False), (1.01e-12, True), (2.67e-10, True)):
+            if fails:
+                with self.assertRaisesRegex(ValueError, "matrix disagreement"):
+                    self.run_screen(matrix(off=error))
+            else:
+                self.run_screen(matrix(off=error))
+        for error, fails in ((9.9e-11, False), (1.01e-10, True)):
+
+            def check(error=error):
+                self.run_screen(matrix(off=1.0 + error), pair=[matrix(off=1.0)] * 2)
+
+            if fails:
+                with self.assertRaisesRegex(ValueError, "matrix disagreement"):
+                    check()
+            else:
+                check()
+
+    def test_no_feedback_for_other_failures(self):
+        with self.assertRaisesRegex(ValueError, "Upstream disagreement"):
+            self.run_screen(matrix(), pair=[matrix(), matrix(1)])
+        with self.assertRaisesRegex(ValueError, "predicate disagreement"):
+            self.run_screen(matrix(1), tests=[(WORD, WORD, ZERO)])
+        with self.assertRaisesRegex(ValueError, "basis"):
+            sample = matrix()
+            sample["basis"].reverse()
+            self.run_screen(sample)
+        with self.assertRaisesRegex(ValueError, "Exact"):
+            self.run_screen(
+                matrix(off=1.0),
+                case=dict(
+                    CASE,
+                    kind="exact",
+                    select=[WORD, WORD],
+                    expected=0,
+                    basis=physical.ordered_basis(6),
+                ),
+            )
+        with self.assertRaisesRegex(ValueError, "Docker unavailable"):
+            self.run_screen(ValueError("Docker unavailable"))
+
+    def test_later_integer_conflict_blocks_even_after_an_earlier_float_difference(self):
+        for before, after in (
+            ([0, 0], [1, 0]),
+            ([0, 0.0], [1, 0.0]),
+            ([0.0, 0], [0.1, 1]),
+            (0, 1),
+        ):
+            for first in (0.0, 1e-8):
+                with self.assertRaisesRegex(ValueError, "Exact"):
+                    self.run_screen(matrix(first, after), pair=[matrix(off=before)] * 2)
+
+    def test_both_upstream_programs_enforce_exact_components_in_either_order(self):
+        for n in (0, 10**12):
+            pair = [matrix(off=float(n)), matrix(off=n)]
+            for order in (pair, pair[::-1]):
+                with self.assertRaisesRegex(ValueError, "Exact"):
+                    self.run_screen(matrix(off=n + 1), pair=order)
+                self.run_screen(matrix(off=n), pair=order)
+
+    def test_exact_public_selection_is_checked_even_within_float_tolerance(self):
+        case = dict(
+            CASE,
+            kind="exact",
+            select=[WORD, WORD],
+            expected=0,
+            basis=physical.ordered_basis(6),
+        )
+        with self.assertRaisesRegex(ValueError, "Exact"):
+            self.run_screen(matrix(1e-13), case=case)
+
+    def test_nonfinite_and_malformed_values_are_fatal(self):
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.assertRaises(ValueError):
+                self.run_screen(matrix(off=value))
+        with self.assertRaises(ValueError):
+            self.run_screen(json.JSONDecodeError("x", "", 0))
+        with self.assertRaises((KeyError, ValueError)):
+            self.run_screen({})
+
+    def test_docker_budget_is_unchanged_and_infrastructure_is_distinct(self):
+        for status in (137, 152, 125, 1):
+            result = subprocess.CompletedProcess([], status, "", "sensitive text")
+            with patch.object(subprocess, "run", return_value=result) as run:
+                with self.assertRaises(ValueError) as caught:
+                    runner.execute("pass", {})
+                cmd = run.call_args.args[0]
+                for flag in (
+                    "--cpus=1",
+                    "cpu=8:10",
+                    "--memory=192m",
+                    "--pids-limit=24",
+                    "--network=none",
+                    "--read-only",
+                    runner.IMAGE,
+                ):
+                    self.assertIn(flag, cmd)
+                self.assertEqual(run.call_args.kwargs["timeout"], 45)
+                self.assertEqual(
+                    isinstance(caught.exception, runner.ResourceLimit),
+                    status in (137, 152),
+                )

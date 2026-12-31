@@ -1,43 +1,34 @@
-"""Isolated screening. Failures are signed privately to the review, never sent as text."""
-
-import json
-import re
+"""One frozen numerical reading per variant. No feedback from the audit or its tests."""
 
 from model_review import runner
 from model_review.evaluate import compare, output, require, scalar
 from model_review.packet import digest
+from model_review.signatures import authenticated
+from model_review.storage import read
 
-from . import physical, separation
+from . import physical, registry, separation, sessions
 from .blind_metrics import Observation
-from .pipeline import fingerprint
+from .pipeline import Pilot, audit_fields, fingerprint
 from .targets.spin_half.probes import prediction
 
-BUDGET = """
+
+def budget(cpu, wall):
+    return f"""
 Compute the entire ordered matrix. Exact comparisons remain exact. Floating comparisons
 use relative tolerance 1e-10 and absolute tolerance 1e-12, component by component.
 Use Python standard library only. Each isolated request has one CPU, CPU seconds
-soft/hard 8/10, 45 wall seconds, 192 MiB, 24 processes, no network and read-only files.
+soft/hard {cpu.replace(":", "/")}, {wall} wall seconds, 192 MiB, 24 processes, no network and read-only files.
 Choose algorithms that satisfy both accuracy and time limits across the domain.
 """
-MESSAGES = {
-    "resource": "Execution was interrupted under the resource limits.",
-    "format": "The program did not return a valid matrix in the required JSON format.",
-    "numerical": "Numerical consistency failed.",
-}
 
 
-def feedback(kinds):
-    """No excerpts, variables, test counts, ordering, inputs, errors or proposed fixes."""
-    return (
-        BUDGET
-        + "\n".join(MESSAGES[k] for k in sorted(kinds))
-        + """
-Use only your original anonymous material. Your reading and ambiguities are frozen.
-Improve the implementation only. Do not special-case test points, return precomputed
-answers or change the mathematical operator. No tools. Return only a JSON object
-with the single key code containing the complete revised Python program.
+BUDGET = budget("8:10", 45)
+NUMERICAL_BUDGET = (
+    budget(runner.NumericalProgram.cpu, runner.NumericalProgram.wall)
+    + """Only this first answer is accepted. Preserve the domain, reject invalid inputs
+and report nonconvergence explicitly. Do not specialize the program to test points.
 """
-    )
+)
 
 
 def base_cases(natural, boundary):
@@ -78,14 +69,14 @@ def probes(natural, table, audit, boundary, control=False):
             pair = [runner.execute(code, case["input"]) for code in natural["programs"]]
             require(
                 compare(case, pair)["cross"] is None,
-                "Upstream disagreement before repair",
+                "Upstream disagreement before screening",
             )
             for value in pair:
                 physical.check_basis(case["input"]["n"], value["basis"])
                 for row, col, test in tests:
                     require(
                         separation.compatible(value, row, col, test),
-                        "Upstream predicate disagreement before repair",
+                        "Upstream predicate disagreement before screening",
                     )
         result.append((case, pair, tests))
     return result
@@ -108,93 +99,118 @@ def check_exact(case, upstream, actual, comparison):
                 )
 
 
-def observe(code, request, metrics):
-    observer = Observation()
-    try:
-        actual = runner.execute(code, request, observer=observer)
-    except runner.ResourceLimit as exc:
-        # Keep the runner's status even when the daemon cannot report counters.
-        if exc.status == "timeout":
-            observer.data["termination"] = "wall-timeout"
-        elif observer.data["exit"] is None:
-            observer.data["exit"] = exc.status
-        return {"kind": "resource", "status": exc.status}
-    except json.JSONDecodeError as exc:
-        return {"kind": "format", "output_sha256": digest(exc.doc.encode())}
-    finally:
-        metrics.append(observer.data)
-    try:
-        output(actual)
-    except (ValueError, TypeError, KeyError):
-        encoded = json.dumps(actual, sort_keys=True).encode()
-        return {"kind": "format", "output_sha256": digest(encoded)}
-    return {"output": actual}
-
-
-def assess(case, pair, tests, sample, control):
-    """Use the same complete checks on a recorded rejection and on live output."""
-    point = case["input"]
-    item = {"input": point}
-    if "output" not in sample:
-        require(
-            (
-                sample.keys() == {"kind", "status"}
-                and sample["kind"] == "resource"
-                and sample["status"] in (137, 152, "timeout")
-            )
-            or (
-                sample.keys() == {"kind", "output_sha256"}
-                and sample["kind"] == "format"
-                and re.fullmatch("[0-9a-f]{64}", sample["output_sha256"])
-            ),
-            "Invalid negative observation",
-        )
-        return [{**item, **sample}]
-    require(sample.keys() == {"output"}, "Unexpected matrix fields")
-    actual = sample["output"]
-    output(actual)
-    physical.check_basis(point["n"], actual["basis"])
-    for row, col, test in tests:
-        require(
-            separation.compatible(actual, row, col, test),
-            "Blind predicate disagreement: retain the reading for review",
-        )
-    if control:
-        return []
-    differences = []
-    for expected in pair:
-        comparison = compare(case, [expected, actual])
-        check_exact(case, expected, actual, comparison)
-        diff = comparison["cross"]
-        if diff and diff not in differences:
-            require("index" in diff, "Structural disagreement cannot trigger repair")
-            differences.append(diff)
-    return [dict(item, kind="numerical", difference=d) for d in differences]
-
-
-def examine(code, aliases, cases, *, control=False):
-    """An ordered sample per request, including duplicate inputs. Never skip live checks."""
+def screen(code, aliases, cases, *, control=False):
+    """Reject the first failed request. Never treat the changed operator as the original."""
     require(cases, "No blind tests")
-    samples, metrics, rows = [], [], []
-    for case, pair, tests in cases:
+    for i, (case, pair, tests) in enumerate(cases):
         point = case["input"]
-        request = {
-            **point,
-            "parameters": {aliases[k]: v for k, v in point["parameters"].items()},
-        }
         if not control:
             upstream = compare(case, pair)
             require(
                 upstream["cross"] is None
                 and (case["kind"] != "exact" or not any(upstream["public"])),
-                "Upstream disagreement before repair",
+                "Upstream disagreement before screening",
             )
-        sample = observe(code, request, metrics)
-        rows.append(assess(case, pair, tests, sample, control))
-        samples.append(sample)
-    return samples, metrics, rows
+        request = {
+            **point,
+            "parameters": {aliases[k]: v for k, v in point["parameters"].items()},
+        }
+        actual = runner.execute(code, request)
+        output(actual)
+        physical.check_basis(point["n"], actual["basis"])
+        for row, col, test in tests:
+            require(
+                separation.compatible(actual, row, col, test),
+                "Blind predicate disagreement: retain the reading for review",
+            )
+        if not control:
+            results = [compare(case, [expected, actual]) for expected in pair]
+            for expected, comparison in zip(pair, results, strict=True):
+                check_exact(case, expected, actual, comparison)
+            require(
+                all(c["cross"] is None for c in results),
+                f"Blind matrix disagreement at request {i}. Keep the signed reading.",
+            )
 
 
-def screen(code, aliases, cases, *, control=False):
-    _, _, rows = examine(code, aliases, cases, control=control)
-    return [issue for row in rows for issue in row]
+class ModelPilot(Pilot):
+    """Preserve the prompts used by ordinary models, including prior frozen answers."""
+
+    def review(self, name, prompt, parent=None, resume=None):
+        if name.endswith("-blind"):
+            path = self.work / (name + ".json")
+            old = authenticated(read(path), sessions.ROLE) if path.exists() else None
+            if not old or old["prompt_sha256"] != digest(prompt.encode()):
+                prompt = BUDGET + prompt
+        return super().review(name, prompt, parent, resume)
+
+
+class NumericalPilot(Pilot):
+    """The original and control each run once through the normal v12 audit sequence."""
+
+    audit_label = None  # Reference compilation turns precede run_target.
+
+    def run_target(self, name, reference, blocks, frozen, boundary="periodic"):
+        self.natural = frozen["evidence"]
+        self.base = base_cases(self.natural, boundary)
+        self.audit_label = name + "-audit"
+        # A partial run can resume only at the end of its frozen sequence.
+        control = name + "-" + registry.settings(name, boundary).BLIND_CONTROL
+        stages = [
+            name + "-original-packet",
+            name + "-original-blind",
+            self.audit_label,
+            control + "-packet",
+            control + "-blind",
+            "report",
+        ]
+        gap = False
+        for label in stages:
+            if (self.work / (label + ".json")).exists():
+                require(not gap, "Missing frozen numerical stage before " + label)
+            else:
+                gap = True
+        return super().run_target(name, reference, blocks, frozen, boundary)
+
+    def review(self, name, prompt, parent=None, resume=None):
+        if (self.work / "report.json").exists():
+            require((self.work / (name + ".json")).exists(), "Missing frozen numerical stage")
+        if name.endswith("-blind"):
+            # No fallback to a pre-repair prompt if a history has been removed.
+            prompt = NUMERICAL_BUDGET + prompt
+        response = super().review(name, prompt, parent, resume)
+        if name == self.audit_label:
+            self.audit = audit_fields(response["payload"]["answer"])
+        return response
+
+    def blind(self, name, variant, graph, aliases, boundary):
+        table, envelope = super().blind(name, variant, graph, aliases, boundary)
+        answer = envelope["payload"]["answer"]
+        require(
+            isinstance(answer, dict)
+            and isinstance(answer.get("code"), str)
+            and answer["code"].strip()
+            and isinstance(answer.get("reading"), str)
+            and answer["reading"].strip()
+            and isinstance(answer.get("ambiguities"), list),
+            "A frozen mathematical reading, ambiguities and code are required",
+        )
+        code = runner.NumericalProgram(answer["code"], Observation)
+        params = table["parameters"]
+        if variant == "original":
+            screen(code, params, self.base)
+            self.original, self.params = code, params
+        else:
+            # Pilot validates the signed audit and proposals before requesting
+            # the independent control. The author's proof plan cannot trim them.
+            settings = registry.settings(name, boundary)
+            require(
+                variant == settings.BLIND_CONTROL and params == self.params,
+                "Control changed its variant or parameter mapping",
+            )
+            extra = probes(self.natural, settings, self.audit, boundary)
+            screen(self.original, params, extra)
+            changed = probes(self.natural, settings, self.audit, boundary, control=True)
+            screen(code, params, self.base + changed, control=True)
+        # Keep the very same bytes, including in the threaded formal comparisons.
+        return table, {"payload": {**envelope["payload"], "answer": {**answer, "code": code}}}
