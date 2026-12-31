@@ -14,6 +14,10 @@ zh = "64f62b409fb495e20ebca0fa148b5b9c89e3bdfc526cd0b1f0c16669b7ea7a57"
 en = "9ea3f7fb924f27afaceecfcdc733a487fed4acc763e31613be7f6e41f0141df6"
 zh = "80153e19bb4ec8b6c2c022a9776f610138d20d89497548fde93549fbd5d4d22f"
 
+["/continuous-integration/lean-review-on-pull-requests"]
+en = "8e9da6a97acca6e0a7aeec9a35f5f3892b462bd890f6710fe4409e7653d77720"
+zh = "ae99005778a03ce71be860d07feeff01699583da77f4403c628d909a3a1d732a"
+
 ["/continuous-integration/proof-replay"]
 en = "4b57c2d65cc1d3d968d6912bb8a916b65d1ee8cb057e7b89bb6c176e0156f2e5"
 zh = "506588a2da6f263526ab6da3c0f19f2a4c12d435b6d454c1f73dac5db87df813"

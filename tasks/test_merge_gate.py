@@ -349,6 +349,59 @@ class WorkflowTests(unittest.TestCase):
                     self.jobs[job],
                 )
 
+    def test_review_steps_skip_only_on_an_explicit_decision(self):
+        job = self.jobs["lean-review"]
+        for flag in ("lean_review_tests", "lean_review_replay", "lean_review_rehearsal"):
+            self.assertIn(flag + ": ${{ steps.measure.outputs." + flag + " }}", self.jobs["scope"])
+        self.assertIn("REPLAY: ${{ needs.scope.outputs.lean_review_replay }}", job)
+        for command, flag in (
+            ("test_lean_review*.py", "lean_review_tests"),
+            ("tasks/rehearse_submission.py", "lean_review_rehearsal"),
+        ):
+            step, = (part for part in job.split("      - ") if command in part)
+            self.assertIn("if: steps.batch.outputs.by == '' && needs.scope.outputs."
+                          + flag + " != 'false'", step)
+
+    def test_only_an_explicit_no_replay_pr_can_supply_empty_awaiting(self):
+        job = self.jobs["lean-review"]
+        step = job.split("        id: replay\n")[1].split("      - name:")[0]
+        script = textwrap.dedent(step.split("        run: |\n")[1])
+        fake = """
+            git() { echo target; }
+            python3() {
+              case "$1" in
+                tasks/trusted_keys.py) ;;
+                tasks/replay_changed_reviews.py) echo "$*" >> "$GITHUB_OUTPUT"; exit "$CODE" ;;
+                tasks/last_verified.py) echo verified ;;
+                *) exit 2 ;;
+              esac
+            }
+        """
+        for event, flag, code, expect in (
+            ("pull_request", "false", 0, "awaiting=[]"),
+            ("pull_request", "true", 0, "--base target --awaiting"),
+            ("pull_request", "", 1, "--base target --awaiting"),
+            ("push", "false", 0, "--base before --since verified"),
+            ("schedule", "", 0, "--base target --all"),
+            ("workflow_dispatch", "", 0, "--base target --all"),
+        ):
+            with self.subTest(event=event, flag=flag), tempfile.TemporaryDirectory() as tmp:
+                output = Path(tmp) / "output"
+                run = subprocess.run(
+                    ["bash", "-e", "-c", fake + script],
+                    check=False,
+                    env={"REPLAY": flag, "EVENT": event, "GITHUB_OUTPUT": str(output),
+                         "CODE": str(code), "BEFORE": "before" if event == "push" else ""},
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(run.returncode, code, run.stderr)
+                if expect == "awaiting=[]":
+                    self.assertEqual(output.read_text().strip(), expect)
+                else:
+                    self.assertIn(expect, output.read_text())
+                    self.assertNotIn("awaiting=[]", output.read_text())
+
     def test_only_opted_in_draft_prs_can_defer_receipts(self):
         self.assertIn(
             "  pull_request:\n    types: [opened, synchronize, reopened, ready_for_review, edited]",

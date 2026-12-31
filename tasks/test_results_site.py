@@ -360,7 +360,7 @@ class BuildTests(unittest.TestCase):
             "expectation": "fails", "inputs": ["source", "relation"],
             "status": "blocked", "counterexample": block, "receipts": {},
         }
-        with patch.object(status, "Survey") as survey:
+        with patch("explain.Survey") as survey:
             survey.return_value.choices = ["unstated"]
             survey.return_value.explain.return_value = {"model": "M", "candidates": [candidate]}
             for lang, label in (("en", "Blocked"), ("zh", "受阻")):

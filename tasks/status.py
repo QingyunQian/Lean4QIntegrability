@@ -74,7 +74,6 @@ from expected_results import (
     load,
     load_specializations,
 )
-from explain import Survey
 from generate import statement as statement_name
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -670,6 +669,10 @@ def derived_state(t, tasks, models, criteria, proof_of, index):
 
 def path_rows(t, index):
     """One diagnostic per proof route, independent of registration and progress."""
+    # Reviewers import catalog parsers from this module. Keep the proof receipt
+    # tools (explain and check_core) local to the status page that needs them.
+    from explain import Survey
+
     labels = {
         "pending": t("Pending", "待核对"),
         "ready": t("Proof terms available", "证明项齐全"),
