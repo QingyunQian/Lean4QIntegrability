@@ -2,14 +2,9 @@
 
 [English](README.md) | 中文
 
-本页写给审核者：登记的关系怎样把一条预期结果传到另一个子域或另一条判据，以及推得的结论与已有登记不同时怎么判断。状态页按本页的规则列出推得的结论，并标出与已有登记不同的行。[Lean 定义](../../../Lean4QIntegrability/Core/Catalog/Relation.lean)
+审核一条[由关系推出的结论](../../../STATUS.zh.md#由关系推出的结论)时，先查[传递规则](#结论怎么传递)，再核对[前提和冲突](#出现不同结论时怎么判断)。要检查证明实际用了哪些登记，见[追溯所选证明](#追溯所选证明)。
 
-两类关系分开登记，各自的填写方法见所在的指南。
-
-| 关系 | 登记在哪里 | 指南 |
-| --- | --- | --- |
-| 模型的精确特化 | 特例一端模型的注册表文件 `tasks/registry/<model>.toml` 中的一条 `[[specialization]]` | [提交模型之间的特化](../specializations.zh.md) |
-| 判据的蕴含（`implies`）、互斥（`excludes`）、适用范围包含（`scope_le`）、相同适用范围（`same_scope`）和覆盖（`covers`） | 一份知识库文档，加上文档旁 TOML 中的 `[relation]` 表 | [判据之间的关系](../../../catalog/knowledge/README.zh.md#判据之间的关系) |
+新增登记请按[模型特化指南](../specializations.zh.md)或[判据关系指南](../../../catalog/knowledge/README.zh.md#判据之间的关系)填写。
 
 其他关系只写成[知识库](../../../catalog/knowledge/README.zh.md)的定理，例如幺正等价、对偶、$H\to aH+b$、跨边界的比较，以及两端各带一组条件的一般命题。判据在这些变换下是否不变要逐条证明，不能当作无条件的传递规则。
 
@@ -17,18 +12,20 @@
 
 生成器按所列边界核对已有 Lean 映射的 `system`。特化两端的模型须一致。判据关系中的全部判据以及限定作用域的模型也须一致。类型不兼容时生成器报错，不会在 `ChainFamily` 和 `PhysicalChainFamily` 之间插入转换。
 
-登记只说明有人断言这条关系。所需的 Lean 声明齐备后，生成器按边界写出命题，只在作用域列出的边界上生成。称一条关系「已验收」，须有这条命题的证明和对应的验收记录，登记证明、运行验证器和 CI 重放的要求都与预期结果相同。[提交证明](../../../Lean4QIntegrability/Results/README.zh.md)
+只在登记的边界上生成命题。[关系进度](../../../STATUS.zh.md#关系)列出缺少的声明。关系可以先登记，只有证明和对应验收记录齐备才算已验收。文件位置和验收步骤见[关系的证明](../../../Lean4QIntegrability/Results/README.zh.md#关系的证明)。
 
-| 关系 | 命题 | 验收目标 | 证明放在 |
-| --- | --- | --- | --- |
-| 特化 | `Tasks.Specializations.<Model>.<boundary>.<condition>_to_<GeneralModel>_<generalCondition>` | `<Model>_<boundary>_<condition>_specializes_<GeneralModel>_<generalCondition>` | `Lean4QIntegrability/Results/<Model>/Specializations.lean` |
-| 判据关系 | `Tasks.Relations.<id>.<boundary>` | `<id>_<boundary>` | `Lean4QIntegrability/Results/Relations/<id>/` |
+| 关系 | 命题 | 验收目标 |
+| --- | --- | --- |
+| 特化 | `Tasks.Specializations.<Model>.<boundary>.<condition>_to_<GeneralModel>_<generalCondition>` | `<Model>_<boundary>_<condition>_specializes_<GeneralModel>_<generalCondition>` |
+| 判据关系 | `Tasks.Relations.<id>.<boundary>` | `<id>_<boundary>` |
 
-关系可以先于证明合并，状态页把它列在「待证明的命题」。
+**哪些结论会生成命题？**
 
 生成器先决定写出哪些命题，只看登记，不看证明是否已有。结论未登记时，一条不留待办的路径生成推论：关系的作用域包含该子域，关系没有额外前提，`fails` 的结论所需的适用性由登记的 `scope_le` 或 `same_scope` 给出。特化、二元关系和覆盖都按这一条规则，没有先后之分。推论与登记结果一样继续传递。覆盖从没有否定结论的分支得出结论，所以在其余关系不再给出新结论之后才读取。留有待办的路径只与已有结论比较，不生成命题。草稿登记占住它的位置：它自己不写命题，也不作前提，到达那里的结论只与草稿的取值比较，不在那里生成推论。状态页、候选证明路径和 `tasks/explain.py` 都用草稿自己的目标名称呼这个位置。登记结果采用关系传递的证明后，仍保留目标名、依据和登记结果的身份。
 
 推论只有一个取值。两条不留待办的路径同时给一条未登记的结论不同取值时，生成器报错并列出这两条路径。推论已有取值之后，取值不同的路径在状态页列为预期冲突，不生成第二条命题。
+
+**如何选择证明？**
 
 登记结果和推论都优先采用手写证明。其次按生成步骤从少到多选择，步骤相同时前提较少的优先，仍相同时按稳定 ID 决定。所有前提都须能无环地追溯到证明项。缺少前提且没有其他可行路径时，目标仍待证明。选择证明不读取已有验收记录。
 
@@ -72,7 +69,7 @@ python3 tasks/check_relations.py --check
 
 ## 结论怎么传递
 
-`holds` 和 `fails` 都要求子域非空，且模型在每组参数下都属于判据的适用范围。`holds` 断言判别条件在全域成立，`fails` 断言判别条件在全域不成立。`not_applicable` 断言模型在每组参数下都不属于适用范围。作为已证结论传递时，关系、起点及所需前提都须有 Lean 证明和对应的验收依据。
+对照[三种预期的定义](../README.zh.md#选哪种预期)逐行核对。要把推论作为已证结论复用，关系、起点和所需前提都须有 Lean 证明及相应的验收依据。
 
 | 已有的结论 | 关系 | 推出的结论 | 还需要什么 |
 | --- | --- | --- | --- |
@@ -84,7 +81,7 @@ python3 tasks/check_relations.py --check
 | $B$ 为 `not_applicable` | `A same_scope B`（可交换 $A,B$） | $A$ 为 `not_applicable` | 子域上每组参数都满足额外前提 |
 | 其余分支逐条为 `fails` 或 `not_applicable` | `covers` | 剩余分支为 `holds` | 同一边界上的覆盖包含整个具名非空目标子域 |
 
-特化只从一般子域向特例子域传递。每条二元关系的作用域都须包含同一边界上施加尺寸限制后的整个目标子域的系统像。用 `scope_le` 或 `same_scope` 证明适用性时，每一步也都要检查。生成器支持全域、相同模型子域、到模型以 `whole` 登记的子域的显式成员证明，以及通往上述见证的已证精确特化链。单凭名称 `all` 不能断定包含：`whole` 登记的子域须在每组参数下成立。这一断言是一个独立的目标 `<Model>_whole_<subdomain>`，命题为 `∀ θ, P θ`，与其他目标一样经验证器验收并留下记录。生成器给出的证明是 `fun _ => trivial`，只在谓词展开为 `True` 时成立。其他谓词须像其他目标一样为它登记手写证明，生成器和 `tasks/explain.py` 随即都改用这条证明。经过 `whole` 的路径把它列为前提，所以没有这份记录时，冲突的路径不会判为已证矛盾。额外前提仍须单独证明，会阻止自动组合。
+二元关系的作用域须包含同一边界上施加尺寸限制后的整个目标子域的系统像。用 `scope_le` 或 `same_scope` 证明适用性时，每一步都要核对。生成器支持全域、相同模型子域、[模型登记的 `whole` 子域](../../../Lean4QIntegrability/Models/README.zh.md#登记)的成员证明和通往这些见证的已证特化链。名称 `all` 本身不能证明包含。路径用到 `whole` 时，它就是一项前提，缺少验收记录时不能判为已证矛盾。额外前提须单独证明，会阻止自动组合。
 
 处理覆盖时，生成器同样在施加尺寸限制后检查域包含，从第一条被排除的分支取得非空见证。例如，在 $A,B,C$ 的覆盖中，若 $A$ 在目标子域上处处不成立，$C$ 在同一子域上处处不适用，则 $B$ 在该子域上成立。不同点成立的分支可以不同，所以还剩两条分支或作用域仅部分相交时无法推出结论。若所有分支都被排除，按上文的冲突检查，逐条比较候选的成立结论和相斥取值。依赖待证结论才能排除分支的路径不能用来证明该结论。
 
@@ -116,28 +113,17 @@ python3 tasks/check_relations.py --check
 | `same_scope` | `Criterion.SameScopeOn G A B` | `Criterion.SameScopeOn.symm` 交换两端，两个方向均可用适用范围包含 |
 | `covers` | `Criterion.Covers [C₁, …, Cₙ] (Model.range M P)` | `Criterion.Covers.restrict` 限制到非空子域，`Criterion.Covers.claim` 在排除其余分支后得到目标判据成立的命题 |
 
-人只需要写两样 Lean 对象，写好后在登记中补上声明名：
-
-| 字段 | 何时需要 | 内容 |
-| --- | --- | --- |
-| `map_lean` | 两端是不同模型的特化 | 参数映射的声明，类型为 `M₁.Param → M₂.Param`，写成 `{ module = "...", declaration = "..." }` |
-| `[relation.hypotheses]` | 带额外前提的判据关系 | 全部额外前提合成的一个谓词，类型为 `System → Prop`，每种边界一行 |
-
-形式化时按每一端的模型和边界查 Lean 映射。某端在这个边界上还没有声明时，该端仍待形式化。两端对应同一个 Lean 模型声明时，可用恒等映射和 `Model.Specializes.of_subset` 从子域非空与子域包含得到特化。
+跨模型特化要核对参数映射 `map_lean` 的类型 `M₁.Param → M₂.Param`。带额外前提的关系要逐边界核对 `[relation.hypotheses]` 中的 `System → Prop` 谓词。
 
 作用域 `D` 在模型子域时为 `Model.range M P`。有尺寸限制时先用 `Model.restrictSizes` 限制模型。没有额外前提时取 `G = D`。有额外前提时取 `G = Criterion.withHyp D hyp`，要求作用域与前提同时满足。全域不给命题增加条件：没有额外前提时 `G` 为恒真谓词 `(fun _ => True)`，有额外前提时 `G` 就是前提谓词 `hyp`。缺少必需的前提谓词时，该边界等待形式化。
 
-`holds` 生成 `Claim`，`fails` 生成 `FailsClaim`。后者保留适用范围，对每组参数证明判别条件的否定。两者都可用 `Claim.specialize` 限制到特例，并用同一流程验收推得的命题。`not_applicable` 生成 `NotApplicableClaim`，用 `NotApplicableClaim.specialize` 限制到特例。
+特化时，`Claim` 和 `FailsClaim` 可用 `Claim.specialize` 限制到特例，`NotApplicableClaim` 用 `NotApplicableClaim.specialize`。
 
 ## 脚本接入到哪一步
 
-- **已接入。** `python3 tasks/prepare.py` 检查每条 `[[specialization]]` 的字段，以及它引用的模型、子域和边界，CI 用同一组检查。
-- **已接入。** `python3 tasks/check_criteria.py` 检查知识库文档旁的 TOML：`id` 与文档一致，`[relation]` 的两个端点在判据目录中，写明了有无额外前提，没有重复的关系。对 `covers` 检查判据列表，以及它引用的模型、子域和边界。每条关系都须登记作用域，没有缺省值。
-- **已接入。** 两端所需声明齐备（包括边界、参数映射或前提谓词）后，`python3 tasks/generate.py` 生成关系命题，状态页的「关系」一节列出每条关系的进度和缺少的声明。关系的证明登记在[验证目标目录](../../../verifier/targets/)，每个目标一个文件，由[验证器](../../../verifier/check.py)验收，CI 的 `core` 任务重放验收记录。
-- **已接入。** 状态页的「由关系推出的结论」按上述同一套规则比较预期。每条登记结果和推论的进度反映所选证明。`python3 tasks/generate.py --list` 中，组合证明记录 `derived.from` 和 `derived.relation`。有更多前提时，`derived.dependencies` 按顺序列出全部输入，包括重复使用的前提。`derived` 只说明所选的组合证明，手写证明没有这一项。推论另有 `origin`，记录最初引出它的路径，即它为什么被写出。两者可以不同，`origin` 不随证明变化，也不写入验收记录。「由关系推出的结论」中，`fails` 的结论在来源后注明提供适用性的关系，结果站的推论来源也写出它们。
-- **已接入。** `python3 tasks/check_relations.py --check` 要求命题用到的关系定义和前提谓词有维护者的签批。
-- **已接入。** 在 `lake build` 后，备好 Python 和 Node.js，运行 `python3 tasks/test_cover_lean.py`。脚本在临时目录里准备登记、检查已有签批，对每条入选证明独立验收并做反向测试。验收前后，在中英文状态页和结果站核对二元覆盖得到的登记结果和三元覆盖得到的推论。
-- **已接入。** 候选路径在预期比较之外列出证明义务、反例和相关验收记录的链接。
+- **核对登记。** [登记检查](../README.zh.md#提交前检查)核对模型、子域、边界、判据和关系作用域。定义与前提的核对见[签批](#定义和前提谓词的签批)。
+- **区分来源和证明。** `python3 tasks/generate.py --list` 中，`origin` 记录最初引出推论的路径，不随证明改变，也不写入验收记录。`derived` 只描述当前选用的组合证明，手写证明没有这一项。两条路径可以不同。对 `fails`，状态页和结果站还列出提供适用性的关系。
+- **测试覆盖。** 完成 `lake build` 后，用 Python 和 Node.js 运行 `python3 tasks/test_cover_lean.py`。脚本在临时目录检查登记和签批，独立验收所选证明并做反向测试，验收前后分别核对双语状态页和结果站中的二元覆盖登记与三元覆盖推论。
 
 ## 维护组合证明
 
@@ -149,7 +135,7 @@ python3 tasks/explain.py "$target" --json
 python3 tasks/generate.py --list
 ```
 
-从 `current_proof` 查看证明项和导入模块。按顺序追踪 `derived.dependencies`，只有两项输入时也可查 `derived.from` 和 `derived.relation`。在 `verifier/targets/` 里查每条手写前提的 `proof` 和 `proof_module`。对照所选证明项，核对候选路径的方向、作用域、前提和适用性。本例中 `NoHigherLocalCharges` 成立，反向使用互斥关系，由 `same_scope` 给出 `LocalConservedQuantityHierarchy` 的适用性。两条命题都用 `XXZ.staggeredFieldSizes` 限定偶数链长。登记结果仍为 `fails`。
+从 `current_proof` 查看证明项和导入模块。按顺序追踪 `derived.dependencies` 中的全部输入，包括重复使用的前提，只有两项输入时也可查 `derived.from` 和 `derived.relation`。在 `verifier/targets/` 里查每条手写前提的 `proof` 和 `proof_module`。对照所选证明项，核对候选路径的方向、作用域、前提和适用性。本例中 `NoHigherLocalCharges` 成立，反向使用互斥关系，由 `same_scope` 给出 `LocalConservedQuantityHierarchy` 的适用性。两条命题都用 `XXZ.staggeredFieldSizes` 限定偶数链长。登记结果仍为 `fails`。
 
 ### 回退一批迁移
 

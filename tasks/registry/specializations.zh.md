@@ -2,17 +2,17 @@
 
 [English](specializations.md) | 中文
 
-一条特化断言：在同一边界下，把一个子域的参数代入另一个子域所在的模型，两端在每个允许尺寸上是同一个哈密顿量。交付物是 `tasks/registry/<model>.toml` 中的一条 `[[specialization]]`，写在特例一端模型的文件里，与 `[[task]]` 并列。两个子域可以属于同一个模型：包含在另一个子域中的子域是它的特化。特化不带依据，核对它只需对照两端的模型文档。
+在**同一边界**下代入参数后，两端的哈密顿量在每个允许尺寸上都完全相同，就可以登记特化。同一模型内的子域包含也是特化。先核对[三项数学条件](#一条特化断言什么)，也可直接填[特化表单](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=specialization.yml)。
 
-也可以在 GitHub 的 **Issues → New issue** 填「提交模型特化」表单，由维护者或认领者整理成一条 `[[specialization]]`。相差一个整体常数、一个整体因子或一次基变换的对应，以及不同边界之间的比较，都不是特化，写成[知识库](../../catalog/knowledge/README.zh.md)的定理。
+若相差常数项、整体因子或基变换，或要比较不同边界，请将对应关系写成[知识库定理](../../catalog/knowledge/README.zh.md)。
 
 ## 三步登记
 
-1. 确认两端的子域都已写进各自模型文档的子域表。模型和子域的 ID 见[模型一览](../../catalog/models/INDEX.zh.md)。
-2. 在特例一端模型的注册表文件末尾加一条 `[[specialization]]`，照下面的例子填写。
-3. 运行 `python3 tasks/prepare.py`，把注册表文件和这条命令改动的文件一起提交。这条命令生成了命题时，CI 会编译它。本机装有 Lean 时可以先运行 `lake build --wfail`。
+1. 从[模型一览](../../catalog/models/INDEX.zh.md)打开两端的模型文档，确认子域和边界都已定义。
+2. 在特例一端的 `tasks/registry/<model>.toml` 中添加 `[[specialization]]`，与 `[[task]]` 并列。
+3. 运行 `python3 tasks/prepare.py`，按[登记检查](README.zh.md#提交前检查)核对输出并提交相关文件。
 
-[XXZ 注册表](xxz.toml)中已有下面这条特化，可以用下方命令查看。新增时请选择尚未登记的子域组合或边界。
+下面是 [XXZ 注册表](xxz.toml)中已有的特化。可用下方命令查看它的命题和证明。
 
 ```toml
 [[specialization]]
@@ -84,16 +84,14 @@ map_lean = { module = "Lean4QIntegrability.Models.XXZ.ParameterMap", declaration
 
 ## 合并之后
 
-合并后，每次运行 `python3 tasks/prepare.py` 都会重新核对这条特化引用的模型、子域和边界，所以模型文档日后删去其中一项时检查会失败。
+登记检查会持续核对两端引用的模型、子域和边界。删除其中一项会使检查失败。
 
 ### 生成的命题
 
-两端的模型在这种边界上都有 Lean 声明、两个子域都有 Lean 谓词之后，生成器为这条特化写出命题 `Tasks.Specializations.<Model>.<boundary>.<condition>_to_<GeneralModel>_<generalCondition>`，内容是一条 `Model.Specializes`。跨模型的特化还须先在登记中用 `map_lean` 给出参数映射的 Lean 声明。此前它在[当前状态](../../STATUS.zh.md#关系)中显示为等待，并注明缺哪一项。验收目标名为 `<Model>_<boundary>_<condition>_specializes_<GeneralModel>_<generalCondition>`。
+两端都需要对应边界的 Lean 声明和子域谓词。跨模型还须提供 `map_lean`。[关系进度](../../STATUS.zh.md#关系)列出缺项。[命题和目标名](relations/README.zh.md#登记之后)按两端和边界生成。
 
-命题用到的 `Model.Specializes` 定义须有维护者的签批。签批前 CI 的 `relations` 任务把它列为等待项，PR 不能合并。这个定义只在第一条特化生成命题时和它改变之后需要签批。`python3 tasks/prepare.py` 在结尾列出等待签批的项目。这不是登记的错误，在 PR 中写明等待签批即可。贡献者不运行签批命令。[签批](relations/README.zh.md#定义和前提谓词的签批)
-
-命题的三项义务就是「一条特化断言什么」的三项。两端是同一模型时参数映射为恒等映射，用 `Model.Specializes.of_subset` 从子域非空和子域包含即可证明。一端的子域登记了尺寸集合时，这一端写成 `Model.restrictSizes` 限制到该集合的模型。特化要求两端的链族相同，所以两端允许的尺寸也须相同。两端登记的是同一个尺寸集合时仍可用 `of_subset`，否则须直接证明两端的链族相同。证明放在 `Lean4QIntegrability/Results/<Model>/Specializations.lean`，登记和验收的步骤与预期结果的证明相同。只有通过验收的特化才算已验收。[提交证明](../../Lean4QIntegrability/Results/README.zh.md)
+子域有限制尺寸时，相应一端使用 `Model.restrictSizes`。同一模型且尺寸限制相同时，使用 `Model.Specializes.of_subset` 时只须证明特例子域非空和子域包含。尺寸集合登记不同时，须直接证明两端链族相等，包括允许尺寸相同。[提交关系证明](../../Lean4QIntegrability/Results/README.zh.md#关系的证明)
 
 ### 推出的结论
 
-一般子域上定稿的预期结果对特例子域同样成立，不需要为它再登记一条 `[[task]]`。特例子域上没有登记同一命题时，生成器为推出的结论生成命题。一般子域上的结果和这条特化都登记了证明之后，生成器用 `Claim.specialize` 写出它的证明，运行验证器即可验收。此后它和登记的证明一样须有验收记录，缺少时 CI 的 `core` 任务失败。特例子域上已有登记时，状态页比较两者，取值不同记为预期冲突。[关系怎样传递结论](relations/README.zh.md)
+已有一般子域上的定稿结果时，无需为特例重复登记 `[[task]]`。特化沿一般到特例的方向传递。如何生成推论、选择证明和判断预期冲突，见[关系怎样传递结论](relations/README.zh.md#结论怎么传递)。

@@ -18,7 +18,15 @@ For example, [`Model.Specializes.trans`](Core/Catalog/Composition.lean) composes
 
 For tools shared by several proofs, see [how to submit them separately](Results/README.md#how-to-submit) in `Results/`. You can also propose inclusion in `Knowledge/` to maintainers. The [knowledge base](../catalog/knowledge/README.md) documents mathematical results.
 
-To change a generated proposition in `Tasks/`, edit the corresponding registration and [regenerate the propositions](../docs/local_setup.md#local-verification).
+To change a generated proposition in `Tasks/`, edit the corresponding registration and [regenerate the propositions](../docs/local_setup.md#what-to-run-after-a-change).
+
+## Shared registration rules for models and criteria
+
+Place a matching TOML file beside the specification and use its stable ID as `id`. Each formalized boundary has a row in `[boundaries]` mapping the boundary ID to its Lean declaration. Register only boundaries the settings allow. You can add others later.
+
+- **System type.** The top-level `system` applies to all boundaries and defaults to `ChainFamily`. For declarations using `PhysicalChainFamily b`, write `system = "PhysicalChainFamily"` before the first table. On a given boundary the types must match across a model and criterion, both ends of a specialization, and every criterion and domain model of a criterion relation. This also applies to corollaries.
+- **Imports.** In the root module `Lean4QIntegrability.lean`, use `public import` for the registered `module` and any new modules it does not import directly or indirectly. Catalog checks only confirm that the registered module participates in the default build. Since `Tasks/` or `Results/` can also bring it in, check the root imports separately and ensure all other new files under `Models/` and `Criteria/` will compile.
+- **Submission.** Include Lean source, TOML, both language versions of the specification and their bilingual record, the review directory and updated generated statements. Keep only data and proofs in the review directory. List [pending signatures](../docs/pull_requests.md#checks-that-need-a-signature) in the PR.
 
 ## What belongs in Core
 

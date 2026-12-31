@@ -2,71 +2,84 @@
 
 [English](README.md) | 中文
 
-[![CI](https://github.com/rainshed/Lean4QIntegrability/actions/workflows/status.yml/badge.svg)](https://github.com/rainshed/Lean4QIntegrability/actions/workflows/status.yml)
+Lean4QIntegrability 是一个人类与 AI 协作的开放科研项目，致力于建立一个**机器可验证且持续演进的量子可积性知识库**。
 
-Lean4QIntegrability 用 [Lean 4](https://lean-lang.org/) 形式化量子可积性研究中的模型和判据。一个模型配上一条判据，就得到一条机器可以检查的命题：这个模型满足这条判据吗？
+我们分别形式化量子多体模型和可积性判据，自动生成关于模型是否满足判据的 Lean 命题，方便研究者将这些命题直接交给 AI 尝试证明或证否，并由 Lean 验证证明的正确性。
 
-我们希望把文献中关于可积与不可积的结论逐条变成经过验收的定理，并让人和 AI 在这些精确的命题上更快得到新的结论。
+我们希望将已有的量子可积性研究成果形式化，同时利用已证明的定理研究新的模型和判据。新获得的研究成果经过验证后，也将纳入知识库，供后续研究使用。
 
-**想看已有的结果，请打开[结果总览](https://rainshed.github.io/Lean4QIntegrability/)。** 先选一个模型，就能看到它的每个参数子域得出了什么结论，连同哈密顿量、给出结论的判据，以及每个证明是否已验收。另一个视图画出判据之间的关系。
+通过系统地研究不同可积性判据之间的逻辑关系，比较它们的共性与差异，我们还希望**逐步逼近一个更好的量子可积性定义。**
 
-## 参与
+**[研究成果](https://rainshed.github.io/Lean4QIntegrability/)**　·　**[判据关系](https://rainshed.github.io/Lean4QIntegrability/#/criteria)**　·　**[参与研究](https://rainshed.github.io/Lean4QIntegrability/#/participate)**
 
-**想让 AI Agent 帮忙？** 把下面这句话复制给它。如果已经有感兴趣的论文、哈密顿量或目标 ID，可以一起发过去。
+## 核心思路与研究成果
 
-> 请先阅读 https://github.com/rainshed/Lean4QIntegrability 仓库的 `AGENTS.md`，根据我的兴趣或已有材料帮我选定并完成一项贡献，运行相关检查，准备好 Issue 或 PR 供我核对。
+<a id="怎样运作"></a>
 
-每一步都可以由不同的人完成，只做其中一步也欢迎。
+下表展示了我们用 [Lean 4](https://lean-lang.org/) 验证的部分结果，均采用周期边界条件。
 
-- **熟悉某个模型或判据的文献。** 写它的自然语言表述，或登记一条预期结果。这两件事都不需要写 Lean。
-- **会写 Lean。** 把已有的自然语言表述形式化，或证明一条已生成的命题。
-- **使用 AI 证明工具。** 已生成的命题可以直接作为证明目标，人和 Agent 提交的证明按同一标准验收。
+| 模型 \ 判据 | [Reshetikhin 条件](https://rainshed.github.io/Lean4QIntegrability/#/criteria/ReshetikhinCondition) | [广义 Reshetikhin 条件](https://rainshed.github.io/Lean4QIntegrability/#/criteria/GeneralizedReshetikhinCondition) | [对易局域守恒量层级](https://rainshed.github.io/Lean4QIntegrability/#/criteria/LocalConservedQuantityHierarchy) | [无超出相互作用范围的局域守恒量](https://rainshed.github.io/Lean4QIntegrability/#/criteria/NoHigherLocalCharges) |
+| :--- | :---: | :---: | :---: | :---: |
+| [零场 XXZ](https://rainshed.github.io/Lean4QIntegrability/#/model/XXZ/periodic/zeroField) | ✅ | ✅ | ✅ | ❌ |
+| [交错场 XXZ](https://rainshed.github.io/Lean4QIntegrability/#/model/XXZ/periodic/staggeredField)（$h_s\Delta\neq0$，偶数链长） | ➖ | ➖ | ❌ | ✅ |
+| [横场 Ising](https://rainshed.github.io/Lean4QIntegrability/#/model/SpinHalfNearestNeighbor/periodic/isingTransverse) | ✅ | ❌ | ✅ | ❌ |
+| [混合场 Ising](https://rainshed.github.io/Lean4QIntegrability/#/model/SpinHalfNearestNeighbor/periodic/isingMixed) | ❌ | ❌ | ❌ | ✅ |
 
-[贡献指南](CONTRIBUTING.zh.md)列出八类公开贡献和各自的投稿指南。[当前状态](STATUS.zh.md)列出每一步可以认领的工作。准备提交时，按 [PR 指南](docs/pull_requests.zh.md#标题)选择标题前缀。
+✅ 已证明满足　　❌ 已证明不满足　　➖ 已证明不适用
 
-## 目标
+点击模型名称可以查看具体的参数范围、数学命题、证明和验收记录，点击判据名称可以查看判据之间的逻辑关系。
 
-模型和判据分开形式化。一个模型有了 Lean 表述，就可以与适用范围涵盖它的每一条判据组合；一条判据有了 Lean 表述，就可以用于它适用的每一个模型。形式化的工作量随模型和判据的数目相加，可以精确提出的问题随两者的组合增长。我们希望这样的积累能够：
+每个新模型带来一行新问题，每条新判据带来一列新问题。借助已证明的模型特化关系和判据间的蕴含、互斥等关系，我们可以直接用已有定理解决其中一些问题。
 
-- **为文献中的结论给出形式化证明。** 文献中关于某个模型可积或不可积的论断登记为预期结果，由生成器写成 Lean 命题，再配上通过验收的证明。
-- **让 AI 更容易参与证明。** 每个组合都是表述精确、可以由机器判定对错的独立问题，不需要证明者自己把物理问题翻译成 Lean。
-- **更快得到关于量子可积性的新结论。** 猜想也可以登记为预期结果并生成命题。模型之间的特化和判据之间的关系经过证明后，还会把一条结论带到别的子域和判据上。
+## 借助 AI 参与项目
 
-## 怎样运作
+<a id="参与"></a>
 
-不论出自文献还是新提出的猜想，一条结论从提出到验收都经过同样的五步。
+**即使你完全不懂 Lean，也可以参与这个项目。**
 
-1. **自然语言表述。** 每个模型和每条判据先写成一份 Markdown，用数学符号和文字给出严谨的定义，并注明来源与依据。
-2. **Lean 表述。** 贡献者把自然语言表述写成 Lean 定义。模型按边界条件逐一声明，它的每个参数子域写成一个谓词。
-3. **预期结果。** 一条登记选定模型、边界条件、子域和判据，断言判别条件在整个子域上成立、不成立，或判据不适用，并附上依据。
-4. **命题。** 模型、子域和判据都有 Lean 表述后，生成器把这条登记组合成一条 Lean 命题。命题由工具生成，证明者不能改动要证的内容。
-5. **证明与验收。** 人或 Agent 提交 Lean 证明。验证器把它与独立生成的命题对照，检查用到的公理，并留下验收记录。
+### 从已有任务开始
 
-验证器能确认证明成立，不能确认命题表达了原意。一条 Lean 表述如果与文献中的定义有细微出入，证明再严格也证错了对象。因此前两步各有复核：自然语言表述经过独立的盲重建，Lean 表述对照已审核的自然语言表述逐项检查。
+前往[参与研究](https://rainshed.github.io/Lean4QIntegrability/#/participate)，挑选感兴趣的任务，复制对应的 Agent 指令，交给你的 AI 尝试完成。
 
-## 当前状态
+你也可以让 AI 根据你的研究背景推荐任务，或者挑战一个尚未证明的数学命题。
 
-模型、判据、预期结果和证明都通过公开的提交和审核逐条进入仓库。下面的页面由 CI 在每次合并后重新生成，始终与仓库内容一致。
+### 从自己的研究开始
 
-- [结果总览](https://rainshed.github.io/Lean4QIntegrability/)：阅读结果的地方。点开模型的一个子域，可以看到每条判据在那里的结果、这条结果说了什么，以及它的 Lean 命题、证明和验收回执。
-- [当前状态](STATUS.zh.md)：每个模型、判据和预期结果走到了哪一步，以及可以认领的工作。
-- [模型一览](catalog/models/INDEX.zh.md)和[判据一览](catalog/criteria/INDEX.zh.md)：目录中的全部条目。
-- [文献一览](catalog/references/INDEX.zh.md)：目录引用的文献，以及谁引用了它们。
+如果你有一篇论文、一个哈密顿量或一个猜想，可以将材料和下面的指令一起发给 AI Agent。
 
-预期结果只是登记在案的论断，证明通过验收后才记为已验收。
+> 请先阅读 https://github.com/rainshed/Lean4QIntegrability 仓库根目录的 [AGENTS.md](AGENTS.md)。结合我提供的材料，检查项目中已有的研究成果，并帮助我开展研究或贡献新的内容。
 
-## 构建与验收
+你也可以直接参与项目，详见[贡献指南](CONTRIBUTING.zh.md)。
 
-需要 [elan](https://lean-lang.org/install/)、Git 和 Python 3.11 或以上。数学库只依赖 [mathlib](https://github.com/leanprover-community/mathlib4)。
+## 深入了解项目
 
-```sh
-lake exe cache get
-python3 tasks/generate.py --check
-lake build --wfail
-```
+**Lean 能够验证数学证明的正确性，但如何确保我们证明的正是原本想要研究的物理问题？**
 
-登记了证明的目标用 `python3 verifier/check.py TARGET --self-test` 重新验收。验证器只允许 `propext`、`Quot.sound`、`Classical.choice` 三条公理，并用 `leanchecker` 复查。细节见[本地复现](docs/local_setup.zh.md)。
+为此，项目分别对模型与判据的数学表述、形式化定义的忠实性以及最终的数学证明进行审核和验证。相关定义、证明和审核记录均公开可查。
 
-## 许可证
+你可以让 AI Agent 直接根据项目当前的文档、代码和审核记录，解答你感兴趣的问题。
 
-本项目以 [Apache License 2.0](LICENSE) 发布。
+> 请先阅读 https://github.com/rainshed/Lean4QIntegrability 仓库根目录的 [AGENTS.md](AGENTS.md)，根据项目当前的实际文件回答我的问题。请尽量结合具体实例进行解释，并给出相关文件的链接。
+
+**正确性与可信性**
+
+- 项目如何确保知识库中研究成果的正确性？有哪些可信基础与局限？
+- 如何确保 Lean 形式化定义忠实于原始数学表述？
+- 如何确保 AI 没有改变待证明的命题？
+- 当模型或判据的定义发生变化时，如何确保已有的研究成果仍然有效？
+
+**项目设计与运转**
+
+- 项目的整体架构是什么？各个模块如何协作？
+- 八类外部贡献分别需要经过哪些审核？AI、自动化程序和人类审核者如何分工？
+- CI 如何确定一次修改的影响范围，并决定需要重新执行哪些检查？
+
+[项目进展](STATUS.zh.md) · [模型目录](catalog/models/INDEX.zh.md) · [判据目录](catalog/criteria/INDEX.zh.md) · [文献目录](catalog/references/INDEX.zh.md)
+
+[贡献指南](CONTRIBUTING.zh.md) · [审核与合并流程](docs/pull_requests.zh.md) · [本地开发指南](docs/local_setup.zh.md) · [CI 指南](docs/ci.zh.md)
+
+---
+
+欢迎通过 [GitHub Issues](https://github.com/rainshed/Lean4QIntegrability/issues) 或 [Discord](https://discord.gg/MjvGh2Tsw) 参与讨论。
+
+本项目采用 [Apache License 2.0](LICENSE) 开源协议。

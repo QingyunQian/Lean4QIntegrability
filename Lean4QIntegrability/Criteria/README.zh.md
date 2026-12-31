@@ -2,7 +2,7 @@
 
 [English](README.md) | 中文
 
-交付物是一条判据的 Lean 表述，即把它的自然语言表述写成 Lean 定义，加上判据文档旁的一份 TOML 映射。从[当前状态](../../STATUS.zh.md)的「待形式化的判据」或「待形式化的边界」中选一项认领。只有自然语言表述完整的判据才能形式化。
+从[待形式化任务](../../STATUS.zh.md#下一步可以做什么)选一条表述完整的判据或待补的边界。提交 Lean 定义、判据文档中的「Lean 对照」、同名 TOML 映射和[复核材料](#合并前的复核)。
 
 ## 写什么
 
@@ -24,42 +24,18 @@
 
 ## 登记
 
-在判据文档旁添加同名 TOML。现有示例见 [`catalog/criteria/reshetikhin_condition.toml`](../../catalog/criteria/reshetikhin_condition.toml)。
-
-可选的顶层字段 `system` 适用于 `[boundaries]` 的每一行。类型为 `Criterion (PhysicalChainFamily b)` 的判据，在第一个表之前写 `system = "PhysicalChainFamily"`。像上例那样省略时，默认采用 `system = "ChainFamily"`。在给定边界上，生成器要求一条关系中的全部判据和限定其作用域的模型使用同一系统类型。每一对模型与判据都要通过同样的检查，包括推论中的配对。
-
-`[boundaries]` 把边界 ID 映射到判据在这种边界上的 Lean 声明，每种已形式化的边界占一行。设定表列出了边界时，这里只能登记其中的边界。预期结果只在模型和判据都登记了它的边界时生成命题，另一种边界的声明不会被拿来代替。
-
-在 `Criteria/` 下，`lake build` 只编译根模块 `Lean4QIntegrability.lean` 直接或间接导入的模块。漏掉导入时，构建仍可能通过。在根模块中为 `module` 加一行 `public import`，判据目录下不经它导入的其他文件也各加一行。`python3 tasks/check_criteria.py` 检查 `module` 能从根模块沿 `import` 到达，目录下的其他文件它不检查。
+按[共用登记规则](../README.zh.md#模型和判据的共用登记规则)填写 TOML 并补齐导入。参考 [Reshetikhin 条件的映射](../../catalog/criteria/reshetikhin_condition.toml)。`module` 指向定义判据的模块，`[boundaries]` 中每个声明都应有对应边界的 `Criterion System` 类型。
 
 然后在判据文档末尾补写「Lean 对照」：链接 Lean 文件，用一张表列出适用范围和判别条件各自对应的声明，并解释关键记号和量词。
 
 ## 提交前检查
 
-按[双语文档指南](../../docs/i18n/README.zh.md)核对并记录两版表述。
-
-```sh
-python3 tasks/check_criteria.py
-python3 tasks/generate.py
-lake build --wfail
-python3 tasks/status.py
-python3 tasks/check_i18n.py
-```
-
-把两版文档及配对记录、Lean 源码、TOML 和生成器更新的 `Lean4QIntegrability/Tasks/` 文件一起提交。状态页不要提交，合并后由 CI 重新生成。首次安装环境见[本地复现](../../docs/local_setup.zh.md)。
+运行 `python3 tasks/check_criteria.py` 检查登记，再按[本地指南](../../docs/local_setup.zh.md#修改后运行什么)更新命题并预检。重点核对 `applicable` 与 `property` 的分工和量词顺序。
 
 ## 合并前的复核
 
-请准备[Lean 表述复核](../../tasks/lean_review/README.md)所需的对象目录，在 PR 中说明哪些复核还在[等待维护者签名](../../docs/pull_requests.zh.md#需要签名的检查)。合并前，`[boundaries]` 中的每种边界都须具备以下内容。
-
-- `tasks/lean_review/targets/` 下这个判据的对象目录，包括检查文件和 `proof_plan.json`。
-- `catalog/lean_reviews/<target>/<boundary>/` 下可以重放的签名回执，由复核运行者用 `python3 tasks/review_lean.py run` 签发。`<target>` 是对象目录的名称。
-- 报告的裁决要求时，领域审核者的签批。
-
-对象目录只放数据和证明，不含写给审核会话的文字，也不能裁决复核中的意见。提交不修改共用的复核工具，包括同族对象共用的文件。新判据的复核暴露出工具的缺陷时，修复单独提交一个 PR，带回归测试，并先于提交合并。
-
-已有回执的判据若修改登记的声明、它依赖的定义或文档中触发 Lean 复核的章节，须重新签发。
+按[判据的对象目录](../../tasks/lean_review/README.md#判据的对象目录)准备 `target.py`、检查文件和 `proof_plan.json`。每个登记的边界需要单独的签名回执。声明、依赖或相关文档变化时，按[复核范围](../../tasks/lean_review/README.md#何时复核)确认需要重新签发的部分。
 
 ## 合并之后
 
-一条定稿的预期结果所需的模型、参数域和判据都有 Lean 表述后，生成器会为它写出命题，状态页把它列入「待证明的命题」。已经有验收记录的判据若修改 Lean 表述，相关命题随之改变，须重新验收。[提交证明](../Results/README.zh.md)
+在[预期结果](../../STATUS.zh.md#预期结果)中查看已生成的命题。

@@ -3,8 +3,12 @@ en = "639fafc498b2d59c7aa61b0648893b58bc13549716a3425782e51f670e6819fe"
 zh = "bc948680bc0b0c7476807e279af36d7ec95a69e8f3b32d4a81daf838b3ba1ac3"
 
 ["/organizing-lean-source/where-does-my-code-belong"]
-en = "d520857923f19c7960d067724b4eef4b481278237aa300fb4b805c0d5a0f346c"
-zh = "5e93c02a6d2240b8ed71beb84a781dfadc42ab29ad79333aa5edb3f0e7836549"
+en = "b08822f7ab1754405c991f80ed7fe90a67c08da4782e068b2d330f7df9401d6f"
+zh = "96a072c1d2029fc5e5d5b643c577d6f4dff998539e2dac6102537a5dff54eb94"
+
+["/organizing-lean-source/shared-registration-rules-for-models-and-criteria"]
+en = "691d4c8aaa2637c2cbc8deef24a66b5db608cd3b8de3ee98b192e820cebbe4ba"
+zh = "411c89eb1453345c647842cbccb4499dc247ab15a359c51287edde3f36dbfcba"
 
 ["/organizing-lean-source/what-belongs-in-core"]
 en = "916ed87f16497f7183ee3812c0f594f936ed45f1da50bbe2d2e3f0b96c97512f"

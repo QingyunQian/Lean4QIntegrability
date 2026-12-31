@@ -2,17 +2,17 @@
 
 [English](README.md) | 中文
 
-一条预期结果选定模型、边界、模型的一个非空子域和一条判据，断言判别条件在全域成立、在全域不成立，或判据在全域都不适用，并附上依据。交付物是 `tasks/registry/<model>.toml` 中的一条 `[[task]]`。文件与模型的表述文件同名，`catalog/models/xxz.md` 的条目写在 `tasks/registry/xxz.toml`。模型还没有这个文件时新建一个。登记不需要等到证明完成，猜想也可以登记。
+用一条 `[[task]]` 记录**在给定模型、边界和非空子域上，预计哪条判据得出什么结论，依据是什么**。文献定理和猜想都可以先登记，证明进度另见[预期结果](../../STATUS.zh.md#预期结果)。没有直接登记时，先查[由关系推出的结论](../../STATUS.zh.md#由关系推出的结论)，避免重复投稿。
 
-也可以在 GitHub 的 **Issues → New issue** 填「提交预期结果」表单，由维护者或认领者整理成一条 `[[task]]`。模型之间的特化不写成 `[[task]]`，在同一份文件里登记成 `[[specialization]]`，见[提交模型之间的特化](specializations.zh.md)。同一模型内一个子域包含在另一个子域中，也这样登记，大子域上的结论随后传到小子域。判据之间的蕴含或互斥写进[知识库](../../catalog/knowledge/README.zh.md)。缺少登记只表示尚无预期结果。
+可以直接填[预期结果表单](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=expectation.yml)。若要把已有结论用于另一子域或判据，先看[模型特化](specializations.zh.md)或[判据关系](../../catalog/knowledge/README.zh.md#判据之间的关系)。
 
 ## 三步登记
 
-1. 在模型的注册表文件末尾加一条 `[[task]]`，照下面的例子填写。模型和判据的 ID 见[模型一览](../../catalog/models/INDEX.zh.md)和[判据一览](../../catalog/criteria/INDEX.zh.md)，子域和边界的 ID 见模型文档的子域表和设定表。
-2. 运行 `python3 tasks/prepare.py`。它检查这条登记，更新生成的 Lean 命题和双语指纹，并确认状态页能够生成。
-3. 把注册表文件和这条命令改动的文件一起提交。
+1. 在[模型一览](../../catalog/models/INDEX.zh.md)和[判据一览](../../catalog/criteria/INDEX.zh.md)查 ID，从模型表述中取边界和子域 ID。
+2. 在与模型表述同名的 `tasks/registry/<model>.toml` 末尾添加登记。文件不存在时新建。选择[预期](#选哪种预期)和[依据](#选哪种依据)，信息不全时先交[草稿](#草稿与定稿)。
+3. 核对已有的双语内容，运行[登记检查](#提交前检查)，一并提交更新的文件。
 
-[XXZ 注册表](xxz.toml)中已有下面这条登记。用下方命令查看它的命题和证明。新增登记时换成自己结果的 ID 和依据，重复添加同一组合会被检查拦下。
+下面是 [XXZ 注册表](xxz.toml)中的一条真实登记。用下方命令查看它的命题和证明。新增时替换 ID 和依据，避免重复登记。
 
 ```toml
 [[task]]
@@ -38,7 +38,7 @@ python3 tasks/explain.py XXZ_ReshetikhinCondition_periodic_xx --json
 | --- | --- | --- |
 | `holds` | 判据对子域内的每组参数都适用，判别条件都成立 | `Claim` |
 | `fails` | 判据对子域内的每组参数都适用，判别条件都不成立 | `FailsClaim` |
-| `not_applicable` | 模型在子域内的每组参数下都不在判据的适用范围内，判别条件既不成立也不被否定 | `NotApplicableClaim` |
+| `not_applicable` | 模型在子域内的每组参数下都不在判据的适用范围内，不对判别条件作断言 | `NotApplicableClaim` |
 
 三种预期都断言子域非空，都可以在证明前登记和定稿。`expectation` 必填，没有缺省值。
 
@@ -90,13 +90,11 @@ python3 tasks/explain.py XXZ_ReshetikhinCondition_periodic_xx --json
 
 ### 中英文字段
 
-定稿的登记包含中英文两版文字。英文用 `summary`、`domain`、`locator`，中文用 `summary_zh`、`domain_zh`、`locator_zh`。下列内容两种语言共用，只写无后缀的字段。
+草稿可先用一种语言。定稿按[双语字段规则](../../docs/i18n/README.zh.md#预期结果字段)补齐译文。以下内容两种语言共用，只写无后缀的字段。
 
 - 只含公式的子域定义。
 - `§ III`、`Eq. (162)` 这类带编号的定位。
 - 其他无需翻译的出处标记，例如作者姓名。此时另写 `locator_shared = true`。
-
-新增或修改一种语言的字段时，在同一个 PR 中更新另一种语言，用词参照[术语对照](../../docs/i18n/glossary.md)。CI 只检查配对，不做翻译。只能写一种语言时，把登记标为草稿，只写这一种语言。状态页会把缺的语言列为定稿缺项，你或其他人补上之后再定稿。也可以填 Issue 表单。[双语文档规则](../../docs/i18n/README.zh.md#预期结果字段)
 
 ## 草稿与定稿
 
@@ -160,22 +158,18 @@ python3 tasks/explain.py XXZ_ReshetikhinCondition_periodic_staggeredField --json
 python3 tasks/prepare.py
 ```
 
-这条命令先检查每条登记，有问题时按条目列出并停下，每条附注册表文件的行号。登记无误后，它依次更新生成的 Lean 命题和注册表文字的双语指纹，生成两份状态页但不写入，再核对登记与模型文档、判据适用范围是否相符。它的输出为中文。
+修改预期结果、特化或判据关系后，在仓库根目录运行上面的命令。它先按条目和行号报告登记问题。登记通过后会更新下表中的文件，再检查双语配对、状态页生成、模型、判据和文献引用。只检查时加 `--check`。
 
-| 输出 | 含义 |
+| 输出 | 谁来处理 |
 | --- | --- |
-| `生成命题：已更新` | 新命题已写入 `Lean4QIntegrability/Tasks/`，`lake build` 编译这个目录下的每个文件。CI 会替你编译。本机装有 Lean 时可以先运行 `lake build --wfail`，见[本地配置](../../docs/local_setup.zh.md) |
-| `双语指纹：已记录` | 所列字段的中英文两版被记为已核对。请确认确实逐条核对过 |
-| `状态页：生成无误` | 两份状态页能够生成。列出的页面合并后由 CI 更新，不要提交 |
-| `建议：` | 一条建议，不影响通过。摘要超过长度上限时给出，并写明现有长度和上限 |
-| `全部通过，可以提交` | 把注册表、`tasks/registry/i18n/` 下的指纹和生成器更新的 Lean 文件一起提交 |
-| `关系签批：` | 已登记的关系所生成的命题用到的定义或前提谓词还在等维护者签批。签批前 CI 的 `relations` 任务把它列为等待项，PR 不能合并。这不是登记的错误，贡献者不运行签批命令。此时结尾写 `登记无误，可以提交`，提交的文件与上一行相同 |
+| `生成命题：已更新` | 作者核对并提交 `Lean4QIntegrability/Tasks/` 下的改动。CI 会编译，也可[在本地构建](../../docs/local_setup.zh.md#配置环境并构建)。 |
+| `双语指纹：已记录` | 作者确认所列文字已逐条核对，提交 `tasks/registry/i18n/` 下的记录。 |
+| `状态页：生成无误` | CI 在合并后更新列出的页面。 |
+| `建议：` | 作者可酌情处理，例如缩短摘要。 |
+| `关系签批：` | 作者在 PR 中注明[待签名事项](../../docs/pull_requests.zh.md#需要签名的检查)，由维护者签批。 |
+| `验证收据：` | 作者核对证明登记，按[证明指南](../../Lean4QIntegrability/Results/README.zh.md#提交前检查)补齐或更新验收记录，再运行 `python3 tasks/check_core.py --check-receipt-metadata`。 |
 
-`python3 tasks/prepare.py --check` 只检查，不写入任何文件。`python3 tasks/generate.py --list` 列出已生成的命题。
-
-`prepare.py` 和 `prepare.py --check` 返回 0 表示登记检查通过。若输出「登记无误。提交前请先核对验证收据。」，请按[提交证明](../../Lean4QIntegrability/Results/README.zh.md#提交前检查)核对证明登记，补齐或更新验收记录，再运行 `python3 tasks/check_core.py --check-receipt-metadata`。验收记录由投稿人准备，不能等维护者签名来解决。
-
-判据按目标拆分后，证明只导入实际用到的命题模块。`prepare.py` 和 CI 的验证收据元数据检查都会拒绝 `Lean4QIntegrability/Results/` 中的聚合导入，并列出建议导入的单独模块。其他调用方仍可使用原有聚合模块。
+退出码为 0 只表示登记检查通过。仍须检查末尾的签批和验收提示。导入聚合模块导致检查失败时，按[证明的导入规则](../../Lean4QIntegrability/Results/README.zh.md#怎么提交)改用提示中的单独模块。
 
 ### 解决生成命题的冲突
 
@@ -189,7 +183,14 @@ python3 tasks/prepare.py --resolve-generated-conflicts
 
 ### 预估重放工作量
 
-运行 `python3 tasks/check_core.py --plan-receipts --base origin/main` 可在不启动 Lean 的情况下预览重放计划。CI 摘要将选中的证明按直接证明、派生证明和其他生成证明分类，每份只计一次。各项触发原因的计数可能重叠。仅当触及某个目标的每个改动模块都触及至少两份证明，且没有其他触发原因时，该目标才计入仅由共享模块触发的目标。全量重放不按目标列出触发原因。选中数量包括草稿中延期重放的目标。单列的重放耗时为并行工作线程实际经过的时间，不含构建时间。分片运行时，CI 摘要显示各分片中最长的重放耗时。JSON 报告还在 `shard_replay_seconds` 中列出各分片的重放耗时。
+运行 `python3 tasks/check_core.py --plan-receipts --base origin/main` 可在不启动 Lean 的情况下预览重放计划。
+
+<details>
+<summary>如何解读 CI 重放统计</summary>
+
+CI 摘要将选中的证明按直接证明、派生证明和其他生成证明分类，每份只计一次。各项触发原因的计数可能重叠。仅当触及某个目标的每个改动模块都触及至少两份证明，且没有其他触发原因时，该目标才计入仅由共享模块触发的目标。全量重放不按目标列出触发原因。选中数量包括草稿中延期重放的目标。单列的重放耗时为并行工作线程实际经过的时间，不含构建时间。分片运行时，CI 摘要显示各分片中最长的重放耗时。JSON 报告还在 `shard_replay_seconds` 中列出各分片的重放耗时。
+
+</details>
 
 ## 报错对照
 
@@ -210,6 +211,6 @@ python3 tasks/prepare.py --resolve-generated-conflicts
 
 ## 合并之后
 
-定稿的预期结果合并后不需要手工组合命题。模型和判据按边界逐一形式化。当子域已登记在模型 TOML 的 `[conditions]` 中，并且模型和判据的 TOML 都在 `[boundaries]` 中登记了这条预期结果的边界，生成器就会为它写出 Lean 命题，名为 `Tasks.<Model>.<Criterion>.<boundary>.<condition>`。同一个子域登记在两种边界上时得到两条命题。此前它在[当前状态](../../STATUS.zh.md)中显示为等待，并注明缺哪一项。[提交模型的 Lean 表述](../../Lean4QIntegrability/Models/README.zh.md) · [提交判据的 Lean 表述](../../Lean4QIntegrability/Criteria/README.zh.md)
+定稿后，模型在 `[conditions]` 中登记了子域，模型与判据又在 `[boundaries]` 中登记了同一边界，生成器就会写出 `Tasks.<Model>.<Criterion>.<boundary>.<condition>`。每种边界各有一条命题。[状态页](../../STATUS.zh.md#预期结果)列出缺少的声明。
 
-`holds` 和 `fails` 的命题有三项义务：子域非空，每组参数都在判据的适用范围内，以及逐点证明判别条件或其否定。`not_applicable` 的命题有两项义务：子域非空，以及对每组参数证明模型不在适用范围内。只有 Lean 证明通过验收后，该登记才能作为已证结论复用。证明时如果发现判据的适用性与登记不符，按[提交证明](../../Lean4QIntegrability/Results/README.zh.md)中的步骤先报告，再修改登记。
+只有通过验收的证明才能作为已证结论复用。参见[证明义务与分歧处理](../../Lean4QIntegrability/Results/README.zh.md#要证明什么)。

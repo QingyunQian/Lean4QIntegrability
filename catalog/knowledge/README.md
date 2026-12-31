@@ -2,13 +2,15 @@
 
 English | [中文](README.zh.md)
 
-This directory collects theorems about models and criteria: routes to proving the condition of a criterion, what else follows once a criterion is satisfied, implications, exclusions or comparisons of scope between two criteria, covers of a subdomain of a model by several criteria, explicit witnesses and results over a finite range. These theorems carry no “integrable” or “nonintegrable” label. Each theorem links the criteria it involves from its own document. A criterion document states only its condition and scope and does not list these theorems in return. A model document may cite them in its text.
+[Browse recorded theorems](#recorded-theorems) · [Submit a criterion relation](#relations-between-criteria) · [Register a model specialization](../../tasks/registry/specializations.md)
 
-An exact specialization between models on the same boundary needs no document. It is registered in the registry file of the model. A comparison across boundaries can also be written here as a theorem that states for which criteria the conclusion holds. [Submit a specialization between models](../../tasks/registry/specializations.md)
+The knowledge base collects proof strategies, consequences, relations between criteria, explicit witnesses and finite-range results. Each document links the relevant criteria. Theorems carry no integrability label. Model specifications can cite these theorems. Criterion specifications focus on the condition and scope. For comparisons across boundaries, state which criteria the conclusion applies to.
 
 ## How to write
 
-Each theorem has a Markdown file of its own, named in lowercase English with underscores, and keeps a line “Stable ID: `...`”. Each document has an English version `<name>.md` and a Chinese version `<name>.zh.md`, and the pair is recorded as the [bilingual documentation policy](../../docs/i18n/README.md) describes. A general theorem is written in the sections “Scope”, “Hypotheses”, “Conclusion” and “Proof”. An explicit witness lists the property and the reusable witness. State the model and the parameter domain it concerns, and link the existing sources, Lean proofs or verification records. When you submit, add a row to the table under “Recorded theorems” in both languages of this page, then record the pair of this page with `python3 tasks/check_i18n.py --write catalog/knowledge/README.md`.
+1. Write one Markdown file per theorem. Use lowercase English and underscores for the filename and keep a “Stable ID: `...`” line.
+2. Give the scope, hypotheses, conclusion and proof. Identify the model and parameter domain and link available sources, Lean proofs or verification records. For an explicit witness, give the property and the reusable witness.
+3. Add a row to the [theorem table](#recorded-theorems) in both languages. [Record bilingual pairs](../../docs/i18n/README.md) for the theorem document and this page.
 
 ## The TOML beside a document
 
@@ -32,11 +34,11 @@ The TOML file has the same name as the document. For example, `my_theorem.toml` 
 
 ## Relations between criteria
 
-A criterion relation compares the satisfaction or scope of two criteria, or asserts that several criteria cover a subdomain of a model. Its shape is fixed, so the requirements are stricter than for other theorems, and in return scripts can use it directly. Its statement, extra hypotheses, rationale and sources are still written in the document. The TOML file only marks the shape. You can also [submit a criterion relation](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=criterion_relation.yml) under **Issues → New issue** on GitHub. A maintainer or volunteer will write it up.
+Use a binary relation below to compare the satisfaction or scope of two criteria. For a group of criteria covering a model subdomain, see [covers](#covers). You can also use the [criterion relation form](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=criterion_relation.yml).
 
-1. Write a document as described under “How to write”. Number each extra hypothesis in the “Hypotheses” section, and write a “Sources and rationale” section. When there is no extra hypothesis, say so in the “Hypotheses” section.
-2. Add a `[relation]` table to the TOML file beside the document. Fill in the criteria with IDs from the [criterion catalog](../criteria/INDEX.md).
-3. Run `python3 tasks/prepare.py`, and commit the document and the TOML together with the files the command changes. When the command has generated a proposition, CI compiles it. If Lean is installed, you can run `lake build --wfail` first.
+1. [Write the theorem document](#how-to-write). Number any extra hypotheses or state that there are none. Include a “Sources and rationale” section.
+2. Add a `[relation]` table to the matching TOML file using IDs from the [criterion overview](../criteria/INDEX.md). When defining a predicate for extra hypotheses, check [how to split review lanes](../../docs/pull_requests.md#one-lane-for-each-pr).
+3. Run `python3 tasks/prepare.py`. Follow the [registration checks](../../tasks/registry/README.md#before-you-submit) to review the output and include the document, TOML and accompanying files.
 
 ```toml
 id = "<stable ID of the document>"
@@ -98,11 +100,7 @@ Two opposite `implies` statements identify only the sets where the criteria hold
 
 **Labels.** An `implies` between two criteria with opposite labels, or an `excludes` between two criteria with the same label, is a reason to review the meaning of the criteria.
 
-**The generated proposition.** The generator writes `Tasks.Relations.<id>.<boundary>` only for listed boundaries. Its verification target is `<id>_<boundary>`. Both criteria and any model and subdomain named in the relation need corresponding Lean declarations. A relation with `extra_hypotheses = true` also waits until the predicate of that boundary is registered in `[relation.hypotheses]`. Until then the [status page](../../STATUS.md#relations) shows it as waiting and names what is missing. The proof goes in `Lean4QIntegrability/Results/Relations/<id>/`, and it is registered and verified by the same steps as the proof of an expected result. A relation whose rationale is a conjecture can stay without a proof. Only a relation that has passed verification counts as verified. [Submit a proof](../../Lean4QIntegrability/Results/README.md)
-
-The definitions and hypothesis predicates that the proposition uses need a maintainer’s approval. Until they have one, the `relations` job in CI lists them as waiting and the PR cannot merge. `python3 tasks/prepare.py` ends by listing what still waits for approval. That is not an error in the registration, and it is enough to say in the PR that an approval is pending. Contributors do not run the approval command. [Approval](../../tasks/registry/relations/README.md#approval-of-definitions-and-hypothesis-predicates)
-
-[How relations carry conclusions](../../tasks/registry/relations/README.md) explains how a relation carries an expected result to another criterion, and how to judge a derived conclusion that differs from an existing entry.
+**After registration.** Each boundary needs Lean declarations for both criteria and any referenced model and subdomain. If `extra_hypotheses = true`, register the predicate for that boundary in `[relation.hypotheses]` as well. [Relation progress](../../STATUS.md#relations) lists missing prerequisites. See [what happens after registration](../../tasks/registry/relations/README.md#after-registration) for generation, proof selection and conflict checks.
 
 ### Covers
 
@@ -137,7 +135,7 @@ boundaries = ["<boundary ID>"]
 
 **The domain is a registered subdomain.** `[relation.domain]` has no default: a cover without a domain would assert that every chain family satisfies one of the criteria. The domain is not written as a hypothesis predicate. It only refers to a subdomain that the model document already has. When a new domain is needed, first add a row to the subdomain table of the model document. [Model guide](../models/README.md) The boundaries are listed one by one, and the generator writes no proposition on a boundary that is not listed. Register only one cover for the same criteria on the same subdomain per boundary. Subdomains of different sizes can each have a cover.
 
-**The generated proposition.** Once every criterion and the model have Lean declarations on a listed boundary and the subdomain has a Lean predicate, the generator writes `Tasks.Relations.<id>.<boundary>` on that boundary. It is a `Criterion.Covers [C₁, …, Cₙ] (Model.range M D)`. When the subdomain has a registered size set, $M$ is the model that `Model.restrictSizes` gives. The verification target, the place of the proof and the approval requirements are the same as above, and the definitions that need approval are `Criterion.Covers`, `Model.range` and, when used, `Model.restrictSizes`. The generator can apply a cover to a named nonempty subdomain on the same boundary when it proves containment and excludes every other branch throughout that subdomain. See [How relations carry conclusions](../../tasks/registry/relations/README.md).
+**The generated proposition.** Once the declarations for all criteria, the model and the subdomain are available on a listed boundary, the generator writes `Criterion.Covers [C₁, …, Cₙ] (Model.range M D)`. For restricted sizes, $M$ is the model given by `Model.restrictSizes`. See the [rules for carrying conclusions](../../tasks/registry/relations/README.md#how-conclusions-are-carried) for eliminating the other branches.
 
 ## Recorded theorems
 
