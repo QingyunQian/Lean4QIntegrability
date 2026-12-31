@@ -6,7 +6,7 @@ from unittest import skipUnless
 from unittest.mock import patch
 
 from lean_review import checks, matrix_reference as matrix, packet, physical, reference, sessions
-from lean_review.pipeline import Pilot
+from lean_review.blind_screen import NumericalPilot
 from lean_review.targets.spin_half import hooks
 from model_review.packet import digest
 from model_review.signatures import sign
@@ -104,7 +104,7 @@ FIELD_TYPES = "private proof"
         return self.enterContext(patch.object(sessions, "answer", side_effect=issue))
 
     def freeze(self, key=None):
-        return matrix.freeze(Pilot(self.work, key), NAME, BOUNDARY, "public material")
+        return matrix.freeze(NumericalPilot(self.work, key), NAME, BOUNDARY, "public material")
 
     def test_first_well_typed_answer_is_final_even_if_it_is_zero(self):
         issue = self.simulate([ANSWER])

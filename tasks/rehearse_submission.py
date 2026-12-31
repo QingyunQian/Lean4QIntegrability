@@ -306,6 +306,15 @@ class Rehearsal:
         self.lean("replay", contains=f"human_approved, report SHA-256 {sha}")
 
     def rehearse(self):
+        from lean_review.blind_metrics import Observation
+        from model_review import runner
+
+        # Exercise the real Docker limits even though XXZ is an ordinary model.
+        probe = "import resource; print(list(resource.getrlimit(resource.RLIMIT_CPU)))"
+        numerical = runner.NumericalProgram(probe, Observation)
+        if runner.execute(numerical, {}) != [30, 40] or runner.execute(probe, {}) != [8, 10]:
+            raise ValueError("Unexpected CPU limits inside the review container")
+        self.log("Verified CPU limits in Docker for numerical and ordinary reviews")
         model, lean, subdomain, check = self.recorded()
         self.prepare()
         self.withdraw()
