@@ -1,7 +1,9 @@
 """Protocol regressions with throwaway signatures and synthetic, anonymous programs."""
 
 import json
+import math
 import os
+import re
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -196,10 +198,12 @@ class FrozenTests(TestCase):
             self.assertIn("30/40, 90", prompt)
             self.assertIn("1e-10", prompt)
             self.assertIn("1e-12", prompt)
+            self.assertEqual(prompt.count(blind_screen.PARAMETER_RULE), 1)
             self.assertIn("nonconvergence", prompt)
             for secret in ("SECRET_SPEC", "private", "candidate", "proposal_ids", "SECRET_ERROR"):
                 self.assertNotIn(secret, prompt)
         self.assertIn("SECRET_SPEC", self.called[1][1])
+        self.assertNotIn(blind_screen.PARAMETER_RULE, self.called[1][1])
         self.assertEqual(self.seen, [self.replies[BLIND]])
         self.assertFalse(list(self.work.glob("*-repair-*")))
         original = {p: p.read_bytes() for p in self.work.glob("*.json")}
@@ -207,6 +211,39 @@ class FrozenTests(TestCase):
         self.assertEqual(self.run_review(self.key), first)
         self.assertEqual({p: p.read_bytes() for p in self.work.glob("*.json")}, original)
         self.assertEqual(len(self.called), 3)
+
+    def test_rounded_domain_equalities_in_the_signed_prompt(self):
+        self.run_review(self.key)
+        rule = re.search(
+            r"math\.isclose\(lhs, rhs, rel_tol=([\de.-]+), abs_tol=([\de.-]+)\)",
+            self.called[0][1],
+        )
+        self.assertIsNotNone(rule)
+        rel, absolute = map(float, rule.groups())
+        self.assertEqual((rel, absolute), (1e-14, 1e-14))
+        # A synthetic real constraint with a rounded root. Exercise both scales.
+        for lhs, rhs, valid in (
+            (math.sqrt(2) ** 2, 2, True),
+            (1.415**2, 2, False),
+            (1e-14, 0, True),
+            (1.01e-14, 0, False),
+            (100 + 8e-13, 100, True),
+            (100 + 2e-12, 100, False),
+        ):
+            self.assertEqual(math.isclose(lhs, rhs, rel_tol=rel, abs_tol=absolute), valid)
+
+    def test_ordinary_model_new_and_frozen_prompts(self):
+        pilot = blind_screen.ModelPilot
+        signed = pilot(self.work, self.key).review(BLIND, "packet")
+        self.assertIn(blind_screen.PARAMETER_RULE, self.called[0][1])
+        self.assertEqual(pilot(self.work).review(BLIND, "packet"), signed)
+        for prefix in ("", blind_screen.BUDGET):
+            payload = {**signed["payload"], "prompt_sha256": digest((prefix + "packet").encode())}
+            save(self.work / (BLIND + ".json"), sign(payload, self.key, sessions.ROLE))
+            self.assertEqual(pilot(self.work).review(BLIND, "packet")["payload"], payload)
+            with self.assertRaisesRegex(ValueError, "unrelated"):
+                pilot(self.work, self.key).review(BLIND, "changed")
+        self.assertEqual(len(self.called), 1)
 
     def test_base_disagreement_stops_before_reveal(self):
         self.replies[BLIND]["code"] = "early-difference"
@@ -276,6 +313,11 @@ class FrozenTests(TestCase):
         payload = read(p)["payload"]
         for changes in (
             {"session": BLIND},
+            {
+                "prompt_sha256": digest(
+                    self.called[2][1].replace(blind_screen.PARAMETER_RULE, "").encode()
+                )
+            },
             {
                 "prompt_sha256": digest(
                     self.called[2][1].removeprefix(blind_screen.NUMERICAL_BUDGET).encode()

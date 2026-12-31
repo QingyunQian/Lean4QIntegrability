@@ -22,9 +22,17 @@ Choose algorithms that satisfy both accuracy and time limits across the domain.
 """
 
 
+PARAMETER_RULE = """JSON floating inputs may be rounded binary64 projections of real parameters.
+Only for domain equalities involving rounded real inputs, compare the two finite sides
+with math.isclose(lhs, rhs, rel_tol=1e-14, abs_tol=1e-14). Reject nonfinite inputs.
+Keep types, discrete and exact constraints, signs and inequalities strict. Never use
+this tolerance to alter inputs, choose a formula or compare matrix entries.
+"""
+
 BUDGET = budget("8:10", 45)
 NUMERICAL_BUDGET = (
     budget(runner.NumericalProgram.cpu, runner.NumericalProgram.wall)
+    + PARAMETER_RULE
     + """Only this first answer is accepted. Preserve the domain, reject invalid inputs
 and report nonconvergence explicitly. Do not specialize the program to test points.
 """
@@ -134,14 +142,17 @@ def screen(code, aliases, cases, *, control=False):
 
 
 class ModelPilot(Pilot):
-    """Preserve the prompts used by ordinary models, including prior frozen answers."""
+    """Preserve the two earlier ordinary-model prompts for already frozen answers."""
 
     def review(self, name, prompt, parent=None, resume=None):
         if name.endswith("-blind"):
             path = self.work / (name + ".json")
             old = authenticated(read(path), sessions.ROLE) if path.exists() else None
-            if not old or old["prompt_sha256"] != digest(prompt.encode()):
-                prompt = BUDGET + prompt
+            if old:
+                for prior in (prompt, BUDGET + prompt):
+                    if old["prompt_sha256"] == digest(prior.encode()):
+                        return super().review(name, prior, parent, resume)
+            prompt = BUDGET + PARAMETER_RULE + prompt
         return super().review(name, prompt, parent, resume)
 
 
