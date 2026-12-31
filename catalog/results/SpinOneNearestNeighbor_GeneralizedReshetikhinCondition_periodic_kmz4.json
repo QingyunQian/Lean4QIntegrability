@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_GeneralizedReshetikhinCondition_periodic_kmz4",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "a59683671ff08fc70253292fd3467a2b98fa4212fc04a3a4e0137233b128dcf2",
+  "proof_sha256": "9437f3f7c41f4d5f675688f442d1ca18c3fa4b5d00438dfbc7ac5eee2056bf2c",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 333.5,
+  "boundary": "periodic",
+  "condition": "kmz4",
+  "criterion": "GeneralizedReshetikhinCondition",
+  "expectation": "holds",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodic.kmz4",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.FromReshetikhin",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodicKMZ4",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

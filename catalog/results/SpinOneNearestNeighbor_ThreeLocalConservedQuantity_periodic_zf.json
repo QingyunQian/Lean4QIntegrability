@@ -1,0 +1,37 @@
+{
+  "target": "SpinOneNearestNeighbor_ThreeLocalConservedQuantity_periodic_zf",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "6ec1342a021e685c99fea6468d7abb185b79e3570f489b990908356f0c4aee8e",
+  "proof_sha256": "b9209f85053a19d75fbb84bc0b6e03b8dcdabf4c456228ca47a1232199fd05ac",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 266.82,
+  "boundary": "periodic",
+  "condition": "zf",
+  "criterion": "ThreeLocalConservedQuantity",
+  "expectation": "holds",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.ThreeLocalConservedQuantity",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.ThreeLocalConservedQuantity.periodic.zf",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.Relations.GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity.Basic",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.FromReshetikhin"
+  ],
+  "proof": "Claim.imply (Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodicZF) (Lean4QIntegrability.Results.Relations.GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity.periodic) (fun _ _ => trivial)",
+  "derived": {
+    "from": "SpinOneNearestNeighbor_GeneralizedReshetikhinCondition_periodic_zf",
+    "relation": "GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity_periodic"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

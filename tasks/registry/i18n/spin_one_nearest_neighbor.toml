@@ -309,3 +309,43 @@ zh = "8372284df9f56dddd899d298962e2eeee33c6d0f010ffc1856458161a3992030"
 ["SpinOneNearestNeighbor/periodic/pureBiquadratic/LocalConservedQuantityHierarchy/summary"]
 en = "b2577c9075a8296d3bb6dedf54dddba815d5a1e2a53e7d5942121e0e23605b33"
 zh = "c4b3d1bfc779f31037cf347b08f212c057fd06f68165975bfdfe98fb06ebb4b0"
+
+["SpinOneNearestNeighbor/periodic/hyc1/GeneralizedReshetikhinCondition/summary"]
+en = "fb50483b14a15e1923d7ac5872e81262020cfcc88f57b8031670e29d7d4d0404"
+zh = "2b345d19879e61dd9dd544558948f959daa4bbf2bb7cbb6e685d52084b7236f9"
+
+["SpinOneNearestNeighbor/periodic/hyc2/GeneralizedReshetikhinCondition/summary"]
+en = "7c3fddbb2bad9f9bec48ae4341f19e7607a4e1a06898b2e27ea470db534b84e4"
+zh = "dae4b0b233f6bd526ee15b811cfcd428ebcd534f58eeab293ae22a703d889770"
+
+["SpinOneNearestNeighbor/periodic/hyc3/GeneralizedReshetikhinCondition/summary"]
+en = "f7ff8f210bb07ae13531fa72f22c65f725f0482c3a4d9afe1b32b4a801870261"
+zh = "ed7a6cdec56bff3aa7ad08914ac62a945f793895550bd3247768c468a2f2109d"
+
+["SpinOneNearestNeighbor/periodic/hyc4/GeneralizedReshetikhinCondition/summary"]
+en = "1296e05161cd57d98af26778f995cba73a9df1181ba032c13728334484fc017b"
+zh = "f3040a4dce99bfc9b41b40a02da186fdca52287ff21ea35a524749e8f7167c03"
+
+["SpinOneNearestNeighbor/periodic/hyc5/GeneralizedReshetikhinCondition/summary"]
+en = "6cc4f46c21468575c0ac7ccc5b1262f8c3016bdd12fd13fec072dfa90058096b"
+zh = "87f193b8b609919c0aff1f0d64e2313b421297391adeda73110e69fa29ebd131"
+
+["SpinOneNearestNeighbor/periodic/hyc6/GeneralizedReshetikhinCondition/summary"]
+en = "4ea696ab612668841bb4956b64a11cd8c261f91e6fb8b5ca0bc21d2c3ec070d7"
+zh = "a9695743f25a356d96af1fb169e71d196209eced0a29bdc9810ca02518e2bcad"
+
+["SpinOneNearestNeighbor/periodic/zf/GeneralizedReshetikhinCondition/summary"]
+en = "c667c876c3f57e1abb6b6ae737257cda2ae0896f5fcd25913f9262d8a07a6369"
+zh = "9dfc1c447cb7bc3dcae5718e3b7f9cbe689a142b21f85cbe620afd10dae19cc7"
+
+["SpinOneNearestNeighbor/periodic/xxc/GeneralizedReshetikhinCondition/summary"]
+en = "15e073cf562b0c0f99cd5c2b5ecaf8523b5f0a682924c4d7d5fec3015eb61bf5"
+zh = "d9958d17ea229b5b97914dbd82c58b9c222a47f159e27b92d1b2c577c5f282f9"
+
+["SpinOneNearestNeighbor/periodic/tlQ/GeneralizedReshetikhinCondition/summary"]
+en = "7d5673b7303e4661a568f2fea5828debb76baf655a6b8c8e8479fcbeaff7484c"
+zh = "bc683c85c23faf0d144a363a94ee3f4a74cf3edeecd3f06002f339197d72af0c"
+
+["SpinOneNearestNeighbor/periodic/kmz4/GeneralizedReshetikhinCondition/summary"]
+en = "28040a58ca24aa106f4530ba562283226b6974f614d46b653b31dd7b792a5702"
+zh = "3aec3e326252a22dac0da1385fd7018de98d0bcba8b8415f3f2262a35f1fb4c5"

@@ -68,6 +68,9 @@ nonrec abbrev classicalDiagonal : Prop :=
 nonrec abbrev classicalIsing : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.classicalIsing
 
+nonrec abbrev freeMotzkin : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.freeMotzkin
+
 nonrec abbrev freeSpins : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.freeSpins
 
@@ -79,6 +82,27 @@ nonrec abbrev heisenberg : Prop :=
 
 nonrec abbrev heisenbergD : Prop :=
   Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.heisenbergD
+
+nonrec abbrev hyc1 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.hyc1
+
+nonrec abbrev hyc2 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.hyc2
+
+nonrec abbrev hyc3 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.hyc3
+
+nonrec abbrev hyc4 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.hyc4
+
+nonrec abbrev hyc5 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.hyc5
+
+nonrec abbrev hyc6 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.hyc6
+
+nonrec abbrev kmz4 : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.kmz4
 
 nonrec abbrev minimalMotzkinI : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.minimalMotzkinI
@@ -122,6 +146,9 @@ nonrec abbrev tb : Prop :=
 nonrec abbrev tbDNonzero : Prop :=
   Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.tbDNonzero
 
+nonrec abbrev tlQ : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.tlQ
+
 nonrec abbrev uls : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.uls
 
@@ -133,6 +160,12 @@ nonrec abbrev ulsDiagonal : Prop :=
 
 nonrec abbrev wkl : Prop :=
   Claim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.wkl
+
+nonrec abbrev xxc : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.xxc
+
+nonrec abbrev zf : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.zf
 
 end periodic
 
