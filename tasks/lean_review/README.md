@@ -196,6 +196,8 @@ python3 tasks/review_lean.py plan --target mixed_field_ising --boundary openFree
 
 模型盲读在开始时就会收到全矩阵验收条件。浮点逐分量相对容差为 `1e-10`、绝对容差为 `1e-12`。精确比较仍然精确。每次请求都使用固定的只读、无网络 Python 容器，限一核、192 MiB 内存和 24 个进程。
 
+**浮点参数的等式约束。** 新的模型盲读提示词说明，JSON 浮点输入可能是实参数舍入到双精度的结果。盲读者从匿名声明独立识别参数域。只有涉及舍入实参数的域等式，才在重建程序中对有限的等式两边使用 `math.isclose(lhs, rhs, rel_tol=1e-14, abs_tol=1e-14)`。非有限输入须拒绝。类型、离散条件、精确约束、正负号和不等式仍严格检查。该容差不得用于修改输入、选择公式或比较矩阵。运行者不改写冻结程序，Lean 仍证明精确命题。
+
 只有 `PROBE_MODE = "separation"` 的模型边界使用下列[数值盲读流程](blind_screen.py)。它与参照式的编译预检相互独立。
 
 1. 原版和盲读对照版各由独立会话读取匿名材料。每份回答首次签名即冻结，包括数学解释、歧义和程序。揭题审计另开独立会话。运行者不向盲读者反馈失败或揭题信息，不请求修改程序。超时、输出无效或检查未通过时停止，保留原记录。再次运行仍核验同一份回答。
@@ -650,7 +652,7 @@ theorem equivalent (p : Parameters) :
 
 ## 回执
 
-新签发的分边界 Lean 回执使用 `lean-review-v15`，参数子域回执使用 `lean-condition-v4`。主分支没有已签发的 `lean-review-v11` 至 `lean-review-v14` 报告。新边界格式在精确判别模式下绑定每次编译预检和首次冻结的盲读。两个现行版本的复核工具都区分参数数据与参数前提，沿用 `lean-review-v10`、`lean-condition-v3` 的系统登记。两者都绑定系统类型。此前签发的普通链回执用[归档规则](../lean_review_versions.py)重放，系统类型改成物理链时须重新复核。
+新签发的分边界 Lean 回执使用 `lean-review-v16`，参数子域回执使用 `lean-condition-v4`。主分支没有已签发的 `lean-review-v11` 至 `lean-review-v15` 报告。新边界格式在精确判别模式下绑定每次编译预检和首次冻结的盲读。两个现行版本的复核工具都区分参数数据与参数前提，沿用 `lean-review-v10`、`lean-condition-v3` 的系统登记。两者都绑定系统类型。此前签发的普通链回执用[归档规则](../lean_review_versions.py)重放，系统类型改成物理链时须重新复核。
 
 分边界报告沿用 `lean-review-v9` 的其他约定，它的文档摘要和对象目录都按边界计算，结果中的 `mutations` 逐条记录揭题会话所提变异的裁决，`kernel.reference` 记录参照式与登记声明之间由内核核对的陈述，`unreviewed_core` 项在待签批的单元定义开链时带有 `linear_interval` 字段。此前的格式是 `lean-review-v8`、`lean-review-v7` 和 `lean-review-v6`，较早的参数子域回执使用 `lean-condition-v2`，它的参照阶段多回答这一行允许的链长，结果中的 `kernel.sizes` 记录尺寸集合的核对；此前的格式是 `lean-condition-v1`。仍在使用的四份 `lean-review-v4` 回执在签名结果中另有一份影响面清单，重放时沿用签名时的清单。确认当前自然语言审核有效和重现签发当时的审核证据，是重放时分别执行的两项检查。
 
