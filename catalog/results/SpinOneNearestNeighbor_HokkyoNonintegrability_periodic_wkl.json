@@ -1,0 +1,37 @@
+{
+  "target": "SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_wkl",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "01768e1006a0fd7b0f1b5313d276b6e8338544e322d50f3e4cbad4e737cfb543",
+  "proof_sha256": "bb4f3f92b3cbdce3e1075111881b649ac52111ce2991c49c73817e6afda29dd8",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2547.24,
+  "boundary": "periodic",
+  "condition": "wkl",
+  "criterion": "HokkyoNonintegrability",
+  "expectation": "holds",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability.periodic.wkl",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.SWPatterns",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations"
+  ],
+  "proof": "Claim.specialize (Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.periodicSW1) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicWklToSw1)",
+  "derived": {
+    "from": "SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_sw1",
+    "relation": "SpinOneNearestNeighbor_periodic_wkl_specializes_SpinOneNearestNeighbor_sw1"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
