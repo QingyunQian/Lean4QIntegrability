@@ -170,6 +170,14 @@ zh = "d95feeca286b5183fa9db35fc7732080f006dd89b9c435bd147a8db838f45e45"
 en = "03b875835d8006864feaedfcee7c5f507a9b2ae709b122484081d02ec4de5bbb"
 zh = "a5b4742fb44e1921da10b3c50f3e8d1a63d4e3f41593f872d3309d8084fdca22"
 
+["SpinOneNearestNeighbor/periodic/blbqDNegative/ReshetikhinCondition/summary"]
+en = "f59266fac6bbf9926b12cac4a07847575ca9ca629ea0379e718b0818f0eaea82"
+zh = "9d1cb8df4ec196181ceb2a332f964c321857bec1cc609b79ab8c9776dd8946da"
+
+["SpinOneNearestNeighbor/periodic/wkl/ReshetikhinCondition/summary"]
+en = "2edd121bf16bbf450f01698f2a22a90503b8ffdc8c54bf8fb3ce30aa37ab8688"
+zh = "084eaebd30ca2243ae56717cf2b0f63034ef52579b133c5ca827119393eba584"
+
 ["SpinOneNearestNeighbor/periodic/chiralPotts/GeneralizedReshetikhinCondition/summary"]
 en = "6e6a390b708d23b9e113511bc3c3e6e499fda754cb3e6fa274fbdc45e00443fb"
 zh = "d8b8fc2e5ace0512f3324008717ad9576b2f0b6f5f8c0445bea04fe2a44a2c84"

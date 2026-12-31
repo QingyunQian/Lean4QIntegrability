@@ -550,6 +550,26 @@ scientific_status = "explicit_witness"
 
 [[task]]
 model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "blbqDNegative"
+boundary = "periodic"
+expectation = "fails"
+summary = 'On rings of lengths two and three any two generating densities differ by a one-site gradient. Reflection cancels the linear terms, and the quadratic term can be absorbed into the witness. The symmetric density must therefore work. With $h=v_5$, the cubic tests give $h(x+y)^2=0$ and, if $x=-y$, $hy^2=0$. At $h=0$ they require $(x-y)(x+y)(x+3y)=0$. These conditions contradict the subdomain exclusions.'
+summary_zh = '比较长度为二和三的周期链可知，任意两个生成同一链族的键密度只相差一个单站梯度。反射消去梯度的一次项，二次项可吸收到见证中，故对称密度也必须满足局域恒等式。令 $h=v_5$，三次多项式条件给出 $h(x+y)^2=0$，在 $x=-y$ 时还给出 $hy^2=0$。当 $h=0$ 时，必须有 $(x-y)(x+y)(x+3y)=0$。这些必要条件与子域的排除条件矛盾。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "wkl"
+boundary = "periodic"
+expectation = "fails"
+summary = 'Reflection removes the one-site gradient between any generating density and the symmetric density. For the latter, $r=q=-1$ and $e=0$. Both outer spins change in the $(012,120)$ entry, so the difference of two translated bonds vanishes there. The double commutator instead has entry $-(2be-q^2)r=-1$.'
+summary_zh = '利用反射可消去任意生成密度与对称密度之间的单站梯度。对称密度的振幅满足 $r=q=-1$、$e=0$。在 $(012,120)$ 矩阵元中，首尾自旋同时改变，故任意键算符在相邻位置的平移之差在该处为零。双重对易子的这一矩阵元却为 $-(2be-q^2)r=-1$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
 criterion = "GeneralizedReshetikhinCondition"
 condition = "chiralPotts"
 boundary = "periodic"
