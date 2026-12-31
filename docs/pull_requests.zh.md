@@ -2,11 +2,13 @@
 
 [English](pull_requests.md) | 中文
 
-用[贡献指南](../CONTRIBUTING.zh.md)选择投稿类型。准备 PR 时，核对[审核通道](#一个-pr-只走一条通道)、[标题](#标题)和[正文](#正文)。提交后，查看[哪些检查需要签名](#需要签名的检查)以及[下一步由谁处理](#提交之后)。
+**准备 PR**　[判断是否要拆分](#一个-pr-只走一条通道) → [选标题](#标题) → [填正文](#正文) → [预检文案](#预检说明)
+
+**已提交**　[还缺谁的签名？](#需要签名的检查) · [下一步由谁处理？](#提交之后)
 
 ## 一个 PR 只走一条通道
 
-改动的文件决定审核通道。每个 PR 只走一条通道，这样需要不同审核者的工作可以独立推进。`pr-format` 按 [PR 规则](../tasks/check_pr.py)检查改动。
+[`pr-format`](../tasks/check_pr.py) 按改动文件判断通道。先在下表找出涉及的通道，再核对哪些文件可以随主改动一起提交。
 
 | 通道 | 改动的文件 | 谁把关 |
 | --- | --- | --- |
@@ -15,13 +17,14 @@
 | 基建 | 其余文件，包括 `tasks/` 和 `verifier/` 中的程序，`.github/`，各指南和模板，同族复核对象共用的文件 | 维护者审代码 |
 | [共用的 Lean 库](../Lean4QIntegrability/README.zh.md) | `Lean4QIntegrability/Core/` 和 `Lean4QIntegrability/Knowledge/` | 维护者，单独一个 PR |
 
-- **纯证明 PR。** 为已有目标提交证明时，`pr-format` 会逐一核对改动路径是否属于[允许提交的三类文件](../Lean4QIntegrability/Results/README.zh.md#怎么提交)。同时登记预期结果、特化或判据关系的 PR 可包含相应的登记及配套文件。
-- **跟随改动的文件不算通道。** 它们是 `Lean4QIntegrability/Tasks/` 下生成的命题、根模块 `Lean4QIntegrability.lean`、收录评估报告、签名回执和签批、文献库的条目、[知识库](../catalog/knowledge/README.zh.md)首页的定理列表，以及重新签发的已有验收记录。
-- **一个目标跨两条通道时，拆成先后两个 PR。** 例如先在模型文档和 `Conditions.lean` 中加一个子域（陈述），合并后再登记预期结果并提交证明（结果）。带额外前提的判据关系同样如此。前提谓词放在判据的目录下，属于陈述。
-- **确实拆不开时由维护者放行。** 例如新增一种关系，它的定义、工具和指南互相依赖。维护者给 PR 加上 `lane-exception` 标签，`pr-format` 把通道一项改为提示。
-- **通道之内的规模。** 结果通道的一个 PR 针对一个模型上的一条判据，子域数量不限。陈述通道的一个 PR 针对一个模型或一条判据。PR 中手写证明的目标属于多条判据，或改动超过 30 个文件时，`pr-format` 给出提示，不拦截。
+**哪些改动可以一起交？**
 
-提交 Lean 表述时，如果发现共用复核工具有缺陷，请另开 PR 修复并附上回归测试，先合并修复。同族复核对象共用的文件也适用这条规则。
+- **陈述**围绕一个模型或一条判据。复核工具或同族共用文件的修复须[单独提交并先合并](../tasks/lean_review/README.md#对象目录)。
+- **结果**围绕一个模型上的一条判据，子域数量不限。可以同时登记预期结果、特化或判据关系并附证明。已有目标的纯证明 PR 仅可改动[三类文件](../Lean4QIntegrability/Results/README.zh.md#怎么提交)。
+- **配套文件**不另算通道，包括 `Lean4QIntegrability/Tasks/` 中的生成命题、根模块 `Lean4QIntegrability.lean`、收录报告、签名回执和签批、文献条目、[知识库](../catalog/knowledge/README.zh.md)首页的定理列表和重新签发的已有验收记录。
+- 手写证明涉及多条判据或计入通道的文件超过 30 个时，`pr-format` 只给出规模提示。
+
+**跨通道时先合并前置工作。** 例如先给模型文档和 `Conditions.lean` 补子域，再登记预期结果并提交证明。判据关系有额外前提时，先在判据目录中提交前提谓词。确实无法拆分时，由维护者添加 `lane-exception` 标签，通道检查改为提示。
 
 ## 标题
 
@@ -35,7 +38,7 @@
 | 判据的 Lean 表述 | `[Criterion Lean]` |
 | 预期结果 | `[Expectation]` |
 | 模型之间的精确特化 | `[Specialization]` |
-| 判据之间的关系（`implies`、`excludes`、`scope_le`、`same_scope`、`covers`） | `[Relation]` |
+| 判据之间的关系 | `[Relation]` |
 | 证明 | `[Proof]` |
 | `Core/` 或 `Knowledge/` 中的共用定义和定理 | `[Library]` |
 | 生成器、验收和复核工具、CI 或结果网站 | `[Infra]` |
@@ -47,7 +50,7 @@
 - **登记名。** 使用模型、判据和边界的 ID。子域不超过两个时写出 ID，更多时写个数。关系的两端都写登记名，中间用 `implies`、`excludes`、`scope_le`、`same_scope`、`covers` 或 `specializes`。
 - **格式。** 标题含前缀不超过 130 个字符，句末不加句号，不写 Issue 或 PR 编号。未完成的工作开成草稿 PR，标题不加 WIP 或 Draft。
 
-`pr-format` 核对前缀与改动是否相符，不相符时列出可选前缀。对于公开贡献，它能读出登记名时要求标题至少包含一个相关登记名，并对照直接证明的目标检查结论。新表述尚无 Lean 映射时，可用英文页上的稳定 ID。对于项目维护，作者按主要目的在合理的类型中选择。例如，修改工作流文件可能是为了说明一项政策，也可能是为了执行它。
+`pr-format` 会列出可用前缀。公开投稿能识别登记名时，标题须至少包含一个相关名称。新表述尚无 Lean 映射时可用英文页的稳定 ID。直接证明的结论须与目标一致。
 
 ```text
 [Model Spec] Add 66 subdomains to SpinOneNearestNeighbor
@@ -63,13 +66,13 @@
 
 ## 正文
 
-保留 [PR 模板](../.github/pull_request_template.md)的三个标题，用中文或英文分别填写贡献内容、请审核者核对的事项和验证依据。列出实际运行的命令及结果、跳过的检查和[待签名事项](#需要签名的检查)。注明贡献者，有原 Issue 时附上链接。
+保留 [PR 模板](../.github/pull_request_template.md)的三个标题，用中文或英文按模板提示填写。对照下表列出[待签名事项](#需要签名的检查)。
 
 分支按改动命名，惯例是小写英文加连字符，例如 `register-xxz-zerofield-reshetikhin`。CI 不检查分支名。
 
 ## 预检说明
 
-先运行[投稿前检查](../CONTRIBUTING.zh.md#投稿前检查)。要检查拟定的标题和正文，可按下例同时提供两者。把示例标题换成你的标题，文件路径指向填好的模板。
+在[投稿前检查](../CONTRIBUTING.zh.md#投稿前检查)的命令中加上拟定的标题和填好的模板路径，就能同时检查文件和文案。
 
 ```sh
 python3 tasks/preflight.py --json --title '[Proof] NoHigherLocalCharges fails on XXZ (periodic, zeroField)' --body-file /tmp/pr.md
@@ -82,7 +85,7 @@ python3 tasks/preflight.py --json --title '[Proof] NoHigherLocalCharges fails on
 
 ## 需要签名的检查
 
-开 PR 时可以暂缺签名。私钥由复核运行者和审核者保管，目前都是维护者。贡献者可以[在本地核对签名](ci.zh.md#签名检查)，签发回执和签批由维护者负责。部分复核指南目前只有中文版。
+可以先开 PR，在正文列出等待项。复核运行者和审核者负责签发，目前均由维护者担任。投稿人可[在本地核对签名](ci.zh.md#签名检查)。部分复核指南仅有中文版。
 
 | 贡献 | 等待签名的检查 | 谁签名 |
 | --- | --- | --- |

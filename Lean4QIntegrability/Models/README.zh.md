@@ -2,19 +2,19 @@
 
 [English](README.md) | 中文
 
-交付物是一个模型的 Lean 表述，即把它的自然语言表述写成 Lean 定义，加上模型文档旁的一份 TOML 映射。从[当前状态](../../STATUS.zh.md)的「待形式化的模型」「待形式化的参数域」或「待形式化的边界」中选一项认领。
+从[待形式化任务](../../STATUS.zh.md#下一步可以做什么)选一个模型、边界或参数子域。提交 Lean 定义、模型文档中的「Lean 对照」、同名 TOML 映射和[复核材料](#合并前的复核)。
 
 ## 写什么
 
 **模型。** 在 `Lean4QIntegrability/Models/<Model>/` 下定义参数类型和整个尺寸族，并打包成 `Model`。`Model System` 有两个字段：参数类型 `Param`，以及把每组参数映射到整个系统的 `family : Param → System`。哈密顿量作用在全链空间上、边界为 `b` 时，通常使用系统类型 `ChainFamily b`，它携带单点维数 `dim`、允许的正链长集合 `sizes`，以及每个允许的 $N$ 上 $N$ 格点链的复矩阵。模型在每个允许尺寸上给出物理空间的等距嵌入时，使用 `PhysicalChainFamily b`，并给出作用在该物理空间上的哈密顿量。模型与要配对的判据必须使用同一个 `System` 类型。`Core/` 存放命题引用的定义，由核心开发者维护。模型使用这些定义，不在其中添加自己的文件。[公共接口](../Core/Catalog/Basic.lean) · [链族](../Core/Lattice/Family.lean)
 
-**文件。** 每个模型在 `Lean4QIntegrability/Models/<Model>/` 下有两个必需的文件。`Basic.lean` 存放参数类型、哈密顿量、尺寸族和各边界的 `Model` 声明。`Conditions.lean` 导入 `Basic.lean`，存放 `[conditions]` 中登记的全部谓词以及它们之间的关系，例如一个子域包含于另一个子域。还没有任何参数域谓词时也提交这两个文件。这样补一个参数域的 PR 只改 `Conditions.lean` 和 TOML，从 diff 就能看出哈密顿量没有变。目录下的其他文件可以自由命名，例如对照测试用例的检查。`python3 tasks/status.py` 检查这一布局，登记的声明放错文件时会报告。
-
-**根模块。** 在 `Models/` 下，`lake build` 只编译根模块 `Lean4QIntegrability.lean` 直接或间接导入的模块。漏掉导入时，构建仍可能通过。在根模块中加一行 `public import Lean4QIntegrability.Models.<Model>.Conditions`，目录下不经它导入的其他文件也各加一行。`python3 tasks/check_models.py` 检查 TOML 的 `module` 能从根模块沿 `import` 到达，目录下的其他文件它不检查。
+**文件。** 每个模型在 `Lean4QIntegrability/Models/<Model>/` 下有两个必需的文件。`Basic.lean` 存放参数类型、哈密顿量、尺寸族和各边界的 `Model` 声明。`Conditions.lean` 导入 `Basic.lean`，存放 `[conditions]` 中登记的全部谓词以及它们之间的关系，例如一个子域包含于另一个子域。还没有任何参数域谓词时也提交这两个文件。补参数域时无需改动哈密顿量。目录下的其他文件可以自由命名，例如对照测试用例的检查。`python3 tasks/status.py` 检查这一布局，登记的声明放错文件时会报告。
 
 **算符。** 单点基为 `B` 的 $N$ 格点算符的类型是 `Op B (Fin N)`，`ChainFamily` 取 `B = Fin dim`。`Op.site A j` 把单点矩阵 `A` 放在格点 `j` 上，`Op.embed` 放置多格点算符。`Chain.productSum b N w` 把写成单点矩阵乘积的局域项在边界 `b` 允许的位置上求和，在每个尺寸上都有定义。`Chain.translationSum` 对 $m$ 个不同格点上的算符求和，要求 $m\le N$。自旋 $1/2$ 的单点矩阵取自 `Pauli.matrix`。自旋 $s$ 的单点矩阵由 `Spin` 命名空间给出，定义在 `Spin.Level q` 上，其中 $q=2s$。[算符](../Core/Lattice/Operator.lean) · [链与边界](../Core/Lattice/Chain.lean) · [局域空间](../Core/Lattice/Locality.lean) · [自旋矩阵](../Core/Spin/Basic.lean)
 
-**边界。** 模型按边界逐一形式化，每种边界对应一个 `Model` 声明。只完成一部分边界也可以提交，其余边界列在状态页的「待形式化的边界」，以后可以单独认领。模型文档新增一种边界，或给已有模型补一种边界时，新写一个声明并在 TOML 中加一行，不修改已有边界的声明和它们依赖的定义。已有的命题、证明和验收记录因此保持不变。只要模型文档按[模型指南](../../catalog/models/README.zh.md)「只属于一种边界的文字」的写法，只在属于新边界的位置增补，已有边界的 Lean 复核也保持有效。每种边界的报告只读文档为这种边界写的内容，不读只为别的边界写的内容。共用文字则每种边界的报告都读。所以模型文档从第一版起就把只对一种边界成立的文字、推导和 Lean 对照写进这种边界的小节，只有一种边界时也是如此，共用文字只写在本模型可能有的每种边界上都成立的内容。以后补边界就只增补属于新边界的内容，已有报告读到的内容不变。各边界的声明共用同一个参数类型，`[conditions]` 中的谓词对每种边界都适用。`System` 类型要与边界相符。例如，采用全链空间的周期链使用 `ChainFamily .periodic`，判据在它上面按可以跨越首尾的连续区间定义局域性。自由端开链的连续区间不同，使用 `ChainFamily .openFree`，这样开链的模型声明在类型上就不能与周期链的判据声明配对。
+**边界。** 每种边界各有一个 `Model` 声明，可以分批提交。它们共用参数类型和 `[conditions]` 中的谓词，`System` 则随边界变化。例如，`ChainFamily .periodic` 的连续区间可以跨越首尾，`ChainFamily .openFree` 的不能。类型检查阻止开链模型与周期判据配对。
+
+补边界时，只新增声明和 TOML 映射，保留已有声明及其依赖。按[模型指南](../../catalog/models/README.zh.md#怎么写)将该边界专用的公式、推导和 Lean 对照写入对应小节，避免使其他边界的复核过期。
 
 **以边界为参数。** 公式在每种边界上都相同时，从第一次提交起就把哈密顿量和链族写成以边界为参数的定义，只登记一种边界时也这样写。`Chain.productSum b` 就是为此提供的，它按边界 `b` 决定局域项放在哪些位置。每种登记的边界再各有一个具名声明。例如，下例采用 `Model (ChainFamily .<boundary>)`，周期边界的声明名为 `periodic`。以后补一种边界只新增一个这样的声明，不改任何已有的定义，已有的报告都不过期。
 
@@ -63,47 +63,33 @@ commonProjector = ["Hamiltonian"]
 
 **常用引理。** 判据的适用范围通常要求自伴性和作用范围。把它们作为模型的定理一并证明，后面每条预期结果都能直接引用。这些证明用到的引理放在模型旁边。多个模型共用的引理可在 PR 中[提议收录到 Knowledge](../Knowledge/README.md)，由维护者决定是否收录。
 
-**对照自然语言表述核对。** 用模型文档的「测试用例」检查 Lean 表述的符号、归一化和边界计数。
-
 ## 登记
 
-在模型文档旁添加同名 TOML。现有示例见 [`catalog/models/xxz.toml`](../../catalog/models/xxz.toml)。
+按[共用登记规则](../README.zh.md#模型和判据的共用登记规则)填写 TOML 并补齐导入。参考 [XXZ 映射](../../catalog/models/xxz.toml)。内部构造使用其他类型时，登记一个与判据系统类型相同的具名 Lean 声明。
 
-可选的顶层字段 `system` 适用于 `[boundaries]` 的每一行。类型为 `Model (PhysicalChainFamily b)` 的模型，在第一个表之前写 `system = "PhysicalChainFamily"`。像上例那样省略时，默认采用 `system = "ChainFamily"`。若内部构造使用其他类型，登记时须提供一个与判据采用同一系统类型的 Lean 具名声明。生成器也要求特化的两端使用同一系统类型。子域的 `[sizes]` 限制目前只支持 `ChainFamily`。两种系统的模型本身都可以指定允许尺寸。
+| 模型字段 | 写法 |
+| --- | --- |
+| `module` | 固定为 `Lean4QIntegrability.Models.<Model>.Conditions`，导入后可见所有边界声明和参数域谓词。 |
+| `[conditions]` | 从子域 ID 映射到对应的 Lean 谓词。 |
+| `[sizes]` | 只为限制链长的子域登记尺寸集合，键须出现在 `[conditions]` 中。目前只支持 `ChainFamily`。两种系统的模型本身都可指定允许尺寸。 |
+| `whole` | 选填。填入对每组参数都成立的子域 ID。这个子域上的判据关系可用于同模型、同尺寸集合的其他子域，无需逐个登记特化。 |
 
-`module` 固定为 `Lean4QIntegrability.Models.<Model>.Conditions`。导入它就能看到各边界的模型声明和全部参数域谓词。`[boundaries]` 把模型设定表中的边界 ID 映射到形式化这种边界的 Lean 声明，每种已形式化的边界占一行，没有写出的边界视为待形式化。登记在某种边界上的预期结果，要等模型和判据都登记了这种边界的声明才会生成命题。`[conditions]` 把参数域名映射到 Lean 谓词。`[sizes]` 只为限制链长的参数域而设，把参数域名映射到它的尺寸集合，其中的每个键都须在 `[conditions]` 中出现。`whole` 可选，值为一个子域 ID，指出在每组参数下都成立的那个子域。登记在这个子域上的判据关系于是可以用于模型中尺寸集合相同的其他子域，不必逐个登记特化。生成器把这一断言写成命题 `∀ θ, P θ`，放在 `Lean4QIntegrability/Tasks/Whole/` 下，目标名为 `<Model>_whole_<subdomain>`。生成器给出的证明是 `fun _ => trivial`，只在谓词展开为 `True` 时成立；其他谓词须为这个目标登记手写证明。登记文件没有写 `proof` 时，仍使用生成的证明。它与其他目标一样需要验收记录 `catalog/results/<target>.json`，状态页在「覆盖整个参数空间的子域」一节列出它的进度。写错时验证器拒绝这条证明，记录签不出来。
+**如何核对 `whole`？** 生成器在 `Lean4QIntegrability/Tasks/Whole/` 中写出命题 `∀ θ, P θ`，目标名为 `<Model>_whole_<subdomain>`。默认的 `fun _ => trivial` 只在谓词展开为 `True` 时成立。其他谓词须登记手写证明，省略 `proof` 仍会选用默认证明。该目标同样需要[验收记录](../Results/README.zh.md#提交前检查)。
 
-然后在模型文档末尾补写「Lean 对照」：链接 Lean 文件，解释关键记号。这一节的开头写对每种边界都成立的内容，例如参数类型和以边界为参数的 `hamiltonian b p N`。只对一种边界成立的内容写进这一节里该边界的小节，例如 `` ### Boundary `periodic` ``。指出一种边界的登记声明的那句话也写在它的小节里，例如「边界 `periodic` 由声明 `XXZ.periodic` 形式化」。Lean 复核在启动审核会话之前检查共用文字，其中用代码格式写出边界 ID 或登记的声明时报错，规则和例外见[模型指南](../../catalog/models/README.zh.md)「只属于一种边界的文字」。签发之前可以运行 `python3 tasks/review_lean.py sections --base origin/main`，它做同样的检查，并列出新登记的边界。登记的 `sizes` 就是模型的允许尺寸，须与文档设置表的「允许尺寸」相同。辅助定义可以对所有自然数有定义，例如 `hamiltonian p N` 在空链上取零算符。这样的取值不属于登记的模型，不必在这里注明。
+在模型文档末尾补写「Lean 对照」，链接 Lean 文件并解释记号。共用部分写参数类型、`hamiltonian b p N` 等。登记声明放在对应的边界小节，例如在 `` ### Boundary `periodic` `` 下说明 `XXZ.periodic`。可用 `python3 tasks/review_lean.py sections --base origin/main` 检查共用文字中误放的边界 ID 或声明，并查看新增边界。登记的 `sizes` 须与设定表中的允许尺寸一致。辅助定义在其他尺寸上的取值（例如 `hamiltonian p N` 在空链上的值）无需注明。
 
 这一节关于参数域谓词的内容都放在节末，写在三级标题 `### Parameter subdomains` 之下，中文版对应写作 `### 参数子域`。每个参数域单独占一段或表格的一行，并用代码格式写出它的 ID。涉及两个参数域的陈述，例如包含关系，要写出两者的 ID。参数域的复核读取子域表中这个参数域的一行和点名它的陈述，边界的复核读取文档的其余部分。因此只新增或修改一个参数域的 PR 只需复核这个参数域，各边界的复核继续有效。
 
 ## 提交前检查
 
-按[双语文档指南](../../docs/i18n/README.zh.md)核对并记录两版表述。
-
-```sh
-python3 tasks/check_models.py
-python3 tasks/generate.py
-lake build --wfail
-python3 tasks/status.py
-python3 tasks/check_i18n.py
-```
-
-把两版文档及配对记录、Lean 源码、TOML 和生成器更新的 `Lean4QIntegrability/Tasks/` 文件一起提交。状态页不要提交，合并后由 CI 重新生成。首次安装环境见[本地复现](../../docs/local_setup.zh.md)。
+先按模型的测试用例核对符号、归一化和边界计数。运行 `python3 tasks/check_models.py` 检查登记，再按[本地指南](../../docs/local_setup.zh.md#修改后运行什么)更新命题并预检。
 
 ## 合并前的复核
 
-请准备[Lean 表述复核](../../tasks/lean_review/README.md)所需的对象目录，在 PR 中说明哪些复核还在[等待维护者签名](../../docs/pull_requests.zh.md#需要签名的检查)。合并前，`[boundaries]` 中的每种边界都须具备以下内容。
+按[模型的对象目录](../../tasks/lean_review/README.md#模型的对象目录)准备复核材料。共用表格放在顶层 `target.py`，每种边界在 `boundaries/<boundary>/` 中提供 `Checks.lean`、`proof_plan.json` 和 `target.py`。补边界时把新增检查放在对应目录，修改共用表格会影响所有边界。
 
-- `tasks/lean_review/targets/` 下这个模型的对象目录。顶层的 `target.py` 存放各边界共用的表格。每种边界在 `boundaries/<boundary>/` 中有自己的检查文件 `Checks.lean`、`proof_plan.json` 和 `target.py`，第一种边界也是如此。各边界共用一个哈密顿量定义时，它的变异只在共用的 `target.py` 中写一次。每份报告绑定共用的 `target.py` 和自己边界的目录，不绑定别的边界的目录。因此补一种边界，或重新签发一种边界，都不影响其余边界的报告。改动共用的 `target.py` 会使每种边界的报告过期，所以补边界时不改它，新边界自己的变异写进它目录里的 `target.py`。各个表格的写法见 Lean 表述复核流程的「对象目录」一节。
-- `catalog/lean_reviews/<target>/<boundary>/` 下可以重放的签名回执，由复核运行者用 `python3 tasks/review_lean.py run` 签发。`<target>` 是对象目录的名称。
-- 报告的裁决要求时，领域审核者的签批。
-- 每个登记的参数域谓词各有一份回执，用 `--condition` 签发。
-
-对象目录只放数据和证明，不含写给审核会话的文字，也不能裁决复核中的意见。提交不修改共用的复核工具，包括同族对象共用的文件。新模型的复核暴露出工具的缺陷时，修复单独提交一个 PR，带回归测试，并先于提交合并。
-
-已有回执的模型若修改登记的声明、它依赖的定义或文档中触发 Lean 复核的章节，须重新签发。
+每种边界和每个登记的子域谓词分别需要签名回执。声明、依赖或相关文档变化时，按[复核范围](../../tasks/lean_review/README.md#何时复核)确认需要重新签发的部分。
 
 ## 合并之后
 
-一条定稿的预期结果所需的模型、参数域和判据都有 Lean 表述后，生成器会为它写出命题，状态页把它列入「待证明的命题」。[提交证明](../Results/README.zh.md)
+在[预期结果](../../STATUS.zh.md#预期结果)中查看已生成的命题。

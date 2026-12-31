@@ -1,27 +1,23 @@
 ["/lean4qintegrability"]
-en = "88d1f7cb849b0041566e49dc7054adcc8db4c2def1c110b067227d3bbe333b03"
-zh = "a9b448688376006194cc4980b49b9fcbc2856bb8b534f6e7c7dbe045e1f5973f"
+en = "a33de52fefdf39b6e5863b370fa03add5edf3cf2255b21fbc3b5f8cdfe03739f"
+zh = "4a7662d67d24ae6cb9031c4c5c710ceb5a691814c33f13c7b58628b392512749"
 
-["/lean4qintegrability/taking-part"]
-en = "2ae503f048e703b03dc3dbdfd68b281ba44ab88f4b6350fca74ec986bbe88eb6"
-zh = "5aa48dcb8920ff2402647f361238594766a2b8f84f994768ab62bb91126ec0a2"
+["/lean4qintegrability/core-idea-and-results"]
+en = "3983dbcb937c830cc6b8f0ec4046939edc1aa16b1305102d5bbb2d17a583662f"
+zh = "477af8506d0b61f69dff5730bdf7d5893d4612fdf53cd231728310cd03f23a86"
 
-["/lean4qintegrability/goals"]
-en = "32adbcbacfdbe5961b7f11d967a49c4283a5e9dfed4eb437ef425dd962dbf36b"
-zh = "b996ebfe733b9fa95efbdf95f122750cbaf27321bba514b3d57730b2fb635199"
+["/lean4qintegrability/contribute-with-ai"]
+en = "e243a1b34c39c7413a4652bebd68cc7c3481061aa65d400f8f623288eda1569e"
+zh = "6fd12a2005a7c8969d0731cc6116ddb627d7c0208baf7e7d29514338d93c27de"
 
-["/lean4qintegrability/how-it-works"]
-en = "7f40d1b5a7f62705e66edb6afe686c75b42098989c4bcea594b3c9bbd1a2e347"
-zh = "caa30379d6e6d4611318f6075b749604057bb2d0f85f9ce411ef155811331c63"
+["/lean4qintegrability/contribute-with-ai/start-with-an-existing-task"]
+en = "e355b78bba8f53fe4b3323879b466ec312e0757cc4072eb02eab27c77e1b649a"
+zh = "3a0d31369ebd66cd31b976a7423e0d74d4525a95f1b85ef04d09ffd2c3286f3e"
 
-["/lean4qintegrability/current-status"]
-en = "80d57b0862e5d9d621916789da1a2f2c81b96a9429bd6d16000b4b43f6ea6b87"
-zh = "4f9463f9b2d49cd76e95262394aec90391106a5e4abb080499924a63aa2e9392"
+["/lean4qintegrability/contribute-with-ai/start-with-your-own-research"]
+en = "75588026cd553deaf958bc7db2c47e811e47e58c97a466e2bfcbe0b987ccc960"
+zh = "46c6349d4d78a7f87cd802f864ddd9c3d122ea1770914db2ec77f78ddf88758b"
 
-["/lean4qintegrability/building-and-verifying"]
-en = "93ba198152bfa8a07e66743a8c108d04d90c7214df8c4aed0cda9929a06c59c7"
-zh = "1e68951bb7e2dd9520ef0bd62715c415dab7f7f6aa964899e4e63b20ddb3a497"
-
-["/lean4qintegrability/license"]
-en = "6596786f4c75ed50540a5d7b09cb7551463b225ea4770ed1dfe77ee78b8bfa47"
-zh = "a66be8325913faa7fbb4e6b4c4c9e544076707dae9d324f7b26fae843a102e96"
+["/lean4qintegrability/learn-more-about-the-project"]
+en = "59e6be77d72c3249f19113e7db05a267362de6cefd9d3ccbf062dc64b986feb9"
+zh = "3154e4be4f869db8b6e15c804a7d2bf5f3cfa6f33744adb3b03fb695f19ecae0"

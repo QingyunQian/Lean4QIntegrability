@@ -18,7 +18,15 @@
 
 多条证明共用的工具可以按[证明指南](Results/README.zh.md#怎么提交)单独提交到 `Results/`，也可以向维护者提议将它们收入 `Knowledge/`。数学成果的文档见[知识库](../catalog/knowledge/README.zh.md)。
 
-要修改 `Tasks/` 下生成的命题，请修改相应登记并[重新生成命题](../docs/local_setup.zh.md#本地验收)。
+要修改 `Tasks/` 下生成的命题，请修改相应登记并[重新生成命题](../docs/local_setup.zh.md#修改后运行什么)。
+
+## 模型和判据的共用登记规则
+
+在表述旁放同名 TOML，`id` 沿用表述的稳定 ID。每种已形式化的边界在 `[boundaries]` 中占一行，由边界 ID 指向对应的 Lean 声明。只登记设定表允许的边界，未登记的边界可以以后再补。
+
+- **系统类型。** 顶层 `system` 对所有边界生效，省略时取 `ChainFamily`。对使用 `PhysicalChainFamily b` 的声明，在第一个表之前写 `system = "PhysicalChainFamily"`。同一边界上，模型与判据、特化两端以及判据关系中所有判据和限定作用域的模型都要匹配系统类型。推论同样适用。
+- **导入。** 在根模块 `Lean4QIntegrability.lean` 中用 `public import` 导入登记的 `module`，以及该模块未直接或间接导入的其他新模块。目录检查只确认登记模块参与默认构建。由于 `Tasks/` 或 `Results/` 也能引入它，请另行核对根模块的导入，确保 `Models/` 和 `Criteria/` 下的其他新文件也会编译。
+- **提交。** 一起提交 Lean 源码、TOML、双语表述及配对记录、复核对象目录和更新的生成命题。对象目录只放数据和证明。按[PR 指南](../docs/pull_requests.zh.md#需要签名的检查)列出待签名事项。
 
 ## Core 收录原则
 

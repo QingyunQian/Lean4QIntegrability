@@ -2,11 +2,13 @@
 
 English | [中文](pull_requests.zh.md)
 
-Use the [contributing guide](../CONTRIBUTING.md) to choose what to submit. When preparing a PR, check the [lane](#one-lane-for-each-pr), [title](#titles) and [description](#description). After opening it, see [what needs a signature](#checks-that-need-a-signature) and [who acts next](#after-submission).
+**Preparing a PR** · [Decide whether to split it](#one-lane-for-each-pr) → [Choose a title](#titles) → [Fill in the description](#description) → [Check both](#preflight-details)
+
+**Already submitted** · [Whose signature is missing?](#checks-that-need-a-signature) · [Who acts next?](#after-submission)
 
 ## One lane for each PR
 
-The files you change determine the review lane. Keep each PR in one lane so that work with different reviewers can proceed independently. The `pr-format` check applies the [PR rules](../tasks/check_pr.py).
+[`pr-format`](../tasks/check_pr.py) determines the lane from the files you change. Find the affected lanes below, then check which files can accompany the main change.
 
 | Lane | Changed files | Who accepts it |
 | --- | --- | --- |
@@ -15,13 +17,14 @@ The files you change determine the review lane. Keep each PR in one lane so that
 | Infrastructure | Other files, including programs in `tasks/` and `verifier/`, `.github/`, the guides and templates, and the files shared by a family of review objects | A maintainer reads the code |
 | [Shared Lean library](../Lean4QIntegrability/README.md) | `Lean4QIntegrability/Core/` and `Lean4QIntegrability/Knowledge/` | A maintainer, in a PR of its own |
 
-- **Proof-only PRs.** For existing targets, `pr-format` checks every changed path against the [three permitted file types](../Lean4QIntegrability/Results/README.md#how-to-submit). A PR that also registers an expected result, specialization or criterion relation can include the registration and its accompanying files.
-- **Files that follow the change have no lane.** These are the generated propositions under `Lean4QIntegrability/Tasks/`, the root module `Lean4QIntegrability.lean`, admission reports, signed receipts and approvals, entries of the literature library, the list of theorems on the front page of the [knowledge base](../catalog/knowledge/README.md), and existing verification records that are issued again.
-- **Split a goal that spans two lanes into two PRs, one after the other.** For example, first add a subdomain to the model specification and to `Conditions.lean` (statement). After it is merged, register the expected results and submit the proofs (result). The same holds for a criterion relation with extra hypotheses. The hypothesis predicate lies in the directory of the criterion and is a statement.
-- **A maintainer lets through a change that cannot be split.** An example is a new kind of relation, whose definition, tools and guides depend on one another. The maintainer sets the label `lane-exception` on the PR, and `pr-format` then reports the lanes as a remark.
-- **Size within a lane.** A PR of results is about one criterion on one model, with any number of subdomains. A PR of statements is about one model or one criterion. When the targets with a hand-written proof in the PR belong to several criteria, or the PR changes more than 30 files, `pr-format` remarks on it and does not refuse the PR.
+**What can go together?**
 
-When a Lean formalization exposes a defect in shared review tools, submit the fix with a regression test in a separate PR and merge it first. This includes files shared by a family of review targets.
+- **Statements** cover one model or criterion. [Submit fixes to review tools or shared family files separately and merge them first](../tasks/lean_review/README.md#对象目录).
+- **Results** cover one criterion on one model, with any number of subdomains. A registration of an expected result, specialization or criterion relation can include its proof. A proof-only PR for an existing target may change only [three types of files](../Lean4QIntegrability/Results/README.md#how-to-submit).
+- **Accompanying files** add no lane. These include generated statements in `Lean4QIntegrability/Tasks/`, the root module `Lean4QIntegrability.lean`, admission reports, signed receipts and approvals, bibliography entries, the theorem list on the [knowledge base](../catalog/knowledge/README.md) front page and reissued verification records.
+- Hand-written proofs for multiple criteria or changes to more than 30 files counted toward the lanes trigger only a size advisory from `pr-format`.
+
+**Across lanes, merge prerequisites first.** For example, add a subdomain to the specification and `Conditions.lean` before registering an expected result and submitting a proof. For a criterion relation with extra hypotheses, submit the hypothesis predicate in the criterion directory first. When a change cannot be split, a maintainer can add `lane-exception` to make the lane check advisory.
 
 ## Titles
 
@@ -35,7 +38,7 @@ Start with **one English prefix**, one space and a summary in English or Chinese
 | A Lean formalization of a criterion | `[Criterion Lean]` |
 | An expected result | `[Expectation]` |
 | An exact specialization between models | `[Specialization]` |
-| A relation between criteria (`implies`, `excludes`, `scope_le`, `same_scope`, `covers`) | `[Relation]` |
+| A relation between criteria | `[Relation]` |
 | A proof | `[Proof]` |
 | Shared definitions and theorems in `Core/` or `Knowledge/` | `[Library]` |
 | Generators, verification and review tools, CI or the results site | `[Infra]` |
@@ -47,7 +50,7 @@ Start with **one English prefix**, one space and a summary in English or Chinese
 - **Registered names.** Use the model and criterion IDs, boundary and up to two subdomain IDs. For more subdomains, give the count. Name both ends of a relation with `implies`, `excludes`, `scope_le`, `same_scope`, `covers` or `specializes` between them.
 - **Format.** Keep the entire title within 130 characters, including the prefix. Omit the final period and issue or PR numbers. Use a draft PR for unfinished work and leave WIP and Draft out of the title.
 
-`pr-format` checks the prefix against the change and lists possible prefixes on a mismatch. For public contributions it checks for at least one affected registered name when available and checks proof verdicts against the direct targets. The stable ID on a new English specification works before a Lean mapping exists. For project work, the author chooses among plausible types. For example, a workflow file may change to explain a policy or to enforce it.
+`pr-format` lists valid prefixes. For public contributions, include at least one affected registered name when identifiable. For a new specification without a Lean mapping, use the stable ID on the English page. Direct proof verdicts must match the target.
 
 ```text
 [Model Spec] Add 66 subdomains to SpinOneNearestNeighbor
@@ -63,13 +66,13 @@ Start with **one English prefix**, one space and a summary in English or Chinese
 
 ## Description
 
-Keep all three headings of the [PR template](../.github/pull_request_template.md). In English or Chinese, explain what changed, what reviewers should check and what you verified. List actual commands and results, skipped checks and any [signatures still needed](#checks-that-need-a-signature). Credit contributors and link the original issue if applicable.
+Keep the three headings in the [PR template](../.github/pull_request_template.md) and follow its prompts in English or Chinese. List any [pending signatures](#checks-that-need-a-signature).
 
 By convention, name the branch after the change using lowercase English and hyphens, for example `register-xxz-zerofield-reshetikhin`. CI does not check branch names.
 
 ## Preflight details
 
-Start with the [local preflight](../CONTRIBUTING.md#local-preflight). To check a draft title and description, pass both as shown below. Replace the example title and point the command to your completed template.
+Add the draft title and the path to the completed template to the [local preflight](../CONTRIBUTING.md#local-preflight) command to check the files and PR text together.
 
 ```sh
 python3 tasks/preflight.py --json --title '[Proof] NoHigherLocalCharges fails on XXZ (periodic, zeroField)' --body-file /tmp/pr.md
@@ -82,7 +85,7 @@ python3 tasks/preflight.py --json --title '[Proof] NoHigherLocalCharges fails on
 
 ## Checks that need a signature
 
-You can open a PR while signatures are pending. Review runners and reviewers hold the private keys. Currently they are maintainers. Contributors can [verify signatures locally](ci.md#signed-checks) and leave issuing receipts and signing approvals to maintainers. Some review guides are available only in Chinese.
+Open the PR with pending checks listed in its description. Review runners and reviewers, currently maintainers, issue the signatures. Contributors can [verify them locally](ci.md#signed-checks). Some review guides are available only in Chinese.
 
 | Contribution | Check that waits for a signature | Who signs |
 | --- | --- | --- |
