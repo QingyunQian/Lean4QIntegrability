@@ -24,11 +24,12 @@ ORIGINS = {
     "multi_agent.role_instructions": AGENT,
     "multi_agent.mode_instructions": AGENT,
 }
+DIRECTORY = r"/[\w./-]+/blind-session-[\w-]{8}"
 HEADER = re.compile(
-    r"<environment_context>\s*<cwd>(?P<cwd>/[\w./-]+/blind-session-[\w-]{8})</cwd>"
-    r"\s*<shell>(?:ba|z|fi)?sh</shell>\s*<current_date>\d{4}-\d{2}-\d{2}</current_date>"
+    rf"<environment_context>\s*(?:<cwd>(?P<cwd>{DIRECTORY})</cwd>"
+    r"\s*<shell>(?:ba|z|fi)?sh</shell>\s*)?<current_date>\d{4}-\d{2}-\d{2}</current_date>"
     r"\s*<timezone>[\w+./-]+</timezone>\s*<filesystem><workspace_roots>"
-    r'<root>(?P=cwd)</root></workspace_roots><permission_profile type="managed">'
+    rf'<root>(?P<root>{DIRECTORY})</root></workspace_roots><permission_profile type="managed">'
     r'<file_system type="restricted"><entry access="read"><special>:root</special>'
     r"</entry></file_system></permission_profile></filesystem>\s*</environment_context>"
 )
@@ -71,12 +72,14 @@ def verify(turns):
     """
     session = turns[0]["session"]
     expected = [(t["prompt_sha256"], canonical(t["answer"])) for t in turns]
+    require(all(t["session"] == session for t in turns), "Different blind session")
     history = []
     started = completed = contexts = metadata = 0
     header = 0
     prompt = None
     generated, turn_ids = set(), set()
-    cwd = None
+    cwd = previous = None
+    used_turns = set()
     for item in transcript(session):
         kind, data = item["type"], item["payload"]
         if kind == "session_meta":
@@ -88,9 +91,12 @@ def verify(turns):
                 data["model"] == REVIEWER
                 and data["sandbox_policy"]["type"] == "read-only"
                 and (not turn_ids or turn_ids == {data.get("turn_id")})
-                and (not cwd or cwd == data.get("cwd")),
+                and (not (cwd or previous) or (cwd or previous) == data.get("cwd")),
                 "Wrong blind session settings",
             )
+            require(not used_turns.intersection(turn_ids), "Reused blind turn")
+            used_turns.update(turn_ids)
+            previous = cwd or previous
             generated.clear()
             turn_ids.clear()
             cwd = None
@@ -148,7 +154,23 @@ def verify(turns):
                         "Unexpected environment message",
                     )
                     turn_ids.add(automatic(data, generated, environment=True))
-                    cwd = match["cwd"]
+                    # A resume may omit both unchanged fields. The explicit root
+                    # must then agree with both adjacent read-only turn contexts.
+                    cwd = match["root"]
+                    require(
+                        ".." not in Path(cwd).parts
+                        and (
+                            match["cwd"] == cwd
+                            or (
+                                match["cwd"] is None
+                                and started > 1
+                                and contexts == started - 1
+                                and completed == contexts
+                                and previous == cwd
+                            )
+                        ),
+                        "Unbound blind workspace root",
+                    )
                     header = started
                     continue
                 require(
