@@ -1,0 +1,37 @@
+{
+  "target": "SpinOneNearestNeighbor_NoHigherLocalCharges_periodic_heisenbergD",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "52b2001a79ec0a5168fe5c22e6d8b9f48df8dd67bde88efea3f9b3f713c12ee3",
+  "proof_sha256": "6d5e627c2d4cc52568b140fff0ca78dd35746a2cb269cb4378460295413e3046",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 178.8,
+  "boundary": "periodic",
+  "condition": "heisenbergD",
+  "criterion": "NoHigherLocalCharges",
+  "expectation": "holds",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.NoHigherLocalCharges",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.NoHigherLocalCharges.periodic.heisenbergD",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.NoHigherLocalCharges.Periodic",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations"
+  ],
+  "proof": "Claim.specialize (Lean4QIntegrability.Results.SpinOneNearestNeighbor.NoHigherLocalCharges.periodicBLBQNegative) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicHeisenbergDToBlbqDNegative)",
+  "derived": {
+    "from": "SpinOneNearestNeighbor_NoHigherLocalCharges_periodic_blbqDNegative",
+    "relation": "SpinOneNearestNeighbor_periodic_heisenbergD_specializes_SpinOneNearestNeighbor_blbqDNegative"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

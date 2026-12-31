@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_NoHigherLocalCharges_periodic_blbqDNegative",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "6c0e7836142d9534ab47a313fd2bf96effeb996e48c9124777bd2e3ab2fb24a2",
+  "proof_sha256": "3a79ccebcbf4e77fed086b709f4293808475928a95a828be6031187876ff21b3",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 294.15,
+  "boundary": "periodic",
+  "condition": "blbqDNegative",
+  "criterion": "NoHigherLocalCharges",
+  "expectation": "holds",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.NoHigherLocalCharges",
+  "scientific_status": "known_theorem",
+  "statement": "Tasks.SpinOneNearestNeighbor.NoHigherLocalCharges.periodic.blbqDNegative",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.NoHigherLocalCharges.Periodic",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.NoHigherLocalCharges.periodicBLBQNegative",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}
