@@ -1,0 +1,44 @@
+{
+  "target": "SpinOneNearestNeighbor_LocalConservedQuantityHierarchy_periodic_sw3",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "79e112c82e93a3cb84484930e9645df4f6c78b73779a3f59780aba47ac209a4e",
+  "proof_sha256": "b3c2f1a69350572410070e085b968a9c38610d65a77e7351b7342867c77878ab",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 3358.16,
+  "boundary": "periodic",
+  "condition": "sw3",
+  "criterion": "LocalConservedQuantityHierarchy",
+  "expectation": "fails",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.periodic.sw3",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges.Periodic",
+    "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.Basic",
+    "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.Basic",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.SWPatterns"
+  ],
+  "proof": "let result := (Claim.imply (Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.periodicSW3) (Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges.periodic) (fun _ _ => trivial)); Claim.excludeOn result (Criterion.Excludes.symm (Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.periodic)) (fun _ _ => trivial) (fun \u03b8 h => (Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.periodic).2 _ ((fun _ _ => trivial) \u03b8 h) (result.applicable \u03b8 h))",
+  "derived": {
+    "dependencies": [
+      "SpinOneNearestNeighbor_NoHigherLocalCharges_periodic_sw3",
+      "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic",
+      "LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges_periodic"
+    ],
+    "from": "SpinOneNearestNeighbor_NoHigherLocalCharges_periodic_sw3",
+    "relation": "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

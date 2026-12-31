@@ -2,13 +2,15 @@
 
 [English](README.md) | 中文
 
-这里收录关于模型和判据的定理：证明某条判据的判别条件的路线、满足判据后还能推出什么、两条判据之间的蕴含、互斥或适用范围比较、一组判据对一个模型子域的覆盖，以及显式见证和有限范围结果。这些定理不带「可积」或「不可积」标签，每条定理在自己的文档里链接它涉及的判据；判据文档只写判别条件和适用范围，不反过来罗列这些定理。模型文档可以在正文中引用它们。
+[浏览已收录的定理](#已收录的定理) · [提交判据关系](#判据之间的关系) · [登记模型特化](../../tasks/registry/specializations.zh.md)
 
-同一边界下模型之间的精确特化不需要文档，登记在模型的注册表文件里。跨边界比较也可以在本目录写成定理，并注明结论对哪些判据成立。[提交模型之间的特化](../../tasks/registry/specializations.zh.md)
+知识库收录证明路线、推论、判据关系、显式见证和有限范围结果。每篇文档链接相关判据，定理本身不带可积性标签。模型文档可引用这些定理，判据文档只写判别条件和适用范围。跨边界比较须说明结论对哪些判据成立。
 
 ## 怎么写
 
-每个定理独占一份 Markdown，文件名用小写英文和下划线，并保留一行「稳定 ID 为 `...`」。每份文档有中英文两版，英文版为 `<name>.md`，中文版为 `<name>.zh.md`，并按[双语文档规则](../../docs/i18n/README.zh.md)记录配对。一般的定理按「适用范围」「前提」「结论」「证明」书写；显式见证列出性质和可复用的见证。写明对应的模型与参数域，链接已有的来源、Lean 证明或验收记录。提交时在本页两种语言的「已收录的定理」表中各加一行，再用 `python3 tasks/check_i18n.py --write catalog/knowledge/README.md` 记录本页的配对。
+1. 每个定理单独写一份 Markdown。文件名用小写英文和下划线，保留「稳定 ID 为 `...`」一行。
+2. 写明适用范围、前提、结论和证明，注明模型与参数域，链接已有的来源、Lean 证明或验收记录。显式见证写清性质和可复用的见证。
+3. 在本页两种语言的[定理表](#已收录的定理)中各加一行。按[双语文档规则](../../docs/i18n/README.zh.md)记录定理文档和本页的配对。
 
 ## 文档旁的 TOML
 
@@ -32,11 +34,11 @@ TOML 与文档同名，例如 `my_theorem.md` 旁是 `my_theorem.toml`。
 
 ## 判据之间的关系
 
-判据关系可以比较两条判据的成立条件或适用范围，也可以断言一组判据覆盖模型的一个子域。它的形状固定，所以要求比其他定理严，换来的是脚本可以直接使用它。它的陈述、额外前提、理由和出处仍写在文档里，TOML 只标明形状。也可以在 GitHub 的 **Issues → New issue** 填写[提交判据关系](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=criterion_relation.yml)表单，由维护者或认领者整理。
+比较两条判据的成立条件或适用范围时，用下方的二元关系。若要断言一组判据合起来涵盖某个模型子域，见[覆盖](#覆盖)。也可以直接填[判据关系表单](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=criterion_relation.yml)。
 
-1. 按「怎么写」写一份文档，在「前提」一节逐项编号列出额外前提，并写「来源与依据」一节。没有额外前提时，在「前提」一节写明没有。
-2. 在文档旁的 TOML 里加 `[relation]` 表，判据填[判据目录](../criteria/INDEX.zh.md)中的 ID。
-3. 运行 `python3 tasks/prepare.py`，把文档、TOML 和这条命令改动的文件一起提交。这条命令生成了命题时，CI 会编译它。本机装有 Lean 时可以先运行 `lake build --wfail`。
+1. 按[定理写法](#怎么写)准备文档，在「前提」中逐项编号或明确写出没有额外前提，另写「来源与依据」。
+2. 在同名 TOML 中添加 `[relation]` 表，使用[判据一览](../criteria/INDEX.zh.md)中的 ID。声明额外前提谓词时注意[跨通道拆分](../../docs/pull_requests.zh.md#一个-pr-只走一条通道)。
+3. 运行 `python3 tasks/prepare.py`，按[登记检查](../../tasks/registry/README.zh.md#提交前检查)核对输出，提交文档、TOML 和相关文件。
 
 ```toml
 id = "<stable ID of the document>"
@@ -98,11 +100,7 @@ boundaries = ["periodic"]
 
 **标签。** 标签相反的两条判据之间出现 `implies`，或标签相同的两条判据之间出现 `excludes`，都值得复核判据的含义。
 
-**生成的命题。** 生成器只在列出的边界上生成 `Tasks.Relations.<id>.<boundary>`，验收目标名为 `<id>_<boundary>`。两端判据及所引用的模型和子域都须有对应的 Lean 声明。`extra_hypotheses = true` 的关系还要等该边界的谓词登记到 `[relation.hypotheses]`。此前它在[当前状态](../../STATUS.zh.md#关系)中显示为等待，并注明缺哪一项。证明放在 `Lean4QIntegrability/Results/Relations/<id>/`，登记和验收的步骤与预期结果的证明相同。依据为猜想的关系可以一直没有证明，只有通过验收的关系才算已验收。[提交证明](../../Lean4QIntegrability/Results/README.zh.md)
-
-命题用到的定义和前提谓词须有维护者的签批。签批前 CI 的 `relations` 任务把它们列为等待项，PR 不能合并。`python3 tasks/prepare.py` 在结尾列出等待签批的项目。这不是登记的错误，在 PR 中写明等待签批即可。贡献者不运行签批命令。[签批](../../tasks/registry/relations/README.zh.md#定义和前提谓词的签批)
-
-关系怎样把一条预期结果传到另一条判据，以及推得的结论与已有登记不同时怎么判断，见[关系怎样传递结论](../../tasks/registry/relations/README.zh.md)。
+**登记之后。** 每个边界都需要两条判据及相关模型和子域的 Lean 声明。若 `extra_hypotheses = true`，还需要在 `[relation.hypotheses]` 登记该边界的谓词。[关系进度](../../STATUS.zh.md#关系)列出缺项。查阅[登记之后的处理规则](../../tasks/registry/relations/README.zh.md#登记之后)了解命题生成、证明选择和冲突判断。
 
 ### 覆盖
 
@@ -137,7 +135,7 @@ boundaries = ["<boundary ID>"]
 
 **范围是一个登记的子域。** `[relation.domain]` 没有缺省值：没有范围的覆盖断言任意链族都满足其中一条判据。范围不写成前提谓词，只引用模型文档中已有的子域。需要新的范围时，先在模型文档的子域表中加一行。[模型指南](../models/README.zh.md) 边界逐一列出，生成器不在没有列出的边界上写命题。同一组判据在同一子域的每种边界上只登记一次覆盖。大小不同的子域可以各登记一条。
 
-**生成的命题。** 每条判据和模型在所列的某种边界上都有 Lean 声明、子域有 Lean 谓词之后，生成器在该边界上写出 `Tasks.Relations.<id>.<boundary>`，内容是 `Criterion.Covers [C₁, …, Cₙ] (Model.range M D)`。子域登记了尺寸集合时，$M$ 是 `Model.restrictSizes` 给出的模型。验收目标、证明的位置和签批的要求与上面相同，需要签批的定义是 `Criterion.Covers`、`Model.range` 和实际用到的 `Model.restrictSizes`。在同一边界上的具名非空子域，生成器证明域包含并在该子域上逐条全域排除其余分支后，可以用覆盖推出结论。见[关系怎样传递结论](../../tasks/registry/relations/README.zh.md)。
+**生成的命题。** 在所列边界上，全部判据、模型和子域的 Lean 声明齐备后，生成器写出 `Criterion.Covers [C₁, …, Cₙ] (Model.range M D)`。子域有限制尺寸时，$M$ 取 `Model.restrictSizes` 给出的模型。如何排除其余分支并推出结论，见[传递规则](../../tasks/registry/relations/README.zh.md#结论怎么传递)。
 
 ## 已收录的定理
 

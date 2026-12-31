@@ -1,14 +1,14 @@
 ["/submit-an-expected-result"]
-en = "1261f6fd7bd0bb74d932e03ab491b3dfca2fa9124902a7525f7ecee09c77d7c7"
-zh = "ce1ee23f5b75cd7650ad455d5b5c71152b8990bc8bcaba36fb0de376f2f54dc4"
+en = "00ca50892a7085e0ba85b2e92c21e6f9cf61eb7359c0f9d3398f3ee953153f73"
+zh = "6041892d5bf200059872a1b04e75296acdd9a51ec655f7cea474a2ebda19f544"
 
 ["/submit-an-expected-result/register-in-three-steps"]
-en = "e894b01f356238c691cefaa42defd93543c9d22914e2b13a0404f0004bee0c35"
-zh = "317260e3b927fea1061b94e132c33e51e0c8fac6c5d215be529586d53879730a"
+en = "f28630e3bbe3f8df137827d2ba9e5bda904c16970e141ec68de3fcfe080181a1"
+zh = "b677092d06750f82a75f761a00f454edf49dad36034924c6b97d49dac98f04f9"
 
 ["/submit-an-expected-result/choose-the-expectation"]
 en = "7c75f6e0239e6156087ecaecb7d934fa534ca2f6423dee99a8adf469782c97cf"
-zh = "436538b70a0148df0cbde7a23023dbb5d07a1b600e89c83c313c442db16ab60e"
+zh = "3f76f89c11f69d092d0339145e0249c83af32eb63d8c4c7072b4fe7e7e5420d3"
 
 ["/submit-an-expected-result/choose-the-kind-of-evidence"]
 en = "5399c5c6eeb8bef28c1831e67341023345b54705f21e278d0bf376304d6ea126"
@@ -27,8 +27,8 @@ en = "5966d5dab22150a4130b986ec7026d47ed8f5d37e6c4a9fac1c30d5268ca58b3"
 zh = "f82ab4134d593ffbdcdde1c47828d75088599dd9e535b019bbbd0612b653546a"
 
 ["/submit-an-expected-result/fields/text-in-both-languages"]
-en = "95626ca3f377a19ff4e8069c661730ff3c0dbbe3db7dd8530c20246444a91b5f"
-zh = "36519e8f7cd319f3eeb1894b0aacefe7e4e58b615baab8d09a32b7e74ee5054b"
+en = "bc6cc0256f1d18e437c8916941e1b1cc057a10fd16b690320cea0cbfa78fc3bd"
+zh = "c18e2e71574238c3ef634269c4ae8fd015bc61a56efdb563271da8994189ff39"
 
 ["/submit-an-expected-result/drafts-and-final-entries"]
 en = "8bc2444dda41b02df16cc3e17fe0389b556bec9b3356b76ec99fe1aa3c2ddcb4"
@@ -51,21 +51,21 @@ en = "9efea44ae5d3e3cae1902b34d1a98367bd05c13ec9ca9e52f7e76e50c64e5ebe"
 zh = "841da253bc791fa98adb033a51154dc4128d86c051496880172c5366b1179d71"
 
 ["/submit-an-expected-result/before-you-submit"]
-en = "6fde6d472d7b67d9e3f7cfde78eca5df65e3966abe8d739c14ba8aeda954b161"
-zh = "c215c8ea4f377d38b0594029f163cbd595e5d04bcd240335f12f3c58b75e6d68"
+en = "cce1983d81859764fdb965b76d49f89a975edf612dcf39f8fe117b4fdc338191"
+zh = "34ccb0cb0557e29baa5f29a27b2acea02c822846ca0f8740d64f75c5ff51c797"
 
 ["/submit-an-expected-result/before-you-submit/resolving-conflicts-in-generated-statements"]
 en = "4c85a3a3f8ae14f22680459ea59aaf13e315ac7ea2c6c5f971f6f67ddc74295d"
 zh = "920ff0d90a9a30885afe5f5dba0aaea109962878e16a81f9b556c133d56938f5"
 
 ["/submit-an-expected-result/before-you-submit/estimating-replay-work"]
-en = "7981c99cdf49d34f3b27e80b43c8afc02c7f0da65011b3c76451f44f61bfdf4f"
-zh = "88d329983a0b2d056a99fa30772ac6ea7878b488a3270b1d3cfc80e5d62657f7"
+en = "f6e8e5b1189b276c90a6cf062d6da37d45e237bb6472109f0e4eaf0110ea7d0d"
+zh = "a2c8a70a62dc01b8843c212d89e22b1607e49a45d07746f56bc7c234c6b000d8"
 
 ["/submit-an-expected-result/error-messages"]
 en = "df14c5dc4616bdef32005ecbe4482b1dfec6fb7c63d93b4dc5192b5d91fd4d58"
 zh = "79ac66e6e66332164981829c6da779f814ada3c4dc8cd219569e5e60ce263b28"
 
 ["/submit-an-expected-result/after-the-merge"]
-en = "9625b2c152946751207b748e8cd722939315170c16a09e4e81dd3c247f996427"
-zh = "a1e787f29f7609aa256d3823ff3b38e23656b80c2c4e86055b749712c87663c9"
+en = "62f94c3b314a6967f15374b6af4287f5a7aa5de4ee74d475daf8a844886863f4"
+zh = "c4c999b471056d7588463ed0109e7637fa9ef1cbc5a218f5a9be2450a9b236e6"

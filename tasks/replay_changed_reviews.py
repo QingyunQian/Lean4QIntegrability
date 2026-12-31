@@ -5,8 +5,8 @@ and is decided by the files it reads, so a review none of whose files changed si
 commit that passed gives the same result again. This command measures a change from
 `--base` and replays the reviews whose files it touches:
 
-- the toolchain, the dependencies, a review tool, a shared catalog or the workflow
-  reaches every review, and so does a path this command does not know;
+- the build, shared review and replay tools, common catalogs and workflows
+  (except PR formatting) reach every review, as does an unknown path;
 - the mapping of an entry, its upstream receipt and the shared files of its review
   target reach the reviews of that entry;
 - the English specification of an entry reaches the reviews that read a changed part
@@ -50,7 +50,9 @@ import sys
 from functools import cached_property
 from pathlib import Path, PurePosixPath
 
+import lean_review_inputs as inputs
 from awaiting import REASONS, Unsigned, entry, record, replayed, trusted
+from lean_review_inputs import git
 
 ROOT = Path(__file__).resolve().parent.parent
 # What ends a replay with a message and no traceback.
@@ -59,8 +61,6 @@ EVERY = "every review"
 LIBRARY = "catalog/references/references.bib"
 REPORTS = "catalog/lean_reviews"
 LEDGER = REPORTS + "/approved_units"
-# Read by every replay: the Lean toolchain and its dependencies.
-BUILD = ("lean-toolchain", "lake-manifest.json", "lakefile.toml")
 # Where nothing is read by a replay. `verifier/` and the task registry only feed the
 # printed lists of affected tasks and proofs, which stay out of the signed result.
 UNREAD = ("docs/", "verifier/", ".github/ISSUE_TEMPLATE/", ".github/pull_request_template.md")
@@ -73,16 +73,6 @@ UNREAD_PAGES = ("README", "INDEX")
 TRANSLATION = (".zh.md", ".i18n.toml")
 # The receipt of the review that every Lean review of an entry checks first.
 UPSTREAM = {"models": "catalog/reviews", "criteria": "catalog/criterion_reviews"}
-
-
-def git(*args):
-    return subprocess.check_output(["git", *args], cwd=ROOT, text=True)
-
-
-def changes(base):
-    """{path: status letter} of the files that differ between `base` and HEAD."""
-    rows = git("diff", "--name-status", "--no-renames", base, "HEAD").splitlines()
-    return {path: status for status, path in (row.split("\t", 1) for row in rows)}
 
 
 def label(registration):
@@ -164,7 +154,6 @@ class Scope:
     """What a change needs of the lean-review job."""
 
     def __init__(self, base):
-        import rehearse_submission
         import review_lean
         from lean_review import conditions, impact, packet, registry
 
@@ -175,9 +164,8 @@ class Scope:
         self.stated = {
             r: conditions.stated_in(r[0], r[2]) for r in self.registrations if r[2]
         }
-        self.changed = changes(base)
-        # A review tool is defined once, by the rehearsal of a submission.
-        self.tools = rehearse_submission.tool_changes(base)
+        self.changed = inputs.changes(base)
+        self.tools = inputs.tool_changes(base, self.changed)
         self.folders = {
             name: folder.relative_to(ROOT).as_posix()
             for name, folder in registry.FOLDERS.items()
@@ -214,7 +202,10 @@ class Scope:
     def reach(self, path):
         """The registrations a changed path reaches, or [EVERY]."""
         parts = PurePosixPath(path).parts
-        if path in BUILD or path.startswith(".github/workflows/"):
+        # The separate pr workflow checks the contribution lane, title and body.
+        if path == ".github/workflows/pr.yml":
+            return []
+        if path in inputs.BUILD or path.startswith(".github/workflows/"):
             return [EVERY]
         if path.startswith(UNREAD) or (len(parts) == 1 and path.endswith(UNREAD_AT_TOP)):
             return []
@@ -232,7 +223,7 @@ class Scope:
         return [EVERY]
 
     def reach_tasks(self, path):
-        if path in self.tools:
+        if path in self.tools and path not in inputs.REHEARSAL_ONLY:
             return [EVERY]
         for name, folder in self.folders.items():
             if not path.startswith(folder + "/"):
@@ -399,12 +390,30 @@ class Scope:
         return [r for r in self.registrations if r in self.reasons]
 
     @property
-    def needed(self):
-        """Whether the job has anything to do: a replay, the rehearsal or its tests."""
-        # Match the test suite run by lean-review in status.yml.
-        return bool(self.reasons or self.tools) or any(
+    def tests(self):
+        # Some tests inspect the actual approval ledger and archived policies.
+        # Only narrow replays of text, citations and upstream receipts can omit
+        # them. A mixed change must still run any changed test.
+        if self.everything or self.tools or any(
             p.startswith("tasks/test_lean_review") and p.endswith(".py") for p in self.changed
-        )
+        ):
+            return True
+        for paths in self.reasons.values():
+            for path in paths:
+                if path == LIBRARY or path.startswith(("catalog/reviews/", "catalog/criterion_reviews/")):
+                    continue
+                if path.startswith(("catalog/models/", "catalog/criteria/")) and path.endswith(".md"):
+                    continue
+                return True
+        return False
+
+    @property
+    def rehearsal(self):
+        return bool(inputs.rehearsal_inputs(self.tools, self.changed))
+
+    @property
+    def needed(self):
+        return self.tests or bool(self.reasons) or self.rehearsal
 
     def describe(self):
         lines = []
@@ -612,7 +621,7 @@ def main():
     parser.add_argument("--all", action="store_true", help="Replay every review")
     parser.add_argument("--plan", action="store_true", help="Say what would run, and stop")
     parser.add_argument(
-        "--output", type=Path, help="With --plan, append lean_review=true or false here"
+        "--output", type=Path, help="With --plan, append job and step decisions here"
     )
     parser.add_argument(
         "--awaiting",
@@ -637,12 +646,19 @@ def main():
     else:
         print("\n".join(scope.describe()), flush=True)
     if args.plan:
-        needed = scope is None or scope.needed
-        if scope is not None and not needed:
+        flags = {
+            "lean_review": scope is None or scope.needed,
+            "lean_review_tests": scope is None or scope.tests,
+            "lean_review_replay": scope is None or bool(scope.reasons),
+            "lean_review_rehearsal": scope is None or scope.rehearsal,
+        }
+        if not flags["lean_review"]:
             print("Nothing that the lean-review job reads changed")
+        output = "".join(f"{name}={str(value).lower()}\n" for name, value in flags.items())
+        print(output, end="")
         if args.output:
             with args.output.open("a") as out:
-                out.write(f"lean_review={'true' if needed else 'false'}\n")
+                out.write(output)
         return 0
     waiting = None
     if args.awaiting:

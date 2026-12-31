@@ -2,31 +2,18 @@
 
 English | [中文](README.zh.md)
 
-Every work that a specification or an expected result cites has one entry in [references.bib](references.bib), and each citation names that entry by its key. A work is then described in one place, a correction reaches every citation, and CI can check each citation without the network. The [literature overview](INDEX.md) lists the works and who cites each of them.
+Look up the paper in the [literature overview](INDEX.md). [Cite the existing key](#cite-a-work) or [add the work](#add-a-work) if it is missing. Keep one entry per work in [references.bib](references.bib).
 
-Citing the literature is recommended and never required. A specification or an expected result without a citation passes every check, and CI only lists it as a suggestion.
+Citations are recommended. CI treats missing citations in specifications and expected results as advisory.
 
 ## Add a work
 
-1. Search [references.bib](references.bib) for the DOI or the arXiv identifier. If the work is there, cite the existing key.
-2. Otherwise paste the BibTeX export of the publisher, arXiv or your reference manager into the file, anywhere, and give it a key as described below.
-3. Run `python3 tasks/check_references.py --write`. It rewrites the file in its one spelling and then checks it.
-4. Cite the work in the same pull request. An entry that nothing cites fails the check, and so does a work entered twice.
+1. Check [references.bib](references.bib) for a duplicate DOI or arXiv ID.
+2. Paste BibTeX from the publisher, arXiv or a reference manager. Set the key and fields as described below.
+3. Cite the new key in a specification or expected result in the same PR. Unused entries fail the check.
+4. Run `python3 tasks/check_references.py --write` to normalize the file and check citations.
 
-```bibtex
-@article{Chiba2024,
-  author = {Chiba, Yuuya},
-  title = {Proof of absence of local conserved quantities in the mixed-field {Ising} chain},
-  journal = {Physical Review B},
-  volume = {109},
-  pages = {035123},
-  year = {2024},
-  doi = {10.1103/PhysRevB.109.035123},
-  eprint = {2307.16703},
-  archiveprefix = {arXiv},
-  numbering = {published},
-}
-```
+For an example, look up `Chiba2024` in [references.bib](references.bib). Check the entry’s `numbering` before citing equation or theorem numbers.
 
 ## Keys
 
@@ -57,12 +44,6 @@ The status pages print a key as author and year, for example “Chiba 2024, § I
 
 ## What CI checks
 
-The job `references` runs `python3 tasks/check_references.py`, which never uses the network.
-
-- The file is in its one spelling, each entry is complete, and no DOI or arXiv identifier occurs twice.
-- Every cited key is an entry of the library.
-- Every external link of a model or criterion specification points into an entry, and its line names that entry.
-- The `url` of an expected result points into its `reference`.
-- Every entry is cited by a specification or an expected result.
+The `references` job runs `python3 tasks/check_references.py` offline. It checks formatting, completeness and uniqueness, then validates citation keys, links and usage against the rules above.
 
 The model review and the criterion review compare each cited work with the specification. A receipt records `doi`, `eprint`, `numbering`, `edition`, `isbn` and `url` of the works it compared. Correcting a title or an author leaves the receipt valid, and changing one of these fields makes it stale.

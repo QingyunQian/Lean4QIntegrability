@@ -1,11 +1,23 @@
 ["/local-setup"]
-en = "ec2ba2c153b4efd6f1a4db90233630b39148b35a531d217ae044d29d3cdb8b6d"
-zh = "f2759a3ff02b026366436f0236ed1564a958a6e7e534775cbbd4d282e741148d"
+en = "19e131032b638e6bb784041537ccde34c7e7df4c982e78fd545b41a15926ece9"
+zh = "ce9e66202facbf87490a61584c5d3eacfd3454be5b738b71678acda235c651a8"
+
+["/local-setup/set-up-and-build"]
+en = "2ae756633f5b55d69a77fa721662d6576148f8f7e134b24f4731d2e02e41c1f7"
+zh = "6e0021807165ea30708a56dd4edb8c0e674884d05c1f8b87b562d52f4e9abf64"
+
+["/local-setup/what-to-run-after-a-change"]
+en = "d55e286c6a4646cfeb707a12de9016c324abfe746d4a71373f1d7f4e960f5d3a"
+zh = "13accf08c4ed8097ce5efb1105cb1c16519ca3b713affa74bcc1ba7dbee24d8d"
 
 ["/local-setup/lean-code-checks"]
-en = "e061809ea77ecc8bf50d613327058eabae36d3ef28446ad8ce28d7d8eaeafa34"
-zh = "e114737cb25ed6ef3aa4ecfae686ebae04529cb13ba9fb2dad54fad57f6e6981"
+en = "4442d4e4d4b81e43916acf5bd8598b2b6d67da20132c717d937c2b8508ed47e5"
+zh = "fc19324cacf48cbf5a663bbbb70eafdfbb1f3d566d87a63f1d29a47254b7ba7f"
 
 ["/local-setup/local-verification"]
-en = "3228455ce9a7834e6186e93c472557aa962084fe8b140a8df535cace2ad0210f"
-zh = "0d3e0c246e3b66b3db23c8a7c34febe520fe43d4e1be1687271ec3d5c9311c29"
+en = "90dcea768edfa9a613eeac9ef6f706ad79ce1a5ad8e8e4bf0643b0885ccad99b"
+zh = "73d2439ed380e7571d8d998726e7163c857cd02367e85fca2d2ad5f84dc804cb"
+
+["/local-setup/verify-an-external-export"]
+en = "0aaf338767a2b9a621bd7117b184f542d482eb96a40b040c0d22db5e2c23cf87"
+zh = "36c54ad7ec9b75389b1ddce63db6b68092eabe57806cb7fdf9035bb96c870fc4"

@@ -1,26 +1,28 @@
-"""Build the results site, one page that a reader enters by model (Python 3.11+).
+"""Build the results site, one page for results, relations and contributions (Python 3.11+).
 
 The page holds what tasks/status.py collects, in both languages.  It opens with
 one card per model.  A model lists its subdomains with what each concludes, and
 a subdomain opens to every criterion with the text of the result and its Lean
 proposition, proof and receipt.  A second view draws the registered relations
-between criteria, one group for each domain on which relations are proved.
+between criteria. A third lists research tasks, with proof paths and the
+potential impact of completing a single proof.
 
 Everything on the page comes from the registry and the catalogs, so a new model,
-criterion, result or relation appears without any change here.  Nothing here is
-committed.  CI builds the page for every change, which checks
-that it can be generated, and publishes it to GitHub Pages after each push to
-the default branch.  The wording of the page is in
-tasks/status_templates/site.toml, its layout in tasks/status_templates/site.html.
+criterion, result or relation appears without any change here. The sources live
+in tasks/status_templates/. CI builds the page for every change and publishes
+it to GitHub Pages after each push to the default branch.
 """
 
 import argparse
 import json
+import os
 import re
 import sys
 from collections import defaultdict
 from pathlib import Path
 
+import generate
+import proof_graph
 import scoped
 import status
 from catalog_markdown import hypotheses
@@ -109,7 +111,7 @@ def boundary_titles(language):
     }
 
 
-def inclusions(proved):
+def inclusions(proved, survey=None):
     """For each model and boundary, what is proved about which subdomain holds which.
 
     The answer is the one that the generated proofs rely on, tasks/scoped.py.
@@ -123,7 +125,7 @@ def inclusions(proved):
     The standard-form table of a model also nests its rows, but no review binds
     that table, so it groups the rows of the page and decides nothing here.
     """
-    survey = Survey(status.ROOT)
+    survey = survey or Survey(status.ROOT)
     up = defaultdict(list)
     for general, found in survey.specializations.items():
         for name, special in found:
@@ -240,6 +242,8 @@ def page_data(state, kinds, language, known=None):
         {
             "id": entry["id"],
             "title": entry["title"],
+            "stage": entry.get("stage"),
+            "settings": entry.get("settings", []) if entry.get("stage") == "proposed" else [],
             "summary": entry.get("summary", ""),
             "formula": entry.get("formula"),
             "spec": entry["spec"],
@@ -254,6 +258,9 @@ def page_data(state, kinds, language, known=None):
         {
             "id": entry["id"],
             "title": entry["title"],
+            "stage": entry.get("stage"),
+            "settings": entry.get("settings", []) if entry.get("stage") == "proposed" else [],
+            "lean": entry.get("lean"),
             "label": entry["label"],
             "kind": kinds[entry["id"]],
             "summary": entry.get("summary", ""),
@@ -277,6 +284,8 @@ def page_data(state, kinds, language, known=None):
                 "derived": False,
                 "dependencies": claim.get("dependencies", []),
                 "summary": claim["summary"],
+                "scientific_status": kind,
+                "bib": claim.get("reference"),
                 "gaps": claim["gaps"],
                 "domain": claim["domain"],
                 "domain_suggested": claim["domain_suggested"],
@@ -325,6 +334,7 @@ def page_data(state, kinds, language, known=None):
                 "to": ends[1],
                 "criteria": row.get("criteria") or [end for end in ends if end],
                 "document": document,
+                **(relation_excerpt(document) if row["stage"] == "waiting" and document else {}),
                 # What a relation needs beyond its two criteria: the text of the
                 # document, and the Lean predicate once one is registered.
                 "hypotheses": hypotheses_text(document) if row.get("extra_hypotheses") else "",
@@ -336,10 +346,108 @@ def page_data(state, kinds, language, known=None):
         "paths": state.get("paths", []),
         "relations": relations,
         "specializations": specializations,
+        "wholes": state.get("wholes", []),
+        "pending_domains": state.get("pending_domains", []),
+        "pending_boundaries": state.get("pending_boundaries", []),
         "boundaries": boundary_titles(language),
         "guide": localized(GUIDE, language),
         "status": "STATUS.zh.md" if language == "zh" else "STATUS.md",
     }
+
+
+def relation_excerpt(document):
+    """Use the title and the opening paragraph of the localized conclusion."""
+    text = (status.ROOT / document).read_text()
+    title = text.splitlines()[0].removeprefix("# ") if text else ""
+    for _, name, body in status.sections(list(status.visible_lines(text))):
+        if name in ("结论", "Conclusion"):
+            return {"title": title, "conclusion": "\n".join(body).strip().split("\n\n")[0]}
+    return {"title": title}
+
+
+def lean_excerpt(row):
+    """Link to a generated result by boundary and condition, or to the file.
+
+    Show only complete generated abbreviations. Other kinds of declaration
+    still have a qualified name and a link, independent of their layout.
+    """
+    path = row.get("statement_file")
+    if not path or not (status.ROOT / path).is_file() or not row.get("criterion"):
+        return [path, ""]
+    text = (status.ROOT / path).read_text()
+    boundary, condition = map(re.escape, (row["boundary"], row["condition"]))
+    block = re.search(rf"(?ms)^namespace {boundary}\n(.*?)(?=^end |\Z)", text)
+    if block:
+        match = re.search(
+            rf"(?ms)^nonrec abbrev {condition} : Prop :=\n .*?(?=\n\S|\n\n|\Z)", block[1]
+        )
+        if match:
+            line = 1 + text.count("\n", 0, block.start(1) + match.start())
+            return [f"{path}#L{line}", match[0].strip()]
+    return [path, ""]
+
+
+def consequences(survey, target, pending):
+    """Ask the generator what *else* one independent proof would unlock.
+
+    The hypothetical root never leaves this call. Use the generator's same
+    expectation checks, side conditions and cycle prevention. Count a target
+    once, even if several paths or a diamond could lead to it.
+    """
+    roots = survey.roots | {target: {"proof": "hypothetical", "proof_module": ["OnlyInMemory"]}}
+    plans = proof_graph.select(survey.routes, roots, expectations=survey.expectations)
+    added = (plans.keys() - survey.selected.keys() - {target}) & pending
+    levels = {target: 0}
+
+    def depth(name):
+        if name not in levels:
+            levels[name] = 1 + max(
+                depth(dep) for dep in plans[name].route.dependencies
+                if dep == target or dep in added
+            )
+        return levels[name]
+
+    effects = []
+    for name in sorted(added, key=lambda n: (depth(n), n)):
+        route = plans[name].route
+        effects.append({
+            "id": name, "level": depth(name), "rule": route.rule,
+            "direction": route.direction, "inputs": list(dict.fromkeys(route.dependencies)),
+        })
+    return effects
+
+
+def proof_work(data, survey):
+    """One task per generated proposition without a proof, regardless of origin.
+
+    All localized metadata already lives in the two result views. Keep only
+    language-independent proof paths and source anchors here.
+    """
+    pending = {
+        row["target"]: row
+        for group in ("results", "relations", "specializations", "wholes")
+        for row in data[group]
+        if row["stage"] == "stated" and row["target"] not in survey.selected
+    }
+    registry = {
+        task.target: f"{status.rel(task.path)}#L{task.line}"
+        for task in generate.registered(status.ROOT)[0]
+    }
+    fields = ("inputs", "gaps", "status", "rule", "direction", "matches_expectation")
+    work = {}
+    for target, row in pending.items():
+        paths = [
+            {key: path[key] for key in fields}
+            for path in survey.explain(target)["candidates"]
+        ]
+        paths.sort(key=lambda p: (
+            p["matches_expectation"] is False, p["status"] == "blocked", len(p["gaps"])
+        ))
+        work[target] = {
+            "paths": paths, "effects": consequences(survey, target, pending.keys()),
+            "lean": lean_excerpt(row), "reg": registry.get(target),
+        }
+    return work
 
 
 def wording():
@@ -359,7 +467,8 @@ def build(source=""):
         *(row for row in states["en"]["relations"] if row["kind"] == "specialization"),
         *states["en"]["wholes"],
     ]
-    known = inclusions({row["target"] for row in claims if row["stage"] == "verified"})
+    survey = Survey(status.ROOT)
+    known = inclusions({row["target"] for row in claims if row["stage"] == "verified"}, survey)
     site = {
         "source": source.rstrip("/"),
         "wording": wording(),
@@ -368,9 +477,17 @@ def build(source=""):
             for language in LANGUAGES
         },
     }
+    site["work"] = proof_work(site["data"]["en"], survey)
+    sha = os.environ.get("GITHUB_SHA", "")
+    site["revision"] = sha if re.fullmatch("[0-9a-f]{40}", sha) else ""
     # The data sits inside a script element, which the text of a result must not close.
-    payload = json.dumps(site, ensure_ascii=False).replace("</", "<\\/")
+    payload = json.dumps(site, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     template = TEMPLATE.read_text()
+    for name in ("site.css", "participate.js"):
+        slot = f"/*__{name}__*/"
+        if template.count(slot) != 1:
+            raise ValueError(f"{status.rel(TEMPLATE)}: expected one `{slot}`")
+        template = template.replace(slot, (status.TEMPLATES / name).read_text())
     if template.count(SLOT) != 1:
         raise ValueError(f"{status.rel(TEMPLATE)}: expected one `{SLOT}`")
     return template.replace(SLOT, payload)

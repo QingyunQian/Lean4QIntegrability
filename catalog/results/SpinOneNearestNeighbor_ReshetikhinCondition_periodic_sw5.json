@@ -1,0 +1,47 @@
+{
+  "target": "SpinOneNearestNeighbor_ReshetikhinCondition_periodic_sw5",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "a38e19aaf28d54e878f6cfc71061c96b1e2a7cac63a934e6dbaf440aec796efe",
+  "proof_sha256": "fba3032b5624ae5ea222cc3fc2a8d327f2ae90e8f9d6992c4f633878e7aa9f77",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 5108.65,
+  "boundary": "periodic",
+  "condition": "sw5",
+  "criterion": "ReshetikhinCondition",
+  "expectation": "fails",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.ReshetikhinCondition",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.ReshetikhinCondition.periodic.sw5",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityExcludesParametrizedReshetikhinCondition.Periodic",
+    "Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityScopeLEThreeLocalConservedQuantity.Basic",
+    "Lean4QIntegrability.Results.Relations.ParametrizedReshetikhinConditionSameScopeReshetikhinCondition.Basic",
+    "Lean4QIntegrability.Results.Relations.RegularTwoParameterRMatrixScopeLEReshetikhinCondition.Basic",
+    "Lean4QIntegrability.Results.Relations.ReshetikhinConditionImpliesParametrizedReshetikhinCondition.Periodic",
+    "Lean4QIntegrability.Results.Relations.ThreeLocalConservedQuantityScopeLERegularTwoParameterRMatrix.Basic",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.SWPatterns"
+  ],
+  "proof": "let result := (let result := (Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.periodicSW5); Claim.excludeOn result (Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityExcludesParametrizedReshetikhinCondition.periodic) (fun _ _ => trivial) (fun \u03b8 h => (Lean4QIntegrability.Results.Relations.ParametrizedReshetikhinConditionSameScopeReshetikhinCondition.periodic).2 _ ((fun _ _ => trivial) \u03b8 h) ((Lean4QIntegrability.Results.Relations.RegularTwoParameterRMatrixScopeLEReshetikhinCondition.periodic) _ ((fun _ _ => trivial) \u03b8 h) ((Lean4QIntegrability.Results.Relations.ThreeLocalConservedQuantityScopeLERegularTwoParameterRMatrix.periodic) _ ((fun _ _ => trivial) \u03b8 h) ((Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityScopeLEThreeLocalConservedQuantity.periodic) _ ((fun _ _ => trivial) \u03b8 h) (result.applicable \u03b8 h)))))); FailsClaim.of_implies result (Lean4QIntegrability.Results.Relations.ReshetikhinConditionImpliesParametrizedReshetikhinCondition.periodic) (fun _ _ => trivial) (fun \u03b8 h => (Lean4QIntegrability.Results.Relations.ParametrizedReshetikhinConditionSameScopeReshetikhinCondition.periodic).1 _ ((fun _ _ => trivial) \u03b8 h) (result.applicable \u03b8 h))",
+  "derived": {
+    "dependencies": [
+      "SpinOneNearestNeighbor_ParametrizedReshetikhinCondition_periodic_sw5",
+      "ReshetikhinConditionImpliesParametrizedReshetikhinCondition_periodic",
+      "ParametrizedReshetikhinConditionSameScopeReshetikhinCondition_periodic"
+    ],
+    "from": "SpinOneNearestNeighbor_ParametrizedReshetikhinCondition_periodic_sw5",
+    "relation": "ReshetikhinConditionImpliesParametrizedReshetikhinCondition_periodic"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

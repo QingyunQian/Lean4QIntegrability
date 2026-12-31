@@ -6,309 +6,36 @@
 <title>Lean4QIntegrability results</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
-/* A reader enters by model: the first view has one card per model, a model lists its subdomains
-   with what each concludes, and a subdomain opens to every criterion. A second view draws the
-   relations between criteria, one group for each domain on which relations are proved.
-   Hue does one job: blue is integrable in the sense of a criterion, orange nonintegrable, gray no
-   conclusion. A criterion is always written by its name. */
-:root{
-  color-scheme:light;
-  --paper:#f7f7f5; --surface:#ffffff; --ink:#1b1b1a; --ink-2:#63635f; --ink-3:#8d8d88; --hair:#e4e4e0; --base:#c6c6c1;
-  --int:#257de0; --non:#f47230; --shade:#000;
-  --line:#3a3a38; --line-2:#77776f; --ex:#c0392b; --ex-ink:#a93226; --cov:#1d8a6e; --cov-ink:#125c49;
-  --int-soft:color-mix(in oklab,var(--int) 12%,var(--surface));
-  --non-soft:color-mix(in oklab,var(--non) 13%,var(--surface));
-  --nil-soft:color-mix(in oklab,var(--ink-2) 9%,var(--surface));
-  --int-ink:color-mix(in oklab,var(--int) 72%,var(--shade));
-  --non-ink:color-mix(in oklab,var(--non) 68%,var(--shade));
-  --wash:color-mix(in oklab,var(--ink) 3.5%,var(--surface));
-  --font:system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
-  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-  --nw:164px;
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    color-scheme:dark;
-    --paper:#0e0e0d; --surface:#1a1a19; --ink:#efefec; --ink-2:#a3a39e; --ink-3:#7c7c77; --hair:#2f2f2d; --base:#4a4a47;
-    --int:#3d93f0; --non:#ee7a3c; --shade:#fff;
-    --line:#d2d2cd; --line-2:#8c8c86; --ex:#e2685a; --ex-ink:#f0897c; --cov:#3fb596; --cov-ink:#7fd6bd;
-  }
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--font);-webkit-text-size-adjust:100%}
-a{color:inherit}
-h1,h2,h3,h4,p{margin:0}
-.katex{font-size:1.04em}
-code{font:12.5px var(--mono);background:var(--wash);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
-
-.top{position:sticky;top:0;z-index:20;background:color-mix(in oklab,var(--paper) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--hair)}
-.top .in{max-width:1180px;margin:0 auto;padding:0 24px;height:54px;display:flex;align-items:center;gap:28px}
-.brand{font-weight:650;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.nav{display:flex;gap:4px;height:100%}
-.nav a{display:flex;align-items:center;white-space:nowrap;padding:0 12px;text-decoration:none;color:var(--ink-2);border-bottom:2px solid transparent;margin-bottom:-1px}
-.nav a:hover{color:var(--ink)}
-.nav a.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
-.top .tools{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:13px;color:var(--ink-2);white-space:nowrap}
-.lang{font:inherit;font-size:13px;border:1px solid var(--hair);background:var(--surface);color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer}
-.lang:hover{border-color:var(--base)}
-
-.wrap{max-width:1180px;margin:0 auto;padding:36px 24px 96px}
-.crumb{font-size:13px;color:var(--ink-2);margin-bottom:10px}
-.crumb a{text-decoration:none}.crumb a:hover{text-decoration:underline}
-h1{font-size:30px;line-height:1.25;letter-spacing:-.01em;font-weight:680;text-wrap:balance}
-.lead{margin-top:10px;max-width:68ch;color:var(--ink-2);font-size:16px}
-.lead.small{font-size:14.5px}
-h2{font-size:19px;font-weight:650;margin:44px 0 14px;scroll-margin-top:70px}
-.muted{color:var(--ink-3)}
-
-/* Pills carry the conclusion in words. */
-.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;line-height:1.5;border:1px solid transparent}
-.pill.int{background:var(--int-soft);color:var(--int-ink)}
-.pill.non{background:var(--non-soft);color:var(--non-ink)}
-.pill.none{background:var(--nil-soft);color:var(--ink-2)}
-.pill.pend{background:none;border-style:dashed;border-color:currentColor}
-.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--hair);color:var(--ink-2);background:var(--surface);white-space:nowrap}
-.tag.wait{border-style:dashed;border-color:var(--base)}
-
-/* First view: one card per model. */
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:18px;margin-top:30px}
-.card{display:flex;flex-direction:column;gap:14px;background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:22px 22px 18px;text-decoration:none;transition:border-color .15s,box-shadow .15s,transform .15s}
-.card:hover{border-color:var(--base);box-shadow:0 6px 22px rgba(0,0,0,.06);transform:translateY(-1px)}
-.card h3{font-size:19px;font-weight:650}
-.card .sum{color:var(--ink-2);font-size:14px}
-.card .ham{background:var(--wash);border-radius:10px;padding:10px 12px;overflow-x:auto;font-size:13px}
-.card .ham .katex-display{margin:0}
-.bline{display:grid;grid-template-columns:minmax(86px,auto) 1fr;gap:4px 12px;align-items:center;font-size:13px}
-.bline .bn{color:var(--ink-2)}
-.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--nil-soft);gap:2px}
-.bar i{display:block;height:100%}
-.bar .int{background:var(--int)}.bar .non{background:var(--non)}.bar .none{background:var(--base)}
-.bar .both{background:linear-gradient(90deg,var(--int) 50%,var(--non) 50%)}
-.bline .nums{grid-column:2;color:var(--ink-2)}
-.bline .nums b{color:var(--ink);font-weight:600}
-.bline .full{grid-column:2;justify-self:start;white-space:normal}
-.card .go{margin-top:auto;padding-top:12px;border-top:1px solid var(--hair);font-weight:600;font-size:14px;display:flex;justify-content:space-between}
-.teaser{margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:18px 22px;text-decoration:none}
-.teaser:hover{border-color:var(--base)}
-.teaser b{font-size:16px}
-.teaser span{color:var(--ink-2);font-size:14px}
-.teaser .go{margin-left:auto;font-weight:600;font-size:14px}
-
-/* A model. */
-.hambox{margin-top:18px;background:var(--surface);border:1px solid var(--hair);border-radius:12px;padding:14px 18px;overflow-x:auto}
-.hambox .katex-display{margin:0}
-.hambox .cap{font-size:12px;color:var(--ink-3);margin-bottom:4px}
-.seg{display:inline-flex;flex-wrap:wrap;background:var(--nil-soft);border-radius:10px;padding:3px;gap:2px}
-.seg a,.seg button{font:inherit;font-size:14px;border:0;background:none;color:var(--ink-2);padding:5px 14px;border-radius:8px;cursor:pointer;text-decoration:none;white-space:nowrap}
-.seg .on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.seg small{color:var(--ink-3);font-weight:400;margin-left:4px}
-.bar2{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:28px}
-.search{margin-left:auto;font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--hair);border-radius:10px;background:var(--surface);width:230px;color:var(--ink)}
-.search:focus{outline:2px solid color-mix(in oklab,var(--int) 45%,transparent);border-color:transparent}
-.cover{margin-top:16px;display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--hair);border-left:4px solid var(--ink);border-radius:10px;padding:14px 18px}
-.cover b{white-space:nowrap}
-.cover p{color:var(--ink-2);font-size:14.5px}
-.cover p a{color:var(--ink)}
-.cover .meta{display:inline-flex;flex-wrap:wrap;gap:4px 10px;align-items:center;vertical-align:middle}
-
-.list{margin-top:14px;background:var(--surface);border:1px solid var(--hair);border-radius:14px;overflow:hidden}
-.cols,.rh{display:grid;grid-template-columns:minmax(170px,1.05fr) minmax(0,1.75fr) minmax(92px,auto) minmax(0,1.35fr) 18px;gap:0 18px;align-items:center}
-.cols{padding:9px 18px;font-size:12px;color:var(--ink-3);border-bottom:1px solid var(--hair);background:var(--wash)}
-.group{padding:12px 18px 10px;background:var(--wash);border-top:1px solid var(--hair);display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
-.group b{font-size:14px}
-.group span{color:var(--ink-2);font-size:13px}
-.row{border-top:1px solid var(--hair);scroll-margin-top:70px}
-.list>.row:first-child,.cols+.row,.cols+.group{border-top:0}
-.rh{padding:12px 18px;cursor:pointer}
-.rh:hover{background:var(--wash)}
-.rh:focus-visible{outline:2px solid var(--int);outline-offset:-2px}
-.rh .name{font-weight:600;line-height:1.4}
-.rh .name small{display:block;font-weight:400;color:var(--ink-3);font-size:12.5px;margin-top:2px}
-.rh .form{font-size:13.5px;color:var(--ink);line-height:1.9;overflow-wrap:anywhere}
-.rh .v{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-.rh .basis{font-size:13px;color:var(--ink-2);line-height:1.55}
-.rh .basis .lbl{display:block;font-size:11.5px;color:var(--ink-3)}
-.rh .chev{color:var(--ink-3);transition:transform .15s;font-size:12px}
-.row.open>.rh .chev{transform:rotate(90deg)}
-.row.open>.rh{background:var(--wash)}
-.empty{padding:30px;text-align:center;color:var(--ink-3)}
-
-.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:30px;padding:20px 18px 24px;border-top:1px dashed var(--hair);background:color-mix(in oklab,var(--wash) 55%,var(--surface))}
-.detail h4{font-size:12px;color:var(--ink-3);font-weight:600;letter-spacing:.04em;margin-bottom:8px}
-.detail dl.sub{margin:0;display:grid;gap:12px;font-size:14px}
-.detail dl.sub dt{font-size:12px;color:var(--ink-3)}
-.detail dl.sub dd{margin:2px 0 0;overflow-x:auto}
-.more{display:inline-block;margin-top:14px;font-size:13px;color:var(--ink-2)}
-.cg+.cg{margin-top:18px}
-.cl{border:1px solid var(--hair);border-radius:10px;background:var(--surface);margin-top:6px}
-.cl>summary,.cl.unreg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(70px,auto) minmax(0,1.15fr) 14px;gap:12px;align-items:center;padding:9px 12px;font-size:14px}
-.cl>summary{cursor:pointer;list-style:none}
-.cl>summary::-webkit-details-marker{display:none}
-.cl>summary:hover{background:var(--wash);border-radius:10px}
-.cl .cname{font-weight:600}
-.cl .src{font-size:12.5px;color:var(--ink-2)}
-.cl .chev{color:var(--ink-3);font-size:11px;transition:transform .15s}
-.cl[open]>summary .chev{transform:rotate(90deg)}
-.cl.unreg{border-style:dashed;color:var(--ink-3)}
-.cl.unreg .cname{font-weight:500;color:var(--ink-2)}
-.res{font-size:12.5px;font-weight:600;padding:1px 8px;border-radius:6px;text-align:center;white-space:nowrap;background:var(--nil-soft);color:var(--ink-2)}
-.res.h-int{background:var(--int-soft);color:var(--int-ink)}
-.res.h-non{background:var(--non-soft);color:var(--non-ink)}
-.res.un{background:none;border:1px dashed var(--base);font-weight:500;color:var(--ink-3)}
-.res.pend{background:none;border:1px dashed currentColor}
-.why{padding:4px 14px 14px;font-size:14px;color:var(--ink);border-top:1px solid var(--hair)}
-.why p{margin-top:10px}
-.why ul{margin:8px 0 0;padding-left:20px}
-.why li+li{margin-top:6px}
-.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 12px;font-size:13px;margin:12px 0 0}
-.kv dt{color:var(--ink-2)} .kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
-.paths{margin-top:12px;font-size:13px;color:var(--ink-2)}
-.paths>summary{cursor:pointer}
-.paths div{margin-top:8px;overflow-wrap:anywhere}
-.wrap>.paths{margin-top:34px}
-.others{display:grid;gap:8px;margin:4px 0 0;padding-left:20px}
-.others li{font-size:14.5px}
-.disp{overflow-x:auto;padding:6px 0;font-size:14.5px}
-.md{font-size:13.5px}
-.md p{margin:6px 0}
-.md table{border-collapse:collapse;font-size:13px;margin:6px 0}
-.md td,.md th{border:1px solid var(--hair);padding:2px 8px;text-align:left}
-
-/* The relations between criteria: one group for each domain, one kind of picture for each kind of relation. */
-.gbar{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;margin-top:22px}
-.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.jump button{font:inherit;text-align:left;display:flex;flex-direction:column;gap:1px;padding:8px 14px;border:1px solid var(--hair);border-radius:10px;background:var(--surface);cursor:pointer;color:var(--ink)}
-.jump button:hover{border-color:var(--base)}
-.jump b{font-size:14px;font-weight:600}
-.jump span{font-size:12.5px;color:var(--ink-2)}
-.focus{display:inline-flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px;color:var(--ink-2)}
-.focus select{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--hair);border-radius:10px;background:var(--surface);color:var(--ink);max-width:70vw}
-.focus a{font-size:13px}
-.scope{margin-top:22px;background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:18px 20px 16px;scroll-margin-top:70px}
-.scope>header{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
-.scope>header h2{margin:0;font-size:18px}
-.scope .cnt{color:var(--ink-2);font-size:13px}
-.scope h3{font-size:14.5px;font-weight:650;margin:22px 0 0}
-.scope h3 small{font-weight:400;color:var(--ink-3);font-size:13px;margin-left:10px}
-.scope.slim{padding-bottom:14px}
-.opts{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:var(--ink-2);margin-top:8px}
-.opts label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
-.gscroll{margin-top:10px;overflow-x:auto}
-.g{position:relative}
-.g svg{position:absolute;inset:0}
-.zone{position:absolute;inset:0;border-radius:12px}
-.zone.mix{background:var(--wash)}
-.zone.int{background:color-mix(in oklab,var(--int) 6%,var(--surface))}
-.zone.non{background:color-mix(in oklab,var(--non) 7%,var(--surface))}
-.zone span{position:absolute;left:12px;top:7px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--ink-3)}
-.zone.int span{color:var(--int-ink)}.zone.non span{color:var(--non-ink)}
-.g .e{fill:none;stroke:var(--line);stroke-width:1.6;pointer-events:none}
-.g .e.wait{stroke-dasharray:5 5;stroke:var(--line-2)}
-.g .e.der{stroke-dasharray:1.5 5;stroke-linecap:round}
-.g .plus circle{fill:var(--surface);stroke:var(--line-2);stroke-width:1.2}
-.g .plus path{fill:none;stroke:var(--ink);stroke-width:1.5}
-.g g.local .e{stroke-width:3}
-.g .hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}
-.g g:hover .e{stroke-width:2.8}
-.g g.local:hover .e{stroke-width:3.8}
-.g g.on .e{stroke-width:3.2}
-.g.hov g:not(.hl) .e{opacity:.13}
-.g.hov .node:not(.hl){opacity:.45}
-#arr path{fill:var(--line)} #arrw path{fill:var(--line-2)}
-.node{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2px 10px;border-radius:10px;background:var(--surface);border:1.5px solid var(--base);color:var(--ink);font-size:13px;font-weight:600;line-height:18px;text-decoration:none;transition:box-shadow .15s;text-wrap:balance}
-.node.integrable{border-color:color-mix(in oklab,var(--int) 55%,var(--surface));color:var(--int-ink)}
-.node.nonintegrable{border-color:color-mix(in oklab,var(--non) 60%,var(--surface));color:var(--non-ink)}
-.node:hover{box-shadow:0 3px 12px rgba(0,0,0,.12)}
-.node.sel{box-shadow:0 0 0 3px color-mix(in oklab,var(--ink) 80%,transparent)}
-.node.static{position:static;width:var(--nw);min-height:40px;flex:none;padding-top:4px;padding-bottom:4px}
-.node small{font-size:11.5px;font-weight:500;line-height:17px;color:var(--ink-2)}
-.xrows{margin-top:12px;display:grid;gap:12px}
-.xrow{display:grid;grid-template-columns:var(--nw) 104px minmax(0,1fr);align-items:center}
-.xlink{position:relative;height:2px;background:var(--ex)}
-.xlink span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--surface);padding:0 7px;white-space:nowrap;font-size:12px;font-weight:600;color:var(--ex-ink)}
-.xset{display:flex;flex-wrap:wrap;gap:10px 12px;border-left:2px solid var(--ex);padding:4px 0 4px 16px}
-.xitem{display:flex;flex-direction:column;align-items:center;gap:3px;max-width:calc(var(--nw) + 40px)}
-.xitem.wait .node{border-style:dashed}
-.xitem.der .node{border-style:dotted}
-.thm{font:inherit;font-size:11.5px;color:var(--ink-3);background:none;border:0;padding:0;cursor:pointer;text-align:center}
-.thm:hover,.thm.on{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
-.ghint{font-size:13px;color:var(--ink-3);margin-top:8px}
-.cg .off{font-size:13px;color:var(--ink-3);margin:8px 0 0}
-.ghint.top2{margin-top:18px}
-.info:not(:empty){margin-top:12px;padding:10px 12px 12px;border:1px solid var(--base);border-radius:12px;background:var(--wash)}
-.info .rel:first-child{margin-top:0}
-.textlist{margin-top:14px;font-size:14px}
-.textlist>summary{cursor:pointer;color:var(--ink-2);font-size:13px}
-.cov{margin-top:22px}
-.covbrace{position:relative;height:14px;border:2px solid var(--cov);border-bottom:0;border-radius:10px 10px 0 0}
-.cov.due .covbrace{border-style:dashed}
-.covbrace span{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--surface);padding:0 12px;font-size:13px;font-weight:600;color:var(--cov-ink);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
-.covbar{display:flex;gap:3px;height:10px;margin:0 10px}
-.covbar i{border-radius:3px}
-.covbar .int{background:var(--int)}.covbar .non{background:var(--non)}.covbar .none{background:var(--base)}
-.covbar .mix{background:repeating-linear-gradient(135deg,var(--ink-2) 0 3px,transparent 3px 6px)}
-.covcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px 26px;margin:14px 10px 0}
-.cov .n{font-size:12.5px;color:var(--ink-2);margin:6px 0 7px}
-.covnote{margin:14px 10px 0;font-size:13.5px;color:var(--ink-2)}
-.covnote .meta{display:inline-flex;flex-wrap:wrap;gap:4px 10px;align-items:center;vertical-align:middle;margin-left:6px}
-.chips{display:flex;flex-wrap:wrap;gap:5px}
-.chips a{font-size:12.5px;padding:2px 9px;border:1px solid var(--hair);border-radius:999px;text-decoration:none;color:var(--ink-2);background:var(--surface)}
-.chips a:hover{border-color:var(--base);color:var(--ink)}
-.ccard{margin-top:16px;background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:20px 22px}
-.ccard h3{font-size:18px;margin:8px 0 8px}
-.ccard p{color:var(--ink-2);font-size:14.5px}
-.ccard h4{font-size:12px;color:var(--ink-3);font-weight:600;margin:18px 0 6px}
-.ccard ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px;font-size:14px}
-.ccard ul a{text-decoration:none;display:flex;flex-direction:column;gap:1px;padding:8px 11px;border:1px solid var(--hair);border-radius:8px}
-.ccard ul a:hover{border-color:var(--base)}
-.ccard ul span{color:var(--ink-2)}
-.ccard details{margin-top:12px}
-.ccard summary{cursor:pointer;font-size:13px;color:var(--ink-2)}
-.rel{background:var(--surface);border:1px solid var(--hair);border-radius:10px;padding:10px 14px;margin-top:6px}
-.rel .sent{font-size:14.5px}
-.rel .sent a{font-weight:600;text-decoration:none}
-.rel .sent a:hover{text-decoration:underline}
-a.integrable{color:var(--int-ink)} a.nonintegrable{color:var(--non-ink)}
-.why a.integrable,.why a.nonintegrable,.cover a.integrable,.cover a.nonintegrable{font-weight:600;text-decoration:none}
-.rel .sent em,.why em{font-style:normal;color:var(--ink-2)}
-.rel .hyp{margin-top:8px;padding:8px 12px;border-left:3px solid var(--line-2);background:var(--paper);border-radius:0 8px 8px 0;font-size:13.5px}
-.rel .hyp>b{font-size:12.5px;color:var(--ink-2)}
-.rel .hyp .lean{margin:6px 0 0;font-size:12.5px;color:var(--ink-2)}
-.rel .hyp .disp{overflow-x:auto}
-.rel .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:6px;font-size:12.5px;color:var(--ink-2)}
-footer{max-width:1180px;margin:0 auto;padding:0 24px 40px;font-size:12.5px;color:var(--ink-3)}
-
-@media (max-width:900px){
-  .wrap{padding:24px 16px 72px}
-  h1{font-size:25px}
-  .top .in{padding:0 16px;gap:12px}
-  .top .tools a{display:none}
-  .nav a{padding:0 8px}
-  .cols{display:none}
-  .rh{grid-template-columns:minmax(0,1fr) auto 14px;gap:6px 12px}
-  .rh .name{grid-column:1;grid-row:1}
-  .rh .v{grid-column:2;grid-row:1}
-  .rh .chev{grid-column:3;grid-row:1}
-  .rh .form,.rh .basis{grid-column:1/-1}
-  .detail{grid-template-columns:minmax(0,1fr);gap:22px}
-  .search{margin-left:0;width:100%}
-  .cl>summary,.cl.unreg{grid-template-columns:minmax(0,1fr) auto 14px}
-  .cl .src{grid-column:1/-1;grid-row:2}
-  .cover{flex-direction:column;gap:6px}
-  .scope h3 small{display:block;margin:2px 0 0}
-  .xrow{grid-template-columns:minmax(0,1fr)}
-  .xlink{width:2px;height:26px;margin-left:40px}
-  .xlink span{left:16px;transform:translateY(-50%)}
-  .xset{border-left:0;border-top:2px solid var(--ex);padding:12px 0 0}
-  .kv{grid-template-columns:minmax(0,1fr);gap:0}
-  .kv dd{margin-bottom:6px}
-}
+/*__site.css__*/
 </style>
 </head>
 <body>
-<header class="top"><div class="in" id="top"></div></header>
-<main class="wrap" id="app"></main>
-<footer id="foot"></footer>
+<header class="top"><div class="container head" id="top"></div></header>
+<div id="hero" class="hero">
+<div class="container banner"><div id="intro"></div>
+<div id="art" aria-hidden="true"></div></div>
+</div>
+<main class="wrap container" id="app"></main>
+<main class="container" id="work" hidden>
+  <div class="switch">
+    <div id="tabs"></div>
+    <label id="search"><span id="searchIcon"></span><input type="search" autocomplete="off" id="task-query"><kbd>/</kbd></label>
+  </div>
+  <div id="newwork" hidden></div>
+  <div id="workspace" class="workspace">
+    <section id="browse">
+      <div id="lane"></div><div id="filters"></div><div id="info"></div>
+      <div id="list"></div>
+      <div id="pages"></div>
+      <div id="about"></div>
+    </section>
+    <div id="shade" data-act="back" aria-hidden="true"></div>
+    <aside id="inspector"></aside>
+  </div>
+</main>
+<footer><div class="container" id="foot"></div></footer>
+<dialog id="dialog"><div id="content"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script>
 // tasks/results_site.py replaces the slot below with the page data and the wording of tasks/status_templates/site.toml.
@@ -549,8 +276,9 @@ function counts(s) {
   return say(W.card_counts, {integrable: b(s.int + s.both), nonintegrable: b(s.non + s.both), none: b(s.none)}) +
     (s.both ? ' · ' + say(W.card_both, {count: b(s.both)}) : '') + (s.due ? ' · ' + say(W.card_due, {count: b(s.due)}) : '');
 }
+const modelsWithResults = () => D.models.filter(m => D.results.some(r => r.model === m.id));
 function home() {
-  const shown = D.models.filter(m => D.results.some(r => r.model === m.id));
+  const shown = modelsWithResults();
   const card = m => {
     const bs = boundariesOf(m.id);
     const lines = bs.map(b => {
@@ -570,8 +298,7 @@ function home() {
   const count = kind => new Set(D.relations.filter(r => r.kind === kind).map(r => r.relation)).size;
   const teaser = [say(W.count_criteria, {count: D.criteria.length}), say(W.count_implies, {count: count('implies')}),
     say(W.count_excludes, {count: count('excludes')}), say(W.count_covers, {count: count('covers')})].join(' · ');
-  return `<h1>${esc(W.home_heading)}</h1>
-    <p class="lead">${esc(W.home_lead)}</p>
+  return `<div class="browse-heading">${glyph('atom')}<h2>${esc(W.home_heading)}</h2>${linked(D.status, W.status_page)}</div>
     ${shown.length ? `<div class="cards">${shown.map(card).join('')}</div>` : `<p class="empty">${esc(W.empty)}</p>`}
     <a class="teaser" href="${at('criteria')}"><b>${esc(W.nav_criteria)}</b><span>${teaser}</span><span class="go">${esc(W.teaser_open)} →</span></a>`;
 }
@@ -682,7 +409,8 @@ function why(r) {
   h += '<dt>' + esc(W.receipt) + '</dt><dd>' + (r.receipt ? src(r.receipt) : esc(W.none_yet)) + '</dd>';
   if (r.target) h += '<dt>' + esc(W.target) + '</dt><dd>' + code(r.target) + '</dd>';
   h += '</dl>' + candidatePaths(D.paths.filter(p => p.target === r.target));
-  return `<div class="why">${h}<p><a class="more" href="${at('criteria', r.criterion)}">${esc(W.criterion_link)}</a></p></div>`;
+  const workLink = SITE.work[r.target] ? `<a class="more" href="${taskAddress(r.target)}">${esc(W.open_task)} →</a>` : '';
+  return `<div class="why">${h}<p>${workLink}<a class="more" href="${at('criteria', r.criterion)}">${esc(W.criterion_link)}</a></p></div>`;
 }
 function detail(m, b, d) {
   const mine = D.criteria.filter(c => get(m, b, d.id, c.id)).map(c => get(m, b, d.id, c.id));
@@ -794,7 +522,9 @@ function relCard(r, on = [r]) {
   // A relation that no boundary shown here has verified is registered, not proved.
   const due = on.every(x => x.stage !== 'verified') ? `<em class="due">${esc(W.rel_due)}</em> ` : '';
   return `<div class="rel" data-relation="${esc(r.relation || r.target)}"><div class="sent">${due}${sentence(r)}</div>${hypotheses(r)}<div class="meta">${on.map(x => stageTag(x.boundary, x.stage)).join('')}
-    ${document_(r)} ${one ? linked(one.statement_file, W.statement) : ''} ${one ? linked(one.receipt, W.receipt) : ''}</div></div>`;
+    ${document_(r)} ${one ? linked(one.statement_file, W.statement) : ''} ${one ? linked(one.receipt, W.receipt) : ''}
+    ${on.filter(x => SITE.work[x.target] || needsHypothesis(x)).map(x =>
+      `<a href="${taskAddress(x.target)}">${esc(W.open_task)} · ${esc(bname(x.boundary))} →</a>`).join('')}</div></div>`;
 }
 const plainSentence = r => sentence(r, cname).replace(/<[^>]+>/g, '');
 
@@ -1096,7 +826,7 @@ function panel(s, p, focus) {
   ctx.forEach(r => (byId[r.relation] ??= {r, on: []}).on.push(r));
   const entries = Object.values(byId).filter(e => !focus || e.r.criteria.includes(focus));
   const body = [
-    pictures || derived ? `<h3>${esc(W.block_implies)}<small>${esc(W.block_implies_note)}${thick}${plus}</small></h3>${derived ? `<div class="opts">${derived}</div>` : ''}${pictures}<div class="info" id="info-${p}"></div>` : '',
+    pictures || derived ? `<h3>${esc(W.block_implies)}<small>${esc(W.block_implies_note)}${thick}${plus}</small></h3>${derived ? `<div class="opts">${derived}</div>` : ''}${pictures ? `<div class="diagrams">${pictures}</div>` : ''}<div class="info" id="info-${p}"></div>` : '',
     exc.length ? `<h3>${esc(W.block_excludes)}<small>${esc(W.block_excludes_note)}</small></h3>${exclusionRows(h, exc, p)}<div class="info" id="info-${p}X"></div>` : '',
     h.covers.length ? `<h3>${esc(W.block_covers)}<small>${esc(W.block_covers_note)}</small></h3>${h.covers.map(c => coverBlock(h, c.rels[0])).join('')}` : '',
   ].join('');
@@ -1117,7 +847,7 @@ function focusBar(focus) {
 }
 function criterionCard(focus) {
   const c = crit(focus);
-  const where = D.models.filter(m => D.results.some(r => r.model === m.id)).flatMap(m => boundariesOf(m.id).map(b => {
+  const where = modelsWithResults().flatMap(m => boundariesOf(m.id).map(b => {
     const rs = D.results.filter(r => r.model === m.id && r.boundary === b && r.criterion === focus);
     if (!rs.length) return '';
     // Verified results by what they say, and apart from them the results that are not verified yet.
@@ -1133,38 +863,137 @@ function criterionCard(focus) {
 function criteriaPage(focus) {
   const all = scopes();
   const jump = all.map((s, i) => `<button data-jump="scope-c${i}"><b>${esc(scopeTitle(s))}</b><span>${say(W.relation_count, {count: new Set(s.rels.map(r => r.relation)).size})}</span></button>`).join('');
-  return `${MARKERS}<h1>${esc(W.criteria_heading)}</h1>
-    <p class="lead">${esc(W.criteria_lead)}</p>
+  return `${MARKERS}<div class="controls"><div class="browse-heading">${glyph('fork')}<h2>${esc(W.criteria_heading)}</h2></div>
+    <div class="gbar">${focusBar(focus)}</div></div>
     ${jump ? `<div class="jump">${jump}</div>` : ''}
-    <div class="gbar">${focusBar(focus)}</div>
     ${focus ? criterionCard(focus) : ''}
     <p class="ghint top2">${esc(W.relations_hint)}</p>
     ${all.map((s, i) => panel(s, 'c' + i, focus)).join('') || `<p class="empty">${esc(W.no_relations)}</p>`}`;
 }
 
 // ---------- the frame, the address and the reader's actions ----------
-function chrome(page) {
-  document.title = W.title;
-  el('top').innerHTML = `<a class="brand" href="#/">${esc(W.title)}</a>
-    <nav class="nav"><a href="#/" class="${page === 'criteria' ? '' : 'on'}">${esc(W.nav_models)}</a><a href="${at('criteria')}" class="${page === 'criteria' ? 'on' : ''}">${esc(W.nav_criteria)}</a></nav>
-    <span class="tools">${linked(D.status, W.status_page)}<button class="lang" data-lang="${LANG === 'zh' ? 'en' : 'zh'}">${esc(W.other_language)}</button></span>`;
-  el('foot').innerHTML = say(W.footer, {models: D.models.length, criteria: D.criteria.length, results: D.results.length,
-    verified: D.results.filter(r => r.stage === 'verified').length, relations: new Set(D.relations.map(r => r.relation)).size});
+function glyph(k){
+ const symbols={
+  github:'<path fill="currentColor" stroke="none" d="M12 .7A11.6 11.6 0 0 0 8.34 23.3c.58.11.79-.25.79-.56v-2.16c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.04 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.29-5.27-5.73 0-1.27.45-2.3 1.19-3.12-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.79.12 3.08.74.82 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.3 5.73.42.36.78 1.06.78 2.15v3.17c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/>',
+  globe:'<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.1" ry="9.5"/><path d="M3 12h18"/>',
+  spark:'<path d="M9.8 3c1.3 7 1.8 7.5 8.2 9-6.4 1.5-6.9 2-8.2 9-1.3-7-1.8-7.5-8.2-9C8 10.5 8.5 10 9.8 3ZM19 2v6m-3-3h6M19 17v4m-2-2h4"/>',
+  arrow:'<path d="M5 19 19 5M6 5h13v13"/>',
+  chevron:'<path d="M8.5 5 15.5 12 8.5 19"/>', back:'<path d="m15 5-7 7 7 7"/>',down:'<path d="m6 9 6 6 6-6"/>',
+  search:'<circle cx="10.5" cy="10.5" r="7.3"/><path d="m16 16 5 5"/>',
+  sort:'<path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/>',
+  copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1.5 1.5 0 0 0-1.5-1.5H5A2 2 0 0 0 3 4.5V14a2 2 0 0 0 2 2"/>',
+  fork:'<rect x="2" y="9" width="5" height="5" rx="1.4"/><rect x="16" y="3" width="6" height="5" rx="1.4"/><rect x="16" y="15" width="6" height="5" rx="1.4"/><path d="M7 11.5h4m5-6h-2.5Q11 5.5 11 8v7q0 2.5 2.5 2.5H16"/>',
+  formula:'<path d="M19 7V4H5l7 8-7 8h14v-3"/>',
+  box:'<path d="m12 2 9 5v10l-9 5-9-5V7l9-5ZM3 7l9 5 9-5m-9 5v10"/>',
+  book:'<path d="M12 6c-3-2-6-2-10-1v14q6-1.6 10 1 4-2.6 10-1V5q-6-1.5-10 1v14"/>',
+  atom:'<ellipse cx="12" cy="12" rx="11" ry="4.4" transform="rotate(-36 12 12)"/><ellipse cx="12" cy="12" rx="11" ry="4.4" transform="rotate(36 12 12)"/>',
+  close:'<path d="M5 5l14 14M19 5 5 19"/>',
+  eye:'<path d="M1.8 12Q12-4 22.2 12 12 28 1.8 12Z"/><circle cx="12" cy="12" r="3.3"/>',
+  user:'<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2M18.8 6v6m-3-3h6"/>',
+  expand:'<path d="M14 3h7v7m-7 0 7-7M3 14v7h7m0-7-7 7"/>',
+  tick:'<path d="m4 12 5 5L20 6"/>',
+  lab:'<path d="M8 3h8m-6 0v7l-7 10q-.3 1 1 1h16q1.3 0 1-1l-7-10V3M7 14h10"/>'
+ };
+ return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${symbols[k]||''}</svg>`;
 }
-// The address names the view: #/ the models, #/model/<model>/<boundary>/<subdomain> and #/criteria/<criterion>.
+function renderArt(){
+ let g=`<svg viewBox="0 0 860 230" preserveAspectRatio="xMidYMid slice"><defs>
+ <pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".95" fill="#0b807b" opacity=".17"/></pattern>
+ <linearGradient id="wave"><stop stop-color="#8fd7b5"/><stop offset=".36" stop-color="#00997f"/><stop offset=".6" stop-color="#007d83"/><stop offset=".82" stop-color="#009d87"/><stop offset="1" stop-color="#69c5b0"/></linearGradient>
+ <linearGradient id="thin"><stop stop-color="#69b690"/><stop offset=".6" stop-color="#51b7a2"/><stop offset="1" stop-color="#49a7ba"/></linearGradient>
+ <radialGradient id="sphere" cx=".29" cy=".2" r=".87"><stop stop-color="#effff8"/><stop offset=".22" stop-color="#91ebd5"/><stop offset=".54" stop-color="#14ae98"/><stop offset=".85" stop-color="#00796d"/><stop offset="1" stop-color="#075e5c"/></radialGradient>
+ <radialGradient id="halo"><stop stop-color="#13ab9e" stop-opacity=".22"/><stop offset="1" stop-color="#2cb79d" stop-opacity="0"/></radialGradient></defs>
+ <rect width="860" height="230" fill="url(#dots)"/>`;
+ const PI=Math.PI;
+ const path=(fn,lo=-50,hi=1000,step=5)=>{
+  let d='';for(let x=lo;x<=hi;x+=step)d+=(x==lo?'M':'L')+x+' '+fn(x).toFixed(2);return d;
+ };
+ for(let j=0;j<2;j++){
+  let dr='';
+  for(let i=0;i<=(j?44:27);i++){
+   const z=i/(j?44:27)-.5;
+   dr+=path(x=>{
+    const k=(x-270)/84;
+    if(!j)return 117+(32+19*Math.sin(x/69))*Math.sin(k*1.07+z*2+3.02)+z*46+17*Math.cos(k*2.11);
+    return 112+z*25+Math.sin(k*1.43+z*1.8)*(-62+27*Math.cos(k*.92+1.1))+z*60*Math.cos(k*1.24+1.6)+12*Math.cos(2*k+.1);
+   });
+  }
+  g+=`<path d="${dr}" fill="none" stroke="url(#${j?'wave':'thin'})" stroke-width="${j?.9:.78}" opacity="${j?.54:.35}"/>`
+ }
+ let orb=x=>112-70*Math.sin((x-261)/61)+9*Math.sin((x-200)/30);
+ g+=`<path d="${path(orb)}" fill="none" stroke="#167e77" opacity=".7" stroke-width="1.2"/>`;
+ [147,243,341,436,526,620,715,810].forEach((x,i)=>{
+ const r=[5,8,13,10,14,8,10,6][i],y=orb(x);
+ g+=`<g transform="translate(${x} ${y})"><circle r="${r*3}" fill="url(#halo)"/><circle r="${r+3}" stroke="#119883" fill="#f4fffa" stroke-opacity=".21" fill-opacity=".5"/><circle r="${r}" fill="url(#sphere)"/></g>`
+ });
+ el('art').innerHTML=g+'</svg>';
+}
+
+/*__participate.js__*/
+
+// Shared navigation and summary. All three views use the same page and locale.
+const repository = SITE.source.split('/blob/')[0] || 'https://github.com/rainshed/Lean4QIntegrability';
+const isParticipation = () => location.hash.split('?')[0] === at('participate');
+let participation;
+function chrome(page) {
+  const section = page === 'model' ? 'home' : page;
+  const pages = [
+    ['home', '#/', W.nav_models],
+    ['criteria', at('criteria'), W.nav_criteria],
+    ['participate', at('participate'), W.nav_participate],
+  ];
+  const links = pages.map(([key, href, label]) =>
+    `<a href="${href}"${section === key ? ' class="active" aria-current="page"' : ''}>${esc(label)}</a>`);
+  document.title = pages.find(p => p[0] === section)[2] + ' · ' + W.title;
+  el('top').innerHTML = `<a class="brand" href="#/"><svg width="39" height="35" viewBox="0 0 42 36" fill="none" aria-hidden="true"><g stroke-width="2.3">
+<ellipse cx="21" cy="18" rx="19" ry="7.4" transform="rotate(-36 21 18)" stroke="#078578"/>
+<ellipse cx="21" cy="18" rx="19" ry="7.4" transform="rotate(36 21 18)" stroke="#113f42"/>
+</g><circle cx="21" cy="18" r="3.4" fill="#009587"/><circle cx="35.8" cy="7.2" r="3.3" fill="#08978a"/><circle cx="6.4" cy="28.9" r="3.3" fill="#0a978a"/></svg>
+Lean4QIntegrability</a><nav>${links.join('')}</nav>
+    <div id="tools"><button data-lang="${LANG === 'zh' ? 'en' : 'zh'}">${glyph('globe')}${esc(W.other_language)}</button>
+    <a target="_blank" rel="noopener" href="${esc(repository)}" aria-label="GitHub">${glyph('github')}<span class="gittext">GitHub</span></a></div>`;
+  el('hero').hidden = page === 'model';
+  el('app').hidden = section === 'participate';
+  el('work').hidden = section !== 'participate';
+  if (section === 'participate') return;
+  el('foot').innerHTML = `<span>${esc(W.footer)}</span>${page === 'home' ? '' : linked(D.status, W.status_page)}`;
+  if (page === 'model') return;
+  const verified = D.results.filter(r => r.stage === 'verified').length;
+  const relations = new Set(D.relations.map(r => r.relation)).size;
+  const grouped = section === 'criteria';
+  const metrics = grouped
+    ? [['lab', D.criteria.length, W.metric_criteria], ['fork', relations, W.metric_relations], ['box', scopes().length, W.metric_scopes]]
+    : [['box', modelsWithResults().length, W.metric_models], ['formula', D.results.length, W.metric_results], ['tick', verified, W.metric_verified]];
+  el('intro').innerHTML = `<h1>${esc(grouped ? W.nav_criteria : W.nav_models)}</h1>
+    <p>${esc(grouped ? W.criteria_lead : W.home_lead)}</p>
+    <div class="metrics">${metrics.map(([icon, value, name]) => `<span>${glyph(icon)}<b>${value}</b>${esc(name)}</span>`).join('')}</div>`;
+}
+
+// Task links carry the selected target, view and filters after #/participate?.
 let last = '', lastHash = null;
 function route() {
   const decode = s => { try { return decodeURIComponent(s); } catch (e) { return s; } };
   let hash = location.hash;
   // The address of a result on the earlier page was its target.
-  const old = RES[decode(hash.slice(1))];
+  const old = Object.hasOwn(RES, decode(hash.slice(1))) && RES[decode(hash.slice(1))];
   if (old) { hash = at('model', old.model, old.boundary, old.condition); history.replaceState(null, '', hash); }
+  if (last === 'participate') participation.leave();
+  if (isParticipation()) {
+    const fresh = last !== 'participate';
+    last = 'participate';
+    lastHash = hash;
+    chrome('participate');
+    participation ??= createParticipation();
+    participation.restore();
+    if (fresh) scrollTo(0, 0);
+    return;
+  }
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decode);
   // A link moves the reader; drawing the same address again, as for the other language, does not.
   const moved = hash !== lastHash;
   lastHash = hash;
   const app = el('app');
-  const page = parts[0] === 'model' && M[parts[1]] && boundariesOf(parts[1]).length ? 'model' : parts[0] === 'criteria' ? 'criteria' : 'home';
+  const page = parts[0] === 'model' && Object.hasOwn(M, parts[1]) && boundariesOf(parts[1]).length ? 'model' : parts[0] === 'criteria' ? 'criteria' : 'home';
   INFO = {};
   chrome(page);
   app.style.setProperty('--nw', NW + 'px');
@@ -1175,7 +1004,7 @@ function route() {
   if (page === 'home') app.innerHTML = home();
   else if (page === 'criteria') {
     const y = scrollY;
-    app.innerHTML = criteriaPage(C[parts[1]] ? parts[1] : null);
+    app.innerHTML = criteriaPage(Object.hasOwn(C, parts[1]) ? parts[1] : null);
     if (!fresh) scrollTo(0, y);
   } else {
     const m = M[parts[1]], bs = boundariesOf(m.id), b = parts[2] || bs[0];
@@ -1232,8 +1061,8 @@ function setLanguage(language) {
 }
 function firstLanguage() {
   const asked = new URLSearchParams(location.search).get('lang');
-  if (asked in SITE.data) return asked;
-  try { const kept = localStorage.getItem('language'); if (kept in SITE.data) return kept; } catch (e) {}
+  if (Object.hasOwn(SITE.data, asked)) return asked;
+  try { const kept = localStorage.getItem('language'); if (Object.hasOwn(SITE.data, kept)) return kept; } catch (e) {}
   return (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
 }
 
@@ -1276,6 +1105,7 @@ document.addEventListener('mouseover', e => {
   g.classList.add('hov');
 });
 addEventListener('hashchange', route);
+renderArt();
 setLanguage(firstLanguage());
 </script>
 </body>

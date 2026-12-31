@@ -67,6 +67,11 @@ jobs:
     outputs:
       lean: ${{ steps.measure.outputs.lean }}
       lean_review: ${{ steps.measure.outputs.lean_review }}
+      # Only PRs plan individual steps here. A push needs the last successful
+      # ancestor at the front of the queue. Missing outputs never skip work.
+      lean_review_tests: ${{ steps.measure.outputs.lean_review_tests }}
+      lean_review_replay: ${{ steps.measure.outputs.lean_review_replay }}
+      lean_review_rehearsal: ${{ steps.measure.outputs.lean_review_rehearsal }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -87,7 +92,7 @@ jobs:
             echo "lean_review=true" >> "$GITHUB_OUTPUT"
             exit 0
           }
-          # Whether lean-review has a review to replay since a commit, written to a file.
+          # Plan the job and its tests, report replay and issuance rehearsal.
           plan() {
             keys=$(python3 tasks/trusted_keys.py --event "$EVENT")
             eval "$keys"
@@ -357,11 +362,12 @@ jobs:
         with:
           build-args: "--wfail"
       - run: python3 -m unittest discover -s tasks -p 'test_lean_review*.py'
-        if: steps.batch.outputs.by == ''
+        if: steps.batch.outputs.by == '' && needs.scope.outputs.lean_review_tests != 'false'
       - name: Replay signed English formalization reviews
         id: replay
         if: steps.batch.outputs.by == ''
         env:
+          REPLAY: ${{ needs.scope.outputs.lean_review_replay }}
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
@@ -385,6 +391,13 @@ jobs:
           # of a night or by hand replays every review, and so does a push that finds
           # no such commit. Only a pull request may hold a review that waits for a
           # signature, and it replays its reviews one at a time to tell them apart.
+          # A successful signed job must account for pending signatures.
+          # Only an explicit no-replay plan may supply an empty list here.
+          if [[ "$EVENT" == "pull_request" && "$REPLAY" == "false" ]]; then
+            echo "No report selected for replay."
+            echo "awaiting=[]" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [[ "$EVENT" == "pull_request" ]]; then
             python3 tasks/replay_changed_reviews.py --base "$base" --awaiting "$GITHUB_OUTPUT"
             exit 0
@@ -400,29 +413,26 @@ jobs:
           else
             python3 tasks/replay_changed_reviews.py --base "$base" --all
           fi
-      # Issue the receipts of one model again in a copy, with throwaway keys. A change
-      # under tasks/ counts unless it lies in the own directory of a review target, which
-      # is what a submission adds, or is a unit test, a guide or a row of the task
-      # registry. The rehearsal fails while its model has no receipts. A push to the
-      # default branch is measured from the commit that its replay was measured from.
+      # On a PR the plan is final, including its conservative fallback.
+      # Pushes measure issuance inputs from the same ancestor as replay.
       - name: Rehearse a submission when the review tools changed
-        if: steps.batch.outputs.by == ''
+        if: steps.batch.outputs.by == '' && needs.scope.outputs.lean_review_rehearsal != 'false'
         env:
           EVENT: ${{ github.event_name }}
-          BEFORE: ${{ github.event.before }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
           VERIFIED: ${{ steps.replay.outputs.verified }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
         run: |
           if [[ "$EVENT" == "pull_request" ]]; then
-            base=$(git rev-parse HEAD^1)
+            python3 tasks/rehearse_submission.py
           elif [[ -n "$VERIFIED" ]]; then
-            base="$VERIFIED"
-          elif [[ -z "$BEFORE" || "$BEFORE" =~ ^0+$ ]]; then
-            base=$(git merge-base HEAD "origin/$DEFAULT_BRANCH")
+            python3 tasks/rehearse_submission.py --base "$VERIFIED"
+          elif [[ "$EVENT" == "push" ]]; then
+            # Without a verified ancestor, check the full issuance path too.
+            python3 tasks/rehearse_submission.py
           else
-            base="$BEFORE"
+            base=$(git merge-base HEAD "origin/$DEFAULT_BRANCH")
+            python3 tasks/rehearse_submission.py --base "$base"
           fi
-          python3 tasks/rehearse_submission.py --base "$base"
   core:
     needs: [scope, bilingual-docs, model-format, references, model-review, core-review, criterion-review, admission-review, relations, status]
     if: ${{ success() && needs.scope.outputs.lean != 'false' }}

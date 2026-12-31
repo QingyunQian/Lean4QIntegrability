@@ -161,6 +161,15 @@ POSITIVE = ("--condition", "positive")
 class SettlementTests(ApprovalFixture):
     """A replay settles a report that waits on units alone from the ledger as it stands."""
 
+    def test_history_blocks_approval_before_writing_the_signature_or_ledger(self):
+        self.assertEqual(self.issue(*RING)[0], 2)
+        folder = self.folder(RING)
+        (folder / (NAME + "-original-blind-repair-1-failure.json")).write_text("{}")
+        with self.assertRaisesRegex(ValueError, "Unexpected history"):
+            self.approve(*RING)
+        self.assertFalse((folder / "human.json").exists())
+        self.assertFalse(list((self.work / units.LEDGER).glob("*.json")))
+
     def test_one_approval_settles_every_report_that_waits_on_the_same_units(self):
         for selection in (NONZERO, POSITIVE):
             status, printed = self.issue(*selection)

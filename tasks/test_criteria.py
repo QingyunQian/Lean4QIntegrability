@@ -1095,6 +1095,34 @@ class RelationTests(unittest.TestCase):
         )
         self.assertIn("public import Lib.Maps\n", body)
 
+    def test_open_proofs_group_evidence_separately_from_relations_and_corollaries(self):
+        self.register(ENTRY + ENTRY.replace('"all"', '"gapped"').replace("explicit_witness", "conjecture"))
+        self.relate()
+        for language, labels in (
+            ("en", ("Explicit witness", "Conjecture", "Relations", "Corollaries")),
+            ("zh", ("显式见证，可直接验算", "猜想", "关系", "由关系推出的命题")),
+        ):
+            with self.subTest(language=language):
+                _, work = status_and_open_work(language)
+                groups = [
+                    ["M_C_periodic_all"], ["M_C_periodic_gapped"], ["link_periodic"],
+                    ["M_D_periodic_all", "M_D_periodic_gapped"],
+                ]
+                self.assertEqual(work.count("<details>"), len(groups))
+                for label, targets in zip(labels, groups):
+                    heading = f"<summary>{label} ({len(targets)})</summary>"
+                    self.assertIn(heading, work)
+                    body = work.split(heading)[1].split("</details>")[0]
+                    for target in targets:
+                        self.assertIn(f"`{target}`", body)
+                        self.assertEqual(work.count(f"`{target}`"), 1)
+                query = status.query(status.collect(language), stage="stated")
+                self.assertEqual(
+                    {c["scientific_status"] for c in query["claims"]},
+                    {"explicit_witness", "conjecture"},
+                )
+                self.assertTrue(all("scientific_status" not in row for row in query["derived"]))
+
     def test_a_criterion_relation_states_one_proposition_per_boundary(self):
         self.relate("excludes")
         files, index, _ = generate.relations()

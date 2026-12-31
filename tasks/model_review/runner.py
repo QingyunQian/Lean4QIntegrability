@@ -34,7 +34,26 @@ class ResourceLimit(ValueError):
         self.status = status
 
 
+class NumericalProgram(str):
+    """Host-selected Lean blind program. Plain JSON strings use the ordinary budget.
+
+    The source still serializes verbatim in the signed audit. Carrying the policy
+    with it also reaches the matrix workers without changing global state.
+    """
+
+    cpu = "30:40"
+    wall = 90
+
+    def __new__(cls, source, observer_factory):
+        program = super().__new__(cls, source)
+        program.observer_factory = observer_factory
+        return program
+
+
 def execute(code, request, *, observer=None):
+    numerical = isinstance(code, NumericalProgram)
+    if numerical and observer is None:
+        observer = code.observer_factory()
     with tempfile.TemporaryDirectory() as tmp:
         script = Path(tmp, "reconstruction.py")
         script.write_text(code)
@@ -56,7 +75,7 @@ def execute(code, request, *, observer=None):
             "--memory=192m",
             "--cpus=1",
             "--ulimit",
-            "cpu=8:10",
+            "cpu=" + (NumericalProgram.cpu if numerical else "8:10"),
             "--mount",
             f"type=bind,src={script},dst=/model.py,readonly",
             IMAGE,
@@ -73,7 +92,7 @@ def execute(code, request, *, observer=None):
                     input=json.dumps(request),
                     text=True,
                     capture_output=True,
-                    timeout=45,
+                    timeout=NumericalProgram.wall if numerical else 45,
                     check=False,
                 )
             except subprocess.TimeoutExpired:

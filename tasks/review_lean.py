@@ -19,7 +19,7 @@ from lean_review import (
     separation,
     units,
 )
-from lean_review.blind_correction import ModelPilot, NumericalPilot
+from lean_review.blind_screen import ModelPilot, NumericalPilot
 from lean_review.crosswalk import review_crosswalk
 from lean_review.packet import (
     HERE,
@@ -51,6 +51,7 @@ from lean_review.pipeline import (
     reference_prompt,
 )
 from lean_review_versions import (
+    inspect_repairs,
     predates_subdomain_reviews,
     published_pilot,
     replay_pilot,
@@ -60,7 +61,7 @@ from model_review.packet import digest
 from model_review.signatures import authenticated
 from model_review.storage import read
 
-FORMAT = "lean-review-v14"
+FORMAT = "lean-review-v17"
 # Tools that only the receipts of subdomain predicates run. They bind these themselves.
 CONDITION_TOOLS = ("conditions.py", "condition-reference.md", "condition-reveal.md")
 # The exit status of a run that stopped for the author of a check file. 0 is a pass,
@@ -442,10 +443,6 @@ def adjudicate(name, audit, result, boundary="periodic", unreviewed=()):
         findings.append(finding)
     if TARGETS[name] == "models":
         observations = [*result["observations"], result["candidate"]["observation"]]
-        # A repair cannot clear a discrepancy the original auditor saw.
-        repairs = result.get("blind_repairs", {})
-        observations.extend(repairs.get("original_observations", []))
-        observations.extend(repairs.get("failed_observations", []))
         for row in observations:
             if row["difference"] is not None:
                 findings.append(
@@ -520,13 +517,18 @@ def review_condition(name, subdomain, work, key, seen):
 
 def review_target(name, boundary, work, key, base, seen):
     """Issue or independently replay exactly one registered declaration."""
+    folder = work / name / boundary
+    if any(folder.glob("*-repair-*.json")):
+        require(key is None, "Historical blind corrections are read-only. Do not reissue.")
+        require(not (folder / "report.json").exists(), "Unexpected history beside a report")
+        inspect_repairs(ROOT, name, boundary, work, base)
+        raise ValueError("Historical blind corrections cannot issue or approve a new report")
     published = published_pilot(name, boundary, work)
     if published is not None:
         return replay_archived(name, boundary, work, key, base, seen, published)
     rules = policy(name, boundary)
     entry = declaration(mapping(name), boundary)
     identity = {"target": name, "boundary": boundary, "declaration": entry}
-    folder = work / name / boundary
     kept = units.kept(folder, f"{name}/{boundary}")
     units.replaceable(folder, rules, key, kept)
     preflight(name, boundary)
@@ -536,9 +538,7 @@ def review_target(name, boundary, work, key, base, seen):
         folder.mkdir(parents=True, exist_ok=True)
     analytic = TARGETS[name] == "models" and separation.enabled(name)
     driver = ModelPilot if TARGETS[name] == "models" else Pilot
-    if analytic:
-        driver = NumericalPilot
-    pilot = driver(folder, key, issue_command(name, boundary, work))
+    pilot = (NumericalPilot if analytic else driver)(folder, key, issue_command(name, boundary, work))
     print(f"Checking {name}/{boundary} ({entry})", flush=True)
     blocks, frozen = pilot.prepare(name, boundary)
     prompt = reference_prompt(name, blocks, boundary)
@@ -552,8 +552,6 @@ def review_target(name, boundary, work, key, base, seen):
         reference.check_matrix_prefix(name, boundary, answer)
     result = pilot.run_target(name, signed, blocks, frozen, boundary)
     stages = ["reference", name + "-upstream", name + "-audit"]
-    if analytic:
-        stages.extend(pilot.stages)
     if TARGETS[name] == "criteria":
         result["crosswalk"] = review_crosswalk(pilot, blocks, base, name, boundary)
         stages.extend(
@@ -578,6 +576,7 @@ def review_target(name, boundary, work, key, base, seen):
     )
     seen.update(pilot.sessions.values())
     require(policy(name, boundary) == rules, "Review rules changed during run")
+    require(not any(folder.glob("*-repair-*.json")), "Unexpected blind correction during review")
     report = pilot.report(
         {
             "format": FORMAT,
@@ -613,6 +612,11 @@ def awaiting(args):
     """The folder, identity and binding of the report that a domain reviewer is to sign."""
     condition = getattr(args, "condition", None)
     selection = f"conditions/{condition}" if condition else args.boundary
+    if not condition:
+        require(
+            not any((args.work / args.target / selection).glob("*-repair-*.json")),
+            "Unexpected history beside a report",
+        )
     published = published_pilot(args.target, selection, args.work)
     if published is not None and not predates_subdomain_reviews(published):
         identity, bound = replay_pilot(

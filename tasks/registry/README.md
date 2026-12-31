@@ -2,17 +2,17 @@
 
 English | [中文](README.zh.md)
 
-An expected result picks a model, a boundary, a nonempty subdomain of the model and a criterion. It states that the criterion condition holds on the whole subdomain, fails on the whole subdomain, or that the criterion applies nowhere on it, and it cites evidence. You submit one `[[task]]` entry in `tasks/registry/<model>.toml`. The file has the name of the specification file of the model, so the entries of `catalog/models/xxz.md` go in `tasks/registry/xxz.toml`. Create the file if the model has none yet. You do not need a proof to register, and a conjecture can be registered too.
+Use one `[[task]]` to state **what you expect a criterion to say about a model on one boundary and a nonempty subdomain, and why**. You can register a published theorem or a conjecture before proving it. See [expected results](../../STATUS.md#expected-results) for proof progress. If there is no direct entry, check [conclusions carried by relations](../../STATUS.md#conclusions-carried-by-relations) before registering a new one.
 
-You can also fill in the “Submit an expected result” form under **Issues → New issue** on GitHub, and a maintainer or a volunteer will turn it into a `[[task]]`. A specialization between models is not a `[[task]]`. Register it in the same file as a `[[specialization]]`, see [Submit a specialization between models](specializations.md). A subdomain that lies inside another subdomain of the same model is registered in the same way, and a result on the larger subdomain is then carried to the smaller one. An implication or exclusion between criteria goes to the [knowledge base](../../catalog/knowledge/README.md). A missing entry only means that no result is expected yet.
+You can also use the [expected result form](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=expectation.yml). To reuse a result on another subdomain or criterion, see [model specializations](specializations.md) or [criterion relations](../../catalog/knowledge/README.md#relations-between-criteria).
 
 ## Register in three steps
 
-1. Add a `[[task]]` at the end of the registry file of the model, following the example below. The IDs of models and criteria are listed in the [model overview](../../catalog/models/INDEX.md) and the [criterion overview](../../catalog/criteria/INDEX.md). The IDs of subdomains and boundaries are in the subdomain table and the settings table of the model specification.
-2. Run `python3 tasks/prepare.py`. It checks the entry, updates the generated Lean propositions and the bilingual fingerprints, and checks that the status pages can be generated.
-3. Commit the registry file together with the files that the command changed.
+1. Look up IDs in the [model overview](../../catalog/models/INDEX.md) and [criterion overview](../../catalog/criteria/INDEX.md). Get the boundary and subdomain IDs from the model specification.
+2. Append an entry to `tasks/registry/<model>.toml`, using the specification’s filename stem. Create the file if needed. Choose the [expectation](#choose-the-expectation) and [evidence](#choose-the-kind-of-evidence). Start with a [draft](#drafts-and-final-entries) if information is missing.
+3. Compare any paired text, run the [registration checks](#before-you-submit) and include the updated files.
 
-The [XXZ registry](xxz.toml) already contains this entry. Inspect its proposition and proof with the command below. For a new entry, use the IDs and evidence for your own result. Adding the same combination twice fails the duplicate check.
+This example comes from the [XXZ registry](xxz.toml). Inspect its proposition and proof with the command below. Substitute your own IDs and evidence to avoid registering it twice.
 
 ```toml
 [[task]]
@@ -90,13 +90,11 @@ A field that is not in the two tables below is reported as an error.
 
 ### Text in both languages
 
-A final entry carries its text in English and in Chinese. English goes in `summary`, `domain` and `locator`, and Chinese goes in `summary_zh`, `domain_zh` and `locator_zh`. The following are shared by both languages and written only in the field without a suffix.
+A draft can start in either language. Complete the [bilingual fields](../../docs/i18n/README.md#expected-result-fields) before finalizing. Use only the unsuffixed field for these shared values.
 
 - A subdomain definition that consists of formulas only.
 - A numbered locator such as `§ III` or `Eq. (162)`.
 - Any other source marker that needs no translation, such as an author name. In that case also write `locator_shared = true`.
-
-When you add or change a field in one language, update the other language in the same PR and follow the [glossary](../../docs/i18n/glossary.md). CI checks only that the two versions pair up and does not translate. If you can write only one language, mark the entry as a draft and write that language only. The status page lists the missing language among the items the draft still lacks, and the entry becomes final after you or someone else supplies it. You can also fill in the Issue form. [Bilingual documentation policy](../../docs/i18n/README.md#expected-result-fields)
 
 ## Drafts and final entries
 
@@ -160,22 +158,18 @@ python3 tasks/explain.py XXZ_ReshetikhinCondition_periodic_staggeredField --json
 python3 tasks/prepare.py
 ```
 
-The command first checks every entry. If something is wrong, it lists the problems entry by entry, each with the line in the registry file, and stops. Once the registry is sound, it updates the generated Lean propositions and the bilingual fingerprints of the registry text, builds both status pages without writing them, and then compares the entries with the model specifications and the scopes of the criteria. Its messages are in Chinese.
+Run the command above from the repository root after changing an expected result, specialization or criterion relation. It reports registration errors by entry and line. Once registrations pass, it updates the files below and checks bilingual pairs, page generation, models, criteria and references. Use `--check` for a read-only run.
 
-| Output | Meaning |
+| Output | Who acts |
 | --- | --- |
-| `生成命题：已更新` | A new proposition was written under `Lean4QIntegrability/Tasks/`, and `lake build` compiles every file in that directory. CI compiles it for you. If Lean is installed, you can run `lake build --wfail` first, see [local setup](../../docs/local_setup.md) |
-| `双语指纹：已记录` | The English and Chinese versions of the listed fields are now recorded as compared. Make sure that you did compare them one by one |
-| `状态页：生成无误` | Both status pages can be generated. The listed pages are updated by CI after the merge, so do not commit them |
-| `建议：` | A suggestion that fails nothing. A summary above the length limit gets one, with its length and the limit |
-| `全部通过，可以提交` | Commit the registry, the fingerprints under `tasks/registry/i18n/` and the Lean files that the generator updated together |
-| `关系签批：` | A definition or a hypothesis predicate used by the proposition of a registered relation still waits for a maintainer’s approval. Until it has one, the `relations` job in CI lists it as waiting and the PR cannot merge. That is not an error in the registration, and contributors do not run the approval command. The run then ends with `登记无误，可以提交`, and you commit the same files as in the row above |
+| `生成命题：已更新` | Review and include changes under `Lean4QIntegrability/Tasks/`. CI compiles them. You can also [build locally](../../docs/local_setup.md#set-up-and-build). |
+| `双语指纹：已记录` | Confirm you compared the listed texts and include the records under `tasks/registry/i18n/`. |
+| `状态页：生成无误` | CI updates the listed pages after the merge. |
+| `建议：` | Consider the suggestion, such as shortening a summary. |
+| `关系签批：` | List [pending signatures](../../docs/pull_requests.md#checks-that-need-a-signature) in the PR. A maintainer signs. |
+| `验证收据：` | Check proof registrations, [supply or renew verification records](../../Lean4QIntegrability/Results/README.md#checks-before-submitting) and run `python3 tasks/check_core.py --check-receipt-metadata`. |
 
-`python3 tasks/prepare.py --check` only checks and writes no file. `python3 tasks/generate.py --list` lists the generated propositions.
-
-An exit code of 0 from `prepare.py` or `prepare.py --check` means the registration checks passed. If the output includes “登记无误。提交前请先核对验证收据。”, follow [the proof submission checks](../../Lean4QIntegrability/Results/README.md#checks-before-submitting) to check the proof registration and supply or renew verification records. Then run `python3 tasks/check_core.py --check-receipt-metadata`. The contributor supplies these records independently of maintainer signatures.
-
-For criteria split by target, import only the statement modules the proof uses. Both `prepare.py` and the CI receipt metadata check reject aggregate imports in `Lean4QIntegrability/Results/` and suggest the individual modules. Existing aggregate modules remain available to other callers.
+Exit code 0 means the registration checks passed. Read the final approval and verification messages as well. If an aggregate import fails the check, follow the [proof import rules](../../Lean4QIntegrability/Results/README.md#how-to-submit) and switch to the suggested individual modules.
 
 ### Resolving conflicts in generated statements
 
@@ -189,7 +183,14 @@ This replaces the entire contents of the affected generated files, including edi
 
 ### Estimating replay work
 
-Run `python3 tasks/check_core.py --plan-receipts --base origin/main` for a preview without Lean. The CI summary counts selected proofs once each as direct, derived or otherwise generated. Trigger counts can overlap. A target counts as reached only through shared modules if every changed module that reached it reached at least two proofs and there was no other trigger. Full replays have no per-target trigger breakdown. Selected counts include deferred draft targets. The separate replay time measures elapsed time across parallel workers and excludes the build. For a sharded run, the CI summary shows the longest replay time among the shards. The JSON report also lists each shard’s replay time in `shard_replay_seconds`.
+Run `python3 tasks/check_core.py --plan-receipts --base origin/main` for a preview without Lean.
+
+<details>
+<summary>How to read CI replay statistics</summary>
+
+The CI summary counts selected proofs once each as direct, derived or otherwise generated. Trigger counts can overlap. A target counts as reached only through shared modules if every changed module that reached it reached at least two proofs and there was no other trigger. Full replays have no per-target trigger breakdown. Selected counts include deferred draft targets. The separate replay time measures elapsed time across parallel workers and excludes the build. For a sharded run, the CI summary shows the longest replay time among the shards. The JSON report also lists each shard’s replay time in `shard_replay_seconds`.
+
+</details>
 
 ## Error messages
 
@@ -210,6 +211,6 @@ A message about an entry begins with the registry file and the line. When a fiel
 
 ## After the merge
 
-After a final expected result is merged, nobody assembles its proposition by hand. Models and criteria are formalized one boundary at a time. Once the subdomain is registered under `[conditions]` in the TOML of the model, and the TOML files of both the model and the criterion register the boundary of this result under `[boundaries]`, the generator writes the Lean proposition, named `Tasks.<Model>.<Criterion>.<boundary>.<condition>`. A subdomain registered on two boundaries gives two propositions. Until then the result is shown as waiting on the [status page](../../STATUS.md), which names what is missing. [Formalize a model in Lean](../../Lean4QIntegrability/Models/README.md) · [Formalize a criterion in Lean](../../Lean4QIntegrability/Criteria/README.md)
+For a final entry, the generator writes `Tasks.<Model>.<Criterion>.<boundary>.<condition>` once the model registers the subdomain in `[conditions]` and both mappings list the boundary in `[boundaries]`. Each boundary gets its own proposition. The [status page](../../STATUS.md#expected-results) lists missing declarations.
 
-The proposition of a `holds` or a `fails` has three obligations: the subdomain is nonempty, every parameter is in the scope of the criterion, and the condition or its negation is proved at each parameter. The proposition of a `not_applicable` has two obligations: the subdomain is nonempty, and at each parameter the model is outside the scope. A registered result can be reused as a proved conclusion only after its Lean proof passes verification. If you find during a proof that the applicability of the criterion disagrees with the entry, follow the steps in [Submit a proof](../../Lean4QIntegrability/Results/README.md) and report it before you change the entry.
+Reuse a result as proved only after its proof passes verification. See [proof obligations and discrepancies](../../Lean4QIntegrability/Results/README.md#what-to-prove).

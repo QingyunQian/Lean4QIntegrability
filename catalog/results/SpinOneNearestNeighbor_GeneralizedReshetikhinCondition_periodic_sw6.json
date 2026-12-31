@@ -1,0 +1,45 @@
+{
+  "target": "SpinOneNearestNeighbor_GeneralizedReshetikhinCondition_periodic_sw6",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "720c3091baa46c49c4903ce77b735f94fb3e7071c0bc724228b0761337e51d30",
+  "proof_sha256": "ef4f102b220eb1f2acbb4c23f78c48a6a2215e5beea76a1ced2429ebb5eb1ec3",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2515.35,
+  "boundary": "periodic",
+  "condition": "sw6",
+  "criterion": "GeneralizedReshetikhinCondition",
+  "expectation": "fails",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodic.sw6",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.Relations.GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity.Basic",
+    "Lean4QIntegrability.Results.Relations.GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity.Basic",
+    "Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityExcludesThreeLocalConservedQuantity.Basic",
+    "Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityScopeLEThreeLocalConservedQuantity.Basic",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.SWPatterns"
+  ],
+  "proof": "let result := (let result := (Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.periodicSW6); Claim.excludeOn result (Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityExcludesThreeLocalConservedQuantity.periodic) (fun _ _ => trivial) (fun \u03b8 h => (Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityScopeLEThreeLocalConservedQuantity.periodic) _ ((fun _ _ => trivial) \u03b8 h) (result.applicable \u03b8 h))); FailsClaim.of_implies result (Lean4QIntegrability.Results.Relations.GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity.periodic) (fun _ _ => trivial) (fun \u03b8 h => (Lean4QIntegrability.Results.Relations.GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity.periodic).2 _ ((fun _ _ => trivial) \u03b8 h) (result.applicable \u03b8 h))",
+  "derived": {
+    "dependencies": [
+      "SpinOneNearestNeighbor_ThreeLocalConservedQuantity_periodic_sw6",
+      "GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity_periodic",
+      "GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity_periodic"
+    ],
+    "from": "SpinOneNearestNeighbor_ThreeLocalConservedQuantity_periodic_sw6",
+    "relation": "GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity_periodic"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

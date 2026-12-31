@@ -1,0 +1,43 @@
+{
+  "target": "SpinOneNearestNeighbor_ThreeLocalConservedQuantity_periodic_sw2",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "3ab45e29a573f6cd21092d7d56181a0746a46eb29d95775223b3040066e09b7d",
+  "proof_sha256": "da3be97c4ed1f631fbc542ac666205dfb877d0dc843d0a453e31ff0f5300cf71",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 3934.31,
+  "boundary": "periodic",
+  "condition": "sw2",
+  "criterion": "ThreeLocalConservedQuantity",
+  "expectation": "fails",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.ThreeLocalConservedQuantity",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.ThreeLocalConservedQuantity.periodic.sw2",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityExcludesThreeLocalConservedQuantity.Basic",
+    "Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityScopeLEThreeLocalConservedQuantity.Basic",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.SWPatterns"
+  ],
+  "proof": "let result := (Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.periodicSW2); Claim.excludeOn result (Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityExcludesThreeLocalConservedQuantity.periodic) (fun _ _ => trivial) (fun \u03b8 h => (Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityScopeLEThreeLocalConservedQuantity.periodic) _ ((fun _ _ => trivial) \u03b8 h) (result.applicable \u03b8 h))",
+  "derived": {
+    "dependencies": [
+      "SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_sw2",
+      "HokkyoNonintegrabilityExcludesThreeLocalConservedQuantity_periodic",
+      "HokkyoNonintegrabilityScopeLEThreeLocalConservedQuantity_periodic"
+    ],
+    "from": "SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_sw2",
+    "relation": "HokkyoNonintegrabilityExcludesThreeLocalConservedQuantity_periodic"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_HokkyoNonintegrability_periodic_sw4",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "2c9966aafb350ab15eb1883ea183b751f2a0b552380991fc93891db8f783c6bc",
+  "proof_sha256": "cbb0c68f27e228fd4f5c39d8dc0191ec950dbf84c853f08832ab79e87dbb89aa",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2770.04,
+  "boundary": "periodic",
+  "condition": "sw4",
+  "criterion": "HokkyoNonintegrability",
+  "expectation": "holds",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability",
+  "scientific_status": "literature_to_adapt",
+  "statement": "Tasks.SpinOneNearestNeighbor.HokkyoNonintegrability.periodic.sw4",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.SWPatterns",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.HokkyoNonintegrability.periodicSW4",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

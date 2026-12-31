@@ -8,9 +8,9 @@ parameter subdomain follows the approval, with the answers written below. A mode
 without receipts in the repository leaves nothing to replay. The rehearsal then fails
 and names the receipts it lacks, so that it never passes without having run.
 
-With `--base`, the rehearsal runs only when a shared review tool changed since that
-commit. The Lean replay plan uses the same list. See `tool_changes` for how it
-separates shared tools from a submission and `unread` for unrelated tasks.
+With `--base`, rehearse changes to the toolchain or shared issuance tools. The
+replay planner also uses this classification, but replay and issuance have
+separate entry points.
 """
 
 import argparse
@@ -20,34 +20,12 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from pathlib import Path, PurePosixPath
+from pathlib import Path
+
+import lean_review_inputs as inputs
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET, BOUNDARY = "xxz", "periodic"
-# Where the review targets live. A directory below it that holds `target.py` belongs
-# to one entry, except a `boundaries/` directory within it, see `lean_review.registry`.
-TARGETS = "tasks/lean_review/targets"
-# Where the tasks are registered. A registration is data that no review reads.
-REGISTRY = PurePosixPath("tasks/registry")
-# Independent commands and their inputs. Keep exact paths: new tools, shared
-# dependencies and review prompts must still trigger both replay and rehearsal.
-OTHER_TASKS = {
-    "tasks/review_admission.py",
-    "tasks/check_pr.py",
-    "tasks/merge_gate.py",
-    "tasks/merge_status.py",
-    "tasks/lean_build_scope.py",
-    "tasks/check_knowledge.py",
-    "tasks/check_references.py",
-    "tasks/check_relations.py",
-    "tasks/core/Interface.lean",
-    "tasks/benchmark_boundaries.py",
-    "tasks/prepare.py",
-    "tasks/relation_baseline.py",
-    "tasks/results_site.py",
-    "tasks/status_templates/site.html",
-    "tasks/status_templates/site.toml",
-}
 KEYS = {
     "runner": ("MODEL_REVIEW_PUBLIC_KEY", "LEAN_REVIEW_PUBLIC_KEY"),
     "person": ("MODEL_HUMAN_PUBLIC_KEY", "LEAN_HUMAN_PUBLIC_KEY"),
@@ -306,6 +284,15 @@ class Rehearsal:
         self.lean("replay", contains=f"human_approved, report SHA-256 {sha}")
 
     def rehearse(self):
+        from lean_review.blind_metrics import Observation
+        from model_review import runner
+
+        # Exercise the real Docker limits even though XXZ is an ordinary model.
+        probe = "import resource; print(list(resource.getrlimit(resource.RLIMIT_CPU)))"
+        numerical = runner.NumericalProgram(probe, Observation)
+        if runner.execute(numerical, {}) != [30, 40] or runner.execute(probe, {}) != [8, 10]:
+            raise ValueError("Unexpected CPU limits inside the review container")
+        self.log("Verified CPU limits in Docker for numerical and ordinary reviews")
         model, lean, subdomain, check = self.recorded()
         self.prepare()
         self.withdraw()
@@ -314,69 +301,6 @@ class Rehearsal:
         self.model_review(model)
         self.subdomain_review(self.lean_review(lean), subdomain, check)
         self.log(f"Rehearsal of {TARGET}/{BOUNDARY} passed")
-
-
-def git(*args):
-    return subprocess.run(
-        ["git", *args], cwd=ROOT, text=True, capture_output=True, check=True
-    ).stdout
-
-
-def entry_folders(commit):
-    """The own directory of every review target at a commit."""
-    found = set()
-    for line in git("ls-tree", "-r", "--name-only", commit, "--", TARGETS).splitlines():
-        path = PurePosixPath(line)
-        if path.name == "target.py" and "boundaries" not in path.parts:
-            found.add(path.parent)
-    return found
-
-
-def unread(path):
-    """Whether no review command runs or reads this file under `tasks/`.
-
-    The unit tests, the guides with the records of their translations, and the task
-    registry, whose rows a submission adds as it adds the directory of its entry.
-    The Core architecture review runs separately and supplies no Lean review input.
-    """
-    return (
-        path.as_posix() in OTHER_TASKS
-        or PurePosixPath("tasks/admission_review") in path.parents
-        or (
-            len(path.parts) == 2
-            and path.name.startswith("test_")
-            and path.suffix in (".py", ".js")
-        )
-        # review_lean.policy binds every other Markdown file beside the Lean prompts.
-        or path.name == "README.md"
-        or (
-            path.name == "README.zh.md"
-            and path.parent != PurePosixPath("tasks/lean_review")
-        )
-        or path.name.endswith(".i18n.toml")
-        or REGISTRY in path.parents
-        or path == PurePosixPath("tasks/review_core.py")
-        or PurePosixPath("tasks/core_review") in path.parents
-    )
-
-
-def tool_changes(base):
-    """The review tools that changed since `base`.
-
-    A tool is a file under `tasks/` that belongs to no single entry and that a review
-    command can run or read. A file belongs to an entry when it lies in the own
-    directory of a review target, at `base` or now, so that adding, changing or
-    withdrawing an entry is no change of a tool. The directory of a family, such as
-    the hooks that its chains share, is.
-    """
-    own = entry_folders(base) | entry_folders("HEAD")
-    changed = git("diff", "--name-only", "--no-renames", base, "HEAD", "--", "tasks")
-    return [
-        line
-        for line in changed.splitlines()
-        if not own.intersection(PurePosixPath(line).parents)
-        and not unread(PurePosixPath(line))
-    ]
 
 
 def missing_receipts():
@@ -394,11 +318,12 @@ def main():
     parser.add_argument("--verbose", action="store_true", help="Show every output")
     parser.add_argument("--keep", action="store_true", help="Keep the copy")
     parser.add_argument(
-        "--base", help="Rehearse only if a review tool changed since this commit"
+        "--base", help="Rehearse changes to shared issuance tools or the build since this commit"
     )
     args = parser.parse_args()
     if args.base:
-        changed = tool_changes(args.base)
+        paths = inputs.changes(args.base)
+        changed = inputs.rehearsal_inputs(inputs.tool_changes(args.base, paths), paths)
         if not changed:
             print(f"No review tool changed since {args.base}, rehearsal skipped")
             return 0

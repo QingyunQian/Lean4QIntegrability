@@ -17,6 +17,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+import lean_review_inputs as inputs
 import lean_review_versions
 import replay_changed_reviews
 import test_lean_review_approvals as approvals
@@ -141,6 +142,28 @@ class ReachTests(unittest.TestCase):
         # The hooks of a family are a tool, as the rehearsal counts them.
         hooks = "tasks/lean_review/targets/spin_half/hooks.py"
         self.assertEqual(self.reached(hooks, tools=[hooks]), EVERY)
+
+    def test_independent_changes_do_not_mask_a_review_input(self):
+        # Changes in #437, #458 and the site assets of #472. The real
+        # status.py body comparison is exercised in the Git fixture.
+        paths = [
+            ".github/workflows/pr.yml", "tasks/check_pr.py", "tasks/preflight.py",
+            "tasks/merge_status.py", "tasks/status_templates/status.md",
+            "tasks/status_templates/site.css", "tasks/status_templates/participate.js",
+            "tasks/results_site.py", "tasks/test_site_pages.js", "tasks/explain.py",
+            "tasks/check_core.py", "docs/pull_requests.md", "CONTRIBUTING.md",
+        ]
+
+        def measure(extra):
+            changed = dict.fromkeys([*paths, *extra], "M")
+            with patch.object(inputs, "entry_folders", return_value=set()):
+                return scope(changed, tools=inputs.tool_changes("base", changed))
+
+        self.assertFalse(measure([]).needed)
+        report = REPORTS + "/demo_chain/periodic/report.json"
+        self.assertEqual(measure([report]).selected, [PERIODIC])
+        self.assertTrue(measure([report, "tasks/lean_review/audit.md"]).everything)
+        self.assertTrue(measure([".github/workflows/pr.yml.backup"]).everything)
 
     def test_the_files_of_an_entry_reach_its_reviews(self):
         for path in (
@@ -900,17 +923,61 @@ class CommandTests(unittest.TestCase):
             self.assertEqual(status, 0)
             return output.read_text(), printed
 
+    def assert_plan(self, planned, tests, replay, rehearsal):
+        written, printed = self.plan(planned)
+        self.assertEqual(
+            written.splitlines(),
+            [
+                "lean=true",
+                f"lean_review={str(tests or replay or rehearsal).lower()}",
+                f"lean_review_tests={str(tests).lower()}",
+                f"lean_review_replay={str(replay).lower()}",
+                f"lean_review_rehearsal={str(rehearsal).lower()}",
+            ],
+        )
+        return printed
+
     def test_a_plan_says_whether_the_job_is_needed(self):
-        written, printed = self.plan((scope({"README.md": "M"}), None))
-        self.assertEqual(written, "lean=true\nlean_review=false\n")
+        printed = self.assert_plan((scope({"README.md": "M"}), None), False, False, False)
         self.assertIn("Nothing that the lean-review job reads changed", printed)
-        written, printed = self.plan((scope({"catalog/models/demo_chain.md": "M"}), None))
-        self.assertEqual(written, "lean=true\nlean_review=true\n")
+        page = scope({"catalog/models/demo_chain.md": "M"})
+        printed = self.assert_plan((page, None), False, True, False)
         self.assertIn("demo_chain/periodic: replayed", printed)
 
+    def test_steps_are_independent_and_additive(self):
+        test = "tasks/test_lean_review_changes.py"
+        report = REPORTS + "/demo_chain/periodic/report.json"
+        upstream = "catalog/reviews/demo_chain.json"
+        exercise = "tasks/rehearse_submission.py"
+        planner = "tasks/replay_changed_reviews.py"
+        cases = [
+            ([test], (True, False, False)),
+            ([upstream], (False, True, False)),
+            ([report], (True, True, False)),  # Tests read the signed ledger.
+            ([test, upstream], (True, True, False)),
+            ([exercise], (True, False, True)),
+            ([planner], (True, True, False)),
+            ([exercise, planner], (True, True, True)),
+            ([exercise, report], (True, True, True)),
+            ([".github/workflows/status.yml"], (True, True, False)),
+            ([".github/workflows/unknown.yml"], (True, True, False)),
+            ([".github/workflows/pr.yml"], (False, False, False)),
+            (["tasks/lean_review_inputs.py"], (True, True, True)),
+            (["tasks/lean_review/audit.md"], (True, True, True)),
+            (["tasks/new_tool.py"], (True, True, True)),
+            (["tasks/trusted_keys.toml"], (True, True, True)),
+            *[([path], (True, True, True)) for path in inputs.BUILD],
+        ]
+        for paths, expected in cases:
+            with self.subTest(paths=paths), patch.object(inputs, "entry_folders", return_value=set()):
+                changed = dict.fromkeys(paths, "M")
+                found = scope(changed, tools=inputs.tool_changes("base", changed))
+                self.assert_plan((found, None), *expected)
+                if report in paths:
+                    self.assertEqual(found.selected, [PERIODIC])
+
     def test_a_change_that_cannot_be_measured_replays_every_review(self):
-        written, printed = self.plan((None, "ValueError: no review target"))
-        self.assertEqual(written, "lean=true\nlean_review=true\n")
+        printed = self.assert_plan((None, "ValueError: no review target"), True, True, True)
         self.assertIn("could not be measured", printed)
         with (
             patch.object(replay_changed_reviews, "plan", lambda base: (None, "KeyError: x")),

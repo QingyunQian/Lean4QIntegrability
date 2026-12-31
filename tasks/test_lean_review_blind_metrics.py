@@ -10,6 +10,37 @@ from model_review import runner
 
 
 class MetricsTests(TestCase):
+    def test_only_host_wrapped_numerical_sources_receive_more_cpu_and_wall_time(self):
+        source = runner.NumericalProgram("program", metrics.Observation)
+        plain = json.loads(json.dumps(source))
+        self.assertEqual(plain, "program")
+        for code, cpu, wall in ((source, "30:40", 90), (plain, "8:10", 45)):
+            with (
+                patch.object(metrics, "sample"),
+                patch.object(metrics, "inspect_exit"),
+                patch.object(metrics, "docker") as clean,
+                patch.object(
+                    subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "{}", "")
+                ) as run,
+            ):
+                runner.execute(code, {"cpu": "30:40", "numerical": True})
+            cmd = run.call_args.args[0]
+            self.assertIn("cpu=" + cpu, cmd)
+            self.assertEqual(run.call_args.kwargs["timeout"], wall)
+            self.assertEqual(clean.call_count, int(code is source))
+            for flag in (
+                "--cpus=1",
+                "--memory=192m",
+                "--network=none",
+                "--read-only",
+                "--cap-drop=ALL",
+                "--security-opt=no-new-privileges",
+                "--pids-limit=24",
+                "--user=65534:65534",
+                runner.IMAGE,
+            ):
+                self.assertIn(flag, cmd)
+
     def test_platform_from_container_and_exit_status_is_not_a_diagnosis(self):
         for oom, exit_code, expected in (
             (True, 137, "docker-oom"),

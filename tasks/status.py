@@ -74,7 +74,6 @@ from expected_results import (
     load,
     load_specializations,
 )
-from explain import Survey
 from generate import statement as statement_name
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -670,6 +669,10 @@ def derived_state(t, tasks, models, criteria, proof_of, index):
 
 def path_rows(t, index):
     """One diagnostic per proof route, independent of registration and progress."""
+    # Reviewers import catalog parsers from this module. Keep the proof receipt
+    # tools (explain and check_core) local to the status page that needs them.
+    from explain import Survey
+
     labels = {
         "pending": t("Pending", "待核对"),
         "ready": t("Proof terms available", "证明项齐全"),
@@ -1197,12 +1200,14 @@ def render(state, language="zh"):
         }[c["stage"]]
         return f"{link(label, path)} `{c['target']}`"
 
-    def evidence(c):
-        kind = c["scientific_status"]
-        label = t(
+    def evidence_label(kind):
+        return t(
             EVIDENCE_EN.get(kind, "Unknown evidence"),
             EVIDENCE.get(kind, ("依据类型未知",))[0],
         )
+
+    def evidence(c):
+        label = evidence_label(c["scientific_status"])
         if c["reference_label"]:
             cited = c["reference_label"] + (t(", ", "，") + c["locator"] if c["locator"] else "")
             label += colon + link(cited, c["reference_url"])
@@ -1343,11 +1348,24 @@ def render(state, language="zh"):
         for r in relations
         if r["stage"] == "waiting"
     )
-    blocks["statements"] = bullets(
-        f"`{c['target']}`" + colon + link(c["statement"], c["statement_file"])
-        for c in (*claims, *relations, *corollaries)
-        if c["stage"] == "stated"
-    )
+    # Only directly registered results have a scientific_status.
+    pending = {}
+    for label, rows in (
+        (None, claims),
+        (t("Relations", "关系"), relations),
+        (t("Whole subdomains", "覆盖整个参数空间的子域"), state["wholes"]),
+        (t("Corollaries", "由关系推出的命题"), corollaries),
+    ):
+        for row in rows:
+            if row["stage"] == "stated":
+                group = label or evidence_label(row["scientific_status"])
+                pending.setdefault(group, []).append(
+                    f"`{row['target']}`" + colon + link(row["statement"], row["statement_file"])
+                )
+    blocks["statements"] = "\n\n".join(
+        f"<details>\n<summary>{group} ({len(items)})</summary>\n\n{bullets(items)}\n\n</details>"
+        for group, items in pending.items()
+    ) or empty
     blocks["proofs"] = bullets(
         f"`{x['target']}`"
         + t(": run ", "：运行 ")
@@ -1835,7 +1853,7 @@ def query(state, *, model=None, criterion=None, stage=None, boundary=None, condi
         fields = (
             "id", "title", "spec", "waiting", "target", "stage", "kind", "model", "condition",
             "general_model", "general_condition", "criterion", "criteria", "relation", "boundary",
-            "expectation", "registry", "document", "blockers", "gaps",
+            "expectation", "scientific_status", "registry", "document", "blockers", "gaps",
         )
         result = {k: row[k] for k in fields if k in row and row[k] not in (None, [], "")}
         if isinstance(row.get("domain"), dict):
@@ -1882,7 +1900,11 @@ def main():
         "--stage", choices=(*NEEDS, "formalized", "draft", "waiting", "stated", "proved", "verified")
     )
     filters.add_argument("--boundary", help="Boundary ID of a target")
-    filters.add_argument("--condition", help="Parameter subdomain ID of a target")
+    filters.add_argument(
+        "--condition",
+        help="Parameter subdomain ID. For specializations, --model and --condition "
+        "must match the same end.",
+    )
     args = parser.parse_args()
     selection = {
         k: getattr(args, k)

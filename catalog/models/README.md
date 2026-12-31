@@ -2,13 +2,9 @@
 
 English | [中文](README.zh.md)
 
-For the models already in this catalog, see the [model overview](INDEX.md).
+Submit a Markdown file in `catalog/models/` defining the physical space and Hamiltonian of a model family. No Lean is required. Check the [model overview](INDEX.md), then use the [template](../templates/model.md) and [XXZ example](xxz.md). You can also use the [model form](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=model.yml).
 
-Contribute a Markdown file in `catalog/models/` that specifies the physical space and Hamiltonian of a model family in mathematical notation and prose. A specification is a contribution in its own right and requires no Lean code. You can also use the model submission form under **Issues → New issue** on GitHub. A maintainer or volunteer can prepare the entry from that submission. [Template](../templates/model.md)
-
-You can draft in either language. Format checks and mathematical review use the English specification and English catalog definitions. Before merging, complete the counterpart, update the language switch in each file to point to the other version of this entry, and record the pair following the [bilingual documentation policy](../../docs/i18n/README.md).
-
-Readers should see the Hamiltonian and a table of settings on the first screen. A reader following the instructions literally, including an AI, should be able to choose an allowed size, boundary and set of parameters, then uniquely reconstruct the physical space and the matrix of $H_N$ from the formula and the two catalogs. Review uses this reconstruction criterion.
+**Can a reader reconstruct the model uniquely?** Show the Hamiltonian and settings table first. For any allowed size, boundary and parameters, the formulas and conventions in the two catalogs should uniquely determine the physical space and the matrix of $H_N$.
 
 ## Choose catalog entries
 
@@ -19,7 +15,20 @@ For settings with a fixed set of choices, select an ID from the appropriate cata
 | On-site degrees of freedom | [On-site degrees of freedom](../sites.md) | On-site space and basis order, matrices of standard operators, tensor position of the site operator $A_j$, and basis order for the full chain |
 | Boundary | [Boundary conditions](../boundaries.md) | How to determine the limits of $\sum_j$, count terms on short chains and define a contiguous interval |
 
-The shared boundaries are `periodic` and `openFree`. A model defines any additional boundary in its own “Special boundaries” section. If the required on-site degrees of freedom have no entry, add one in the same PR following the instructions at the top of the catalog.
+Define boundaries outside the shared catalog in the model’s own “Special boundaries” section. If the required on-site degrees of freedom have no entry, add one in the same PR following the instructions at the top of the catalog.
+
+## Designing parameter subdomains
+
+Start with the full parameter space, including any joint constraints. Give it a row with ID `all` so that a result can refer to the whole family. If there is no reason to subdivide it yet, this row suffices.
+
+Explain in the “Motivation” column why each subdomain is worth studying. Identify the symmetry, conserved quantity or interaction that changes at a dividing line, or cite the model or theorem that singles out a special case. Keep regions where integrability is still open. If multiplying the Hamiltonian by a nonzero constant keeps it in the family and preserves the property of interest, prefer to keep the original and rescaled parameters in the same subdomain.
+
+Before the table, say which rows partition the full space, which further partition a parent subdomain and which single out special cases.
+
+- **Partitions.** Every allowed parameter choice must belong to exactly one part of the first partition. Apply the same rule within each parent you subdivide. Check that each part is nonempty and lies in its parent. Account explicitly for vanishing couplings, equality cases and any values excluded by a normalization.
+- **Special cases.** A subdomain motivated by a separate question may overlap several parts. Give its exact condition and explain how it relates to the partition. Neither these special cases nor `all` count as parts when checking coverage and disjointness.
+
+For example, take $H_N=\sum_j(JZ_jZ_{j+1}+gX_j+hZ_j)$ with $(J,g,h)\in\mathbb R^3$. The conditions $g=0$ and $g\ne0$ partition the whole space. Every $Z_j$ is conserved in the first part. In the second, no $Z_j$ is conserved. The special case $h=0$ intersects both parts. It merits its own row because the global spin flip $\prod_j X_j$ commutes with $H_N$ throughout that subdomain.
 
 ## Writing the specification
 
@@ -60,29 +69,24 @@ An expected result uses `condition` to reference a subdomain ID and `boundary` t
 - In “Known symmetries and conserved quantities”, give each operator or transformation, its boundaries and subdomains, its relation to $H_N$ and the justification. State theorem-specific lower bounds on size with the result itself.
 - In “Equivalences and related models”, give the explicit transformation or parameter specialization and where it applies.
 
-These sections record mathematical facts about the model. Use the [expected-result registry](../../tasks/registry/README.md) for a criterion that applies on the whole parameter domain and is expected to hold everywhere or fail everywhere. Omit pairings outside its scope. See [current status](../../STATUS.md) for formalization progress. Put outstanding issues in adapting a literature result to a project criterion in the expected result’s English `summary` or Chinese `summary_zh`. Cite the IDs in the [terminology catalog](../terms.md) for concepts such as a $k$-local conserved quantity.
+Keep these sections about the model itself. Register claims about criteria under [expected results](../../tasks/registry/README.md#choose-the-expectation). Record outstanding questions about the literature in `summary` and `summary_zh`. Cite IDs from the [terminology catalog](../terms.md) for terms such as a $k$-local conserved quantity.
 
-**Sources and rationale.** Give the authors, references and precise formulas or sections. Identify the boundary conditions used in the source and any choices or changes in notation, normalization or sizes. For an original model, credit its proposer and explain the motivation. Cite each work by its key in the [literature library](../references/README.md), written in backticks and followed by the formula or section, as in “`Chiba2024`, Section II, Eq. (1)”. Add a work that is not in the library yet in the same PR. Citing is recommended and not required.
+**Sources and rationale.** Give the authors, references and precise formulas or sections. Identify the boundary conditions used in the source and any choices or changes in notation, normalization or sizes. For an original model, credit its proposer and explain the motivation. See the [citation format](../references/README.md#cite-a-work).
 
 ## Checks before submission
 
-Run the following two commands at the repository root. CI runs the same checks. Leave out `STATUS.md`, `STATUS.zh.md` and this directory's `INDEX.md` and `INDEX.zh.md`, which CI regenerates after the merge.
+Draft in either language. Format checks and mathematical review use the English specification and catalog definitions. [Compare and record the pair](../../docs/i18n/README.md).
 
 ```sh
 python3 tasks/check_models.py
-python3 tasks/status.py
 ```
 
-- For a draft, the checker verifies the filename, top-level heading, model ID and any on-site and boundary IDs already supplied.
-- A model-specific boundary triggers a warning and can still pass. Verify the definition in “Special boundaries”. The check fails for a collision with a shared boundary ID, a base outside the shared catalog, missing fields or a boundary omitted from the settings table.
-- A complete specification also requires four second-level headings with content: “Hamiltonian”, “Parameters and subdomains”, “Test cases” and “Sources and rationale”. Fill in the five settings, cover every boundary with a test, list every subdomain and boundary referenced by a final expected result in its table, and replace all template placeholders.
-- A “Standard forms” section comes after “Test cases” and needs a table with the four columns of the template and every cell filled. Each row names one subdomain of the subdomain table, and every subdomain has exactly one row. A row marked “↳” needs a row without the mark above it, and the Chinese version marks the same rows. A complete specification that defines subdomains and has no such section passes with a warning.
-- On a format error, the log reports the file, line and suggested correction.
+- **Drafts** are checked for filename, top-level heading, model ID and any on-site or boundary IDs supplied.
+- **Complete specifications** need “Hamiltonian”, “Parameters and subdomains”, “Test cases” and “Sources and rationale”, a full settings table and no template placeholders. Cover every boundary with a test. Include all subdomains and boundaries referenced by final registrations in the corresponding tables.
+- **Warnings and errors.** A special boundary triggers a reminder. A shared ID collision, unlisted base, missing definition fields or omission from the settings table fails the check. Omitting “Standard forms” for a model with subdomains gives a warning. If included, its table must meet the requirements above.
 
-New, modified and newly completed specifications must also pass `model-review`. The reviewer runs two blind reconstructions in isolated language-model sessions, recomputes each test row, then compares ordered bases and complete matrices for undisclosed inputs. The receipt records ambiguities, internal consistency and correspondence to the literature. CI verifies signatures, file digests and the decision. Special boundaries, original models, unavailable or discrepant sources, disagreements between reconstructions and disputed ambiguities go to human review. A change to a shared catalog requires human approval and rechecking all complete models. [Running reviews, signing and adjudication](../../tasks/model_review/README.md)
-
-Complete specifications also undergo [admission review](../../tasks/admission_review/README.md). The PR comment displays the signed GPT report. It separates issues to resolve before admission from optional improvements and future research. Expand the evidence to check sources and assumptions. A human reviewer considers it alongside the mathematical review and signs the decision to accept the entry. The `admission-review` check waits for both the report and human approval. Contributors need not run the assessment.
+Complete specifications go through [mathematical and admission review](../../docs/pull_requests.md#checks-that-need-a-signature). A shared catalog change triggers review of all complete models.
 
 ## After the merge
 
-A model ready for formalization appears under “Models ready for formalization” on the [status page](../../STATUS.md), where anyone can claim it. [Submit a Lean model](../../Lean4QIntegrability/Models/README.md) · [Submit an expected result](../../tasks/registry/README.md)
+Check [current status](../../STATUS.md#models) for progress. Once the specification is complete, [formalize the model in Lean](../../Lean4QIntegrability/Models/README.md) or [register an expected result](../../tasks/registry/README.md).
