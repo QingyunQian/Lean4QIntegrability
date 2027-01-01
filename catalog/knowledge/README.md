@@ -29,7 +29,7 @@ key = "exclusion"
 targets = ["Example_periodic"]
 ```
 
-In each language, put one bullet per key under the conclusion heading. Keep all its receipt links on that line.
+In each language, put one bullet per key under the conclusion heading. Keep all its receipt links on that line. Group each Lean source link with the corresponding receipt and use `<br>` between targets. Link to the declaration line (`#L…`) in the current module of the statement or selected proof. A receipt can stand alone, for example when a composed proof has no single declaration.
 
 ```md
 - `exclusion` [`Example_periodic`](../results/Example_periodic.json)

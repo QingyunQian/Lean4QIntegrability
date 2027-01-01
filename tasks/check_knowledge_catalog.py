@@ -6,16 +6,18 @@ import sys
 import tomllib
 from collections import defaultdict
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 import check_i18n
 from catalog_markdown import CODE, RULE, sections, table_cells, visible_lines
-from catalog_paths import mappings
+from catalog_paths import lean_file, mappings
 from expected_results import IDENT
 from proof_evidence import Evidence
 from relation_documents import (
     HISTORICAL, RelationPages, duplicate_definitions, notice, pairing, references,
 )
 from relations import criterion_relations, lean_name, relation_target
+from status import declares
 
 ROOT = Path(__file__).resolve().parents[1]
 TITLES = ("Recorded theorems", "已收录的定理")
@@ -97,8 +99,53 @@ def evidence_problems(evidence, target, relation):
         yield f"{paths}: {reason}"
 
 
-def body_problems(lines, chinese, key, expected, boundaries=None):
+def lean_links(text):
+    for raw in check_i18n.LINK.findall(check_i18n.CODE.sub("", text)):
+        url = urlsplit(raw.strip("<>"))
+        if unquote(url.path).endswith(".lean"):
+            yield url
+
+
+def source_problems(page, text, evidence):
+    """Bind each optional group of source links to its receipt, in either language."""
+    for group in re.split(r"<br\s*/?>", text, flags=re.I):
+        links = list(lean_links(group))
+        if not links:
+            continue
+        receipts = RECEIPT.findall(group)
+        if len(receipts) != 1:
+            yield "expected one receipt per group of Lean links, separated by <br>"
+            continue
+        target = receipts[0][0]
+        row = evidence.index.get(target, evidence.auxiliary.get(target, {}))
+        proof = evidence.choices.get(target, {})
+        # A composed term need not name any single declaration. Its receipt
+        # and the actual premises are checked independently of source links.
+        expected = []
+        for module, name, kinds in (
+            (row.get("module"), row.get("statement"), "abbrev|def"),
+            (proof.get("proof_module"), proof.get("proof"), "theorem|lemma|def|abbrev"),
+        ):
+            if lean_name(module) and isinstance(name, str) and lean_name(name.removeprefix("@")):
+                expected.append((lean_file(evidence.root, module), name.removeprefix("@"), kinds))
+        for link in links:
+            path = (page.parent / unquote(link.path)).resolve()
+            anchor = re.fullmatch(r"L([1-9][0-9]*)", unquote(link.fragment))
+            for source, name, kinds in expected:
+                if path != source or link.scheme or link.netloc or not anchor or not source.is_file():
+                    continue
+                lines = source.read_text().splitlines()
+                line = int(anchor[1])
+                if line <= len(lines) and declares(lines[line - 1], name, kinds=kinds):
+                    expected.remove((source, name, kinds))
+                    break
+            else:
+                yield f"{target}: {link.geturl()} must point to the statement or selected proof declaration"
+
+
+def body_problems(path, chinese, key, *, boundaries=None, expected=None, evidence=None):
     """Only explicit keys and receipt links in the conclusion count as claims."""
+    lines = content(path)
     intro = "\n".join(lines).split("\n## ", 1)[0]
     prefix = "稳定 ID 为" if chinese else "Stable ID:"
     if re.findall(rf"^{prefix} `([^`]+)`", intro, re.M) != [key]:
@@ -127,6 +174,8 @@ def body_problems(lines, chinese, key, expected, boundaries=None):
                         or text.count("../results/") != len(links) or len(set(links)) != len(links)):
                     yield f"{name}: duplicate key or invalid receipt links: {line}"
                 found[name] = {target for target, _ in links}
+                for problem in source_problems(path, text, evidence):
+                    yield f"{name} / {problem}"
             elif "../results/" in line:
                 yield f"unassigned receipt link: {line}"
     for name in sorted(found.keys() | expected.keys()):
@@ -234,7 +283,7 @@ def catalog_problems(root):
             if not path.is_file():
                 yield f"{path.relative_to(root)}: missing page for {key}"
                 continue
-            for problem in body_problems(content(path), chinese, key, None, tasks[base]):
+            for problem in body_problems(path, chinese, key, boundaries=tasks[base]):
                 yield f"{path.relative_to(root)}: {problem}"
 
     for base in sorted(entries(folder)):
@@ -283,7 +332,7 @@ def catalog_problems(root):
             if not path.is_file():
                 yield f"{path.relative_to(root)}: missing page for {key}"
                 continue
-            for problem in body_problems(content(path), chinese, key, listed):
+            for problem in body_problems(path, chinese, key, expected=listed, evidence=evidence):
                 yield f"{path.relative_to(root)}: {problem}"
 
     front = folder / "README.md"

@@ -242,6 +242,91 @@ class CatalogTests(unittest.TestCase):
         self.article(["Lemma"], relation=None, slug="lemma")
         self.assertIn("duplicate article ID Article", self.errors())
 
+    def test_each_lean_link_belongs_to_the_target_beside_it_in_both_languages(self):
+        # The generated module orders the two declarations differently from the proof file.
+        files, _, _ = generate.relations(self.root)
+        [(statement, source)] = files.items()
+        statement.parent.mkdir(parents=True, exist_ok=True)
+        statement.write_text(source)
+        proof = self.root / "Lib/Proofs.lean"
+        proof.parent.mkdir()
+        proof.write_text("public theorem R_periodic : True := trivial\n"
+                         "public theorem R_openFree : True := trivial\n")
+        page = self.folder / "article.md"
+        originals = [p.read_text() for p in catalog.pair(page)]
+
+        def link(file, name, label):
+            lines = file.read_text().splitlines()
+            [number] = [n for n, line in enumerate(lines, 1) if f" {name} :" in line]
+            return f"[{label}](../../{file.relative_to(self.root)}#L{number})"
+
+        def write(*, wrong=None, reverse=False):
+            for zh, path in enumerate(catalog.pair(page)):
+                groups = []
+                for target in (PERIODIC, OPEN):
+                    boundary = target.split("_")[1]
+                    claim = "periodic" if wrong == (target, "statement") else boundary
+                    term = PERIODIC if wrong == (target, "proof") else target
+                    groups.append(" · ".join((
+                        f"`{boundary}`",
+                        link(statement, claim, "命题" if zh else "Proposition"),
+                        link(proof, term, "证明" if zh else "Proof"),
+                        f"[`{target}`](../results/{target}.json)",
+                    )))
+                if reverse:
+                    groups.reverse()
+                line = next(l for l in originals[zh].splitlines() if l.startswith("- `exclusion`"))
+                path.write_text(originals[zh].replace(line, "- `exclusion` <br>" + "<br>".join(groups)))
+            check_i18n.run(self.root, [page], write=True)
+
+        write()
+        self.assertEqual(self.errors(), "")
+        for kind in ("statement", "proof"):
+            with self.subTest(kind=kind):
+                write(wrong=(OPEN, kind))
+                issues = self.errors()
+                for path in catalog.pair(page):
+                    self.assertIn(f"{path.name}: exclusion / {OPEN}", issues)
+                self.assertNotIn("bilingual pair", issues)
+        write(reverse=True)
+        self.assertEqual(self.errors(), "")
+        for path in (statement, proof):
+            path.write_text("-- Moved.\n\n" + path.read_text())
+        self.assertIn(f"exclusion / {PERIODIC}", self.errors())
+        write(reverse=True)
+        self.assertEqual(self.errors(), "")
+
+    def test_lean_locations_follow_the_current_proof_module_and_declaration(self):
+        self.prove("Aux", standalone=True)
+        self.article(["Aux"], slug="aux", key="Auxiliary", relation=None)
+        self.front("article", "aux")
+        page = self.folder / "aux.md"
+        old = self.root / "Lib/Proofs.lean"
+        old.parent.mkdir()
+        old.write_text("public theorem Aux : True := trivial\n")
+        new = old.with_name("New.lean")
+        new.write_text(old.read_text() + "public theorem replacement : True := trivial\n")
+        for path in catalog.pair(page):
+            path.write_text(path.read_text().replace("[`Aux`]", "[Lean](../../Lib/Proofs.lean#L1) [`Aux`]"))
+        check_i18n.run(self.root, [page], write=True)
+        self.assertEqual(self.errors(), "")
+
+        (self.targets / "Aux.toml").write_text(
+            'module = "Lib"\nstatement = "True"\nproof_module = "Lib.New"\nproof = "@replacement"\n'
+        )
+        self.record("Aux", {}, {"proof_module": "Lib.New", "proof": "@replacement"})
+        self.assertEqual(Evidence(self.root).own("Aux").status, "matched")
+        originals = {p: p.read_text() for p in catalog.pair(page)}
+        for link in ("Proofs.lean#L1", "Proofs.lean#L2", "New.lean#L1", "New.lean#L0", "New.lean#L2"):
+            with self.subTest(link=link):
+                for path, text in originals.items():
+                    path.write_text(text.replace("Proofs.lean#L1", link))
+                check_i18n.run(self.root, [page], write=True)
+                if link == "New.lean#L2":
+                    self.assertEqual(self.errors(), "")
+                else:
+                    self.assertIn(f"exclusion / Aux: ../../Lib/{link}", self.errors())
+
     def test_wrong_boundary_changed_proof_bad_metadata_and_restoration(self):
         receipt = self.results / f"{OPEN}.json"
         original = json.loads(receipt.read_text())
