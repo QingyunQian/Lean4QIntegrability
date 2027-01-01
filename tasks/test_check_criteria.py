@@ -224,6 +224,44 @@ class CriterionFormatTests(unittest.TestCase):
         self.assertEqual(path.name, "link.md")
         self.assertIn("没有「## Hypotheses」一节", message)
 
+    def test_mixed_sources_compare_ids_and_domains_and_check_the_actual_document(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            knowledge = root / "catalog/knowledge"
+            registry = root / "tasks/registry/relations"
+            criteria = root / "catalog/criteria"
+            for path in (knowledge, registry, criteria):
+                path.mkdir(parents=True)
+            for name in ("Example", "Other"):
+                (criteria / f"{name.lower()}.md").write_text(SPEC.replace("Example", name))
+
+            def errors():
+                return [msg for _, _, msg in check_catalog(
+                    criteria, ROOT / "catalog/templates/criterion.md",
+                    tasks=registry.parent, knowledge=knowledge
+                )]
+
+            (knowledge / "a.md").write_text(THEOREM)
+            (knowledge / "a.toml").write_text(RELATION)
+            (registry / "b.md").write_text(THEOREM)
+            second = registry / "b.toml"
+            second.write_text(RELATION)
+            self.assertTrue(any("ID `Link` 已用于" in msg for msg in errors()))
+            second.write_text(RELATION.replace("Link", "Another"))
+            self.assertTrue(any("同一条判据关系" in msg for msg in errors()))
+            second.write_text(second.read_text().replace("Example", "Other", 1).replace('to = "Other"', 'to = "Example"'))
+            self.assertTrue(any("对称" in msg for msg in errors()))
+            second.write_text(RELATION.replace("Link", "Another").replace("excludes", "implies"))
+            (registry / "b.md").unlink()
+            (knowledge / "entry.toml").write_text(
+                'id = "Article"\nrelation = "Another"\n[[claim]]\nkey = "q"\ntargets = ["Another_periodic"]\n'
+            )
+            doc = knowledge / "entry.md"
+            doc.write_text(CONDITIONAL)
+            self.assertTrue(any("列有额外前提" in msg for msg in errors()))
+            doc.write_text(THEOREM)
+            self.assertEqual(errors(), [])
+
     def test_a_knowledge_mapping_names_its_document_and_its_criterion(self):
         self.assertEqual(self.knowledge('id = "Link"\nparent = "Example"\n'), [])
         [(name, line, message)] = self.knowledge('id = "Lnk"\n')

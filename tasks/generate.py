@@ -9,7 +9,7 @@ has a Lean predicate. The boundary is part of the name of the proposition.
 
 A registered relation states a proposition of its own under the same rule: a
 `[[specialization]]` of the registry becomes `Model.Specializes`, and a
-`[relation]` table of catalog/knowledge/ states a criterion relation on each
+`[relation]` table in the relation registry states a criterion relation on each
 registered boundary. A conclusion that the relations carry from an expected
 result to another subdomain or criterion without any further obligation is a
 corollary, and it carries on like a registered result. For both, the generator
@@ -595,7 +595,7 @@ def relations(root=None):
         index[target] = {
             key: value
             for key, value in row.items()
-            if key not in ("missing", "registry", "line", "map", "map_lean", "document", "restricted_sizes")
+            if key not in ("missing", "registry", "line", "map", "map_lean", "restricted_sizes")
         }
 
     for entry in specializations:
@@ -680,10 +680,6 @@ def relations(root=None):
                     and isinstance(relation["module"], str)
                     else None
                 ),
-                "document": relation["path"]
-                .with_suffix(".md")
-                .relative_to(root)
-                .as_posix(),
                 "missing": missing,
             }
             # The scope of a criterion can exclude a boundary before the criterion

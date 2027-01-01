@@ -1582,6 +1582,55 @@ class RelationTests(unittest.TestCase):
                         more=UNIVERSAL + '[relation.hypotheses]\n' + row)
             self.assertEqual(generate.relations(), ({}, {}, []))
 
+    def test_document_moves_change_links_but_no_propositions_or_proofs(self):
+        self.relate(extra="true", more=UNIVERSAL.replace('["periodic"]', '["periodic", "openFree"]'))
+        self.cover()
+        self.register(ENTRY)
+        self.prove(cover_periodic="cover")
+        catalog = self.root / "catalog/knowledge"
+        tasks = self.root / "tasks/registry/relations"
+        tasks.mkdir()
+        before = generate.relations()
+        expected = generate.targets()
+        signatures = check_relations.units(before[2], check_relations.interface())
+        for move, destinations in (
+            ("initial", ("catalog/knowledge/link", "catalog/knowledge/link")),
+            ("task", ("tasks/registry/relations/link", "tasks/registry/relations/link")),
+            ("partial", ("catalog/knowledge/r", "tasks/registry/relations/link")),
+            ("complete", ("catalog/knowledge/r", "catalog/knowledge/r")),
+        ):
+            if move == "task":
+                (catalog / "link.toml").rename(tasks / "link.toml")
+            elif move == "partial":
+                (catalog / "r.toml").write_text(
+                    'id = "Article"\nrelation = "link"\n[[claim]]\nkey = "a"\ntargets = ["link_periodic"]\n'
+                )
+            elif move == "complete":
+                (catalog / "cover.toml").rename(tasks / "cover.toml")
+                text = (catalog / "r.toml").read_text()
+                (catalog / "r.toml").write_text(text.replace('"]', '", "link_openFree"]'))
+            for lang, suffix, hyp, conclusion in (
+                ("en", ".md", "Hypotheses", "Conclusion"), ("zh", ".zh.md", "前提", "结论")
+            ):
+                for doc in set(destinations):
+                    (self.root / (doc + suffix)).write_text(
+                        f"# {doc}\n\n## {hyp}\n\n1. {doc} {lang}\n\n## {conclusion}\n\n{lang} {doc}\n"
+                    )
+                state = status.collect(lang)
+                site = results_site.page_data(state, {"C": "integrable", "D": "integrable"}, lang)
+                for boundary, doc in zip(("periodic", "openFree"), destinations):
+                    [row] = [r for r in site["relations"] if r["target"] == f"link_{boundary}"]
+                    self.assertEqual(row["document"], doc + suffix)
+                    self.assertEqual(row["hypotheses"], f"1. {doc} {lang}")
+                    self.assertEqual(row["conclusion"], f"{lang} {doc}")
+                    self.assertIn(f"[`link`]({doc}{suffix})", status.render(state, lang))
+            self.assertEqual(expected, generate.targets())
+            self.assertEqual(before[:2], generate.relations()[:2])
+            self.assertEqual(signatures, check_relations.units(generate.relations()[2], check_relations.interface()))
+        (catalog / "r.toml").unlink()
+        self.assertEqual(expected, generate.targets())
+        self.assertEqual(generate.registered(self.root)[0][0].target, "M_C_periodic_all")
+
     def test_two_domains_and_an_explicit_cover_keep_independent_targets(self):
         self.relate(more=LOCAL)
         self.cover(COVER.split("[relation.domain]")[0] + LOCAL)

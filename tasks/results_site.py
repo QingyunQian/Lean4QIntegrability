@@ -91,7 +91,7 @@ GUIDE = "tasks/registry/README.md"
 
 def localized(path, language):
     """The page in the language of the reader when the repository has one."""
-    if path and language == "zh":
+    if path and language == "zh" and not path.endswith(".zh.md"):
         twin = re.sub(r"\.md$", ".zh.md", path)
         if twin != path and (status.ROOT / twin).is_file():
             return twin

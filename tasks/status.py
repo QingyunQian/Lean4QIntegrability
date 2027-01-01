@@ -749,6 +749,7 @@ def collect(language="zh", *, root=None):
     # Reviewers import the catalog parsers without running proof queries.
     from explain import Survey
     from proof_evidence import Evidence
+    from relation_documents import relation_links
 
     root = ROOT if root is None else root
     t = wording(language)
@@ -1028,6 +1029,10 @@ def collect(language="zh", *, root=None):
         )
     survey = Survey(root, evidence=evidence)
     relations = relation_state(survey.rows, t, proof_of)
+    links = relation_links(root, language)
+    for row in relations:
+        if "relation" in row:
+            row["document"] = links[row["relation"], row["boundary"]]
     derived = derived_state(root, t, registered, models, criteria, proof_of, index)
     # A subdomain registered as the whole parameter space is a proposition of its own.
     wholes = []
@@ -1181,16 +1186,11 @@ def render(state, language="zh"):
         label = parentheses(entry["label"]) if "label" in entry else ""
         return link(entry["title"], entry["spec"]) + label
 
-    def localized(page):
-        """The Chinese version of a knowledge page on the Chinese status page, when there is one."""
-        chinese = Path(page).with_suffix(".zh.md")
-        return chinese.as_posix() if language == "zh" and (ROOT / chinese).is_file() else page
-
     def relation_link(r):
         if r["kind"] == "specialization":
             sides = f"`{r['model']}.{r['condition']}` → `{r['general_model']}.{r['general_condition']}`"
             return link(sides, r["registry"])
-        return link(f"`{r['relation']}`", localized(r["document"]))
+        return link(f"`{r['relation']}`", r["document"])
 
     blocks = {}
     stages = Counter(c["stage"] for c in claims)

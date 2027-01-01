@@ -1,6 +1,6 @@
 """Prepare a registration for submission with one command (Python 3.11+).
 
-It serves a change to tasks/registry/ and a criterion relation in catalog/knowledge/.
+It checks registrations in tasks/registry/ and legacy relations in catalog/knowledge/.
 First every registered expected result and specialization is checked: the shape of
 the entry, then what it refers to in the catalogue.  The run stops there if anything is wrong,
 because everything below is derived from the registry.  Otherwise it brings the
