@@ -22,4 +22,4 @@
 
 ## 来源与依据
 
-[Lean 证明](../../Lean4QIntegrability/Results/Relations/GeneralizedReshetikhinImpliesHierarchyOnPeriodicSpinHalf/Basic.lean)在同一链族上组合上述两条蕴含。[任意维数下的猜想](generalized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.zh.md)采用不同前提，此处未解决该猜想。
+[Lean 证明](../../Lean4QIntegrability/Results/Relations/GeneralizedReshetikhinImpliesHierarchyOnPeriodicSpinHalf/Basic.lean)在同一链族上组合上述两条蕴含。[任意维数下的猜想](../../tasks/registry/relations/generalized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.zh.md)采用不同前提，此处未解决该猜想。

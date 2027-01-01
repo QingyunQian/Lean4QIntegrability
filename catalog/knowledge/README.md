@@ -67,13 +67,3 @@ The cited targets determine the admitted boundaries. Move their text, sources an
 | [Scope of the exact-range-three criterion within the commuting local hierarchy](three_local_conserved_quantity_scope_le_local_conserved_quantity_hierarchy.md) | Wherever `ThreeLocalConservedQuantity` applies on periodic chains, `LocalConservedQuantityHierarchy` applies. |
 
 The criteria labeled “integrable” or “nonintegrable” are listed in the [criterion catalog](../../STATUS.md#criteria), and the theorems in this directory carry no label. Lemmas that can be verified independently are listed under [auxiliary theorems](../../STATUS.md#auxiliary-theorems).
-
-## Open tasks
-
-These periodic relations still lack hypothesis predicates and have no generated Lean propositions. The table states research goals. See [relation progress](../../STATUS.md#relations).
-
-| Task | Assertion to check |
-| --- | --- |
-| [Generalized Reshetikhin condition and the commuting hierarchy](generalized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.md) | Conjecture for periodic chains. Under two-sided injectivity and uniqueness in the full strict two-site space, `GeneralizedReshetikhinCondition` implies `LocalConservedQuantityHierarchy`. |
-| [The parametrized Reshetikhin condition implies a hierarchy of commuting local conserved quantities under injectivity](parametrized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.md) | Assume the strict two-site interaction is injective and $H_1$ is self-adjoint if $1\in S$. For every $n\ge3$ the criterion then gives a local conserved quantity of exact range $n$ at every allowed length $N\ge2n$, with all available orders commuting on each ring. |
-| [The Reshetikhin condition implies a hierarchy of commuting local conserved quantities under injectivity](reshetikhin_condition_implies_local_conserved_quantity_hierarchy.md) | With two-sided injectivity of the strict bond interaction and self-adjoint $H_1$ if $1\in S$, the Reshetikhin condition gives mutually commuting self-adjoint conserved quantities of every exact range $3\le n\le\lfloor N/2\rfloor$ on each allowed ring. |
