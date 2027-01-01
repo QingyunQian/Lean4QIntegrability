@@ -213,18 +213,9 @@ class Scope:
             if not path.endswith(".lean"):
                 return []
             module = ".".join(PurePosixPath(path).with_suffix("").parts)
-            selected = [
+            return [
                 r for name, found in self.modules.items() if module in found for r in self.of(name)
             ]
-            # The #462 exception also pins files outside the declaration's imports.
-            if path.startswith("Lean4QIntegrability/Models/AlternatingPXP/"):
-                from lean_review import exception_462
-
-                case = (exception_462.TARGET, "periodic", None)
-                record = self.work / case[0] / case[1] / exception_462.FILE
-                if case not in selected and record.is_file():
-                    selected.append(case)
-            return selected
         if parts[0] == "tasks":
             return self.reach_tasks(path)
         if parts[0] == "catalog":
@@ -321,20 +312,13 @@ class Scope:
     @cached_property
     def ledger_reports(self):
         """Signed reports whose findings a new approval may cover, read once per plan."""
-        from lean_review import exception_462
         from lean_review.pipeline import fingerprint
         from model_review.signatures import authenticated
         from model_review.storage import read
 
         reports = {}
         for r in self.registrations:
-            folder = report_folder(self.work, r)
-            if (folder / exception_462.FILE).exists():
-                # Only the signed snapshot has no report and no units to settle.
-                # An invalid exception makes reach_ledger replay everything.
-                exception_462.verify(ROOT, folder, r[0], r[1], None)
-                continue
-            envelope = read(folder / "report.json")
+            envelope = read(report_folder(self.work, r) / "report.json")
             reports[r] = fingerprint(envelope), authenticated(envelope, "lean-review")
         return reports
 

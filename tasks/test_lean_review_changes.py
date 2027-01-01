@@ -74,20 +74,6 @@ def scope(changed, tools=(), library=(), *, work=None, registrations=None):
 
 
 class ReachTests(unittest.TestCase):
-    def test_exception_462_pins_even_unimported_model_sources(self):
-        work = Path(self.enterContext(TemporaryDirectory()))
-        path = "Lean4QIntegrability/Models/AlternatingPXP/Extra.lean"
-        reg = ("alternating_pxp", "periodic", None)
-
-        def selected():
-            return scope({path: "A"}, work=work, registrations=[reg]).selected
-
-        self.assertEqual(selected(), [])
-        record = work / "alternating_pxp/periodic/exception-462.json"
-        record.parent.mkdir(parents=True)
-        record.touch()
-        self.assertEqual(selected(), [reg])
-
     def reached(self, path, status="M", **given):
         found = scope({path: status}, **given)
         return EVERY if found.everything else found.selected
@@ -500,90 +486,6 @@ class LedgerTests(approvals.ApprovalFixture):
         save(entry, original)
         (self.folder(approvals.NONZERO) / "human.json").unlink()
         self.assertTrue(change().everything)
-
-
-class Exception462Tests(approvals.ApprovalFixture):
-    """The exceptional boundary has no report even after the PR has merged."""
-
-    registration = ("alternating_pxp", "periodic", None)
-
-    def setUp(self):
-        super().setUp()
-        from lean_review import exception_462 as case
-        from model_review.signatures import sign
-        from model_review.storage import save
-
-        self.work = self.root / REPORTS
-        self.enterContext(patch.object(versions, "ROOT", self.root))
-        self.enterContext(patch.object(replay_changed_reviews, "ROOT", self.root))
-        folder = replay_changed_reviews.report_folder(self.work, self.registration)
-        self.record = folder / case.FILE
-        for path in (
-            "catalog/models/alternating_pxp.toml",
-            "catalog/reviews/alternating_pxp.json",
-            "catalog/reviews/alternating_pxp.human.json",
-        ):
-            save(self.root / path, {"fixture": True})
-        self.stage = folder / "reference.json"
-        save(self.stage, {"payload": {"session": "frozen"}})
-        digest = case.fingerprint(case.snapshot(self.root, folder))
-        self.assertNotEqual(digest, case.REQUEST["snapshot_sha256"])
-        request = dict(case.REQUEST, snapshot_sha256=digest)
-        self.enterContext(patch.object(case, "REQUEST", request))
-        save(self.record, sign(request, self.person, "lean-human"))
-
-    def test_archive_checks_the_signed_snapshot_even_outside_the_pr_selection(self):
-        trusted = {"LEAN_HUMAN_PUBLIC_KEY": self.person.with_suffix(".pub").read_text()}
-        for event in ("push", "schedule", "workflow_dispatch", "pull_request"):
-            with (
-                self.subTest(event=event),
-                patch.dict(os.environ, GITHUB_EVENT_NAME=event, LEAN_HUMAN_PUBLIC_KEY=""),
-                patch.object(versions.trusted_keys, "load", return_value=trusted) as keys,
-                patch.object(replay_changed_reviews, "plan", return_value=(scope({}), None)),
-            ):
-                self.assertIsNone(versions.ArchivedReplayTests().report_path(*self.registration))
-                keys.assert_called_once_with(base="HEAD^1" if event == "pull_request" else None)
-        self.stage.write_text("{}")
-        with patch.object(versions.trusted_keys, "load", return_value=trusted), self.assertRaisesRegex(
-            ValueError, "no longer covers"
-        ):
-            versions.ArchivedReplayTests().report_path(*self.registration)
-
-    def test_pr_cannot_supply_its_own_key_or_copy_the_exception_to_a_subdomain(self):
-        wrong = self.key.with_suffix(".pub").read_text()
-        with (
-            patch.dict(os.environ, GITHUB_EVENT_NAME="pull_request"),
-            patch.object(versions.trusted_keys, "load", return_value={"LEAN_HUMAN_PUBLIC_KEY": wrong}),
-            self.assertRaisesRegex(ValueError, "lean-human"),
-        ):
-            versions.ArchivedReplayTests().report_path(*self.registration)
-        other = ("alternating_pxp", None, "all")
-        copy = replay_changed_reviews.report_folder(self.work, other) / self.record.name
-        copy.parent.mkdir(parents=True)
-        copy.write_bytes(self.record.read_bytes())
-        with patch.object(versions.trusted_keys, "load", return_value={}), self.assertRaisesRegex(
-            ValueError, "offline replay"
-        ):
-            versions.ArchivedReplayTests().report_path(*other)
-
-    def test_a_new_approval_skips_only_the_verified_exception_in_the_ledger(self):
-        self.assertEqual(self.issue(*approvals.NONZERO)[0], 2)
-        self.assertEqual(self.approve(*approvals.NONZERO)[0], 0)
-        path = f"{LEDGER}/{self.sha(*approvals.NONZERO)}.json"
-
-        def plan():
-            return scope({path: "A"}, work=self.work, registrations=[self.registration, NONZERO])
-
-        found = plan()
-        self.assertFalse(found.everything)
-        self.assertEqual(found.selected, [NONZERO])
-        self.assertEqual(set(found.ledger_reports), {NONZERO})
-        with patch.dict(os.environ, LEAN_HUMAN_PUBLIC_KEY=self.key.with_suffix(".pub").read_text()):
-            self.assertTrue(plan().everything)
-        self.stage.write_text("{}")
-        self.assertTrue(plan().everything)
-        self.record.unlink()
-        self.assertTrue(plan().everything)
 
 
 class PendingReportTests(approvals.ApprovalFixture):

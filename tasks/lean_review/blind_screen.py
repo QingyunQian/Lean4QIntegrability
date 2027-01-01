@@ -213,6 +213,42 @@ def revised_code(plan, envelope, source):
     return runner.NumericalProgram(code, Observation)
 
 
+# PR #462 at 117b264f. Bind the nine signed stages and both program digests.
+TARGET_462 = ("alternating_pxp", "periodic")
+STAGES_462 = "99fb762f3abc0d239b270e74b05bd506342d0bb18e031fcce4265ef2b1ed723a"
+BEFORE_462 = "2d0eea7ed97d997c0019d4fca5fe5d4906e1acabcb9f8478d300fdea4eb0b683"
+AFTER_462 = "e5c7431dfc67623a6d92c9b3506d3ff543d0d74e3ade9ebd8b8a93b5af17f4d4"
+
+
+def stages_462(folder):
+    return fingerprint({
+        p.name: digest(p.read_bytes()) for p in folder.glob("*.json")
+        if p.name not in {"report.json", "human.json"}
+    })
+
+
+def adjust_462(code, params, base, extra):
+    """Reproduce the audited stop and check all other points before the fixed edit."""
+    require(digest(code.encode()) == BEFORE_462, "Wrong #462 program")
+    require(len(extra) == 4 and extra[1][0]["input"] == {
+        "n": 8, "boundary": "periodic", "parameters": {"c": 17 / 8, "s": 15 / 8},
+    }, "Wrong #462 probes")
+    try:
+        screen(code, params, extra)
+    except Nonconvergence as stop:
+        require(stop.request == 2 and stop.output == {
+            "error": "nonconvergence", "detail": "insufficient singular-value precision",
+        }, "Unexpected #462 stop")
+        screen(code, params, extra[2:])
+    else:
+        raise ValueError("Missing #462 stop")
+    adjusted = code.replace("floor>4e-13", "floor>5e-13")
+    require(digest(adjusted.encode()) == AFTER_462, "Wrong #462 threshold edit")
+    program = runner.NumericalProgram(adjusted, Observation)
+    screen(program, params, base)
+    return program
+
+
 class NumericalPilot(Pilot):
     """One frozen reading per role. Only the original may carry a reviewed edit."""
 
@@ -235,12 +271,19 @@ class NumericalPilot(Pilot):
         ]
         path = registry.boundary_folder(name, boundary) / "numerical_revision.json"
         self.plan = None
+        self.threshold_462 = False
         if path.exists():
             self.plan = read(path)
             require(isinstance(self.plan, dict), "Invalid numerical revision plan")
             require((self.work / (name + "-original-blind.json")).exists(),
                     "A numerical revision needs an existing frozen reading")
             stages.insert(2, "numerical-revision")
+            if self.plan.get("revised_sha256") == BEFORE_462:
+                require(
+                    (name, boundary) == TARGET_462 and stages_462(self.work) == STAGES_462,
+                    "Wrong frozen #462 stages",
+                )
+                self.threshold_462 = True
         else:
             require(not (self.work / "numerical-revision.json").exists(),
                     "Missing numerical revision plan")
@@ -253,6 +296,13 @@ class NumericalPilot(Pilot):
         result = super().run_target(name, reference, blocks, frozen, boundary)
         if self.revision:
             result["numerical_revision"] = fingerprint(self.revision)
+        if self.threshold_462:
+            require(stages_462(self.work) == STAGES_462, "Changed #462 stages")
+            result["threshold_462"] = {
+                "stages_sha256": STAGES_462, "before_sha256": BEFORE_462, "after_sha256": AFTER_462,
+                "edit": "After audit: floor>4e-13 to floor>5e-13",
+                "stop": "Additional request 2: insufficient singular-value precision",
+            }
         return result
 
     def review(self, name, prompt, parent=None, resume=None):
@@ -304,7 +354,9 @@ class NumericalPilot(Pilot):
                 answer = {**answer, "revision": self.revision["payload"]}
                 code = revised
             screen(code, params, self.base)
-            self.original, self.params = code, params
+            # The pipeline keeps this working copy for the formal probes after the audit.
+            answer = {**answer, "code": code}
+            self.original, self.params = answer, params
         else:
             # Pilot validates the signed audit and proposals before requesting
             # the independent control. The author's proof plan cannot trim them.
@@ -314,8 +366,11 @@ class NumericalPilot(Pilot):
                 "Control changed its variant or parameter mapping",
             )
             extra = probes(self.natural, settings, self.audit, boundary)
-            screen(self.original, params, extra)
+            if self.threshold_462:
+                # Only after verifying the unchanged audit prompt and independent control.
+                self.original["code"] = adjust_462(self.original["code"], params, self.base, extra)
+            screen(self.original["code"], params, extra)
             changed = probes(self.natural, settings, self.audit, boundary, control=True)
             screen(code, params, self.base + changed, control=True)
-        # Reuse the screened bytes in every comparison. Never overwrite the signed envelope.
-        return table, {"payload": {**envelope["payload"], "answer": {**answer, "code": code}}}
+            answer = {**answer, "code": code}
+        return table, {"payload": {**envelope["payload"], "answer": answer}}

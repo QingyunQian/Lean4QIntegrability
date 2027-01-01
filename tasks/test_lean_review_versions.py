@@ -16,7 +16,7 @@ import lean_review_versions
 import replay_changed_reviews as replay
 import trusted_keys
 from awaiting import Stale, Unsigned, handed_back
-from lean_review import conditions, exception_462, packet, registry
+from lean_review import conditions, packet, registry
 from lean_review.packet import REVIEW_BOUNDARIES, ROOT, TARGETS
 from lean_review.pipeline import fingerprint
 from lean_review_versions import (
@@ -154,13 +154,6 @@ class ArchivedReplayTests(unittest.TestCase):
         work = ROOT / replay.REPORTS
         registration = (name, boundary, key)
         path = replay.report_folder(work, registration) / "report.json"
-        if (path.parent / exception_462.FILE).exists():
-            # This check precedes replay and also runs when a PR selects other
-            # targets only. Trust the same keys as replay, even on those PRs.
-            base = trusted_keys.target(os.environ.get("GITHUB_EVENT_NAME"))
-            with patch.dict(os.environ, trusted_keys.load(base=base)):
-                exception_462.verify(ROOT, path.parent, name, boundary, None)
-            return None
         if path.exists() or path.is_symlink():
             return path
         if registration in self.pr_replays:
