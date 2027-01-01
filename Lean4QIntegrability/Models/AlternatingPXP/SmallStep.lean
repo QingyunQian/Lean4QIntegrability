@@ -13,10 +13,10 @@ import Mathlib.Analysis.Calculus.MeanValue
 /-!
 # A small-step estimate for the alternating layers
 
-The six- and eight-site probes test individual flips of strength 0, 1 or 2.
-Their separating thresholds lie half a unit from these integers. The bounds
-below are uniform over Hermitian layers of norm at most 16, so they also apply
-when one layer is rescaled or a boundary flip is counted twice.
+The six- and eight-site probes include a flip whose coefficient drops from 1
+to 1/2. The threshold 3/4 separates those two values if the entry error is
+strictly below 1/4. The bounds are uniform over Hermitian layers of norm at
+most 16, including a doubled flip at the boundary.
 
 The Gram matrix is within 1057 x² of 1 + x (A + B). The scalar logarithm
 estimate on its spectrum costs at most another 2450 x². The unitary change
@@ -301,7 +301,7 @@ private lemma log_bound (ha : A.IsHermitian) (hb : B.IsHermitian)
 /-- A uniform estimate for both signed and rescaled Hermitian layers. -/
 theorem approximation (ha : A.IsHermitian) (hb : B.IsHermitian)
     (ba : ‖A‖ ≤ 16) (bb : ‖B‖ ≤ 16) (hx : 0 < x) (hs : x ≤ 1 / 1000000) :
-    ‖transportedLog A B x hx.le - (A+B)‖ < 1/2 := by
+    ‖transportedLog A B x hx.le - (A+B)‖ < 1/4 := by
   let V := splitTransport A B x hx.le
   let H := x⁻¹ • CFC.log (splitPositive A B x)
   let C := A+B
@@ -333,7 +333,7 @@ private lemma entry_norm (X : M) (i j : ι) : ‖X i j‖ ≤ ‖X‖ := by
 /-- A single real entry inherits the strict operator norm estimate. -/
 theorem entry_bound (ha : A.IsHermitian) (hb : B.IsHermitian)
     (ba : ‖A‖ ≤ 16) (bb : ‖B‖ ≤ 16) (hx : 0 < x) (hs : x ≤ 1 / 1000000) (i j : ι) :
-    |(transportedLog A B x hx.le i j).re - ((A+B) i j).re| < 1/2 := by
+    |(transportedLog A B x hx.le i j).re - ((A+B) i j).re| < 1/4 := by
   have h := (entry_norm _ i j).trans_lt (approximation ha hb ba bb hx hs)
   rw [Matrix.sub_apply] at h
   exact (Complex.abs_re_le_norm _).trans_lt h

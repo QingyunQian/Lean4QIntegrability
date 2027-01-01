@@ -12,6 +12,7 @@ VARIANTS = {
     "reverseEven": (EVEN, f"(-{EVEN})"),
     "reverseOdd": (ODD, f"(-{ODD})"),
     "doubleEven": (EVEN, f"({EVEN} + {EVEN})"),
+    "halfOdd": (ODD, f"((1 / 2 : ℝ) • {ODD})"),
     "doubleOdd": (ODD, f"({ODD} + {ODD})"),
     "repeatEven": (ODD, EVEN),
     "fieldAtZero": (

@@ -77,7 +77,7 @@ private lemma layer_test {L : ℕ} {A B : Blockade.Phys .periodic L} {p : Parame
     {i j : Blockade.Basis .periodic L} {q : ℝ} (dir : Bool)
     (h : p.c + p.s ≤ 1 + 1 / 1000000)
     (ha : A.IsHermitian) (hb : B.IsHermitian) (ba : ‖A‖ ≤ 16) (bb : ‖B‖ ≤ 16)
-    (sep : if dir then q + 1/2 ≤ ((A+B) i j).re else ((A+B) i j).re ≤ q - 1/2) :
+    (sep : if dir then q + 1/4 ≤ ((A+B) i j).re else ((A+B) i j).re ≤ q - 1/4) :
     if dir then (MatrixPath.transportedLog A B (step p) (step_pos p).le i j).re > q
     else ¬ (MatrixPath.transportedLog A B (step p) (step_pos p).le i j).re > q := by
   let _ : Nonempty (Blockade.Basis .periodic L) := ⟨i⟩
@@ -95,6 +95,7 @@ macro "layer_herm" : tactic => `(tactic|
    repeat' first
     | exact even_hermitian _
     | exact odd_hermitian _
+    | exact (odd_hermitian _).smul (IsSelfAdjoint.all (1 / 2 : ℝ))
     | exact Blockade.flip_hermitian _
     | apply Matrix.IsHermitian.neg
     | apply Matrix.IsHermitian.add
@@ -105,6 +106,8 @@ macro "layer_norm_bound" : tactic => `(tactic| (
   first
   | grw [even_norm]
   | grw [odd_norm]
+  | (rw [norm_smul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 1/2)]
+     grw [odd_norm])
   | (first | grw [norm_sub_le] | grw [norm_add_le]
      repeat' first | grw [even_norm] | grw [odd_norm] | grw [flip_norm])
   norm_num))
@@ -118,7 +121,8 @@ macro "layer_compare" : tactic => `(tactic| (
   · layer_herm
   · layer_norm_bound
   · layer_norm_bound
-  · simp +decide [Matrix.add_apply, Matrix.neg_apply, Matrix.sub_apply,
+  · simp +decide [Matrix.add_apply, Matrix.neg_apply, Matrix.sub_apply, Matrix.smul_apply,
+      Complex.real_smul,
       Blockade.evenFlips, Blockade.oddFlips, Fin.sum_univ_succ, Blockade.flip_entry]
     all_goals norm_num))
 
