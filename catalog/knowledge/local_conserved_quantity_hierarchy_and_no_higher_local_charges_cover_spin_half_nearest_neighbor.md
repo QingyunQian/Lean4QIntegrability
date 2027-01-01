@@ -18,9 +18,11 @@ There are no extra hypotheses.
 
 The subdomain `all` is nonempty. For every $(J,\mathbf b)\in\mathbb R^{3\times3}\times\mathbb R^3$, the periodic chain family $H(J,\mathbf b)$ is in the scope of at least one of `LocalConservedQuantityHierarchy` and `NoHigherLocalCharges` and satisfies the criterion condition of that criterion.
 
+- `coverage` · [Lean statement](../../Lean4QIntegrability/Tasks/Relations/LocalConservedQuantityHierarchyAndNoHigherLocalChargesCoverSpinHalfNearestNeighbor.lean#L13) · [Lean proof](../../Lean4QIntegrability/Results/Relations/LocalConservedQuantityHierarchyAndNoHigherLocalChargesCoverSpinHalfNearestNeighbor/Basic.lean#L14) · Verification record [`LocalConservedQuantityHierarchyAndNoHigherLocalChargesCoverSpinHalfNearestNeighbor_periodic`](../results/LocalConservedQuantityHierarchyAndNoHigherLocalChargesCoverSpinHalfNearestNeighbor_periodic.json)
+
 ## Proof
 
-The model specification names seventeen subdomains that have no subdomain below them: the eleven that partition `symmetricExchange` and the six indented under `nonsymmetricExchange`. We call them leaves. The proof has two steps: every parameter choice lies in a leaf, and on every leaf one of the two criteria applies and holds.
+The model specification names seventeen subdomains that have no subdomain below them: the eleven that partition `symmetricExchange` and the six indented under `nonsymmetricExchange`. We call them leaves. Every parameter choice lies in a leaf. On each leaf one of the two criteria applies and holds.
 
 **Step 1: every $(J,\mathbf b)$ lies in a leaf.** Write $r=\operatorname{rank}J$ and use the notation of the model specification.
 
@@ -62,9 +64,9 @@ Let $J\ne J^{\mathsf T}$. Then $J\ne0$, so $r\ge1$.
 
 **Step 3: conclusion.** The subdomain `all` contains $J=0$, $\mathbf b=0$, so it is nonempty. Given $(J,\mathbf b)$, step 1 gives a leaf that contains it, and the row of that leaf in step 2 gives a criterion of the two that applies to $H(J,\mathbf b)$ and holds. $\blacksquare$
 
-**Exactly one.** The two criteria have the same scope, item by item, and [exclude each other](local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.md) without extra hypotheses. So for every $(J,\mathbf b)$ both criteria apply to the periodic chain family and exactly one of the two criterion conditions holds.
+**Related theorems.** The cover guarantees that at least one criterion applies and holds. Combining this fact with the [equal-scope theorem](local_conserved_quantity_hierarchy_same_scope_no_higher_local_charges.md) gives applicability of both criteria. The separate [exclusion theorem](local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.md) rules out simultaneous satisfaction on their common scope. Both references use `periodic`.
 
-**Lean correspondence.** Step 1 is `classify_contains` in [Classification/Domains.lean](../../Lean4QIntegrability/Results/SpinHalfNearestNeighbor/Classification/Domains.lean) and step 2 is `domain_claim` in [Classification/Periodic.lean](../../Lean4QIntegrability/Results/SpinHalfNearestNeighbor/Classification/Periodic.lean). The generated proposition is a `Criterion.Covers` of the two periodic criteria on `Model.range SpinHalfNearestNeighbor.periodic SpinHalfNearestNeighbor.all`. Its proof is in [Basic.lean](../../Lean4QIntegrability/Results/Relations/LocalConservedQuantityHierarchyAndNoHigherLocalChargesCoverSpinHalfNearestNeighbor/Basic.lean).
+**Lean correspondence.** Step 1 is `classify_contains` in [Classification/Domains.lean](../../Lean4QIntegrability/Results/SpinHalfNearestNeighbor/Classification/Domains.lean#L190) and step 2 is `domain_claim` in [Classification/Periodic.lean](../../Lean4QIntegrability/Results/SpinHalfNearestNeighbor/Classification/Periodic.lean#L52). The generated proposition is a `Criterion.Covers` of the two periodic criteria on `Model.range SpinHalfNearestNeighbor.periodic SpinHalfNearestNeighbor.all`. Its proof is in [Basic.lean](../../Lean4QIntegrability/Results/Relations/LocalConservedQuantityHierarchyAndNoHigherLocalChargesCoverSpinHalfNearestNeighbor/Basic.lean#L14).
 
 ## Sources and rationale
 

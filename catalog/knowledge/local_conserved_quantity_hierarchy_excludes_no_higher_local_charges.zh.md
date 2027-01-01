@@ -6,7 +6,7 @@
 
 ## 适用范围
 
-固定一种边界条件，考虑该边界下的链族 $H=(H_N)_{N\in\Lambda}$。两条判据的适用范围逐项相同：
+固定一种边界条件，考虑该边界下的链族 $H=(H_N)_{N\in\Lambda}$。两条判据[适用范围相同](local_conserved_quantity_hierarchy_same_scope_no_higher_local_charges.zh.md)，都要求满足以下四项条件。
 
 1. 允许的正链长集合 $\Lambda$ 无上界。
 2. 所有格点和链长采用同一个单点空间 $V=\mathbb C^d$，其中 $d\ge2$ 有限。
@@ -23,7 +23,9 @@
 
 ## 结论
 
-对每个链族 $H$：若 $H$ 同时在两条判据的适用范围内，并满足 `LocalConservedQuantityHierarchy` 的判别条件，则 $H$ 不满足 `NoHigherLocalCharges` 的判别条件。互斥是对称的，等价地，满足 `NoHigherLocalCharges` 的链族不满足 `LocalConservedQuantityHierarchy`。
+固定 `periodic` 或 `openFree` 边界。对该边界下的每个链族 $H$，若 `LocalConservedQuantityHierarchy` 与 `NoHigherLocalCharges` 都适用，则两者的判别条件不能同时成立。
+
+- `exclusion` <br>`periodic` · [Lean 命题](../../Lean4QIntegrability/Tasks/Relations/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.lean#L15) · [Lean 证明](../../Lean4QIntegrability/Results/Relations/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges/Basic.lean#L31) · 验收记录 [`LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic`](../results/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic.json)<br>`openFree` · [Lean 命题](../../Lean4QIntegrability/Tasks/Relations/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.lean#L12) · [Lean 证明](../../Lean4QIntegrability/Results/Relations/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges/Basic.lean#L37) · 验收记录 [`LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree`](../results/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree.json)
 
 ## 证明
 
@@ -53,7 +55,7 @@ $$
 
 证明只用到层级的第一个见证的范围和守恒性，以及 $\Lambda$ 无上界。见证的自伴性、见证之间的对易、条件 $2k(a)\le B(a)$、$d\ge2$ 和 $H_N$ 的自伴性都没有用到。
 
-**Lean 对照。** 两条判据的 Lean 定义中，`Applicable` 逐项相同。`NoHigherLocalCharges.IsInteractionRange` 写成 `IsLeast`，`LocalConservedQuantityHierarchy.IsInteractionRange` 写成「该界成立，且每个更小的界都不成立」，二者对同一个集合等价，所以第一步在 Lean 中同样成立。第五步的单调性是 `Chain.rangeLE_mono`。生成的命题是 `Criterion.Excludes`，额外前提为恒真谓词。
+**Lean 对照。** 两条判据的 Lean 定义中，`Applicable` 逐项相同。`NoHigherLocalCharges.IsInteractionRange` 写成 `IsLeast`，`LocalConservedQuantityHierarchy.IsInteractionRange` 写成「该界成立，且每个更小的界都不成立」，二者对同一集合等价。Lean 证明只用到 $s\le r$，其中 $s$ 是 `NoHigherLocalCharges` 中的最小最终范围上界，$r$ 是层级给出的范围上界。第五步的单调性是 `Chain.rangeLE_mono`。生成的命题是 `Criterion.Excludes`，额外前提为恒真谓词。
 
 ## 来源与依据
 

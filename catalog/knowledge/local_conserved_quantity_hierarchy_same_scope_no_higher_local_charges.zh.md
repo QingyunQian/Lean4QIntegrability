@@ -16,6 +16,8 @@
 
 [对易局域守恒量层级](../criteria/local_conserved_quantity_hierarchy.zh.md)（`LocalConservedQuantityHierarchy`）适用于 $H$，当且仅当[无超出相互作用范围的局域守恒量](../criteria/no_higher_local_charges.zh.md)（`NoHigherLocalCharges`）适用于 $H$。这条 `same_scope` 关系不判定哪些判别条件成立。
 
+- `same_scope` <br>`periodic` · [Lean 命题](../../Lean4QIntegrability/Tasks/Relations/LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.lean#L16) · [Lean 证明](../../Lean4QIntegrability/Results/Relations/LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges/Basic.lean#L8) · 验收记录 [`LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges_periodic`](../results/LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges_periodic.json)<br>`openFree` · [Lean 命题](../../Lean4QIntegrability/Tasks/Relations/LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.lean#L13) · [Lean 证明](../../Lean4QIntegrability/Results/Relations/LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges/Basic.lean#L13) · 验收记录 [`LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges_openFree`](../results/LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges_openFree.json)
+
 ## 证明
 
 两条判据都要求单点维数固定且满足 $d\ge 2$，允许的正链长集合 $\Lambda$ 无上界，且对每个 $N\in\Lambda$，全链哈密顿量 $H_N$ 自伴。两者还都要求在所有充分大的允许链长上有统一的范围上界
@@ -28,4 +30,4 @@ $$
 
 ## 来源与依据
 
-本库的证明直接来自两条判据的 `Applicable` 定义。[`LocalConservedQuantityHierarchy.EventualRangeBound`](../../Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean) 和[`NoHigherLocalCharges.EventualRange`](../../Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean) 展开后是同一个谓词。[Lean 证明](../../Lean4QIntegrability/Results/Relations/LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges/Basic.lean)在两个方向上都原样使用已知的适用性证明。
+本库的证明直接来自两条判据的 `Applicable` 定义。[`LocalConservedQuantityHierarchy.EventualRangeBound`](../../Lean4QIntegrability/Criteria/LocalConservedQuantityHierarchy/Basic.lean#L14) 和[`NoHigherLocalCharges.EventualRange`](../../Lean4QIntegrability/Criteria/NoHigherLocalCharges/Basic.lean#L13) 展开后是同一个谓词。Lean 证明在两个方向上都原样使用已知的适用性证明。

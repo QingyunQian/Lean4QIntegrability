@@ -1,0 +1,14 @@
+id = "ThreeLocalImpliesHierarchyOnPeriodicSpinHalf"
+description = "For the periodic uniform nearest-neighbor spin-1/2 chain, ThreeLocalConservedQuantity implies LocalConservedQuantityHierarchy."
+
+[relation]
+kind = "implies"
+from = "ThreeLocalConservedQuantity"
+to = "LocalConservedQuantityHierarchy"
+extra_hypotheses = false
+
+[relation.domain]
+kind = "model"
+model = "SpinHalfNearestNeighbor"
+condition = "all"
+boundaries = ["periodic"]

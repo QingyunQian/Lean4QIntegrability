@@ -14,7 +14,9 @@ There are no extra hypotheses.
 
 ## Conclusion
 
-Every periodic physical chain family in the scope of the [hierarchy of commuting compressed local conserved quantities](../criteria/compressed_local_conserved_quantity_hierarchy.md) (`CompressedLocalConservedQuantityHierarchy`) lies in the scope of the [quasilocal hierarchy](../criteria/quasilocal_hierarchy.md) (`QuasilocalHierarchy`). This is a `scope_le` relation.
+Every periodic physical chain family in the scope of the [hierarchy of commuting compressed local conserved quantities](../criteria/compressed_local_conserved_quantity_hierarchy.md) (`CompressedLocalConservedQuantityHierarchy`) lies in the scope of the [quasilocal hierarchy](../criteria/quasilocal_hierarchy.md) (`QuasilocalHierarchy`). This `scope_le` statement concerns only applicability. [The implication](compressed_local_conserved_quantity_hierarchy_implies_quasilocal_hierarchy.md) separately assumes the compressed hierarchy exists.
+
+- `scope_le` · [Lean statement](../../Lean4QIntegrability/Tasks/Relations/CompressedLocalConservedQuantityHierarchyScopeLEQuasilocalHierarchy.lean#L13) · [Lean proof](../../Lean4QIntegrability/Results/Relations/CompressedLocalConservedQuantityHierarchyScopeLEQuasilocalHierarchy/Basic.lean#L9) · Verification record [`CompressedLocalConservedQuantityHierarchyScopeLEQuasilocalHierarchy_periodic`](../results/CompressedLocalConservedQuantityHierarchyScopeLEQuasilocalHierarchy_periodic.json)
 
 ## Proof
 
@@ -22,4 +24,4 @@ Every periodic physical chain family in the scope of the [hierarchy of commuting
 
 ## Sources and rationale
 
-Kind of rationale: a proof in this repository. The [Lean proof](../../Lean4QIntegrability/Results/Relations/CompressedLocalConservedQuantityHierarchyScopeLEQuasilocalHierarchy/Basic.lean) projects the first four conjuncts of `PhysicalChainFamily.LocalChargeScope` onto `QuasilocalHierarchy.Applicable`.
+Kind of rationale: a proof in this repository. The [Lean proof](../../Lean4QIntegrability/Results/Relations/CompressedLocalConservedQuantityHierarchyScopeLEQuasilocalHierarchy/Basic.lean#L9) projects the first four conjuncts of `PhysicalChainFamily.LocalChargeScope` onto `QuasilocalHierarchy.Applicable`.

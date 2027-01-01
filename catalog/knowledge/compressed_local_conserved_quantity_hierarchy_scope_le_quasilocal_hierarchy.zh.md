@@ -14,7 +14,9 @@
 
 ## 结论
 
-每个处于[对易压缩局域守恒量层级](../criteria/compressed_local_conserved_quantity_hierarchy.zh.md)（`CompressedLocalConservedQuantityHierarchy`）适用范围内的周期物理链族，都处于[准局域守恒量层级](../criteria/quasilocal_hierarchy.zh.md)（`QuasilocalHierarchy`）的适用范围内。这是一条 `scope_le` 关系。
+每个处于[对易压缩局域守恒量层级](../criteria/compressed_local_conserved_quantity_hierarchy.zh.md)（`CompressedLocalConservedQuantityHierarchy`）适用范围内的周期物理链族，都处于[准局域守恒量层级](../criteria/quasilocal_hierarchy.zh.md)（`QuasilocalHierarchy`）的适用范围内。这条 `scope_le` 关系只传递适用性。另有[蕴含定理](compressed_local_conserved_quantity_hierarchy_implies_quasilocal_hierarchy.zh.md)，还要求压缩层级存在。
+
+- `scope_le` · [Lean 命题](../../Lean4QIntegrability/Tasks/Relations/CompressedLocalConservedQuantityHierarchyScopeLEQuasilocalHierarchy.lean#L13) · [Lean 证明](../../Lean4QIntegrability/Results/Relations/CompressedLocalConservedQuantityHierarchyScopeLEQuasilocalHierarchy/Basic.lean#L9) · 验收记录 [`CompressedLocalConservedQuantityHierarchyScopeLEQuasilocalHierarchy_periodic`](../results/CompressedLocalConservedQuantityHierarchyScopeLEQuasilocalHierarchy_periodic.json)
 
 ## 证明
 
@@ -22,4 +24,4 @@
 
 ## 来源与依据
 
-依据类型：本库的证明。[Lean 证明](../../Lean4QIntegrability/Results/Relations/CompressedLocalConservedQuantityHierarchyScopeLEQuasilocalHierarchy/Basic.lean)将 `PhysicalChainFamily.LocalChargeScope` 的前四项直接投影到 `QuasilocalHierarchy.Applicable`。
+依据类型：本库的证明。[Lean 证明](../../Lean4QIntegrability/Results/Relations/CompressedLocalConservedQuantityHierarchyScopeLEQuasilocalHierarchy/Basic.lean#L9)将 `PhysicalChainFamily.LocalChargeScope` 的前四项直接投影到 `QuasilocalHierarchy.Applicable`。

@@ -16,6 +16,8 @@ There are no extra hypotheses.
 
 The [hierarchy of commuting compressed local conserved quantities](../criteria/compressed_local_conserved_quantity_hierarchy.md) (`CompressedLocalConservedQuantityHierarchy`) applies to $H$ if and only if the [absence of compressed local conserved quantities beyond the interaction range](../criteria/no_higher_compressed_local_charges.md) (`NoHigherCompressedLocalCharges`) applies to $H$. This `same_scope` relation leaves open which criterion conditions hold.
 
+- `same_scope` · [Lean statement](../../Lean4QIntegrability/Tasks/Relations/CompressedLocalConservedQuantityHierarchySameScopeNoHigherCompressedLocalCharges.lean#L13) · [Lean proof](../../Lean4QIntegrability/Results/Relations/CompressedLocalConservedQuantityHierarchySameScopeNoHigherCompressedLocalCharges/Basic.lean#L8) · Verification record [`CompressedLocalConservedQuantityHierarchySameScopeNoHigherCompressedLocalCharges_periodic`](../results/CompressedLocalConservedQuantityHierarchySameScopeNoHigherCompressedLocalCharges_periodic.json)
+
 ## Proof
 
 Both criteria require the same five scope conditions on $H$:
@@ -30,4 +32,4 @@ These five requirements exhaust both scopes item by item, so applicability is id
 
 ## Sources and rationale
 
-Kind of rationale: a proof in this repository. Both [`CompressedLocalConservedQuantityHierarchy.periodic`](../../Lean4QIntegrability/Criteria/CompressedLocalConservedQuantityHierarchy/Basic.lean) and [`NoHigherCompressedLocalCharges.periodic`](../../Lean4QIntegrability/Criteria/NoHigherCompressedLocalCharges/Basic.lean) define `applicable` as `PhysicalChainFamily.LocalChargeScope`. The [Lean proof](../../Lean4QIntegrability/Results/Relations/CompressedLocalConservedQuantityHierarchySameScopeNoHigherCompressedLocalCharges/Basic.lean) returns the given applicability witness unchanged in both directions.
+Kind of rationale: a proof in this repository. Both [`CompressedLocalConservedQuantityHierarchy.periodic`](../../Lean4QIntegrability/Criteria/CompressedLocalConservedQuantityHierarchy/Basic.lean#L32) and [`NoHigherCompressedLocalCharges.periodic`](../../Lean4QIntegrability/Criteria/NoHigherCompressedLocalCharges/Basic.lean#L23) define `applicable` as `PhysicalChainFamily.LocalChargeScope`. The [Lean proof](../../Lean4QIntegrability/Results/Relations/CompressedLocalConservedQuantityHierarchySameScopeNoHigherCompressedLocalCharges/Basic.lean#L8) returns the given applicability witness unchanged in both directions.

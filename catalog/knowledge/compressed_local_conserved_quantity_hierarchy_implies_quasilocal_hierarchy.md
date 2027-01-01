@@ -14,13 +14,15 @@ There are no extra hypotheses.
 
 ## Conclusion
 
-For every periodic physical chain family $H$: if $H$ lies in the scope of `CompressedLocalConservedQuantityHierarchy` and satisfies its criterion condition, then $H$ lies in the scope of `QuasilocalHierarchy` and satisfies its criterion condition.
+For every periodic physical chain family $H$, if `CompressedLocalConservedQuantityHierarchy` applies and holds, then `QuasilocalHierarchy` also applies and holds. For each $n\ge1$, one choice of constants $K>0$, $0<\rho<1$ and threshold $B$ works for every allowed length $L\ge B$. The witnessing real subspace may depend on $L$.
+
+- `implication` · [Lean statement](../../Lean4QIntegrability/Tasks/Relations/CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy.lean#L12) · [Lean proof](../../Lean4QIntegrability/Results/Relations/CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy/Basic.lean#L50) · Verification record [`CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy_periodic`](../results/CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy_periodic.json)
 
 ## Proof
 
 Assume $H$ lies in `PhysicalChainFamily.LocalChargeScope` and satisfies `CompressedLocalConservedQuantityHierarchy.Satisfies`. Dropping the eventual range bound gives `QuasilocalHierarchy.Applicable H`.
 
-Let $r$ be the interaction range of $H$, with eventual threshold $M$ such that $H_L\in\mathcal L^{\mathrm{phys}}_{L,r}$ for all $L\in\Lambda$ with $L\ge M$, and let $(\mathrm{range},\mathrm{threshold})$ be the strictly increasing compressed range and threshold sequences of the hierarchy ($r<\mathrm{range}(1)$ and $\mathrm{range}(a)<\mathrm{range}(a+1)$ for all $a\ge1$).
+Let $r$ be the interaction range of $H$, with eventual threshold $M$ such that $H_L\in\mathcal L^{\mathrm{phys}}_{L,r}$ for all $L\in\Lambda$ with $L\ge M$. The compressed ranges satisfy $r<\mathrm{range}(1)$ and $\mathrm{range}(a)<\mathrm{range}(a+1)$ for every $a\ge1$. Their thresholds satisfy $2\mathrm{range}(a)\le\mathrm{threshold}(a)$ and need not increase with $a$.
 
 Fix any integer $n\ge1$. Set $\rho=1/2\in(0,1)$, $K=2^{\mathrm{range}(n)}>0$, and
 
@@ -42,8 +44,8 @@ $$
    - If $k\ge\mathrm{range}(n)$, pick $D=A\in\mathcal L^{\mathrm{phys}}_{L,k}$; then $\|A-D\|_{\mathrm{HS}}^2=0\le K\rho^k\|A-\overline{\operatorname{tr}}(A)I\|_{\mathrm{HS}}^2$.
    - If $k<\mathrm{range}(n)$, pick $D=\overline{\operatorname{tr}}(A)I\in\mathcal L^{\mathrm{phys}}_{L,k}$; then $A-D$ is the centered operator of $A$, and $K\rho^k=2^{\mathrm{range}(n)-k}\ge1$, so $\|A-D\|_{\mathrm{HS}}^2\le K\rho^k\|A-\overline{\operatorname{tr}}(A)I\|_{\mathrm{HS}}^2$.
 
-Hence $V_n$ witnesses `QuasilocalHierarchy.Witness H L hL n K ρ V_n` for all $L\ge B$. $\blacksquare$
+Hence $V_n$ witnesses `QuasilocalHierarchy.Witness H L hL n K ρ V_n` for every $L\in\Lambda$ with $L\ge B$. $\blacksquare$
 
 ## Sources and rationale
 
-Kind of rationale: a proof in this repository. The full derivation is in the “Proof” section and verified by the [Lean proof](../../Lean4QIntegrability/Results/Relations/CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy/Basic.lean).
+Kind of rationale: a proof in this repository. The full derivation is in the “Proof” section and verified by the [Lean proof](../../Lean4QIntegrability/Results/Relations/CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy/Basic.lean#L50).

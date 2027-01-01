@@ -18,9 +18,11 @@
 
 子域 `all` 非空。对每组 $(J,\mathbf b)\in\mathbb R^{3\times3}\times\mathbb R^3$，周期链族 $H(J,\mathbf b)$ 至少在 `LocalConservedQuantityHierarchy` 与 `NoHigherLocalCharges` 之一的适用范围内，并满足这条判据的判别条件。
 
+- `coverage` · [Lean 命题](../../Lean4QIntegrability/Tasks/Relations/LocalConservedQuantityHierarchyAndNoHigherLocalChargesCoverSpinHalfNearestNeighbor.lean#L13) · [Lean 证明](../../Lean4QIntegrability/Results/Relations/LocalConservedQuantityHierarchyAndNoHigherLocalChargesCoverSpinHalfNearestNeighbor/Basic.lean#L14) · 验收记录 [`LocalConservedQuantityHierarchyAndNoHigherLocalChargesCoverSpinHalfNearestNeighbor_periodic`](../results/LocalConservedQuantityHierarchyAndNoHigherLocalChargesCoverSpinHalfNearestNeighbor_periodic.json)
+
 ## 证明
 
-模型表述中有十七个子域下面不再有子域：划分 `symmetricExchange` 的十一个，以及 `nonsymmetricExchange` 下缩进的六个。下面称它们为叶子。证明分两步：每组参数都落在某个叶子里，每个叶子上两条判据之一适用并成立。
+模型表述中有十七个子域下面不再有子域：划分 `symmetricExchange` 的十一个，以及 `nonsymmetricExchange` 下缩进的六个。下面称它们为叶子。每组参数都落在某个叶子里，每个叶子上都有一条判据适用且成立。
 
 **第一步：每组 $(J,\mathbf b)$ 都落在某个叶子里。** 记 $r=\operatorname{rank}J$，其余记号同模型表述。
 
@@ -62,9 +64,9 @@
 
 **第三步：结论。** 子域 `all` 含有 $J=0$、$\mathbf b=0$，所以非空。任给 $(J,\mathbf b)$，第一步给出包含它的一个叶子，第二步中这个叶子的一行给出两条判据之一，它对 $H(J,\mathbf b)$ 适用并成立。$\blacksquare$
 
-**恰好一条。** 两条判据的适用范围逐项相同，并且[互斥](local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.zh.md)，无额外前提。所以对每组 $(J,\mathbf b)$，两条判据都适用于周期链族，两个判别条件恰好有一个成立。
+**相关定理。** 覆盖本身只保证至少一条判据适用且成立。再用[适用范围相同的定理](local_conserved_quantity_hierarchy_same_scope_no_higher_local_charges.zh.md)可知两条判据都适用。另有[互斥定理](local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.zh.md)排除两者在共同适用范围内同时成立。这里引用的都是 `periodic` 边界下的结论。
 
-**Lean 对照。** 第一步是 [Classification/Domains.lean](../../Lean4QIntegrability/Results/SpinHalfNearestNeighbor/Classification/Domains.lean) 中的 `classify_contains`，第二步是 [Classification/Periodic.lean](../../Lean4QIntegrability/Results/SpinHalfNearestNeighbor/Classification/Periodic.lean) 中的 `domain_claim`。生成的命题是两条周期判据在 `Model.range SpinHalfNearestNeighbor.periodic SpinHalfNearestNeighbor.all` 上的 `Criterion.Covers`，证明见 [Basic.lean](../../Lean4QIntegrability/Results/Relations/LocalConservedQuantityHierarchyAndNoHigherLocalChargesCoverSpinHalfNearestNeighbor/Basic.lean)。
+**Lean 对照。** 第一步是 [Classification/Domains.lean](../../Lean4QIntegrability/Results/SpinHalfNearestNeighbor/Classification/Domains.lean#L190) 中的 `classify_contains`，第二步是 [Classification/Periodic.lean](../../Lean4QIntegrability/Results/SpinHalfNearestNeighbor/Classification/Periodic.lean#L52) 中的 `domain_claim`。生成的命题是两条周期判据在 `Model.range SpinHalfNearestNeighbor.periodic SpinHalfNearestNeighbor.all` 上的 `Criterion.Covers`，证明见 [Basic.lean](../../Lean4QIntegrability/Results/Relations/LocalConservedQuantityHierarchyAndNoHigherLocalChargesCoverSpinHalfNearestNeighbor/Basic.lean#L14)。
 
 ## 来源与依据
 

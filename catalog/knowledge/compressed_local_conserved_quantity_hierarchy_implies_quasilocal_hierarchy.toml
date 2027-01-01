@@ -1,12 +1,6 @@
 id = "CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy"
-description = "Every periodic physical chain family with a commuting compressed local conserved-quantity hierarchy satisfies QuasilocalHierarchy without extra hypotheses."
+relation = "CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy"
 
-[relation]
-kind = "implies"
-from = "CompressedLocalConservedQuantityHierarchy"
-to = "QuasilocalHierarchy"
-extra_hypotheses = false
-
-[relation.domain]
-kind = "universal"
-boundaries = ["periodic"]
+[[claim]]
+key = "implication"
+targets = ["CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy_periodic"]

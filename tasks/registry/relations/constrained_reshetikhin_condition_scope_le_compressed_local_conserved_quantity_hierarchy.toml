@@ -1,0 +1,12 @@
+id = "ConstrainedReshetikhinConditionScopeLECompressedLocalConservedQuantityHierarchy"
+description = "Every periodic physical chain family in the scope of ConstrainedReshetikhinCondition lies in the scope of CompressedLocalConservedQuantityHierarchy."
+
+[relation]
+kind = "scope_le"
+from = "ConstrainedReshetikhinCondition"
+to = "CompressedLocalConservedQuantityHierarchy"
+extra_hypotheses = false
+
+[relation.domain]
+kind = "universal"
+boundaries = ["periodic"]

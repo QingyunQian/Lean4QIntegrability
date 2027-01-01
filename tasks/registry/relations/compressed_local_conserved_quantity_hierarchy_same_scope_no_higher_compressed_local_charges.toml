@@ -1,0 +1,12 @@
+id = "CompressedLocalConservedQuantityHierarchySameScopeNoHigherCompressedLocalCharges"
+description = "CompressedLocalConservedQuantityHierarchy and NoHigherCompressedLocalCharges have the same scope on periodic physical chains."
+
+[relation]
+kind = "same_scope"
+from = "CompressedLocalConservedQuantityHierarchy"
+to = "NoHigherCompressedLocalCharges"
+extra_hypotheses = false
+
+[relation.domain]
+kind = "universal"
+boundaries = ["periodic"]
