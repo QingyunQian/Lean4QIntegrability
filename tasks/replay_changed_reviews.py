@@ -321,13 +321,20 @@ class Scope:
     @cached_property
     def ledger_reports(self):
         """Signed reports whose findings a new approval may cover, read once per plan."""
+        from lean_review import exception_462
         from lean_review.pipeline import fingerprint
         from model_review.signatures import authenticated
         from model_review.storage import read
 
         reports = {}
         for r in self.registrations:
-            envelope = read(report_folder(self.work, r) / "report.json")
+            folder = report_folder(self.work, r)
+            if (folder / exception_462.FILE).exists():
+                # Only the signed snapshot has no report and no units to settle.
+                # An invalid exception makes reach_ledger replay everything.
+                exception_462.verify(ROOT, folder, r[0], r[1], None)
+                continue
+            envelope = read(folder / "report.json")
             reports[r] = fingerprint(envelope), authenticated(envelope, "lean-review")
         return reports
 
