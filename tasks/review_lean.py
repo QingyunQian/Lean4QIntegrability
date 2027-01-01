@@ -51,7 +51,6 @@ from lean_review.pipeline import (
     reference_prompt,
 )
 from lean_review_versions import (
-    inspect_repairs,
     predates_subdomain_reviews,
     published_pilot,
     replay_pilot,
@@ -61,7 +60,7 @@ from model_review.packet import digest
 from model_review.signatures import authenticated
 from model_review.storage import read
 
-FORMAT = "lean-review-v17"
+FORMAT = "lean-review-v18"
 # Tools that only the receipts of subdomain predicates run. They bind these themselves.
 CONDITION_TOOLS = ("conditions.py", "condition-reference.md", "condition-reveal.md")
 # The exit status of a run that stopped for the author of a check file. 0 is a pass,
@@ -387,9 +386,10 @@ def policy(name, boundary):
 
 def adjudicate(name, audit, result, boundary="periodic", unreviewed=()):
     findings = []
-    for field in ("numerical_revision", "threshold_462"):
-        if field in result:
-            findings.append({"check": field, "decision": "human", "evidence": result[field]})
+    if "numerical_revision" in result:
+        findings.append({
+            "check": "numerical_revision", "decision": "human", "evidence": result["numerical_revision"]
+        })
     pending = result["unassigned_mutations"]
     if pending:
         findings.append(
@@ -518,15 +518,16 @@ def review_condition(name, subdomain, work, key, seen):
     return conditions.review(name, subdomain, work, key, seen)
 
 
+def reject_retired_history(folder):
+    """Unfinished corrections and exceptions never produced a published receipt."""
+    require(not any(folder.glob("*-repair-*.json")), "Unexpected history of blind corrections")
+    require(not any(folder.glob("exception-*.json")), "Retired review exception")
+
+
 def review_target(name, boundary, work, key, base, seen):
     """Issue or independently replay exactly one registered declaration."""
     folder = work / name / boundary
-    require(not (folder / "exception-462.json").exists(), "Retired #462 exception")
-    if any(folder.glob("*-repair-*.json")):
-        require(key is None, "Historical blind corrections are read-only. Do not reissue.")
-        require(not (folder / "report.json").exists(), "Unexpected history beside a report")
-        inspect_repairs(ROOT, name, boundary, work, base)
-        raise ValueError("Historical blind corrections cannot issue or approve a new report")
+    reject_retired_history(folder)
     published = published_pilot(name, boundary, work)
     if published is not None:
         return replay_archived(name, boundary, work, key, base, seen, published)
@@ -582,7 +583,7 @@ def review_target(name, boundary, work, key, base, seen):
     )
     seen.update(pilot.sessions.values())
     require(policy(name, boundary) == rules, "Review rules changed during run")
-    require(not any(folder.glob("*-repair-*.json")), "Unexpected blind correction during review")
+    reject_retired_history(folder)
     report = pilot.report(
         {
             "format": FORMAT,
@@ -619,10 +620,7 @@ def awaiting(args):
     condition = getattr(args, "condition", None)
     selection = f"conditions/{condition}" if condition else args.boundary
     if not condition:
-        require(
-            not any((args.work / args.target / selection).glob("*-repair-*.json")),
-            "Unexpected history beside a report",
-        )
+        reject_retired_history(args.work / args.target / selection)
     published = published_pilot(args.target, selection, args.work)
     if published is not None and not predates_subdomain_reviews(published):
         identity, bound = replay_pilot(

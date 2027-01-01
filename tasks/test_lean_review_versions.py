@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 import lean_review_versions
 import replay_changed_reviews as replay
+import review_lean
 import trusted_keys
 from awaiting import Stale, Unsigned, handed_back
 from lean_review import conditions, packet, registry
@@ -333,6 +334,21 @@ class PublishedReleaseTests(unittest.TestCase):
         selected = published_pilot(name, selection, self.work)
         self.assertFalse(predates_subdomain_reviews(selected))
         return release_commit(self.root, name, selection, self.work, selected)
+
+    def test_v17_can_only_replay_a_published_report(self):
+        self.assertNotIn(review_lean.FORMAT, RELEASES)
+        path = self.work / "demo/periodic/report.json"
+        data = dict(read(path)["payload"], format="lean-review-v17")
+        path.write_text(json.dumps(sign(data, self.key, "lean-review")))
+        before = path.read_bytes()
+        with self.assertRaisesRegex(ValueError, "does not write it again"):
+            review_lean.review_target("demo", "periodic", self.work, self.key, None, set())
+        # A valid signature on a new object cannot select the archived reviewer.
+        with patch.object(review_lean, "ROOT", self.root), self.assertRaisesRegex(
+            ValueError, "Not published"
+        ):
+            review_lean.review_target("demo", "periodic", self.work, None, None, set())
+        self.assertEqual(path.read_bytes(), before)
 
     def test_each_object_requires_its_own_published_report(self):
         for entry in self.entries:

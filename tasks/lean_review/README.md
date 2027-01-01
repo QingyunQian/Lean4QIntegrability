@@ -213,7 +213,7 @@ python3 tasks/review_lean.py plan --target mixed_field_ising --boundary openFree
 
 重放原程序的全部基础请求，须至少一次只返回 `{"error":"nonconvergence","detail":"原因"}`。其余每个请求仍须通过，超时、无效输出和已知分歧均阻断。运行者在执行修订前将原代码、修订和停止记录签名冻结到 `numerical-revision.json`。即使执行失败也不得删除或替换。修订后的程序须通过原有全部检查。独立揭题审核者须在 `numerical_revision` 明确确认仅改进数值实现。报告绑定修订签名，其他检查通过后仍须逐份人工签批，不能用单元签批代替。离线重放核验相同的原程序、错误记录、修订及报告。
 
-**未签发的旧纠错记录。** 含 `*-repair-*.json` 的目录只允许用 `replay` [调用归档工具](../lean_review_versions.py)诊断，固定使用 `6ea783fa` 的提示词、程序和限额。不得删去记录、替换签名答复或跳过原有分歧。即便归档工具顺利执行，也不能把这类记录当作现行回执通过或签发。旧的数值盲读提示词摘要不能用于新流程。
+**历史记录。** 签发、重放和签批均拒绝边界工作目录中的旧纠错记录（`*-repair-*.json`）和例外文件（`exception-*.json`）。保留原始材料。需要调查未签发的旧纠错记录时，可在独立副本中用[当时的工具](https://github.com/rainshed/Lean4QIntegrability/tree/6ea783fad7ebada466056c27dbedb60836386957/tasks)离线诊断。
 
 **检查文件的声明。** 模型每种边界的 `Checks.lean` 含下列声明，名称和陈述的形式是固定的。参照定义的首行占一行，签名的参照式在下一行，缩进两格，与签名原文逐字节相同。定理都写在 `namespace ReviewChecks` 之内，文件至少有一条定理，每条定理的公理依赖都受检查。
 
@@ -617,14 +617,6 @@ theorem equivalent (p : Parameters) :
 | `human`、`needs_proof` | 尚待领域审核者裁决，或尚待补全证明对应表 | 2 |
 | `revise` | 退回修改 | 1 |
 
-### PR #462 的程序内部阈值调整
-
-仅适用于 [117b264f](https://github.com/rainshed/Lean4QIntegrability/commit/117b264f0013c4d0e95d10924d05cd4529289990) 的 `alternating_pxp/periodic`。按文件名和文件字节摘要绑定九份签名。原版、第一次修订、揭题审计、对照的签名与提示词照常核验。原审计只覆盖调整前的程序，不向盲读会话反馈。
-
-[执行程序](blind_screen.py)先复现第一次修订在第二个附加请求（八格点，`c=17/8`、`s=15/8`）上的奇异值精度停止，其余请求须通过。揭题后只在内存中把这一程序的 `floor>4e-13` 改成 `floor>5e-13`，核对前后两个程序的摘要。对所有基础和附加请求统一重测，后续变异与候选检查使用调整后的同一程序。对照程序、输入、计算预算和验收标准保持原样。
-
-签名报告的 `threshold_462` 记录冻结材料摘要、停止原因、变更和程序摘要。领域审核者须单独签批报告，单元签批不能替代。旧的 `exception-462.json` 已停用，缺少周期报告不能合并。
-
 ### 复用 `Core/`
 
 报告绑定登记声明依赖的 `Core/` 源文件和所引用的公共目录单元，各有一个摘要。「已审」是关于摘要的事实：领域审核者签批一份报告时，签名中列出该报告绑定的每个文件和单元及其摘要，并存入 `catalog/lean_reviews/approved_units/<报告摘要>.json`。任何报告绑定同一摘要时，这个文件或单元都算作已审，不论那份被签批的报告后来是否过期、被替换或被退回，不论它属于哪个条目，也不论绑定它的报告签发在这次签批之前还是之后。条目自己早先获得的签批同样有效，所以只因触发章节或模型定义改变而重新签发时，没有变过的 `Core/` 和目录单元不再转人工。
@@ -668,7 +660,9 @@ theorem equivalent (p : Parameters) :
 
 ## 回执
 
-新签发的分边界 Lean 回执使用 `lean-review-v17`，参数子域回执使用 `lean-condition-v4`。主分支没有已签发的 `lean-review-v11` 至 `lean-review-v16` 报告。新边界格式在精确判别模式下绑定每次编译预检和首次冻结的盲读。两个现行版本的复核工具都区分参数数据与参数前提，沿用 `lean-review-v10`、`lean-condition-v3` 的系统登记。两者都绑定系统类型。此前签发的普通链回执用[归档规则](../lean_review_versions.py)重放，系统类型改成物理链时须重新复核。
+新签发的分边界 Lean 回执使用 `lean-review-v18`，参数子域回执使用 `lean-condition-v4`。主分支没有已签发的 `lean-review-v11` 至 `lean-review-v16` 报告。新边界格式在精确判别模式下绑定每次编译预检和首次冻结的盲读。两个现行版本的复核工具都区分参数数据与参数前提，沿用 `lean-review-v10`、`lean-condition-v3` 的系统登记。两者都绑定系统类型。此前签发的普通链回执用[归档规则](../lean_review_versions.py)重放，系统类型改成物理链时须重新复核。
+
+`lean-review-v17` 的周期边界报告用[发布时的工具](https://github.com/rainshed/Lean4QIntegrability/tree/5d8f4bb3e32f79ebb5555950489829916e0ec8d8/tasks/lean_review)重放。`alternating_pxp/periodic` 揭题后的内部阈值调整仅属于该归档报告。新签发时，揭题前经审核的数值修订须通过全部附加请求。揭题后不再改动程序。
 
 分边界报告沿用 `lean-review-v9` 的其他约定，它的文档摘要和对象目录都按边界计算，结果中的 `mutations` 逐条记录揭题会话所提变异的裁决，`kernel.reference` 记录参照式与登记声明之间由内核核对的陈述，`unreviewed_core` 项在待签批的单元定义开链时带有 `linear_interval` 字段。此前的格式是 `lean-review-v8`、`lean-review-v7` 和 `lean-review-v6`，较早的参数子域回执使用 `lean-condition-v2`，它的参照阶段多回答这一行允许的链长，结果中的 `kernel.sizes` 记录尺寸集合的核对；此前的格式是 `lean-condition-v1`。仍在使用的四份 `lean-review-v4` 回执在签名结果中另有一份影响面清单，重放时沿用签名时的清单。确认当前自然语言审核有效和重现签发当时的审核证据，是重放时分别执行的两项检查。
 
