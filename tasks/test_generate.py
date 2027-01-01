@@ -100,6 +100,7 @@ class SizeSetTests(unittest.TestCase):
     def test_baseline_tracks_size_restrictions_even_when_the_index_is_unchanged(self):
         self.register(TASK.format(condition="generic", expectation="holds"), SPECIALIZATION)
         before = relation_baseline.snapshot(self.root)
+        inventory = relation_baseline.inventory(self.root)
         generic = "Demo_Charges_periodic_generic"
         special = "Demo_Charges_periodic_staggered"
         via = "Demo_periodic_staggered_specializes_Demo_generic"
@@ -115,11 +116,28 @@ class SizeSetTests(unittest.TestCase):
         delta = relation_baseline.compare(before, relation_baseline.snapshot(self.root))
         self.assertEqual(set(delta), {"targets"})
         self.assertEqual(set(delta["targets"]["changed"]), {special, via})
+        changes = relation_baseline.compare(inventory, relation_baseline.inventory(self.root))
+        self.assertEqual(set(changes["targets"]["changed"]), {special, via})
         # The choice of proof cannot turn a registered result into a corollary.
         index[generic]["derived"] = {"from": "A", "relation": "R"}
         with patch.object(generate, "targets", return_value=index):
             report = relation_baseline.snapshot(self.root)
         self.assertEqual(report["targets"][generic]["category"], "registered")
+
+    def test_hand_edit_is_stale_and_regeneration_restores_the_restricted_claim(self):
+        self.register(TASK.format(condition="staggered", expectation="holds"))
+        with patch.object(generate, "ROOT", self.root):
+            generate.sync()
+            path = self.root / generate.OUT / "Demo/Charges.lean"
+            original = path.read_text()
+            expected = f"Claim {RESTRICTED} Charges.periodic Demo.staggered"
+            self.assertIn(expected, original)
+            path.write_text(original.replace(RESTRICTED, "Demo.periodic"))
+            self.assertEqual(generate.sync(check=True), [path])
+            self.assertNotIn(RESTRICTED, path.read_text())
+            self.assertEqual(generate.sync(), [path])
+            self.assertEqual(path.read_text(), original)
+            self.assertEqual(generate.sync(check=True), [])
 
     def test_no_import_is_added_without_a_size_set(self):
         self.register(TASK.format(condition="generic", expectation="holds"))
@@ -330,6 +348,9 @@ class ProofGraphTests(unittest.TestCase):
         roots = self.roots(*names)
         proof = select([route], roots, expectations={})["B"]
         self.assertEqual([part.term for part in proof.parts], [f"@{name}" for name in names])
+        step = relation_baseline.proof_steps(proof)["B"]
+        self.assertEqual(step["dependencies"], list(names))
+        self.assertEqual((step["rule"], step["direction"]), ("excludes", "reverse"))
         self.assertEqual(set(proof.modules), {"Lib.Rule", *(f"Lib.{name}" for name in names)})
         for name in names:
             with self.subTest(missing=name):
@@ -386,6 +407,13 @@ class ProofGraphTests(unittest.TestCase):
             joint = proofs["Goal"]
             self.assertEqual(joint.parts[1].route.premises, ("T",))
             self.assertEqual({s.target for s in joint.steps}, {"Goal", "Left", "Right", "S", "T"})
+            steps = relation_baseline.proof_steps(joint)
+            self.assertEqual(set(steps), {"Goal", "Left", "Right", "S", "T"})
+            self.assertEqual(steps["Goal"]["dependencies"], ["Right", "Left"])
+            self.assertEqual(steps["Left"]["dependencies"], ["T"])
+            self.assertEqual(steps["Right"]["dependencies"], ["T"])
+            alone = relation_baseline.proof_steps(proofs["Left"])
+            self.assertEqual(alone["Left"]["dependencies"], ["X"])
 
     def test_a_multi_premise_cycle_must_have_an_independent_exit(self):
         roots = self.roots("R")
@@ -483,6 +511,60 @@ class ScopeTrialTests(unittest.TestCase):
                 **selected_proof(proofs.get(name, {}), row),
             }
             (self.root / f"catalog/results/{name}.json").write_text(json.dumps(data))
+
+    def test_inventory_separates_selection_from_discovery_and_receipts(self):
+        self.register(self.result("A"))
+        self.relation("AB", "implies", "A", "B")
+        self.relation("BC", "implies", "B", "C")
+        self.relation("AC", "implies", "A", "C")
+        a, b, c = (f"Demo_{key}_periodic_generic" for key in "ABC")
+        self.prove(a, "AB_periodic", "BC_periodic")
+        self.record(c)
+        before = relation_baseline.inventory(self.root)
+        self.assertEqual(before["origins"][c]["relation"], "AC_periodic")
+        self.assertEqual(len(before["paths"][c]), 2)
+        steps = before["proofs"][c]["steps"]
+        self.assertEqual(steps[c]["dependencies"], [b, "BC_periodic"])
+        self.assertEqual(steps[b]["dependencies"], [a, "AB_periodic"])
+        self.assertEqual(before["summary"]["nested_compositions"], 1)
+        receipt = self.root / f"catalog/results/{c}.json"
+        original = json.loads(receipt.read_text())
+        receipt.write_text(json.dumps(original | {"seconds": 124}))
+        self.assertEqual(relation_baseline.inventory(self.root), before)
+        receipt.write_text(json.dumps(original | {"proof_sha256": "c" * 64}))
+        delta = relation_baseline.compare(before, relation_baseline.inventory(self.root))
+        self.assertEqual(set(delta), {"receipts"})
+        self.assertEqual(set(delta["receipts"]["changed"]), {c})
+        receipt.write_text(json.dumps(original))
+        self.prove("AC_periodic")
+        after = relation_baseline.inventory(self.root)
+        self.assertEqual(before["targets"], after["targets"])
+        self.assertEqual(before["receipts"], after["receipts"])
+        self.assertEqual(after["proofs"][c]["steps"][c]["dependencies"], [a, "AC_periodic"])
+        self.assertNotEqual(before["proofs"][c]["term_sha256"], after["proofs"][c]["term_sha256"])
+        self.prove(c)
+        hand = relation_baseline.inventory(self.root)
+        self.assertEqual(hand["proofs"][c]["steps"], {})
+        self.assertEqual(hand["origins"], before["origins"])
+        self.assertEqual(hand["receipts"], before["receipts"])
+
+    def test_inventory_keeps_the_domain_guard_when_the_target_id_stays_fixed(self):
+        self.register(self.result("A"))
+        self.relation("AB", "implies", "A", "B", "generic")
+        goal = "Demo_B_periodic_generic"
+        before = relation_baseline.inventory(self.root)
+        self.assertIn(goal, before["summary"]["unproved"])
+        for changes in ({"condition": "staggered"}, {"extra": True}, {"boundary": "openFree"}):
+            with self.subTest(changes=changes):
+                self.relation("AB", "implies", "A", "B", **({"condition": "generic"} | changes))
+                after = relation_baseline.inventory(self.root)
+                self.assertNotIn(goal, after["targets"])
+                self.assertNotEqual(before["relations"]["AB"], after["relations"]["AB"])
+                if "boundary" not in changes:
+                    self.assertNotEqual(
+                        before["targets"]["AB_periodic"]["proposition"],
+                        after["targets"]["AB_periodic"]["proposition"],
+                    )
 
     def test_migration_accepts_only_the_configured_split_and_expected_imports(self):
         key, other = "Demo_A_periodic_generic", "Demo_A_periodic_staggered"
@@ -1402,6 +1484,12 @@ class RegistrationTests(unittest.TestCase):
             'proof_module = "Lean4QIntegrability.Results.E"',
         )
         self.assertEqual(list(generate.targets(self.root)), [self.target])
+        report = relation_baseline.inventory(self.root)
+        aux = report["targets"]["Explicit"]
+        self.assertEqual((aux["category"], aux["proposition"], aux["open"]), ("auxiliary", "E.prop", ["Extra"]))
+        self.assertEqual(aux["imports"], ["Lean4QIntegrability.Core.E", "Lean4QIntegrability.Knowledge.K"])
+        self.assertEqual(report["proofs"]["Explicit"]["proof"], "explicit")
+        self.assertEqual(report["summary"]["unproved"], [self.target])
 
 
 if __name__ == "__main__":

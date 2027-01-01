@@ -932,6 +932,31 @@ class ReachedReceiptTests(unittest.TestCase):
         self.assertEqual(self.reached([lean("Core/Unused")]), set())
         self.assertEqual(self.reached([lean("Results/New")]), set())
 
+    def test_inventory_reports_source_edits_separately_from_a_fixed_claim(self):
+        # Source changes conservatively trigger replay, even when it is just
+        # whitespace. Only the verifier can compare the resulting exports.
+        name = "Lean4QIntegrability/Core/Chain.lean"
+        path = self.root / name
+        registrations = self.root / "verifier/targets"
+        registrations.mkdir(parents=True)
+        for target, (statement, proof) in PROVED.items():
+            (registrations / f"{target}.toml").write_text(
+                f'module = "{statement}"\nstatement = "size = 3"\n'
+                f'proof_module = "{proof}"\nproof = "rfl"\n'
+            )
+        path.write_text("def size := 3\n")
+        before = relation_baseline.inventory(self.root)
+        self.assertEqual(set(before["targets"]), {"A", "B"})
+        for body in ("def size := 4\n", "def size  :=  3\n"):
+            with self.subTest(body=body):
+                path.write_text(body)
+                after = relation_baseline.inventory(self.root)
+                self.assertEqual(before["targets"], after["targets"])
+                changed = relation_baseline.compare(before, after)
+                self.assertEqual(set(changed), {"modules"})
+                self.assertEqual(set(changed["modules"]["changed"]), {P + "Core.Chain"})
+                self.assertEqual(self.reached([name]), {"A", "B"})
+
     def test_what_every_proof_reads_reaches_every_receipt(self):
         for path in (
             "lean-toolchain",
