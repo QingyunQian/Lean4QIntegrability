@@ -11,12 +11,12 @@
 | 哈密顿量、模型参数、子域或模型专用的引理 | [`Models/`](Models/README.zh.md) |
 | 判据的适用范围、判别条件或该判据专用的定义 | [`Criteria/`](Criteria/README.zh.md) |
 | 目标命题的证明及为它编写的证明工具 | [`Results/`](Results/README.zh.md#怎么提交) |
-| 维护者决定集中收录的共用引理或证明工具 | [`Knowledge/`](Knowledge/README.md)（指南为中文） |
+| 维护者决定集中收录的共用引理或证明工具 | [`Knowledge/`](Knowledge/README.zh.md) |
 | 陈述数学问题的公共语言及其基本运算 | [`Core/`](#core-收录原则) |
 
 例如，[`Model.Specializes.trans`](Core/Catalog/Composition.lean) 给出一般模型之间特化的复合律，[`XXZ.xx`](Models/XXZ/Conditions.lean) 定义一个具体模型的子域，而[周期 XX 链是零场易平面 XXZ 链特例的证明](Results/XXZ/Specializations.lean)解决一条具体的登记命题。
 
-多条证明共用的工具可以按[证明指南](Results/README.zh.md#怎么提交)单独提交到 `Results/`，也可以向维护者提议将它们收入 `Knowledge/`。数学成果的文档见[知识库](../catalog/knowledge/README.zh.md)。
+多条证明共用的工具可以按[证明指南](Results/README.zh.md#怎么提交)单独提交到 `Results/`，也可以向维护者提议将它们收入 `Knowledge/`。维护者在单独的公共库 PR 中签批新增公开声明。[数学知识目录](../catalog/knowledge/README.zh.md)记录选定的已验收结论。
 
 要修改 `Tasks/` 下生成的命题，请修改相应登记并[重新生成命题](../docs/local_setup.zh.md#修改后运行什么)。
 

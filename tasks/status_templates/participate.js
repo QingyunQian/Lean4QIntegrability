@@ -8,6 +8,7 @@ function researchWork(data, proofs) {
       ...data.results,
       ...data.relations,
       ...data.specializations.map((r) => ({ ...r, kind: 'specialization' })),
+      ...(data.lemmas || []).map((r) => ({ ...r, kind: 'auxiliary' })),
       ...data.wholes.map((r) => ({ ...r, kind: 'whole' })),
     ].map((r) => [r.target, r]),
   );
@@ -19,7 +20,7 @@ function researchWork(data, proofs) {
       id,
       criteria,
       category,
-      type: category === 'proof' ? 'proof' : 'formal',
+      type: row.stage === 'proved' ? 'verification' : category === 'proof' ? 'proof' : 'formal',
       ev: category === 'proof' ? row.scientific_status : category,
       paths: [],
       effects: [],
@@ -29,9 +30,14 @@ function researchWork(data, proofs) {
     });
   }
   for (const [id, node] of Object.entries(nodes)) {
-    if (proofs[id]) add('proof', id, node);
+    if (node.stage === 'proved') add('proof', id, node);
+    else if (proofs[id]) add('proof', id, node);
     else if (needsHypothesis(node)) add('relation', id, node);
     else if (node.stage === 'draft') add('expectation', id, node);
+    else if (node.stage === 'waiting') {
+      const group = node.relation ? 'relation' : node.kind === 'specialization' ? 'specialization' : 'expectation';
+      add(group, id, node);
+    }
   }
   for (const [category, entries] of [
     ['model', data.models],
@@ -61,6 +67,8 @@ const taskAddress = (id) => at('participate') + '?task=' + encodeURIComponent(id
 
 function createParticipation() {
   const $ = el;
+  const noun = (n, word) => n === 1 ? word : word + 's';
+  const hypothetical = (n) => tr('假设推演 ' + n + ' 项', n + ' hypothetical ' + noun(n, 'result'));
   const G = repository,
     live = (SITE.source || G + '/blob/main') + '/',
     revision = SITE.revision;
@@ -155,7 +163,8 @@ function createParticipation() {
   const isDefinition = (t) => t.ev === 'model' || t.ev === 'criterion';
   const subject = (t) => (t.ev === 'criterion' ? t.criterion : t.model);
   const description = (t) => t.title || t.relation || t.statement || t.id;
-  const auxiliary = (t) => t.type === 'proof' && !t.criterion;
+  const auxiliary = (t) => t.type !== 'formal' && !t.criterion;
+  const preparation = (t) => t.stage === 'waiting' && !needsHypothesis(t);
   function auxiliaryName(t) {
     if (t.kind === 'specialization')
       return (
@@ -168,6 +177,8 @@ function createParticipation() {
     return description(t);
   }
   function question(t) {
+    if (t.type === 'verification') return tr('核对验收记录', 'Check verification records') + ' · ' + t.id;
+    if (preparation(t)) return tr('补齐命题所需的定义', 'Complete prerequisite definitions') + ' · ' + t.id;
     if (isDefinition(t))
       return tr(
         '将' + title(subject(t)) + (t.condition ? ' · ' + t.condition : '') + '形式化为 Lean 定义',
@@ -202,7 +213,7 @@ function createParticipation() {
     );
   }
   function goal(t) {
-    if (t.type === 'formal' || auxiliary(t)) return question(t);
+    if (t.type !== 'proof' || auxiliary(t)) return question(t);
     return (
       model(t) + ' · ' + title(t.criterion) + ' · ' + tr('预期', 'Expected to ') + expName(t.expectation)
     );
@@ -216,8 +227,9 @@ function createParticipation() {
   }
   // The task header shares the page's navigation, language and artwork.
   function taskHeader() {
+    const unproved = T.filter(t => t.type === 'proof').length;
     $('intro').innerHTML =
-      `<h1>${tr('参与研究', 'Contribute to research')}</h1><p>${tr('当前有 <b>' + T.length + '</b> 项任务，其中 <b>' + laneCount('proof') + '</b> 个待证命题均可独立认领。', 'Explore <b>' + T.length + '</b> tasks, including <b>' + laneCount('proof') + '</b> propositions you can prove independently.')}</p><div class="hbuttons"><button class="action" data-act="agent">${I('spark')}${tr('让 AI 帮我选任务', 'Let AI pick a task')}</button><button class="reverse" data-act="lookup">${I('fork')}${tr('查找证明路径', 'Explore proof paths')}</button>${link(live + md('CONTRIBUTING'), tr('贡献指南', 'Guide'))}</div>`;
+      `<h1>${tr('参与研究', 'Contribute to research')}</h1><p>${tr('当前有 <b>' + T.length + '</b> 项任务，其中 <b>' + unproved + '</b> 个待证命题均可独立认领。', 'Explore <b>' + T.length + '</b> ' + noun(T.length, 'task') + ', including <b>' + unproved + '</b> ' + noun(unproved, 'proposition') + ' you can prove independently.')}</p><div class="hbuttons"><button class="action" data-act="agent">${I('spark')}${tr('让 AI 帮我选任务', 'Let AI pick a task')}</button><button class="reverse" data-act="lookup">${I('fork')}${tr('查找证明路径', 'Explore proof paths')}</button>${link(live + md('CONTRIBUTING'), tr('贡献指南', 'Guide'))}</div>`;
     $('searchIcon').innerHTML = I('search');
     $('task-query').placeholder = tr('搜索模型、判据或命题 ID', 'Search tasks or IDs');
     $('task-query').setAttribute('aria-label', $('task-query').placeholder);
@@ -342,7 +354,9 @@ function createParticipation() {
   const iconFor = (t) => lanes[t.category].icon;
   function card(t) {
     const n = t.effects.length;
-    const subtitle = isDefinition(t)
+    const subtitle = t.type === 'verification' || preparation(t)
+      ? stageWord(t.stage)
+      : isDefinition(t)
       ? tr('待补 Lean 定义', 'Lean definition needed')
       : t.ev === 'relation'
         ? tr('前提待形式化', 'Missing hypotheses')
@@ -358,7 +372,7 @@ function createParticipation() {
         : tr('判据之间的关系', 'Criterion relations');
     const impact =
       t.type === 'proof'
-        ? `<button class="impact" data-act="impact" data-id="${t.id}" title="${tr('查看潜在下游影响', 'Explore potential impact')}">${I('fork')}${tr('可推导 ' + n + ' 项', n + ' follow-on results')}</button>`
+        ? `<button class="impact" data-act="impact" data-id="${t.id}" title="${tr('查看潜在下游影响', 'Explore potential impact')}">${I('fork')}${hypothetical(n)}</button>`
         : '';
     return `<article class="task ${selected === t ? 'active' : ''}" data-task-row="${t.id}"><div class="between"><div class="task-meta"><span class="task-tag ${t.category}">${I(iconFor(t))}${laneTitle(t.category)}</span>${esc(subtitle)}</div>${impact}</div><h3><button data-act="select" data-id="${t.id}" aria-pressed="${selected === t}">${esc(question(t))}</button></h3><div class="taskFoot"><span>${I('atom')} ${esc(field)}</span><i class="dot"></i><span class="boundary">${esc(boundary(t))}</span><button class="tinycopy" data-act="copy" data-id="${t.id}">${I('copy')}${tr('复制指令', 'Copy prompt')}</button></div></article>`;
   }
@@ -395,6 +409,7 @@ function createParticipation() {
     if (top) $('work').scrollIntoView({ block: 'start' });
   }
   function proofLinks(t) {
+    if (preparation(t)) return link(guideURL(t.ev), tr('登记指南', 'Registration guide'));
     if (t.ev === 'relation')
       return (
         link(src + t.document, tr('关系原文', 'Statement')) +
@@ -411,8 +426,8 @@ function createParticipation() {
       );
     if (t.ev === 'expectation') return link(guideURL(t.ev), tr('登记指南', 'Registration guide'));
     return (
-      link(src + t.lean[0], tr('Lean 命题', 'Lean statement')) +
-      (t.reg ? link(src + t.reg, tr('原始登记', 'Registry')) : '') +
+      link(src + (t.lean?.[0] || t.statement_file), tr('Lean 命题', 'Lean statement')) +
+      (t.registration ? link(src + t.registration, tr('原始登记', 'Registry')) : '') +
       link(live + md('Lean4QIntegrability/Results/README'), tr('证明指南', 'Proof guide'))
     );
   }
@@ -425,7 +440,8 @@ function createParticipation() {
           : auxiliary(t)
             ? auxiliaryName(t)
             : model(t);
-    const dest = t.document ? src + t.document : auxiliary(t) ? src + t.lean[0] : spec(subject(t));
+    if (preparation(t) || t.type === 'verification') name = question(t);
+    const dest = t.document ? src + t.document : auxiliary(t) ? src + t.statement_file : spec(subject(t));
     const sub =
       t.type === 'proof' && !auxiliary(t)
         ? link(spec(t.criterion), title(t.criterion), false) +
@@ -452,7 +468,7 @@ function createParticipation() {
     const n = t.effects.length,
       direct = t.effects.filter((e) => e.level === 1).length;
     if (!n) return '';
-    return `<button class="impactbox" data-act="panel" data-value="impact">${I('fork')}<span><b>${tr('可自动推导 ' + n + ' 项结论', n + ' potential corollaries')}</b>　${tr('直接 ' + direct + ' · 间接 ' + (n - direct), direct + ' direct · ' + (n - direct) + ' indirect')}</span>${I('chevron')}</button>`;
+    return `<button class="impactbox" data-act="panel" data-value="impact">${I('fork')}<span><b>${hypothetical(n)}</b>　${tr('直接 ' + direct + ' · 间接 ' + (n - direct), direct + ' direct · ' + (n - direct) + ' indirect')}</span>${I('chevron')}</button>`;
   }
   function idLine(t) {
     return (
@@ -464,7 +480,11 @@ function createParticipation() {
   function detail(t) {
     let body = heading(t) + mathbox(t),
       links = `<div class="links">${proofLinks(t)}</div>`;
-    if (isDefinition(t)) {
+    if (t.type === 'verification') {
+      body += label(stageWord(t.stage), 'book') + proofDetails(t, false) + links;
+    } else if (preparation(t)) {
+      body += rich(t.blockers.join(' ')) + links;
+    } else if (isDefinition(t)) {
       const entry = catalog[subject(t)];
       body +=
         (t.ev === 'model' ? rich(entry?.summary) : '') +
@@ -513,6 +533,7 @@ function createParticipation() {
           `<div class="links">${link(spec(t.criterion), tr('适用范围与原文', 'Scope and specification'))}</div>`,
       );
     }
+    if (t.target && t.type !== 'verification') body += proofDetails(t, false);
     body += section(
       tr('任务 ID 与 Agent 指令', 'Target ID and agent prompt'),
       idLine(t) +
@@ -566,6 +587,9 @@ function createParticipation() {
     return '';
   }
   function paths(t, withRoutes = true) {
+    if (t.type === 'verification')
+      return heading(t) + proofDetails(t, false) + candidatePaths(D.paths.filter(p => p.target === t.id));
+    if (preparation(t)) return heading(t) + rich(t.blockers.join(' '));
     if (t.type === 'formal') {
       if (t.ev === 'relation')
         return (
@@ -600,7 +624,9 @@ function createParticipation() {
     for (const [j, r] of t.paths.entries()) {
       const mismatch = r.matches_expectation === false,
         blocked = r.status === 'blocked';
-      const state = mismatch
+      const state = r.proved_contradiction
+        ? tr('已证矛盾', 'Proved contradiction')
+        : mismatch
         ? tr('与预期不符', 'Different verdict')
         : blocked
           ? tr('受阻', 'Blocked')
@@ -610,6 +636,11 @@ function createParticipation() {
       a += `<div class="route"><h4>${j + 1}. ${esc(ruleName(r.rule))}${r.direction === 'reverse' ? (r.rule === 'implies' ? tr(' · 逆否', ' · contrapositive') : tr(' · 反向', ' · reverse')) : ''}<small>${state}</small></h4>`;
       if (r.gaps.some((g) => g.proof && t.effects.some((e) => e.id === g.proof)))
         a += `<div class="notice">${tr('所缺的证明也可能由本目标推出。采用这条路径时，需要独立证明该前提，避免循环论证。', 'A missing proof could itself follow from this target. Establish that premise independently to avoid a circular argument.')}</div>`;
+      if (blocked || r.status === 'conflict') {
+        const records = r.counterexample?.receipts || r.receipts;
+        for (const [name, path] of Object.entries(records))
+          a += path ? link(src + path, name) : brief(t, name + ' · ' + W.no_record);
+      }
       if (mismatch || blocked)
         a += `<div class="gap">${tr('此路径不能直接用于当前预期，请核对。', 'Do not use this path for the current expectation without review.')}</div>`;
       a +=
@@ -628,6 +659,9 @@ function createParticipation() {
   }
   function impact(t) {
     let a = heading(t);
+    if (t.type === 'verification')
+      return a + label(tr('实际使用此证明的目标', 'Targets using this proof')) +
+        [...t.users.direct, ...t.users.indirect].map(n => taskRow(n, stageWord(N[n]?.stage)) || brief(t, n)).join('');
     if (t.type === 'formal') {
       const rel = t.related || [];
       if (t.ev !== 'relation') return a + rich(l(lanes[t.ev].note));
@@ -638,11 +672,16 @@ function createParticipation() {
         rel.map((n) => taskRow(n, tr('缺少关系声明', 'Missing relation'))).join('')
       );
     }
-    let dirs = t.effects.filter((e) => e.level === 1).length;
-    a += `<div class="notice">${tr('完成这项证明后，生成器预计能为另外 <b>' + t.effects.length + '</b> 个目标自动组合证明。每份证明仍需验收。', 'Assuming this proof, <b>' + t.effects.length + '</b> other goals gain a composable path. Each still requires verification.')}</div>`;
+    a += label(tr('假设推演 · 不计入已验收成果', 'Hypothetical · excluded from verified results'));
+    const dirs = t.effects.filter((e) => e.level === 1).length;
+    const n = t.effects.length;
+    a += `<div class="notice">${tr(
+      '完成这项证明后，生成器预计能为另外 <b>' + n + '</b> 个目标自动组合证明。每份证明仍需验收。',
+      'With this proof, the generator could compose proofs for <b>' + n + '</b> other ' + noun(n, 'target') + '. Each proof still requires verification.',
+    )}</div>`;
     if (!t.effects.length)
       return (
-        heading(t) +
+        a +
         rich(
           tr(
             '目前没有仅靠补齐这一项就能组合的下游证明。',
@@ -705,7 +744,7 @@ function createParticipation() {
     let buttons = options
       .map(
         ([k, v]) =>
-          `<button data-act="panel" data-value="${k}" class="${tab === k ? 'on' : ''}" aria-pressed="${tab === k}">${v}${k === 'impact' ? '<span class="ct">' + (t.related?.length || t.effects.length) + '</span>' : ''}</button>`,
+          `<button data-act="panel" data-value="${k}" class="${tab === k ? 'on' : ''}" aria-pressed="${tab === k}">${v}${k === 'impact' ? '<span class="ct">' + (t.type === 'verification' ? t.users.direct.length + t.users.indirect.length : t.related?.length || t.effects.length) + '</span>' : ''}</button>`,
       )
       .join('');
     let xp = tr('展开详情', 'Expand details'),
@@ -820,7 +859,18 @@ function createParticipation() {
     );
     let job = '',
       key = '';
-    if (isDefinition(t)) {
+    if (t.type === 'verification') {
+      job = tr(
+        '已有证明。请核对所选证明和实际前提的验收记录，区分元数据核对和独立重放。按路径定位并报告缺口，保留命题和选路。',
+        'A proof already exists. Check its record and each actual premise. Separate metadata checks from independent replay. Report gaps by path and preserve the statement and proof selection.',
+      );
+      const v = t.verification;
+      key = [t.id, stageWord(t.stage), v.record, ...v.fields,
+        ...v.upstream_gaps.flatMap(g => g.paths.map(p => p.join(' → ') + ' · ' + [g.reason, ...g.fields].join(' ')))].join('\n');
+    } else if (preparation(t)) {
+      job = question(t) + '\n' + t.blockers.join('\n');
+      key = t.id + ' · ' + boundary(t) + '\n' + guideURL(t.ev);
+    } else if (isDefinition(t)) {
       job = question(t) + ' · ' + boundary(t) + '\n' + l(lanes[t.ev].note);
       key = tr('目录 ID', 'Catalog ID') + '  ' + subject(t) + '\n' + spec(subject(t));
     } else if (t.ev === 'expectation') {
@@ -837,7 +887,7 @@ function createParticipation() {
             ' and complete its [relation.hypotheses] mapping. Prepare definition and mapping updates in their review lanes and inspect the generated proposition.',
         ) +
         '\n' +
-        l(t.title);
+        [t.title, t.hypotheses, guideURL('relation')].filter(Boolean).join('\n');
       key = tr('关系目标 ID', 'Relation target ID') + '  ' + t.id + '\n' + src + t.document;
     } else {
       const proof =
@@ -847,25 +897,29 @@ function createParticipation() {
         ) +
         ' ' +
         verification();
-      const citation = [t.reference, t.reference_url].filter(Boolean).join(' · ');
+      const citation = [t.bib, t.reference, t.reference_url].filter(Boolean).join(' · ');
       job = [t.ev === 'literature_to_adapt' ? adaptationStep() : '', proof, citation]
         .filter(Boolean)
         .join('\n');
-      key =
-        tr('目标 ID', 'Target ID') +
-        '  ' +
-        t.id +
-        '\n' +
-        goal(t) +
-        ' · ' +
-        boundary(t) +
-        '\n' +
-        tr('本地查询', 'Inspect locally') +
-        '  python3 tasks/explain.py ' +
-        t.id +
-        ' --json';
+      key = [t.id, goal(t), evName(t.ev), guideURL('proof')].filter(Boolean).join('\n');
     }
-    if (t.lean?.[0]) key += '\n' + src + t.lean[0];
+    if (t.target) {
+      key += '\n' + [
+        [t.system, t.boundary, t.model, t.condition, t.sizes, t.general_model, t.general_condition,
+          t.general_sizes, t.criterion, t.expectation].filter(Boolean).join(' · '),
+        t.statement, t.hypothesis, t.ev !== 'relation' && t.hypotheses,
+        t.ev !== 'relation' && t.document && src + t.document,
+        t.registration && src + t.registration,
+        t.proof_file && src + t.proof_file,
+        t.receipt && src + t.receipt,
+        t.type === 'verification' && guideURL('proof'),
+        t.lean?.[0] ? src + t.lean[0] : t.statement_file && src + t.statement_file,
+        'python3 tasks/status.py --target ' + t.id + ' --json --lang ' + LANG,
+        'python3 tasks/explain.py ' + t.id + ' --json --lang ' + LANG,
+        tr('请保留尺寸、量词和全部前提，区分文献、猜想、已验收成果与假设推演。',
+           'Preserve sizes, quantifiers and all hypotheses. Distinguish literature, conjectures, verified results and hypothetical consequences.'),
+      ].filter(Boolean).join('\n');
+    }
 
     return [
       prefix + ' ' + start,
@@ -974,7 +1028,7 @@ function createParticipation() {
     );
   }
   function claim(t) {
-    const kind = laneTitle(t.category);
+    const kind = t.type === 'verification' ? stageWord(t.stage) : laneTitle(t.category);
     const query = encodeURIComponent('is:open "' + t.id + '"'),
       url = G + '/issues?q=is%3Aissue%20' + query;
     const text = [
@@ -1437,13 +1491,13 @@ function createParticipation() {
     const matches = T.filter((t) => t.type === 'proof' && matchesWords(t, lookupTerm)).sort(byImpact);
     $('lookupStats').textContent = tr(
       '找到 ' + matches.length + ' 个待证命题',
-      matches.length + ' matching propositions',
+      matches.length + ' matching ' + noun(matches.length, 'proposition'),
     );
     $('lookupRows').innerHTML =
       matches
         .map(
           (t) =>
-            `<div class="found"><button class="resultname" data-act="result" data-id="${t.id}"><span>${esc(goal(t))}<small>${tr('可推导 ' + t.effects.length + ' 项结论 · ' + t.upstream.length + ' 个可选上游命题', t.effects.length + ' follow-on results · ' + t.upstream.length + ' upstream options')}</small></span>${I('chevron')}</button></div>`,
+            `<div class="found"><button class="resultname" data-act="result" data-id="${t.id}"><span>${esc(goal(t))}<small>${hypothetical(t.effects.length)} · ${t.upstream.length} ${tr('个可选上游命题', 'upstream ' + noun(t.upstream.length, 'option'))}</small></span>${I('chevron')}</button></div>`,
         )
         .join('') ||
       `<p class="notice">${tr('未找到匹配的命题，请尝试其他模型、判据或 ID。', 'No matching proposition. Try another model, criterion or ID.')}</p>`;

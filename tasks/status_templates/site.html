@@ -178,8 +178,14 @@ const stageWord = stage => W['stage_' + stage] || stage;
 const verdictWord = v => ({int: W.verdict_integrable, non: W.verdict_nonintegrable, none: W.verdict_none})[v];
 const groupTitle = kind => kind === 'integrable' ? W.group_integrable : kind === 'nonintegrable' ? W.group_nonintegrable : W.group_other;
 
-// Whether a result is a theorem: registered as holding and with its proof verified.
-const proved = r => !!r && r.expectation === 'holds' && r.stage === 'verified';
+// Keep the complete snapshot for task lookup and deep links. The filter
+// never changes a stage, a verified count or an inference.
+let showExpected = false;
+const verified = r => r.stage === 'verified';
+const visible = r => showExpected || verified(r);
+const proved = r => !!r && r.expectation === 'holds' && verified(r);
+const expectationSwitch = () => `<label class="expected"><input type="checkbox" id="expected"` +
+  (showExpected ? ' checked' : '') + '>' + esc(W.show_expected) + '</label>';
 // A subdomain is integrable once a criterion labelled integrable is verified to hold on it, and likewise
 // nonintegrable. A result that is registered and not verified yet is an expectation, not a conclusion:
 // `due` keeps it apart, with the stage it has reached, and it enters no count of conclusions.
@@ -232,7 +238,7 @@ function stats(m, b) {
   leaves(m, b).forEach(x => { s[x.v]++; s.total++; if (Object.keys(x.due).length) s.due++; });
   return s;
 }
-const covers = (m, b) => D.relations.filter(r => r.kind === 'covers' && r.model === m && r.boundary === b);
+const covers = (m, b) => D.relations.filter(r => visible(r) && r.kind === 'covers' && r.model === m && r.boundary === b);
 // A verified cover classifies a model on a boundary only when its subdomain is proved to be the whole
 // model. Holding every subdomain listed so far is not enough: the list need not exhaust the parameters.
 const whole = r => !!M[r.model] && r.stage === 'verified' && ((M[r.model].whole || {})[r.boundary] || []).includes(r.condition);
@@ -268,15 +274,15 @@ function sentence(r, link = clink) {
   return say(words, {a: link(r.from), b: link(r.to)}) + scopeNote(r);
 }
 const stageTag = (b, stage) => `<span class="tag${stage === 'verified' ? '' : ' wait'}">${esc(bname(b))} · ${esc(stageWord(stage))}</span>`;
-const document_ = r => linked(r.document, W.theorem_document);
+const document_ = r => linked(r.document, r.catalog?.length ? W.in_catalog : W.relation_document);
 
 // ---------- first view ----------
 function counts(s) {
   const b = n => '<b>' + n + '</b>';
   return say(W.card_counts, {integrable: b(s.int + s.both), nonintegrable: b(s.non + s.both), none: b(s.none)}) +
-    (s.both ? ' · ' + say(W.card_both, {count: b(s.both)}) : '') + (s.due ? ' · ' + say(W.card_due, {count: b(s.due)}) : '');
+    (s.both ? ' · ' + say(W.card_both, {count: b(s.both)}) : '') + (showExpected && s.due ? ' · ' + say(W.card_due, {count: b(s.due)}) : '');
 }
-const modelsWithResults = () => D.models.filter(m => D.results.some(r => r.model === m.id));
+const modelsWithResults = (include = visible) => D.models.filter(m => D.results.some(r => include(r) && r.model === m.id));
 function home() {
   const shown = modelsWithResults();
   const card = m => {
@@ -295,10 +301,10 @@ function home() {
       ${lines}
       <div class="go"><span>${say(W.card_open, {count: n})}</span><span>→</span></div></a>`;
   };
-  const count = kind => new Set(D.relations.filter(r => r.kind === kind).map(r => r.relation)).size;
+  const count = kind => D.relations.filter(r => r.kind === kind && verified(r)).length;
   const teaser = [say(W.count_criteria, {count: D.criteria.length}), say(W.count_implies, {count: count('implies')}),
     say(W.count_excludes, {count: count('excludes')}), say(W.count_covers, {count: count('covers')})].join(' · ');
-  return `<div class="browse-heading">${glyph('atom')}<h2>${esc(W.home_heading)}</h2>${linked(D.status, W.status_page)}</div>
+  return `<div class="browse-heading">${glyph('atom')}<h2>${esc(W.home_heading)}</h2>${expectationSwitch()}${linked(D.status, W.status_page)}</div>
     ${shown.length ? `<div class="cards">${shown.map(card).join('')}</div>` : `<p class="empty">${esc(W.empty)}</p>`}
     <a class="teaser" href="${at('criteria')}"><b>${esc(W.nav_criteria)}</b><span>${teaser}</span><span class="go">${esc(W.teaser_open)} →</span></a>`;
 }
@@ -316,8 +322,8 @@ function modelPage(m, b) {
   const bs = boundariesOf(m.id);
   const tabs = bs.length > 1 ? `<div class="seg">${bs.map(x => `<a class="${x === b ? 'on' : ''}" href="${at('model', m.id, x)}">${esc(bname(x))}</a>`).join('')}</div>`
     : `<span class="tag">${esc(bname(b))}</span>`;
-  const others = D.specializations.filter(s => s.boundary === b && s.model !== s.general_model && (s.model === m.id || s.general_model === m.id)).map(s =>
-    `<li>${specialCase(s, true)}${s.map ? say(W.specialization_map, {map: rich(s.map)}) : ''} ${stageTag(b, s.stage)}</li>`).join('');
+  const others = D.specializations.filter(s => visible(s) && s.boundary === b && s.model !== s.general_model && (s.model === m.id || s.general_model === m.id)).map(s =>
+    `<li>${specialCase(s, true)}${s.map ? say(W.specialization_map, {map: rich(s.map)}) : ''} ${stageTag(b, s.stage)} ${proofDetails(s)}</li>`).join('');
   const panels = modelScopes(m.id, b).map((s, i) => panel(s, 'm' + i, null)).filter(html => !html.includes('scope slim')).join('');
   const relSection = panels ? `<h2 id="mrel">${esc(W.model_relations)}</h2><p class="lead small">${say(W.model_relations_lead,
     {link: `<a href="${at('criteria')}">${esc(W.nav_criteria)}</a>`})}</p>${MARKERS}${panels}` : '';
@@ -326,12 +332,12 @@ function modelPage(m, b) {
     <h1>${esc(m.title)}</h1>
     ${m.summary ? `<p class="lead">${rich(m.summary)}</p>` : ''}
     ${m.formula ? `<div class="hambox"><div class="cap">${esc(W.hamiltonian)}${dot(linked(m.spec, W.model_definition))}</div>${tex(m.formula, true)}</div>` : ''}
-    <div class="bar2">${tabs}<span id="chips">${list.chips}</span><input class="search" id="q" type="search" placeholder="${esc(W.search_subdomains)}" value="${esc(view.q)}" aria-label="${esc(W.search_subdomains)}"></div>
+    <div class="bar2">${tabs}${expectationSwitch()}<span id="chips">${list.chips}</span><input class="search" id="q" type="search" placeholder="${esc(W.search_subdomains)}" value="${esc(view.q)}" aria-label="${esc(W.search_subdomains)}"></div>
     ${covers(m.id, b).map(r => coverBanner(m, b, r)).join('')}
     <div class="list" id="rows">${list.rows}</div>
     ${relSection}
     ${others ? `<h2>${esc(W.other_models)}</h2><ul class="others">${others}</ul>` : ''}
-    ${candidatePaths(D.paths.filter(p => p.model === m.id && (p.boundary || b) === b && !RES[p.target]), true)}`;
+    ${showExpected ? candidatePaths(D.paths.filter(p => p.model === m.id && (p.boundary || b) === b && !RES[p.target]), true) : ''}`;
 }
 // An address may name a boundary that the model does not have. The page then says so: it never shows
 // the results of another boundary in its place.
@@ -345,19 +351,21 @@ const specialCase = (s, linked) => say(W.specialization_sentence, {
   special: region(s.model, s.condition, linked && s.boundary), general: region(s.general_model, s.general_condition, linked && s.boundary)});
 function basis(m, b, x) {
   if (!x.any) return `<span class="muted">${esc(W.basis_unregistered)}</span>`;
-  const mine = D.criteria.filter(c => get(m, b, x.d.id, c.id));
+  const mine = D.criteria.filter(c => {
+    const r = get(m, b, x.d.id, c.id);
+    return r && visible(r);
+  });
+  if (!mine.length) return `<span class="muted">${esc(W.verdict_none)}</span>`;
   const holding = mine.filter(c => TONE[c.kind] && get(m, b, x.d.id, c.id).expectation === 'holds');
   if (!holding.length) return `<span class="muted">${say(W.basis_none, {count: mine.length})}</span>`;
   const part = (label, list) => list.length ? `<span class="lbl">${esc(label)}</span>${list.map(c => esc(c.title)).join(esc(W.list_separator))}` : '';
   const done = holding.filter(c => proved(get(m, b, x.d.id, c.id)));
   return part(W.basis_holding, done) + (done.length && done.length < holding.length ? '<br>' : '') + part(W.basis_due, holding.filter(c => !done.includes(c)));
 }
-// The conclusion of a subdomain in words. An expectation that is not verified yet is named as one, in a dashed outline.
+// Only a verified holds may confer its criterion's label.
 function pills(x) {
-  const done = x.v === 'both' ? ['int', 'non'] : x.v === 'none' ? [] : [x.v], due = ['int', 'non'].filter(k => x.due[k]);
-  if (!done.length && !due.length) return `<span class="pill none">${esc(W.verdict_none)}</span>`;
-  return done.map(k => `<span class="pill ${k}">${esc(verdictWord(k))}</span>`).join('') + due.map(k =>
-    `<span class="pill ${k} pend" title="${esc(stageWord(x.due[k]))}">${esc(k === 'int' ? W.verdict_due_integrable : W.verdict_due_nonintegrable)}</span>`).join('');
+  const done = x.v === 'both' ? ['int', 'non'] : [x.v];
+  return done.map(k => `<span class="pill ${k}">${esc(verdictWord(k))}</span>`).join('');
 }
 // Candidates never become results: they stay out of every count and conclusion.
 function candidatePaths(paths, unstated = false) {
@@ -375,6 +383,40 @@ function candidatePaths(paths, unstated = false) {
   }
   return h + '</details>';
 }
+function taskLink(r) {
+  return r.target && (SITE.work[r.target] || ['draft', 'waiting', 'proved'].includes(r.stage))
+    ? `<a class="more" href="${taskAddress(r.target)}">${esc(W.open_task)} →</a>` : '';
+}
+
+// Use this proof's records, never those of a standalone alternative.
+function proofDetails(r, work = true) {
+  const row = (label, body) => body ? `<dt>${esc(label)}</dt><dd>${body}</dd>` : '';
+  const ref = (path, id) => path ? src(path, code(id)) : code(id);
+  let body = row(W.target, code(r.target)) + row(W.registration, src(r.registration));
+  if (r.sizes) body += row(W.allowed_sizes, code(r.sizes));
+  for (const item of r.catalog || [])
+    body += row(W.in_catalog, ref(item.document, item.id + ' · ' + item.claim));
+  if (r.statement) body += row(W.statement, ref(r.statement_file, r.statement));
+  if (r.proof) body += row(W.proof, ref(r.proof_file, r.proof));
+  const v = r.verification;
+  if (v) {
+    body += row(W.own_record, [code(v.record), ...v.fields.map(code)].join(' · '));
+    if (r.receipt) body += row(W.receipt, src(r.receipt));
+    const inputs = name => (r.steps[name] || []).map(id => ref(r.records[id], id)).join(esc(W.separator));
+    body += row(W.dependencies, inputs(r.target));
+    for (const name of Object.keys(r.steps)) {
+      if (name !== r.target) body += row(W.subproof, code(name) + ' ← ' + inputs(name));
+    }
+    for (const gap of v.upstream_gaps) {
+      const reason = [gap.reason, ...gap.fields].map(code).join(' · ');
+      const paths = gap.paths.map(path => path.map(code).join(' → ')).join('<br>');
+      body += row(W.upstream_gap, `<strong>${reason}</strong><br>${paths}`);
+    }
+  }
+  const note = r.replay === 'not_checked' ? `<p class="muted">${esc(W.metadata_only)}</p>` : '';
+  return `<div class="evidence"><dl class="kv">${body}</dl>${note}${work ? taskLink(r) : ''}</div>`;
+}
+
 // What a result rests on: for a registered result its summary and evidence, for a corollary the
 // results and relations it follows from, then the Lean proposition, proof and receipt.
 function why(r) {
@@ -402,15 +444,8 @@ function why(r) {
   }
   const open = [...(r.gaps || []), ...(r.blockers || [])];
   if (open.length) h += '<p class="muted">' + esc(W.waiting_for) + open.map(rich).join(esc(W.separator)) + '</p>';
-  h += '<dl class="kv">';
-  if (r.statement) h += '<dt>' + esc(W.statement) + '</dt><dd>' + (r.statement_file ? src(r.statement_file, code(r.statement)) : code(r.statement)) + '</dd>';
-  if ((r.dependencies || []).length) h += '<dt>' + esc(W.dependencies) + '</dt><dd>' + r.dependencies.map(code).join(esc(W.separator)) + '</dd>';
-  if (r.proof) h += '<dt>' + esc(W.proof) + '</dt><dd>' + (r.proof_file ? src(r.proof_file, code(r.proof)) : code(r.proof)) + '</dd>';
-  h += '<dt>' + esc(W.receipt) + '</dt><dd>' + (r.receipt ? src(r.receipt) : esc(W.none_yet)) + '</dd>';
-  if (r.target) h += '<dt>' + esc(W.target) + '</dt><dd>' + code(r.target) + '</dd>';
-  h += '</dl>' + candidatePaths(D.paths.filter(p => p.target === r.target));
-  const workLink = SITE.work[r.target] ? `<a class="more" href="${taskAddress(r.target)}">${esc(W.open_task)} →</a>` : '';
-  return `<div class="why">${h}<p>${workLink}<a class="more" href="${at('criteria', r.criterion)}">${esc(W.criterion_link)}</a></p></div>`;
+  h += proofDetails(r) + candidatePaths(D.paths.filter(p => p.target === r.target));
+  return `<div class="why">${h}<p><a class="more" href="${at('criteria', r.criterion)}">${esc(W.criterion_link)}</a></p></div>`;
 }
 function detail(m, b, d) {
   const mine = D.criteria.filter(c => get(m, b, d.id, c.id)).map(c => get(m, b, d.id, c.id));
@@ -424,9 +459,11 @@ function detail(m, b, d) {
     return !of.length ? '' : `<div class="cg"><h4>${esc(groupTitle(kind))}</h4>${list.map(c => {
       const r = get(m, b, d.id, c.id);
       if (!r) return `<div class="cl unreg"><span class="cname">${esc(c.title)}</span><span class="res un">${esc(W.unregistered)}</span><span class="src">${esc(W.unregistered_note)}${dot(linked(D.guide, W.how_to_register))}</span><span></span></div>`;
-      const cls = (r.expectation === 'holds' && TONE[kind] ? ' h-' + TONE[kind] : '') + (r.stage === 'verified' ? '' : ' pend');
+      // A direct subdomain link still shows the progress of registered work.
+      if (!visible(r)) return `<details class="cl"><summary><span class="cname">${esc(c.title)}</span><span class="res pend">${esc(stageWord(r.stage))}</span><span class="src">${taskLink(r)}</span><span class="chev">▶</span></summary>${proofDetails(r, false)}</details>`;
+      const cls = (proved(r) && TONE[kind] ? ' h-' + TONE[kind] : '') + (verified(r) ? '' : ' pend');
       const source = (r.derived ? W.corollary : r.evidence) + ' · ' + stageWord(r.stage);
-      return `<details class="cl"><summary><span class="cname">${esc(c.title)}</span><span class="res${cls}">${esc(W[r.expectation] || r.expectation)}</span><span class="src">${esc(source)}</span><span class="chev">▶</span></summary>${why(r)}</details>`;
+      return `<details class="cl"><summary><span class="cname">${esc(c.title)}</span><span class="res${cls}">${verified(r) ? '' : esc(W.expected_value)}${esc(W[r.expectation] || r.expectation)}</span><span class="src">${esc(source)}</span><span class="chev">▶</span></summary>${why(r)}</details>`;
     }).join('')}${aside}</div>`;
   }).join('');
   const family = dom(m, d.family);
@@ -474,7 +511,7 @@ const scopeKeyOf = r => r.kind === 'covers' ? ['model', r.model, r.condition, r.
   : r.domain && r.domain.kind === 'model' ? ['model', r.domain.model, r.domain.condition, r.boundary].join('|') : UNI(r.boundary);
 function scopes() {
   const by = {};
-  D.relations.forEach(r => {
+  D.relations.filter(visible).forEach(r => {
     const key = scopeKeyOf(r), [kind, model, condition, boundary] = key.split('|');
     (by[key] ??= {key, kind, model, condition, boundary, rels: []}).rels.push(r);
   });
@@ -487,7 +524,7 @@ const scopeTitle = s => s.kind === 'universal' ? fill(W.scope_universal, {bounda
 // What the reader chose for each group: whether to draw the relations proved for every chain, and those that follow from others.
 const OPT = {};
 // A model uses a criterion that holds or fails on one of its subdomains.
-const usedOn = (m, b) => new Set(D.results.filter(r => r.model === m && r.boundary === b && r.expectation !== 'not_applicable').map(r => r.criterion));
+const usedOn = (m, b) => new Set(D.results.filter(r => visible(r) && r.model === m && r.boundary === b && r.expectation !== 'not_applicable').map(r => r.criterion));
 // The groups of one model and boundary. A model without relations of its own still shows those proved
 // for every chain, in a group that names no subdomain and counts over all of them.
 function modelScopes(m, b) {
@@ -518,13 +555,10 @@ function hypotheses(r) {
   return `<div class="hyp"><b>${esc(W.hypotheses_heading)}</b>${r.hypotheses ? `<div class="md">${md(r.hypotheses)}</div>` : `<p>${esc(W.hypotheses_elsewhere)}</p>`}<p class="lean">${lean}</p></div>`;
 }
 function relCard(r, on = [r]) {
-  const one = on.length === 1 ? on[0] : null;
-  // A relation that no boundary shown here has verified is registered, not proved.
-  const due = on.every(x => x.stage !== 'verified') ? `<em class="due">${esc(W.rel_due)}</em> ` : '';
-  return `<div class="rel" data-relation="${esc(r.relation || r.target)}"><div class="sent">${due}${sentence(r)}</div>${hypotheses(r)}<div class="meta">${on.map(x => stageTag(x.boundary, x.stage)).join('')}
-    ${document_(r)} ${one ? linked(one.statement_file, W.statement) : ''} ${one ? linked(one.receipt, W.receipt) : ''}
-    ${on.filter(x => SITE.work[x.target] || needsHypothesis(x)).map(x =>
-      `<a href="${taskAddress(x.target)}">${esc(W.open_task)} · ${esc(bname(x.boundary))} →</a>`).join('')}</div></div>`;
+  const due = on.every(x => !verified(x)) ? `<em class="due">${esc(W.rel_due)}</em> ` : '';
+  return `<div class="rel" data-relation="${esc(r.relation || r.target)}"><div class="sent">${due}${sentence(r)}</div>${hypotheses(r)}${on.map(x =>
+    `<div class="meta">${stageTag(x.boundary, x.stage)} ${document_(x)} ${linked(x.statement_file, W.statement)} ${linked(x.receipt, W.receipt)} ${taskLink(x)}</div>
+    <details class="evidence"><summary>${esc(W.evidence_details)}</summary>${proofDetails(x, false)}</details>`).join('')}</div>`;
 }
 const plainSentence = r => sentence(r, cname).replace(/<[^>]+>/g, '');
 
@@ -734,7 +768,7 @@ function drawGraph(g, p) {
   const paths = g.links.map(l => {
     const e = l.e, key = p + ':' + e.id;
     INFO[key] = e.rels.map(r => relCard(r)).join('') + (e.derived ? `<p class="ghint">${esc(W.derived_arrow_note)}</p>` : '');
-    return `<g data-info="${esc(key)}" data-a="${esc(l.from)}" data-b="${esc(l.to)}" class="${g.h.local && !e.ctx ? 'local' : ''}"><title>${esc(e.rels.map(plainSentence).join(W.separator))}</title><path class="hit" d="${l.d}"/><path class="e ${e.verified ? '' : 'wait'}${e.derived ? ' der' : ''}" d="${l.d}" marker-${l.back ? 'start' : 'end'}="url(#${e.verified ? 'arr' : 'arrw'})"/>${e.bound && l.mid ? `<g class="plus" transform="translate(${l.mid[0].toFixed(1)} ${l.mid[1].toFixed(1)})"><circle r="7"/><path d="M-3.5 0H3.5M0 -3.5V3.5"/></g>` : ''}</g>`;
+    return `<g data-info="${esc(key)}" data-a="${esc(l.from)}" data-b="${esc(l.to)}" class="${g.h.local && !e.ctx ? 'local' : ''}"><title>${esc(e.rels.map(r => stageWord(r.stage) + ' · ' + plainSentence(r)).join(W.separator))}</title><path class="hit" d="${l.d}"/><path class="e ${e.verified ? '' : 'wait'}${e.derived ? ' der' : ''}" d="${l.d}" marker-${l.back ? 'start' : 'end'}="url(#${e.verified ? 'arr' : 'arrw'})"/>${e.bound && l.mid ? `<g class="plus" transform="translate(${l.mid[0].toFixed(1)} ${l.mid[1].toFixed(1)})"><circle r="7"/><path d="M-3.5 0H3.5M0 -3.5V3.5"/></g>` : ''}</g>`;
   }).join('');
   const nodes = g.nodes.map(n => nodeBox(g.h, n.id, ` style="left:${n.x}px;top:${(n.y - n.h / 2).toFixed(1)}px;width:${n.w}px;height:${n.h}px"`)).join('');
   const zone = g.tint === 'int' ? W.zone_integrable : g.tint === 'non' ? W.zone_nonintegrable : W.zone_mixed;
@@ -759,7 +793,7 @@ function exclusionRows(h, edges, p) {
     <div class="xset">${list.sort((a, b) => order(a.other) - order(b.other)).map(({e, other}) => {
       const key = p + 'X:' + e.id;
       INFO[key] = e.rels.map(r => relCard(r)).join('') + (e.derived ? `<p class="ghint">${esc(W.derived_exclusion_note)}</p>` : '');
-      const state = [e.derived ? W.state_derived : stageWord(e.stage), e.bound ? W.state_extra : '', h.local && !e.ctx ? W.state_local : '', W.theorem].filter(Boolean).join(' · ');
+      const state = [e.derived && e.verified ? W.state_derived : stageWord(e.stage), e.bound ? W.state_extra : '', h.local && !e.ctx ? W.state_local : '', W.evidence_details].filter(Boolean).join(' · ');
       return `<div class="xitem${e.derived ? ' der' : ''}${e.verified ? '' : ' wait'}">${nodeBox(h, other)}<button class="thm" data-info="${esc(key)}">${esc(state)}</button></div>`;
     }).join('')}</div></div>`).join('')}</div>`;
 }
@@ -789,7 +823,7 @@ function coverBlock(h, r) {
 function panel(s, p, focus) {
   const o = (OPT[s.key] ??= {ctx: true, der: false});
   const used = s.kind === 'model' ? usedOn(s.model, s.boundary) : null;
-  const general = used ? D.relations.filter(r => scopeKeyOf(r) === UNI(s.boundary) && (r.kind === 'implies' || r.kind === 'excludes') && r.criteria.every(c => used.has(c))) : [];
+  const general = used ? D.relations.filter(r => visible(r) && scopeKeyOf(r) === UNI(s.boundary) && (r.kind === 'implies' || r.kind === 'excludes') && r.criteria.every(c => used.has(c))) : [];
   const ctx = o.ctx ? general : [];
   const h = holdGraph(s.rels, ctx, focus, o.der);
   h.local = s.kind === 'model' && ctx.length > 0;
@@ -848,7 +882,7 @@ function focusBar(focus) {
 function criterionCard(focus) {
   const c = crit(focus);
   const where = modelsWithResults().flatMap(m => boundariesOf(m.id).map(b => {
-    const rs = D.results.filter(r => r.model === m.id && r.boundary === b && r.criterion === focus);
+    const rs = D.results.filter(r => visible(r) && r.model === m.id && r.boundary === b && r.criterion === focus);
     if (!rs.length) return '';
     // Verified results by what they say, and apart from them the results that are not verified yet.
     const n = k => rs.filter(r => r.expectation === k && r.stage === 'verified').length, open = rs.filter(r => r.stage !== 'verified').length;
@@ -863,7 +897,7 @@ function criterionCard(focus) {
 function criteriaPage(focus) {
   const all = scopes();
   const jump = all.map((s, i) => `<button data-jump="scope-c${i}"><b>${esc(scopeTitle(s))}</b><span>${say(W.relation_count, {count: new Set(s.rels.map(r => r.relation)).size})}</span></button>`).join('');
-  return `${MARKERS}<div class="controls"><div class="browse-heading">${glyph('fork')}<h2>${esc(W.criteria_heading)}</h2></div>
+  return `${MARKERS}<div class="controls"><div class="browse-heading">${glyph('fork')}<h2>${esc(W.criteria_heading)}</h2>${expectationSwitch()}</div>
     <div class="gbar">${focusBar(focus)}</div></div>
     ${jump ? `<div class="jump">${jump}</div>` : ''}
     ${focus ? criterionCard(focus) : ''}
@@ -958,12 +992,12 @@ Lean4QIntegrability</a><nav>${links.join('')}</nav>
   if (section === 'participate') return;
   el('foot').innerHTML = `<span>${esc(W.footer)} <a href="LICENSE.txt">Apache License 2.0</a></span>${page === 'home' ? '' : linked(D.status, W.status_page)}`;
   if (page === 'model') return;
-  const verified = D.results.filter(r => r.stage === 'verified').length;
-  const relations = new Set(D.relations.map(r => r.relation)).size;
+  const total = D.results.filter(verified).length;
+  const relations = D.relations.filter(verified);
   const grouped = section === 'criteria';
   const metrics = grouped
-    ? [['lab', D.criteria.length, W.metric_criteria], ['fork', relations, W.metric_relations], ['box', scopes().length, W.metric_scopes]]
-    : [['box', modelsWithResults().length, W.metric_models], ['formula', D.results.length, W.metric_results], ['tick', verified, W.metric_verified]];
+    ? [['lab', D.criteria.length, W.metric_criteria], ['fork', relations.length, W.metric_relations], ['box', new Set(relations.map(scopeKeyOf)).size, W.metric_scopes]]
+    : [['box', modelsWithResults(verified).length, W.metric_models], ['tick', total, W.metric_verified], ['formula', D.results.length - total, W.metric_results]];
   el('intro').innerHTML = `<h1>${esc(grouped ? W.nav_criteria : W.nav_models)}</h1>
     <p>${esc(grouped ? W.criteria_lead : W.home_lead)}</p>
     <div class="metrics">${metrics.map(([icon, value, name]) => `<span>${glyph(icon)}<b>${value}</b>${esc(name)}</span>`).join('')}</div>`;
@@ -1083,6 +1117,12 @@ document.addEventListener('click', e => {
   if (link && link.getAttribute('href') === location.hash) { e.preventDefault(); lastHash = null; route(); }
 });
 document.addEventListener('change', e => {
+  if (e.target.id === 'expected') {
+    showExpected = e.target.checked;
+    route();
+    el('expected')?.focus({preventScroll: true});
+    return;
+  }
   if (e.target.id === 'focus') { location.hash = e.target.value ? at('criteria', e.target.value) : at('criteria'); return; }
   const o = e.target.dataset && e.target.dataset.opt;
   if (o) { OPT[e.target.dataset.scope][o] = e.target.checked; route(); }

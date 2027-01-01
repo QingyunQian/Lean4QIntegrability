@@ -4,6 +4,20 @@
 
 只改文档或登记时，先按[投稿前检查](../CONTRIBUTING.zh.md#投稿前检查)运行 Python 检查。编译 Lean、重放证明或生成验收记录时，再配置 Lean 环境。以下命令均在仓库根目录运行。
 
+## 按目标核对证据
+
+从[项目进展](../STATUS.zh.md)或[研究待办](https://rainshed.github.io/Lean4QIntegrability/#/participate)复制一个目标 ID。在同一份检出目录中运行两条只读查询。加 `--lang zh` 可选择中文来源。
+
+```sh
+target=XXZ_LocalConservedQuantityHierarchy_periodic_staggeredField
+python3 tasks/status.py --target "$target" --json
+python3 tasks/explain.py "$target" --json
+```
+
+1. 按 `registry` 和 `line` 找到原始登记。对照边界、量词和参数域核对 Lean 命题 `statement`。本例的 `XXZ.staggeredFieldSizes` 把周期链族限制在偶数链长。
+2. 检查 `current_proof`，依次追溯 `steps`，打开目标的 `receipt` 和 `records` 中的各份记录。即使 `evidence.record` 为 `matched`，也要沿 `evidence.upstream_gaps` 查找前提缺口。详见[追溯示例](../tasks/registry/relations/README.zh.md#追溯所选证明)。
+3. 分别报告验收进度 `stage`、科学依据 `scientific_status` 和目录归属 `catalog`。查询只比较元数据。`replay` 为 `not_checked` 时，只能引用已有证据。若另行[重放证明](#本地验收)，请报告版本和结果。
+
 ## 配置环境并构建
 
 准备 Git、Python 3.11 或以上版本和 Elan。Lean 版本由 [lean-toolchain](../lean-toolchain) 指定。唯一直接依赖的数学库 mathlib 在 [lakefile.toml](../lakefile.toml) 中声明，依赖版本见 [lake-manifest.json](../lake-manifest.json)。

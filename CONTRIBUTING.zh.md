@@ -23,7 +23,23 @@
 
 也可以直接[填写 Issue 表单](https://github.com/rainshed/Lean4QIntegrability/issues/new/choose)，无需编辑仓库。志愿者或维护者可以代为整理成拉取请求（PR），链接原 Issue 并注明贡献者。
 
+## 从提议到审核
+
+| 你的目标 | 提交什么 | 审核者核对什么 |
+| --- | --- | --- |
+| 提交猜想 | 填[预期结果表单](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=expectation.yml)，或[登记任务](tasks/registry/README.zh.md)，填 `scientific_status = "conjecture"`。 | 对照指定的参数域和来源核对预期。定稿后仍可能待证。 |
+| 认领待证关系 | 在[认领 Issue](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=task.yml) 中写明一个边界和目标，从对应[登记](tasks/registry/relations/README.zh.md)开始。 | 核对前提和适用性。需要签批的定义由维护者签批。 |
+| 提交证明 | 按[证明指南](Lean4QIntegrability/Results/README.zh.md)提交证明、登记和所有新增或变化的证明的验收记录。 | 对照任务核对命题和证明。CI 检查记录并重放受影响的证明。 |
+| 推荐公共引理 | 在 PR 中列出具体使用者。维护者选入[共用的 Lean 库](Lean4QIntegrability/Knowledge/README.zh.md)前，引理留在证明旁。 | 维护者在单独的公共库 PR 中审核并签批新增公开声明。 |
+| 提名独立定理 | 在 Issue 或 PR 中列出已验收的目标，说明收入[数学知识目录](catalog/knowledge/README.zh.md)的独立价值。 | 维护者决定是否收录。审核者对照证据逐项核对双语结论。 |
+| 补证另一边界 | 认领该边界自己的目标，提交[关系证明](Lean4QIntegrability/Results/README.zh.md#关系的证明)。 | 单独核对该边界。之后维护者可以扩充文章。 |
+| 撤回过强结论 | [报告分歧](#审核和报错)并列出受影响的目标链接。 | 维护者核对剩余范围，[缩小或撤下文章](catalog/knowledge/README.zh.md#调整收录范围)。 |
+
+只有所选证明及其实际用到的每份前提都有匹配的验收记录，目标才计为已验收。文章收录和公共库签批都不能单独证明结论。[在本地核对目标](docs/local_setup.zh.md#按目标核对证据)时，请区分已有记录和本次重放。
+
 ## 与 Agent 协作
+
+从参与研究页复制指令后，先读 [AGENTS.md](AGENTS.md)，按目标 ID 和快照[核对证据](docs/local_setup.zh.md#按目标核对证据)。修改前对照当前版本。分别报告文献结论、猜想、已验收结论和假设推演。
 
 从贡献者的材料或目标入手。如果还没有具体方向，先了解对方的兴趣，再从待办中推荐几项，说明各自能得出什么结论、还需要做什么。
 

@@ -35,6 +35,22 @@ In each language, put one bullet per key under the conclusion heading. Keep all 
 - `exclusion` [`Example_periodic`](../results/Example_periodic.json)
 ```
 
+For a standalone article, the following example cites a [periodic XXZ result](../results/XXZ_LocalConservedQuantityHierarchy_periodic_zeroField.json). The example illustrates the format only. Omit `relation` and identify the exact result in the bilingual text. To cite a [shared lemma](../../Lean4QIntegrability/Knowledge/README.md) as the conclusion, supply its own verified target.
+
+```toml
+id = "HierarchyExample"
+
+[[claim]]
+key = "hierarchy"
+targets = ["XXZ_LocalConservedQuantityHierarchy_periodic_zeroField"]
+```
+
+## Changing the scope
+
+To add a boundary, start from its own registration and [submit the proof](../../Lean4QIntegrability/Results/README.md#proofs-of-relations). Once verified, ask maintainers to extend the article. Include the new target in the relevant `targets` list, link its verification record and update both summaries.
+
+If a claim reaches beyond its evidence, [report it](../../CONTRIBUTING.md#reviews-and-issue-reports) with a counterexample or the missing condition. Maintainers document their decision and check the corrected scope against the remaining targets. Repeat the catalog check. Only the supported conclusions remain citable.
+
 The cited targets determine the admitted boundaries. Move their text, sources and bilingual confirmation here. Keep only remaining boundaries on the task page and link the two pages directly in both languages. On withdrawal, restore the task text and remove or narrow the article and its index row. Keep the registration and proof history. An old address cited by a signed report may need a [restricted notice](../../tasks/relation_documents.py). Leave the report untouched.
 
 ## Recorded theorems

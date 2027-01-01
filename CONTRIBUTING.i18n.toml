@@ -6,9 +6,13 @@ zh = "232cbbae18dae22a8152a62103dd4f411e10ba9b85005a7ab31c8d3d8ed4db40"
 en = "2056bf66c361cc69f743395afb83d8c957afa983ab51c9582e89f7a66b3e2046"
 zh = "b5380eea2f11de02d06ecc1d3048c70a59638036ff3b61e83c24aa2baae39858"
 
+["/contributing-to-lean4qintegrability/from-proposal-to-review"]
+en = "6e16febadeb1f14d831dbd1b3f44706df8c03fc1771c292cb4dc8de0874f9ee2"
+zh = "0e31d2b643e675e320c5c69de54890c5b0134a204acff5c66d1de8612b45c539"
+
 ["/contributing-to-lean4qintegrability/working-with-an-agent"]
-en = "4e96d1f860f51c839f2395ad8551d7324b29acaaceaa1e8ec09e3c0242164436"
-zh = "2a81a4ad6130d71175a621ec30e0780a9e7cfca042d4db628a330901a4fafa48"
+en = "b28d2f659a157bcaab3b1e43d636826d6502a74839f6cef893918f61fe2b1840"
+zh = "ef7ffe8eafe4b5da2387d2e2989bf88bf093114d1024172ceedb402bfe83eaf0"
 
 ["/contributing-to-lean4qintegrability/licensing-and-credit"]
 en = "585ca2f6c6e8d4ceaca4308dd033a513b0cdcca74327727544b56ad45281a5df"

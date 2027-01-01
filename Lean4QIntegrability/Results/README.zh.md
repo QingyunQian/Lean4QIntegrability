@@ -8,7 +8,9 @@
 
 在任务 Issue 中写明目标名、对应的 Git 提交和准备负责的整条定理或引理。尚无 Issue 时可用[认领表单](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=task.yml)。
 
-用 `python3 tasks/explain.py TARGET --json` 查看目标。`module` 和 `statement` 给出要导入的模块和要证明的声明。`current_proof` 显示当前选用的证明，`null` 表示尚无证明。是否通过验收要查看验收记录。
+用 `python3 tasks/explain.py TARGET --json` 查看目标。`module` 和 `statement` 给出要导入的模块和要证明的声明。`current_proof` 显示当前选用的证明，`null` 表示尚无证明。请为目标及所选证明实际用到的前提[核对证据](../../docs/local_setup.zh.md#按目标核对证据)。
+
+要认领证明，选 `stated` 的目标。`waiting` 表示要先查缺少的定义。`proved` 表示已有证明。在 `evidence` 对象中查看目标的 `record`，沿 `upstream_gaps` 列出的路径逐条追溯。找到缺少记录的目标并补齐记录，再检查 `users` 中受影响的目标。缺少记录表示验收尚未完成，无法据此判断命题真假。
 
 ## 要证明什么
 
@@ -24,11 +26,11 @@
 
 对于 `holds` 和 `fails`，先证明 `applicable`。若能证明它的否定，暂停 `satisfies`，先[报告分歧](../../CONTRIBUTING.zh.md#审核和报错)，核对登记、两份表述和文献。确认整个子域都不适用后再按[预期结果指南](../../tasks/registry/README.zh.md#判据不适用)修正登记。
 
-可引用[知识库](../../catalog/knowledge/README.zh.md)的定理和 `Knowledge/` 的证明工具。新增辅助引理随证明放在本目录。值得共用的引理可在 PR 中[提议收录](../Knowledge/README.md)，由维护者决定。
+可引用[知识库](../../catalog/knowledge/README.zh.md)的定理和 `Knowledge/` 的证明工具。新增辅助引理随证明放在本目录。值得共用的引理可在 PR 中[提议收录](../Knowledge/README.zh.md)，由维护者决定。
 
 ## 关系的证明
 
-从[关系进度](../../STATUS.zh.md#关系)找到目标。关系证明沿用下方的登记和验收步骤。
+从[关系进度](../../STATUS.zh.md#关系)找到目标。关系证明沿用下方的登记和验收步骤。补证另一边界时，核对该边界的命题、作用域和额外前提。若已有目录文章，可在验收后[提议扩充收录范围](../../catalog/knowledge/README.zh.md#调整收录范围)。
 
 | 关系 | 要证明什么 | 证明放在 |
 | --- | --- | --- |

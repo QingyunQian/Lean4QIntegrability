@@ -95,3 +95,5 @@ An end with restricted sizes uses `Model.restrictSizes`. Within one model with m
 ### Conclusions carried to the special side
 
 A final result on the general subdomain can carry to the special one without another `[[task]]`. See [how relations carry conclusions](relations/README.md#how-conclusions-are-carried) for corollaries, proof selection and conflicting expectations.
+
+To check a counterexample, [inspect](../../docs/local_setup.md#inspect-a-target) `XXZ_periodic_xx_specializes_XXZ_zeroField` and `XXZ_HokkyoNonintegrability_periodic_xx`. With both verified, inapplicability on `xx` rules out a proposed `fails` throughout `zeroField`, which would require applicability everywhere. The diagnostic applies only to paths requiring that premise. Missing specialization evidence leaves that inference pending.

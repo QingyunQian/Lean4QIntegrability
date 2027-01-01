@@ -35,6 +35,22 @@ targets = ["Example_periodic"]
 - `exclusion` [`Example_periodic`](../results/Example_periodic.json)
 ```
 
+独立文章可以引用[周期 XXZ 的一项结果](../results/XXZ_LocalConservedQuantityHierarchy_periodic_zeroField.json)。下例只说明格式。省略 `relation`，在双语正文中准确写明所引结论。若要将[公共引理](../../Lean4QIntegrability/Knowledge/README.zh.md)本身列为结论，须提供该引理自己的已验收目标。
+
+```toml
+id = "HierarchyExample"
+
+[[claim]]
+key = "hierarchy"
+targets = ["XXZ_LocalConservedQuantityHierarchy_periodic_zeroField"]
+```
+
+## 调整收录范围
+
+补充另一边界时，从该边界的登记入手，[提交证明](../../Lean4QIntegrability/Results/README.zh.md#关系的证明)。验收后，向维护者提议扩充文章。在相应的 `targets` 列表中加入该目标，链接它的验收记录并更新双语摘要。
+
+若结论超出证据范围，请附反例或遗漏的条件[报告分歧](../../CONTRIBUTING.zh.md#审核和报错)。维护者记录处理决定，对照保留的目标核对修正后的范围。重新运行目录检查。仅有证据支持的部分可继续引用。
+
 收录的边界由所引目标确定。将对应正文、来源和双语配对移入本目录。任务页只保留其余边界，两页在各自语言中直接互链。撤下时恢复任务说明，删除或缩减文章及首页条目，保留登记和证明历史。已签报告引用的旧地址可能需要[受限指引页](../../tasks/relation_documents.py)。保留报告原文。
 
 ## 已收录的定理

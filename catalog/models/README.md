@@ -87,6 +87,8 @@ python3 tasks/check_models.py
 
 Complete specifications go through [mathematical and admission review](../../docs/pull_requests.md#checks-that-need-a-signature). A shared catalog change triggers review of all complete models.
 
+The review runner signs the admission report and a human reviewer signs the decision on this model. To propose a verified theorem for the [theorem catalog](../../catalog/knowledge/README.md), explain its value and cite its targets in a separate nomination. Maintainers decide which theorems to include.
+
 ## After the merge
 
 Check [current status](../../STATUS.md#models) for progress. Once the specification is complete, [formalize the model in Lean](../../Lean4QIntegrability/Models/README.md) or [register an expected result](../../tasks/registry/README.md).

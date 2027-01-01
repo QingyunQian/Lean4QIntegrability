@@ -22,6 +22,8 @@ Under `Lean4QIntegrability/Criteria/<Criterion>/`, give a `Criterion System`. It
 - When the criterion specification has “Test cases”, test each row after writing the formalization. In every case in the table, the Lean predicate should give the expected conclusion. A case that can be proved may be written as an `example` or a small lemma beside the criterion.
 - Keep definitions specific to this criterion beside it. For shared definitions and proof tools, see [where Lean code belongs](../README.md). You can register an incompatibility between two criteria as a [criterion relation](../../tasks/registry/relations/README.md#relations-between-criteria).
 
+For a relation with extra hypotheses, submit the Lean predicate for that boundary here first. After it merges, update `[relation.hypotheses]` in the [relation registration](../../tasks/registry/relations/README.md#approval-of-definitions-and-hypothesis-predicates). A maintainer approves the predicate. The relation itself still needs a proof and verification.
+
 ## Registration
 
 Follow the [shared registration rules](../README.md#shared-registration-rules-for-models-and-criteria) for TOML and imports. See the [Reshetikhin condition mapping](../../catalog/criteria/reshetikhin_condition.toml). Set `module` to the module defining the criterion. Each declaration in `[boundaries]` must have type `Criterion System` for its boundary.

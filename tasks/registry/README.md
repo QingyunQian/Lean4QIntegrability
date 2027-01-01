@@ -6,6 +6,8 @@ Use one `[[task]]` to state **what you expect a criterion to say about a model o
 
 You can also use the [expected result form](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=expectation.yml). To reuse a result on another subdomain or criterion, see [model specializations](specializations.md) or [criterion relations](relations/README.md#relations-between-criteria).
 
+For a conjecture use `scientific_status = "conjecture"`. A contributor gives the reason for the prediction and reviewers check its scope. Preserve that source even if a proof later settles the task. [Check the target](../../docs/local_setup.md#inspect-a-target) to see its current proof and verification records. Only a verified `holds` supports the label of its own criterion. A `fails` or `not_applicable` result supplies no opposite label.
+
 ## Register in three steps
 
 1. Look up IDs in the [model overview](../../catalog/models/INDEX.md) and [criterion overview](../../catalog/criteria/INDEX.md). Get the boundary and subdomain IDs from the model specification.

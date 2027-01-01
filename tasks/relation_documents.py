@@ -48,6 +48,7 @@ class RelationPages:
 
     def __init__(self, folder):
         self.articles = {}
+        self.claims = defaultdict(list)
         for path in mappings(folder):
             try:
                 data = tomllib.loads(path.read_text())
@@ -55,7 +56,7 @@ class RelationPages:
                 continue  # the catalog check reports malformed files
             key = data.get("relation")
             claims = data.get("claim")
-            if not isinstance(key, str) or not isinstance(claims, list):
+            if (key is not None and not isinstance(key, str)) or not isinstance(claims, list):
                 continue
             for claim in claims:
                 targets = claim.get("targets") if isinstance(claim, dict) else None
@@ -64,6 +65,9 @@ class RelationPages:
                 for target in targets:
                     if isinstance(target, str):
                         page = path.with_suffix(".md")
+                        self.claims[target].append((data.get("id"), claim.get("key"), page))
+                        if key is None:
+                            continue  # A standalone article does not own any relation.
                         previous = self.articles.setdefault((key, target), page)
                         if previous != page:
                             raise ValueError(f"{key} / {target}: both {previous} and {page}")
@@ -80,15 +84,33 @@ class RelationPages:
         }
 
 
-def relation_links(root, language):
-    folder = root / "catalog/knowledge"
-    pages = RelationPages(folder).by_boundary(criterion_relations(root))
-    if language == "zh":
-        for key, page in pages.items():
-            translation = page.with_suffix(".zh.md")
-            if translation.is_file():
-                pages[key] = translation
-    return {key: page.relative_to(root).as_posix() for key, page in pages.items()}
+def reader_links(root, language):
+    """Source pages by target, including articles independent of a relation.
+
+    Catalog membership describes the article inventory. It never supplies a
+    proof, even if the article links to a verification record.
+    """
+    def relative(path):
+        if language == "zh" and path.with_suffix(".zh.md").is_file():
+            path = path.with_suffix(".zh.md")
+        return path.relative_to(root).as_posix()
+
+    pages = RelationPages(root / "catalog/knowledge")
+    sources = {
+        target: {"catalog": [
+            {"id": key, "claim": claim, "document": relative(page)}
+            for key, claim, page in articles
+        ]}
+        for target, articles in pages.claims.items()
+    }
+    for r in criterion_relations(root):
+        for boundary in r["domain"]["boundaries"]:
+            target = relation_target(r["id"], boundary)
+            sources.setdefault(target, {}).update(
+                document=relative(pages.page(r["path"], r["id"], boundary)),
+                registry=r["path"].relative_to(root).as_posix(),
+            )
+    return sources
 
 
 def duplicate_definitions(root, definitions):

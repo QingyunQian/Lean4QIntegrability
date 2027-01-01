@@ -8,6 +8,8 @@
 
 双语范围以[范围配置](scope.toml)为准。`directories` 列出启用的目录，`pages` 列出单独启用的英文页面。启用目录下直接新增的人工编写页面自动纳入检查。模型和判据的一览页由配对的表述生成，通过 `python3 tasks/status.py --check` 检查。扩展范围时，在投稿的同一 PR 中把目录或单页加入配置。新纳入范围的已有文件须在该 PR 中补齐两版和配对记录。尚未启用的页面沿用现有语言的链接。
 
+双语范围包括[关系任务](../../tasks/registry/relations/README.zh.md)、[数学知识目录](../../catalog/knowledge/README.zh.md)和[共用 Lean 库指南](../../Lean4QIntegrability/Knowledge/README.zh.md)。将某个边界从任务页移入文章时，核对两版的边界列表、前提、目标 ID 和链接。确认包括首页在内所有改动的配对，删除失效页面时一并删除两版及配对记录。
+
 ## 维护一对文档
 
 修改页面的人或 agent 在同一个 PR 中提供两种语言。CI 只检查配对，不做翻译。在本仓库工作的 agent 遵循同样的步骤，[AGENTS.md](../../AGENTS.md) 会把它引到本页。
