@@ -4,7 +4,7 @@ English | [中文](specializations.zh.md)
 
 Register a specialization when a parameter substitution on the **same boundary** gives exactly equal Hamiltonians at every allowed size. This includes subdomain inclusion within one model. Check the [three mathematical conditions](#what-a-specialization-asserts) or use the [specialization form](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=specialization.yml).
 
-For a constant shift, overall factor, change of basis or comparison across boundaries, state a theorem in the [knowledge base](../../catalog/knowledge/README.md).
+For a constant shift, overall factor, change of basis or comparison across boundaries, propose a research question or, after verification, nominate a theorem for the [knowledge base](../../catalog/knowledge/README.md).
 
 ## Register in three steps
 

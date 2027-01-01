@@ -1700,10 +1700,10 @@ class RelationTests(unittest.TestCase):
             ("en", "Relations awaiting formalization", "Nothing is open at the moment.",
              "formalize subdomain `M.gapped`",
              "register the hypothesis predicate for `periodic` in `[relation.hypotheses]`",
-             "catalog/knowledge/README.md#relations-between-criteria"),
+             "tasks/registry/relations/README.md#relations-between-criteria"),
             ("zh", "待形式化的关系", "目前没有待做的工作。", "参数域 `M.gapped` 待形式化",
              "边界 `periodic` 的前提谓词待形式化，登记到 `[relation.hypotheses]`",
-             "catalog/knowledge/README.zh.md#判据之间的关系"),
+             "tasks/registry/relations/README.zh.md#判据之间的关系"),
         ):
             with self.subTest(language=language):
                 _, work = status_and_open_work(language)

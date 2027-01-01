@@ -413,6 +413,8 @@ print(json.dumps(dict(type='item.completed', item=dict(type='web_search'))))
             refs = report.References(rows, self.root, language=lang)
             both = refs.cite("R")
             self.assertEqual(both, report.References(rows[::-1], self.root, language=lang).cite("R"))
+            zh_rows = [row | {"document": row["document"].replace(".md", ".zh.md")} for row in rows]
+            self.assertEqual(both, report.References(zh_rows, self.root, language=lang).cite("R"))
             for row in rows:
                 page = row["document"].replace(".md", suffix)
                 self.assertIn(page, both)

@@ -4,6 +4,7 @@ import re
 from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
+from catalog_paths import english_path
 from model_review.evaluate import require, words
 
 LEVELS = ("收录前必须解决", "建议改进", "后续研究", "无")
@@ -68,7 +69,7 @@ class References:
             key = row.get("target")
             if row.get("relation"):
                 links = self.relations.setdefault(row["relation"], {})
-                path = PurePosixPath(row["document"])
+                path = english_path(PurePosixPath(row["document"]))
                 if language == "zh":
                     path = path.with_suffix(".zh.md")
                 links[row["boundary"]] = str(path)

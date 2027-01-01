@@ -83,7 +83,7 @@ You can combine filters in `tasks/status.py`. IDs are case sensitive. Add `--lan
 
 ### Relations awaiting formalization
 
-[Model specializations](tasks/registry/specializations.md) · [Criterion relations](catalog/knowledge/README.md#relations-between-criteria)
+[Model specializations](tasks/registry/specializations.md) · [Criterion relations](tasks/registry/relations/README.md#relations-between-criteria)
 
 {waiting_relations}
 

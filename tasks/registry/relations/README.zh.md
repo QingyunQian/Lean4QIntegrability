@@ -4,9 +4,114 @@
 
 审核一条[由关系推出的结论](../../../STATUS.zh.md#由关系推出的结论)时，先查[传递规则](#结论怎么传递)，再核对[前提和冲突](#出现不同结论时怎么判断)。要检查证明实际用了哪些登记，见[追溯所选证明](#追溯所选证明)。
 
-新增登记请按[模型特化指南](../specializations.zh.md)或[判据关系指南](../../../catalog/knowledge/README.zh.md#判据之间的关系)填写。
+新增登记请按[模型特化指南](../specializations.zh.md)或[判据关系指南](#判据之间的关系)填写。
 
-其他关系只写成[知识库](../../../catalog/knowledge/README.zh.md)的定理，例如幺正等价、对偶、$H\to aH+b$、跨边界的比较，以及两端各带一组条件的一般命题。判据在这些变换下是否不变要逐条证明，不能当作无条件的传递规则。
+其他关系验收后可提名为[独立定理](../../../catalog/knowledge/README.zh.md)，例如幺正等价、对偶、$H\to aH+b$、跨边界的比较，以及两端各带一组条件的一般命题。判据在这些变换下是否不变要逐条证明，不能当作无条件的传递规则。
+
+## 判据之间的关系
+
+比较两条判据的成立条件或适用范围时，用下方的二元关系。若要断言一组判据合起来涵盖某个模型子域，见[覆盖](#覆盖)。也可以直接填[判据关系表单](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=criterion_relation.yml)。
+
+1. 在 `tasks/registry/relations/` 下新建 `<slug>.toml`。文件名用小写英文和下划线，稳定 ID 全库唯一。在旁边写同名双语任务说明并[记录配对](../../../docs/i18n/README.zh.md)。开头使用稳定 ID 的固定句式。另起一行写“任务边界：`periodic`”，英文为“Task boundaries: `periodic`”。多个边界各用一个行内标识符。
+2. 写明适用范围、前提、结论和来源与依据，注明哪些内容尚待核对。用判据目录中的 ID 登记，额外前提谓词按[通道规则](../../../docs/pull_requests.zh.md#一个-pr-只走一条通道)另行提交。
+3. 运行 `python3 tasks/prepare.py`，按[登记检查](../README.zh.md#提交前检查)提交登记、双语说明、配对和生成的命题。无需先有证明。已有验收记录的关系也可只保留任务说明。维护者[收录文章](../../../catalog/knowledge/README.zh.md#怎么写)后，定义仍放在这里，说明只保留未收录的边界。
+
+```toml
+id = "<stable ID of the document>"
+
+[relation]
+kind = "excludes"
+from = "<first criterion ID>"
+to = "<second criterion ID>"
+extra_hypotheses = false
+
+[relation.domain]
+kind = "universal"
+boundaries = ["periodic"]
+```
+
+| 字段 | 含义 |
+| --- | --- |
+| `kind` | 二元关系填 `implies`、`excludes`、`scope_le` 或 `same_scope`。`covers` 的字段见「覆盖」 |
+| `from`、`to` | 判据目录中的稳定 ID。`excludes` 和 `same_scope` 对称，两条判据按字母顺序填写 |
+| `extra_hypotheses` | 必填。文档的「前提」一节列有额外前提时为 `true`，没有时为 `false` |
+| `[relation.domain]` | 写明作用域的 `kind`，用 `boundaries` 列出至少一种边界，两条判据都须允许每种边界 |
+| `[relation.hypotheses]` | 只在 `extra_hypotheses = true` 时填写。按列出的边界各写一行 `<boundary ID> = "<Lean declaration>"`，以 `module` 指明声明所在的 Lean 模块。未写好的谓词可暂缺 |
+
+**作用域。** 在所列每种公用边界上，`universal` 包含各判据共用的 Lean 系统类型下的全部链族。例如，两条判据都接受 `PhysicalChainFamily .periodic` 时，量词遍历该类型的全部链族。要把断言限于某个模型子域，将上面的作用域表换成下表。模型须采用同一系统类型，模型文档须定义该子域并列出所选边界。
+
+```toml
+[relation.domain]
+kind = "model"
+model = "SpinHalfNearestNeighbor"
+condition = "all"
+boundaries = ["periodic"]
+```
+
+模型域是 `Model.range` 给出的链族集合。子域登记了尺寸集合时，先用 `Model.restrictSizes` 限制模型。即使 `condition = "all"`，也只包括该模型取到的链族。不同作用域上的关系可并存，各用独立稳定 ID。逐边界查重，同一关系种类、端点、作用域和额外前提只登记一次。
+
+每条关系都须写出作用域。`[relation.domain]` 没有缺省值：没有这张表或没有 `kind` 的关系不会被读作全域，格式检查报错，生成器也不为它写命题。
+
+**含义。** 记 `from` 为 $A$，`to` 为 $B$。以下断言对作用域中满足全部额外前提的每个链族 $H$ 成立。
+
+- `implies` 要求若 $A$ 适用且成立，则 $B$ 也适用且成立。
+- `excludes` 要求若两者都适用，则两者不能同时成立。
+- `scope_le` 要求若 $A$ 适用，则 $B$ 也适用。
+- `same_scope` 要求 $A$ 适用当且仅当 $B$ 适用。两条判据的判别条件可以不同。
+
+双向 `implies` 只保证成立集合相同。二元关系本身不保证作用域非空。用它得出模型结论时，还须证明子域非空、系统像包含在作用域中，并逐点核对额外前提。
+
+**额外前提。** 每一项都要能对给定的链族判断真假。按边界各用一个 `System → Prop` 谓词合并所有前提，放在 `from` 一端判据的目录 `Lean4QIntegrability/Criteria/<Criterion>/` 下。表中只填声明名。参数限制写入模型子域。另需其他判据成立的陈述写成普通定理，省略 `[relation]`。
+
+**文档的「前提」一节。** 读者在结果网站点开一条带额外前提的关系时，网站显示这一节的原文，并按标题找到它。英文文档里标题写 `## Hypotheses`，中文文档里写 `## 前提`，各一个。有额外前提时，把它们列成一个编号列表，每项另起一行，以 `1. `、`2. ` 等开头。列表前可以有一段引入记号，列表后可以有说明。没有额外前提时（覆盖也是），这一节以「无额外前提。」开头，英文为 “There are no extra hypotheses.”。其后可以有说明。公式写成 `$...$` 或 `$$...$$`，这一节不用围栏代码块。CI 的 `criterion-review` 作业在两种语言里核对这一节与 `extra_hypotheses` 是否一致。
+
+**依据写在文档里。** 「来源与依据」写明依据属于下面哪一种。
+
+| 依据 | 文档提供的证据 |
+| --- | --- |
+| 文献定理 | 文献证明覆盖所登记的命题和范围。给出文献链接，以及可定位的定理、公式或章节。 |
+| 待适配的文献结果 | 文献给出相关结果。同样给出链接和定位，并说明待核对的假设、范围或结论。 |
+| 本库的证明 | 给出推导或链接证明。 |
+| 猜想 | 把「证明」一节换成「依据」，写出支持猜想的计算、例子或数学理由。 |
+
+**标签。** 标签相反的两条判据之间出现 `implies`，或标签相同的两条判据之间出现 `excludes`，都值得复核判据的含义。
+
+**登记之后。** 每个边界都需要两条判据及相关模型和子域的 Lean 声明。若 `extra_hypotheses = true`，还需要在 `[relation.hypotheses]` 登记该边界的谓词。[关系进度](../../../STATUS.zh.md#关系)列出缺项。查阅[登记之后的处理规则](#登记之后)了解命题生成、证明选择和冲突判断。
+
+### 覆盖
+
+陈述是「对模型某个子域取到的每个链族，这组判据中至少有一条适用并成立」的定理登记为 `covers`。它说明这组判据没有漏掉这个子域里的任何系统。判据可以多于两条。两条判据之间另有在整个子域上成立且不带额外前提的 `excludes` 时，每组参数下恰好有一条适用并成立。成立的是哪一条可以随参数而变。
+
+文档的「适用范围」一节写明模型、子域和边界，「前提」一节写明没有额外前提。
+
+```toml
+id = "<stable ID of the document>"
+
+[relation]
+kind = "covers"
+criteria = ["<criterion ID>", "<criterion ID>"]
+
+[relation.domain]
+kind = "model"
+model = "<model ID>"
+condition = "<subdomain ID>"
+boundaries = ["<boundary ID>"]
+```
+
+| 字段 | 含义 |
+| --- | --- |
+| `criteria` | 至少两条判据的稳定 ID，不重复。覆盖不分先后，按字母顺序填写 |
+| `[relation.domain]` | 必填。指定 `kind = "model"`，并填写以下三项 |
+| `model`、`condition` | 模型目录中的 ID，以及该模型文档子域表中的子域 ID |
+| `boundaries` | 断言成立的边界，至少一种。每种边界须在模型设定表的「边界」一行中，也在每条判据允许的范围内 |
+
+`covers` 不写 `from`、`to`、`extra_hypotheses` 和 `[relation.hypotheses]`。
+
+**含义。** 记这组判据为 $C_1,\dots,C_n$。子域非空，并且对模型在子域的每组参数下给出的链族 $H$，存在某个 $i$，使 $H$ 在 $C_i$ 的适用范围内并满足 $C_i$ 的判别条件。不适用的判据不算在内，所以判据都不适用时覆盖不成立。与 `holds` 和 `fails` 一样，空子域上的覆盖不成立。
+
+**范围是一个登记的子域。** `[relation.domain]` 没有缺省值：没有范围的覆盖断言任意链族都满足其中一条判据。范围不写成前提谓词，只引用模型文档中已有的子域。需要新的范围时，先在模型文档的子域表中加一行。[模型指南](../../../catalog/models/README.zh.md) 边界逐一列出，生成器不在没有列出的边界上写命题。同一组判据在同一子域的每种边界上只登记一次覆盖。大小不同的子域可以各登记一条。
+
+**生成的命题。** 在所列边界上，全部判据、模型和子域的 Lean 声明齐备后，生成器写出 `Criterion.Covers [C₁, …, Cₙ] (Model.range M D)`。子域有限制尺寸时，$M$ 取 `Model.restrictSizes` 给出的模型。如何排除其余分支并推出结论，见[传递规则](#结论怎么传递)。
 
 ## 登记之后
 
@@ -50,8 +155,8 @@
 
 | 签批什么 | 核对什么 | 何时重新签批 |
 | --- | --- | --- |
-| 下文「Lean 对照」列出的关系定义，以及实际用到的 `Model.range`、`Model.restrictSizes`、`Criterion.withHyp`。`Criterion.SameScopeOn` 同时依赖 `Criterion.ScopeLEOn` | 与[特化指南](../specializations.zh.md)「一条特化断言什么」或[知识库](../../../catalog/knowledge/README.zh.md#判据之间的关系)「含义」逐项一致。覆盖的含义在[「覆盖」](../../../catalog/knowledge/README.zh.md#覆盖)一节 | 首次有命题用到它时，以及[接口快照](../../../Lean4QIntegrability/Core/interface.json)中它的摘要改变之后 |
-| 判据关系的前提谓词 | 与知识库文档「前提」一节的编号前提逐项一致 | 每条关系一次，以及谓词所在的源文件改变之后 |
+| 下文「Lean 对照」列出的关系定义，以及实际用到的 `Model.range`、`Model.restrictSizes`、`Criterion.withHyp`。`Criterion.SameScopeOn` 同时依赖 `Criterion.ScopeLEOn` | 与[特化指南](../specializations.zh.md)「一条特化断言什么」或[登记指南](#判据之间的关系)「含义」逐项一致。覆盖的含义在[「覆盖」](#覆盖)一节 | 首次有命题用到它时，以及[接口快照](../../../Lean4QIntegrability/Core/interface.json)中它的摘要改变之后 |
+| 判据关系的前提谓词 | 与对应边界的文档「前提」一节的编号前提逐项一致 | 每条关系一次，以及谓词所在的源文件改变之后 |
 
 CI 的 `relations` 任务运行 `python3 tasks/check_relations.py --check`。已生成的命题用到没有签批的定义或谓词时，它列出等待签批的项目。在 PR 上任务此时显示通过，提交状态 `merge-gate` 保持等待，维护者签批前 PR 不能合并。在默认分支上任务失败。贡献者和 Agent 不运行签批命令。
 

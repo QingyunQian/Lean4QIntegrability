@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 
 import check_core
 import check_i18n
+import check_knowledge_catalog
 import explain
 import generate
 import references
@@ -66,6 +67,9 @@ public theorem failed : FailsClaim periodic A full :=
 
 public theorem outside : NotApplicableClaim periodic C small :=
   ⟨⟨true, rfl⟩, fun _ h ho => Bool.false_ne_true (Eq.trans (Eq.symm ho) h)⟩
+
+public theorem hand : Claim periodic C other :=
+  ⟨⟨false, rfl⟩, fun _ h => h, fun _ _ => trivial⟩
 
 public theorem absent : NotApplicableClaim periodic D other :=
   ⟨⟨false, rfl⟩, fun _ _ => id⟩
@@ -173,17 +177,22 @@ ${scope}$
 
 {sources}""", criterion=True)
     for key, claim in (("pair", "C,D"), ("triple", "A,B,C")):
-        page("knowledge", key, t(f"Cover by {claim}.", f"由 {claim} 覆盖。"))
+        text = t("Task boundaries: `periodic`", "任务边界：`periodic`")
+        text += t("\n\n## Hypotheses\n\nThere are no extra hypotheses.",
+                  "\n\n## 前提\n\n无额外前提。")
+        text += t(f"\n\n## Conclusion\n\nCover by {claim}.", f"\n\n## 结论\n\n由 {claim} 覆盖。")
+        page("../tasks/registry/relations", key, f"{text}\n\n{sources}")
 
 
 def fixture(root):
     """Use the installed dependencies, with fresh statements, proofs and receipts."""
-    for folder in ("tasks/registry", "verifier/targets", "catalog/models", "catalog/criteria",
+    for folder in ("tasks/registry/relations", "verifier/targets", "catalog/models", "catalog/criteria",
                    "catalog/knowledge", "catalog/results", "catalog/references", "docs/i18n",
                    "Lean4QIntegrability/Results", "Lean4QIntegrability/Models/Demo", ".lake"):
         (root / folder).mkdir(parents=True)
     for name in ("LICENSE", "lakefile.toml", "lake-manifest.json", "lean-toolchain",
                  "verifier/check.py", "verifier/Compare.lean", "tasks/trusted_keys.toml",
+                 "tasks/legacy_relations.toml",
                  "catalog/terms.md", "catalog/boundaries.md", "catalog/sites.md"):
         shutil.copy(generate.ROOT / name, root / name)
     for path in (generate.ROOT / "tasks").glob("*.py"):
@@ -192,7 +201,7 @@ def fixture(root):
                  "tasks/status_templates", "catalog/templates", "catalog/relation_reviews"):
         (root / name).symlink_to(generate.ROOT / name, target_is_directory=True)
     (root / "docs/i18n/scope.toml").write_text(
-        'directories = ["catalog/models", "catalog/criteria", "catalog/knowledge"]\npages = []\n'
+        'directories = ["catalog/models", "catalog/criteria", "catalog/knowledge", "tasks/registry/relations"]\npages = []\n'
     )
     (root / "catalog/references/references.bib").write_text(references.render([]))
     for lang in ("en", "zh"):
@@ -212,7 +221,7 @@ def fixture(root):
             f'[boundaries]\nperiodic = "Demo.{c}"\n'
         )
     for name, criteria, condition in (("triple", "ABC", "full"), ("pair", "CD", "other")):
-        (root / f"catalog/knowledge/{name}.toml").write_text(
+        (root / f"tasks/registry/relations/{name}.toml").write_text(
             f'id = "{name}"\n[relation]\nkind = "covers"\ncriteria = {json.dumps(list(criteria))}\n'
             f'[relation.domain]\nkind = "model"\nmodel = "Demo"\ncondition = "{condition}"\n'
             'boundaries = ["periodic"]\n'
@@ -288,16 +297,100 @@ def run(root, *args):
     subprocess.run([sys.executable, *args], cwd=root, check=True, env=env)
 
 
+def nominate(root, include):
+    """An independent article can cite two derived results without moving either proof."""
+    folder = root / "catalog/knowledge"
+    claims = {"small": "Demo_B_periodic_small", "other": "Demo_C_periodic_other"}
+    if include:
+        (folder / "demo.toml").write_text('id = "DemoClaims"\n' + "".join(
+            f'\n[[claim]]\nkey = "{key}"\ntargets = ["{target}"]\n'
+            for key, target in claims.items()
+        ))
+    else:
+        for suffix in (".md", ".zh.md", ".toml", ".i18n.toml"):
+            (folder / ("demo" + suffix)).unlink(missing_ok=True)
+    for lang, suffix in (("en", ".md"), ("zh", ".zh.md")):
+        t = status.wording(lang)
+
+        def write(name, body):
+            switch = t(f"English | [中文]({name}.zh.md)", f"[English]({name}.md) | 中文")
+            (folder / (name + suffix)).write_text(f"# Demo\n\n{switch}\n\n{body}\n")
+
+        front = t("## Recorded theorems", "## 已收录的定理")
+        if include:
+            front += f"\n\n| Demo | Demo |\n| --- | --- |\n| [Demo](demo{suffix}) | Demo |"
+            text = t("Stable ID: `DemoClaims`.", "稳定 ID 为 `DemoClaims`。")
+            text += t("\n\n## Conclusion\n\n", "\n\n## 结论\n\n")
+            text += "".join(f"- `{k}` [`{v}`](../results/{v}.json)\n" for k, v in claims.items())
+            text += t("\n## Sources and rationale\n\nDemo.", "\n## 来源与依据\n\n示例。")
+            write("demo", text)
+        write("README", front)
+    check_i18n.run(root, [folder / "README.md"] + ([folder / "demo.md"] if include else []), write=True)
+
+
+def exercise_admission(root, index):
+    """Use real verifier records to exercise nomination, proof replacement and withdrawal."""
+    name = "Demo_C_periodic_other"
+    article = root / "catalog/knowledge/demo.toml"
+    receipt = root / f"catalog/results/{name}.json"
+    registration = root / f"verifier/targets/{name}.toml"
+    before = receipt.read_bytes()
+    assert not article.exists()
+    premise = root / "catalog/results/pair_periodic.json"
+    saved = premise.read_bytes()
+    nominate(root, True)
+    run(root, "tasks/check_knowledge_catalog.py", "--check", "--base", "HEAD")
+    assert generate.targets(root) == index
+    premise.unlink()
+    failures = check_knowledge_catalog.check(root, "HEAD")
+    assert any(f"{name} -> pair_periodic: missing" in issue for issue in failures), failures
+    assert generate.targets(root) == index
+    premise.write_bytes(saved)
+    assert not check_knowledge_catalog.check(root, "HEAD")
+    registration.write_text('proof = "Demo.hand"\nproof_module = "Lean4QIntegrability.Results.Demo"\n')
+    assert "derived" not in generate.targets(root)[name]
+    problems = check_knowledge_catalog.check(root, "HEAD")
+    assert any(name in issue and "mismatch" in issue for issue in problems), problems
+    run(root, "verifier/check.py", name, "--self-test", "--receipt", receipt)
+    assert not check_knowledge_catalog.check(root, "HEAD")
+    registration.unlink()
+    assert generate.targets(root) == index
+    assert any("mismatch" in issue for issue in check_knowledge_catalog.check(root, "HEAD"))
+    receipt.write_bytes(before)
+    for include in (False, True):
+        nominate(root, include)
+        assert article.is_file() == include
+        assert generate.targets(root) == index
+        run(root, "tasks/check_knowledge_catalog.py", "--check", "--base", "HEAD")
+    run(root, "tasks/check_core.py", "--check-receipt-metadata")
+
+
 def main():
     with TemporaryDirectory() as directory:
         root = Path(directory).resolve()
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+        subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.com",
+                        "commit", "--allow-empty", "-qm", "empty registry"], cwd=root, check=True)
         fixture(root)
+        nominate(root, False)
         run(root, "tasks/check_i18n.py", "--write", *sorted(check_i18n.enabled(root)))
-        run(root, "tasks/prepare.py")
+        run(root, "tasks/prepare.py", "--base", "HEAD")
         run(root, "tasks/check_relations.py", "--check")
         run(root, "tasks/generate.py", "--check")
         index = generate.targets(root)
         assert "Demo_B_periodic_full" not in index and "Demo_C_periodic_full" not in index
+        # A hand edit to the subdomain must be rejected before any replay.
+        module = index["Demo_C_periodic_other"]["module"]
+        generated = root / (module.replace(".", "/") + ".lean")
+        original = generated.read_text()
+        assert "Claim Demo.periodic Demo.C Demo.other" in original
+        generated.write_text(original.replace("Demo.other", "Demo.full"))
+        refused = subprocess.run(
+            [sys.executable, "tasks/generate.py", "--check"], cwd=root, capture_output=True, text=True,
+        )
+        assert refused.returncode == 1 and f"stale generated target: {generated.relative_to(root)}" in refused.stderr
+        run(root, "tasks/generate.py")
+        assert generated.read_text() == original
         # The registrations alone state the conclusion on the empty subdomain. No
         # proof reaches it: its specialization would need a parameter there.
         assert index["Demo_B_periodic_empty"]["expectation"] == "holds"
@@ -323,6 +416,7 @@ def main():
                 assert json.loads((root / receipt).read_text())["derived"] == index[name]["derived"]
         run(root, "tasks/check_core.py", "--check-receipt-metadata")
         check_pages(root, index, verified=True)
+        exercise_admission(root, index)
 
         # A subdomain that is not everything cannot be registered as the whole one.
         # It has no registered proof, so the generated one stands and the verifier

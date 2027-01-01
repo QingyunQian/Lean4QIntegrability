@@ -6,7 +6,7 @@
 
 表述状态：待补全。
 
-<!-- 复制到 catalog/criteria/英文短名.zh.md。填写要求见 catalog/criteria/README.zh.md。文档只有下面四节，其中「测试用例」选填：不用时整节删除，使用时删去标题中的「（选填）」。证明路线、与其他判据的关系写进 catalog/knowledge/，哪些模型满足或不满足登记到 tasks/registry/。草稿可以把设定表中未定的行填为「待定」，但标签必须选定。写完后删去「表述状态」一行和本注释。 -->
+<!-- 复制到 catalog/criteria/英文短名.zh.md。填写要求见 catalog/criteria/README.zh.md。文档只有下面四节，其中「测试用例」选填：不用时整节删除，使用时删去标题中的「（选填）」。与其他判据的关系登记到 tasks/registry/relations/，哪些模型满足或不满足登记到 tasks/registry/。草稿可以把设定表中未定的行填为「待定」，但标签必须选定。写完后删去「表述状态」一行和本注释。 -->
 
 ## 判别条件
 

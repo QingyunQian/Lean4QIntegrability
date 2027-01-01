@@ -13,7 +13,7 @@
 | 通道 | 改动的文件 | 谁把关 |
 | --- | --- | --- |
 | 陈述 | `catalog/models/` 和 `catalog/criteria/` 中的表述及其 Lean 映射，单点、边界和术语目录，`Lean4QIntegrability/Models/`、`Lean4QIntegrability/Criteria/`，以及 `tasks/lean_review/targets/` 中自己的对象目录 | 签名复核 |
-| 结果 | `tasks/registry/` 中的登记，`catalog/knowledge/` 中的关系，`Lean4QIntegrability/Results/`，`verifier/targets/`，`catalog/results/` 中新增的验收记录 | Lean 内核和验证器。部分定义和前提需要[签批](#需要签名的检查) |
+| 结果 | `tasks/registry/` 中的登记和关系任务说明，`catalog/knowledge/` 中的文章和撤下后的指引页，`Lean4QIntegrability/Results/`，`verifier/targets/`，`catalog/results/` 中新增的验收记录 | Lean 内核和验证器。部分定义和前提需要[签批](#需要签名的检查) |
 | 基建 | 其余文件，包括 `tasks/` 和 `verifier/` 中的程序，`.github/`，各指南和模板，同族复核对象共用的文件 | 维护者审代码 |
 | [共用的 Lean 库](../Lean4QIntegrability/README.zh.md) | `Lean4QIntegrability/Core/` 和 `Lean4QIntegrability/Knowledge/` | 维护者，单独一个 PR |
 
@@ -43,7 +43,7 @@
 | `Core/` 或 `Knowledge/` 中的共用定义和定理 | `[Library]` |
 | 生成器、验收和复核工具、CI 或结果网站 | `[Infra]` |
 | 指南、模板、翻译和术语 | `[Docs]` |
-| 维护已有成果，例如精简导入、改用组合证明或重新签发回执 | `[Maintenance]` |
+| 维护已有成果，包括迁移登记、收录已验收定理或重新签发回执 | `[Maintenance]` |
 
 - **一个主要目标。** 标题概括合并后有什么变化，配套的测试、文档和回执写在正文中。独立目标尽量分开提交。即使有 `lane-exception` 标签，也只选一个前缀。审核通道仍由改动文件决定。
 - **登记与证明。** 登记预期结果并附带配套特化时用 `[Expectation]`。提交新证明或给出新的数学论证时用 `[Proof]`，包括特化和判据关系的证明，也包括同时完成登记的情况。证明模型是否满足判据时，写明结论 `holds` / `成立`、`fails` / `不成立` 或 `not applicable` / `不适用`。
@@ -78,7 +78,7 @@
 python3 tasks/preflight.py --json --title '[Proof] NoHigherLocalCharges fails on XXZ (periodic, zeroField)' --body-file /tmp/pr.md
 ```
 
-- **对照范围。** 预检对照本地 `upstream/main`、`origin/main` 中优先找到的分支与 `HEAD` 的共同祖先，检查分支提交以及已暂存、未暂存和 Git 未忽略的新文件。找不到这两个分支时只检查相对 `HEAD` 的本地改动。可用 `--base REF` 指定其他基线。
+- **对照范围。** 预检对照本地 `upstream/main`、`origin/main` 中优先找到的分支与 `HEAD` 的共同祖先，检查分支提交以及已暂存、未暂存和 Git 未忽略的新文件。找不到这两个分支时，请用 `--base REF` 指定基线。目录检查需要目标提交才能判断已迁移的登记是否回流。
 - **PR 文案。** `pr` 给出审核通道、可选前缀、登记名称和模板。未提供的输入列在 `not_run` 中。格式检查标为 `partial` 时，缺少的标题或正文尚未检查。
 - **证明和 Lean。** `receipt-metadata` 列出缺失或不匹配的验收记录，并给出建议命令。`--lean` 增加 `lake build --wfail` 和知识库签批检查。Lean 表述复核按提交选取，只有构建通过且工作区干净时才重放。
 - **退出码。** 0 表示已执行的检查没有要求作者修改。1 表示有问题要修正。2 表示预检未能完成。预检不改投稿文件，不签发回执。证明导出的重放和最终合并判断交给 CI。

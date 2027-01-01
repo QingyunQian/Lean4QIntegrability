@@ -11,7 +11,7 @@
 | 测试用例（选填） | 几个容易验证的情形和预期结论 | 写完 Lean 判据后，用来测试谓词 |
 | 来源与依据 | 出处、改动和标签的依据 | 供审核者核对 |
 
-证明路线、推论和判据之间的关系写入[知识库](../knowledge/README.zh.md)。具体模型上的结论按[预期结果指南](../../tasks/registry/README.zh.md#选哪种预期)登记。
+[判据之间的关系](../../tasks/registry/relations/README.zh.md#判据之间的关系)另行登记。具体模型上的结论按[预期结果指南](../../tasks/registry/README.zh.md#选哪种预期)登记。
 
 ## 判据是什么
 

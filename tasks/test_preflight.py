@@ -47,6 +47,11 @@ class PreflightTests(unittest.TestCase):
             result = preflight.main()
         return result, json.loads(stdout.getvalue())
 
+    def test_missing_target_branch_does_not_authorize_the_candidate_tree(self):
+        with patch.object(check_pr, "git", return_value=""):
+            with self.assertRaisesRegex(ValueError, "--base"):
+                preflight.baseline(None)
+
     def test_optional_pr_text_and_skipped_lean_checks(self):
         code, data = self.run_cli()
         self.assertEqual(
@@ -57,7 +62,7 @@ class PreflightTests(unittest.TestCase):
         self.assertTrue(
             {"title", "body", "lean", "receipt-replay"} <= data["not_run"].keys()
         )
-        self.registration.assert_called_once_with(write=False)
+        self.registration.assert_called_once_with(write=False, base="base")
         code, data = self.run_cli("--title", "[Model Spec] Wrong lane")
         self.assertEqual(code, 1)
         self.assertTrue(data["checks"]["pr-format"]["problems"])
@@ -120,7 +125,7 @@ class PreflightTests(unittest.TestCase):
         self.assertTrue(data["waiting_on_review"])
 
     def test_invalid_registration_cannot_produce_a_pass_or_pollute_json(self):
-        def broken(write):
+        def broken(write, base):
             print("invalid task", file=sys.stderr)
             return 1
 

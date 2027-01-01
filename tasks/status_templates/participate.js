@@ -399,7 +399,7 @@ function createParticipation() {
       return (
         link(src + t.document, tr('关系原文', 'Statement')) +
         link(
-          live + md('catalog/knowledge/README') + tr('#判据之间的关系', '#relations-between-criteria'),
+          live + md('tasks/registry/relations/README') + tr('#判据之间的关系', '#relations-between-criteria'),
           tr('登记指南', 'Registration guide'),
         ) +
         link(live + md('Lean4QIntegrability/Criteria/README'), tr('判据形式化', 'Lean guide'))
@@ -1279,7 +1279,7 @@ function createParticipation() {
     relation: {
       name: ['判据关系', 'Criterion relations'],
       icon: 'fork',
-      guide: 'catalog/knowledge/README',
+      guide: 'tasks/registry/relations/README',
       anchor: ['判据之间的关系', 'relations-between-criteria'],
       issue: 'criterion_relation',
       note: [
@@ -1288,8 +1288,8 @@ function createParticipation() {
       ],
       action: ['提出新的判据关系', 'Propose a relation'],
       request: [
-        '请询问我想比较的判据和可能的关系。检查已有登记，区分成立条件、互斥、覆盖和适用范围之间的关系。明确方向、边界、作用域与额外前提，区分已证结论和猜想。若项目尚未收录，准备双语文档和 [relation] 登记，核对前提谓词并说明尚缺的形式化工作。',
-        'Ask which criteria and relation I want to investigate. Check existing relations, distinguishing implication, exclusion, coverage and scope. Specify direction, boundaries, domain, extra hypotheses and evidence. For a new relation prepare a bilingual document and [relation] entry. Flag missing hypothesis predicates and distinguish conjectures from established results.',
+        '请询问我想比较的判据和可能的关系。检查已有登记，区分成立条件、互斥、覆盖和适用范围之间的关系。明确方向、边界、作用域与额外前提，区分已证结论和猜想。若尚未登记，在 tasks/registry/relations/ 准备双语任务说明和 [relation] 登记，核对前提谓词并说明尚缺的形式化工作。',
+        'Ask which criteria and relation I want to investigate. Check existing relations, distinguishing implication, exclusion, coverage and scope. Specify direction, boundaries, domain, extra hypotheses and evidence. For a new relation prepare a bilingual task page and [relation] entry in tasks/registry/relations/. Flag missing hypothesis predicates and distinguish conjectures from established results.',
       ],
     },
   };

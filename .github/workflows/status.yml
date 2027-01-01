@@ -535,6 +535,20 @@ jobs:
       - run: python3 -m unittest discover -s tasks -p test_receipt_inputs.py
       - run: python3 -m unittest discover -s tasks -p test_receipt_reuse.py
       - run: python3 tasks/check_core.py --check-receipt-metadata
+      - run: python3 -m unittest discover -s tasks -p test_check_knowledge_catalog.py
+      - name: Check every catalog claim and the remaining legacy registrations
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # PRs check the test merge against its actual first parent. A push
+          # may include several commits, so compare with the previous tip.
+          if [[ "$EVENT" == "push" ]]; then
+            base="$BEFORE"
+          else
+            base=$(git rev-parse --verify HEAD^1)
+          fi
+          python3 tasks/check_knowledge_catalog.py --check --base "$base"
       # The release inventory reads every target, proof and receipt of the real catalog.
       # Run it here so that a kind of target it cannot read fails before a release needs it.
       - run: python3 tasks/relation_baseline.py --summary

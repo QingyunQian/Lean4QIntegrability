@@ -336,6 +336,28 @@ def git(*arguments, root=ROOT):
     ).stdout
 
 
+def merge_base(ref, root=ROOT):
+    """Prefer the upstream of a fork. Never fetch or change refs."""
+    if ref is None:
+        refs = git(
+            "branch", "-r", "--format=%(refname:short)", root=root
+        ).splitlines()
+        ref = next((r for r in ("upstream/main", "origin/main") if r in refs), None)
+        if ref is None:
+            raise ValueError("No merge baseline available. Supply --base REF.")
+    try:
+        commit = git(
+            "rev-parse", "--verify", "--end-of-options", ref + "^{commit}", root=root
+        ).strip()
+        common = git("merge-base", commit, "HEAD", root=root).strip()
+    except subprocess.CalledProcessError as error:
+        raise ValueError(
+            f"Cannot compare HEAD with {ref!r}. Check --base and make sure "
+            "both commits and their shared history are available locally."
+        ) from error
+    return ref, common
+
+
 def changed(base, root=ROOT, *, worktree=False):
     """Changes since base. Local preflight includes uncommitted and new files."""
     end = [] if worktree else ["HEAD"]

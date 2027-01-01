@@ -14,7 +14,7 @@ Start with a paper, a Hamiltonian or a conjecture. You can contribute a single s
 | Formalize a criterion | Lean definitions and a TOML mapping | [Criteria in Lean](Lean4QIntegrability/Criteria/README.md) |
 | Register a result from a paper or a conjecture | A `[[task]]` entry, optionally a draft | [Expected results](tasks/registry/README.md) |
 | Show how one model or subdomain specializes another | A `[[specialization]]` entry | [Specializations](tasks/registry/specializations.md) |
-| Relate two or more criteria | A document and a `[relation]` table | [Criterion relations](catalog/knowledge/README.md#relations-between-criteria) |
+| Relate two or more criteria | A document and a `[relation]` table | [Criterion relations](tasks/registry/relations/README.md#relations-between-criteria) |
 | Prove a generated proposition | Only Lean proofs (including lemmas), proof registrations and verification records | [Proofs](Lean4QIntegrability/Results/README.md) |
 
 <a id="current-status-and-next-steps"></a>
