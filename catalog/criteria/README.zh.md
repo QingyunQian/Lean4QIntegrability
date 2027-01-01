@@ -89,6 +89,8 @@ python3 tasks/check_criteria.py
 
 完整表述须经过[数学复核和收录评估](../../docs/pull_requests.zh.md#需要签名的检查)。修改公用目录会触发所有完整判据的复核。
 
+复核执行者签署收录报告，人工审核者签署判据收录决定。若要向[数学知识目录](../../catalog/knowledge/README.zh.md)推荐已验收的定理，请另行提名并说明价值、列出所引目标。维护者决定是否收录定理。
+
 ## 合并之后
 
 在[当前状态](../../STATUS.zh.md#判据)查看进度。表述完整后，可以[提交判据的 Lean 表述](../../Lean4QIntegrability/Criteria/README.zh.md)或[登记预期结果](../../tasks/registry/README.zh.md)。

@@ -95,3 +95,5 @@ map_lean = { module = "Lean4QIntegrability.Models.XXZ.ParameterMap", declaration
 ### 推出的结论
 
 已有一般子域上的定稿结果时，无需为特例重复登记 `[[task]]`。特化沿一般到特例的方向传递。如何生成推论、选择证明和判断预期冲突，见[关系怎样传递结论](relations/README.zh.md#结论怎么传递)。
+
+核对反例时，可[查询](../../docs/local_setup.zh.md#按目标核对证据) `XXZ_periodic_xx_specializes_XXZ_zeroField` 和 `XXZ_HokkyoNonintegrability_periodic_xx`。两者均已验收时，`xx` 上不适用就排除了 `zeroField` 全域 `fails` 的可能，因为后者要求处处适用。该诊断只针对需要这项前提的路径。若缺少特化证据，这一步推理仍待核对。

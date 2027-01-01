@@ -97,7 +97,7 @@ python3 tasks/preflight.py --json --title '[Proof] NoHigherLocalCharges fails on
 | 完整模型或判据表述的收录 | [`admission-review`](../tasks/admission_review/README.md) | 复核运行者签署评估报告，审核人签署收录决定 |
 | 模型或判据的 Lean 表述，含每种边界和每个参数子域 | [`lean-review`](../tasks/lean_review/README.md) | 复核运行者签发报告。复核要求人工裁决时，另加领域审核者的签批 |
 | `Lean4QIntegrability/Core/` 下的改动或根模块中对它的导入变动 | [`core-review`](../tasks/core_review/README.md) | 复核运行者签发报告，另须维护者签批本次改动 |
-| `Lean4QIntegrability/Knowledge/` 中新增的声明 | [`knowledge`](../Lean4QIntegrability/Knowledge/README.md) | 维护者签批 |
+| `Lean4QIntegrability/Knowledge/` 中新增的声明 | [`knowledge`](../Lean4QIntegrability/Knowledge/README.zh.md) | 维护者签批 |
 
 完整表述须经过数学复核和收录评估，两者可以并行。只改译文或 Lean 对照时，原收录决定仍然有效。提交证明时，即使无需签名，作者仍须提供[验收记录](../Lean4QIntegrability/Results/README.zh.md)。
 

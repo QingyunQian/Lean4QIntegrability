@@ -8,7 +8,9 @@ Choose a proposition awaiting proof from [open work](../../STATUS.md#open-work).
 
 In the task issue, state the target name, Git commit and the entire theorem or lemma you will work on. If there is no issue yet, use the [claim form](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=task.yml).
 
-Inspect the target with `python3 tasks/explain.py TARGET --json`. The fields `module` and `statement` give the module to import and the declaration to prove. The field `current_proof` shows the selected proof or `null` if none is available. Check the verification record to see whether the proof has passed verification.
+Inspect the target with `python3 tasks/explain.py TARGET --json`. The fields `module` and `statement` give the module to import and the declaration to prove. The field `current_proof` shows the selected proof or `null` if none is available. [Check the evidence](../../docs/local_setup.md#inspect-a-target) for the target and its actual premises.
+
+Claim a `stated` target for proof. For `waiting`, identify missing definitions first. For `proved`, the proof already exists. Check `evidence.record` and trace each `evidence.upstream_gaps` path. Repair a missing record where it arises, then review the affected targets under `users`. A missing record leaves verification incomplete and says nothing about the truth of the proposition.
 
 ## What to prove
 
@@ -28,7 +30,7 @@ You can use [knowledge base](../../catalog/knowledge/README.md) theorems and pro
 
 ## Proofs of relations
 
-Find the target under [relations](../../STATUS.md#relations). Use the same registration and verification steps as below.
+Find the target under [relations](../../STATUS.md#relations). Use the same registration and verification steps as below. For another boundary, check its own statement, domain and extra hypotheses. After verification, [propose an extension](../../catalog/knowledge/README.md#changing-the-scope) if the relation has an article.
 
 | Relation | What to prove | Where the proof goes |
 | --- | --- | --- |

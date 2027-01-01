@@ -117,7 +117,7 @@ boundaries = ["<boundary ID>"]
 
 For each listed boundary, the generator compares the `system` values of the available Lean mappings. Both models in a specialization must agree. In a criterion relation, every criterion and any model defining the domain must agree. The generator reports incompatible types and never inserts a conversion between `ChainFamily` and `PhysicalChainFamily`.
 
-The generator states propositions only on registered boundaries. [Relation progress](../../../STATUS.md#relations) lists missing declarations. A relation can be registered before it has a proof. Verification requires both a proof and its matching record. See [proofs of relations](../../../Lean4QIntegrability/Results/README.md#proofs-of-relations) for paths and verification steps.
+The generator states propositions only on registered boundaries. [Relation progress](../../../STATUS.md#relations) lists missing declarations. To [claim a proof](../../../Lean4QIntegrability/Results/README.md#claiming), choose a `stated` target and name its boundary. If it is `waiting`, check the missing prerequisites first. Each boundary needs its own evidence for the selected proof and every premise. See [proofs of relations](../../../Lean4QIntegrability/Results/README.md#proofs-of-relations) for paths and verification steps.
 
 | Relation | Proposition | Verification target |
 | --- | --- | --- |
@@ -136,7 +136,7 @@ For both registered results and corollaries, a hand-written proof takes preceden
 
 Run `python3 tasks/explain.py TARGET --json` to compare the current proof with the alternatives. A complete candidate has all the required proof terms. Check its agreement with the expected value separately. The PR that supplies the last premise includes the verification record for each new or changed proof. CI checks and replays these records.
 
-The status page and the results site show each candidate path separately. Paths to unstated targets appear outside the results table. Paths leave result counts and verification stages unchanged.
+The status page and the results site show each candidate path separately. Paths to unstated targets appear outside the results table. Paths leave result counts and verification stages unchanged. The [research page](https://rainshed.github.io/Lean4QIntegrability/#/participate) also shows hypothetical consequences of supplying a proof. Verify each resulting proof separately before counting it.
 
 | Path status | Evidence |
 | --- | --- |
@@ -236,6 +236,7 @@ For a specialization, restrict `Claim` and `FailsClaim` with `Claim.specialize` 
 
 ```sh
 target=XXZ_LocalConservedQuantityHierarchy_periodic_staggeredField
+python3 tasks/status.py --target "$target" --json
 python3 tasks/explain.py "$target" --json
 python3 tasks/generate.py --list
 ```

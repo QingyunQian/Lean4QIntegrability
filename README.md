@@ -6,7 +6,7 @@ Lean4QIntegrability is an open research project where people and AI work togethe
 
 We formalize quantum many-body models and integrability criteria separately, then automatically generate Lean propositions about whether a model satisfies a given criterion. Researchers can ask AI to prove or disprove these propositions directly. Lean checks the resulting proofs.
 
-We aim to formalize existing results in quantum integrability and use established theorems to study new models and criteria. Once verified, new results become part of the knowledge base for others to build on.
+We aim to formalize existing results in quantum integrability and use established theorems to study new models and criteria. Anyone can reuse verified results. Maintainers also select theorems for the [theorem catalog](catalog/knowledge/README.md).
 
 By systematically studying the logical relationships between integrability criteria and comparing where they agree and differ, we also hope to **move closer to a better definition of quantum integrability.**
 
@@ -27,7 +27,7 @@ The table shows selected results we verified in [Lean 4](https://lean-lang.org/)
 
 ✅ Proved to hold　　❌ Proved to fail　　➖ Proved inapplicable
 
-Select a model to see its parameter range, propositions, proofs and verification records. Select a criterion to explore its logical relationships with other criteria.
+Select a model to check the exact domain, Lean proposition, selected proof and verification records. Select a criterion to explore its relationships with other criteria. The results site shows verified results by default. Showing expected results also reveals work in progress and leaves the verified counts unchanged. Only a verified `holds` supports the label of that particular criterion.
 
 Each new model adds a row of questions, and each new criterion adds a column. Once we prove that one model is a special case of another or that one criterion implies or excludes another, we can answer some of these questions directly from existing theorems.
 
@@ -49,7 +49,7 @@ If you have a paper, a Hamiltonian or a conjecture, send it to your AI agent alo
 
 > First, read [AGENTS.md](AGENTS.md) at the root of https://github.com/rainshed/Lean4QIntegrability. Compare the material I provide with the project's existing results, then help me investigate it further or contribute new results.
 
-To contribute directly, see the [contributing guide](CONTRIBUTING.md).
+Follow a [contribution from proposal to review](CONTRIBUTING.md#from-proposal-to-review) or [check the evidence for a target](docs/local_setup.md#inspect-a-target).
 
 ## Learn more about the project
 

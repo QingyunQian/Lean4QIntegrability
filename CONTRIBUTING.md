@@ -23,7 +23,23 @@ Looking for a task? [Filter research tasks](https://rainshed.github.io/Lean4QInt
 
 You can also [submit an issue](https://github.com/rainshed/Lean4QIntegrability/issues/new/choose) without editing the repository. A volunteer or maintainer can prepare a pull request (PR) that links your issue and credits you.
 
+## From proposal to review
+
+| Your goal | What to send | What reviewers check |
+| --- | --- | --- |
+| Submit a conjecture | Use the [expected result form](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=expectation.yml) or [register a task](tasks/registry/README.md) with `scientific_status = "conjecture"`. | Check the prediction against the specified domain and source. A final entry can still await proof. |
+| Claim a relation | Name one boundary and target in the [task issue](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=task.yml). Start from its [registration](tasks/registry/relations/README.md). | Check hypotheses and applicability. A maintainer signs any required definition approvals. |
+| Submit a proof | Follow the [proof guide](Lean4QIntegrability/Results/README.md). Include the proof, registration and records for all new or changed proofs. | Compare the statement and proof with the task. CI checks records and replays affected proofs. |
+| Recommend a shared lemma | Name concrete users in your PR. Keep the lemma beside the proof until maintainers select it for the [shared Lean library](Lean4QIntegrability/Knowledge/README.md). | Maintainers review and sign public additions in a separate library PR. |
+| Nominate a standalone theorem | In an issue or PR, give the verified targets and their independent value for the [theorem catalog](catalog/knowledge/README.md). | Maintainers decide on admission. Reviewers compare each bilingual claim with its evidence. |
+| Prove another boundary | Claim its own target and submit a [relation proof](Lean4QIntegrability/Results/README.md#proofs-of-relations). | Check that boundary separately. Maintainers can then extend the article. |
+| Withdraw an overstatement | [Report the discrepancy](#reviews-and-issue-reports) and link the affected targets. | Maintainers check the remaining scope and [narrow or withdraw the article](catalog/knowledge/README.md#changing-the-scope). |
+
+A target counts as verified when its selected proof and every premise it uses have matching verification records. An article or library approval alone establishes no result. [Check a target locally](docs/local_setup.md#inspect-a-target) to distinguish recorded evidence from a fresh replay.
+
 ## Working with an agent
+
+For a prompt copied from the research page, read [AGENTS.md](AGENTS.md) first. Use the target ID and snapshot to [inspect the evidence](docs/local_setup.md#inspect-a-target). Compare with the current revision before editing. Report the paper, conjecture, verified conclusion and hypothetical consequences separately.
 
 Start with the contributor’s material or goal. If they have neither, ask what interests them, then suggest a few open tasks. Explain what each would establish and what remains.
 

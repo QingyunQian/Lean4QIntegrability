@@ -50,6 +50,11 @@ The format checks read these lines, so they must have exactly this form.
 | status page | 状态页 | |
 | overview | 一览 | The generated `INDEX` pages. 生成的 `INDEX` 页面。 |
 | knowledge base | 知识库 | |
+| theorem catalog | 数学知识目录 | `catalog/knowledge/` |
+| shared Lean library | 共用的 Lean 库 | Includes `Lean4QIntegrability/Knowledge/`. 包含 `Lean4QIntegrability/Knowledge/`。 |
+| verification record | 验收记录 | `catalog/results/` |
+| selected proof | 所选证明 | |
+| hypothetical consequences | 假设推演 | |
 | literature library | 文献库 | `catalog/references/references.bib`. |
 | key (of a work) | 键名 | As in `Chiba2024`. 例如 `Chiba2024`。 |
 | locator | 定位 | The formula, theorem or section of a cited work. 所引文献中的公式、定理或章节。 |

@@ -11,12 +11,12 @@ Start with the mathematical role of the declaration. Follow the linked guide for
 | A Hamiltonian, its parameters, a subdomain or a lemma specific to a model | [`Models/`](Models/README.md) |
 | A criterion’s scope, condition or a definition specific to that criterion | [`Criteria/`](Criteria/README.md) |
 | A proof of a target, including tools developed for that proof | [`Results/`](Results/README.md#how-to-submit) |
-| Shared lemmas or proof tools selected by maintainers | [`Knowledge/`](Knowledge/README.md) (guide in Chinese) |
+| Shared lemmas or proof tools selected by maintainers | [`Knowledge/`](Knowledge/README.md) |
 | The common language of mathematical statements and its basic operations | [`Core/`](#what-belongs-in-core) |
 
 For example, [`Model.Specializes.trans`](Core/Catalog/Composition.lean) composes specializations between arbitrary models. [`XXZ.xx`](Models/XXZ/Conditions.lean) defines a subdomain of one model. The [proof that the periodic XX chain is a special case of zero-field easy-plane XXZ](Results/XXZ/Specializations.lean) establishes a particular registered claim.
 
-For tools shared by several proofs, see [how to submit them separately](Results/README.md#how-to-submit) in `Results/`. You can also propose inclusion in `Knowledge/` to maintainers. The [knowledge base](../catalog/knowledge/README.md) documents mathematical results.
+For tools shared by several proofs, see [how to submit them separately](Results/README.md#how-to-submit) in `Results/`. You can also propose inclusion in `Knowledge/` to maintainers. Maintainers sign public additions in a separate library PR. The [theorem catalog](../catalog/knowledge/README.md) documents selected verified conclusions.
 
 To change a generated proposition in `Tasks/`, edit the corresponding registration and [regenerate the propositions](../docs/local_setup.md#what-to-run-after-a-change).
 

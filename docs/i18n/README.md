@@ -8,6 +8,8 @@ English pages use `name.md`. Simplified Chinese pages use `name.zh.md` in the sa
 
 The [scope file](scope.toml) lists enabled directories under `directories` and individual English pages under `pages`. New authored pages directly inside an enabled directory are included automatically. The catalog overviews are generated from the paired specifications and checked by `python3 tasks/status.py --check`. To enable another directory or page, add it to the scope in the same PR as the contribution. An existing file that is newly brought into scope needs both versions and a record in that PR. Readers can continue to follow links to pages outside the scope in their existing language.
 
+The scope includes [relation tasks](../../tasks/registry/relations/README.md), the [theorem catalog](../../catalog/knowledge/README.md) and the [shared Lean library guide](../../Lean4QIntegrability/Knowledge/README.md). When transferring a boundary from a task to an article, check both versions of the boundary list, hypotheses, target IDs and links. Confirm the changed pairs, including the index, and remove an obsolete pair together with its record.
+
 ## Preparing a pair
 
 The person or agent that changes a page supplies both languages in the same PR. CI checks the pair and does not translate. An agent working in this repository follows the same steps. [AGENTS.md](../../AGENTS.md) points it to this page.

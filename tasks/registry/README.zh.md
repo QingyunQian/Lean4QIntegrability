@@ -6,6 +6,8 @@
 
 可以直接填[预期结果表单](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=expectation.yml)。若要把已有结论用于另一子域或判据，先看[模型特化](specializations.zh.md)或[判据关系](relations/README.zh.md#判据之间的关系)。
 
+猜想填 `scientific_status = "conjecture"`。贡献者说明作出预期的理由，审核者核对范围。即使后来完成证明，也保留这项来源信息。可[查询目标](../../docs/local_setup.zh.md#按目标核对证据)查看当前证明和验收记录。只有已验收的 `holds` 才能给出该判据的标签。`fails` 和 `not_applicable` 都不能给出相反标签。
+
 ## 三步登记
 
 1. 在[模型一览](../../catalog/models/INDEX.zh.md)和[判据一览](../../catalog/criteria/INDEX.zh.md)查 ID，从模型表述中取边界和子域 ID。

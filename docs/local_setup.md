@@ -4,6 +4,20 @@ English | [中文](local_setup.zh.md)
 
 For documentation or registry changes, start with the Python [local preflight](../CONTRIBUTING.md#local-preflight). Set up Lean to compile code, replay proofs or issue verification records. Run all commands from the repository root.
 
+## Inspect a target
+
+Copy a target ID from [project status](../STATUS.md) or [an open task](https://rainshed.github.io/Lean4QIntegrability/#/participate). Run both read-only queries in the same checkout. Add `--lang zh` to select Chinese sources.
+
+```sh
+target=XXZ_LocalConservedQuantityHierarchy_periodic_staggeredField
+python3 tasks/status.py --target "$target" --json
+python3 tasks/explain.py "$target" --json
+```
+
+1. Follow `registry` and `line` to the source. Compare the actual Lean `statement` with the boundary, quantifiers and parameter domain. Here `XXZ.staggeredFieldSizes` restricts the periodic family to even lengths.
+2. Inspect `current_proof` and follow `steps` in order. Open the target’s `receipt` and the records in `records`. For a missing premise, follow `evidence.upstream_gaps` even if `evidence.record` is `matched`. See the [worked example](../tasks/registry/relations/README.md#trace-the-chosen-proof).
+3. Report `stage` separately from `scientific_status` and `catalog` membership. The queries compare metadata. With `replay` set to `not_checked`, cite only existing evidence unless you [replay the proof](#local-verification) and report the revision and outcome.
+
 ## Set up and build
 
 Install Git, Python 3.11 or later and Elan. [lean-toolchain](../lean-toolchain) selects the Lean version. [lakefile.toml](../lakefile.toml) declares mathlib as the only direct mathematical dependency. [lake-manifest.json](../lake-manifest.json) locks dependency versions.

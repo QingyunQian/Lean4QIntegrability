@@ -22,6 +22,8 @@
 - 判据文档有「测试用例」时，写完后逐行测试：在表中的每种情形下，Lean 谓词应给出预期的结论。能证明的情形可以写成 `example` 或小引理放在判据旁边。
 - 只有这条判据用到的定义放在判据旁边。共用定义和证明工具的归属见 [Lean 源码的组织](../README.zh.md)。两条判据之间的不相容可以登记为[判据关系](../../tasks/registry/relations/README.zh.md#判据之间的关系)。
 
+关系有额外前提时，先在本目录提交该边界的 Lean 谓词。合并后在[关系登记](../../tasks/registry/relations/README.zh.md#定义和前提谓词的签批)中更新 `[relation.hypotheses]`。前提谓词由维护者签批。关系本身仍须证明和验收。
+
 ## 登记
 
 按[共用登记规则](../README.zh.md#模型和判据的共用登记规则)填写 TOML 并补齐导入。参考 [Reshetikhin 条件的映射](../../catalog/criteria/reshetikhin_condition.toml)。`module` 指向定义判据的模块，`[boundaries]` 中每个声明都应有对应边界的 `Criterion System` 类型。

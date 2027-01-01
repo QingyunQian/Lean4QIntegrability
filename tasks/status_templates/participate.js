@@ -67,6 +67,8 @@ const taskAddress = (id) => at('participate') + '?task=' + encodeURIComponent(id
 
 function createParticipation() {
   const $ = el;
+  const noun = (n, word) => n === 1 ? word : word + 's';
+  const hypothetical = (n) => tr('假设推演 ' + n + ' 项', n + ' hypothetical ' + noun(n, 'result'));
   const G = repository,
     live = (SITE.source || G + '/blob/main') + '/',
     revision = SITE.revision;
@@ -227,7 +229,7 @@ function createParticipation() {
   function taskHeader() {
     const unproved = T.filter(t => t.type === 'proof').length;
     $('intro').innerHTML =
-      `<h1>${tr('参与研究', 'Contribute to research')}</h1><p>${tr('当前有 <b>' + T.length + '</b> 项任务，其中 <b>' + unproved + '</b> 个待证命题均可独立认领。', 'Explore <b>' + T.length + '</b> tasks, including <b>' + unproved + '</b> propositions you can prove independently.')}</p><div class="hbuttons"><button class="action" data-act="agent">${I('spark')}${tr('让 AI 帮我选任务', 'Let AI pick a task')}</button><button class="reverse" data-act="lookup">${I('fork')}${tr('查找证明路径', 'Explore proof paths')}</button>${link(live + md('CONTRIBUTING'), tr('贡献指南', 'Guide'))}</div>`;
+      `<h1>${tr('参与研究', 'Contribute to research')}</h1><p>${tr('当前有 <b>' + T.length + '</b> 项任务，其中 <b>' + unproved + '</b> 个待证命题均可独立认领。', 'Explore <b>' + T.length + '</b> ' + noun(T.length, 'task') + ', including <b>' + unproved + '</b> ' + noun(unproved, 'proposition') + ' you can prove independently.')}</p><div class="hbuttons"><button class="action" data-act="agent">${I('spark')}${tr('让 AI 帮我选任务', 'Let AI pick a task')}</button><button class="reverse" data-act="lookup">${I('fork')}${tr('查找证明路径', 'Explore proof paths')}</button>${link(live + md('CONTRIBUTING'), tr('贡献指南', 'Guide'))}</div>`;
     $('searchIcon').innerHTML = I('search');
     $('task-query').placeholder = tr('搜索模型、判据或命题 ID', 'Search tasks or IDs');
     $('task-query').setAttribute('aria-label', $('task-query').placeholder);
@@ -370,7 +372,7 @@ function createParticipation() {
         : tr('判据之间的关系', 'Criterion relations');
     const impact =
       t.type === 'proof'
-        ? `<button class="impact" data-act="impact" data-id="${t.id}" title="${tr('查看潜在下游影响', 'Explore potential impact')}">${I('fork')}${tr('假设推演 ' + n + ' 项', n + ' hypothetical results')}</button>`
+        ? `<button class="impact" data-act="impact" data-id="${t.id}" title="${tr('查看潜在下游影响', 'Explore potential impact')}">${I('fork')}${hypothetical(n)}</button>`
         : '';
     return `<article class="task ${selected === t ? 'active' : ''}" data-task-row="${t.id}"><div class="between"><div class="task-meta"><span class="task-tag ${t.category}">${I(iconFor(t))}${laneTitle(t.category)}</span>${esc(subtitle)}</div>${impact}</div><h3><button data-act="select" data-id="${t.id}" aria-pressed="${selected === t}">${esc(question(t))}</button></h3><div class="taskFoot"><span>${I('atom')} ${esc(field)}</span><i class="dot"></i><span class="boundary">${esc(boundary(t))}</span><button class="tinycopy" data-act="copy" data-id="${t.id}">${I('copy')}${tr('复制指令', 'Copy prompt')}</button></div></article>`;
   }
@@ -466,7 +468,7 @@ function createParticipation() {
     const n = t.effects.length,
       direct = t.effects.filter((e) => e.level === 1).length;
     if (!n) return '';
-    return `<button class="impactbox" data-act="panel" data-value="impact">${I('fork')}<span><b>${tr('假设推演 ' + n + ' 项', n + ' hypothetical results')}</b>　${tr('直接 ' + direct + ' · 间接 ' + (n - direct), direct + ' direct · ' + (n - direct) + ' indirect')}</span>${I('chevron')}</button>`;
+    return `<button class="impactbox" data-act="panel" data-value="impact">${I('fork')}<span><b>${hypothetical(n)}</b>　${tr('直接 ' + direct + ' · 间接 ' + (n - direct), direct + ' direct · ' + (n - direct) + ' indirect')}</span>${I('chevron')}</button>`;
   }
   function idLine(t) {
     return (
@@ -672,7 +674,11 @@ function createParticipation() {
     }
     a += label(tr('假设推演 · 不计入已验收成果', 'Hypothetical · excluded from verified results'));
     const dirs = t.effects.filter((e) => e.level === 1).length;
-    a += `<div class="notice">${tr('完成这项证明后，生成器预计能为另外 <b>' + t.effects.length + '</b> 个目标自动组合证明。每份证明仍需验收。', 'Assuming this proof, <b>' + t.effects.length + '</b> other goals gain a composable path. Each still requires verification.')}</div>`;
+    const n = t.effects.length;
+    a += `<div class="notice">${tr(
+      '完成这项证明后，生成器预计能为另外 <b>' + n + '</b> 个目标自动组合证明。每份证明仍需验收。',
+      'With this proof, the generator could compose proofs for <b>' + n + '</b> other ' + noun(n, 'target') + '. Each proof still requires verification.',
+    )}</div>`;
     if (!t.effects.length)
       return (
         a +
@@ -891,7 +897,7 @@ function createParticipation() {
         ) +
         ' ' +
         verification();
-      const citation = [t.reference, t.reference_url].filter(Boolean).join(' · ');
+      const citation = [t.bib, t.reference, t.reference_url].filter(Boolean).join(' · ');
       job = [t.ev === 'literature_to_adapt' ? adaptationStep() : '', proof, citation]
         .filter(Boolean)
         .join('\n');
@@ -1485,13 +1491,13 @@ function createParticipation() {
     const matches = T.filter((t) => t.type === 'proof' && matchesWords(t, lookupTerm)).sort(byImpact);
     $('lookupStats').textContent = tr(
       '找到 ' + matches.length + ' 个待证命题',
-      matches.length + ' matching propositions',
+      matches.length + ' matching ' + noun(matches.length, 'proposition'),
     );
     $('lookupRows').innerHTML =
       matches
         .map(
           (t) =>
-            `<div class="found"><button class="resultname" data-act="result" data-id="${t.id}"><span>${esc(goal(t))}<small>${tr('假设推演 ' + t.effects.length + ' 项 · ' + t.upstream.length + ' 个可选上游命题', t.effects.length + ' hypothetical results · ' + t.upstream.length + ' upstream options')}</small></span>${I('chevron')}</button></div>`,
+            `<div class="found"><button class="resultname" data-act="result" data-id="${t.id}"><span>${esc(goal(t))}<small>${hypothetical(t.effects.length)} · ${t.upstream.length} ${tr('个可选上游命题', 'upstream ' + noun(t.upstream.length, 'option'))}</small></span>${I('chevron')}</button></div>`,
         )
         .join('') ||
       `<p class="notice">${tr('未找到匹配的命题，请尝试其他模型、判据或 ID。', 'No matching proposition. Try another model, criterion or ID.')}</p>`;

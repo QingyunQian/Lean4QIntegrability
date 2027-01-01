@@ -117,7 +117,7 @@ boundaries = ["<boundary ID>"]
 
 生成器按所列边界核对已有 Lean 映射的 `system`。特化两端的模型须一致。判据关系中的全部判据以及限定作用域的模型也须一致。类型不兼容时生成器报错，不会在 `ChainFamily` 和 `PhysicalChainFamily` 之间插入转换。
 
-只在登记的边界上生成命题。[关系进度](../../../STATUS.zh.md#关系)列出缺少的声明。关系可以先登记，只有证明和对应验收记录齐备才算已验收。文件位置和验收步骤见[关系的证明](../../../Lean4QIntegrability/Results/README.zh.md#关系的证明)。
+只在登记的边界上生成命题。[关系进度](../../../STATUS.zh.md#关系)列出缺少的声明。[认领证明](../../../Lean4QIntegrability/Results/README.zh.md#认领)时，选择 `stated` 的目标，写明边界。若为 `waiting`，先查缺少的前提。每个边界都须为所选证明及其用到的每项前提提供证据。文件位置和验收步骤见[关系的证明](../../../Lean4QIntegrability/Results/README.zh.md#关系的证明)。
 
 | 关系 | 命题 | 验收目标 |
 | --- | --- | --- |
@@ -136,7 +136,7 @@ boundaries = ["<boundary ID>"]
 
 运行 `python3 tasks/explain.py TARGET --json` 比较当前证明和其他路径。候选路径完整表示所需证明项齐全，还须另行核对它是否与预期取值一致。补齐最后一个前提的 PR 须附上每个新增或变更证明的验收记录。CI 检查并重放这些记录。
 
-状态页和结果总览逐条展示候选路径。指向未生成命题的路径单独列在结果表外。路径状态不改变结果计数和验收阶段。
+状态页和结果总览逐条展示候选路径。指向未生成命题的路径单独列在结果表外。路径状态不改变结果计数和验收阶段。[参与研究页](https://rainshed.github.io/Lean4QIntegrability/#/participate)还会假设补齐某份证明，列出推演结果。每份由此得到的证明要单独验收，之后才计入成果。
 
 | 路径状态 | 依据 |
 | --- | --- |
@@ -236,6 +236,7 @@ python3 tasks/check_relations.py --check
 
 ```sh
 target=XXZ_LocalConservedQuantityHierarchy_periodic_staggeredField
+python3 tasks/status.py --target "$target" --json
 python3 tasks/explain.py "$target" --json
 python3 tasks/generate.py --list
 ```
