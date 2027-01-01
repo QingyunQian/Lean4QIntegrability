@@ -461,6 +461,16 @@ print(json.dumps(dict(type='item.completed', item=dict(type='web_search'))))
                 self.assertEqual(row["stage"], "proved")
                 self.assertNotIn("receipt", row)
 
+    def test_admission_shares_only_the_public_stage_when_a_premise_is_missing(self):
+        runner._copy_inputs(ROOT, self.root)
+        premise = "XXZ_ReshetikhinCondition_periodic_xx"
+        goal = "XXZ_ParametrizedReshetikhinCondition_periodic_xx"
+        (self.root / f"catalog/results/{premise}.json").unlink()
+        rows = runner.snapshot(self.root, self.tmp / "public")
+        [fact] = [row for row in rows if row.get("target") == goal]
+        self.assertEqual(fact["stage"], "proved")
+        self.assertFalse({"receipt", "evidence", "users", "proof"} & fact.keys())
+
     def test_only_current_signed_reports_appear_in_one_pr_comment(self):
         import base64
 

@@ -37,7 +37,8 @@ def facts(state):
                 "receipt",
             )
             fact = {k: row[k] for k in keys if row.get(k) is not None}
-            fact.setdefault("stage", status.stage_of(row))
+            if fact["stage"] != "verified":
+                fact.pop("receipt", None)
             yield {"group": group, **fact}
 
 

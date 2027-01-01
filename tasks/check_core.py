@@ -68,6 +68,7 @@ from catalog_paths import (
 )
 from generate import catalog, sync
 from generate import targets as generated_targets
+# Keep the metadata helpers available to the historical receipt-input observer.
 from proof_evidence import (
     RESULTS,
     Evidence,
@@ -579,11 +580,21 @@ def receipt_issues(generated=None, *, root=None):
         generated = generated_targets(root)
     targets = proof_targets(root)
     evidence = Evidence(root, index=generated, registrations=targets)
-    for name in orphan_receipts(targets, root / RESULTS, generated):
+    for name in evidence.stored:
+        if evidence.choices.get(name):
+            continue
         yield name, "orphan", f"{RESULTS}{name}.json: no registered or composed proof"
     for name, choice in evidence.choices.items():
         if not choice:
             continue
+        # Missing records are diagnosed at the affected premise once. A
+        # different actual subproof can fail even when every own record matches.
+        for gap in evidence.report(name)["upstream_gaps"]:
+            if gap["reason"] == "different_proof":
+                routes = ", ".join(" -> ".join(path) for path in gap["paths"])
+                yield name, "different_proof", (
+                    f"{routes}: the subproof of {gap['target']} differs from its standalone proof"
+                )
         record = evidence.own(name)
         if record.status == "matched":
             continue
@@ -603,6 +614,11 @@ def receipt_issues(generated=None, *, root=None):
                 message = f"{source}: missing {record.fields[0]}"
             case "mismatch":
                 message = f"{path}: check {', '.join(record.fields)} ({source})"
+            case _:
+                raise ValueError(f"{path}: unknown receipt status {record.status}")
+        users = evidence.users[name]
+        if downstream := users["direct"] + users["indirect"]:
+            message += "\n  Used by: " + ", ".join(downstream)
         yield name, record.status, message
 
 

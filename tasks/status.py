@@ -482,7 +482,9 @@ def catalog(root, kind, problems, language):
 
 def stage_of(row):
     """Where a stated proposition stands, from its proof and its receipt."""
-    return "verified" if row["receipt"] else "proved" if row["proof"] else "stated"
+    if row["receipt"] and not row["evidence"]["upstream_gaps"]:
+        return "verified"
+    return "proved" if row["proof"] else "stated"
 
 
 def relation_state(relations, t, proof_of):
@@ -1003,12 +1005,12 @@ def collect(language="zh", *, root=None):
     def proof_of(key):
         choice = evidence.choices.get(key, {})
         proof, module = choice.get("proof"), choice.get("proof_module")
-        via = choice.get("derived")
+        steps = evidence.trace(key).steps
         return {
             "proof": proof.lstrip("@") if proof else None,
             "proof_file": lean_path(module) if isinstance(module, str) else None,
-            "receipt": evidence.receipt(key),
-            "dependencies": via.get("dependencies", [via["from"], via["relation"]]) if via else [],
+            "dependencies": steps[key]["dependencies"] if key in steps else [],
+            **evidence.summary(key),
         }
 
     for claim in claims:
@@ -1018,7 +1020,7 @@ def collect(language="zh", *, root=None):
         # the same target name belongs to whatever proposition is stated there.
         claim.update(
             {"proof": None, "proof_file": None, "receipt": None, "dependencies": []}
-            if claim["draft"]
+            if not claim["statement"]
             else proof_of(claim["target"])
         )
         claim["stage"] = (
@@ -1042,11 +1044,11 @@ def collect(language="zh", *, root=None):
     generated_targets = {
         row["target"] for row in (*claims, *relations, *derived, *wholes) if row["target"]
     }
-    lemmas = [
-        {"target": key, "statement": target.get("statement")} | proof_of(key)
-        for key, target in evidence.registrations.items()
-        if key not in generated_targets
-    ]
+    lemmas = []
+    for key, target in evidence.auxiliary.items():
+        if key not in generated_targets:
+            row = {"target": key, "statement": target["statement"]} | proof_of(key)
+            lemmas.append(row | {"stage": stage_of(row)})
     return {
         "models": list(models.values()),
         "criteria": list(criteria.values()),
@@ -1153,7 +1155,11 @@ def render(state, language="zh"):
             "proved": (awaiting_receipt, c["proof_file"]),
             "stated": (awaiting_proof, c["statement_file"]),
         }[c["stage"]]
-        return f"{link(label, path)} `{c['target']}`"
+        progress = f"{link(label, path)} `{c['target']}`"
+        if missing := c.get("evidence", {}).get("upstream_gaps"):
+            names = sep.join(f"`{gap['target']}`" for gap in missing)
+            progress += t(f" (check premises {names})", f"（待核对前提 {names}）")
+        return progress
 
     def evidence_label(kind):
         return t(
@@ -1809,6 +1815,7 @@ def query(state, *, model=None, criterion=None, stage=None, boundary=None, condi
             "id", "title", "spec", "waiting", "target", "stage", "kind", "model", "condition",
             "general_model", "general_condition", "criterion", "criteria", "relation", "boundary",
             "expectation", "scientific_status", "registry", "document", "blockers", "gaps",
+            "statement", "proof", "receipt", "dependencies", "evidence", "users",
         )
         result = {k: row[k] for k in fields if k in row and row[k] not in (None, [], "")}
         if isinstance(row.get("domain"), dict):

@@ -128,11 +128,14 @@ def paths(root, tasks):
 
 def snapshot(root, *, layout=None):
     index = generate.targets(root, layout=layout)
+    return _snapshot(root, index, generate.proofs(root), receipts(root), layout=layout)
+
+
+def _snapshot(root, index, registrations, stored, *, layout=None):
     tasks, _ = generate.registered(root)
     registered = {task.target for task in tasks if task.valid and not task.get("draft")}
     stated = targets(root, index, registered, layout=layout)
-    proved = proofs(generate.proofs(root), index)
-    stored = receipts(root)
+    proved = proofs(registrations, index)
     routes = paths(root, tasks)
     scope = [
         name
@@ -160,26 +163,10 @@ def snapshot(root, *, layout=None):
 
 
 def proof_steps(proof):
-    """Index steps within *one* selected proof, never reselecting a child.
+    """Ordered steps for a single proof, including any shared subproofs."""
+    from proof_evidence import fold, ordered_steps
 
-    The selector admits just one step per target inside a proof, so a shared
-    step appears once, referenced by both parents. The same target can take a
-    different route when proved on its own. Leaves are in the proofs table.
-    """
-    return {
-        step.target: {
-            "rule": step.rule,
-            "direction": step.direction,
-            "expectation": step.expectation,
-            "dependencies": list(step.dependencies),
-            "premises": list(step.premises),
-            "domain": list(step.domain),
-            "applicability": list(step.applicability),
-            "hypotheses": list(step.hypotheses),
-            "modules": list(step.modules),
-        }
-        for step in proof.steps
-    }
+    return fold(proof.route.target, proof, ordered_steps) if proof.route else {}
 
 
 def module_sources(root):
@@ -222,7 +209,7 @@ def inventory(root):
     """Extend a fresh snapshot without changing any legacy comparison inputs."""
     # Keep the original snapshot usable when this script alone is copied to
     # an earlier revision.
-    from proof_graph import select
+    from proof_evidence import Evidence
     from relation_documents import documents, duplicate_definitions
     from relations import criterion_relations
 
@@ -233,25 +220,25 @@ def inventory(root):
         # Such a checkout cannot generate an unambiguous target index.
         return {"duplicate_definitions": duplicates}
 
-    data = snapshot(root)
+    evidence = Evidence(root)
+    data = _snapshot(root, evidence.index, evidence.registrations, evidence.stored)
     stated, proved = data["targets"], data["proofs"]
     data["origins"] = {k: row.pop("origin") for k, row in stated.items() if "origin" in row}
-    for name, entry in generate.proofs(root).items():
-        if name not in stated and "statement" in entry:
-            stated[name] = {
-                "category": "auxiliary",
-                "module": entry["module"],
-                "proposition": entry["statement"],
-                "imports": [entry[k] for k in ("module", "additional_import") if k in entry],
-                "open": entry.get("open", []),
-            }
+    for name, entry in evidence.auxiliary.items():
+        stated[name] = {
+            "category": "auxiliary",
+            "module": entry.get("module"),
+            "proposition": entry["statement"],
+            "imports": [entry[k] for k in ("module", "additional_import") if k in entry],
+            "open": entry.get("open", []),
+        }
 
     fields = ("model", "criterion", "condition", "boundary", "expectation", "draft")
     pending = {
         task.target: {k: task[k] for k in fields if k in task}
         for task in generate.registered(root)[0] if task.valid and task.target not in stated
     }
-    rows = generate.relations(root)[2]
+    rows = evidence.rows
     relations = relation_scopes(root, definitions, rows)
     for row in rows:
         if row["missing"]:
@@ -259,10 +246,8 @@ def inventory(root):
                 k: v for k, v in row.items() if k not in ("document", "missing")
             } | {"missing": [list(reason) for reason in row["missing"]]}
 
-    search = generate.proof_search(root, rows=rows)
-    selected = select(search.routes, search.roots, expectations=search.expectations)
     for name, row in proved.items():
-        row["steps"] = proof_steps(selected[name]) if row["source"] == "composed" else {}
+        row["steps"] = evidence.trace(name).steps
         row["term_sha256"] = hashlib.sha256(row["proof"].encode()).hexdigest()
 
     recorded = [row for name, row in stated.items() if name in data["receipts"]]
@@ -282,6 +267,8 @@ def inventory(root):
     )
     return data | {
         "pending": pending,
+        "evidence": {name: evidence.report(name) for name in stated},
+        "users": evidence.users,
         "relations": relations,
         "duplicate_definitions": duplicates,
         "modules": module_sources(root),

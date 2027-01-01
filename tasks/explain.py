@@ -15,7 +15,7 @@ from dataclasses import asdict
 import generate
 from catalog_paths import model_term, selected_proof
 from proof_evidence import Evidence
-from proof_graph import independent_inputs, select
+from proof_graph import independent_inputs
 from relations import GRAMMAR, SPECIALIZE
 from scoped import Region
 
@@ -23,20 +23,22 @@ from scoped import Region
 class Survey:
     def __init__(self, root, *, index=None, evidence=None):
         self.evidence = evidence or Evidence(root, index=index)
+        if self.evidence.root != root:
+            raise ValueError("The proof survey and evidence must use the same checkout")
         self.index = self.evidence.index
         self.registered = {
             task.target for task in generate.registered(root)[0] if not task.get("draft")
         }
         self.models = generate.catalog("models", root)
         self.criteria = generate.catalog("criteria", root)
-        self.rows = rows = generate.relations(root)[2]
+        self.rows = rows = self.evidence.rows
         self.missing = {r["target"]: r["missing"] for r in rows if r["missing"]}
         results = {k: v for k, v in self.index.items() if "expectation" in v}
         # Read what the generator composes from, and construct none of it here: the
         # trials start where discovery starts, so a final registration without a
         # Lean proposition shows as a gap; a bare registration for a missing
         # proposition is no evidence; and a draft keeps its own target.
-        chosen = generate.proof_search(root, rows=rows)
+        chosen = self.evidence.search
         self.roots, self.routes = chosen.roots, chosen.routes
         self.expectations, self.drafts = chosen.expectations, chosen.drafts
         self.choices = defaultdict(list)
@@ -45,7 +47,7 @@ class Survey:
 
         # A proof found with a goal removed might use a different route
         # from the one verified for an intermediate result.
-        self.selected = select(self.routes, self.roots, expectations=self.expectations)
+        self.selected = self.evidence.selected
         self.outside = {
             (Region.of(row, self.models), row["criterion"]): name
             for name, row in results.items() if row["expectation"] == "not_applicable"
@@ -56,26 +58,6 @@ class Survey:
                 general = Region.of(row, self.models, "general_")
                 self.specializations[general].append((name, Region.of(row, self.models)))
 
-    def _receipt(self, name):
-        return self.evidence.receipt(name)
-
-    def _records(self, names, proofs):
-        """Walk the actual proof tree. A missing or mismatched record stays visible."""
-        records = {}
-
-        def visit(name, proof):
-            if not proof or proof != self.selected.get(name):
-                records[name] = None
-            elif name not in records:
-                records[name] = self._receipt(name)
-            if proof and proof.route:
-                for dep, part in zip(proof.route.dependencies, proof.parts, strict=True):
-                    visit(dep, part)
-
-        for name in names:
-            visit(name, proofs.get(name))
-        return records
-
     def _counterexample(self, trial):
         """Refute whole-domain failure using a verified, nonempty special case."""
         region = trial.region
@@ -83,7 +65,7 @@ class Survey:
             outside = self.outside.get((special, trial.criterion))
             if not outside:
                 continue
-            records = self._records((outside, edge), self.selected)
+            records = self.evidence.records_for((outside, edge), self.selected)
             if trial.target in records or not all(records.values()):
                 continue
             model = self.models[region.model]
@@ -153,7 +135,7 @@ class Survey:
         counterexample, records = None, {}
         if complete and stated and route.expectation != stated:
             status = "conflict"
-            records = self._records(
+            records = self.evidence.records_for(
                 (*trial.inputs, trial.target),
                 {**proofs, trial.target: self.selected.get(trial.target)},
             )
@@ -194,14 +176,23 @@ class Survey:
     def explain(self, target):
         entry = self.index.get(target, {})
         choices = self.choices.get(target, ())
+        summary = self.evidence.summary(target)
+        summary["steps"] = self.evidence.trace(target).steps
+        auxiliary = self.evidence.auxiliary.get(target)
         # These propositions supply premises for result proofs. They don't have
         # a holds/fails expectation or candidate result paths of their own.
-        if "kind" in entry:
+        if "kind" in entry or auxiliary:
             proof = self.selected.get(target)
+            if auxiliary:
+                entry = {"target": target, "kind": "auxiliary", **{
+                    k: auxiliary[k] for k in ("statement", "module", "open", "additional_import")
+                    if k in auxiliary
+                }}
             return {
                 **{k: v for k, v in entry.items() if k not in ("proof", "proof_modules")},
+                **summary,
                 "category": "relation" if "relation" in entry else entry["kind"],
-                "assessment": "Proof selection only. Verification requires replay.",
+                "assessment": "Receipt metadata only. Export digests require replay.",
                 "expectation": None,
                 "current_proof": self._evidence(proof) if proof else None,
                 "candidates": [],
@@ -232,9 +223,10 @@ class Survey:
             }
         return {
             "target": target,
+            **summary,
             "assessment": (
-                "Completeness checks proof terms. Counterexamples and conflicts check "
-                "receipt metadata. Export digests require replay."
+                "Completeness checks proof terms. Evidence checks receipt metadata. "
+                "Export digests require replay."
             ),
             "category": category,
             "statement": entry.get("statement"),
@@ -267,10 +259,19 @@ def main():
             label += f", {report['expectation']}"
         print(f"{args.target} ({label})")
         if report["statement"]:
-            print(f"Statement: {report['statement']} in {report['module']}")
+            print(f"Statement: {report['statement']} in {report.get('module')}")
             proof = report["current_proof"]
             print("Proof:", proof["term"] if proof else "none registered or composed")
         print(report["assessment"])
+        evidence = report["evidence"]
+        print("Record:", evidence["record"], *evidence["fields"])
+        for gap in evidence["upstream_gaps"]:
+            print("Upstream:", gap["target"], gap["reason"], *gap["fields"])
+            for route in gap["paths"]:
+                print(" ", " -> ".join(route))
+        for kind, users in report["users"].items():
+            if users:
+                print(kind.capitalize(), "users:", *users)
         for path in report["candidates"]:
             print(path["rule"], path["direction"], *path["premises"], "=>", path["expectation"])
             print(" ", path["status"], path["gaps"] or "")
