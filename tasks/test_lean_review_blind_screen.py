@@ -352,8 +352,9 @@ class FrozenTests(TestCase):
 
     def propose_revision(self, replacement="fixed"):
         self.replies[BLIND]["code"] = "stopped"
-        with self.assertRaises(KeyError):
+        with self.assertRaises(blind_screen.Nonconvergence) as stop:
             self.run_review(self.key)
+        self.assertEqual(stop.exception.request, 1)
         path = self.work / (BLIND + ".json")
         self.original = path.read_bytes()
         self.plan = {

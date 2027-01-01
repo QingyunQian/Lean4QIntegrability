@@ -17,8 +17,35 @@ nonrec abbrev blumeCapel : Prop :=
 nonrec abbrev classicalIsing : Prop :=
   Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.classicalIsing
 
+nonrec abbrev freeMotzkin : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.freeMotzkin
+
 nonrec abbrev freeSpins : Prop :=
   NotApplicableClaim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.freeSpins
+
+nonrec abbrev hyc1 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.hyc1
+
+nonrec abbrev hyc2 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.hyc2
+
+nonrec abbrev hyc3 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.hyc3
+
+nonrec abbrev hyc4 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.hyc4
+
+nonrec abbrev hyc5 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.hyc5
+
+nonrec abbrev hyc6 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.hyc6
+
+nonrec abbrev kmz4 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.kmz4
+
+nonrec abbrev pureBiquadratic : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.pureBiquadratic
 
 nonrec abbrev quadraticIsing : Prop :=
   Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.quadraticIsing
@@ -44,6 +71,12 @@ nonrec abbrev sw5 : Prop :=
 nonrec abbrev sw6 : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.sw6
 
+nonrec abbrev tb : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.tb
+
+nonrec abbrev tlQ : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.tlQ
+
 nonrec abbrev uls : Prop :=
   Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.uls
 
@@ -55,6 +88,12 @@ nonrec abbrev ulsDiagonal : Prop :=
 
 nonrec abbrev wkl : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.wkl
+
+nonrec abbrev xxc : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.xxc
+
+nonrec abbrev zf : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.zf
 
 end periodic
 
