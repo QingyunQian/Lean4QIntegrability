@@ -137,6 +137,10 @@ python3 tasks/generate.py --list
 
 从 `current_proof` 查看证明项和导入模块。按顺序追踪 `derived.dependencies` 中的全部输入，包括重复使用的前提，只有两项输入时也可查 `derived.from` 和 `derived.relation`。在 `verifier/targets/` 里查每条手写前提的 `proof` 和 `proof_module`。对照所选证明项，核对候选路径的方向、作用域、前提和适用性。本例中 `NoHigherLocalCharges` 成立，反向使用互斥关系，由 `same_scope` 给出 `LocalConservedQuantityHierarchy` 的适用性。两条命题都用 `XXZ.staggeredFieldSizes` 限定偶数链长。登记结果仍为 `fails`。
 
+在 `tasks/explain.py` 的 JSON 输出中，`steps` 按顺序列出所选证明每一层的输入。状态查询和解释程序都用 `evidence.record` 表示目标自身的验收记录核对结果。`matched` 表示元数据匹配。另查 `evidence.upstream_gaps`，每个缺口都列出前提、原因和通往该前提的所有路径。实际子证明与该前提单独选用的证明不同时，缺口标为 `different_proof`。只要有前提缺少证据，即使目标自身的记录匹配，状态仍为 `proved`。应在相应前提处补证。只有验证器重放才能核对导出摘要的值。
+
+要追查缺失记录的影响，查询该记录的目标。`users` 下的 `direct` 列出直接以它为前提的目标，`indirect` 列出只在更深层用到它的目标。这两份清单沿所选组合证明统计。CI 决定重放哪些证明时还会考虑模块导入和文件改动。
+
 ### 回退一批迁移
 
 在待测版本的独立、干净副本中操作，报告保存在仓库外。从手写入口的历史找到迁移前的提交。本例两个源码文件都只含迁移的证明。若是共用文件，只恢复相关声明和导入，保留后续工作。保留科学登记、见证和下游证明用到的公开名称。
