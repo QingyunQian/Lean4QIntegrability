@@ -4,7 +4,7 @@ title: "[判据关系] "
 body:
   - type: markdown
     attributes:
-      value: 一条判据关系是一条有名字的定理，陈述和依据写在 catalog/knowledge/ 的一份文档里，文档旁 TOML 中的 [relation] 表只标明它的形状。填写要求见 catalog/knowledge/README.zh.md 的「判据之间的关系」一节。请选择关系的作用域和边界。模型域引用已登记的模型子域，覆盖只用模型域。
+      value: 请按 tasks/registry/relations/README.zh.md 的「判据之间的关系」一节填写。维护者或认领者会在该目录准备双语任务说明和含 [relation] 表的 TOML 登记。可先提交猜想或非正式推导。请选择关系的作用域和边界。模型域引用已登记的模型子域，覆盖只用模型域。
   - type: dropdown
     id: kind
     attributes:
@@ -69,7 +69,7 @@ body:
   - type: textarea
     id: statement
     attributes:
-      label: 知识库文档或其内容
-      description: 已有知识库文档时给出链接。否则在这里写出内容，供维护者整理成文档：文献依据给出链接与可定位的定理、公式或章节，并说明覆盖范围或待核对之处；本库的证明写出推导；猜想写出支持它的计算、例子或理由。
+      label: 任务说明或其内容
+      description: 已有任务说明时给出链接。否则在这里写出内容，供维护者整理成文档：文献依据给出链接与可定位的定理、公式或章节，并说明覆盖范围或待核对之处；本库的证明写出推导；猜想写出支持它的计算、例子或理由。
     validations:
       required: true

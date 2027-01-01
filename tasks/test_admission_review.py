@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 import review_admission as admission
 import status
-from admission_review import project, runner
+from admission_review import project, report, runner
 from model_review.signatures import sign
 from model_review.storage import read, save
 
@@ -400,6 +400,28 @@ print(json.dumps(dict(type='item.completed', item=dict(type='web_search'))))
                 self.assertRaises(ValueError),
             ):
                 render()
+
+    def test_relation_citations_preserve_each_boundary_in_either_order(self):
+        rows = [
+            {"relation": "R", "boundary": boundary, "target": f"R_{boundary}",
+             "document": f"{folder}/r.md", "stage": "verified",
+             "receipt": f"catalog/results/R_{boundary}.json"}
+            for boundary, folder in (("openFree", "tasks/registry/relations"),
+                                     ("periodic", "catalog/knowledge"))
+        ]
+        for lang, suffix in (("en", ".md"), ("zh", ".zh.md")):
+            refs = report.References(rows, self.root, language=lang)
+            both = refs.cite("R")
+            self.assertEqual(both, report.References(rows[::-1], self.root, language=lang).cite("R"))
+            zh_rows = [row | {"document": row["document"].replace(".md", ".zh.md")} for row in rows]
+            self.assertEqual(both, report.References(zh_rows, self.root, language=lang).cite("R"))
+            for row in rows:
+                page = row["document"].replace(".md", suffix)
+                self.assertIn(page, both)
+                self.assertIn(row["boundary"], both)
+                self.assertIn(page, refs.cite(row["target"]))
+                self.assertIn(row["receipt"], refs.cite(row["target"], verified=True))
+            self.assertNotIn("catalog/knowledge", refs.cite("R_openFree"))
 
     def test_status_snapshot_checks_proofs_but_never_shares_raw_receipts(self):
         materials = self.tmp / "public"

@@ -62,6 +62,7 @@ REVIEW_TARGETS = "tasks/lean_review/targets/"
 RECORDS = "catalog/results/"
 TARGETS = "verifier/targets/"
 PROOFS = LEAN + "Results/"
+RELATION_ROOTS = ("catalog/knowledge/", "tasks/registry/relations/")
 SPECIFICATIONS = ("catalog/models/", "catalog/criteria/")
 # The first prefix that a path starts with gives its lane. None is for a file that
 # follows whatever the pull request is about: a generated file, an entry of the
@@ -125,15 +126,15 @@ def lane_of(status, path, is_file=lambda path: (ROOT / path).is_file()):
     """
     path = page(path)
     name = path.rsplit("/", 1)[-1]
-    # The guide of the knowledge base lists its theorems, and each registration of a
-    # relation adds a row to it.
+    # The catalog front page lists admitted theorems and follows their lane.
     if path == "catalog/knowledge/README.md":
         return None
-    # Any other guide is infrastructure wherever it lies, and so is a page among the
-    # registry files. An overview is generated.
-    if name == "README.md" or (
-        path.startswith("tasks/registry/") and name.endswith(".md")
-    ):
+    # Relation task pages, articles and translations go with the data.
+    if name == "README.md":
+        return INFRASTRUCTURE
+    if path.startswith(RELATION_ROOTS):
+        return RESULT if path.endswith((".md", ".toml")) else INFRASTRUCTURE
+    if path.startswith("tasks/registry/") and name.endswith(".md"):
         return INFRASTRUCTURE
     if name == "INDEX.md" and path.startswith("catalog/"):
         return None
@@ -335,6 +336,28 @@ def git(*arguments, root=ROOT):
     ).stdout
 
 
+def merge_base(ref, root=ROOT):
+    """Prefer the upstream of a fork. Never fetch or change refs."""
+    if ref is None:
+        refs = git(
+            "branch", "-r", "--format=%(refname:short)", root=root
+        ).splitlines()
+        ref = next((r for r in ("upstream/main", "origin/main") if r in refs), None)
+        if ref is None:
+            raise ValueError("No merge baseline available. Supply --base REF.")
+    try:
+        commit = git(
+            "rev-parse", "--verify", "--end-of-options", ref + "^{commit}", root=root
+        ).strip()
+        common = git("merge-base", commit, "HEAD", root=root).strip()
+    except subprocess.CalledProcessError as error:
+        raise ValueError(
+            f"Cannot compare HEAD with {ref!r}. Check --base and make sure "
+            "both commits and their shared history are available locally."
+        ) from error
+    return ref, common
+
+
 def changed(base, root=ROOT, *, worktree=False):
     """Changes since base. Local preflight includes uncommitted and new files."""
     end = [] if worktree else ["HEAD"]
@@ -396,6 +419,7 @@ def read_facts(changes, base, root=ROOT):
     """
     names, verdicts, criteria = set(), set(), set()
     types, added = set(), set()
+    before_relations, after_relations = set(), set()
     targets = {
         Path(path).stem: status
         for status, path in changes
@@ -440,20 +464,38 @@ def read_facts(changes, base, root=ROOT):
                 if key not in before:
                     added.add(kind)
                 names.update(part for part in key[1:3] if part != "None")
-        elif path.startswith(("catalog/knowledge/", *SPECIFICATIONS)):
+        elif path.startswith(RELATION_ROOTS):
+            # A move may replace the old TOML with a string reference or
+            # remove it entirely. Compare IDs across the whole diff.
+            if path != english or not path.endswith(".toml"):
+                continue
+            for source, ids in (
+                (old(path) if status != "A" else "", before_relations),
+                (read(path) if status != "D" else "", after_relations),
+            ):
+                try:
+                    data = tomllib.loads(source or "")
+                except tomllib.TOMLDecodeError:
+                    continue  # the format check reports malformed registrations
+                relation = data.get("relation")
+                if isinstance(relation, dict) and isinstance(data.get("id"), str):
+                    ids.add(data["id"])
+                    names.update((stem, data["id"]))
+                    names.update(registered_names(relation))
+                    names.update(registered_names(relation.get("domain")))
+        elif path.startswith(SPECIFICATIONS):
             names.add(stem)
             # Before formalization the Markdown page alone carries the stable ID.
-            if path.startswith(SPECIFICATIONS):
-                obj = "Model" if path.startswith("catalog/models/") else "Criterion"
-                kind = obj + (" Spec" if english.endswith(".md") else " Lean")
-                types.add(kind)
-                if status == "A" and english == path:
-                    added.add(kind)
-                source = read(f"{path.rsplit('/', 1)[0]}/{stem}.md") or ""
-                for line in visible_lines(source):
-                    if match := SPEC_ID.match(line):
-                        names.add(match[1])
-                        break
+            obj = "Model" if path.startswith("catalog/models/") else "Criterion"
+            kind = obj + (" Spec" if english.endswith(".md") else " Lean")
+            types.add(kind)
+            if status == "A" and english == path:
+                added.add(kind)
+            source = read(f"{path.rsplit('/', 1)[0]}/{stem}.md") or ""
+            for line in visible_lines(source):
+                if match := SPEC_ID.match(line):
+                    names.add(match[1])
+                    break
             mapping = read(english.removesuffix(".md").removesuffix(".toml") + ".toml")
             try:
                 data = tomllib.loads(mapping or "")
@@ -461,16 +503,14 @@ def read_facts(changes, base, root=ROOT):
                 data = {}
             if isinstance(data.get("id"), str):
                 names.add(data["id"])
-            relation = data.get("relation")
-            if isinstance(relation, dict):
-                types.add("Relation")
-                if status == "A" and path == english and path.endswith(".toml"):
-                    added.add("Relation")
-                names.update(registered_names(relation))
-                names.update(registered_names(relation.get("domain")))
         elif match := re.match(LEAN + r"(Models|Criteria)/([^/]+)/", path):
             types.add("Model Lean" if match[1] == "Models" else "Criterion Lean")
             names.add(match[2])
+
+    if before_relations or after_relations:
+        types.add("Relation")
+    if after_relations - before_relations:
+        added.add("Relation")
 
     for status, path in changes:
         if status == "D" or not path.startswith(RECORDS) or not path.endswith(".json"):

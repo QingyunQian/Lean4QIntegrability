@@ -660,7 +660,7 @@ class ReceiptMetadataTests(unittest.TestCase):
             contextlib.redirect_stdout(out),
         ):
             self.assertEqual(prepare.main(), 0)
-        register.assert_called_once_with(write="--check" not in args)
+        register.assert_called_once_with(write="--check" not in args, base=None)
         return out.getvalue()
 
     def test_prepare_reports_stale_receipt_metadata(self):

@@ -20,7 +20,7 @@ Under `Lean4QIntegrability/Criteria/<Criterion>/`, give a `Criterion System`. It
 - `System` must be the same as for the model to be paired on the same boundary. For boundary `b`, `ChainFamily b` carries the on-site dimension, the set of positive chain lengths that the model allows and the Hamiltonian on the full-chain space at each allowed size. A criterion using an embedding of the physical space takes `PhysicalChainFamily b`, whose Hamiltonian acts on that space. A criterion restricted to one on-site dimension states this in `applicable`, for example `H.dim = 2`. [Chain family](../Core/Lattice/Family.lean)
 - The order of the quantifiers must agree with the formula in the specification. For example, “every fixed range has a threshold” must keep its order in Lean: the range is chosen first, then the threshold.
 - When the criterion specification has “Test cases”, test each row after writing the formalization. In every case in the table, the Lean predicate should give the expected conclusion. A case that can be proved may be written as an `example` or a small lemma beside the criterion.
-- Keep definitions specific to this criterion beside it. For shared definitions and proof tools, see [where Lean code belongs](../README.md). You can register an incompatibility between two criteria as a [criterion relation](../../catalog/knowledge/README.md#relations-between-criteria).
+- Keep definitions specific to this criterion beside it. For shared definitions and proof tools, see [where Lean code belongs](../README.md). You can register an incompatibility between two criteria as a [criterion relation](../../tasks/registry/relations/README.md#relations-between-criteria).
 
 ## Registration
 

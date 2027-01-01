@@ -4,7 +4,7 @@
 
 在**同一边界**下代入参数后，两端的哈密顿量在每个允许尺寸上都完全相同，就可以登记特化。同一模型内的子域包含也是特化。先核对[三项数学条件](#一条特化断言什么)，也可直接填[特化表单](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=specialization.yml)。
 
-若相差常数项、整体因子或基变换，或要比较不同边界，请将对应关系写成[知识库定理](../../catalog/knowledge/README.zh.md)。
+若相差常数项、整体因子或基变换，或要比较不同边界，可先提出研究问题，验收后再提名为[知识库定理](../../catalog/knowledge/README.zh.md)。
 
 ## 三步登记
 

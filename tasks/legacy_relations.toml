@@ -1,0 +1,114 @@
+# Original definitions at e868f0f701dd36fee5fafce0ecd865bef5d10dc1.
+# Compare remaining definitions to the merge base as well. Never regenerate on a migration.
+# SHA-256 of the entire parsed TOML object as compact, sorted UTF-8 JSON.
+
+[CompressedLocalConservedQuantityHierarchyExcludesNoHigherCompressedLocalCharges]
+boundaries = ["periodic"]
+sha256 = "8582c2c9cc14ee53f9450448c773f05a32e3d8e49dcb70e8713e03f198ae48a3"
+
+[CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy]
+boundaries = ["periodic"]
+sha256 = "e3f3e9ce8fa7c8e5e1d8c780d72b80cc1b729b3ea134320649e00600b59c30b1"
+
+[CompressedLocalConservedQuantityHierarchySameScopeNoHigherCompressedLocalCharges]
+boundaries = ["periodic"]
+sha256 = "08dee37d662514a15c27fb9ba7ec87811beab4ab7a29b88acc8a5656d9ac13f7"
+
+[CompressedLocalConservedQuantityHierarchyScopeLEQuasilocalHierarchy]
+boundaries = ["periodic"]
+sha256 = "0e760efe0a2b32116f393790d87ca7cec64e0bd417e464bebf5e9b7326d890d8"
+
+[ConstrainedReshetikhinConditionScopeLECompressedLocalConservedQuantityHierarchy]
+boundaries = ["periodic"]
+sha256 = "dd0605c5a52fc06f2efaf12fba401d2e4eda53795620d22c2f3c0194761f393b"
+
+[GeneralizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy]
+boundaries = ["periodic"]
+sha256 = "50e9f9430cf7ec55730d68636ed577868bce08b22425966228bb8b90810b525b"
+task = true
+
+[GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity]
+boundaries = ["periodic"]
+sha256 = "caeb6b5af1b7f8002682deecdde7d970d1cc736ced529fb7090f35754d307872"
+
+[GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity]
+boundaries = ["periodic"]
+sha256 = "7bf340e3a5e81d1fff5697fd8a06a9106c1f06cdae67594b48aec54c24cb0485"
+
+[GeneralizedReshetikhinImpliesHierarchyOnPeriodicSpinHalf]
+boundaries = ["periodic"]
+sha256 = "3c0f8f3be4a836c8f1c8f8cde2fe953df7486b6d8eedd459763f77ff357b6331"
+
+[HokkyoNonintegrabilityExcludesParametrizedReshetikhinCondition]
+boundaries = ["periodic"]
+sha256 = "deabff645417f262f54e195454d606da85c123fabea2b1ba916a50da8f9ea8fd"
+
+[HokkyoNonintegrabilityExcludesThreeLocalConservedQuantity]
+boundaries = ["periodic"]
+sha256 = "7a65cd09b7b366a43c7590702d65b1bc3e139d81cdf7857966e9419efe40ca39"
+
+[HokkyoNonintegrabilityImpliesNoHigherLocalCharges]
+boundaries = ["periodic"]
+sha256 = "773a2dbc8d2de64f0d4282ea5058a3a78486bee2464694651d7ab65665c4af18"
+
+[HokkyoNonintegrabilityScopeLEThreeLocalConservedQuantity]
+boundaries = ["periodic"]
+sha256 = "799edc9b3b88c0f2ff9157486d79570cccaac6240ad911c4e0db112b35c974ad"
+
+[LocalConservedQuantityHierarchyAndNoHigherLocalChargesCoverSpinHalfNearestNeighbor]
+boundaries = ["periodic"]
+sha256 = "5d172847fcab9a39825a1f717ae058eb6d33feaf68a18befe3dbddc06a77d2d4"
+
+[LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges]
+boundaries = ["openFree", "periodic"]
+sha256 = "cd5343c2ad3fa831ee07333649e987171bcad33888a9cd1316452ab9cb40ff14"
+
+[LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges]
+boundaries = ["openFree", "periodic"]
+sha256 = "35cd69e273adadbaa34b8d126d7da886acf813da12e32769fd2f255154b9add0"
+
+[NoHigherLocalChargesExcludesThreeLocalConservedQuantity]
+boundaries = ["periodic"]
+sha256 = "c9fd17d6782b4b52ef821d6cb86e4c1c187e8d169cac07da427d649f4dca64f8"
+
+[ParametrizedReshetikhinConditionImpliesLocalConservedQuantityHierarchy]
+boundaries = ["periodic"]
+sha256 = "9b418a3a470e5510efab7ad92aa92cadc8858fff713d0e7caaceca1e1674c2f6"
+task = true
+
+[ParametrizedReshetikhinConditionSameScopeReshetikhinCondition]
+boundaries = ["periodic"]
+sha256 = "e83ad2268d9f49b83d12d2698676f9f60ffe917c21213993e7c9cdf6eb6a139d"
+
+[RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition]
+boundaries = ["periodic"]
+sha256 = "a458d3a2f7726f3c85b2cb5bad1020f12da2037546b7552613b1b193770d9a18"
+
+[RegularTwoParameterRMatrixScopeLEReshetikhinCondition]
+boundaries = ["periodic"]
+sha256 = "9f335d5b6b12846f0661a295a88e99c1558fe20a6c00a4e0f104ce27df86d45b"
+
+[ReshetikhinConditionImpliesLocalConservedQuantityHierarchy]
+boundaries = ["periodic"]
+sha256 = "bddb3124428cb398caf692939a4affb0c1cc7865377f8d74e58574cc25016921"
+task = true
+
+[ReshetikhinConditionImpliesParametrizedReshetikhinCondition]
+boundaries = ["periodic"]
+sha256 = "a15be0afd0189dd741ad75617e792ed83b587c1926fec4395964d8ef3ce1eba6"
+
+[ThreeLocalConservedQuantityImpliesGeneralizedReshetikhinCondition]
+boundaries = ["periodic"]
+sha256 = "d63231763be63c53ed5d24271fc1362af926bfef21428743a086fbb0d5294fad"
+
+[ThreeLocalConservedQuantityScopeLELocalConservedQuantityHierarchy]
+boundaries = ["periodic"]
+sha256 = "3dae96cc499970f8be17591ba7688be448b93d60fe19e51331ee7de90a1d9471"
+
+[ThreeLocalConservedQuantityScopeLERegularTwoParameterRMatrix]
+boundaries = ["periodic"]
+sha256 = "3736cf191a48c5e4d1dc8b1b7e5d869af8d63517d88e380daeeabae6c7ec4195"
+
+[ThreeLocalImpliesHierarchyOnPeriodicSpinHalf]
+boundaries = ["periodic"]
+sha256 = "c8f078d618ec3728f2954c1794db96745e76dddc55f4186338924e85bc3ca211"

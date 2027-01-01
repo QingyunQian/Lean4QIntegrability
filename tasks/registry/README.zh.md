@@ -4,7 +4,7 @@
 
 用一条 `[[task]]` 记录**在给定模型、边界和非空子域上，预计哪条判据得出什么结论，依据是什么**。文献定理和猜想都可以先登记，证明进度另见[预期结果](../../STATUS.zh.md#预期结果)。没有直接登记时，先查[由关系推出的结论](../../STATUS.zh.md#由关系推出的结论)，避免重复投稿。
 
-可以直接填[预期结果表单](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=expectation.yml)。若要把已有结论用于另一子域或判据，先看[模型特化](specializations.zh.md)或[判据关系](../../catalog/knowledge/README.zh.md#判据之间的关系)。
+可以直接填[预期结果表单](https://github.com/rainshed/Lean4QIntegrability/issues/new?template=expectation.yml)。若要把已有结论用于另一子域或判据，先看[模型特化](specializations.zh.md)或[判据关系](relations/README.zh.md#判据之间的关系)。
 
 ## 三步登记
 

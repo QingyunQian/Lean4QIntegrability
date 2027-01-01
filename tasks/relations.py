@@ -1,7 +1,8 @@
 """Relations between models and between criteria: their propositions and what they yield (Python 3.11+).
 
-A `[[specialization]]` of tasks/registry/ and a `[relation]` table beside a
-theorem of catalog/knowledge/ are both registered relations.  Each one states a
+A `[[specialization]]` and a `[relation]` table in tasks/registry/ are both
+registered relations. During migration we also read legacy definitions in
+catalog/knowledge/.  Each one states a
 Lean proposition of its own, which is proved and verified like the
 proposition of an expected result.  This module names those propositions, says
 what each still waits for, and carries the registered expected results along the
@@ -88,10 +89,18 @@ def _valid_domain(relation):
     )
 
 
+def relation_files(folder, registry=None):
+    """Merge definitions in their original filename order, independent of a move."""
+    if registry is None and folder.parent.name == "catalog":
+        registry = folder.parent.parent / "tasks/registry/relations"
+    files = mappings(folder) + (mappings(registry) if registry is not None else [])
+    return sorted(files, key=lambda path: path.name)
+
+
 def criterion_relations(folder):
     """Read the relation tables, leaving malformed ones to tasks/check_criteria.py."""
     found = []
-    for path in mappings(folder):
+    for path in relation_files(folder):
         try:
             data = tomllib.loads(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeError, tomllib.TOMLDecodeError):
@@ -140,6 +149,21 @@ def criterion_relations(folder):
             }
         )
     return found
+
+
+def relation_identities(relation):
+    """Compare one assertion per boundary. An unwritten predicate cannot be compared."""
+    kind = relation["kind"]
+    ends = relation["criteria"] if kind == "covers" else [relation["from"], relation["to"]]
+    if kind in SYMMETRIC:
+        ends = sorted(ends)
+    domain = relation["domain"]
+    for boundary in domain["boundaries"]:
+        hypothesis = relation.get("hypotheses", {}).get(boundary)
+        if hypothesis is None and relation.get("extra_hypotheses"):
+            continue
+        identity = (kind, tuple(ends), domain.get("model"), domain.get("condition"), hypothesis)
+        yield boundary, identity
 
 
 def relation_target(key, boundary):

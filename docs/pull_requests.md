@@ -13,7 +13,7 @@ English | [中文](pull_requests.zh.md)
 | Lane | Changed files | Who accepts it |
 | --- | --- | --- |
 | Statement | The specifications in `catalog/models/` and `catalog/criteria/` with their Lean mappings, the on-site, boundary and terminology catalogs, `Lean4QIntegrability/Models/`, `Lean4QIntegrability/Criteria/`, and your own object directory in `tasks/lean_review/targets/` | A signed review |
-| Result | The registrations in `tasks/registry/`, the relations in `catalog/knowledge/`, `Lean4QIntegrability/Results/`, `verifier/targets/`, and new verification records in `catalog/results/` | The Lean kernel and the verifier. Some definitions and premises need [approval](#checks-that-need-a-signature) |
+| Result | Registrations and relation task pages in `tasks/registry/`, articles and withdrawal notices in `catalog/knowledge/`, `Lean4QIntegrability/Results/`, `verifier/targets/`, and new verification records in `catalog/results/` | The Lean kernel and the verifier. Some definitions and premises need [approval](#checks-that-need-a-signature) |
 | Infrastructure | Other files, including programs in `tasks/` and `verifier/`, `.github/`, the guides and templates, and the files shared by a family of review objects | A maintainer reads the code |
 | [Shared Lean library](../Lean4QIntegrability/README.md) | `Lean4QIntegrability/Core/` and `Lean4QIntegrability/Knowledge/` | A maintainer, in a PR of its own |
 
@@ -43,7 +43,7 @@ Start with **one English prefix**, one space and a summary in English or Chinese
 | Shared definitions and theorems in `Core/` or `Knowledge/` | `[Library]` |
 | Generators, verification and review tools, CI or the results site | `[Infra]` |
 | Guides, templates, translations and terminology | `[Docs]` |
-| Upkeep of existing results, such as narrowing imports, switching to derived proofs or reissuing receipts | `[Maintenance]` |
+| Upkeep of existing results, including moving a registration, admitting a verified theorem or reissuing receipts | `[Maintenance]` |
 
 - **One main change.** Summarize what changes after the merge. Describe supporting tests, documentation and receipts in the body. Prefer separate PRs for independent goals. Even with `lane-exception`, choose one prefix. The review lane still follows the files.
 - **Registration and proof.** Use `[Expectation]` when registering an expected result with supporting specializations. Use `[Proof]` for a new proof or a new mathematical argument, including proofs of specializations and relations, even when registering them in the same PR. For a model and criterion, state the verdict with `holds` / `成立`, `fails` / `不成立` or `not applicable` / `不适用`.
@@ -78,7 +78,7 @@ Add the draft title and the path to the completed template to the [local preflig
 python3 tasks/preflight.py --json --title '[Proof] NoHigherLocalCharges fails on XXZ (periodic, zeroField)' --body-file /tmp/pr.md
 ```
 
-- **Comparison.** Preflight compares your working tree with the common ancestor of `HEAD` and the first available local ref among `upstream/main` and `origin/main`. It includes commits on the branch, staged and unstaged changes and untracked files Git does not ignore. With neither ref it checks only local changes since `HEAD`. Choose a different base with `--base REF`.
+- **Comparison.** Preflight compares your working tree with the common ancestor of `HEAD` and the first available local ref among `upstream/main` and `origin/main`. It includes commits on the branch, staged and unstaged changes and untracked files Git does not ignore. If neither ref is available, supply `--base REF`. The catalog check needs a target commit to rule out the return of a migrated registration.
 - **PR text.** The `pr` section gives the lane, allowed prefixes, registered names and template. Omitted inputs appear in `not_run`. A `partial` format check leaves the missing title or description unchecked.
 - **Proofs and Lean.** `receipt-metadata` reports missing or mismatched verification records and suggests commands. `--lean` adds `lake build --wfail` and the knowledge approval check. Lean review replay compares commits, so it runs only on a clean working tree after a successful build.
 - **Exit codes.** 0 means the checks that ran require no author changes. 1 means a problem needs fixing. 2 means preflight could not finish. Preflight leaves submission files untouched and issues no receipts. CI replays proof exports and determines merge readiness.

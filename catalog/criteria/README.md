@@ -11,7 +11,7 @@ Submit a Markdown file in `catalog/criteria/` specifying which systems the crite
 | Test cases (optional) | Simple cases and their expected conclusions | Test the formalized predicate |
 | Sources and rationale | References, changes and rationale for the label | Support review |
 
-Use the [knowledge base](../knowledge/README.md) for proof strategies, consequences and relations between criteria. Register claims about specific models as [expected results](../../tasks/registry/README.md#choose-the-expectation).
+Register [relations between criteria](../../tasks/registry/relations/README.md#relations-between-criteria) separately. Register claims about specific models as [expected results](../../tasks/registry/README.md#choose-the-expectation).
 
 ## What a criterion specifies
 

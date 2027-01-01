@@ -21,28 +21,9 @@ import check_pr
 import prepare
 import status
 import trusted_keys
+from check_pr import merge_base as baseline
 
 ROOT = check_pr.ROOT
-
-
-def baseline(ref, root=ROOT):
-    """Prefer the upstream of a fork. Never fetch or change refs."""
-    if ref is None:
-        refs = check_pr.git(
-            "branch", "-r", "--format=%(refname:short)", root=root
-        ).splitlines()
-        ref = next((r for r in ("upstream/main", "origin/main") if r in refs), "HEAD")
-    try:
-        commit = check_pr.git(
-            "rev-parse", "--verify", "--end-of-options", ref + "^{commit}", root=root
-        ).strip()
-        common = check_pr.git("merge-base", commit, "HEAD", root=root).strip()
-    except subprocess.CalledProcessError as error:
-        raise ValueError(
-            f"Cannot compare HEAD with {ref!r}. Check --base and make sure "
-            "both commits and their shared history are available locally."
-        ) from error
-    return ref, common
 
 
 def pull_request(changes, base, title, body, labels):
@@ -149,7 +130,7 @@ def inspect(base, changes, *, title=None, body=None, labels=(), lean=False):
         checks["pr-format"]["status"] = "partial"
     log = io.StringIO()
     with redirect_stdout(log), redirect_stderr(log):
-        failed = prepare.prepare_registration(write=False)
+        failed = prepare.prepare_registration(write=False, base=base)
     checked("registration", [log.getvalue().strip()] if failed else [])
     if not failed:
         checked("generated-pages", list(generated_page_errors(changes)))
@@ -251,7 +232,7 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument(
         "--base",
-        help="Compare with merge base of REF and HEAD (upstream/main, origin/main, then HEAD)",
+        help="Compare with merge base of REF and HEAD (upstream/main or origin/main)",
     )
     cli.add_argument(
         "--json", action="store_true", help="Print the local report as JSON"
@@ -277,10 +258,6 @@ def main():
             base, changes, title=args.title, body=body, labels=labels, lean=args.lean
         )
         report["base_ref"] = ref
-        if args.base is None and ref == "HEAD":
-            report["pr"]["warnings"].append(
-                "No upstream/main or origin/main. Only local edits checked. Use --base REF for branch commits."
-            )
         code = int(report["status"] == "needs_changes")
     except (
         OSError,

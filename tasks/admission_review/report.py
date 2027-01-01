@@ -4,6 +4,7 @@ import re
 from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
+from catalog_paths import english_path
 from model_review.evaluate import require, words
 
 LEVELS = ("收录前必须解决", "建议改进", "后续研究", "无")
@@ -56,26 +57,39 @@ def external(url):
 
 
 class References:
-    def __init__(self, rows, root):
+    def __init__(self, rows, root, *, language="zh"):
         self.root = root
+        self.relations = {}
         self.links, self.verified = {}, {}
         for row in rows:
             if row.get("id"):
                 self.links[row["id"]] = row["spec"]
                 for condition in row.get("subdomains", {}):
                     self.links[f"{row['id']}.{condition}"] = row["spec"]
-            if row.get("relation"):
-                self.links[row["relation"]] = row["document"]
             key = row.get("target")
+            if row.get("relation"):
+                links = self.relations.setdefault(row["relation"], {})
+                path = english_path(PurePosixPath(row["document"]))
+                if language == "zh":
+                    path = path.with_suffix(".zh.md")
+                links[row["boundary"]] = str(path)
+                if key:
+                    self.links[key] = str(path)
             if not key:
                 continue
             if row.get("stage") == "verified" and row.get("receipt"):
                 self.verified[key] = row["receipt"]
-            self.links[key] = (
-                self.verified.get(key) or row.get("registry") or row.get("document")
-            )
+            if not row.get("relation"):
+                self.links[key] = self.verified.get(key) or row.get("registry")
 
     def cite(self, key, *, verified=False):
+        if not verified and key in self.relations:
+            links = self.relations[key]
+            if len(set(links.values())) == 1:
+                return f"[`{key}`]({BASE}{next(iter(links.values()))})"
+            return f"`{key}` " + " · ".join(
+                f"[`{boundary}`]({BASE}{path})" for boundary, path in sorted(links.items())
+            )
         sources = self.verified if verified else self.links
         require(
             key in sources,

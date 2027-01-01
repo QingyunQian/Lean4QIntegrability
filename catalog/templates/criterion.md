@@ -6,7 +6,7 @@ Stable ID: `CriterionName`. Label: [integrable / nonintegrable]. [In one sentenc
 
 Specification status: incomplete.
 
-<!-- Copy to catalog/criteria/short_name.md. See catalog/criteria/README.md. Use the four sections below. Only “Test cases” is optional. Omit it if unused, or remove “(optional)” from its heading. Put proof strategies and relations to other criteria in catalog/knowledge/ and model-specific outcomes in tasks/registry/. Drafts may use “Undetermined” for open settings but must choose a label. When complete, delete the status line and this comment. -->
+<!-- Copy to catalog/criteria/short_name.md. See catalog/criteria/README.md. Use the four sections below. Only “Test cases” is optional. Omit it if unused, or remove “(optional)” from its heading. Register relations to other criteria in tasks/registry/relations/ and model-specific outcomes in tasks/registry/. Drafts may use “Undetermined” for open settings but must choose a label. When complete, delete the status line and this comment. -->
 
 ## Criterion condition
 

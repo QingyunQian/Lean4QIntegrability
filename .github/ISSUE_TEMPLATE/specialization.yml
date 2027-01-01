@@ -4,7 +4,7 @@ title: "[特化] "
 body:
   - type: markdown
     attributes:
-      value: 字段与 tasks/registry/specializations.zh.md 对应，维护者或认领者会把它整理成特例一端模型注册表文件中的一条 [[specialization]]。特化只断言代入后逐项相等，所以不需要填依据。幺正等价、对偶、相差整体常数或因子、跨边界的比较请写成 catalog/knowledge/ 中的定理。
+      value: 字段与 tasks/registry/specializations.zh.md 对应，维护者或认领者会把它整理成特例一端模型注册表文件中的一条 [[specialization]]。特化只断言代入后逐项相等，所以不需要填依据。幺正等价、对偶、相差整体常数或因子、跨边界的比较可另提研究问题，验收后可推荐收录为独立定理。
   - type: input
     id: boundary
     attributes:

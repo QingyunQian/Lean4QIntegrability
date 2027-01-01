@@ -83,7 +83,7 @@ python3 tasks/explain.py TARGET --json
 
 ### 待形式化的关系
 
-[模型之间的特化](tasks/registry/specializations.zh.md) · [判据之间的关系](catalog/knowledge/README.zh.md#判据之间的关系)
+[模型之间的特化](tasks/registry/specializations.zh.md) · [判据之间的关系](tasks/registry/relations/README.zh.md#判据之间的关系)
 
 {waiting_relations}
 
