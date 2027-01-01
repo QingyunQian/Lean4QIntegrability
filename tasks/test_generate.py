@@ -475,6 +475,12 @@ class ProofGraphTests(unittest.TestCase):
             "dependencies": ["T"], "paths": [["Goal", "Left"]],
         }
         self.assertEqual(goal["upstream_gaps"], [other])
+        # The readers must not count Goal or link to Left's standalone
+        # record, even though every target's own record matches.
+        verified = {name for name in index if evidence.summary(name)["stage"] == "verified"}
+        self.assertEqual(verified, set(index) - {"Goal"})
+        self.assertIsNone(evidence.summary("Goal")["records"]["Left"])
+        self.assertEqual(evidence.summary("Goal")["steps"]["Left"]["dependencies"], ["T"])
         with patch.object(check_core, "proof_targets", return_value=roots):
             issues = list(check_core.receipt_issues(index, root=root))
         self.assertEqual(len(issues), 1)

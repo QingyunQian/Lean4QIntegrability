@@ -19,6 +19,7 @@ vm.runInContext(script, page);
 for (const [language, label] of [['en', 'Blocked'], ['zh', '受阻']]) {
   vm.runInContext(`setLanguage('${language}')`, page);
   const {D, SITE, why, route, boundariesOf} = vm.runInContext('({D, SITE, why, route, boundariesOf})', page);
+  vm.runInContext('showExpected = true', page);
   // Keep testing the unstated branch even if every real target acquires a result.
   const target = 'test_unstated';
   const count = D.results.length;

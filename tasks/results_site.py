@@ -10,7 +10,7 @@ potential impact of completing a single proof.
 Everything on the page comes from the registry and the catalogs, so a new model,
 criterion, result or relation appears without any change here. The sources live
 in tasks/status_templates/. CI builds the page for every change and publishes
-it to GitHub Pages after each push to the default branch.
+it to GitHub Pages only when the publication checks allow it.
 """
 
 import argparse
@@ -21,7 +21,6 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-import generate
 import proof_graph
 import scoped
 import status
@@ -229,6 +228,30 @@ def domains(entry):
     ]
 
 
+def reader_fields(row):
+    """Keep scientific evidence separate from proof verification.
+
+    The steps and records belong to this actual proof, including any
+    subproof that differs from the premise's standalone proof.
+    """
+    source = row.get("registry")
+    if source and row.get("line"):
+        source += f"#L{row['line']}"
+    return {
+        "registration": source,
+        "catalog": row.get("catalog", []),
+        "verification": row.get("evidence"),
+        "replay": row.get("replay"),
+        "system": row.get("system"),
+        "sizes": row.get("sizes"),
+        "general_sizes": row.get("general_sizes"),
+        **({"users": row["users"]} if row.get("stage") == "proved" else {}),
+        "steps": {k: step["dependencies"] for k, step in row.get("steps", {}).items()},
+        "records": row.get("records", {}),
+        "dependencies": row.get("dependencies", []),
+    }
+
+
 def page_data(state, kinds, language, known=None):
     """What the page shows in one language.
 
@@ -280,9 +303,9 @@ def page_data(state, kinds, language, known=None):
             cited += (", " if language == "en" else "，") + claim["locator"]
         results.append(
             {key: claim[key] for key in FIELDS}
+            | reader_fields(claim)
             | {
                 "derived": False,
-                "dependencies": claim.get("dependencies", []),
                 "summary": claim["summary"],
                 "scientific_status": kind,
                 "bib": claim.get("reference"),
@@ -304,9 +327,9 @@ def page_data(state, kinds, language, known=None):
             continue
         results.append(
             {key: row[key] for key in FIELDS}
+            | reader_fields(row)
             | {
                 "derived": True,
-                "dependencies": row.get("dependencies", []),
                 "domain": row["domain"],
                 "routes": [
                     {"source": route["source"], "via": route["via"]["target"]}
@@ -323,12 +346,13 @@ def page_data(state, kinds, language, known=None):
     relations, specializations = [], []
     for row in state.get("relations", []):
         if row["kind"] == "specialization":
-            specializations.append({key: row.get(key) for key in SPECIALIZATION_FIELDS})
+            specializations.append({key: row.get(key) for key in SPECIALIZATION_FIELDS} | reader_fields(row))
             continue
         ends = [row.get("from"), row.get("to")]
         document = localized(row.get("document"), language)
         relations.append(
             {key: row.get(key) for key in RELATION_FIELDS}
+            | reader_fields(row)
             | {
                 "from": ends[0],
                 "to": ends[1],
@@ -346,7 +370,8 @@ def page_data(state, kinds, language, known=None):
         "paths": state.get("paths", []),
         "relations": relations,
         "specializations": specializations,
-        "wholes": state.get("wholes", []),
+        "wholes": [row | reader_fields(row) for row in state.get("wholes", [])],
+        "lemmas": [row | reader_fields(row) for row in state.get("lemmas", [])],
         "pending_domains": state.get("pending_domains", []),
         "pending_boundaries": state.get("pending_boundaries", []),
         "boundaries": boundary_titles(language),
@@ -429,11 +454,10 @@ def proof_work(data, survey):
         for row in data[group]
         if row["stage"] == "stated" and row["target"] not in survey.selected
     }
-    registry = {
-        task.target: f"{status.rel(task.path)}#L{task.line}"
-        for task in generate.registered(status.ROOT)[0]
-    }
-    fields = ("inputs", "gaps", "status", "rule", "direction", "matches_expectation")
+    fields = (
+        "inputs", "gaps", "status", "rule", "direction", "matches_expectation",
+        "proved_contradiction", "counterexample", "receipts",
+    )
     work = {}
     for target, row in pending.items():
         paths = [
@@ -445,7 +469,7 @@ def proof_work(data, survey):
         ))
         work[target] = {
             "paths": paths, "effects": consequences(survey, target, pending.keys()),
-            "lean": lean_excerpt(row), "reg": registry.get(target),
+            "lean": lean_excerpt(row), "reg": row.get("registration"),
         }
     return work
 
@@ -460,14 +484,14 @@ def wording():
 
 def build(source=""):
     """The text of the page.  `source` is the address under which the files of the repository are read."""
-    states = {language: status.collect(language) for language in LANGUAGES}
+    survey = Survey(status.ROOT)
+    states = {lang: status.collect(lang, evidence=survey.evidence) for lang in LANGUAGES}
     kinds = {entry["id"]: entry["label"] for entry in states["en"]["criteria"]}
     # A specialization and a whole subdomain are claims of their own: only a verified one counts.
     claims = [
         *(row for row in states["en"]["relations"] if row["kind"] == "specialization"),
         *states["en"]["wholes"],
     ]
-    survey = Survey(status.ROOT)
     known = inclusions({row["target"] for row in claims if row["stage"] == "verified"}, survey)
     site = {
         "source": source.rstrip("/"),

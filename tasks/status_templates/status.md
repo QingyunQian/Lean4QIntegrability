@@ -8,7 +8,9 @@ English | [中文](STATUS.zh.md)
 
 {overview}
 
-A model or criterion counts as formalized once it has a Lean declaration for at least one boundary. An expected result counts as fully stated when its registration is final and as formalized when its Lean proposition has been generated. Only the Verified column counts proofs that passed verification.
+A model or criterion counts as formalized once it has a Lean declaration for at least one boundary. An expected result counts as fully stated when its registration is final and as formalized when its Lean proposition has been generated. The **{result_count} verified results** include registered results and corollaries, each counted once per target. The relation counts distinguish boundaries. Catalog inclusion is listed separately.
+
+A verified result has matching records for its selected proof and every premise it uses. This page checks record metadata. Only independent replay checks the export digests. A matching record for the target alone leaves it awaiting verification if any premise lacks evidence.
 
 **Full data** · [Models](#models) · [Criteria](#criteria) · [Expected results](#expected-results) · [Relations](#relations) · [Corollaries](#conclusions-carried-by-relations) · [Candidate proof paths](#candidate-proof-paths) · [Auxiliary theorems](#auxiliary-theorems)
 
@@ -32,10 +34,11 @@ Read three columns separately in the [expected results](#expected-results) table
 python3 tasks/status.py --model XXZ --boundary periodic --json
 python3 tasks/status.py --criterion NoHigherLocalCharges --json
 python3 tasks/status.py --stage stated --json
+python3 tasks/status.py --target TARGET --json
 python3 tasks/explain.py TARGET --json
 ```
 
-You can combine filters in `tasks/status.py`. IDs are case sensitive. Add `--lang zh` for Chinese output. See `python3 tasks/status.py --help` for all options.
+You can combine filters in `tasks/status.py`. IDs are case sensitive. Add `--lang zh` for Chinese output. Follow `dependencies` in order and inspect `steps` and `records` for the actual subproofs. The `evidence` field separates the target’s record from `upstream_gaps`. See `python3 tasks/status.py --help` for all options.
 
 ## Open work
 

@@ -8,7 +8,9 @@
 
 {overview}
 
-模型和判据只要有一种边界完成了形式化，就计入「已形式化」。预期结果定稿后计入「表述完整」，生成 Lean 命题后计入「已形式化」。只有「已验收」表示证明通过了项目验证。
+模型和判据只要有一种边界完成了形式化，就计入「已形式化」。预期结果定稿后计入「表述完整」，生成 Lean 命题后计入「已形式化」。**已验收成果共 {result_count} 项**，包含登记的预期结果和推论，每个目标只计一次。关系按边界分别统计。是否入选数学知识目录另行标注。
+
+已验收要求所选证明及其实际使用的每层前提都有匹配的记录。这一页核对记录的元数据，只有独立重放才能核对导出摘要。即使本目标的记录匹配，前提缺证据时仍待验收。
 
 **完整数据**　[模型](#模型) · [判据](#判据) · [预期结果](#预期结果) · [关系](#关系) · [推论](#由关系推出的结论) · [候选证明路径](#候选证明路径) · [辅助定理](#辅助定理)
 
@@ -32,10 +34,11 @@
 python3 tasks/status.py --model XXZ --boundary periodic --json
 python3 tasks/status.py --criterion NoHigherLocalCharges --json
 python3 tasks/status.py --stage stated --json
+python3 tasks/status.py --target TARGET --json
 python3 tasks/explain.py TARGET --json
 ```
 
-`tasks/status.py` 的筛选条件可以组合，ID 区分大小写。加上 `--lang zh` 获取中文输出，完整选项见 `python3 tasks/status.py --help`。
+`tasks/status.py` 的筛选条件可以组合，ID 区分大小写。加上 `--lang zh` 获取中文输出。依次查看 `dependencies`，用 `steps` 和 `records` 追溯实际子证明。`evidence` 分别列出本目标记录和上游缺口 `upstream_gaps`。完整选项见 `python3 tasks/status.py --help`。
 
 ## 下一步可以做什么
 

@@ -10,9 +10,9 @@ const vm = require('node:vm');
 const html = fs.readFileSync(process.argv[2], 'utf8');
 const script = html.split('<script>').at(-1).split('</script>')[0];
 
-const elements = {}, scrolled = [];
+const elements = {}, scrolled = [], changes = [];
 const element = id => ({
-  addEventListener() {}, setAttribute() {}, querySelector: () => element(), after() {},
+  addEventListener() {}, setAttribute() {}, focus() {}, querySelector: () => element(), after() {},
   innerHTML: '', dataset: {}, style: {setProperty() {}},
   classList: {toggle() {}, add() {}, remove() {}, contains: () => false}, scrollIntoView() { scrolled.push(id); },
 });
@@ -25,7 +25,9 @@ const page = vm.createContext({
   scrollTo() {}, addEventListener() {}, matchMedia: () => ({matches: false, addEventListener() {}}),
   history: {replaceState(state, title, address) { location.hash = address; }},
   document: {
-    documentElement: {}, addEventListener() {}, querySelectorAll: () => [],
+    documentElement: {}, addEventListener(type, callback) {
+      if (type === 'change') changes.push(callback);
+    }, querySelectorAll: () => [],
     getElementById: id => exists(id) ? (elements[id] ??= element(id)) : null,
   },
 });
@@ -152,8 +154,10 @@ function everyView() {
       });
       // The page of a boundary holds no result of another one, whichever subdomain is open.
       const elsewhere = D.results.filter(r => r.model === m.id && r.boundary !== b);
-      for (const d of run(`leaves(${where}).map(x => x.d.id)`))
-        for (const r of elsewhere) assert.ok(!show(at('model', m.id, b, d)).includes(`<dd><code>${r.target}</code></dd>`), `${r.target} under ${b}`);
+      for (const d of run(`leaves(${where}).map(x => x.d.id)`)) {
+        const body = show(at('model', m.id, b, d));
+        for (const r of elsewhere) assert.ok(!body.includes(`<dd><code>${r.target}</code></dd>`), `${r.target} under ${b}`);
+      }
       // Each box of a relation picture counts the subdomains on which its criterion is verified to hold.
       const lists = run(`modelScopes(${where}).map(s => (s.condition ? leavesOf(s.model, s.boundary, s.condition) : leaves(s.model, s.boundary)).map(x => x.d.id))`);
       for (const [, id, said] of whole.matchAll(/data-id="([^"]+)"[^>]*><span>[^<]*<\/span><small>([^<]*)<\/small>/g))
@@ -384,6 +388,82 @@ function grow() {
   run('for (const s of scopes()) OPT[s.key] = {ctx: true, der: true}');
 }
 
+// Exercise the same checkbox used for the table, the graph and covers.
+// Irrespective of the filter, the headline counts are for one snapshot.
+function toggleExpectations(checked) {
+  assert.ok(elements.app.innerHTML.includes('id="expected"'));
+  for (const fn of changes) fn({target: {id: 'expected', checked}});
+  assert.equal(elements.app.innerHTML.includes('id="expected" checked'), checked);
+}
+function checkFilter() {
+  const {D, W} = run('({D, W})');
+  show('#/');
+  toggleExpectations(false);
+  const home = elements.intro.innerHTML;
+  const verified = D.results.filter(r => r.stage === 'verified');
+  assert.ok(home.includes(`<b>${verified.length}</b>${W.metric_verified}`));
+  for (const m of D.models)
+    assert.equal(elements.app.innerHTML.includes(at('model', m.id) + '"'), verified.some(r => r.model === m.id));
+  toggleExpectations(true);
+  assert.equal(elements.intro.innerHTML, home);
+  show('#/criteria');
+  const counts = elements.intro.innerHTML;
+  assert.equal(elements.app.innerHTML.includes('class="cov due"'),
+    D.relations.some(r => r.kind === 'covers' && r.stage !== 'verified'));
+  assert.ok(counts.includes(`<b>${D.relations.filter(r => r.stage === 'verified').length}</b>${W.metric_relations}`));
+  toggleExpectations(false);
+  assert.equal(elements.intro.innerHTML, counts);
+  assert.ok(!elements.app.innerHTML.includes('class="cov due"'));
+  for (const r of D.relations) {
+    assert.equal(elements.app.innerHTML.includes(`<dd><code>${r.target}</code></dd>`), r.stage === 'verified', r.target);
+  }
+  for (const row of D.results.filter(r => r.stage !== 'verified').slice(0, 30)) {
+    const address = at('model', row.model, row.boundary, row.condition);
+    const hidden = show(address);
+    assert.ok(hidden.includes(stage(row)), row.target);
+    assert.ok(!hidden.includes(W.expected_value), row.target);
+    toggleExpectations(true);
+    assert.ok(elements.app.innerHTML.includes(W.expected_value), row.target);
+    assert.ok(!elements.app.innerHTML.includes('class="pill int pend"'), row.target);
+    assert.ok(!elements.app.innerHTML.includes('class="pill non pend"'), row.target);
+    toggleExpectations(false);
+  }
+  show('#/');
+  toggleExpectations(true);
+  function stage(row) { return W['stage_' + row.stage]; }
+}
+
+// A criterion's label applies only to its own verified holds. Pair an
+// early spin-one witness with a second criterion carrying the other label.
+function checkLabels() {
+  const {D, index, verdict, pills} = run('({D, index, verdict, pills})');
+  const results = D.results, criteria = D.criteria;
+  const model = 'SpinOneNearestNeighbor', boundary = 'periodic', condition = 'freeSpins';
+  const first = 'LocalConservedQuantityHierarchy', other = 'NoHigherLocalCharges';
+  D.criteria = [{id: first, title: first, kind: 'integrable'}, {id: other, title: other, kind: 'nonintegrable'}];
+  const row = (criterion, expectation, stage) => ({
+    model, boundary, condition, criterion, expectation, stage,
+    target: [model, criterion, boundary, condition].join('_'),
+  });
+  function check(expected, ...rows) {
+    D.results = rows;
+    index();
+    const value = verdict(model, boundary, condition);
+    assert.equal(value.v, expected);
+    const labels = pills(value);
+    assert.equal(labels.includes('class="pill int"'), ['int', 'both'].includes(expected));
+    assert.equal(labels.includes('class="pill non"'), ['non', 'both'].includes(expected));
+    assert.doesNotMatch(labels, /[Cc]ontradiction|矛盾/);
+  }
+  for (const stage of ['draft', 'waiting', 'stated', 'proved']) check('none', row(first, 'holds', stage));
+  for (const result of ['fails', 'not_applicable']) check('none', row(first, result, 'verified'));
+  check('int', row(first, 'holds', 'verified'));
+  check('both', row(first, 'holds', 'verified'), row(other, 'holds', 'verified'));
+  D.results = results;
+  D.criteria = criteria;
+  index();
+}
+
 // Open the actual task URLs, including a proposition reachable from another one.
 function participationView() {
   const {tasks, byId} = run('researchWork(D, SITE.work)');
@@ -399,6 +479,13 @@ function participationView() {
       assert.doesNotMatch(elements[id].innerHTML, /\bundefined\b|\bNaN\b|\[object /, address);
   };
   open('#/participate');
+  const {D, W, SITE, esc} = run('({D, W, SITE, esc})');
+  const verified = D.results.filter(r => r.stage === 'verified').map(r => r.target);
+  for (const row of [...D.results, ...D.specializations, ...D.wholes, ...D.relations, ...D.lemmas]) {
+    if (row.stage === 'proved') assert.equal(byId[row.target]?.type, 'verification', row.target);
+    if (row.stage === 'stated') assert.equal(byId[row.target]?.type, 'proof', row.target);
+    if (row.stage === 'verified') assert.ok(!byId[row.target], row.target);
+  }
   const ranked = tasks.sort(run('byImpact'));
   if (ranked.length) assert.ok(elements.list.innerHTML.includes(`data-task-row="${ranked[0].id}"`));
   const examples = new Map();
@@ -410,6 +497,35 @@ function participationView() {
       examples.set('downstream', byId[e.id]);
     }
   }
+  for (const item of tasks) {
+    if (!item.target) continue;
+    const address = '#/participate?task=' + encodeURIComponent(item.id);
+    open(address);
+    const body = elements.inspector.innerHTML;
+    assert.ok(body.includes('data-act="claim"'), item.id);
+    for (const text of ['AGENTS.md', 'python3 tasks/status.py --target ' + item.id,
+      'python3 tasks/explain.py ' + item.id, item.boundary, item.condition, item.sizes,
+      item.hypotheses, item.hypothesis, item.registration, item.statement_file,
+      item.document, item.proof_file, item.receipt])
+      if (text) assert.ok(body.includes(esc(text)), item.id + ' · ' + text);
+    assert.ok(!verified.includes(item.id));
+    if (item.stage === 'proved') {
+      assert.equal(item.type, 'verification');
+      assert.equal(SITE.work[item.id], undefined);
+      assert.ok(body.includes(W.stage_proved), item.id);
+      assert.ok(body.includes(item.verification.record), item.id);
+      for (const gap of item.verification.upstream_gaps) {
+        assert.ok(body.includes(gap.reason), gap.target);
+        for (const path of gap.paths) assert.ok(body.includes(path.join(' → ')), gap.target);
+      }
+    } else if (item.stage === 'stated') {
+      assert.equal(item.type, 'proof');
+      open(address + '&view=impact');
+      assert.match(elements.inspector.innerHTML, /Hypothetical|假设推演/);
+    }
+    if (item.relation) assert.ok(body.includes('tasks/registry/relations/'), item.id);
+  }
+  assert.deepEqual(D.results.filter(r => r.stage === 'verified').map(r => r.target), verified);
   for (const item of examples.values()) {
     const address = '#/participate?task=' + encodeURIComponent(item.id);
     open(address);
@@ -427,14 +543,18 @@ function participationView() {
   assert.equal(elements.work.hidden, true);
 }
 
+assert.equal(run('showExpected'), false);
 for (const language of ['en', 'zh']) {
   run(`setLanguage(${JSON.stringify(language)})`);
+  checkLabels();
+  checkFilter();
   participationView();
   everyView();
 }
 for (const language of ['en', 'zh']) {
   run(`setLanguage(${JSON.stringify(language)})`);
   grow();
+  checkFilter();
   everyView();
 }
 // Today every registered result may be verified, and then nothing above tells a theorem from an

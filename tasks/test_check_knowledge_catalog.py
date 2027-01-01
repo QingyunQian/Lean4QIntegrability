@@ -10,6 +10,7 @@ from unittest.mock import patch
 import check_core
 import check_i18n
 import check_knowledge_catalog as catalog
+import explain
 import generate
 import proof_graph
 import test_generate
@@ -133,6 +134,15 @@ class CatalogTests(unittest.TestCase):
         self.article([PERIODIC], links=["../../tasks/registry/relations/r"])
         self.assertEqual(self.errors(), "")
         self.assertTrue(any(OPEN in issue for issue in check_core.receipt_metadata_problems(root=self.root)))
+        for lang, suffix in (("en", ".md"), ("zh", ".zh.md")):
+            survey = explain.Survey(self.root, language=lang)
+            periodic, free = survey.explain(PERIODIC), survey.explain(OPEN)
+            self.assertEqual(periodic["stage"], "verified")
+            self.assertEqual(periodic["document"], "catalog/knowledge/article" + suffix)
+            self.assertEqual(periodic["catalog"][0]["claim"], "exclusion")
+            self.assertEqual(free["stage"], "proved")
+            self.assertEqual(free["document"], "tasks/registry/relations/r" + suffix)
+            self.assertNotIn("catalog", free)
         self.page(self.registry / "r.md", "R", boundaries=["periodic"],
                   links=["../../../catalog/knowledge/article"])
         self.assertIn("expected openFree", self.errors())
@@ -147,6 +157,9 @@ class CatalogTests(unittest.TestCase):
         after = Evidence(self.root)
         self.assertEqual((after.index, after.selected, after.users), (before.index, before.selected, before.users))
         self.assertEqual(after.report(OPEN)["record"], "matched")
+        task = explain.Survey(self.root, evidence=after).explain(OPEN)
+        self.assertEqual(task["stage"], "verified")
+        self.assertNotIn("catalog", task)
         for path in self.registry.glob("r.*"):
             if path.name != "r.toml":
                 path.unlink()
@@ -219,6 +232,13 @@ class CatalogTests(unittest.TestCase):
         self.prove(PERIODIC, standalone=True)
         self.article([PERIODIC], relation=None)
         self.assertIn(f"{PERIODIC}: no matching proposition", self.errors())
+        pending = explain.Survey(self.root).explain(PERIODIC)
+        self.assertEqual(pending["category"], "relation")
+        self.assertEqual(pending["stage"], "waiting")
+        self.assertEqual(pending["evidence"]["record"], "unproved")
+        self.assertIsNone(pending["current_proof"])
+        self.assertIsNone(pending["receipt"])
+        self.assertNotIn("catalog", pending)
 
     def test_metadata_has_no_verdict_and_cannot_steal_another_relation(self):
         path = self.folder / "article.toml"
@@ -346,6 +366,10 @@ class CatalogTests(unittest.TestCase):
         self.article(slug="aux", key="Auxiliary", relation=None, claims={"one": ["AUX"], "two": ["Other"]})
         self.front("article", "aux")
         self.assertEqual(self.errors(), "")
+        summary = explain.Survey(self.root, language="zh").explain("Other")
+        self.assertEqual(summary["catalog"], [
+            {"id": "Auxiliary", "claim": "two", "document": "catalog/knowledge/aux.zh.md"}
+        ])
         (self.results / "Other.json").unlink()
         self.assertIn("Auxiliary / two / Other: record missing", self.errors())
 

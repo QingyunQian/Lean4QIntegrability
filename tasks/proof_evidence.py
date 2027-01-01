@@ -238,11 +238,36 @@ class Evidence:
             gaps.append(gap)
         return {"record": own.status, "fields": list(own.fields), "upstream_gaps": gaps}
 
-    def summary(self, name):
+    def summary(self, name, *, pending=None):
         """Fields shared between status and explanation queries."""
+        if pending:
+            # A draft or missing proposition cannot inherit the proof or
+            # record of an unrelated lemma registered under the same name.
+            return {
+                "stage": pending,
+                "receipt": None,
+                "evidence": {"record": "unproved", "fields": [], "upstream_gaps": []},
+                "replay": "not_checked",
+                "steps": {}, "records": {}, "dependencies": [],
+                "users": {"direct": [], "indirect": []},
+            }
+        receipt = self.receipt(name)
+        report = self.report(name)
+        trace = self.trace(name)
+        steps = trace.steps
+        # A matched record for the root is still useful when its proof
+        # relies on an unverified step. Keep both facts visible.
+        stage = "proved" if self.choices.get(name) else "stated"
+        if receipt and name in self.selected and not report["upstream_gaps"]:
+            stage = "verified"
         return {
-            "receipt": self.receipt(name),
-            "evidence": self.report(name),
+            "stage": stage,
+            "receipt": receipt,
+            "evidence": report,
+            "replay": "not_checked",
+            "steps": steps,
+            "records": trace.records,
+            "dependencies": steps[name]["dependencies"] if name in steps else [],
             "users": self.users.get(name, {"direct": [], "indirect": []}),
         }
 

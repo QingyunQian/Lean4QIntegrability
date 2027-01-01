@@ -398,17 +398,19 @@ class BuildTests(unittest.TestCase):
             "expectation": "fails", "inputs": ["source", "relation"],
             "status": "blocked", "counterexample": block, "receipts": {},
         }
-        with patch("explain.Survey") as survey:
-            survey.return_value.choices = ["unstated"]
-            survey.return_value.explain.return_value = {"model": "M", "candidates": [candidate]}
-            for lang, label in (("en", "Blocked"), ("zh", "受阻")):
-                page = status.render(status.collect(lang), lang)
-                [line] = [line for line in page.splitlines() if line.startswith("| `unstated` |")]
-                self.assertIn(f"| `fails` | {label} |", line)
-                self.assertIn("NotApplicableClaim.not_fails", line)
-                self.assertIn("Claim.specialize", line)
-                for receipt in block["receipts"].values():
-                    self.assertIn(receipt, line)
+        survey = SimpleNamespace(
+            choices=["unstated"], explain=lambda target: {"model": "M", "candidates": [candidate]}
+        )
+        for lang, label in (("en", "Blocked"), ("zh", "受阻")):
+            state = status.collect(lang)
+            state["paths"] = list(status.path_rows(status.wording(lang), survey))
+            page = status.render(state, lang)
+            [line] = [line for line in page.splitlines() if line.startswith("| `unstated` |")]
+            self.assertIn(f"| `fails` | {label} |", line)
+            self.assertIn("NotApplicableClaim.not_fails", line)
+            self.assertIn("Claim.specialize", line)
+            for receipt in block["receipts"].values():
+                self.assertIn(receipt, line)
 
     def test_the_text_of_a_result_cannot_close_the_script(self):
         state = STATE | {

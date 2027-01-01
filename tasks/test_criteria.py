@@ -1124,6 +1124,29 @@ class RelationTests(unittest.TestCase):
             self.assertEqual(row["dependencies"], [premise, "link_periodic"])
             affected = missing in (goal, premise, "link_periodic")
             self.assertEqual(row["stage"], "proved" if affected else "verified")
+            for lang in ("en", "zh"):
+                localized = state if lang == "en" else status.collect(lang)
+                [query] = status.query(localized, target=goal)["derived"]
+                data = results_site.page_data(localized, {"C": "integrable", "D": "nonintegrable"}, lang)
+                [shown] = [r for r in data["results"] if r["target"] == goal]
+                for view in (query, chosen, shown):
+                    self.assertEqual(view["stage"], "proved" if affected else "verified")
+                    self.assertEqual(view["replay"], "not_checked")
+                    self.assertEqual(view["records"][premise],
+                                     None if missing == premise else f"catalog/results/{premise}.json")
+                self.assertEqual(shown["verification"], query["evidence"])
+                self.assertEqual(shown["steps"][goal], [premise, "link_periodic"])
+                page = status.render(localized, lang)
+                # C is registered twice and each registration implies D.
+                # Losing a used C or the common implication costs two results.
+                total = 2 if missing in (premise, "link_periodic") else 3 if missing in (goal, alternative) else 4
+                count = f"**{total} verified results**" if lang == "en" else f"**已验收成果共 {total} 项**"
+                self.assertIn(count, page)
+                if missing == premise:
+                    line = next(line for line in page.splitlines()
+                                if f"`{goal}` → `{premise}`" in line)
+                    self.assertIn(f"[matched](catalog/results/{goal}.json)", line)
+                    self.assertIn("missing", line)
             self.assertEqual(row["receipt"], None if missing == goal else f"catalog/results/{goal}.json")
             for source in (row["evidence"], chosen["evidence"], inventory["evidence"][goal]):
                 self.assertEqual(source["record"], "missing" if missing == goal else "matched")
@@ -1716,6 +1739,16 @@ class RelationTests(unittest.TestCase):
                 self.assertIn(domain, work)
                 self.assertIn(f"[`link`](tasks/registry/relations/link{suffix})", work)
                 self.assertIn(hypothesis, work)
+                name = "link_periodic"
+                [row] = status.query(status.collect(language), target=name)["relations"]
+                report = explain.Survey(self.root, language=language).explain(name)
+                for source in (report, row):
+                    self.assertEqual(source["stage"], "waiting")
+                    self.assertEqual(source["document"], "tasks/registry/relations/link" + suffix)
+                    self.assertEqual(source["registry"], "tasks/registry/relations/link.toml")
+                    self.assertEqual(source["missing"], [("hypotheses", "link", "periodic")])
+                    self.assertEqual(source["replay"], "not_checked")
+                    self.assertFalse(source.get("statement"))
 
     def test_open_work_lists_each_cover_boundary_and_a_relation_without_a_target(self):
         self.formalize(criteria="C")

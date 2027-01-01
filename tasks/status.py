@@ -480,13 +480,6 @@ def catalog(root, kind, problems, language):
     return entries
 
 
-def stage_of(row):
-    """Where a stated proposition stands, from its proof and its receipt."""
-    if row["receipt"] and not row["evidence"]["upstream_gaps"]:
-        return "verified"
-    return "proved" if row["proof"] else "stated"
-
-
 def relation_state(relations, t, proof_of):
     """Every registered relation with its proposition, what it waits for and its progress."""
     missing = {
@@ -534,7 +527,8 @@ def relation_state(relations, t, proof_of):
             if statement
             else {"proof": None, "proof_file": None, "receipt": None}
         )
-        row["stage"] = "waiting" if not statement else stage_of(row)
+        if not statement:
+            row["stage"] = "waiting"
         rows.append(row)
     return rows
 
@@ -624,7 +618,8 @@ def derived_state(root, t, tasks, models, criteria, proof_of, index):
             row["statement"] = stated["statement"]
             row["statement_file"] = lean_path(stated["module"])
             row |= proof_of(row["target"])
-        row["stage"] = "waiting" if not stated else stage_of(row)
+        else:
+            row["stage"] = "waiting"
     return list(rows.values())
 
 
@@ -692,6 +687,7 @@ def path_rows(t, survey):
                 "expectation": path["expectation"],
                 "inputs": path["inputs"],
                 "status": path["status"],
+                "proved_contradiction": path.get("proved_contradiction", False),
                 "label": label,
                 "note": note,
                 "receipts": records,
@@ -745,11 +741,9 @@ def specialization_problems(root, entry, models, shared):
         yield f"`map_lean` 指向不存在的模块 `{lean['module']}`。"
 
 
-def collect(language="zh", *, root=None):
+def collect(language="zh", *, root=None, evidence=None):
     # Reviewers import the catalog parsers without running proof queries.
     from explain import Survey
-    from proof_evidence import Evidence
-    from relation_documents import relation_links
 
     root = ROOT if root is None else root
     t = wording(language)
@@ -1000,18 +994,17 @@ def collect(language="zh", *, root=None):
                             "waiting": demand[group, entry["id"], boundary],
                         }
                     )
-    evidence = Evidence(root)
+    survey = Survey(root, evidence=evidence, language=language)
+    evidence = survey.evidence
     index = evidence.index
 
     def proof_of(key):
         choice = evidence.choices.get(key, {})
         proof, module = choice.get("proof"), choice.get("proof_module")
-        steps = evidence.trace(key).steps
         return {
             "proof": proof.lstrip("@") if proof else None,
             "proof_file": lean_path(module) if isinstance(module, str) else None,
-            "dependencies": steps[key]["dependencies"] if key in steps else [],
-            **evidence.summary(key),
+            **survey.summary(key),
         }
 
     for claim in claims:
@@ -1024,15 +1017,13 @@ def collect(language="zh", *, root=None):
             if not claim["statement"]
             else proof_of(claim["target"])
         )
-        claim["stage"] = (
-            "draft" if claim["draft"] else "waiting" if claim["blockers"] else stage_of(claim)
-        )
-    survey = Survey(root, evidence=evidence)
+        if not claim["statement"]:
+            claim.update(survey.summary(claim["target"]))
+            claim["stage"] = "draft" if claim["draft"] else "waiting"
     relations = relation_state(survey.rows, t, proof_of)
-    links = relation_links(root, language)
     for row in relations:
-        if "relation" in row:
-            row["document"] = links[row["relation"], row["boundary"]]
+        if not row.get("statement"):
+            row.update(survey.summary(row["target"]))
     derived = derived_state(root, t, registered, models, criteria, proof_of, index)
     # A subdomain registered as the whole parameter space is a proposition of its own.
     wholes = []
@@ -1045,15 +1036,18 @@ def collect(language="zh", *, root=None):
                 "statement": entry["statement"],
                 "statement_file": lean_path(entry["module"]),
             } | proof_of(target)
-            wholes.append(row | {"stage": stage_of(row)})
+            wholes.append(row)
     generated_targets = {
         row["target"] for row in (*claims, *relations, *derived, *wholes) if row["target"]
     }
     lemmas = []
     for key, target in evidence.auxiliary.items():
         if key not in generated_targets:
-            row = {"target": key, "statement": target["statement"]} | proof_of(key)
-            lemmas.append(row | {"stage": stage_of(row)})
+            row = {
+                "target": key, "statement": target["statement"],
+                "statement_file": lean_path(target["module"]) if target.get("module") else None,
+            } | proof_of(key)
+            lemmas.append(row)
     return {
         "models": list(models.values()),
         "criteria": list(criteria.values()),
@@ -1150,11 +1144,9 @@ def render(state, language="zh"):
     def progress(c):
         if c["stage"] == "draft":
             return (t("To complete: ", "待补：") if c["gaps"] else "") + gaps(c)
-        # A relation whose criterion has no Lean declaration yet has no target either.
-        if c["stage"] == "waiting" and not c["target"]:
-            return t("Waiting: ", "等待：") + sep.join(c["blockers"])
         if c["stage"] == "waiting":
-            return t("Waiting: ", "等待：") + sep.join(c["blockers"])
+            target = f" `{c['target']}`" if c["target"] else ""
+            return t("Waiting: ", "等待：") + sep.join(c["blockers"]) + target
         label, path = {
             "verified": (verified, c["receipt"]),
             "proved": (awaiting_receipt, c["proof_file"]),
@@ -1164,6 +1156,22 @@ def render(state, language="zh"):
         if missing := c.get("evidence", {}).get("upstream_gaps"):
             names = sep.join(f"`{gap['target']}`" for gap in missing)
             progress += t(f" (check premises {names})", f"（待核对前提 {names}）")
+        if c["stage"] == "proved":
+            own = c["evidence"]
+            record = link(own["record"], c["receipt"])
+            progress += " · " + t("Own record", "本目标记录") + colon + record
+            if own["fields"]:
+                progress += parentheses(", ".join(own["fields"]))
+            for gap in own["upstream_gaps"]:
+                why = " ".join([gap["reason"], *gap["fields"]])
+                for path in gap["paths"]:
+                    progress += "<br>" + " → ".join(f"`{x}`" for x in path) + parentheses(why)
+        if c.get("dependencies"):
+            progress += "<br>" + t("Selected premises", "所选证明的前提") + colon + sep.join(
+                link(f"`{name}`", c["records"][name]) for name in c["dependencies"]
+            )
+        for item in c.get("catalog", []):
+            progress += " · " + link(t("In catalog", "已入目录"), item["document"])
         return progress
 
     def evidence_label(kind):
@@ -1267,6 +1275,7 @@ def render(state, language="zh"):
         overview,
     )
     corollaries = [d for d in derived if d["verdict"] == "corollary"]
+    blocks["result_count"] = sum(r["stage"] == "verified" for r in (*claims, *corollaries))
     blocks["drafts"] = bullets(
         f"`{c['model']}` × `{c['condition']}` × `{c['criterion']}`"
         + parentheses(f"`{c['boundary']}`")
@@ -1331,8 +1340,9 @@ def render(state, language="zh"):
         f"`{x['target']}`"
         + t(": run ", "：运行 ")
         + f"`python3 verifier/check.py {x['target']} --self-test --receipt catalog/results/{x['target']}.json`"
+        if not x["receipt"] else progress(x)
         for x in (*claims, *relations, *state["wholes"], *corollaries, *state["lemmas"])
-        if x["proof"] and not x["receipt"] and x.get("stage") != "waiting"
+        if x["stage"] == "proved"
     )
     blocks["problems"] = ""
     if state["problems"]:
@@ -1466,8 +1476,8 @@ def render(state, language="zh"):
     )
     blocks["criterion_relations"] = table(
         t(
-            ["Theorem", "Relation", "Boundary", "Extra hypotheses", "Progress"],
-            ["定理", "关系", "边界", "额外前提", "进度"],
+            ["Registration", "Relation", "Boundary", "Extra hypotheses", "Progress"],
+            ["登记", "关系", "边界", "额外前提", "进度"],
         ),
         (
             [
@@ -1585,11 +1595,7 @@ def render(state, language="zh"):
                 link(f"`{x['proof']}`", x["proof_file"])
                 if x["proof"]
                 else awaiting_proof,
-                link(verified, x["receipt"])
-                if x["receipt"]
-                else awaiting_receipt
-                if x["proof"]
-                else "",
+                progress(x),
             ]
             for x in state["lemmas"]
         ),
@@ -1768,7 +1774,7 @@ def diff(path, body):
     )
 
 
-def query(state, *, model=None, criterion=None, stage=None, boundary=None, condition=None):
+def query(state, *, model=None, criterion=None, stage=None, boundary=None, condition=None, target=None):
     """Return compact catalog and target rows with the same stages as the status pages."""
     for group, name in (("models", model), ("criteria", criterion)):
         ids = [entry["id"] for entry in state[group]]
@@ -1783,6 +1789,8 @@ def query(state, *, model=None, criterion=None, stage=None, boundary=None, condi
         # Conditional routes and alternative routes to a claim have no stage
         # of their own. explain.py lists those separately under the target.
         if not row.get("stage") or (stage and row["stage"] != stage):
+            return False
+        if target and row.get("target") != target:
             return False
         if group in ("models", "criteria"):
             if boundary or condition:
@@ -1815,16 +1823,17 @@ def query(state, *, model=None, criterion=None, stage=None, boundary=None, condi
             "id", "title", "spec", "waiting", "target", "stage", "kind", "model", "condition",
             "general_model", "general_condition", "criterion", "criteria", "relation", "boundary",
             "expectation", "scientific_status", "registry", "document", "blockers", "gaps",
-            "statement", "proof", "receipt", "dependencies", "evidence", "users",
+            "statement", "statement_file", "proof", "proof_file", "receipt", "dependencies",
+            "steps", "records", "evidence", "users", "replay", "catalog", "origin", "line", "domain",
+            "system", "sizes", "general_sizes", "missing",
+            "extra_hypotheses", "hypothesis", "map", "map_lean", "reference", "locator",
         )
         result = {k: row[k] for k in fields if k in row and row[k] not in (None, [], "")}
-        if isinstance(row.get("domain"), dict):
-            result["domain"] = row["domain"]
         return result
 
     return {
-        group: [compact(row) for row in state[group] if matches(group, row)]
-        for group in ("models", "criteria", "claims", "relations", "wholes", "derived")
+        group: [compact(row) for row in state.get(group, ()) if matches(group, row)]
+        for group in ("models", "criteria", "claims", "relations", "wholes", "derived", "lemmas")
     }
 
 
@@ -1856,6 +1865,7 @@ def main():
         help="select one language (JSON defaults to English)",
     )
     filters = parser.add_argument_group("compact JSON query (exact IDs, combined with AND)")
+    filters.add_argument("--target", help="Exact target ID, including pending registrations")
     filters.add_argument("--model", help="Model ID, including either side of a specialization")
     filters.add_argument("--criterion", help="Criterion ID, including relations that mention it")
     filters.add_argument(
@@ -1870,7 +1880,7 @@ def main():
     args = parser.parse_args()
     selection = {
         k: getattr(args, k)
-        for k in ("model", "criterion", "stage", "boundary", "condition")
+        for k in ("model", "criterion", "stage", "boundary", "condition", "target")
         if getattr(args, k) is not None
     }
     if selection and (not args.json or args.diff or args.base):
