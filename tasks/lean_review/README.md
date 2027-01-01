@@ -664,7 +664,7 @@ theorem equivalent (p : Parameters) :
 
 `lean-review-v17` 的周期边界报告用[发布时的工具](https://github.com/rainshed/Lean4QIntegrability/tree/5d8f4bb3e32f79ebb5555950489829916e0ec8d8/tasks/lean_review)重放。`alternating_pxp/periodic` 揭题后的内部阈值调整仅属于该归档报告。新签发时，揭题前经审核的数值修订须通过全部附加请求。揭题后不再改动程序。
 
-分边界报告沿用 `lean-review-v9` 的其他约定，它的文档摘要和对象目录都按边界计算，结果中的 `mutations` 逐条记录揭题会话所提变异的裁决，`kernel.reference` 记录参照式与登记声明之间由内核核对的陈述，`unreviewed_core` 项在待签批的单元定义开链时带有 `linear_interval` 字段。此前的格式是 `lean-review-v8`、`lean-review-v7` 和 `lean-review-v6`，较早的参数子域回执使用 `lean-condition-v2`，它的参照阶段多回答这一行允许的链长，结果中的 `kernel.sizes` 记录尺寸集合的核对；此前的格式是 `lean-condition-v1`。仍在使用的四份 `lean-review-v4` 回执在签名结果中另有一份影响面清单，重放时沿用签名时的清单。确认当前自然语言审核有效和重现签发当时的审核证据，是重放时分别执行的两项检查。
+分边界报告沿用 `lean-review-v9` 的其他约定，它的文档摘要和对象目录都按边界计算，结果中的 `mutations` 逐条记录揭题会话所提变异的裁决，`kernel.reference` 记录参照式与登记声明之间由内核核对的陈述，`unreviewed_core` 项在待签批的单元定义开链时带有 `linear_interval` 字段。此前的格式是 `lean-review-v8`、`lean-review-v7` 和 `lean-review-v6`，较早的参数子域回执使用 `lean-condition-v2`，它的参照阶段多回答这一行允许的链长，结果中的 `kernel.sizes` 记录尺寸集合的核对；此前的格式是 `lean-condition-v1`。若归档回执的签名结果中含有影响面清单，重放时须核对定义模块与当前计算结果一致，任务和证明列表沿用签名时的清单。确认当前自然语言审核有效和重现签发当时的审核证据，是重放时分别执行的两项检查。
 
 | 回执 | 绑定 | 效果 |
 | --- | --- | --- |
