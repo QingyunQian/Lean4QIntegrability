@@ -10,8 +10,11 @@ pending, see tasks/test_merge_status.py. The cases at the end hold what that
 workflow must never do, since it may write.
 """
 
+import contextlib
+import io
 import json
 import re
+import shutil
 import subprocess
 import tempfile
 import textwrap
@@ -19,7 +22,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from merge_gate import SCOPED, SIGNED, awaited, main, refusals, result
+from merge_gate import REQUIRED, SCOPED, SIGNED, awaited, main, refusals, result
 
 WORKFLOWS = Path(__file__).resolve().parents[1] / ".github/workflows"
 WORKFLOW = WORKFLOWS / "status.yml"
@@ -55,6 +58,9 @@ def needs(results=None, scope="success", lean="true", lean_review="true"):
 
 
 class RuleTests(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(mock.patch.dict("os.environ", GITHUB_OUTPUT=""))
+
     def test_pr_core_requires_complete_replay_even_if_core_succeeded(self):
         states = needs()
         for output in ({}, {"receipt_status": ""}, {"receipt_status": "partial"},
@@ -68,6 +74,23 @@ class RuleTests(unittest.TestCase):
 
     def test_every_job_passed(self):
         self.assertEqual(refusals(needs()), [])
+
+    def test_a_successful_summary_does_not_publish_a_deferred_or_incomplete_push(self):
+        for job in ("core", "lean-review"):
+            for status in ("passed", "", "partial", "planned"):
+                with self.subTest(job=job, status=status), tempfile.TemporaryDirectory() as tmp:
+                    states = needs()
+                    states["core"]["outputs"]["receipt_status"] = status
+                    states[job]["outputs"]["deferred_to"] = "later"
+                    out = Path(tmp, "output")
+                    out.touch()
+                    with mock.patch.dict(
+                        "os.environ", NEEDS=json.dumps(states), GITHUB_EVENT_NAME="push",
+                        GITHUB_OUTPUT=str(out),
+                    ), mock.patch("builtins.print") as printed:
+                        main()
+                        self.assertIn("Superseded push", printed.call_args.args[0])
+                    self.assertEqual(out.read_text(), "publishable=false\n")
 
     def test_a_job_that_scope_left_out_may_be_skipped(self):
         builds = {"lean": "skipped", "core": "skipped", "knowledge": "skipped"}
@@ -167,6 +190,7 @@ class AwaitingTests(unittest.TestCase):
                     "os.environ",
                     NEEDS=json.dumps(states),
                     GITHUB_EVENT_NAME=event,
+                    GITHUB_OUTPUT="",
                     GITHUB_BASE_REF="main" if event == "pull_request" else "",
                     MERGE_GATE_RESULT=str(record),
                 ),
@@ -308,6 +332,52 @@ class WorkflowTests(unittest.TestCase):
 
     def test_the_gate_waits_for_every_job_of_a_pull_request(self):
         self.assertEqual(self.dependencies(GATE), set(self.jobs) - {GATE} - AFTER_MERGE)
+        self.assertEqual(self.dependencies(GATE), REQUIRED)
+
+    def test_publication_waits_for_a_positive_decision_and_pins_the_checkout(self):
+        self.assertIn("publishable: ${{ steps.gate.outputs.publishable }}", self.jobs[GATE])
+        for job in AFTER_MERGE:
+            with self.subTest(job=job):
+                self.assertIn(GATE, self.dependencies(job))
+                self.assertIn("ref: ${{ github.sha }}", self.jobs[job])
+        self.assertIn("publish-status", self.dependencies("publish-site"))
+        self.assertIn("/blob/${{ github.sha }}", self.jobs["publish-site"])
+        site = self.jobs["publish-site"]
+        self.assertIn("PAGES_COMMIT: ${{ needs.publish-status.outputs.pages }}", site)
+        self.assertEqual(site.count('tasks/publication.py --pages "$PAGES_COMMIT"'), 2)
+        for step in ("first-check", "retry-check"):
+            self.assertIn(f"if: steps.{step}.outputs.current == 'true'\n"
+                          "        uses: actions/deploy-pages@", site)
+
+    def test_status_rechecks_each_push_and_reports_only_the_successful_commit(self):
+        script = self.jobs["publish-status"].split("        run: |\n")[1]
+        # No network, Git writes or credentials. A retry after the first
+        # rejected push sees either the same checkout or an intervening change.
+        fake = """
+            sleep() { :; }
+            gh() { :; }
+            python3() {
+              if [[ "$2" == --commit-pages ]]; then echo pages_commit
+              elif [[ -e first ]]; then echo "current=$CURRENT"
+              else echo current=true; fi
+            }
+            git() {
+              if [[ "$*" == "push origin pages_commit:refs/heads/main" ]]; then
+                echo push >> attempts
+                if [[ ! -e first ]]; then touch first; return 1; fi
+              fi
+            }
+        """
+        for current, count in (("true", 2), ("false", 1)):
+            with self.subTest(current=current), tempfile.TemporaryDirectory() as tmp:
+                output = Path(tmp, "output")
+                output.touch()
+                subprocess.run(
+                    ["bash", "-e", "-c", fake + textwrap.dedent(script)], cwd=tmp, check=True,
+                    env={"CURRENT": current, "DEFAULT_BRANCH": "main", "GITHUB_OUTPUT": str(output)},
+                )
+                self.assertEqual(Path(tmp, "attempts").read_text().splitlines(), ["push"] * count)
+                self.assertEqual(output.read_text(), "pages=pages_commit\n" if count == 2 else "")
 
     def test_only_new_content_runs_cancel_each_other(self):
         trigger = " ".join(self.trigger.split())
@@ -434,6 +504,32 @@ class WorkflowTests(unittest.TestCase):
             self.assertNotIn("actions/upload-artifact", self.jobs[job])
         self.assertIn("tasks/check_core.py --receipts", self.jobs["core"])
 
+    def test_missing_specialization_receipt_fails_status_before_core_can_run(self):
+        import check_core
+
+        command = "python3 tasks/check_core.py --check-receipt-metadata"
+        self.assertIn(f"      - run: {command}\n", self.jobs["status"])
+        self.assertIn("status", self.dependencies("core"))
+        target = "XXZ_periodic_xx_specializes_XXZ_zeroFieldEasyPlane"
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for name in ("lean-toolchain", "lake-manifest.json", "Lean4QIntegrability", "verifier"):
+            (root / name).symlink_to(check_core.ROOT / name)
+        shutil.copytree(check_core.ROOT / "catalog/results", root / "catalog/results")
+        (root / f"catalog/results/{target}.json").unlink()
+        errors = io.StringIO()
+        with (
+            mock.patch.object(check_core, "ROOT", root),
+            mock.patch("sys.argv", command.split()[1:]),
+            contextlib.redirect_stderr(errors),
+        ):
+            self.assertEqual(check_core.main(), 1)
+        self.assertIn(f"{target}.json: missing receipt", errors.getvalue())
+        self.assertIn("verifier/check.py TARGET --self-test --receipt", errors.getvalue())
+        states = needs({"status": "failure", **dict.fromkeys(SCOPED, "skipped")})
+        blocked = refusals(states, pull_request=True)
+        self.assertIn("status: failure", blocked)
+        self.assertIn("core: skipped", blocked)
+
     def test_the_gate_runs_whatever_became_of_the_others(self):
         self.assertIn(
             "    if: ${{ always() && (github.event.action != 'edited' || !!github.event.changes.base) }}\n",
@@ -483,13 +579,17 @@ class WorkflowTests(unittest.TestCase):
         # The name `merge-gate` belongs to the commit status, so no job has it.
         self.assertNotIn("merge-gate", self.jobs)
 
-    def test_a_fork_publishes_nothing(self):
-        # A fork has no Pages site to deploy to, and a commit of regenerated status
-        # pages would set its default branch apart from the one it was forked from.
-        for name in AFTER_MERGE:
-            with self.subTest(job=name):
-                condition = re.search(r"^    if: (.*)$", self.jobs[name], re.MULTILINE)
-                self.assertIn("!github.event.repository.fork", condition.group(1))
+    def test_both_publishers_require_a_successful_gate_on_the_upstream_default_branch(self):
+        condition = self.jobs["publish-status"].split("    runs-on:", 1)[0]
+        self.assertIn("if: &publish", condition)
+        self.assertIn("    if: *publish\n", self.jobs["publish-site"])
+        for required in (
+            "needs.checks.result == 'success'", "needs.checks.outputs.publishable == 'true'",
+            "github.repository == 'rainshed/Lean4QIntegrability'", "!github.event.repository.fork",
+            "github.ref == format('refs/heads/{0}', github.event.repository.default_branch)",
+            "(github.event_name == 'push' || github.event_name == 'workflow_dispatch')",
+        ):
+            self.assertIn(required, condition)
 
 
 class StatusWorkflowTests(unittest.TestCase):

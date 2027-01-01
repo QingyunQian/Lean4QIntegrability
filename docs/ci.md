@@ -56,3 +56,17 @@ The [Core workflow](../.github/workflows/core.yml) plans which verification reco
 Require the `merge-gate` commit status in the default branch ruleset. The repository’s Actions policy allows `pull_request_target` for `merge-gate-hold` alone. If that workflow cannot start, look in Actions. The PR may show no run and its initial pending status may be missing.
 
 After a merge, `publish-status` regenerates the status pages and catalog overviews with `python3 tasks/status.py --write`. To preview them without writing, use `python3 tasks/status.py --check` or `python3 tasks/status.py --diff`. Leave generated page updates to CI.
+
+On the upstream default branch, `publish-status` and `publish-site` both require a successful `checks` job with `publishable=true`. A push that defers either replay to a later push can pass checks without publishing. Both publishers use the checked commit and recheck the branch before writing. The site accepts a successor only when this run created it from that commit and its only changes reproduce the generated pages.
+
+### Pause for a release review
+
+1. Before merging, create the branch `ci/publication-paused` from the upstream default branch. Confirm any write already in progress has finished. Checks and previews continue. Keep this branch until both publications succeed.
+2. Review the full replay, reconciliation and tests for the same clean default-branch commit. From the archived `audit.json` produced by [reconciliation](../tasks/relation_baseline.py), extract the approval input.
+
+```sh
+jq -ce 'select(.status == "reconciled" and .problems == {}) | {status, problems, commit, tree}' audit.json
+```
+
+3. As a maintainer, run `status` manually on the default branch and paste the JSON into `publication`. This confirms your review for that commit and tree. An empty input or a rerun grants no approval.
+4. Confirm the pages and site were published before deleting `ci/publication-paused` to resume automatic publication on future pushes. If either failed, start a fresh manual run after fixing the cause. A changed commit requires a fresh review, including when only the generated pages were published.
