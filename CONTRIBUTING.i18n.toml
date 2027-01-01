@@ -10,6 +10,10 @@ zh = "3b6747f8bdb368b7d95c3d423daa97f1ee7b3da6c9ddf57baa89143423bf7b75"
 en = "4e96d1f860f51c839f2395ad8551d7324b29acaaceaa1e8ec09e3c0242164436"
 zh = "2a81a4ad6130d71175a621ec30e0780a9e7cfca042d4db628a330901a4fafa48"
 
+["/contributing-to-lean4qintegrability/licensing-and-credit"]
+en = "585ca2f6c6e8d4ceaca4308dd033a513b0cdcca74327727544b56ad45281a5df"
+zh = "1add40a5e1f2fb6641772514b86564150cce5c3eeb59a2e4da1a50651d53057d"
+
 ["/contributing-to-lean4qintegrability/local-preflight"]
 en = "a9c3635e97e5a50e18ad6db6a42ecb326e21c8dadebe80e5efbe44cfbc7a6a31"
 zh = "fec46834e1b47d5091183e8d1be335cef73050fb34804c865f7b7b7f0bd3e54b"
