@@ -470,12 +470,15 @@ class ProofGraphTests(unittest.TestCase):
         self.assertEqual(evidence.report("Left")["upstream_gaps"], [])
         goal = evidence.report("Goal")
         self.assertEqual(goal["record"], "matched")
-        [other] = goal["upstream_gaps"]
-        self.assertEqual((other["target"], other["reason"]), ("Left", "different_proof"))
-        self.assertEqual(other["dependencies"], ["T"])
-        self.assertEqual(other["paths"], [["Goal", "Left"]])
+        other = {
+            "target": "Left", "reason": "different_proof", "fields": [],
+            "dependencies": ["T"], "paths": [["Goal", "Left"]],
+        }
+        self.assertEqual(goal["upstream_gaps"], [other])
         with patch.object(check_core, "proof_targets", return_value=roots):
-            [issue] = check_core.receipt_issues(index, root=root)
+            issues = list(check_core.receipt_issues(index, root=root))
+        self.assertEqual(len(issues), 1)
+        issue = issues[0]
         self.assertEqual(issue[:2], ("Goal", "different_proof"))
         self.assertIn("Goal -> Left", issue[2])
         for order in (("Goal", "Left"), ("Left", "Goal")):
@@ -487,12 +490,11 @@ class ProofGraphTests(unittest.TestCase):
         (results / "X.json").unlink()
         self.assertEqual(snapshot().report("Goal"), goal)
         (results / "S.json").unlink()
-        [shared, distinct] = snapshot().report("Goal")["upstream_gaps"]
-        self.assertEqual(distinct, other)
-        self.assertEqual((shared["target"], shared["reason"]), ("S", "missing"))
-        self.assertEqual(shared["paths"], [
-            ["Goal", "Right", "T", "S"], ["Goal", "Left", "T", "S"],
-        ])
+        shared = {
+            "target": "S", "reason": "missing", "fields": [],
+            "paths": [["Goal", "Right", "T", "S"], ["Goal", "Left", "T", "S"]],
+        }
+        self.assertEqual(snapshot().report("Goal")["upstream_gaps"], [shared, other])
         self.assertEqual(evidence.report("Goal"), goal)  # The first snapshot is unchanged.
 
     def test_fold_rebuilds_every_selected_term_and_its_ordered_edges(self):

@@ -1090,9 +1090,9 @@ class RelationTests(unittest.TestCase):
                 self.assertEqual(report["current_proof"]["term"], "@P.spec")
                 self.assertEqual(row["stage"], "proved" if issue else "verified")
                 if issue:
-                    [problem] = problems
-                    self.assertIn(name, problem)
-                    self.assertIn(issue, problem)
+                    self.assertEqual(len(problems), 1)
+                    self.assertIn(name, problems[0])
+                    self.assertIn(issue, problems[0])
                 else:
                     self.assertEqual(problems, [])
 
@@ -1127,14 +1127,16 @@ class RelationTests(unittest.TestCase):
             for source in (row["evidence"], chosen["evidence"], inventory["evidence"][goal]):
                 self.assertEqual(source["record"], "missing" if missing == goal else "matched")
                 if missing in (premise, "link_periodic"):
-                    [gap] = source["upstream_gaps"]
-                    self.assertEqual(gap["target"], missing)
-                    self.assertEqual(gap["reason"], "missing")
-                    self.assertEqual(gap["paths"], [[goal, missing]])
+                    self.assertEqual(source["upstream_gaps"], [{
+                        "target": missing, "reason": "missing", "fields": [],
+                        "paths": [[goal, missing]],
+                    }])
                 else:
                     self.assertEqual(source["upstream_gaps"], [])
             if missing and missing != goal:
-                [issue] = check_core.receipt_issues(root=self.root)
+                issues = list(check_core.receipt_issues(root=self.root))
+                self.assertEqual(len(issues), 1)
+                issue = issues[0]
                 self.assertEqual(issue[:2], (missing, "missing"))
                 self.assertEqual(goal in issue[2], affected)
                 page = status.render(state, "en")
