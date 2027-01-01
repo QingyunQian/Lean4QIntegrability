@@ -190,8 +190,6 @@ def proof_plan(name, boundary):
 class Pilot:
     """Immutable signed stages can be resumed. Replay never contacts a reviewer."""
 
-    revision = None
-
     def __init__(self, work, key=None, issue=None):
         self.work = work
         self.key = key
@@ -423,17 +421,6 @@ class Pilot:
                 *reveal["differences"],
                 *("probe:" + k for k in probes),
             ]
-        if self.revision:
-            required.append("numerical_revision")
-            reveal["numerical_revision"] = {
-                "instruction": (
-                    "blind.code is a maintainer revision, not the independent original. "
-                    "Compare it with original_code. Mark numerical_revision as match only "
-                    "if the edits change numerical implementation alone, preserving the "
-                    "operator, parameter domain and all inputs without fitting any test."
-                ),
-                **self.revision["payload"],
-            }
         reveal["required_checks"] = required
         prompt = (
             (HERE / "audit.md").read_text()
@@ -446,9 +433,6 @@ class Pilot:
             ]
         )
         validate_audit(audit, required)
-        if self.revision:
-            require(audit["checks"]["numerical_revision"]["status"] == "match",
-                    "Independent audit did not confirm the numerical revision")
         if TARGETS[name] == "models":
             proposals.validate(name, boundary, audit["mutations"])
         variant = registry.settings(name, boundary).BLIND_CONTROL
@@ -518,8 +502,6 @@ class Pilot:
             result=result,
         )
         result.update(registry.hooks(name).finish(name, run))
-        if self.revision:
-            result["numerical_revision"] = fingerprint(self.revision)
         return result
 
 
