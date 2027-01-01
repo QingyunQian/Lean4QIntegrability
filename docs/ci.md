@@ -32,6 +32,8 @@ For changes outside the data paths accepted by `guarded`, including workflows, c
 
 The [signature table](pull_requests.md#checks-that-need-a-signature) links each review procedure. On a PR the checks use `--awaiting` to report missing signatures, outdated signed reviews and outstanding approvals. A check can pass with a nonempty list while the gate remains pending. Other errors fail the check. Outside PRs, outstanding signatures also fail the check. See [the output format](../tasks/awaiting.py).
 
+The [`knowledge` check](../tasks/check_knowledge.py) also inspects the transitive axioms of every public theorem in `Knowledge/`, even when it has no callers or only its proof changed. An uninspected module or an axiom outside `propext`, `Quot.sound` and `Classical.choice` fails the check regardless of approval.
+
 PR checks load [trusted public keys](../tasks/trusted_keys.toml) from the target commit. Other runs use the commit being checked. To verify an existing review locally, load the keys for your base, then follow the relevant review guide. Replace `origin/main` with the target ref if necessary.
 
 ```sh

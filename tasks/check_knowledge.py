@@ -12,6 +12,9 @@ keeps two files beside the Lean source.
    while a declaration that other files can use appears in no approval.
    `--approve` signs the ones that are still missing and appends the record.
 
+Every public theorem must also pass Lean's transitive axiom check, including
+when only the proof body changed. Neither file attests to the proof body.
+
 A missing approval is nothing that the author of a pull request can supply.  With
 `--awaiting FILE` the check therefore passes while approvals are all that is
 missing and records them in FILE, see tasks/awaiting.py.  A stale snapshot is the
@@ -33,12 +36,31 @@ KNOWLEDGE = ROOT / "Lean4QIntegrability" / "Knowledge"
 SNAPSHOT = KNOWLEDGE / "interface.json"
 APPROVALS = KNOWLEDGE / "approvals.json"
 ROLE = "knowledge-human"
+# The same allowlist as verifier/Compare.lean.
+ALLOWED_AXIOMS = {"propext", "Quot.sound", "Classical.choice"}
 # The signed Lean reviews bind signatures.py, so this role is registered from here.
 signatures.ROLES.setdefault(ROLE, ("KNOWLEDGE_HUMAN_PUBLIC_KEY", ROLE))
 
 
 def current_interface():
-    (rows,) = lean(f"#core_interface {PREFIX}Knowledge")
+    rows, report = lean(f"#core_interface {PREFIX}Knowledge", f"#core_axioms {PREFIX}Knowledge")
+    modules = {
+        ".".join(path.relative_to(ROOT).with_suffix("").parts)
+        for path in KNOWLEDGE.rglob("*.lean")
+    }
+    if mismatch := modules ^ set(report["modules"]):
+        raise ValueError("Knowledge source and import lists differ: " + ", ".join(sorted(mismatch)))
+    axioms = report["axioms"]
+    public = {row["name"] for row in rows if row["kind"] == "theorem" and not row["private"]}
+    if unchecked := public - axioms.keys():
+        raise ValueError("Missing axiom checks: " + ", ".join(sorted(unchecked)))
+    forbidden = [
+        f"{name} depends on {', '.join(sorted(extra))}"
+        for name, used in sorted(axioms.items())
+        if (extra := set(used) - ALLOWED_AXIOMS)
+    ]
+    if forbidden:
+        raise ValueError("Unapproved axioms in Knowledge:\n" + "\n".join(forbidden))
     # Lean compiles a `match` into helpers named after the enclosing declaration.
     return snapshot(row for row in rows if ".match_" not in row["name"])
 

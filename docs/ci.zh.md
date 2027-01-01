@@ -32,6 +32,8 @@
 
 [签名表](pull_requests.zh.md#需要签名的检查)列出了各复核流程的链接。检查 PR 时，各任务用 `--awaiting` 报告尚未签发、已签回执过期和等待签批的事项。清单非空时，单项检查可以通过，合并状态仍为等待。其他错误会导致检查失败。在 PR 以外的运行中，缺少签名也会导致检查失败。详见[输出格式](../tasks/awaiting.py)。
 
+[`knowledge` 检查](../tasks/check_knowledge.py)还会核对 `Knowledge/` 中每个公开定理传递依赖的公理，包括尚无调用者或只改了证明体的定理。若有模块未检查或依赖了 `propext`、`Quot.sound`、`Classical.choice` 以外的公理，即使已获签批也会失败。
+
 PR 检查从目标提交读取[可信公钥](../tasks/trusted_keys.toml)，其他运行从被检查的提交读取。在本地核对已有复核时，先载入基线信任的公钥，再按对应的复核指南操作。按需将 `origin/main` 换成目标分支。
 
 ```sh

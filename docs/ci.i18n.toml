@@ -11,8 +11,8 @@ en = "941ded1e41a03c7e0dcc074e007d9109e396c0dd25423487d03a7dda58475c32"
 zh = "64f62b409fb495e20ebca0fa148b5b9c89e3bdfc526cd0b1f0c16669b7ea7a57"
 
 ["/continuous-integration/signed-checks"]
-en = "9ea3f7fb924f27afaceecfcdc733a487fed4acc763e31613be7f6e41f0141df6"
-zh = "80153e19bb4ec8b6c2c022a9776f610138d20d89497548fde93549fbd5d4d22f"
+en = "68bbf0a5426e223d910b9cdcdfe7f3a21422b9f849cf376db4c9646484ca3e62"
+zh = "031c235528af7f1be6ab07af33fe7bc43bc72a7bddb158ecab8565aab486afe9"
 
 ["/continuous-integration/lean-review-on-pull-requests"]
 en = "8e9da6a97acca6e0a7aeec9a35f5f3892b462bd890f6710fe4409e7653d77720"
