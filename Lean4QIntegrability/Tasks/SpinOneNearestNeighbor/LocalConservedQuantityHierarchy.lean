@@ -68,6 +68,9 @@ nonrec abbrev classicalDiagonal : Prop :=
 nonrec abbrev classicalIsing : Prop :=
   Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.classicalIsing
 
+nonrec abbrev freeMotzkin : Prop :=
+  Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.freeMotzkin
+
 nonrec abbrev freeSpins : Prop :=
   Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.freeSpins
 
@@ -80,11 +83,32 @@ nonrec abbrev heisenberg : Prop :=
 nonrec abbrev heisenbergD : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.heisenbergD
 
+nonrec abbrev hyc1 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.hyc1
+
+nonrec abbrev hyc2 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.hyc2
+
+nonrec abbrev hyc3 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.hyc3
+
+nonrec abbrev hyc4 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.hyc4
+
+nonrec abbrev hyc5 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.hyc5
+
+nonrec abbrev hyc6 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.hyc6
+
 nonrec abbrev minimalMotzkinI : Prop :=
   Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.minimalMotzkinI
 
 nonrec abbrev minimalMotzkinII : Prop :=
   Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.minimalMotzkinII
+
+nonrec abbrev perkSchultz : Prop :=
+  Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.perkSchultz
 
 nonrec abbrev pureBiquadratic : Prop :=
   Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.pureBiquadratic
@@ -122,8 +146,20 @@ nonrec abbrev tb : Prop :=
 nonrec abbrev tbDNonzero : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.tbDNonzero
 
+nonrec abbrev tlQ : Prop :=
+  Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.tlQ
+
+nonrec abbrev uls : Prop :=
+  Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.uls
+
 nonrec abbrev wkl : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.wkl
+
+nonrec abbrev xxc : Prop :=
+  Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.xxc
+
+nonrec abbrev zf : Prop :=
+  Claim SpinOneNearestNeighbor.periodic LocalConservedQuantityHierarchy.periodic SpinOneNearestNeighbor.zf
 
 end periodic
 

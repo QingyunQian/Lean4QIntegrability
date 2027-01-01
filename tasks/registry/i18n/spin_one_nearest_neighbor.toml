@@ -310,6 +310,46 @@ zh = "1229ff23b7e4583e2ee37c00ef7f213506f6fc7bc306278e8a8b2209bcb9c1ed"
 en = "d6b01d978ec89848f1979d9b2c89423d2ab3ba62c7a4e21fcf0ba354f26bdfff"
 zh = "4cc3b403a7f595800eb8c21a6406571a482c22dc3722ca6eac7da9edf6d84f9f"
 
+["SpinOneNearestNeighbor/periodic/hyc1/LocalConservedQuantityHierarchy/summary"]
+en = "f77dc79d99f680ae8b10df085ae147235b940564c4906097e4db5722b14d9867"
+zh = "2ad5d8e000f6c038eb0cc49c438be375682357a695080d656219a83ff3082f09"
+
+["SpinOneNearestNeighbor/periodic/hyc2/LocalConservedQuantityHierarchy/summary"]
+en = "af065b8fef5126e6f443a8ba05e2796d9557be07b0504651a342bf4dd7436580"
+zh = "0e09cdedce1033e6abf7b3d2cbfff69c28747a6ab95e06b6cc68ed58d71233c2"
+
+["SpinOneNearestNeighbor/periodic/tlQ/LocalConservedQuantityHierarchy/summary"]
+en = "271207e2aa3a400fab827e7c662c447894627435006ceff130b866f1eec7714f"
+zh = "dc14e5260ee00281ff0115bee8185de23df821d72bda40d05b1c467a2adafcfd"
+
+["SpinOneNearestNeighbor/periodic/perkSchultz/LocalConservedQuantityHierarchy/summary"]
+en = "84d734311861ab4cc6fa3a34495d839a8358706cc3f00e870fa534ee226008de"
+zh = "55d70ff3c532ae6c2b6bd154f34b5ecc282fadb76363bf4c062173ad5d1844ff"
+
+["SpinOneNearestNeighbor/periodic/hyc3/LocalConservedQuantityHierarchy/summary"]
+en = "8fc124f47bcc5904dcf0003dc03a343deb7c93f7d15ab69fe5bcc87b2bdd713a"
+zh = "ba433806a3a215f4a08e3b3f44bef67b3e0073b1f982204cb83786b0f1d98ea0"
+
+["SpinOneNearestNeighbor/periodic/hyc4/LocalConservedQuantityHierarchy/summary"]
+en = "6e6c2546886136648cd3f19a326f91abb237b4f5f0b2f8046967bc66c99de5a2"
+zh = "36d537f6d4b2553c902cac19cf7ac281ab2b5656aeb7fc7a085b9b28f01ca2c4"
+
+["SpinOneNearestNeighbor/periodic/hyc5/LocalConservedQuantityHierarchy/summary"]
+en = "c72dad3a356b48094d23ac83f1c96b111386bcbbc4928ea59cc717c856109508"
+zh = "49d48fc89b2c64ebfd6425c489267713488e25814a9d99b04f60ca45a8574210"
+
+["SpinOneNearestNeighbor/periodic/hyc6/LocalConservedQuantityHierarchy/summary"]
+en = "faae6b1d61865355f0e8436169cacf798f189b46e97b4c7041347a248cd1ddf1"
+zh = "54922c82223fac40ad1a389f4eb6ecc6fc01b2a05868660f69f27023115fdd93"
+
+["SpinOneNearestNeighbor/periodic/zf/LocalConservedQuantityHierarchy/summary"]
+en = "54bdbfd3c54e4f89d2a2ca0839b897e8350b7560157c58a6453f3d1017afd6c9"
+zh = "0a2c39f2dfc8437efcb56b351e4a87d9d8f3c2d81f4a5f2f110568b6d0132c1c"
+
+["SpinOneNearestNeighbor/periodic/xxc/LocalConservedQuantityHierarchy/summary"]
+en = "b618ceec14aa5b150559d6b640dbbdf9b1d4d74b5ff6d6b2cc607d96b7a92511"
+zh = "c21770f3fe23a4893f7f6a638dcc370bb1dd55c36d13c0abbb4aca09e2726410"
+
 ["SpinOneNearestNeighbor/periodic/tb/LocalConservedQuantityHierarchy/summary"]
 en = "f2c735f2146391617a16677b6f63480a01ebd9b06a1328a73e2c06fdc4763e23"
 zh = "8372284df9f56dddd899d298962e2eeee33c6d0f010ffc1856458161a3992030"

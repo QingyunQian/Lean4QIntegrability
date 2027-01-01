@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_LocalConservedQuantityHierarchy_periodic_xxc",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "34c126f779c4ce28e03894a26fc3c9385708cc06dda2b3c2b5eb32cdfa4a2316",
+  "proof_sha256": "d7c37c2dbf94906fcbd615198f6482b0d2634f743c59c9ebbd1ce4ce75fd45b4",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 386.95,
+  "boundary": "periodic",
+  "condition": "xxc",
+  "criterion": "LocalConservedQuantityHierarchy",
+  "expectation": "holds",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.periodic.xxc",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.VertexHierarchy",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.periodicXXC",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

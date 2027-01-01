@@ -1,0 +1,37 @@
+{
+  "target": "SpinOneNearestNeighbor_LocalConservedQuantityHierarchy_periodic_uls",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "b613575197851b5e7c6ace184dfbde400fc150a01185315f477620baec42a9eb",
+  "proof_sha256": "885d73a2cf9bb0efa332ebeb0ff1bfea03abcfe78a9beb360663c47eb91650ac",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 183.08,
+  "boundary": "periodic",
+  "condition": "uls",
+  "criterion": "LocalConservedQuantityHierarchy",
+  "expectation": "holds",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.periodic.uls",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.QuadraticHierarchy",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations"
+  ],
+  "proof": "Claim.specialize (Lean4QIntegrability.Results.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.periodicPerkSchultz) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicUlsToPerkSchultz)",
+  "derived": {
+    "from": "SpinOneNearestNeighbor_LocalConservedQuantityHierarchy_periodic_perkSchultz",
+    "relation": "SpinOneNearestNeighbor_periodic_uls_specializes_SpinOneNearestNeighbor_perkSchultz"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

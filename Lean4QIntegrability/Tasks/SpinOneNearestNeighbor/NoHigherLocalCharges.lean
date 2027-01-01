@@ -110,6 +110,9 @@ nonrec abbrev minimalMotzkinI : Prop :=
 nonrec abbrev minimalMotzkinII : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.minimalMotzkinII
 
+nonrec abbrev perkSchultz : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.perkSchultz
+
 nonrec abbrev pureBiquadratic : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic NoHigherLocalCharges.periodic SpinOneNearestNeighbor.pureBiquadratic
 

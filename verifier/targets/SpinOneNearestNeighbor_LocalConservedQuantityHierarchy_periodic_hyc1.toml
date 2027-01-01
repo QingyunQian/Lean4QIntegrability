@@ -1,0 +1,2 @@
+proof_module = "Lean4QIntegrability.Results.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.QuadraticHierarchy"
+proof = "Lean4QIntegrability.Results.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.periodicHYC1"
