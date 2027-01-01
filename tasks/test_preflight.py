@@ -106,15 +106,17 @@ class PreflightTests(unittest.TestCase):
         self.issues.return_value = [
             ("T", "missing", "missing receipt"),
             ("U", "orphan", "orphan"),
+            ("G", "different_proof", "G -> L: different proof of L"),
         ]
         code, data = self.run_cli()
         self.assertEqual((code, data["status"]), (1, "needs_changes"))
-        missing, orphan = data["checks"]["receipt-metadata"]["issues"]
+        missing, orphan, different = data["checks"]["receipt-metadata"]["issues"]
         self.assertEqual(
             missing["command"],
             "python3 verifier/check.py T --self-test --receipt catalog/results/T.json",
         )
         self.assertNotIn("command", orphan)
+        self.assertNotIn("command", different)
         self.assertTrue(data["waiting_on_review"])
 
     def test_invalid_registration_cannot_produce_a_pass_or_pollute_json(self):

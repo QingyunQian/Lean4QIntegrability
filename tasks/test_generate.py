@@ -26,6 +26,7 @@ from catalog_paths import (
     size_sets,
 )
 from check_core import receipt_context
+from proof_evidence import Evidence, fold
 from proof_graph import Candidate, select
 from relations import specialization_proposition, transfer
 
@@ -72,6 +73,8 @@ PHYSICAL = 'system = "PhysicalChainFamily"\n'
 class SizeSetTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(TemporaryDirectory()))
+        (self.root / "lean-toolchain").write_text("test")
+        (self.root / "lake-manifest.json").write_text("{}")
         for folder in ("catalog/models", "catalog/criteria", "tasks/registry"):
             (self.root / folder).mkdir(parents=True)
         (self.root / "catalog/models/demo.toml").write_text(MODEL)
@@ -350,6 +353,22 @@ class ProofGraphTests(unittest.TestCase):
         self.assertEqual([part.term for part in proof.parts], [f"@{name}" for name in names])
         step = relation_baseline.proof_steps(proof)["B"]
         self.assertEqual(step["dependencies"], list(names))
+        ordered = fold("B", proof, lambda name, _, children: children or name)
+        self.assertEqual(ordered, list(names))
+        with self.assertRaises(ValueError):
+            fold("B", replace(proof, parts=proof.parts[:-1]), lambda *args: None)
+        root = Path(self.enterContext(TemporaryDirectory()))
+        (root / "lean-toolchain").write_text("test")
+        (root / "lake-manifest.json").write_text("{}")
+        index = {name: {"statement": name, "module": "Tasks"} for name in (*names, "B")}
+        index["B"].update(proof="exclude", proof_modules=list(proof.modules),
+                          derived=generate.provenance(route))
+        search = generate.Search([], {route: None}, roots, {}, {})
+        with patch.object(generate, "proof_search", return_value=search):
+            evidence = Evidence(root, index=index, registrations=roots)
+        gaps = evidence.report("B")["upstream_gaps"]
+        self.assertEqual([(gap["target"], gap["reason"]) for gap in gaps],
+                         [(name, "missing") for name in names])
         self.assertEqual((step["rule"], step["direction"]), ("excludes", "reverse"))
         self.assertEqual(set(proof.modules), {"Lib.Rule", *(f"Lib.{name}" for name in names)})
         for name in names:
@@ -389,10 +408,11 @@ class ProofGraphTests(unittest.TestCase):
         for order in permutations([long, via, narrow, tie]):
             self.assertEqual(select(order, roots, expectations={})["goal"].route, tie)
 
-    def test_shared_steps_can_make_a_longer_subproof_the_best_joint_proof(self):
+    @staticmethod
+    def joint_routes():
         # Left alone is cheaper via X. Together with Right it can reuse both
         # S and T. A search that keeps only the cheapest proof of Left misses this.
-        paths = [
+        return [
             Candidate("X", "holds", "step", ("base",)),
             Candidate("S", "holds", "step", ("base",)),
             Candidate("T", "holds", "step", ("S",)),
@@ -401,6 +421,9 @@ class ProofGraphTests(unittest.TestCase):
             Candidate("Right", "holds", "step", ("T",)),
             Candidate("Goal", "holds", "join", ("Right", "Left")),
         ]
+
+    def test_shared_steps_can_make_a_longer_subproof_the_best_joint_proof(self):
+        paths = self.joint_routes()
         for order in (paths, reversed(paths)):
             proofs = select(order, self.roots("base"), expectations={})
             self.assertEqual(proofs["Left"].route.premises, ("X",))
@@ -414,6 +437,81 @@ class ProofGraphTests(unittest.TestCase):
             self.assertEqual(steps["Right"]["dependencies"], ["T"])
             alone = relation_baseline.proof_steps(proofs["Left"])
             self.assertEqual(alone["Left"]["dependencies"], ["X"])
+
+    def test_a_shared_intermediate_uses_its_actual_proof_and_keeps_both_paths(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        (root / "lean-toolchain").write_text("test")
+        (root / "lake-manifest.json").write_text("{}")
+        results = root / "catalog/results"
+        results.mkdir(parents=True)
+        roots = self.roots("base")
+        routes = self.joint_routes()
+        search = generate.Search([], dict.fromkeys(routes), roots, {}, {})
+        self.enterContext(patch.object(generate, "proof_search", return_value=search))
+        index = {}
+        for name, proof in select(routes, roots, expectations={}).items():
+            entry = index[name] = {"statement": f"Tasks.{name}", "module": "Tasks"}
+            if proof.route:
+                entry.update(proof=f"via {proof.route.premises}", proof_modules=list(proof.modules),
+                             derived=generate.provenance(proof.route))
+            stored = {
+                **receipt_context(root), "target": name, "statement": entry["statement"],
+                **selected_proof(roots.get(name, {}), entry),
+                "challenge_sha256": "a" * 64, "proof_sha256": "b" * 64,
+                "checks": ["compareAt", "checkAxioms", "leanchecker --from-export"],
+            }
+            (results / f"{name}.json").write_text(json.dumps(stored))
+
+        def snapshot():
+            return Evidence(root, index=index, registrations=roots)
+
+        evidence = snapshot()
+        self.assertTrue(all(evidence.own(name).status == "matched" for name in index))
+        self.assertEqual(evidence.report("Left")["upstream_gaps"], [])
+        goal = evidence.report("Goal")
+        self.assertEqual(goal["record"], "matched")
+        other = {
+            "target": "Left", "reason": "different_proof", "fields": [],
+            "dependencies": ["T"], "paths": [["Goal", "Left"]],
+        }
+        self.assertEqual(goal["upstream_gaps"], [other])
+        with patch.object(check_core, "proof_targets", return_value=roots):
+            issues = list(check_core.receipt_issues(index, root=root))
+        self.assertEqual(len(issues), 1)
+        issue = issues[0]
+        self.assertEqual(issue[:2], ("Goal", "different_proof"))
+        self.assertIn("Goal -> Left", issue[2])
+        for order in (("Goal", "Left"), ("Left", "Goal")):
+            records = evidence.records_for(order, evidence.selected)
+            self.assertIsNone(records["Left"])
+        self.assertEqual(evidence.users["X"], {"direct": ["Left"], "indirect": []})
+        self.assertEqual(evidence.users["T"], {"direct": ["Right"], "indirect": ["Goal"]})
+        self.assertEqual(evidence.users["S"], {"direct": ["T"], "indirect": ["Goal", "Right"]})
+        (results / "X.json").unlink()
+        self.assertEqual(snapshot().report("Goal"), goal)
+        (results / "S.json").unlink()
+        shared = {
+            "target": "S", "reason": "missing", "fields": [],
+            "paths": [["Goal", "Right", "T", "S"], ["Goal", "Left", "T", "S"]],
+        }
+        self.assertEqual(snapshot().report("Goal")["upstream_gaps"], [shared, other])
+        self.assertEqual(evidence.report("Goal"), goal)  # The first snapshot is unchanged.
+
+    def test_fold_rebuilds_every_selected_term_and_its_ordered_edges(self):
+        evidence = Evidence(generate.ROOT)
+
+        def render(name, proof, parts):
+            if proof.term is not None:
+                return proof.term
+            return transfer(evidence.search.routes[proof.route], parts)
+
+        for name, proof in evidence.selected.items():
+            with self.subTest(target=name):
+                term = fold(name, proof, render)
+                self.assertEqual(term, evidence.choices[name]["proof"])
+                edges = {s.target: list(s.dependencies) for s in proof.steps}
+                actual = {k: row["dependencies"] for k, row in evidence.trace(name).steps.items()}
+                self.assertEqual(actual, edges)
 
     def test_a_multi_premise_cycle_must_have_an_independent_exit(self):
         roots = self.roots("R")
@@ -453,6 +551,8 @@ class ScopeTrialTests(unittest.TestCase):
 
     def setUp(self):
         self.root = Path(self.enterContext(TemporaryDirectory()))
+        (self.root / "lean-toolchain").write_text("test")
+        (self.root / "lake-manifest.json").write_text("{}")
         for folder in ("catalog/models", "catalog/criteria", "catalog/knowledge",
                        "catalog/results", "tasks/registry", TARGETS):
             (self.root / folder).mkdir(parents=True)
@@ -492,8 +592,6 @@ class ScopeTrialTests(unittest.TestCase):
 
     def record(self, *names):
         """Verifier-shaped fixture data, confined to the temporary catalog."""
-        (self.root / "lean-toolchain").write_text("test")
-        (self.root / "lake-manifest.json").write_text("{}")
         index = generate.targets(self.root)
         proofs = generate.proofs(self.root)
         for name in names:
@@ -1230,16 +1328,7 @@ class ScopeTrialTests(unittest.TestCase):
 
     def metadata_problems(self):
         """What tasks/check_core.py finds in the receipts of the temporary catalog."""
-        with (
-            patch.object(check_core, "ROOT", self.root),
-            patch.object(
-                check_core, "proof_targets", return_value=generate.proofs(self.root)
-            ),
-            patch.object(
-                check_core, "generated_targets", return_value=generate.targets(self.root)
-            ),
-        ):
-            return list(check_core.receipt_metadata_problems())
+        return list(check_core.receipt_metadata_problems(root=self.root))
 
     def test_a_receipt_holds_the_scope_of_its_own_boundary_alone(self):
         target, table = "AB_periodic", self.root / "catalog/knowledge/AB.toml"
@@ -1252,7 +1341,7 @@ class ScopeTrialTests(unittest.TestCase):
 
         def accepted():
             # The receipt check and the diagnostic read one comparison.
-            ok = explain.Survey(self.root)._receipt(target) is not None
+            ok = explain.Survey(self.root).evidence.receipt(target) is not None
             self.assertEqual(ok, self.metadata_problems() == [])
             return ok
 
@@ -1439,6 +1528,8 @@ class ScopeTrialTests(unittest.TestCase):
 class RegistrationTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(TemporaryDirectory()))
+        (self.root / "lean-toolchain").write_text("test")
+        (self.root / "lake-manifest.json").write_text("{}")
         for folder in ("catalog/models", "catalog/criteria", "tasks/registry", TARGETS):
             (self.root / folder).mkdir(parents=True)
         (self.root / "catalog/models/demo.toml").write_text(MODEL)

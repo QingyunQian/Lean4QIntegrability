@@ -137,6 +137,10 @@ python3 tasks/generate.py --list
 
 Read `current_proof` for the term and imports. Follow all inputs in `derived.dependencies` in order, including repeated premises, or `derived.from` and `derived.relation` for a two-input proof. Look up each hand-written premise in `verifier/targets/` and check its `proof` and `proof_module`. Compare the candidate's direction, domain, hypotheses and applicability with the chosen term. In this example `NoHigherLocalCharges` holds, the exclusion runs in reverse, and `same_scope` supplies applicability of `LocalConservedQuantityHierarchy`. Both claims use `XXZ.staggeredFieldSizes` (even lengths). The registered result remains `fails`.
 
+In the JSON output of `tasks/explain.py`, `steps` lists the ordered inputs at every level of the chosen proof. The status query and the explanation both show `evidence.record` for the target's own verification record. A value of `matched` means the metadata agrees. Check `evidence.upstream_gaps` separately. Each gap gives the premise, the reason and every path to it. If the proof uses a different subproof from the one selected for that premise alone, the gap reads `different_proof`. A target with its own matching record stays at `proved` while a premise lacks evidence. Resolve the gap at that premise. Only verifier replay checks the export digests.
+
+To trace the impact of a missing record, query its target. Under `users`, `direct` lists targets that use it as an immediate premise and `indirect` lists those that use it only at greater depth. These lists follow selected compositions. CI also considers module imports and changed files when choosing proofs to replay.
+
 ### Restore a batch
 
 Use a clean, separate checkout of the revision to test. Keep reports outside the repository. Find the commit before the migration in the history of the hand-written entry. In this example the two files held only the migrated proofs. For a shared file, restore just the relevant declarations and imports, preserving later work. Keep the scientific registry, witnesses and any public names that downstream proofs use.

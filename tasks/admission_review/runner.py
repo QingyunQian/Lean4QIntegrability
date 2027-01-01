@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 
 from model_review.evaluate import require, words
 from model_review.packet import digest
+from proof_evidence import CONTEXT_FILES
 
 from . import project, report
 
@@ -112,7 +113,7 @@ def snapshot(root, target):
         rows = project.inventory(inputs)
         # Only publish a projection of the verification state in the study folder.
         for path in inputs.iterdir():
-            if path.name == "verifier":
+            if path.name in ("verifier", *CONTEXT_FILES):
                 continue
             if path.is_dir():
                 shutil.copytree(
@@ -140,7 +141,7 @@ def _copy_inputs(root, target):
         "Lean4QIntegrability/Knowledge",
     )
     interface = "Lean4QIntegrability/Knowledge/interface.json"
-    paths = ["README*.md", "CONTRIBUTING*.md", "catalog/*.md", *folders]
+    paths = ["README*.md", "CONTRIBUTING*.md", "catalog/*.md", *CONTEXT_FILES, *folders]
     listing = subprocess.check_output(
         [
             "git",
@@ -161,7 +162,7 @@ def _copy_inputs(root, target):
         if rel.startswith("catalog/results/") or rel == interface:
             if path.suffix != ".json":
                 continue
-        elif path.suffix not in (".md", ".lean", ".bib", ".toml"):
+        elif rel not in CONTEXT_FILES and path.suffix not in (".md", ".lean", ".bib", ".toml"):
             continue
         if path.parent not in (Path("."), Path("catalog")) and not rel.startswith(
             tuple(f + "/" for f in folders)

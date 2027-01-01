@@ -88,7 +88,7 @@ def generated_page_errors(changes):
 def receipts():
     for target, kind, message in check_core.receipt_issues():
         issue = {"target": target, "kind": kind, "message": message}
-        if kind not in ("orphan", "registration"):
+        if kind not in ("orphan", "registration", "different_proof"):
             issue["command"] = check_core.receipt_command(target)
         yield issue
 

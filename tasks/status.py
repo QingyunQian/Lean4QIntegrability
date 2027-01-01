@@ -60,8 +60,6 @@ from catalog_paths import (
     OVERVIEWS,
     declarations,
     mappings,
-    proof_targets,
-    selected_proof,
     size_sets,
     specs,
 )
@@ -184,8 +182,8 @@ def read(path):
         return tomllib.load(stream)
 
 
-def rel(path):
-    return path.relative_to(ROOT).as_posix()
+def rel(path, root=None):
+    return path.relative_to(ROOT if root is None else root).as_posix()
 
 
 def lean_path(module):
@@ -199,7 +197,7 @@ def declares(source, name):
     return bool(re.search(DECLARES.format(spelling), source, re.MULTILINE))
 
 
-def model_layout(key, data, where):
+def model_layout(root, key, data, where):
     """Yield where the Lean files of a model depart from the two-file layout.
 
     `Basic.lean` holds the parameter type, the Hamiltonian and the declaration
@@ -215,33 +213,33 @@ def model_layout(key, data, where):
             "模型的定义写在该目录的 `Basic.lean`，参数域的谓词写在 `Conditions.lean`。"
         )
         return
-    files = [ROOT / lean_path(module) for module in (basic, conditions)]
+    files = [root / lean_path(module) for module in (basic, conditions)]
     if not files[1].exists():
         # Reported with the other missing modules.
         return
     if not files[0].exists():
         yield (
-            f"缺少 `{rel(files[0])}`。"
+            f"缺少 `{rel(files[0], root)}`。"
             "参数类型、哈密顿量和各边界的 `Model` 声明写在这个文件里。"
         )
         return
     texts = [path.read_text() for path in files]
     if not re.search(IMPORTS.format(re.escape(basic)), texts[1], re.MULTILINE):
-        yield f"`{rel(files[1])}` 须导入 `{basic}`。"
+        yield f"`{rel(files[1], root)}` 须导入 `{basic}`。"
     for boundary, declaration in declarations(data, where).items():
         if not declares(texts[0], declaration):
             yield (
-                f"边界 `{boundary}` 的声明 `{declaration}` 须定义在 `{rel(files[0])}`。"
+                f"边界 `{boundary}` 的声明 `{declaration}` 须定义在 `{rel(files[0], root)}`。"
             )
     for condition, predicate in data.get("conditions", {}).items():
         if not declares(texts[1], predicate):
             yield (
-                f"参数域 `{condition}` 的谓词 `{predicate}` 须定义在 `{rel(files[1])}`。"
+                f"参数域 `{condition}` 的谓词 `{predicate}` 须定义在 `{rel(files[1], root)}`。"
             )
     for condition, sizes in size_sets(data, where).items():
         if not declares(texts[1], sizes):
             yield (
-                f"参数域 `{condition}` 的尺寸集合 `{sizes}` 须定义在 `{rel(files[1])}`。"
+                f"参数域 `{condition}` 的尺寸集合 `{sizes}` 须定义在 `{rel(files[1], root)}`。"
             )
 
 
@@ -347,11 +345,11 @@ def quotes(kind, lines, chinese):
     }
 
 
-def catalog(kind, problems, language="zh"):
+def catalog(root, kind, problems, language):
     """Merge Markdown specs and TOML mappings of one catalog directory by ID."""
     t = wording(language)
     entries = {}
-    folder = ROOT / "catalog" / kind
+    folder = root / "catalog" / kind
     for path in specs(folder):
         lines = list(visible_lines(path.read_text()))
         text = "\n".join(lines)
@@ -359,14 +357,14 @@ def catalog(kind, problems, language="zh"):
             labels = LABEL.findall(text)
             if len(labels) != 1 or labels[0] not in LABEL_ZH:
                 raise ValueError(
-                    f"{rel(path)} 须有且仅有一行「Stable ID: `…`. Label: ….」，标签取值为{'、'.join(LABEL_ZH)}之一。"
+                    f"{rel(path, root)} 须有且仅有一行「Stable ID: `…`. Label: ….」，标签取值为{'、'.join(LABEL_ZH)}之一。"
                 )
         found = SPEC_ID.search(text)
         if not found:
             problems.append(
                 t(
-                    f"`{rel(path)}` lacks a stable ID.",
-                    f"`{rel(path)}` 缺少「Stable ID: `...`」一行。",
+                    f"`{rel(path, root)}` lacks a stable ID.",
+                    f"`{rel(path, root)}` 缺少「Stable ID: `...`」一行。",
                 )
             )
             continue
@@ -374,8 +372,8 @@ def catalog(kind, problems, language="zh"):
         if key in entries:
             problems.append(
                 t(
-                    f"Duplicate ID `{key}` in `{rel(path)}`.",
-                    f"`{rel(path)}` 与另一份文档重复使用 ID `{key}`。",
+                    f"Duplicate ID `{key}` in `{rel(path, root)}`.",
+                    f"`{rel(path, root)}` 与另一份文档重复使用 ID `{key}`。",
                 )
             )
             continue
@@ -391,7 +389,7 @@ def catalog(kind, problems, language="zh"):
         entries[key] = {
             "id": key,
             "title": title.group(1) if title else key,
-            "spec": rel(display_path),
+            "spec": rel(display_path, root),
             "missing": [
                 t(section, SECTION_ZH.get(section, section))
                 for section in REQUIRED[kind]
@@ -434,33 +432,33 @@ def catalog(kind, problems, language="zh"):
         )
         if entry["spec"] is None:
             if kind == "criteria":
-                raise ValueError(f"{rel(path)} 缺少同 ID 且已填写标签的判据文档。")
+                raise ValueError(f"{rel(path, root)} 缺少同 ID 且已填写标签的判据文档。")
             problems.append(
                 t(
-                    f"`{rel(path)}` has no matching specification.",
-                    f"`{rel(path)}` 没有同 ID 的 Markdown 文档。",
+                    f"`{rel(path, root)}` has no matching specification.",
+                    f"`{rel(path, root)}` 没有同 ID 的 Markdown 文档。",
                 )
             )
-        source = ROOT / lean_path(data["module"])
+        source = root / lean_path(data["module"])
         if not source.exists():
             problems.append(
                 t(
-                    f"Missing module `{data['module']}` in `{rel(path)}`.",
-                    f"`{rel(path)}` 指向不存在的模块 `{data['module']}`。",
+                    f"Missing module `{data['module']}` in `{rel(path, root)}`.",
+                    f"`{rel(path, root)}` 指向不存在的模块 `{data['module']}`。",
                 )
             )
         if kind == "models":
-            departures = list(model_layout(key, data, f"`{rel(path)}`"))
+            departures = list(model_layout(root, key, data, f"`{rel(path, root)}`"))
             if departures:
                 raise ValueError("\n".join(departures))
             # The boundary declarations that the pages link live beside the predicates.
             source = source.with_name("Basic.lean")
         entry |= {
-            "mapping": rel(path),
+            "mapping": rel(path, root),
             "module": data["module"],
-            "lean": rel(source),
+            "lean": rel(source, root),
             # The Lean declaration of each boundary formalized so far.
-            "declarations": declarations(data, f"`{rel(path)}`"),
+            "declarations": declarations(data, f"`{rel(path, root)}`"),
             "conditions": sorted(data.get("conditions", {})),
         }
     for entry in entries.values():
@@ -482,46 +480,14 @@ def catalog(kind, problems, language="zh"):
     return entries
 
 
-def receipt(
-    target, proof, *, proof_module=None, derived=None, statement=None, expectation=None, boundary=None
-):
-    path = ROOT / "catalog" / "results" / f"{target}.json"
-    try:
-        data = json.loads(path.read_text())
-    except (OSError, ValueError):
-        return None
-    if not isinstance(data, dict):
-        return None
-    if data.get("target") != target or data.get("status") != "verified":
-        return None
-    # A receipt counts for the proof it names.  One that names no proof, or that
-    # belongs to a proposition without a proof, shows nothing as verified.
-    if proof is None or data.get("proof") != proof:
-        return None
-    if proof_module is not None and data.get("proof_module") != proof_module:
-        return None
-    if data.get("derived") != derived:
-        return None
-    # Receipts from before failure targets existed describe a holds claim.
-    # The proposition of a relation carries no expectation.
-    if statement is not None and (
-        data.get("statement") != statement
-        or (
-            expectation is not None
-            and data.get("expectation", "holds") != expectation
-        )
-        or data.get("boundary", boundary) != boundary
-    ):
-        return None
-    return rel(path)
-
-
 def stage_of(row):
     """Where a stated proposition stands, from its proof and its receipt."""
-    return "verified" if row["receipt"] else "proved" if row["proof"] else "stated"
+    if row["receipt"] and not row["evidence"]["upstream_gaps"]:
+        return "verified"
+    return "proved" if row["proof"] else "stated"
 
 
-def relation_state(t, proof_of):
+def relation_state(relations, t, proof_of):
     """Every registered relation with its proposition, what it waits for and its progress."""
     missing = {
         "model": lambda owner, name: t(
@@ -553,7 +519,7 @@ def relation_state(t, proof_of):
         ),
     }
     rows = []
-    for row in generate.relations(ROOT)[2]:
+    for row in relations:
         owner = t("model", "模型") if row["kind"] == "specialization" else t("criterion", "判据")
         missing["boundary"] = lambda name, boundary, owner=owner: t(
             f"formalize boundary `{boundary}` of {owner} `{name}`",
@@ -564,7 +530,7 @@ def relation_state(t, proof_of):
         statement = row.get("statement")
         row["statement_file"] = lean_path(row["module"]) if statement else None
         row |= (
-            proof_of(row["target"], statement=statement, boundary=row["boundary"])
+            proof_of(row["target"])
             if statement
             else {"proof": None, "proof_file": None, "receipt": None}
         )
@@ -573,7 +539,7 @@ def relation_state(t, proof_of):
     return rows
 
 
-def derived_state(t, tasks, models, criteria, proof_of, index):
+def derived_state(root, t, tasks, models, criteria, proof_of, index):
     """What the registered relations carry from the final expected results, one row per conclusion."""
     names = {task.key: task.target for task in tasks if task.valid}
 
@@ -582,7 +548,7 @@ def derived_state(t, tasks, models, criteria, proof_of, index):
         return names.get(key) or default_target(model, criterion, boundary, condition)
 
     rows = {}
-    for item in generate.derivations(ROOT):
+    for item in generate.derivations(root):
         model, criterion, condition, boundary = item["key"]
         row = rows.setdefault(
             (item["key"], item["expectation"]),
@@ -657,22 +623,13 @@ def derived_state(t, tasks, models, criteria, proof_of, index):
         if stated:
             row["statement"] = stated["statement"]
             row["statement_file"] = lean_path(stated["module"])
-            row |= proof_of(
-                row["target"],
-                statement=stated["statement"],
-                expectation=row["expectation"],
-                boundary=row["boundary"],
-            )
+            row |= proof_of(row["target"])
         row["stage"] = "waiting" if not stated else stage_of(row)
     return list(rows.values())
 
 
-def path_rows(t, index):
+def path_rows(t, survey):
     """One diagnostic per proof route, independent of registration and progress."""
-    # Reviewers import catalog parsers from this module. Keep the proof receipt
-    # tools (explain and check_core) local to the status page that needs them.
-    from explain import Survey
-
     labels = {
         "pending": t("Pending", "待核对"),
         "ready": t("Proof terms available", "证明项齐全"),
@@ -691,7 +648,6 @@ def path_rows(t, index):
         key = next(k for k in needs if k in gap)
         return f"{needs[key]} (`{gap[key]}`)"
 
-    survey = Survey(ROOT, index=index)
     for target in sorted(survey.choices):
         report = survey.explain(target)
         for path in report["candidates"]:
@@ -742,9 +698,9 @@ def path_rows(t, index):
             }
 
 
-def shared_boundaries():
+def shared_boundaries(root):
     """The boundary IDs of the shared catalogue.  Any other boundary belongs to one model."""
-    path = ROOT / "catalog" / "boundaries.md"
+    path = root / "catalog" / "boundaries.md"
     if not path.is_file():
         return set()
     lines = list(visible_lines(path.read_text()))
@@ -755,7 +711,7 @@ def shared_boundaries():
     }
 
 
-def specialization_problems(entry, models, shared):
+def specialization_problems(root, entry, models, shared):
     """Yield what a specialization refers to that the catalogue does not define."""
     boundary = entry["boundary"]
     general_model, general_condition = entry.general
@@ -785,22 +741,26 @@ def specialization_problems(entry, models, shared):
             f"跨模型的特化须使用公用边界目录中的边界 ID，`{boundary}` 是模型内定义的特殊边界。"
         )
     lean = entry.get("map_lean")
-    if lean and not (ROOT / lean_path(lean["module"])).exists():
+    if lean and not (root / lean_path(lean["module"])).exists():
         yield f"`map_lean` 指向不存在的模块 `{lean['module']}`。"
 
 
-def collect(language="zh"):
+def collect(language="zh", *, root=None):
+    # Reviewers import the catalog parsers without running proof queries.
+    from explain import Survey
+    from proof_evidence import Evidence
+
+    root = ROOT if root is None else root
     t = wording(language)
     problems = []
-    models = catalog("models", problems, language)
-    criteria = catalog("criteria", problems, language)
-    targets = proof_targets(ROOT)
+    models = catalog(root, "models", problems, language)
+    criteria = catalog(root, "criteria", problems, language)
 
     claims, proposed, pending_domains = [], {}, {}
     # The shape of each entry is checked where the registry is read.  Entries that
     # pass are compared with the catalogue below, and everything is reported at once.
-    registered, errors = load(ROOT / "tasks" / "registry")
-    library = references.load_from(ROOT)
+    registered, errors = load(root / "tasks" / "registry")
+    library = references.load_from(root)
     # How many expected results wait for a boundary of a formalized model or criterion.
     demand = Counter()
     for task in registered:
@@ -988,7 +948,7 @@ def collect(language="zh"):
             "reference_label": cited and references.label(cited, language == "zh"),
             "reference_url": cited and (task.get("url") or references.home(cited)),
             "locator": field_text(task, "locator", language),
-            "registry": rel(path),
+            "registry": rel(path, root),
             "blockers": blockers,
             "statement": None,
             "statement_file": None,
@@ -998,11 +958,11 @@ def collect(language="zh"):
         claims.append(claim)
     # A specialization refers to subdomains and a boundary that the model specs define.
     specializations = []
-    shared = shared_boundaries()
-    for entry in load_specializations(ROOT / "tasks" / "registry"):
+    shared = shared_boundaries(root)
+    for entry in load_specializations(root / "tasks" / "registry"):
         if not entry.valid:
             continue
-        found = list(specialization_problems(entry, models, shared))
+        found = list(specialization_problems(root, entry, models, shared))
         errors += [entry.problem(message) for message in found]
         general_model, general_condition = entry.general
         specializations.append(
@@ -1014,12 +974,12 @@ def collect(language="zh"):
                 "general_condition": general_condition,
                 "map": entry.get("map"),
                 "map_lean": entry.get("map_lean"),
-                "registry": rel(entry.path),
+                "registry": rel(entry.path, root),
             }
         )
     if errors:
         errors.sort(key=lambda problem: (problem.path, problem.line))
-        raise RegistryError(errors, ROOT)
+        raise RegistryError(errors, root)
     # Every boundary that a formalized model or criterion lists, or that an expected
     # result asks of it, and that has no Lean declaration yet.
     pending_boundaries = []
@@ -1039,17 +999,18 @@ def collect(language="zh"):
                             "waiting": demand[group, entry["id"], boundary],
                         }
                     )
-    index = generate.targets(ROOT)
+    evidence = Evidence(root)
+    index = evidence.index
 
-    def proof_of(key, **claim_metadata):
-        choice = selected_proof(targets.get(key, {}), index.get(key, {}))
+    def proof_of(key):
+        choice = evidence.choices.get(key, {})
         proof, module = choice.get("proof"), choice.get("proof_module")
-        via = choice.get("derived")
+        steps = evidence.trace(key).steps
         return {
             "proof": proof.lstrip("@") if proof else None,
             "proof_file": lean_path(module) if isinstance(module, str) else None,
-            "receipt": receipt(key, **choice, **claim_metadata) if choice else None,
-            "dependencies": via.get("dependencies", [via["from"], via["relation"]]) if via else [],
+            "dependencies": steps[key]["dependencies"] if key in steps else [],
+            **evidence.summary(key),
         }
 
     for claim in claims:
@@ -1059,19 +1020,15 @@ def collect(language="zh"):
         # the same target name belongs to whatever proposition is stated there.
         claim.update(
             {"proof": None, "proof_file": None, "receipt": None, "dependencies": []}
-            if claim["draft"]
-            else proof_of(
-                claim["target"],
-                statement=claim["statement"],
-                expectation=claim["expectation"],
-                boundary=claim["boundary"],
-            )
+            if not claim["statement"]
+            else proof_of(claim["target"])
         )
         claim["stage"] = (
             "draft" if claim["draft"] else "waiting" if claim["blockers"] else stage_of(claim)
         )
-    relations = relation_state(t, proof_of)
-    derived = derived_state(t, registered, models, criteria, proof_of, index)
+    survey = Survey(root, evidence=evidence)
+    relations = relation_state(survey.rows, t, proof_of)
+    derived = derived_state(root, t, registered, models, criteria, proof_of, index)
     # A subdomain registered as the whole parameter space is a proposition of its own.
     wholes = []
     for target, entry in index.items():
@@ -1082,16 +1039,16 @@ def collect(language="zh"):
                 "condition": entry["condition"],
                 "statement": entry["statement"],
                 "statement_file": lean_path(entry["module"]),
-            } | proof_of(target, statement=entry["statement"])
+            } | proof_of(target)
             wholes.append(row | {"stage": stage_of(row)})
     generated_targets = {
         row["target"] for row in (*claims, *relations, *derived, *wholes) if row["target"]
     }
-    lemmas = [
-        {"target": key, "statement": target.get("statement")} | proof_of(key)
-        for key, target in targets.items()
-        if key not in generated_targets
-    ]
+    lemmas = []
+    for key, target in evidence.auxiliary.items():
+        if key not in generated_targets:
+            row = {"target": key, "statement": target["statement"]} | proof_of(key)
+            lemmas.append(row | {"stage": stage_of(row)})
     return {
         "models": list(models.values()),
         "criteria": list(criteria.values()),
@@ -1100,7 +1057,7 @@ def collect(language="zh"):
         "relations": relations,
         "wholes": wholes,
         "derived": derived,
-        "paths": list(path_rows(t, index)),
+        "paths": list(path_rows(t, survey)),
         "pending_domains": list(pending_domains.values()),
         "pending_boundaries": pending_boundaries,
         "lemmas": lemmas,
@@ -1198,7 +1155,11 @@ def render(state, language="zh"):
             "proved": (awaiting_receipt, c["proof_file"]),
             "stated": (awaiting_proof, c["statement_file"]),
         }[c["stage"]]
-        return f"{link(label, path)} `{c['target']}`"
+        progress = f"{link(label, path)} `{c['target']}`"
+        if missing := c.get("evidence", {}).get("upstream_gaps"):
+            names = sep.join(f"`{gap['target']}`" for gap in missing)
+            progress += t(f" (check premises {names})", f"（待核对前提 {names}）")
+        return progress
 
     def evidence_label(kind):
         return t(
@@ -1854,6 +1815,7 @@ def query(state, *, model=None, criterion=None, stage=None, boundary=None, condi
             "id", "title", "spec", "waiting", "target", "stage", "kind", "model", "condition",
             "general_model", "general_condition", "criterion", "criteria", "relation", "boundary",
             "expectation", "scientific_status", "registry", "document", "blockers", "gaps",
+            "statement", "proof", "receipt", "dependencies", "evidence", "users",
         )
         result = {k: row[k] for k in fields if k in row and row[k] not in (None, [], "")}
         if isinstance(row.get("domain"), dict):

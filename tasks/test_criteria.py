@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import check_core
 import check_i18n
 import check_relations
 import expected_results
@@ -16,7 +17,7 @@ import relation_baseline
 import results_site
 import scoped
 import status
-from catalog_paths import specs
+from catalog_paths import selected_proof, specs
 
 
 MODEL_MODULE = "Lean4QIntegrability.Models.M.Conditions"
@@ -44,45 +45,15 @@ def write_model(root, basic, conditions, imports=True):
             path.write_text(lead + "namespace Lean4QIntegrability.M\n" + text)
 
 
-class ReceiptTests(unittest.TestCase):
-    """A receipt shows a proposition as verified only for the proof registered for it."""
-
-    TARGET = "M_C_periodic_full"
-    CLAIM = {"statement": "Tasks.M.C.periodic.full", "expectation": "holds", "boundary": "periodic"}
-
-    def setUp(self):
-        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.enterContext(patch.object(status, "ROOT", self.root))
-        (self.root / "catalog/results").mkdir(parents=True)
-
-    def shown(self, registered, **fields):
-        """The receipt as the page shows it; a field given as None is left out of it."""
-        data = {"target": self.TARGET, "status": "verified", "proof": "@R.full"}
-        data |= self.CLAIM | fields
-        path = self.root / "catalog/results" / f"{self.TARGET}.json"
-        path.write_text(json.dumps({k: v for k, v in data.items() if v is not None}))
-        return status.receipt(self.TARGET, registered, **self.CLAIM)
-
-    def test_the_receipt_of_the_registered_proof_counts(self):
-        self.assertEqual(self.shown("@R.full"), f"catalog/results/{self.TARGET}.json")
-
-    def test_a_receipt_without_a_registered_proof_shows_nothing(self):
-        # Such a receipt once marked a proposition that nobody had proved as verified.
-        self.assertIsNone(self.shown(None, proof=None))
-        self.assertIsNone(self.shown(None))
-        self.assertIsNone(self.shown("@R.full", proof=None))
-
-    def test_a_receipt_of_another_proof_or_claim_shows_nothing(self):
-        self.assertIsNone(self.shown("@R.other"))
-        self.assertIsNone(self.shown("@R.full", statement="Tasks.M.C.periodic.other"))
-        self.assertIsNone(self.shown("@R.full", expectation="fails"))
-        self.assertIsNone(self.shown("@R.full", boundary="openFree"))
-        self.assertIsNone(self.shown("@R.full", status="failed"))
+def write_context(root):
+    (root / "lean-toolchain").write_text("test")
+    (root / "lake-manifest.json").write_text("{}")
 
 
 class CriterionCatalogTests(unittest.TestCase):
     def setUp(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        write_context(root)
         self.enterContext(patch.object(status, "ROOT", root))
         self.criteria = root / "catalog/criteria"
         self.criteria.mkdir(parents=True)
@@ -415,6 +386,7 @@ class ExpectedResultTests(unittest.TestCase):
 
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        write_context(self.root)
         for module in (status, generate):
             self.enterContext(patch.object(module, "ROOT", self.root))
         for folder in ("catalog/models", "catalog/criteria", "verifier", "tasks/registry"):
@@ -999,6 +971,7 @@ class RelationTests(unittest.TestCase):
 
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        write_context(self.root)
         for module in (status, generate):
             self.enterContext(patch.object(module, "ROOT", self.root))
         for folder in ("catalog/models", "catalog/criteria", "catalog/knowledge", "verifier", "tasks/registry"):
@@ -1042,6 +1015,201 @@ class RelationTests(unittest.TestCase):
             (folder / f"{target}.toml").write_text(
                 f'proof_module = "Lib.Proofs.{name}"\nproof = "@P.{name}"\n'
             )
+
+    def record(self, name, proof, module):
+        return {
+            **check_core.receipt_context(self.root), **generate.targets(self.root).get(name, {}),
+            "target": name, "proof": proof, "proof_module": module,
+            "challenge_sha256": "a" * 64, "proof_sha256": "b" * 64,
+            "checks": ["compareAt", "checkAxioms", "leanchecker --from-export"],
+            "seconds": 42,
+        }
+
+    def shown(self, registered, **fields):
+        """Read back an actual status row. Omit receipt fields set to None."""
+        self.register(ENTRY)
+        name = "M_C_periodic_all"
+        if registered:
+            self.prove(**{name: registered.removeprefix("@P.")})
+        record = self.record(name, "@P.all", "Lib.Proofs.all") | fields
+        path = self.root / f"catalog/results/{name}.json"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(json.dumps({k: v for k, v in record.items() if v is not None}))
+        [row] = status.collect()["claims"]
+        return row["receipt"]
+
+    def test_the_receipt_of_the_registered_proof_counts(self):
+        self.assertEqual(self.shown("@P.all"), "catalog/results/M_C_periodic_all.json")
+
+    def test_a_receipt_without_a_registered_proof_shows_nothing(self):
+        # Such a receipt once marked a proposition that nobody had proved as verified.
+        self.assertIsNone(self.shown(None, proof=None))
+        self.assertIsNone(self.shown(None))
+        self.assertIsNone(self.shown("@P.all", proof=None))
+
+    def test_a_receipt_of_another_proof_or_claim_shows_nothing(self):
+        self.assertIsNone(self.shown("@P.other"))
+        self.assertIsNone(self.shown("@P.all", statement="Tasks.M.C.periodic.other"))
+        self.assertIsNone(self.shown("@P.all", expectation="fails"))
+        self.assertIsNone(self.shown("@P.all", boundary="openFree"))
+        self.assertIsNone(self.shown("@P.all", status="failed"))
+
+    def test_controls_and_export_digest_shape_are_required_even_for_a_direct_proof(self):
+        controls = ["sorryAx", "unreviewedAssumption", "changed_statement"]
+        for control in controls:
+            with self.subTest(missing=control):
+                kept = [item for item in controls if item != control]
+                self.assertIsNone(self.shown("@P.all", rejected_controls=kept))
+        self.assertIsNone(self.shown("@P.all", proof_sha256="x" * 64))
+        self.assertIsNone(self.shown("@P.all", challenge_sha256="a" * 63))
+        # A plausible but forged digest can only be detected by replay.
+        self.assertIsNotNone(self.shown("@P.all", proof_sha256="c" * 64))
+
+    def test_specialization_receipt_matches_both_ends_without_affecting_selection(self):
+        self.register(SPECIALIZATION)
+        name = "M_periodic_gapped_specializes_M_all"
+        self.prove(**{name: "spec"})
+        original = self.record(name, "@P.spec", "Lib.Proofs.spec")
+        path = self.root / f"catalog/results/{name}.json"
+        path.parent.mkdir()
+        for changes, issue in (
+            ({}, None), ({"seconds": 5}, None),
+            ({"boundary": "openFree"}, "boundary"),
+            ({"general_condition": "gapped"}, "general_condition"),
+            (None, "missing receipt"), ({}, None),
+        ):
+            with self.subTest(changes=changes):
+                if changes is None:
+                    path.unlink()
+                else:
+                    path.write_text(json.dumps(original | changes))
+                problems = list(check_core.receipt_metadata_problems(root=self.root))
+                [row] = status.query(status.collect("en"), condition="gapped")["relations"]
+                report = explain.Survey(self.root).explain(name)
+                self.assertEqual(report["statement"], "Tasks.Specializations.M.periodic.gapped_to_M_all")
+                self.assertEqual(report["current_proof"]["term"], "@P.spec")
+                self.assertEqual(row["stage"], "proved" if issue else "verified")
+                if issue:
+                    self.assertEqual(len(problems), 1)
+                    self.assertIn(name, problems[0])
+                    self.assertIn(issue, problems[0])
+                else:
+                    self.assertEqual(problems, [])
+
+    def test_own_record_and_actual_premises_are_independent_of_alternative_routes(self):
+        self.register(ENTRY + ENTRY.replace('"all"', '"gapped"') + SPECIALIZATION)
+        self.relate()
+        edge = "M_periodic_gapped_specializes_M_all"
+        goal, premise, alternative = "M_D_periodic_gapped", "M_C_periodic_gapped", "M_D_periodic_all"
+        self.prove(M_C_periodic_all="all", M_C_periodic_gapped="gap", link_periodic="link",
+                   M_periodic_gapped_specializes_M_all="spec")
+        index = generate.targets()
+        registrations = generate.proofs(self.root)
+        self.assertEqual(index[goal]["derived"], {"from": premise, "relation": "link_periodic"})
+        results = self.root / "catalog/results"
+        results.mkdir()
+        for name, entry in index.items():
+            choice = selected_proof(registrations.get(name, {}), entry)
+            data = self.record(name, choice["proof"], choice["proof_module"])
+            (results / f"{name}.json").write_text(json.dumps(data))
+
+        def check(missing):
+            self.assertEqual(generate.targets(), index)
+            state = status.collect("en")
+            [row] = [r for r in state["derived"] if r["target"] == goal]
+            chosen = explain.Survey(self.root).explain(goal)
+            inventory = relation_baseline.inventory(self.root)
+            self.assertEqual(chosen["current_proof"]["term"], index[goal]["proof"])
+            self.assertEqual(row["dependencies"], [premise, "link_periodic"])
+            affected = missing in (goal, premise, "link_periodic")
+            self.assertEqual(row["stage"], "proved" if affected else "verified")
+            self.assertEqual(row["receipt"], None if missing == goal else f"catalog/results/{goal}.json")
+            for source in (row["evidence"], chosen["evidence"], inventory["evidence"][goal]):
+                self.assertEqual(source["record"], "missing" if missing == goal else "matched")
+                if missing in (premise, "link_periodic"):
+                    self.assertEqual(source["upstream_gaps"], [{
+                        "target": missing, "reason": "missing", "fields": [],
+                        "paths": [[goal, missing]],
+                    }])
+                else:
+                    self.assertEqual(source["upstream_gaps"], [])
+            if missing and missing != goal:
+                issues = list(check_core.receipt_issues(root=self.root))
+                self.assertEqual(len(issues), 1)
+                issue = issues[0]
+                self.assertEqual(issue[:2], (missing, "missing"))
+                self.assertEqual(goal in issue[2], affected)
+                page = status.render(state, "en")
+                self.assertNotIn(f"verifier/check.py {goal} ", page)
+                if affected:
+                    self.assertIn(f"`{goal}` (check premises `{missing}`)", page)
+
+        check(None)
+        for name in (goal, premise, "link_periodic", alternative, edge):
+            with self.subTest(missing=name):
+                path = results / f"{name}.json"
+                original = path.read_bytes()
+                path.unlink()
+                try:
+                    check(name)
+                finally:
+                    path.write_bytes(original)
+        # Replacing the composition with a hand-written term removes all its
+        # dependencies. Discovery is unchanged and the old record is stale.
+        self.prove(M_D_periodic_gapped="hand")
+        report = explain.Survey(self.root).explain(goal)
+        self.assertEqual(report["steps"], {})
+        self.assertEqual(report["current_proof"]["term"], "@P.hand")
+        self.assertEqual(report["evidence"]["record"], "mismatch")
+        self.assertIn("proof", report["evidence"]["fields"])
+        self.assertIsNone(report["receipt"])
+        self.assertEqual(generate.targets()[goal]["origin"], index[goal]["origin"])
+        self.assertNotIn(goal, explain.Survey(self.root).explain(premise)["users"]["direct"])
+
+    def test_metadata_for_standalone_lemmas_and_damaged_records(self):
+        self.prove(Aux="aux")
+        path = self.root / "verifier/targets/Aux.toml"
+        path.write_text(path.read_text() + 'module = "Lib.E"\nstatement = "E.property"\n')
+        path = self.root / "catalog/results/Aux.json"
+        path.parent.mkdir()
+        data = self.record("Aux", "@P.aux", "Lib.Proofs.aux")
+        self.assertNotIn("statement", data)
+        for text, expected in (("{", "unreadable"), ("[]", "invalid"), (json.dumps(data), "matched")):
+            with self.subTest(expected=expected):
+                path.write_text(text)
+                [row] = status.collect()["lemmas"]
+                report = explain.Survey(self.root).explain("Aux")
+                inventory = relation_baseline.inventory(self.root)
+                self.assertEqual(row["stage"], "verified" if expected == "matched" else "proved")
+                self.assertEqual(report["category"], "auxiliary")
+                self.assertEqual(report["statement"], "E.property")
+                self.assertEqual(report["current_proof"]["term"], "@P.aux")
+                self.assertNotIn("Aux", inventory["summary"]["missing_receipts"])
+                for item in (row["evidence"], report["evidence"], inventory["evidence"]["Aux"]):
+                    self.assertEqual(item["record"], expected)
+                issues = list(check_core.receipt_issues(root=self.root))
+                self.assertEqual([kind for _, kind, _ in issues], [] if expected == "matched" else [expected])
+        path.rename(path.with_name("Unknown.json"))
+        self.assertEqual(relation_baseline.inventory(self.root)["summary"]["orphan_receipts"], ["Unknown"])
+        self.assertEqual({(name, kind) for name, kind, _ in check_core.receipt_issues(root=self.root)},
+                         {("Aux", "missing"), ("Unknown", "orphan")})
+
+    def test_failed_inapplicable_and_unproved_claims_remain_distinct(self):
+        self.register(ENTRY.replace('"holds"', '"fails"')
+                      + ENTRY.replace('"C"', '"D"').replace('"holds"', '"not_applicable"')
+                      + ENTRY.replace('"all"', '"gapped"'))
+        self.prove(M_C_periodic_all="neg", M_D_periodic_all="outside")
+        results = self.root / "catalog/results"
+        results.mkdir()
+        for name, term in (("M_C_periodic_all", "neg"), ("M_D_periodic_all", "outside")):
+            data = self.record(name, f"@P.{term}", f"Lib.Proofs.{term}")
+            (results / f"{name}.json").write_text(json.dumps(data))
+        for language in ("en", "zh"):
+            claims = status.query(status.collect(language), model="M")["claims"]
+            self.assertEqual({(r["expectation"], r["stage"], r["evidence"]["record"]) for r in claims}, {
+                ("fails", "verified", "matched"), ("not_applicable", "verified", "matched"),
+                ("holds", "stated", "unproved"),
+            })
 
     def test_inventory_discovers_new_ids_and_boundaries_including_missing_predicates(self):
         self.relate("implies", extra="true")
@@ -1547,11 +1715,9 @@ class RelationTests(unittest.TestCase):
         self.cover()
         self.prove(link_periodic="link", cover_periodic="cover")
         (self.root / "catalog/results").mkdir()
-        (self.root / "catalog/results/link_periodic.json").write_text(json.dumps({
-            "target": "link_periodic", "status": "verified", "proof": "@P.link",
-            "proof_module": "Lib.Proofs.link",
-            "statement": "Tasks.Relations.link.periodic", "boundary": "periodic",
-        }))
+        legacy = self.record("link_periodic", "@P.link", "Lib.Proofs.link")
+        del legacy["criteria"]  # Older binary records only give the two endpoints.
+        (self.root / "catalog/results/link_periodic.json").write_text(json.dumps(legacy))
         for language, heading in (("en", "Relations awaiting formalization"), ("zh", "待形式化的关系")):
             with self.subTest(language=language):
                 _, work = status_and_open_work(language)
@@ -2015,7 +2181,10 @@ class RelationTests(unittest.TestCase):
         })
         record = self.root / "catalog/results/custom.json"
         record.parent.mkdir()
-        data = dict(selected, target=target, proof_module=selected["proof_modules"], status="verified")
+        for dependency, term in zip(deps, ("all", "exclude", "scope"), strict=True):
+            stored = self.record(dependency, f"@P.{term}", f"Lib.Proofs.{term}")
+            (record.parent / f"{dependency}.json").write_text(json.dumps(stored))
+        data = self.record(target, selected["proof"], selected["proof_modules"])
         record.write_text(json.dumps(data))
         check("verified", selected["proof"], deps)
         record.write_text(json.dumps(data | {"proof_module": ["Lib.Stale"]}))
@@ -2158,6 +2327,7 @@ class OverviewTests(unittest.TestCase):
 
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        write_context(self.root)
         self.enterContext(patch.object(status, "ROOT", self.root))
         for folder in ("catalog/models", "catalog/criteria", "verifier", "tasks/registry"):
             (self.root / folder).mkdir(parents=True)
