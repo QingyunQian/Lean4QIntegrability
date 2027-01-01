@@ -207,6 +207,12 @@ python3 tasks/review_lean.py plan --target mixed_field_ising --boundary openFree
 3. [运行器](../model_review/runner.py)只对本流程中的原版和对照版盲读程序采用 CPU 时间软限 30 秒、硬限 40 秒，每次请求墙钟上限 90 秒。上游程序和普通盲读沿用 CPU 8 秒和 10 秒、墙钟 45 秒。预算由宿主机选择，输入数据和程序文本不能指定预算。已归档的重放使用对应版本的限制。
 4. [宿主机诊断](blind_metrics.py)记录实际镜像、平台、时间、可用的 CPU 和内存计数器、退出状态和内存耗尽标记。采样最大值与 Docker 峰值分列。缺失的计数器留空，不能单凭退出码 137 或 152 判定原因。诊断不进入提示词和签名报告，也不影响验收条件。
 
+**原版数值实现的一次修订。** 上述流程中，若原版在揭题前明确报告不收敛，维护者可单独提交一份数值实现修订。保留已签名的盲读回答、数学解释和歧义。不得把错误或修订交回盲读者，不得修改模型、参数域、采样、验收标准或对照程序。先独立审阅差异，再用同一工作目录继续 `run`。未使用修订的流程不变。修订与 #462 的固定快照例外互斥，添加修订计划即改变快照。
+
+把 `numerical_revision.json` 放在该边界的 `Checks.lean` 旁边。它只有四个字段。`parent` 是原版盲读签名信封的 `fingerprint`，`original_sha256` 和 `revised_sha256` 分别是原程序和修订后程序 UTF-8 字节的 SHA-256，`edits` 是若干 `[原行, 新行]`。每个原行在原程序中须唯一，包含缩进，不含换行符。新行为空串表示删除。所有替换同时进行。
+
+重放原程序的全部基础请求，须至少一次只返回 `{"error":"nonconvergence","detail":"原因"}`。其余每个请求仍须通过，超时、无效输出和已知分歧均阻断。运行者在执行修订前将原代码、修订和停止记录签名冻结到 `numerical-revision.json`。即使执行失败也不得删除或替换。修订后的程序须通过原有全部检查。独立揭题审核者须在 `numerical_revision` 明确确认仅改进数值实现。报告绑定修订签名，其他检查通过后仍须逐份人工签批，不能用单元签批代替。离线重放核验相同的原程序、错误记录、修订及报告。
+
 **未签发的旧纠错记录。** 含 `*-repair-*.json` 的目录只允许用 `replay` [调用归档工具](../lean_review_versions.py)诊断，固定使用 `6ea783fa` 的提示词、程序和限额。不得删去记录、替换签名答复或跳过原有分歧。即便归档工具顺利执行，也不能把这类记录当作现行回执通过或签发。旧的数值盲读提示词摘要不能用于新流程。
 
 **检查文件的声明。** 模型每种边界的 `Checks.lean` 含下列声明，名称和陈述的形式是固定的。参照定义的首行占一行，签名的参照式在下一行，缩进两格，与签名原文逐字节相同。定理都写在 `namespace ReviewChecks` 之内，文件至少有一条定理，每条定理的公理依赖都受检查。
@@ -611,6 +617,14 @@ theorem equivalent (p : Parameters) :
 | `human`、`needs_proof` | 尚待领域审核者裁决，或尚待补全证明对应表 | 2 |
 | `revise` | 退回修改 | 1 |
 
+### PR #462 的一次性人工例外
+
+[AlternatingPXP 的周期边界](https://github.com/rainshed/Lean4QIntegrability/pull/462)在 [bb5ab966](https://github.com/rainshed/Lean4QIntegrability/commit/bb5ab96675fd933cd184c84bbecd2486b95cc4f3) 的 v17 数值复核未完成。原版在第四次请求报告奇异值精度不足。余下的矩阵、揭题审计、独立对照及逐项变异均未完成。三份参数子域报告各自重放。
+
+这个版本只有经维护者单独审核，才可用 `lean-human` 签署[固定声明](exception_462.py)并将签名封装存入 `catalog/lean_reviews/alternating_pxp/periodic/exception-462.json`。声明绑定模型目录的 Lean 源码、登记表、上游回执、该边界检查文件与四轮记录。修改绑定内容即失效。文件不存在时仍走正常流程。
+
+重放必须核验原签名、会话隔离、规格和 Lean 证明，前三次请求须通过，第四次须复现相同错误。超时、其他错误和矩阵不一致均不能使用例外。符合条件时 CI 允许合并，单列 `incomplete_exception_462` 并打印签批摘要。它不生成周期报告，不在单元账本中增加签批，也不计作自动通过。完整复核时移除例外文件，保留历史证据。
+
 ### 复用 `Core/`
 
 报告绑定登记声明依赖的 `Core/` 源文件和所引用的公共目录单元，各有一个摘要。「已审」是关于摘要的事实：领域审核者签批一份报告时，签名中列出该报告绑定的每个文件和单元及其摘要，并存入 `catalog/lean_reviews/approved_units/<报告摘要>.json`。任何报告绑定同一摘要时，这个文件或单元都算作已审，不论那份被签批的报告后来是否过期、被替换或被退回，不论它属于哪个条目，也不论绑定它的报告签发在这次签批之前还是之后。条目自己早先获得的签批同样有效，所以只因触发章节或模型定义改变而重新签发时，没有变过的 `Core/` 和目录单元不再转人工。
@@ -682,7 +696,7 @@ PR 上有三种情况只有维护者能补上，不算失败：复核缺少签�
 
 | 改动的文件 | 重放的报告 |
 | --- | --- |
-| `lean-toolchain`、`lake-manifest.json`、`lakefile.toml`，复核工具，`catalog/` 下的公共目录及其签批，`.github/workflows/` | 全部 |
+| `lean-toolchain`、`lake-manifest.json`、`lakefile.toml`，共享复核工具、重放入口，`catalog/` 下的公共目录及其签批，`.github/workflows/`（`pr.yml` 除外） | 全部 |
 | 条目的 TOML，它的上游回执，对象目录里各边界共用的文件 | 该条目的全部报告 |
 | 条目的英文自然语言表述 | 读到改动部分的报告，见表后的说明 |
 | 对象目录的 `boundaries/<边界>/` 或 `conditions/<子域>.lean`，`catalog/lean_reviews/<对象>/` 下某种边界或某个子域的目录 | 这一份报告 |
@@ -690,15 +704,26 @@ PR 上有三种情况只有维护者能补上，不算失败：复核缺少签�
 | 文献库 `references.bib` | 表述中引用了有变化的文献条目的条目 |
 | `approved_units/` 中新增的签批 | 它所签批的那份报告。修改或删除签批时重放全部 |
 | 贡献指南、条目的中文表述和双语配对记录、`verifier/`、`tasks/registry/`、单元测试、没有 Lean 登记的条目 | 不重放 |
-| 收录评估工具和签批、PR 格式检查、合并门禁、结果网站、关系签批文件 `catalog/relation_reviews/approvals.json` 等独立检查的文件 | 不重放 |
+| 收录评估工具和签批、PR 格式检查（含 `pr.yml`）、合并门禁、投稿预检、证明查询与 Core 验收工具、结果网站及状态页展示模板、演练入口、关系签批文件 `catalog/relation_reviews/approvals.json` 等独立检查的文件 | 不重放 |
 
 重放从两处读条目的英文表述：它先核对上游回执，回执绑定模型复核或判据复核所读各节的摘要；它自己绑定 Lean 复核所读的各节，按这份报告的边界或子域取其中的文字。脚本在基线和当前提交上分别算出这两样，都相同的报告不重放。所以只改两种复核都不读的小节时不重放，例如「Standard forms」「Known symmetries and conserved quantities」和「Equivalences and related models」。改「Lean correspondence」时，重放读到改动文字的边界和子域。改上游复核所读的任何一节时，该条目的报告全部重放，因为每份报告都要核对那份回执，这包括「Sources and rationale」和测试用例表之前增减的行。无法比较时同样全部重放：表述是新增或删除的，上游回执绑定的不是这些摘要，或者这些文字无法按当前工具拆分。按存档表用旧提交的工具重放的报告读什么无从得知，表述一有改动就重放它。
 
-表中没有列出的路径按最保守的情况处理，重放全部报告。量不出改动时也是如此，例如登记覆盖检查不通过。复核工具的定义与「提交演练」相同。`verifier/` 和任务登记只影响重放时打印的受影响任务与证明，这两份清单不在签名结果中。未重放的报告的会话仍计入会话独立性检查，所以新报告不能与任何已有报告共用会话。
+表中没有列出的路径按最保守的情况处理，重放全部报告。量不出改动时也是如此，例如登记覆盖检查不通过。共享工具和各入口由[输入分类脚本](../lean_review_inputs.py)区分。`verifier/` 和任务登记只影响重放时打印的受影响任务与证明，这两份清单不在签名结果中。未重放的报告的会话仍计入会话独立性检查，所以新报告不能与任何已有报告共用会话。
 
-`scope` 任务先运行 `--plan`，逐份列出重放与否及原因。PR 只改 `tasks/test_lean_review*.py` 时，`lean-review` 运行本组测试，跳过报告重放和提交演练。只改其他任务的测试时，整个 `lean-review` 跳过。混合改动按各文件涉及的报告取并集，例如同时修改合并门禁和一个模型的周期边界签批，只重放该边界的报告。`lean`、`core` 和 `knowledge` 的范围由[构建规则](../lean_build_scope.py)另行判断。`scope` 任务自身失败时这四个任务照常运行。在本地可以用同一条命令查看一个分支会重放什么。
+`status.py` 还向当前和存档复核工具提供目录解析函数。[输入分类脚本](../lean_review_inputs.py)比较两次提交的 Python 语法树，只忽略 `render`、`overview`、`reference_overview`、`query` 和 `main` 的函数体。改变导入、装饰器、参数默认值、其他共享代码或无法比较时，仍全量重放并演练。页面生成由 `status` 另行检查。
+
+PR 的 `scope` 任务先运行 `--plan`，列出重放原因并分别决定三步。混合改动取并集。三步都不需要时才跳过整个 `lean-review`。无法规划时三步全选。前置任务失败时，合并门禁不接受由此跳过的任务。
+
+| 输出 | 执行条件 |
+| --- | --- |
+| `lean_review_tests` | 修改 `tasks/test_lean_review*.py`、复核工具、相关目标代码或需要全量重放时运行。测试会读取真实签批账本和历史报告，所以修改相关签名报告也运行。仅因英文表述、文献或上游回执触发局部重放时可跳过测试。 |
+| `lean_review_replay` | 重放上表选中的报告。仅运行测试或演练时，等待签名的清单为空。 |
+| `lean_review_rehearsal` | 检查签发路径，见「提交演练」。 |
+
+`lean`、`core` 和 `knowledge` 的范围由[构建规则](../lean_build_scope.py)另行判断。本地查看计划和重放前，先按本文开头的说明载入基线公钥。
 
 ```sh
+eval "$(python3 tasks/trusted_keys.py --base origin/main)"
 python3 tasks/replay_changed_reviews.py --base origin/main --plan
 python3 tasks/replay_changed_reviews.py --base origin/main
 ```
@@ -728,9 +753,9 @@ python3 tasks/replay_changed_reviews.py --base origin/main
 
 演练只覆盖一个周期边界的模型和它的一个参数子域，本地约需七分钟。判据的签发、第二个模型因复用已审的 `Core/` 而自动通过、审核者答错时的处理，都不在其中。后两项由[回归测试](../test_lean_review_scope.py)用伪造的会话覆盖。`--keep` 保留临时副本，`--verbose` 显示每条命令的输出。
 
-CI 以 `--base` 运行演练。演练和报告重放共用 [`tool_changes`](../rehearse_submission.py) 判断哪些复核工具有改动。修改 Lean、模型或判据复核的提示词、共享脚本或族目录里的公共工具时，全量重放并演练。只改某个条目的对象目录时，按上表重放，不演练。
+PR 按 `scope` 的决定执行演练。默认分支推送时，演练用 `--base` 从重放通过的最近祖先量起。没有这样的祖先时完整演练。修改 Lean 工具链、依赖、复核提示词、共享脚本、族目录里的公共工具或新增未知工具会全量重放并演练。只改某个条目的对象目录时，按上表重放，不演练。
 
-脚本跳过 `tasks/` 顶层的测试文件、操作指南、双语配对记录、任务登记和 `unread` 列出的独立工具。新增的未知工具仍触发全量重放和演练。工作流和 Lean 工具链的改动会全量重放，只有同时改动复核工具才会演练。
+单改 `rehearse_submission.py` 运行测试和演练，单改 `replay_changed_reviews.py` 或 `last_verified.py` 运行测试和全量重放。修改共享的 `lean_review_inputs.py` 则三步全选。
 
 判据源码与 `lean:<声明>` 的对照现在由独立的 [Lean 对照审核](crosswalk.py) 完成。材料包括英文判据、登记模块、声明源码和依赖定义。相对于 PR 基线更换声明或修改模块源码时，还须审核 `prior-lean:<旧声明>`。判据自然语言审核保留数学条件、来源、测试和预期结果登记。[判据自然语言复核](../criterion_review/README.md)
 

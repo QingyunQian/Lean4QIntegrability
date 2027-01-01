@@ -38,6 +38,12 @@ PR 检查从目标提交读取[可信公钥](../tasks/trusted_keys.toml)，其�
 eval "$(python3 tasks/trusted_keys.py --base origin/main)"
 ```
 
+## PR 的 Lean 表述复核
+
+`scope` 任务在测试合并上运行[规划脚本](../tasks/replay_changed_reviews.py)，分别决定是否运行测试（`lean_review_tests`）、重放签名报告（`lean_review_replay`）和演练新报告的签发（`lean_review_rehearsal`）。混合改动取并集。无法规划时三项都要执行。只有明确得到 `lean_review=false` 时，合并门禁才允许跳过整个任务。
+
+[输入分类脚本](../tasks/lean_review_inputs.py)将网站资源、页面展示、PR 格式检查、本地预检和证明查询与共享复核代码分开。修改共享解析逻辑或未知工具仍需全量重放并演练。`lean`、`core` 和 `knowledge` 任务采用[独立的构建规则](../tasks/lean_build_scope.py)。要查看已提交改动的检查计划，按上文载入基线公钥后运行 `python3 tasks/replay_changed_reviews.py --base origin/main --plan`。
+
 ## 证明重放
 
 [Core 工作流](../.github/workflows/core.yml)规划要重放的验收记录，分片执行，并核对覆盖范围。选取规则、基线和草稿暂缓条件见 [Core 检查](../tasks/core/README.md#下游的确认)。[Lean 表述复核](../tasks/lean_review/README.md#ci-重放哪些报告)单独选取重放的签名报告。

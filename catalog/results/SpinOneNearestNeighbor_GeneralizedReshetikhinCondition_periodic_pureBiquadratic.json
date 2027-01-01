@@ -1,0 +1,37 @@
+{
+  "target": "SpinOneNearestNeighbor_GeneralizedReshetikhinCondition_periodic_pureBiquadratic",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "51add4fec8863d116b33ad88fc9ed5a8fd7bd3f7912cd8c0fab35697a7729f89",
+  "proof_sha256": "3ea06f0d95921ebcd1d5d49096bbe208075a0e85ac67953ac48da0f9f595cbe5",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 325.56,
+  "boundary": "periodic",
+  "condition": "pureBiquadratic",
+  "criterion": "GeneralizedReshetikhinCondition",
+  "expectation": "holds",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodic.pureBiquadratic",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.FromReshetikhin",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations"
+  ],
+  "proof": "Claim.specialize (Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodicHYC2) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicPureBiquadraticToHyc2)",
+  "derived": {
+    "from": "SpinOneNearestNeighbor_GeneralizedReshetikhinCondition_periodic_hyc2",
+    "relation": "SpinOneNearestNeighbor_periodic_pureBiquadratic_specializes_SpinOneNearestNeighbor_hyc2"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

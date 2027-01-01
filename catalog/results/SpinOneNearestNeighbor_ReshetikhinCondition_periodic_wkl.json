@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_ReshetikhinCondition_periodic_wkl",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "ff121c0dd2d5d8f4fb268f15b5ebbe13ddb43b8cc3e534bb67426c5067130558",
+  "proof_sha256": "33f991260115fe740533d9b54d073c073d0c4c032192d4c10be16c77ce63b1cd",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 299.69,
+  "boundary": "periodic",
+  "condition": "wkl",
+  "criterion": "ReshetikhinCondition",
+  "expectation": "fails",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.ReshetikhinCondition",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.SpinOneNearestNeighbor.ReshetikhinCondition.periodic.wkl",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.ReshetikhinCondition.Obstructions",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.ReshetikhinCondition.periodicWKL",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

@@ -550,6 +550,26 @@ scientific_status = "explicit_witness"
 
 [[task]]
 model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "blbqDNegative"
+boundary = "periodic"
+expectation = "fails"
+summary = 'On rings of lengths two and three any two generating densities differ by a one-site gradient. Reflection cancels the linear terms, and the quadratic term can be absorbed into the witness. The symmetric density must therefore work. With $h=v_5$, the cubic tests give $h(x+y)^2=0$ and, if $x=-y$, $hy^2=0$. At $h=0$ they require $(x-y)(x+y)(x+3y)=0$. These conditions contradict the subdomain exclusions.'
+summary_zh = '比较长度为二和三的周期链可知，任意两个生成同一链族的键密度只相差一个单站梯度。反射消去梯度的一次项，二次项可吸收到见证中，故对称密度也必须满足局域恒等式。令 $h=v_5$，三次多项式条件给出 $h(x+y)^2=0$，在 $x=-y$ 时还给出 $hy^2=0$。当 $h=0$ 时，必须有 $(x-y)(x+y)(x+3y)=0$。这些必要条件与子域的排除条件矛盾。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "wkl"
+boundary = "periodic"
+expectation = "fails"
+summary = 'Reflection removes the one-site gradient between any generating density and the symmetric density. For the latter, $r=q=-1$ and $e=0$. Both outer spins change in the $(012,120)$ entry, so the difference of two translated bonds vanishes there. The double commutator instead has entry $-(2be-q^2)r=-1$.'
+summary_zh = '利用反射可消去任意生成密度与对称密度之间的单站梯度。对称密度的振幅满足 $r=q=-1$、$e=0$。在 $(012,120)$ 矩阵元中，首尾自旋同时改变，故任意键算符在相邻位置的平移之差在该处为零。双重对易子的这一矩阵元却为 $-(2be-q^2)r=-1$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
 criterion = "GeneralizedReshetikhinCondition"
 condition = "chiralPotts"
 boundary = "periodic"
@@ -884,4 +904,104 @@ boundary = "periodic"
 expectation = "holds"
 summary = 'Write $P$ for the swap and $K$ for three times the singlet projector. Use the checked gate $B(u)=(1-u)I+uK$. The Temperley–Lieb and crossing relations give commuting transfer matrices with $T(u)^*=T(1-\bar u)$. For $k\ge 1$, the order-$k$ coefficient of $T^{\prime}(u)T(u)^{-1}$ has the same leading part as the length-$k+2$ nested commutator of $B^{\prime}(0)$. On rings of size $N\ge 2(k+2)$ at least one Hermitian component has exact range $k+2$. All these choices commute with one another and the Hamiltonian.'
 summary_zh = '记 $P$ 为交换算符，$K$ 为单态投影的三倍。取辫子形式的局域算符 $B(u)=(1-u)I+uK$。由 Temperley–Lieb 关系和交叉关系得到转移矩阵的对易性和伴随公式 $T(u)^*=T(1-\bar u)$。对 $k\ge 1$，$T^{\prime}(u)T(u)^{-1}$ 的 $k$ 阶系数与 $B^{\prime}(0)$ 的长度 $k+2$ 的嵌套对易子有相同的最高范围部分。在 $N\ge 2(k+2)$ 的环上，至少一个厄米分量的确切范围为 $k+2$。这些守恒量彼此对易，也都与哈密顿量对易。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "hyc1"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For the reference field $h_{\mathrm{ref}}=2(s_1-s_3)/9$, the split density $h_0$ satisfies the local Reshetikhin identity while the residual uniform diagonal field $W\propto T_5$ commutes with $h_0$ on every bond. Thus $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ commutes with $H_N$ for $N\ge4$ and matches $Q_N^{(3)}(A)$ for a Hermitian two-site $A$. The matrix element $\langle +0-\rvert i[h_{0,12},h_{0,23}]\lvert 0-+\rangle=i\lambda^2 s_2\ne0$ gives exact range three for $N\ge6$.'
+summary_zh = '取参考场 $h_{\mathrm{ref}}=2(s_1-s_3)/9$，平分密度 $h_0$ 满足局域 Reshetikhin 恒等式，剩余均匀对角场 $W\propto T_5$ 在每条键上与 $h_0$ 对易。故 $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ 对 $N\ge4$ 与 $H_N$ 对易，且可写成自伴两格点修正 $A$ 对应的 $Q_N^{(3)}(A)$。由矩阵元 $\langle +0-\rvert i[h_{0,12},h_{0,23}]\lvert 0-+\rangle=i\lambda^2 s_2\ne0$ 可知，$N\ge6$ 时确切范围为三。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "hyc2"
+boundary = "periodic"
+expectation = "holds"
+summary = 'The periodic `hyc2` bond density $h_0$ already satisfies the local Reshetikhin identity, so $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ commutes with $H_N$ for $N\ge4$. Writing $h_0=u+X_1+Y_2$ with $u=h^{(2)}$ gives $Q_N=Q_N^{(3)}(A)$ for a Hermitian two-site $A$. The matrix element $\langle +-0\rvert [h_{0,12},h_{0,23}]\lvert 0+-\rangle=\lambda^2\ne0$ gives exact range three for $N\ge6$.'
+summary_zh = '周期 `hyc2` 的键密度 $h_0$ 满足局域 Reshetikhin 恒等式，故 $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ 对 $N\ge4$ 与 $H_N$ 对易。写 $h_0=u+X_1+Y_2$（$u=h^{(2)}$）即得 $Q_N=Q_N^{(3)}(A)$ 及自伴两格点修正 $A$。由矩阵元 $\langle +-0\rvert [h_{0,12},h_{0,23}]\lvert 0+-\rangle=\lambda^2\ne0$ 可知，$N\ge6$ 时确切范围为三。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "hyc3"
+boundary = "periodic"
+expectation = "holds"
+summary = 'The periodic `hyc3` bond density $h_0$ satisfies the local Reshetikhin identity, so $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ commutes with $H_N$ for $N\ge4$. Decomposing $h_0=u+X_1+Y_2$ with $u=h^{(2)}$ gives $Q_N=Q_N^{(3)}(A)$ with Hermitian two-site $A$. The matrix element $\langle +-0\rvert [h_{0,12},h_{0,23}]\lvert 0+-\rangle=\lambda^2\ne0$ gives exact range three for $N\ge6$.'
+summary_zh = '周期 `hyc3` 的键密度 $h_0$ 满足局域 Reshetikhin 恒等式，故 $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ 对 $N\ge4$ 与 $H_N$ 对易。分解 $h_0=u+X_1+Y_2$（$u=h^{(2)}$）给出 $Q_N=Q_N^{(3)}(A)$ 与自伴两格点修正 $A$。由矩阵元 $\langle +-0\rvert [h_{0,12},h_{0,23}]\lvert 0+-\rangle=\lambda^2\ne0$ 可知，$N\ge6$ 时确切范围为三。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "hyc4"
+boundary = "periodic"
+expectation = "holds"
+summary = 'The periodic `hyc4` split density $h_0$ satisfies the local Reshetikhin identity, so $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ commutes with $H_N$ for $N\ge4$ and matches $Q_N^{(3)}(A)$ for the Hermitian two-site correction $A$ induced by $h_0-h^{(2)}$. The matrix element $\langle +-0\rvert [h_{0,12},h_{0,23}]\lvert 0+-\rangle=\phi\lambda^2\ne0$ with $\phi=(1+\sqrt5)/2$ gives exact range three for $N\ge6$.'
+summary_zh = '周期 `hyc4` 的平分密度 $h_0$ 满足局域 Reshetikhin 恒等式，故 $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ 对 $N\ge4$ 与 $H_N$ 对易，并对应于由 $h_0-h^{(2)}$ 诱导的自伴两格点修正 $A$ 的 $Q_N^{(3)}(A)$。由矩阵元 $\langle +-0\rvert [h_{0,12},h_{0,23}]\lvert 0+-\rangle=\phi\lambda^2\ne0$（$\phi=(1+\sqrt5)/2$）可知，$N\ge6$ 时确切范围为三。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "hyc5"
+boundary = "periodic"
+expectation = "holds"
+summary = 'The periodic `hyc5` split density $h_0$ satisfies the local Reshetikhin identity, so $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ commutes with $H_N$ for $N\ge4$ and matches $Q_N^{(3)}(A)$ for the Hermitian two-site correction $A$ induced by $h_0-h^{(2)}$. The matrix element $\langle +-0\rvert [h_{0,12},h_{0,23}]\lvert 0+-\rangle=\lambda^2/2\ne0$ gives exact range three for $N\ge6$.'
+summary_zh = '周期 `hyc5` 的平分密度 $h_0$ 满足局域 Reshetikhin 恒等式，故 $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ 对 $N\ge4$ 与 $H_N$ 对易，并等于由 $h_0-h^{(2)}$ 诱导的自伴两格点修正 $A$ 对应的 $Q_N^{(3)}(A)$。由矩阵元 $\langle +-0\rvert [h_{0,12},h_{0,23}]\lvert 0+-\rangle=\lambda^2/2\ne0$ 可知，$N\ge6$ 时确切范围为三。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "hyc6"
+boundary = "periodic"
+expectation = "holds"
+summary = 'The periodic `hyc6` split density $h_0$ satisfies the local Reshetikhin identity, so $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ commutes with $H_N$ for $N\ge4$ and matches $Q_N^{(3)}(A)$ for the Hermitian two-site correction $A$ induced by $h_0-h^{(2)}$. The matrix element $\langle +0-\rvert [h_{0,12},h_{0,23}]\lvert 0-+\rangle=s\lambda^2\ne0$ for all allowed $x$ gives exact range three for $N\ge6$.'
+summary_zh = '周期 `hyc6` 的平分密度 $h_0$ 满足局域 Reshetikhin 恒等式，故 $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ 对 $N\ge4$ 与 $H_N$ 对易，并等于由 $h_0-h^{(2)}$ 诱导的自伴两格点修正 $A$ 对应的 $Q_N^{(3)}(A)$。由矩阵元 $\langle +0-\rvert [h_{0,12},h_{0,23}]\lvert 0-+\rangle=s\lambda^2\ne0$（与 $x$ 无关）可知，$N\ge6$ 时确切范围为三。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "zf"
+boundary = "periodic"
+expectation = "holds"
+summary = 'The periodic `zf` split density $h_0$ satisfies the local Reshetikhin identity, so $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ commutes with $H_N$ for $N\ge4$ and matches $Q_N^{(3)}(A)$ for the Hermitian two-site correction $A$ induced by $h_0-h^{(2)}$. The matrix element $\langle +0-\rvert [h_{0,12},h_{0,23}]\lvert 0-+\rangle=-\lambda^2\ne0$ for all allowed $x$ gives exact range three for $N\ge6$.'
+summary_zh = '周期 `zf` 的平分密度 $h_0$ 满足局域 Reshetikhin 恒等式，故 $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ 对 $N\ge4$ 与 $H_N$ 对易，并等于由 $h_0-h^{(2)}$ 诱导的自伴两格点修正 $A$ 对应的 $Q_N^{(3)}(A)$。由矩阵元 $\langle +0-\rvert [h_{0,12},h_{0,23}]\lvert 0-+\rangle=-\lambda^2\ne0$（与 $x$ 无关）可知，$N\ge6$ 时确切范围为三。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "xxc"
+boundary = "periodic"
+expectation = "holds"
+summary = 'The periodic `xxc` split density $h_0$ satisfies the local Reshetikhin identity, so $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ commutes with $H_N$ for $N\ge4$ and matches $Q_N^{(3)}(A)$ for the Hermitian two-site correction $A$ induced by $h_0-h^{(2)}$. The matrix element $\langle +-0\rvert [h_{0,12},h_{0,23}]\lvert 0+-\rangle=-\lambda^2\ne0$ for all allowed $x$ gives exact range three for $N\ge6$.'
+summary_zh = '周期 `xxc` 的平分密度 $h_0$ 满足局域 Reshetikhin 恒等式，故 $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ 对 $N\ge4$ 与 $H_N$ 对易，并等于由 $h_0-h^{(2)}$ 诱导的自伴两格点修正 $A$ 对应的 $Q_N^{(3)}(A)$。由矩阵元 $\langle +-0\rvert [h_{0,12},h_{0,23}]\lvert 0+-\rangle=-\lambda^2\ne0$（与 $x$ 无关）可知，$N\ge6$ 时确切范围为三。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "tlQ"
+boundary = "periodic"
+expectation = "holds"
+summary = 'The periodic `tlQ` gauged density $h_0$ satisfies the local Reshetikhin identity, so $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ commutes with $H_N$ for $N\ge4$ and matches $Q_N^{(3)}(A)$ for the Hermitian two-site correction $A$ induced by $h_0-h^{(2)}$. The matrix element $\langle +-0\rvert [h_{0,12},h_{0,23}]\lvert 0+-\rangle=\lambda^2 q^2\ne0$ gives exact range three for $N\ge6$.'
+summary_zh = '周期 `tlQ` 的规范化密度 $h_0$ 满足局域 Reshetikhin 恒等式，故 $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ 对 $N\ge4$ 与 $H_N$ 对易，并等于由 $h_0-h^{(2)}$ 诱导的自伴两格点修正 $A$ 对应的 $Q_N^{(3)}(A)$。由矩阵元 $\langle +-0\rvert [h_{0,12},h_{0,23}]\lvert 0+-\rangle=\lambda^2 q^2\ne0$ 可知，$N\ge6$ 时确切范围为三。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "kmz4"
+boundary = "periodic"
+expectation = "holds"
+summary = 'The strict exchange density $u=B(K)$ of `kmz4` equals the zero-$x$ `xxc` bond and satisfies the local Reshetikhin identity while commuting on every bond with the uniform diagonal field $V\propto T_5$. Hence $Q_N^{(3)}(0)=i\sum_j[u_j,u_{j+1}]$ commutes with $H_N$ for $N\ge4$. The matrix element $\langle +-0\rvert i[u_{12},u_{23}]\lvert 0+-\rangle=-i\ne0$ gives exact range three for $N\ge6$.'
+summary_zh = '`kmz4` 的严格交换密度 $u=B(K)$ 即为零 $x$ 处的 `xxc` 键，满足局域 Reshetikhin 恒等式，且在每条键上与均匀对角场 $V\propto T_5$ 对易。故 $Q_N^{(3)}(0)=i\sum_j[u_j,u_{j+1}]$ 对 $N\ge4$ 与 $H_N$ 对易。由矩阵元 $\langle +-0\rvert i[u_{12},u_{23}]\lvert 0+-\rangle=-i\ne0$ 可知，$N\ge6$ 时确切范围为三。'
 scientific_status = "explicit_witness"

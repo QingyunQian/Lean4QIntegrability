@@ -10,8 +10,20 @@ namespace Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.ReshetikhinCondition
 
 namespace periodic
 
+nonrec abbrev aklt : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ReshetikhinCondition.criterion SpinOneNearestNeighbor.aklt
+
+nonrec abbrev akltD : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ReshetikhinCondition.criterion SpinOneNearestNeighbor.akltD
+
 nonrec abbrev beg : Prop :=
   Claim SpinOneNearestNeighbor.periodic ReshetikhinCondition.criterion SpinOneNearestNeighbor.beg
+
+nonrec abbrev blbqDNegative : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ReshetikhinCondition.criterion SpinOneNearestNeighbor.blbqDNegative
+
+nonrec abbrev blbqNegative : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ReshetikhinCondition.criterion SpinOneNearestNeighbor.blbqNegative
 
 nonrec abbrev blumeCapel : Prop :=
   Claim SpinOneNearestNeighbor.periodic ReshetikhinCondition.criterion SpinOneNearestNeighbor.blumeCapel
@@ -27,6 +39,12 @@ nonrec abbrev freeMotzkin : Prop :=
 
 nonrec abbrev freeSpins : Prop :=
   Claim SpinOneNearestNeighbor.periodic ReshetikhinCondition.criterion SpinOneNearestNeighbor.freeSpins
+
+nonrec abbrev heisenberg : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ReshetikhinCondition.criterion SpinOneNearestNeighbor.heisenberg
+
+nonrec abbrev heisenbergD : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ReshetikhinCondition.criterion SpinOneNearestNeighbor.heisenbergD
 
 nonrec abbrev hyc2 : Prop :=
   Claim SpinOneNearestNeighbor.periodic ReshetikhinCondition.criterion SpinOneNearestNeighbor.hyc2
@@ -52,6 +70,9 @@ nonrec abbrev potts : Prop :=
 nonrec abbrev pureBiquadratic : Prop :=
   Claim SpinOneNearestNeighbor.periodic ReshetikhinCondition.criterion SpinOneNearestNeighbor.pureBiquadratic
 
+nonrec abbrev pureBiquadraticDNonzero : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ReshetikhinCondition.criterion SpinOneNearestNeighbor.pureBiquadraticDNonzero
+
 nonrec abbrev rankOneNoCommonProjector : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic ReshetikhinCondition.criterion SpinOneNearestNeighbor.rankOneNoCommonProjector
 
@@ -75,6 +96,9 @@ nonrec abbrev sw6 : Prop :=
 
 nonrec abbrev tb : Prop :=
   Claim SpinOneNearestNeighbor.periodic ReshetikhinCondition.criterion SpinOneNearestNeighbor.tb
+
+nonrec abbrev tbDNonzero : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic ReshetikhinCondition.criterion SpinOneNearestNeighbor.tbDNonzero
 
 nonrec abbrev tlQ : Prop :=
   Claim SpinOneNearestNeighbor.periodic ReshetikhinCondition.criterion SpinOneNearestNeighbor.tlQ

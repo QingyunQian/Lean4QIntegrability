@@ -38,6 +38,12 @@ PR checks load [trusted public keys](../tasks/trusted_keys.toml) from the target
 eval "$(python3 tasks/trusted_keys.py --base origin/main)"
 ```
 
+## Lean review on pull requests
+
+The `scope` job runs [the planner](../tasks/replay_changed_reviews.py) on the test merge. It decides separately whether to run tests (`lean_review_tests`), replay signed reports (`lean_review_replay`) and rehearse issuing new reports (`lean_review_rehearsal`). A mixed change takes the union of these decisions. If planning fails, all three checks are required. Only an explicit `lean_review=false` lets the gate accept a skipped job.
+
+[Input classification](../tasks/lean_review_inputs.py) separates site assets, page rendering, PR formatting, local preflight and proof queries from shared review code. Changes to shared parsers or unknown tools still require full replay and rehearsal. The `lean`, `core` and `knowledge` jobs use [separate build rules](../tasks/lean_build_scope.py). To inspect a committed change, load the base keys as above and run `python3 tasks/replay_changed_reviews.py --base origin/main --plan`.
+
 ## Proof replay
 
 The [Core workflow](../.github/workflows/core.yml) plans which verification records to replay, splits the work across jobs and verifies coverage. The [Core checks](../tasks/core/README.md#下游的确认) explain selection, baselines and draft deferral. [Lean review replay](../tasks/lean_review/README.md#ci-重放哪些报告) selects signed reports separately.

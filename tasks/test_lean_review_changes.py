@@ -17,6 +17,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+import lean_review_inputs as inputs
 import lean_review_versions
 import replay_changed_reviews
 import test_lean_review_approvals as approvals
@@ -73,6 +74,20 @@ def scope(changed, tools=(), library=(), *, work=None, registrations=None):
 
 
 class ReachTests(unittest.TestCase):
+    def test_exception_462_pins_even_unimported_model_sources(self):
+        work = Path(self.enterContext(TemporaryDirectory()))
+        path = "Lean4QIntegrability/Models/AlternatingPXP/Extra.lean"
+        reg = ("alternating_pxp", "periodic", None)
+
+        def selected():
+            return scope({path: "A"}, work=work, registrations=[reg]).selected
+
+        self.assertEqual(selected(), [])
+        record = work / "alternating_pxp/periodic/exception-462.json"
+        record.parent.mkdir(parents=True)
+        record.touch()
+        self.assertEqual(selected(), [reg])
+
     def reached(self, path, status="M", **given):
         found = scope({path: status}, **given)
         return EVERY if found.everything else found.selected
@@ -141,6 +156,28 @@ class ReachTests(unittest.TestCase):
         # The hooks of a family are a tool, as the rehearsal counts them.
         hooks = "tasks/lean_review/targets/spin_half/hooks.py"
         self.assertEqual(self.reached(hooks, tools=[hooks]), EVERY)
+
+    def test_independent_changes_do_not_mask_a_review_input(self):
+        # Changes in #437, #458 and the site assets of #472. The real
+        # status.py body comparison is exercised in the Git fixture.
+        paths = [
+            ".github/workflows/pr.yml", "tasks/check_pr.py", "tasks/preflight.py",
+            "tasks/merge_status.py", "tasks/status_templates/status.md",
+            "tasks/status_templates/site.css", "tasks/status_templates/participate.js",
+            "tasks/results_site.py", "tasks/test_site_pages.js", "tasks/explain.py",
+            "tasks/check_core.py", "docs/pull_requests.md", "CONTRIBUTING.md",
+        ]
+
+        def measure(extra):
+            changed = dict.fromkeys([*paths, *extra], "M")
+            with patch.object(inputs, "entry_folders", return_value=set()):
+                return scope(changed, tools=inputs.tool_changes("base", changed))
+
+        self.assertFalse(measure([]).needed)
+        report = REPORTS + "/demo_chain/periodic/report.json"
+        self.assertEqual(measure([report]).selected, [PERIODIC])
+        self.assertTrue(measure([report, "tasks/lean_review/audit.md"]).everything)
+        self.assertTrue(measure([".github/workflows/pr.yml.backup"]).everything)
 
     def test_the_files_of_an_entry_reach_its_reviews(self):
         for path in (
@@ -463,6 +500,90 @@ class LedgerTests(approvals.ApprovalFixture):
         save(entry, original)
         (self.folder(approvals.NONZERO) / "human.json").unlink()
         self.assertTrue(change().everything)
+
+
+class Exception462Tests(approvals.ApprovalFixture):
+    """The exceptional boundary has no report even after the PR has merged."""
+
+    registration = ("alternating_pxp", "periodic", None)
+
+    def setUp(self):
+        super().setUp()
+        from lean_review import exception_462 as case
+        from model_review.signatures import sign
+        from model_review.storage import save
+
+        self.work = self.root / REPORTS
+        self.enterContext(patch.object(versions, "ROOT", self.root))
+        self.enterContext(patch.object(replay_changed_reviews, "ROOT", self.root))
+        folder = replay_changed_reviews.report_folder(self.work, self.registration)
+        self.record = folder / case.FILE
+        for path in (
+            "catalog/models/alternating_pxp.toml",
+            "catalog/reviews/alternating_pxp.json",
+            "catalog/reviews/alternating_pxp.human.json",
+        ):
+            save(self.root / path, {"fixture": True})
+        self.stage = folder / "reference.json"
+        save(self.stage, {"payload": {"session": "frozen"}})
+        digest = case.fingerprint(case.snapshot(self.root, folder))
+        self.assertNotEqual(digest, case.REQUEST["snapshot_sha256"])
+        request = dict(case.REQUEST, snapshot_sha256=digest)
+        self.enterContext(patch.object(case, "REQUEST", request))
+        save(self.record, sign(request, self.person, "lean-human"))
+
+    def test_archive_checks_the_signed_snapshot_even_outside_the_pr_selection(self):
+        trusted = {"LEAN_HUMAN_PUBLIC_KEY": self.person.with_suffix(".pub").read_text()}
+        for event in ("push", "schedule", "workflow_dispatch", "pull_request"):
+            with (
+                self.subTest(event=event),
+                patch.dict(os.environ, GITHUB_EVENT_NAME=event, LEAN_HUMAN_PUBLIC_KEY=""),
+                patch.object(versions.trusted_keys, "load", return_value=trusted) as keys,
+                patch.object(replay_changed_reviews, "plan", return_value=(scope({}), None)),
+            ):
+                self.assertIsNone(versions.ArchivedReplayTests().report_path(*self.registration))
+                keys.assert_called_once_with(base="HEAD^1" if event == "pull_request" else None)
+        self.stage.write_text("{}")
+        with patch.object(versions.trusted_keys, "load", return_value=trusted), self.assertRaisesRegex(
+            ValueError, "no longer covers"
+        ):
+            versions.ArchivedReplayTests().report_path(*self.registration)
+
+    def test_pr_cannot_supply_its_own_key_or_copy_the_exception_to_a_subdomain(self):
+        wrong = self.key.with_suffix(".pub").read_text()
+        with (
+            patch.dict(os.environ, GITHUB_EVENT_NAME="pull_request"),
+            patch.object(versions.trusted_keys, "load", return_value={"LEAN_HUMAN_PUBLIC_KEY": wrong}),
+            self.assertRaisesRegex(ValueError, "lean-human"),
+        ):
+            versions.ArchivedReplayTests().report_path(*self.registration)
+        other = ("alternating_pxp", None, "all")
+        copy = replay_changed_reviews.report_folder(self.work, other) / self.record.name
+        copy.parent.mkdir(parents=True)
+        copy.write_bytes(self.record.read_bytes())
+        with patch.object(versions.trusted_keys, "load", return_value={}), self.assertRaisesRegex(
+            ValueError, "offline replay"
+        ):
+            versions.ArchivedReplayTests().report_path(*other)
+
+    def test_a_new_approval_skips_only_the_verified_exception_in_the_ledger(self):
+        self.assertEqual(self.issue(*approvals.NONZERO)[0], 2)
+        self.assertEqual(self.approve(*approvals.NONZERO)[0], 0)
+        path = f"{LEDGER}/{self.sha(*approvals.NONZERO)}.json"
+
+        def plan():
+            return scope({path: "A"}, work=self.work, registrations=[self.registration, NONZERO])
+
+        found = plan()
+        self.assertFalse(found.everything)
+        self.assertEqual(found.selected, [NONZERO])
+        self.assertEqual(set(found.ledger_reports), {NONZERO})
+        with patch.dict(os.environ, LEAN_HUMAN_PUBLIC_KEY=self.key.with_suffix(".pub").read_text()):
+            self.assertTrue(plan().everything)
+        self.stage.write_text("{}")
+        self.assertTrue(plan().everything)
+        self.record.unlink()
+        self.assertTrue(plan().everything)
 
 
 class PendingReportTests(approvals.ApprovalFixture):
@@ -900,17 +1021,61 @@ class CommandTests(unittest.TestCase):
             self.assertEqual(status, 0)
             return output.read_text(), printed
 
+    def assert_plan(self, planned, tests, replay, rehearsal):
+        written, printed = self.plan(planned)
+        self.assertEqual(
+            written.splitlines(),
+            [
+                "lean=true",
+                f"lean_review={str(tests or replay or rehearsal).lower()}",
+                f"lean_review_tests={str(tests).lower()}",
+                f"lean_review_replay={str(replay).lower()}",
+                f"lean_review_rehearsal={str(rehearsal).lower()}",
+            ],
+        )
+        return printed
+
     def test_a_plan_says_whether_the_job_is_needed(self):
-        written, printed = self.plan((scope({"README.md": "M"}), None))
-        self.assertEqual(written, "lean=true\nlean_review=false\n")
+        printed = self.assert_plan((scope({"README.md": "M"}), None), False, False, False)
         self.assertIn("Nothing that the lean-review job reads changed", printed)
-        written, printed = self.plan((scope({"catalog/models/demo_chain.md": "M"}), None))
-        self.assertEqual(written, "lean=true\nlean_review=true\n")
+        page = scope({"catalog/models/demo_chain.md": "M"})
+        printed = self.assert_plan((page, None), False, True, False)
         self.assertIn("demo_chain/periodic: replayed", printed)
 
+    def test_steps_are_independent_and_additive(self):
+        test = "tasks/test_lean_review_changes.py"
+        report = REPORTS + "/demo_chain/periodic/report.json"
+        upstream = "catalog/reviews/demo_chain.json"
+        exercise = "tasks/rehearse_submission.py"
+        planner = "tasks/replay_changed_reviews.py"
+        cases = [
+            ([test], (True, False, False)),
+            ([upstream], (False, True, False)),
+            ([report], (True, True, False)),  # Tests read the signed ledger.
+            ([test, upstream], (True, True, False)),
+            ([exercise], (True, False, True)),
+            ([planner], (True, True, False)),
+            ([exercise, planner], (True, True, True)),
+            ([exercise, report], (True, True, True)),
+            ([".github/workflows/status.yml"], (True, True, False)),
+            ([".github/workflows/unknown.yml"], (True, True, False)),
+            ([".github/workflows/pr.yml"], (False, False, False)),
+            (["tasks/lean_review_inputs.py"], (True, True, True)),
+            (["tasks/lean_review/audit.md"], (True, True, True)),
+            (["tasks/new_tool.py"], (True, True, True)),
+            (["tasks/trusted_keys.toml"], (True, True, True)),
+            *[([path], (True, True, True)) for path in inputs.BUILD],
+        ]
+        for paths, expected in cases:
+            with self.subTest(paths=paths), patch.object(inputs, "entry_folders", return_value=set()):
+                changed = dict.fromkeys(paths, "M")
+                found = scope(changed, tools=inputs.tool_changes("base", changed))
+                self.assert_plan((found, None), *expected)
+                if report in paths:
+                    self.assertEqual(found.selected, [PERIODIC])
+
     def test_a_change_that_cannot_be_measured_replays_every_review(self):
-        written, printed = self.plan((None, "ValueError: no review target"))
-        self.assertEqual(written, "lean=true\nlean_review=true\n")
+        printed = self.assert_plan((None, "ValueError: no review target"), True, True, True)
         self.assertIn("could not be measured", printed)
         with (
             patch.object(replay_changed_reviews, "plan", lambda base: (None, "KeyError: x")),
