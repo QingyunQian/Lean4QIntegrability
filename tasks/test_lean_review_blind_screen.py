@@ -173,7 +173,7 @@ class FrozenTests(TestCase):
             return matrix()
         self.assertIsInstance(code, runner.NumericalProgram)
         p = req["parameters"]["P"]
-        if code == "stopped":
+        if code == "stopped" or (code == "late-stop" and p == 1.75):
             return {"error": "nonconvergence", "detail": "stalled"}
         if code == "slow" and p == 1.75 or code == "always-slow":
             raise runner.ResourceLimit(137, "SECRET_ERROR with values")
@@ -352,9 +352,8 @@ class FrozenTests(TestCase):
 
     def propose_revision(self, replacement="fixed"):
         self.replies[BLIND]["code"] = "stopped"
-        with self.assertRaises(blind_screen.Nonconvergence) as stop:
+        with self.assertRaisesRegex(ValueError, "nonconvergence at request 1"):
             self.run_review(self.key)
-        self.assertEqual(stop.exception.request, 1)
         path = self.work / (BLIND + ".json")
         self.original = path.read_bytes()
         self.plan = {
@@ -390,36 +389,17 @@ class FrozenTests(TestCase):
             "needs_proof",
         )
 
-    def test_post_audit_threshold_replays_the_frozen_reading_and_requires_a_person(self):
-        before, after = "floor>4e-13", "floor>5e-13"
-        self.propose_revision(before)
-        self.run_review(self.key)
-        frozen = {p: p.read_bytes() for p in self.work.glob("*.json")}
-        self.enterContext(patch.object(blind_screen, "BEFORE_462", digest(before.encode())))
-        self.enterContext(patch.object(blind_screen, "AFTER_462", digest(after.encode())))
-        stages = blind_screen.stages_462(self.work)
-        self.enterContext(patch.object(blind_screen, "STAGES_462", stages))
-        with self.assertRaisesRegex(ValueError, "Wrong frozen"):
-            self.run_review()
-        self.enterContext(patch.object(blind_screen, "TARGET_462", (NAME, BOUNDARY)))
-        with patch.object(blind_screen, "adjust_462", return_value=runner.NumericalProgram(
-            after, blind_screen.Observation
-        )) as adjust:
-            result = self.run_review()
-            self.assertEqual(adjust.call_args.args[0], before)
-            self.assertEqual(self.seen[-1]["code"], after)
-            self.assertEqual(result["threshold_462"]["stages_sha256"], stages)
-            verdict = review_lean.adjudicate(NAME, AUDIT, result)
-            self.assertEqual(verdict["decision"], "human")
-            self.assertIsNone(review_lean.units.waits_on(verdict))
-            self.assertIn("threshold_462", [x["check"] for x in verdict["findings"]])
-            self.assertEqual(self.run_review(self.key), result)
-        self.assertEqual(len(self.called), 3)
-        self.assertEqual({p: p.read_bytes() for p in self.work.glob("*.json")}, frozen)
-        (self.work / (MUTANT + ".json")).unlink()
-        with self.assertRaisesRegex(ValueError, "Wrong frozen"):
+    def test_revised_program_must_also_converge_on_the_audited_candidate(self):
+        self.propose_revision("late-stop")
+        with self.assertRaisesRegex(ValueError, "nonconvergence"):
             self.run_review(self.key)
         self.assertEqual(len(self.called), 3)
+        self.assertFalse(self.seen)
+        frozen = {p: p.read_bytes() for p in self.work.glob("*.json")}
+        with self.assertRaisesRegex(ValueError, "nonconvergence"):
+            self.run_review()
+        self.assertEqual(len(self.called), 3)
+        self.assertEqual({p: p.read_bytes() for p in self.work.glob("*.json")}, frozen)
 
     def test_revision_cannot_be_replaced_removed_or_repeated(self):
         self.propose_revision()
@@ -473,73 +453,26 @@ class FrozenTests(TestCase):
         self.assertEqual(len(self.called), 1)
         self.assertFalse((self.work / "numerical-revision.json").exists())
 
-    def test_legacy_never_issues_or_passes_even_if_archived_child_returns(self):
+    def test_retired_history_is_rejected_before_replay_or_issuance(self):
         work = self.work.parent
         folder = work / NAME / BOUNDARY
         folder.mkdir(parents=True)
-        sentinel = folder / (BLIND + "-repair-1-failure.json")
-        sentinel.write_bytes(b"history")
-        with patch.object(review_lean, "inspect_repairs") as archived:
-            with self.assertRaisesRegex(ValueError, "read-only"):
-                review_lean.review_target(NAME, BOUNDARY, work, self.key, None, set())
-            archived.assert_not_called()
-            with self.assertRaisesRegex(ValueError, "cannot issue"):
-                review_lean.review_target(NAME, BOUNDARY, work, None, None, set())
-            archived.assert_called_once()
-            (folder / "report.json").write_text("{}")
-            with self.assertRaisesRegex(ValueError, "Unexpected history"):
-                review_lean.review_target(NAME, BOUNDARY, work, None, None, set())
-        self.assertEqual(sentinel.read_bytes(), b"history")
+        with patch.object(review_lean, "published_pilot") as dispatch:
+            for filename in (BLIND + "-repair-1-failure.json", "exception-462.json"):
+                sentinel = folder / filename
+                sentinel.write_bytes(b"history")
+                for key in (self.key, None):
+                    with self.subTest(filename=filename, key=key), self.assertRaisesRegex(
+                        ValueError, "Unexpected history|Retired"
+                    ):
+                        review_lean.review_target(NAME, BOUNDARY, work, key, None, set())
+                self.assertEqual(sentinel.read_bytes(), b"history")
+                sentinel.unlink()
+            dispatch.assert_not_called()
         self.assertFalse(self.called)
 
 
 class ScreenTests(TestCase):
-    def test_fixed_edit_requires_only_the_known_stop_and_rechecks_the_base(self):
-        before, after = "floor>4e-13", "floor>5e-13"
-        self.enterContext(patch.object(blind_screen, "BEFORE_462", digest(before.encode())))
-        self.enterContext(patch.object(blind_screen, "AFTER_462", digest(after.encode())))
-        point = dict(BASE, n=8, parameters={"c": 17/8, "s": 15/8})
-        extra = [(dict(CASE, input=p), None, []) for p in (BASE, point, BASE, BASE)]
-        error = {"error": "nonconvergence", "detail": "insufficient singular-value precision"}
-        stop = blind_screen.Nonconvergence(2, error)
-
-        def run():
-            return blind_screen.adjust_462(before, {}, [CASE], extra)
-
-        with patch.object(blind_screen, "screen", side_effect=[stop, None, None]) as check:
-            code = run()
-            self.assertEqual(code, after)
-            self.assertIsInstance(code, runner.NumericalProgram)
-            self.assertEqual([c.args for c in check.call_args_list], [
-                (before, {}, extra), (before, {}, extra[2:]), (after, {}, [CASE]),
-            ])
-        for events in (
-            [None], [blind_screen.Nonconvergence(1, error)],
-            [blind_screen.Nonconvergence(2, dict(error, detail="other"))],
-            [runner.ResourceLimit(137, "killed")], [stop, ValueError("later mismatch")],
-            [stop, None, ValueError("changed base")],
-        ):
-            with patch.object(blind_screen, "screen", side_effect=events), self.assertRaises(ValueError):
-                run()
-        with patch.object(blind_screen, "AFTER_462", "wrong"), patch.object(
-            blind_screen, "screen", side_effect=[stop, None]
-        ), self.assertRaisesRegex(ValueError, "Wrong #462 threshold edit"):
-            run()
-        with self.assertRaisesRegex(ValueError, "Wrong #462 program"):
-            blind_screen.adjust_462(before + " ", {}, [], extra)
-        with self.assertRaisesRegex(ValueError, "Wrong #462 probes"):
-            blind_screen.adjust_462(before, {}, [], extra[::-1])
-
-    def test_retired_exception_cannot_settle_a_boundary(self):
-        self.assertNotIn("incomplete_exception_462", review_lean.DONE)
-        with TemporaryDirectory() as folder:
-            root = Path(folder)
-            record = root / "alternating_pxp/periodic/exception-462.json"
-            record.parent.mkdir(parents=True)
-            record.touch()
-            with self.assertRaisesRegex(ValueError, "Retired"):
-                review_lean.review_target("alternating_pxp", "periodic", root, None, None, set())
-
     def run_screen(self, result, pair=None, tests=None, case=CASE):
         with patch.object(runner, "execute", side_effect=[result]):
             return blind_screen.screen(

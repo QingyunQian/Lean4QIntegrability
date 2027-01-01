@@ -102,6 +102,7 @@ PER_OBJECT_POLICIES = set(BASIS_REVIEW_POLICIES.values()) | set(FULL_CHAIN_POLIC
 PHYSICAL_CHAIN_COMMIT = "4247d8868ddfdda22a0fe7f7c50b9227c243e24a"
 RELEASES = {
     "lean-review-v10": PHYSICAL_CHAIN_COMMIT,
+    "lean-review-v17": "5d8f4bb3e32f79ebb5555950489829916e0ec8d8",
     "lean-condition-v3": PHYSICAL_CHAIN_COMMIT,
 }
 
@@ -233,40 +234,6 @@ def check_condition_fields(name, selection, work):
     report = authenticated(read(work / name / selection / "report.json"), "lean-review")
     if report["result"]["binding"]["fields"] != dict(registry.settings(name).FIELDS):
         raise Stale(f"Parameter fields changed since the archived review: {name}/{selection}")
-
-
-REPAIR_COMMIT = "6ea783fad7ebada466056c27dbedb60836386957"
-
-
-def inspect_repairs(root, name, boundary, work, base):
-    """Diagnose unfinished v13/v14 histories under v14 rules. No success path.
-
-    No signed report was released with this protocol. Keep its prompts, limits
-    and failure checks together in Git, outside the new reviewer's policy.
-    """
-    from lean_review import registry, separation
-
-    require(separation.enabled(name), "Unexpected correction outside a numerical review")
-    target = registry.folder(name)
-    with tempfile.TemporaryDirectory(prefix="lean-review-repairs-") as tmp:
-        tree = Path(tmp)
-        for path in root.iterdir():
-            if path.name != "tasks":
-                (tree / path.name).symlink_to(path)
-        archive = subprocess.check_output(["git", "archive", REPAIR_COMMIT, "tasks"], cwd=root)
-        with tarfile.open(fileobj=io.BytesIO(archive)) as files:
-            files.extractall(tree, filter="data")
-        # A new model can be absent from the pinned commit. Use its live
-        # object-specific inputs, with the family hooks of that commit.
-        dest = tree / target.relative_to(root)
-        if dest.exists():
-            shutil.rmtree(dest)
-        shutil.copytree(target, dest, ignore=shutil.ignore_patterns("__pycache__"))
-        args = [sys.executable, "-B", "tasks/review_lean.py", "replay", "--work",
-                str(work.resolve()), "--target", name, "--boundary", boundary]
-        if base:
-            args.extend(["--base", base])
-        subprocess.run(args, cwd=tree, check=True)
 
 
 def replay_pilot(root, name, boundary, work, base, seen, policy, approval_sha=None):
