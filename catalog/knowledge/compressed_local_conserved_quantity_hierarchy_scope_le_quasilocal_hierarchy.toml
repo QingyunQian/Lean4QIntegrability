@@ -1,12 +1,6 @@
 id = "CompressedLocalConservedQuantityHierarchyScopeLEQuasilocalHierarchy"
-description = "Every periodic physical chain family in the scope of CompressedLocalConservedQuantityHierarchy lies in the scope of QuasilocalHierarchy."
+relation = "CompressedLocalConservedQuantityHierarchyScopeLEQuasilocalHierarchy"
 
-[relation]
-kind = "scope_le"
-from = "CompressedLocalConservedQuantityHierarchy"
-to = "QuasilocalHierarchy"
-extra_hypotheses = false
-
-[relation.domain]
-kind = "universal"
-boundaries = ["periodic"]
+[[claim]]
+key = "scope_le"
+targets = ["CompressedLocalConservedQuantityHierarchyScopeLEQuasilocalHierarchy_periodic"]

@@ -14,13 +14,15 @@
 
 ## 结论
 
-对每个周期物理链族 $H$：若 $H$ 处于 `CompressedLocalConservedQuantityHierarchy` 的适用范围内并满足其判别条件，则 $H$ 处于 `QuasilocalHierarchy` 的适用范围内并满足其判别条件。
+对每个周期物理链族 $H$，若 `CompressedLocalConservedQuantityHierarchy` 适用且成立，则 `QuasilocalHierarchy` 也适用且成立。对每个 $n\ge1$，可选定常数 $K>0$、$0<\rho<1$ 和阈值 $B$，使之适用于每个允许链长 $L\ge B$。作为见证的实子空间可以随 $L$ 变化。
+
+- `implication` · [Lean 命题](../../Lean4QIntegrability/Tasks/Relations/CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy.lean#L12) · [Lean 证明](../../Lean4QIntegrability/Results/Relations/CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy/Basic.lean#L50) · 验收记录 [`CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy_periodic`](../results/CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy_periodic.json)
 
 ## 证明
 
 设 $H$ 满足 `PhysicalChainFamily.LocalChargeScope` 与 `CompressedLocalConservedQuantityHierarchy.Satisfies`。舍去最终范围界即得 `QuasilocalHierarchy.Applicable H`。
 
-记 $r$ 为 $H$ 的相互作用范围，其最终阈值为 $M$（使 $H_L\in\mathcal L^{\mathrm{phys}}_{L,r}$ 对所有 $L\in\Lambda$ 且 $L\ge M$ 成立），记 $(\mathrm{range},\mathrm{threshold})$ 为层级严格递增的压缩范围与阈值序列（满足 $r<\mathrm{range}(1)$ 且对一切 $a\ge1$ 有 $\mathrm{range}(a)<\mathrm{range}(a+1)$）。
+记 $r$ 为 $H$ 的相互作用范围，其最终阈值为 $M$（使 $H_L\in\mathcal L^{\mathrm{phys}}_{L,r}$ 对所有 $L\in\Lambda$ 且 $L\ge M$ 成立）。层级中的压缩范围满足 $r<\mathrm{range}(1)$，且对每个 $a\ge1$ 都有 $\mathrm{range}(a)<\mathrm{range}(a+1)$。各项的阈值满足 $2\mathrm{range}(a)\le\mathrm{threshold}(a)$，无需随 $a$ 递增。
 
 任取整数 $n\ge1$。取 $\rho=1/2\in(0,1)$、$K=2^{\mathrm{range}(n)}>0$，并设
 
@@ -42,8 +44,8 @@ $$
    - 若 $k\ge\mathrm{range}(n)$，取 $D=A\in\mathcal L^{\mathrm{phys}}_{L,k}$，则 $\|A-D\|_{\mathrm{HS}}^2=0\le K\rho^k\|A-\overline{\operatorname{tr}}(A)I\|_{\mathrm{HS}}^2$。
    - 若 $k<\mathrm{range}(n)$，取 $D=\overline{\operatorname{tr}}(A)I\in\mathcal L^{\mathrm{phys}}_{L,k}$，此时 $A-D$ 即 $A$ 的中心化算符，且 $K\rho^k=2^{\mathrm{range}(n)-k}\ge1$，故 $\|A-D\|_{\mathrm{HS}}^2\le K\rho^k\|A-\overline{\operatorname{tr}}(A)I\|_{\mathrm{HS}}^2$。
 
-因此对所有 $L\ge B$，$V_n$ 均满足 `QuasilocalHierarchy.Witness H L hL n K ρ V_n`。$\blacksquare$
+因此对每个满足 $L\ge B$ 的 $L\in\Lambda$，$V_n$ 均满足 `QuasilocalHierarchy.Witness H L hL n K ρ V_n`。$\blacksquare$
 
 ## 来源与依据
 
-依据类型：本库的证明。完整推导见「证明」一节，并由 [Lean 证明](../../Lean4QIntegrability/Results/Relations/CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy/Basic.lean) 形式化验证。
+依据类型：本库的证明。完整推导见「证明」一节，并由 [Lean 证明](../../Lean4QIntegrability/Results/Relations/CompressedLocalConservedQuantityHierarchyImpliesQuasilocalHierarchy/Basic.lean#L50) 形式化验证。

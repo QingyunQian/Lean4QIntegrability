@@ -14,7 +14,9 @@
 
 ## 结论
 
-对每个这样的链族，若 `ThreeLocalConservedQuantity` 适用并成立，则[对易局域守恒量层级判据](../criteria/local_conserved_quantity_hierarchy.zh.md)（`LocalConservedQuantityHierarchy`）也适用并成立。前提要求在每个充分大的允许链长上都存在确切范围为三的自伴守恒量。结论不要求这些见证属于所得的层级。
+对每个这样的链族，若 `ThreeLocalConservedQuantity` 适用并成立，则[对易局域守恒量层级判据](../criteria/local_conserved_quantity_hierarchy.zh.md)（`LocalConservedQuantityHierarchy`）也适用并成立。前提要求存在阈值 $B\ge6$，使每个允许链长 $N\ge B$ 上都存在确切范围为三的自伴守恒量。该见证可以随 $N$ 变化。结论不要求这些见证属于所得的层级。
+
+- `implication` · [Lean 命题](../../Lean4QIntegrability/Tasks/Relations/ThreeLocalImpliesHierarchyOnPeriodicSpinHalf.lean#L13) · [Lean 证明](../../Lean4QIntegrability/Results/Relations/ThreeLocalImpliesHierarchyOnPeriodicSpinHalf/Basic.lean#L11) · 验收记录 [`ThreeLocalImpliesHierarchyOnPeriodicSpinHalf_periodic`](../results/ThreeLocalImpliesHierarchyOnPeriodicSpinHalf_periodic.json)
 
 ## 证明
 
@@ -24,4 +26,4 @@
 
 ## 来源与依据
 
-本库的证明结合了[已验收的覆盖定理](../results/LocalConservedQuantityHierarchyAndNoHigherLocalChargesCoverSpinHalfNearestNeighbor_periodic.json)和[已验收的互斥定理](../results/NoHigherLocalChargesExcludesThreeLocalConservedQuantity_periodic.json)。[Lean 证明](../../Lean4QIntegrability/Results/Relations/ThreeLocalImpliesHierarchyOnPeriodicSpinHalf/Basic.lean)在 `Model.range SpinHalfNearestNeighbor.periodic SpinHalfNearestNeighbor.all` 上使用覆盖定理。
+本库的证明结合了[已验收的覆盖定理](../results/LocalConservedQuantityHierarchyAndNoHigherLocalChargesCoverSpinHalfNearestNeighbor_periodic.json)和[已验收的互斥定理](../results/NoHigherLocalChargesExcludesThreeLocalConservedQuantity_periodic.json)。[Lean 证明](../../Lean4QIntegrability/Results/Relations/ThreeLocalImpliesHierarchyOnPeriodicSpinHalf/Basic.lean#L11)在 `Model.range SpinHalfNearestNeighbor.periodic SpinHalfNearestNeighbor.all` 上使用覆盖定理。

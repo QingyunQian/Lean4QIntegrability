@@ -2,7 +2,7 @@
 
 English | [中文](three_local_conserved_quantity_implies_generalized_reshetikhin_condition.zh.md)
 
-Stable ID: `ThreeLocalConservedQuantityImpliesGeneralizedReshetikhinCondition`. This is a relation between criteria: under two extra hypotheses, the [local conserved quantity of exact range three](../criteria/three_local_conserved_quantity.md) (`ThreeLocalConservedQuantity`) implies the [generalized Reshetikhin condition](../criteria/generalized_reshetikhin_condition.md) (`GeneralizedReshetikhinCondition`) (`implies`). Together with the [relation in the opposite direction](generalized_reshetikhin_condition_implies_three_local_conserved_quantity.md), it shows that the two criteria are equivalent under these hypotheses.
+Stable ID: `ThreeLocalConservedQuantityImpliesGeneralizedReshetikhinCondition`. This is a relation between criteria: under two extra hypotheses, the [local conserved quantity of exact range three](../criteria/three_local_conserved_quantity.md) (`ThreeLocalConservedQuantity`) implies the [generalized Reshetikhin condition](../criteria/generalized_reshetikhin_condition.md) (`GeneralizedReshetikhinCondition`) (`implies`). The [reverse implication](generalized_reshetikhin_condition_implies_three_local_conserved_quantity.md) has a separate proof and needs no extra hypotheses.
 
 ## Scope
 
@@ -44,7 +44,9 @@ The implication fails without extra hypotheses. On the transverse-field Ising su
 
 ## Conclusion
 
-For every periodic chain family $H$ satisfying hypotheses 1 and 2: if $H$ lies in the scope of `ThreeLocalConservedQuantity` and satisfies its criterion condition, then $H$ lies in the scope of `GeneralizedReshetikhinCondition` and satisfies its criterion condition. The resulting two-site correction $A$ is the same at every length, and the threshold can be taken as $B=6$.
+For every periodic chain family $H$ satisfying hypotheses 1 and 2, if `ThreeLocalConservedQuantity` applies and holds, then `GeneralizedReshetikhinCondition` also applies and holds. For each generating density $h$, one can choose a self-adjoint two-site correction $A$ and a threshold $B\ge6$ such that the corrected conserved quantity has exact range three at every allowed length $N\ge B$.
+
+- `implication` · [Lean statement](../../Lean4QIntegrability/Tasks/Relations/ThreeLocalConservedQuantityImpliesGeneralizedReshetikhinCondition.lean#L13) · [Lean proof](../../Lean4QIntegrability/Results/Relations/ThreeLocalConservedQuantityImpliesGeneralizedReshetikhinCondition/Periodic.lean#L217) · Verification record [`ThreeLocalConservedQuantityImpliesGeneralizedReshetikhinCondition_periodic`](../results/ThreeLocalConservedQuantityImpliesGeneralizedReshetikhinCondition_periodic.json)
 
 ## Proof
 
@@ -157,3 +159,5 @@ Kind of rationale: a proof in this repository. The full derivation is in the “
 Hypotheses 1 and 2 come from the work of Akihiro Hokkyo: equation (4) gives injectivity at both ends of a bond, and equations (5)–(6) give two-local uniqueness. The step “The form of the conserved quantity on one long ring” follows that paper's method of analyzing the components of largest range of a local operator. [`Hokkyo2025`, Section II.2](https://arxiv.org/html/2501.18400v3#S2.SS2)
 
 The form of the candidate charge, a sum of adjacent commutators plus a two-site correction, comes from equation (14) of Wen-Ming Fan et al. [`Fan2026`, Section II.3](https://arxiv.org/html/2602.07867v2#S2.SS3)
+
+The [Lean predicate](../../Lean4QIntegrability/Criteria/HokkyoNonintegrability/Basic.lean#L43) and its [approval](../relation_reviews/approvals.json#L58) concern applicability of the Hokkyo criterion. The counterexample in “Hypotheses” uses the periodic `isingTransverse` records for [`ThreeLocalConservedQuantity`](../results/SpinHalfNearestNeighbor_ThreeLocalConservedQuantity_periodic_isingTransverse.json) and [`GeneralizedReshetikhinCondition`](../results/SpinHalfNearestNeighbor_GeneralizedReshetikhinCondition_periodic_isingTransverse.json).

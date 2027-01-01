@@ -6,7 +6,7 @@ Stable ID: `LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges`. This i
 
 ## Scope
 
-Fix a boundary and consider a chain family $H=(H_N)_{N\in\Lambda}$ on that boundary. The two criteria have the same scope, item by item:
+Fix a boundary and consider a chain family $H=(H_N)_{N\in\Lambda}$ on that boundary. The two criteria [have the same scope](local_conserved_quantity_hierarchy_same_scope_no_higher_local_charges.md). They require all four conditions below.
 
 1. The set $\Lambda$ of allowed positive lengths is unbounded.
 2. Every site and every length uses the same on-site space $V=\mathbb C^d$, where $d\ge2$ is finite.
@@ -23,7 +23,9 @@ There are no extra hypotheses. The proof below uses only the common scope of the
 
 ## Conclusion
 
-For every chain family $H$: if $H$ is in the scope of both criteria and satisfies the criterion condition of `LocalConservedQuantityHierarchy`, then $H$ does not satisfy the criterion condition of `NoHigherLocalCharges`. Exclusion is symmetric, so equivalently a chain family that satisfies `NoHigherLocalCharges` does not satisfy `LocalConservedQuantityHierarchy`.
+Fix either `periodic` or `openFree`. For every chain family $H$ on that boundary to which both `LocalConservedQuantityHierarchy` and `NoHigherLocalCharges` apply, their criterion conditions cannot both hold.
+
+- `exclusion` <br>`periodic` · [Lean statement](../../Lean4QIntegrability/Tasks/Relations/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.lean#L15) · [Lean proof](../../Lean4QIntegrability/Results/Relations/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges/Basic.lean#L31) · Verification record [`LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic`](../results/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic.json)<br>`openFree` · [Lean statement](../../Lean4QIntegrability/Tasks/Relations/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.lean#L12) · [Lean proof](../../Lean4QIntegrability/Results/Relations/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges/Basic.lean#L37) · Verification record [`LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree`](../results/LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_openFree.json)
 
 ## Proof
 
@@ -53,7 +55,7 @@ which contradicts $Q_{N,1}\notin\mathcal L_{N,k(1)-1}$ from step 2. $\blacksquar
 
 The proof uses only the range and the conservation of the first witness of the hierarchy, and the fact that $\Lambda$ is unbounded. It does not use that the witnesses are self-adjoint, that they commute with one another, the condition $2k(a)\le B(a)$, $d\ge2$, or that $H_N$ is self-adjoint.
 
-**Lean correspondence.** In the Lean definitions of the two criteria, `Applicable` is the same item by item. `NoHigherLocalCharges.IsInteractionRange` is written with `IsLeast`, and `LocalConservedQuantityHierarchy.IsInteractionRange` as “the bound holds and no smaller bound holds”. The two are equivalent for the same set, so step 1 also holds in Lean. The monotonicity in step 5 is `Chain.rangeLE_mono`. The generated proposition is a `Criterion.Excludes` whose extra hypothesis is the predicate that is always true.
+**Lean correspondence.** In the Lean definitions of the two criteria, `Applicable` is the same item by item. `NoHigherLocalCharges.IsInteractionRange` is written with `IsLeast`, and `LocalConservedQuantityHierarchy.IsInteractionRange` as “the bound holds and no smaller bound holds”. These definitions agree. The Lean proof uses only the inequality $s\le r$, where $s$ is the least eventual range bound for `NoHigherLocalCharges` and $r$ is the bound from the hierarchy. The monotonicity in step 5 is `Chain.rangeLE_mono`. The generated proposition is a `Criterion.Excludes` whose extra hypothesis is the predicate that is always true.
 
 ## Sources and rationale
 

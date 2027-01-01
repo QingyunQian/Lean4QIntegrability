@@ -1,0 +1,14 @@
+id = "GeneralizedReshetikhinImpliesHierarchyOnPeriodicSpinHalf"
+description = "On the periodic uniform nearest-neighbor spin-1/2 chain, GeneralizedReshetikhinCondition implies LocalConservedQuantityHierarchy."
+
+[relation]
+kind = "implies"
+from = "GeneralizedReshetikhinCondition"
+to = "LocalConservedQuantityHierarchy"
+extra_hypotheses = false
+
+[relation.domain]
+kind = "model"
+model = "SpinHalfNearestNeighbor"
+condition = "all"
+boundaries = ["periodic"]

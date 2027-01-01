@@ -2,7 +2,7 @@
 
 [English](three_local_conserved_quantity_implies_generalized_reshetikhin_condition.md) | 中文
 
-稳定 ID 为 `ThreeLocalConservedQuantityImpliesGeneralizedReshetikhinCondition`。这是一条判据关系：在两项额外前提下，[确切范围为三的局域守恒量](../criteria/three_local_conserved_quantity.zh.md)（`ThreeLocalConservedQuantity`）蕴含[广义 Reshetikhin 条件](../criteria/generalized_reshetikhin_condition.zh.md)（`GeneralizedReshetikhinCondition`）（`implies`）。它与[反方向的关系](generalized_reshetikhin_condition_implies_three_local_conserved_quantity.zh.md)合起来说明，在这两项前提下两条判据等价。
+稳定 ID 为 `ThreeLocalConservedQuantityImpliesGeneralizedReshetikhinCondition`。这是一条判据关系：在两项额外前提下，[确切范围为三的局域守恒量](../criteria/three_local_conserved_quantity.zh.md)（`ThreeLocalConservedQuantity`）蕴含[广义 Reshetikhin 条件](../criteria/generalized_reshetikhin_condition.zh.md)（`GeneralizedReshetikhinCondition`）（`implies`）。[反方向的蕴含](generalized_reshetikhin_condition_implies_three_local_conserved_quantity.zh.md)另有证明，无需额外前提。
 
 ## 适用范围
 
@@ -44,7 +44,9 @@
 
 ## 结论
 
-对每个满足前提 1 和 2 的周期链族 $H$：若 $H$ 落在 `ThreeLocalConservedQuantity` 的适用范围内并满足其判别条件，则 $H$ 落在 `GeneralizedReshetikhinCondition` 的适用范围内并满足其判别条件。所得的两格点修正 $A$ 对所有链长相同，阈值可取 $B=6$。
+对每个满足前提 1 和 2 的周期链族 $H$，若 `ThreeLocalConservedQuantity` 适用且成立，则 `GeneralizedReshetikhinCondition` 也适用且成立。对每个生成密度 $h$，存在一个自伴的两格点修正 $A$ 和阈值 $B\ge6$，使修正后的守恒量在每个允许链长 $N\ge B$ 上的确切范围都为三。
+
+- `implication` · [Lean 命题](../../Lean4QIntegrability/Tasks/Relations/ThreeLocalConservedQuantityImpliesGeneralizedReshetikhinCondition.lean#L13) · [Lean 证明](../../Lean4QIntegrability/Results/Relations/ThreeLocalConservedQuantityImpliesGeneralizedReshetikhinCondition/Periodic.lean#L217) · 验收记录 [`ThreeLocalConservedQuantityImpliesGeneralizedReshetikhinCondition_periodic`](../results/ThreeLocalConservedQuantityImpliesGeneralizedReshetikhinCondition_periodic.json)
 
 ## 证明
 
@@ -157,3 +159,5 @@ $Q_N^{(3)}(A)\in\mathcal L_{N,3}$ 由定义可见。设 $N\ge6$ 且 $Q_N^{(3)}(A
 前提 1 和 2 取自 Akihiro Hokkyo 的工作：式 (4) 给出键两端的单射性，式 (5)–(6) 给出二阶局域唯一性。「一个长环上的守恒量的形式」沿用该文分析局域算符中范围最大分量的方法。[`Hokkyo2025`，第 II.2 节](https://arxiv.org/html/2501.18400v3#S2.SS2)
 
 候选守恒量的形式，即相邻对易子之和加两格点修正，取自 Wen-Ming Fan 等的式 (14)。[`Fan2026`，第 II.3 节](https://arxiv.org/html/2602.07867v2#S2.SS3)
+
+[Lean 谓词](../../Lean4QIntegrability/Criteria/HokkyoNonintegrability/Basic.lean#L43)及其[签批](../relation_reviews/approvals.json#L58)涉及 Hokkyo 判据的适用性。「前提」一节中的反例依据周期边界下 `isingTransverse` 子域上 [`ThreeLocalConservedQuantity`](../results/SpinHalfNearestNeighbor_ThreeLocalConservedQuantity_periodic_isingTransverse.json) 和 [`GeneralizedReshetikhinCondition`](../results/SpinHalfNearestNeighbor_GeneralizedReshetikhinCondition_periodic_isingTransverse.json) 的验收记录。

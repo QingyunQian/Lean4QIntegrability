@@ -14,7 +14,9 @@ There are no extra hypotheses. The [criterion for a conserved quantity of exact 
 
 ## Conclusion
 
-For every such family, if `ThreeLocalConservedQuantity` applies and holds, then the [hierarchy of commuting local conserved quantities](../criteria/local_conserved_quantity_hierarchy.md) (`LocalConservedQuantityHierarchy`) also applies and holds. The premise requires a self-adjoint conserved quantity of exact range three at every sufficiently large allowed length. The conclusion does not require these witnesses to belong to the hierarchy.
+For every such family, if `ThreeLocalConservedQuantity` applies and holds, then the [hierarchy of commuting local conserved quantities](../criteria/local_conserved_quantity_hierarchy.md) (`LocalConservedQuantityHierarchy`) also applies and holds. The premise requires a threshold $B\ge6$ such that every allowed length $N\ge B$ admits a self-adjoint conserved quantity of exact range three. This witness may depend on $N$. The conclusion does not require these witnesses to belong to the hierarchy.
+
+- `implication` · [Lean statement](../../Lean4QIntegrability/Tasks/Relations/ThreeLocalImpliesHierarchyOnPeriodicSpinHalf.lean#L13) · [Lean proof](../../Lean4QIntegrability/Results/Relations/ThreeLocalImpliesHierarchyOnPeriodicSpinHalf/Basic.lean#L11) · Verification record [`ThreeLocalImpliesHierarchyOnPeriodicSpinHalf_periodic`](../results/ThreeLocalImpliesHierarchyOnPeriodicSpinHalf_periodic.json)
 
 ## Proof
 
@@ -24,4 +26,4 @@ In the latter case both `NoHigherLocalCharges` and `ThreeLocalConservedQuantity`
 
 ## Sources and rationale
 
-This proof in the repository combines the [verified cover](../results/LocalConservedQuantityHierarchyAndNoHigherLocalChargesCoverSpinHalfNearestNeighbor_periodic.json) and the [verified exclusion](../results/NoHigherLocalChargesExcludesThreeLocalConservedQuantity_periodic.json). The [Lean proof](../../Lean4QIntegrability/Results/Relations/ThreeLocalImpliesHierarchyOnPeriodicSpinHalf/Basic.lean) uses the cover on `Model.range SpinHalfNearestNeighbor.periodic SpinHalfNearestNeighbor.all`.
+This proof in the repository combines the [verified cover](../results/LocalConservedQuantityHierarchyAndNoHigherLocalChargesCoverSpinHalfNearestNeighbor_periodic.json) and the [verified exclusion](../results/NoHigherLocalChargesExcludesThreeLocalConservedQuantity_periodic.json). The [Lean proof](../../Lean4QIntegrability/Results/Relations/ThreeLocalImpliesHierarchyOnPeriodicSpinHalf/Basic.lean#L11) uses the cover on `Model.range SpinHalfNearestNeighbor.periodic SpinHalfNearestNeighbor.all`.
