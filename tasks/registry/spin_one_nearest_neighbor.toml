@@ -570,6 +570,16 @@ scientific_status = "explicit_witness"
 
 [[task]]
 model = "SpinOneNearestNeighbor"
+criterion = "ParametrizedReshetikhinCondition"
+condition = "chiralPotts"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Fix the scale $t$ and the coupling ratio $l$. Evolve the two angles by $\dot a=3tl\sin b$ and $\dot b=3t\sin a$. This smooth local flow preserves $\cos a=l\cos b$. Split the field equally between the two sites. The two oriented clock shifts reduce the ordered derivative identity to scalar equations on the three field eigenvalues, giving a two-site witness along the curve.'
+summary_zh = '固定整体尺度 $t$ 和耦合比 $l$，令两个角满足 $\dot a=3tl\sin b$ 与 $\dot b=3t\sin a$。这一光滑局部流保持 $\cos a=l\cos b$。将场平分到相邻两站，利用正反两个时钟移位把有序导数恒等式化成三个场本征值上的标量方程，得到沿曲线成立的两站见证。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
 criterion = "GeneralizedReshetikhinCondition"
 condition = "chiralPotts"
 boundary = "periodic"

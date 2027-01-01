@@ -1,0 +1,2 @@
+proof_module = "Lean4QIntegrability.Results.SpinOneNearestNeighbor.ParametrizedReshetikhinCondition.ChiralPotts"
+proof = "Lean4QIntegrability.Results.SpinOneNearestNeighbor.ParametrizedReshetikhinCondition.periodicChiralPotts"

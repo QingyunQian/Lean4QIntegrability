@@ -16,6 +16,9 @@ nonrec abbrev beg : Prop :=
 nonrec abbrev blumeCapel : Prop :=
   Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.blumeCapel
 
+nonrec abbrev chiralPotts : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.chiralPotts
+
 nonrec abbrev classicalDiagonal : Prop :=
   Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.classicalDiagonal
 
