@@ -14,7 +14,9 @@ There are no extra hypotheses.
 
 ## Conclusion
 
-Every periodic chain family in the scope of the [local conserved quantity of exact range three](../criteria/three_local_conserved_quantity.md) (`ThreeLocalConservedQuantity`) lies in the scope of the [regular two-parameter R-matrix criterion](../criteria/regular_two_parameter_r_matrix.md) (`RegularTwoParameterRMatrix`). This is a `scope_le` relation.
+Every periodic chain family in the scope of the [local conserved quantity of exact range three](../criteria/three_local_conserved_quantity.md) (`ThreeLocalConservedQuantity`) lies in the scope of the [regular two-parameter R-matrix criterion](../criteria/regular_two_parameter_r_matrix.md) (`RegularTwoParameterRMatrix`). This `scope_le` statement alone does not establish the existence of an R-matrix.
+
+- `scope_le` · [Lean statement](../../Lean4QIntegrability/Tasks/Relations/ThreeLocalConservedQuantityScopeLERegularTwoParameterRMatrix.lean#L13) · [Lean proof](../../Lean4QIntegrability/Results/Relations/ThreeLocalConservedQuantityScopeLERegularTwoParameterRMatrix/Basic.lean#L10) · Verification record [`ThreeLocalConservedQuantityScopeLERegularTwoParameterRMatrix_periodic`](../results/ThreeLocalConservedQuantityScopeLERegularTwoParameterRMatrix_periodic.json)
 
 ## Proof
 

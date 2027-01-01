@@ -1,12 +1,6 @@
 id = "RegularTwoParameterRMatrixScopeLEReshetikhinCondition"
-description = "On periodic chains the scope of RegularTwoParameterRMatrix is contained in that of ReshetikhinCondition."
+relation = "RegularTwoParameterRMatrixScopeLEReshetikhinCondition"
 
-[relation]
-kind = "scope_le"
-from = "RegularTwoParameterRMatrix"
-to = "ReshetikhinCondition"
-extra_hypotheses = false
-
-[relation.domain]
-kind = "universal"
-boundaries = ["periodic"]
+[[claim]]
+key = "scope_le"
+targets = ["RegularTwoParameterRMatrixScopeLEReshetikhinCondition_periodic"]

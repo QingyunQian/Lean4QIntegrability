@@ -14,7 +14,9 @@ There are no extra hypotheses.
 
 ## Conclusion
 
-Every periodic chain family in the scope of the [local conserved quantity of exact range three](../criteria/three_local_conserved_quantity.md) (`ThreeLocalConservedQuantity`) lies in the scope of the [hierarchy of commuting local conserved quantities](../criteria/local_conserved_quantity_hierarchy.md) (`LocalConservedQuantityHierarchy`). This is a `scope_le` relation.
+Every periodic chain family in the scope of the [local conserved quantity of exact range three](../criteria/three_local_conserved_quantity.md) (`ThreeLocalConservedQuantity`) lies in the scope of the [hierarchy of commuting local conserved quantities](../criteria/local_conserved_quantity_hierarchy.md) (`LocalConservedQuantityHierarchy`). This `scope_le` statement alone does not establish the existence of a commuting hierarchy.
+
+- `scope_le` · [Lean statement](../../Lean4QIntegrability/Tasks/Relations/ThreeLocalConservedQuantityScopeLELocalConservedQuantityHierarchy.lean#L13) · [Lean proof](../../Lean4QIntegrability/Results/Relations/ThreeLocalConservedQuantityScopeLELocalConservedQuantityHierarchy/Basic.lean#L10) · Verification record [`ThreeLocalConservedQuantityScopeLELocalConservedQuantityHierarchy_periodic`](../results/ThreeLocalConservedQuantityScopeLELocalConservedQuantityHierarchy_periodic.json)
 
 ## Proof
 

@@ -1,12 +1,6 @@
 id = "RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition"
-description = "On periodic chains, differentiating the regular two-parameter braid equation yields the parametrized Reshetikhin condition without extra hypotheses."
+relation = "RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition"
 
-[relation]
-kind = "implies"
-from = "RegularTwoParameterRMatrix"
-to = "ParametrizedReshetikhinCondition"
-extra_hypotheses = false
-
-[relation.domain]
-kind = "universal"
-boundaries = ["periodic"]
+[[claim]]
+key = "implication"
+targets = ["RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition_periodic"]

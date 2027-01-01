@@ -1,12 +1,6 @@
 id = "GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity"
-description = "GeneralizedReshetikhinCondition and ThreeLocalConservedQuantity have the same scope on periodic chains."
+relation = "GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity"
 
-[relation]
-kind = "same_scope"
-from = "GeneralizedReshetikhinCondition"
-to = "ThreeLocalConservedQuantity"
-extra_hypotheses = false
-
-[relation.domain]
-kind = "universal"
-boundaries = ["periodic"]
+[[claim]]
+key = "same_scope"
+targets = ["GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity_periodic"]

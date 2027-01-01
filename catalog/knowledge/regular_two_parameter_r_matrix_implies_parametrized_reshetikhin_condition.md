@@ -14,7 +14,9 @@ There are no extra hypotheses.
 
 ## Conclusion
 
-If the source criterion holds, the density it generates satisfies the parametrized local identity on the entire real interval of the witness. Thus the target criterion holds.
+For every periodic chain family $H$, if `RegularTwoParameterRMatrix` applies and holds, then `ParametrizedReshetikhinCondition` also applies and holds. The Lean proof uses the density and real interval of the R-matrix witness. The operator $K$ in the local identity may depend on the parameter.
+
+- `implication` · [Lean statement](../../Lean4QIntegrability/Tasks/Relations/RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition.lean#L12) · [Lean proof](../../Lean4QIntegrability/Results/Relations/RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition/Periodic.lean#L25) · Verification record [`RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition_periodic`](../results/RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition_periodic.json)
 
 ## Proof
 
@@ -63,4 +65,4 @@ $$
 
 ## Sources and rationale
 
-The proof above is specific to this repository. Compare Jon Links, Huan-Qiang Zhou, Ross H. McKenzie and Mark D. Gould, `Links2001`, [Eqs. (10)–(12)](https://arxiv.org/pdf/cond-mat/0011368v2#page=3). Here the calculation keeps the scalar term and uses the self-adjoint normalization. [Lean proof](../../Lean4QIntegrability/Results/Relations/RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition/Periodic.lean) · [Verification](../results/RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition_periodic.json)
+The proof above is specific to this repository. Compare Jon Links, Huan-Qiang Zhou, Ross H. McKenzie and Mark D. Gould, `Links2001`, [Eqs. (10)–(12)](https://arxiv.org/pdf/cond-mat/0011368v2#page=3). Here the calculation keeps the scalar term and uses the self-adjoint normalization.

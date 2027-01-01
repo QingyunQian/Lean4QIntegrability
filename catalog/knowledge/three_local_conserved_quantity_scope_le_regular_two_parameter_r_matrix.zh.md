@@ -14,7 +14,9 @@
 
 ## 结论
 
-每个处于[确切范围为三的局域守恒量](../criteria/three_local_conserved_quantity.zh.md)（`ThreeLocalConservedQuantity`）适用范围内的周期链族，都处于[正则双参数 R 矩阵判据](../criteria/regular_two_parameter_r_matrix.zh.md)（`RegularTwoParameterRMatrix`）的适用范围内。这是一条 `scope_le` 关系。
+每个处于[确切范围为三的局域守恒量](../criteria/three_local_conserved_quantity.zh.md)（`ThreeLocalConservedQuantity`）适用范围内的周期链族，都处于[正则双参数 R 矩阵判据](../criteria/regular_two_parameter_r_matrix.zh.md)（`RegularTwoParameterRMatrix`）的适用范围内。仅凭这条 `scope_le` 关系不能推出 R 矩阵的存在性。
+
+- `scope_le` · [Lean 命题](../../Lean4QIntegrability/Tasks/Relations/ThreeLocalConservedQuantityScopeLERegularTwoParameterRMatrix.lean#L13) · [Lean 证明](../../Lean4QIntegrability/Results/Relations/ThreeLocalConservedQuantityScopeLERegularTwoParameterRMatrix/Basic.lean#L10) · 验收记录 [`ThreeLocalConservedQuantityScopeLERegularTwoParameterRMatrix_periodic`](../results/ThreeLocalConservedQuantityScopeLERegularTwoParameterRMatrix_periodic.json)
 
 ## 证明
 

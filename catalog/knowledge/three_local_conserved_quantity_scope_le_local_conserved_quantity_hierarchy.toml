@@ -1,12 +1,6 @@
 id = "ThreeLocalConservedQuantityScopeLELocalConservedQuantityHierarchy"
-description = "Every periodic chain family in the scope of ThreeLocalConservedQuantity lies in the scope of LocalConservedQuantityHierarchy."
+relation = "ThreeLocalConservedQuantityScopeLELocalConservedQuantityHierarchy"
 
-[relation]
-kind = "scope_le"
-from = "ThreeLocalConservedQuantity"
-to = "LocalConservedQuantityHierarchy"
-extra_hypotheses = false
-
-[relation.domain]
-kind = "universal"
-boundaries = ["periodic"]
+[[claim]]
+key = "scope_le"
+targets = ["ThreeLocalConservedQuantityScopeLELocalConservedQuantityHierarchy_periodic"]

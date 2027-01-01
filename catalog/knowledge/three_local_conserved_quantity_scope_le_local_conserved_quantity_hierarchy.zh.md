@@ -14,7 +14,9 @@
 
 ## 结论
 
-每个处于[确切范围为三的局域守恒量](../criteria/three_local_conserved_quantity.zh.md)（`ThreeLocalConservedQuantity`）适用范围内的周期链族，都处于[对易局域守恒量层级](../criteria/local_conserved_quantity_hierarchy.zh.md)（`LocalConservedQuantityHierarchy`）的适用范围内。这是一条 `scope_le` 关系。
+每个处于[确切范围为三的局域守恒量](../criteria/three_local_conserved_quantity.zh.md)（`ThreeLocalConservedQuantity`）适用范围内的周期链族，都处于[对易局域守恒量层级](../criteria/local_conserved_quantity_hierarchy.zh.md)（`LocalConservedQuantityHierarchy`）的适用范围内。仅凭这条 `scope_le` 关系不能推出对易守恒量层级的存在性。
+
+- `scope_le` · [Lean 命题](../../Lean4QIntegrability/Tasks/Relations/ThreeLocalConservedQuantityScopeLELocalConservedQuantityHierarchy.lean#L13) · [Lean 证明](../../Lean4QIntegrability/Results/Relations/ThreeLocalConservedQuantityScopeLELocalConservedQuantityHierarchy/Basic.lean#L10) · 验收记录 [`ThreeLocalConservedQuantityScopeLELocalConservedQuantityHierarchy_periodic`](../results/ThreeLocalConservedQuantityScopeLELocalConservedQuantityHierarchy_periodic.json)
 
 ## 证明
 

@@ -1,0 +1,12 @@
+id = "HokkyoNonintegrabilityScopeLEThreeLocalConservedQuantity"
+description = "On periodic chains the scope of HokkyoNonintegrability is contained in that of ThreeLocalConservedQuantity."
+
+[relation]
+kind = "scope_le"
+from = "HokkyoNonintegrability"
+to = "ThreeLocalConservedQuantity"
+extra_hypotheses = false
+
+[relation.domain]
+kind = "universal"
+boundaries = ["periodic"]

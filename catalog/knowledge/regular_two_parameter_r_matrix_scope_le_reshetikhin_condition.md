@@ -14,7 +14,9 @@ There are no extra hypotheses.
 
 ## Conclusion
 
-Every family in the scope of the [regular two-parameter R-matrix criterion](../criteria/regular_two_parameter_r_matrix.md) (`RegularTwoParameterRMatrix`) belongs to the scope of the [Reshetikhin condition](../criteria/reshetikhin_condition.md) (`ReshetikhinCondition`). This is a `scope_le` relation.
+Every family in the scope of the [regular two-parameter R-matrix criterion](../criteria/regular_two_parameter_r_matrix.md) (`RegularTwoParameterRMatrix`) belongs to the scope of the [Reshetikhin condition](../criteria/reshetikhin_condition.md) (`ReshetikhinCondition`). This `scope_le` statement alone does not imply the local Reshetikhin identity.
+
+- `scope_le` · [Lean statement](../../Lean4QIntegrability/Tasks/Relations/RegularTwoParameterRMatrixScopeLEReshetikhinCondition.lean#L13) · [Lean proof](../../Lean4QIntegrability/Results/Relations/RegularTwoParameterRMatrixScopeLEReshetikhinCondition/Basic.lean#L9) · Verification record [`RegularTwoParameterRMatrixScopeLEReshetikhinCondition_periodic`](../results/RegularTwoParameterRMatrixScopeLEReshetikhinCondition_periodic.json)
 
 ## Proof
 

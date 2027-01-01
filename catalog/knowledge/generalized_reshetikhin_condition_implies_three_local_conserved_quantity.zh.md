@@ -20,13 +20,15 @@
 
 ## 结论
 
-对每个周期链族 $H$：若 $H$ 落在 `GeneralizedReshetikhinCondition` 的适用范围内并满足其判别条件，则 $H$ 落在 `ThreeLocalConservedQuantity` 的适用范围内并满足其判别条件。
+对每个周期链族 $H$，若 `GeneralizedReshetikhinCondition` 适用且成立，则 `ThreeLocalConservedQuantity` 也适用且成立。存在阈值 $B\ge6$，使得在每个允许链长 $N\ge B$ 上都有确切范围为三的自伴守恒量。该守恒量可以随 $N$ 变化。
+
+- `implication` · [Lean 命题](../../Lean4QIntegrability/Tasks/Relations/GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity.lean#L12) · [Lean 证明](../../Lean4QIntegrability/Results/Relations/GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity/Basic.lean#L267) · 验收记录 [`GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity_periodic`](../results/GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity_periodic.json)
 
 ## 证明
 
 设 $H$ 落在 `GeneralizedReshetikhinCondition` 的适用范围内并满足其判别条件。取表示该链族的密度 $h\in\operatorname{Herm}(V^{\otimes2})$，满足 $h^{(2)}\ne0$。定义 $h^{(2)}$ 的显式偏迹减法公式正是 $h$ 到无迹单格点算符空间张量积上的 Hilbert–Schmidt 正交投影，因此 $H$ 满足 `ThreeLocalConservedQuantity` 的全部五项适用范围要求。
 
-对 $h$ 应用 `GeneralizedReshetikhinCondition` 的判别条件，得到 $A\in\operatorname{Herm}(V^{\otimes2})$ 与整数 $B\ge6$，使得对每个满足 $N\ge B$ 的 $N\in S$，周期算符
+`GeneralizedReshetikhinCondition` 的判别条件对每个表示密度都给出见证。对选定的 $h$，得到 $A\in\operatorname{Herm}(V^{\otimes2})$ 与整数 $B\ge6$，使得对每个满足 $N\ge B$ 的 $N\in S$，周期算符
 
 $$
 Q_N^{(3)}(A)=i\sum_{j=0}^{N-1}[h^{(2)}_{j,j+1},h^{(2)}_{j+1,j+2}]+\sum_{j=0}^{N-1}A_{j,j+1}

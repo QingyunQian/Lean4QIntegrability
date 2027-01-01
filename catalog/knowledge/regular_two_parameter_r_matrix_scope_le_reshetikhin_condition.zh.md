@@ -14,7 +14,9 @@
 
 ## 结论
 
-凡在[正则双参数 R 矩阵判据](../criteria/regular_two_parameter_r_matrix.zh.md)（`RegularTwoParameterRMatrix`）适用范围内的链族，都在 [Reshetikhin 条件](../criteria/reshetikhin_condition.zh.md)（`ReshetikhinCondition`）的适用范围内。这是一条 `scope_le` 关系。
+凡在[正则双参数 R 矩阵判据](../criteria/regular_two_parameter_r_matrix.zh.md)（`RegularTwoParameterRMatrix`）适用范围内的链族，都在 [Reshetikhin 条件](../criteria/reshetikhin_condition.zh.md)（`ReshetikhinCondition`）的适用范围内。仅凭这条 `scope_le` 关系不能推出局域 Reshetikhin 恒等式。
+
+- `scope_le` · [Lean 命题](../../Lean4QIntegrability/Tasks/Relations/RegularTwoParameterRMatrixScopeLEReshetikhinCondition.lean#L13) · [Lean 证明](../../Lean4QIntegrability/Results/Relations/RegularTwoParameterRMatrixScopeLEReshetikhinCondition/Basic.lean#L9) · 验收记录 [`RegularTwoParameterRMatrixScopeLEReshetikhinCondition_periodic`](../results/RegularTwoParameterRMatrixScopeLEReshetikhinCondition_periodic.json)
 
 ## 证明
 

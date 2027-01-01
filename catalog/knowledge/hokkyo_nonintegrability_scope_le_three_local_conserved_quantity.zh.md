@@ -16,6 +16,8 @@
 
 若 [Hokkyo 判据](../criteria/hokkyo_nonintegrability.zh.md)（`HokkyoNonintegrability`）适用，则[确切范围为三的守恒量判据](../criteria/three_local_conserved_quantity.zh.md)（`ThreeLocalConservedQuantity`）适用。该 `scope_le` 关系不对守恒量的存在性作断言。
 
+- `scope_le` · [Lean 命题](../../Lean4QIntegrability/Tasks/Relations/HokkyoNonintegrabilityScopeLEThreeLocalConservedQuantity.lean#L13) · [Lean 证明](../../Lean4QIntegrability/Results/Relations/HokkyoNonintegrabilityScopeLEThreeLocalConservedQuantity/Basic.lean#L9) · 验收记录 [`HokkyoNonintegrabilityScopeLEThreeLocalConservedQuantity_periodic`](../results/HokkyoNonintegrabilityScopeLEThreeLocalConservedQuantity_periodic.json)
+
 ## 证明
 
 沿用 Hokkyo 适用条件中的维数 $d\ge2$、无上界的链长集合、对称性、自伴键密度及其严格分量 $u$。只须证明 $u\ne0$。
