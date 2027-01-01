@@ -182,7 +182,7 @@ def fixture(root):
                    "catalog/knowledge", "catalog/results", "catalog/references", "docs/i18n",
                    "Lean4QIntegrability/Results", "Lean4QIntegrability/Models/Demo", ".lake"):
         (root / folder).mkdir(parents=True)
-    for name in ("lakefile.toml", "lake-manifest.json", "lean-toolchain",
+    for name in ("LICENSE", "lakefile.toml", "lake-manifest.json", "lean-toolchain",
                  "verifier/check.py", "verifier/Compare.lean", "tasks/trusted_keys.toml",
                  "catalog/terms.md", "catalog/boundaries.md", "catalog/sites.md"):
         shutil.copy(generate.ROOT / name, root / name)
