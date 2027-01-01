@@ -5,6 +5,7 @@ without this script, copy just this file into its tasks/ directory first.
 
     python3 tasks/relation_baseline.py > /tmp/before.json
     python3 tasks/relation_baseline.py --summary
+    python3 tasks/relation_baseline.py --inventory > /tmp/inventory.json
     python3 tasks/relation_baseline.py --compare /tmp/before.json
     python3 tasks/relation_baseline.py --reconcile /tmp/before.json --replay /tmp/full.json
     python3 tasks/relation_baseline.py --reconcile /tmp/before.json --layout-migration RegularTwoParameterRMatrix
@@ -14,9 +15,16 @@ does not check the files on disk against the generator or replay receipts.
 Reconcile lists each target and flags losses or changed claims. Without a
 replay report this is only an inventory. Supply the report of a full run
 of check_core.py --receipts at this clean HEAD to check every outcome.
+
+Use --inventory in a current checkout for a separate report including
+unstated registrations, selected steps, module sources and documentation.
+Only archive a clean checkout (dirty=false). Run generate.py --check to
+check generated files. Source and term hashes are not verifier exports.
+--compare and --reconcile still take the original snapshot format.
 """
 
 import argparse
+import hashlib
 import json
 import subprocess
 from collections import Counter, defaultdict
@@ -148,6 +156,136 @@ def snapshot(root, *, layout=None):
         "proofs": proved,
         "receipts": stored,
         "paths": routes,
+    }
+
+
+def proof_steps(proof):
+    """Index steps within *one* selected proof, never reselecting a child.
+
+    The selector admits just one step per target inside a proof, so a shared
+    step appears once, referenced by both parents. The same target can take a
+    different route when proved on its own. Leaves are in the proofs table.
+    """
+    return {
+        step.target: {
+            "rule": step.rule,
+            "direction": step.direction,
+            "expectation": step.expectation,
+            "dependencies": list(step.dependencies),
+            "premises": list(step.premises),
+            "domain": list(step.domain),
+            "applicability": list(step.applicability),
+            "hypotheses": list(step.hypotheses),
+            "modules": list(step.modules),
+        }
+        for step in proof.steps
+    }
+
+
+def module_sources(root):
+    """Flag edits to definitions or proofs even if their Lean names stay fixed."""
+    result = {}
+    for path in (root / "Lean4QIntegrability").rglob("*.lean"):
+        name = ".".join(path.relative_to(root).with_suffix("").parts)
+        source = path.read_bytes()
+        result[name] = {
+            "sha256": hashlib.sha256(source).hexdigest(),
+            "imports": list(check_core.proof_header_imports(source.decode())),
+        }
+    return result
+
+
+def relation_scopes(root, definitions, rows):
+    """Keep a relation's boundaries separate, including any with no proposition."""
+    sources = {r["id"]: r["path"].relative_to(root).as_posix() for r in definitions}
+    criteria, models = generate.catalog("criteria", root), generate.catalog("models", root)
+    relations = defaultdict(dict)
+    for row in rows:
+        if "relation" not in row:
+            continue
+        relation, boundary = row["relation"], row["boundary"]
+        ends = [criteria.get(key) for key in row["criteria"]]
+        ends.append(models.get(row["domain"].get("model")))
+        # The generator has checked agreement between all mapped ends.
+        system = next((e["system"] for e in ends if e and boundary in e["boundaries"]), None)
+        relations[relation][boundary] = {
+            k: v for k, v in row.items() if k not in ("document", "relation", "boundary")
+        } | {
+            "definition": sources[relation],
+            "system": system,
+            "missing": [list(reason) for reason in row["missing"]],
+        }
+    return dict(relations)
+
+
+def inventory(root):
+    """Extend a fresh snapshot without changing any legacy comparison inputs."""
+    # Keep the original snapshot usable when this script alone is copied to
+    # an earlier revision.
+    from proof_graph import select
+    from relation_documents import documents, duplicate_definitions
+    from relations import criterion_relations
+
+    root = root.resolve()
+    definitions = criterion_relations(root / "catalog/knowledge")
+    duplicates = duplicate_definitions(root, definitions)
+    if duplicates["ids"]:
+        # Such a checkout cannot generate an unambiguous target index.
+        return {"duplicate_definitions": duplicates}
+
+    data = snapshot(root)
+    stated, proved = data["targets"], data["proofs"]
+    data["origins"] = {k: row.pop("origin") for k, row in stated.items() if "origin" in row}
+    for name, entry in generate.proofs(root).items():
+        if name not in stated and "statement" in entry:
+            stated[name] = {
+                "category": "auxiliary",
+                "module": entry["module"],
+                "proposition": entry["statement"],
+                "imports": [entry[k] for k in ("module", "additional_import") if k in entry],
+                "open": entry.get("open", []),
+            }
+
+    fields = ("model", "criterion", "condition", "boundary", "expectation", "draft")
+    pending = {
+        task.target: {k: task[k] for k in fields if k in task}
+        for task in generate.registered(root)[0] if task.valid and task.target not in stated
+    }
+    rows = generate.relations(root)[2]
+    relations = relation_scopes(root, definitions, rows)
+    for row in rows:
+        if row["missing"]:
+            pending[row["target"]] = {
+                k: v for k, v in row.items() if k not in ("document", "missing")
+            } | {"missing": [list(reason) for reason in row["missing"]]}
+
+    search = generate.proof_search(root, rows=rows)
+    selected = select(search.routes, search.roots, expectations=search.expectations)
+    for name, row in proved.items():
+        row["steps"] = proof_steps(selected[name]) if row["source"] == "composed" else {}
+        row["term_sha256"] = hashlib.sha256(row["proof"].encode()).hexdigest()
+
+    recorded = [row for name, row in stated.items() if name in data["receipts"]]
+    composed = [name for name, row in proved.items() if row["steps"]]
+    data["summary"].update(
+        targets=len(stated),
+        categories=dict(Counter(row["category"] for row in stated.values())),
+        recorded_categories=dict(Counter(row["category"] for row in recorded)),
+        unproved=sorted(stated.keys() - proved.keys()),
+        relation_ids=len(relations),
+        relation_boundaries=sum(map(len, relations.values())),
+        recorded_relation_ids=len({r["relation"] for r in recorded if "relation" in r}),
+        incomplete_relation_ids=len({r["relation"] for r in rows if "relation" in r and r["missing"]}),
+        compositions=len(composed),
+        composed_categories=dict(Counter(stated[name]["category"] for name in composed)),
+        nested_compositions=sum(len(proved[name]["steps"]) > 1 for name in composed),
+    )
+    return data | {
+        "pending": pending,
+        "relations": relations,
+        "duplicate_definitions": duplicates,
+        "modules": module_sources(root),
+        "documents": documents(root, definitions),
     }
 
 
@@ -342,6 +480,9 @@ def main():
         "--summary", action="store_true", help="show counts and gaps only"
     )
     mode.add_argument(
+        "--inventory", action="store_true", help="audit proofs, relations and document links at HEAD"
+    )
+    mode.add_argument(
         "--compare", type=Path, metavar="FILE", help="compare with a saved snapshot"
     )
     mode.add_argument(
@@ -360,7 +501,10 @@ def main():
     if args.replay and not args.reconcile:
         parser.error("--replay requires --reconcile")
     try:
-        data = snapshot(generate.ROOT)
+        if args.inventory:
+            data = check_core.receipt_checkout(generate.ROOT) | inventory(generate.ROOT)
+        else:
+            data = snapshot(generate.ROOT)
         if args.compare:
             data = compare(json.loads(args.compare.read_text(encoding="utf-8")), data)
         elif args.reconcile:
@@ -385,6 +529,8 @@ def main():
     except (OSError, TypeError, ValueError, KeyError, subprocess.CalledProcessError) as error:
         parser.error(str(error))
     print(json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False))
+    if args.inventory:
+        return int(any(data["duplicate_definitions"].values()))
     if args.reconcile:
         return int(data["status"] == "failed")
     return 1 if args.compare and data else 0

@@ -1,14 +1,17 @@
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import check_i18n
 import check_relations
 import expected_results
+import explain
 import generate
 import references
-import explain
 import relation_baseline
 import results_site
 import scoped
@@ -972,6 +975,25 @@ boundaries = ["periodic"]
 """
 
 
+class InventoryTests(unittest.TestCase):
+    def test_real_checkout_has_a_repeatable_inventory_bound_to_head(self):
+        root = Path(__file__).resolve().parents[1]
+        command = [sys.executable, "tasks/relation_baseline.py", "--inventory"]
+        raw = subprocess.check_output(command, cwd=root)
+        self.assertTrue(raw == subprocess.check_output(command, cwd=root), "inventory changed on rerun")
+        report = json.loads(raw)
+        commit, tree = subprocess.check_output(
+            ["git", "rev-parse", "HEAD", "HEAD^{tree}"], text=True, cwd=root
+        ).splitlines()
+        self.assertEqual((report["commit"], report["tree"]), (commit, tree))
+        self.assertEqual(set(report["receipts"]), {p.stem for p in (root / "catalog/results").glob("*.json")})
+        for target, proof in report["proofs"].items():
+            if proof["source"] == "composed":
+                self.assertIn(target, proof["steps"])
+                self.assertTrue(all(dep in report["proofs"] for step in proof["steps"].values()
+                                    for dep in step["dependencies"]))
+
+
 class RelationTests(unittest.TestCase):
     """A registered relation states its own proposition and carries expected results."""
 
@@ -1020,6 +1042,104 @@ class RelationTests(unittest.TestCase):
             (folder / f"{target}.toml").write_text(
                 f'proof_module = "Lib.Proofs.{name}"\nproof = "@P.{name}"\n'
             )
+
+    def test_inventory_discovers_new_ids_and_boundaries_including_missing_predicates(self):
+        self.relate("implies", extra="true")
+        before = relation_baseline.inventory(self.root)
+        self.assertNotIn("link_periodic", before["targets"])
+        self.assertIn("link_periodic", before["pending"])
+        row = before["relations"]["link"]["periodic"]
+        self.assertEqual(row["missing"], [["hypotheses", "link", "periodic"]])
+        self.assertEqual(row["system"], "ChainFamily")
+        self.assertEqual(row["definition"], "catalog/knowledge/link.toml")
+        self.cover()
+        self.relate("implies", extra="true", more=UNIVERSAL.replace(
+            '["periodic"]', '["periodic", "openFree"]'
+        ))
+        after = relation_baseline.inventory(self.root)
+        self.assertEqual(set(after["relations"]), {"cover", "link"})
+        self.assertEqual(set(after["relations"]["link"]), {"periodic", "openFree"})
+        self.assertEqual(after["relations"]["link"]["periodic"], row)
+        self.assertEqual(after["relations"]["cover"]["periodic"]["target"], "cover_periodic")
+        self.assertIn("cover_periodic", after["summary"]["unproved"])
+        self.assertEqual(after["summary"]["relation_boundaries"], 3)
+        self.assertEqual(after["summary"]["incomplete_relation_ids"], 1)
+
+    def test_inventory_counts_one_physical_relation_with_two_separate_targets(self):
+        for key in "CD":
+            path = self.root / f"catalog/criteria/{key.lower()}.toml"
+            path.write_text(
+                'system = "PhysicalChainFamily"\n' + path.read_text() + f'openFree = "{key}.openFree"\n'
+            )
+        self.relate("same_scope", more=UNIVERSAL.replace('["periodic"]', '["periodic", "openFree"]'))
+        self.prove(link_periodic="periodic", link_openFree="openFree")
+        results = self.root / "catalog/results"
+        results.mkdir()
+        (results / "link_periodic.json").write_text('{"target":"link_periodic"}')
+        report = relation_baseline.inventory(self.root)
+        self.assertEqual(report["summary"]["relation_ids"], 1)
+        self.assertEqual(report["summary"]["recorded_relation_ids"], 1)
+        self.assertEqual(report["summary"]["missing_receipts"], ["link_openFree"])
+        for boundary in ("periodic", "openFree"):
+            row = report["relations"]["link"][boundary]
+            self.assertEqual(row["system"], "PhysicalChainFamily")
+            self.assertEqual(row["target"], f"link_{boundary}")
+            self.assertEqual(row["statement"], f"Tasks.Relations.link.{boundary}")
+
+    def test_inventory_lists_duplicate_definitions_without_selecting_one(self):
+        self.relate()
+        folder = self.root / "catalog/knowledge"
+        duplicate = folder / "again.toml"
+        duplicate.write_bytes((folder / "link.toml").read_bytes())
+        report = relation_baseline.inventory(self.root)
+        self.assertEqual(
+            report["duplicate_definitions"]["ids"]["link"],
+            ["catalog/knowledge/again.toml", "catalog/knowledge/link.toml"],
+        )
+        self.assertNotIn("targets", report)
+        duplicate.write_text(duplicate.read_text().replace('"link"', '"another"'))
+        duplicates = relation_baseline.inventory(self.root)["duplicate_definitions"]
+        self.assertEqual(len(duplicates["assertions"]), 1)
+        [same] = duplicates["assertions"]
+        self.assertEqual(same["boundary"], "periodic")
+        self.assertEqual(same["ids"], ["another", "link"])
+
+    def test_inventory_keeps_page_moves_and_historical_references_out_of_proofs(self):
+        self.relate()
+        self.prove(link_periodic="link")
+        folder = self.root / "catalog/knowledge"
+        en, zh = folder / "link.md", folder / "link.zh.md"
+        en.write_text("# Link\n\nEnglish | [中文](link.zh.md)\n\nStable ID: `link`.\n")
+        zh.write_text("# 关系\n\n[English](link.md) | 中文\n\n稳定 ID 为 `link`。\n")
+        record = en.with_suffix(".i18n.toml")
+        record.write_text(check_i18n.serialize(check_i18n.entries(en, {en})))
+        (folder / "free.md").write_text("Stable ID: `Free`.\n[link](link.md#link)")
+        (folder / "orphan.zh.md").write_text("No matching English page.")
+        history = self.root / "catalog/admissions/criteria/history.md"
+        history.parent.mkdir(parents=True)
+        history.write_text("[旧链接](../../knowledge/link.md)\n`[code](link.md)`")
+        before = relation_baseline.inventory(self.root)
+        docs = before["documents"]
+        self.assertEqual(docs["standalone"], ["catalog/knowledge/free.md"])
+        self.assertEqual(docs["unassigned"], ["catalog/knowledge/orphan.zh.md"])
+        self.assertEqual(docs["articles"]["catalog/knowledge/link.md"]["pair"], "confirmed")
+        links = [r for r in docs["links"] if r["destination"] == "catalog/knowledge/link.md"]
+        self.assertEqual(
+            {(r["source"], r["kind"]) for r in links},
+            {("catalog/admissions/criteria/history.md", "signed_report"),
+             ("catalog/knowledge/free.md", "editable"),
+             ("catalog/knowledge/link.zh.md", "editable")},
+        )
+        self.assertTrue(all(r["boundaries"] == ["periodic"] for r in links))
+        zh.write_text(zh.read_text() + "变动。\n")
+        pair = relation_baseline.inventory(self.root)["documents"]["articles"]["catalog/knowledge/link.md"]
+        self.assertEqual(pair["pair"], "stale")
+        for path in (en, zh, record):
+            path.rename(path.with_name("moved" + path.name[4:]))
+        after = relation_baseline.inventory(self.root)
+        self.assertEqual(set(relation_baseline.compare(before, after)), {"documents"})
+        self.assertTrue(any(not row["exists"] for row in after["documents"]["links"]))
+        self.assertIn("catalog/knowledge/moved.md", after["documents"]["unassigned"])
 
     def test_a_specialization_states_its_own_proposition(self):
         self.register(SPECIALIZATION)
@@ -1155,6 +1275,8 @@ class RelationTests(unittest.TestCase):
             ):
                 with self.subTest(kind=kind, domain=domain):
                     self.relate(kind, more=domain)
+                    inventory = relation_baseline.inventory(self.root)
+                    self.assertEqual(inventory["relations"]["link"]["periodic"]["kind"], kind)
                     files, index, [row] = generate.relations()
                     self.assertEqual(list(index), ["link_periodic"])
                     self.assertEqual(index["link_periodic"]["domain"], row["domain"])
@@ -1601,6 +1723,9 @@ class RelationTests(unittest.TestCase):
                     state = status.collect()
                     [row] = state["derived"]
                     target = "custom" if named else "M_D_periodic_gapped"
+                    inventory = relation_baseline.inventory(self.root)
+                    self.assertTrue(inventory["pending"][target]["draft"])
+                    self.assertNotIn(target, inventory["targets"])
                     self.assertEqual((row["target"], row["verdict"]), (target, "conflict"))
                     self.assertIn("（草稿）", status.render(state))
                     # The draft is listed once, and no proof of another value is shown as its proof.
