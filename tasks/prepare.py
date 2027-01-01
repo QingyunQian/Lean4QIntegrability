@@ -1,6 +1,6 @@
 """Prepare a registration for submission with one command (Python 3.11+).
 
-It checks registrations in tasks/registry/ and legacy relations in catalog/knowledge/.
+It checks registrations in tasks/registry/ and admitted claims in catalog/knowledge/.
 First every registered expected result and specialization is checked: the shape of
 the entry, then what it refers to in the catalogue.  The run stops there if anything is wrong,
 because everything below is derived from the registry.  Otherwise it brings the
@@ -161,7 +161,7 @@ def resolve_generated_conflicts():
     say(f"已核对 {len(stages)} 个生成文件，重写 {len(pending)} 个。请检查并自行暂存 {listed(stages)}。")
 
 
-def prepare_registration(write, *, base=None):
+def prepare_registration(write):
     """Run the checks that must pass before reporting outstanding review and verification."""
     stale = "已过期，核对登记后运行 python3 tasks/prepare.py 更新"
 
@@ -252,7 +252,7 @@ def prepare_registration(write, *, base=None):
     # A relation can still be a task. Only theorems listed in the catalog
     # require complete evidence at this point.
     if not failed:
-        for problem in check_knowledge_catalog.check(ROOT, base):
+        for problem in check_knowledge_catalog.check(ROOT):
             failed = True
             say(f"知识库：{problem}", error=True)
         if failed:
@@ -278,7 +278,6 @@ def main():
         action="store_true",
         help="regenerate only conflicted generated Lean statements and leave the index untouched",
     )
-    parser.add_argument("--base", help="target commit for the knowledge catalog transition check")
     args = parser.parse_args()
     if args.resolve_generated_conflicts:
         try:
@@ -287,7 +286,7 @@ def main():
             say(f"生成文件冲突：{error}", error=True)
             return 1
         return 0
-    if result := prepare_registration(write=not args.check, base=args.base):
+    if result := prepare_registration(write=not args.check):
         return result
 
     # 7. Signatures behind relation propositions.  Only a maintainer can give one,

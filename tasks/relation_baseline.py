@@ -214,7 +214,7 @@ def inventory(root):
     from relations import criterion_relations
 
     root = root.resolve()
-    definitions = criterion_relations(root / "catalog/knowledge")
+    definitions = criterion_relations(root)
     duplicates = duplicate_definitions(root, definitions)
     if duplicates["ids"]:
         # Such a checkout cannot generate an unambiguous target index.

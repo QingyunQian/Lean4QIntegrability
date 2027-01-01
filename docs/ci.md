@@ -32,7 +32,7 @@ For changes outside the data paths accepted by `guarded`, including workflows, c
 
 The `status` job runs the [catalog check](../tasks/check_knowledge_catalog.py) even for a change confined to articles. It checks each claim against the selected proof, its premises and their verification records. The `core` job separately replays proofs. An article requires a [maintainer’s decision](../catalog/knowledge/README.md) as well.
 
-During migration, definitions still in `catalog/knowledge/` must be an unchanged subset of both the [original registrations](../tasks/legacy_relations.toml) and the previous target tree. A PR uses the first parent of the test merge. A push uses the branch tip before the push. For a local check, use `python3 tasks/check_knowledge_catalog.py --check --base origin/main` with your target ref. If the base is unavailable, fetch the relevant history before checking. Add new relations in the [registry](../tasks/registry/relations/README.md).
+Register each criterion relation once in the [registry](../tasks/registry/relations/README.md). Articles in `catalog/knowledge/` cite its ID and the verified targets they cover. Run `python3 tasks/check_knowledge_catalog.py --check` on the current files to check admission or withdrawal.
 
 ## Signed checks
 

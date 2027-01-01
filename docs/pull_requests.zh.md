@@ -78,7 +78,7 @@
 python3 tasks/preflight.py --json --title '[Proof] NoHigherLocalCharges fails on XXZ (periodic, zeroField)' --body-file /tmp/pr.md
 ```
 
-- **对照范围。** 预检对照本地 `upstream/main`、`origin/main` 中优先找到的分支与 `HEAD` 的共同祖先，检查分支提交以及已暂存、未暂存和 Git 未忽略的新文件。找不到这两个分支时，请用 `--base REF` 指定基线。目录检查需要目标提交才能判断已迁移的登记是否回流。
+- **对照范围。** 预检对照本地 `upstream/main`、`origin/main` 中优先找到的分支与 `HEAD` 的共同祖先，检查分支提交以及已暂存、未暂存和 Git 未忽略的新文件。找不到这两个分支时，请用 `--base REF` 指定基线。
 - **PR 文案。** `pr` 给出审核通道、可选前缀、登记名称和模板。未提供的输入列在 `not_run` 中。格式检查标为 `partial` 时，缺少的标题或正文尚未检查。
 - **证明和 Lean。** `receipt-metadata` 列出缺失或不匹配的验收记录，并给出建议命令。`--lean` 增加 `lake build --wfail` 和知识库签批检查。Lean 表述复核按提交选取，只有构建通过且工作区干净时才重放。
 - **退出码。** 0 表示已执行的检查没有要求作者修改。1 表示有问题要修正。2 表示预检未能完成。预检不改投稿文件，不签发回执。证明导出的重放和最终合并判断交给 CI。

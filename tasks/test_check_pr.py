@@ -740,6 +740,10 @@ class RepositoryTests(unittest.TestCase):
         self.write("tasks/registry/relations/r.zh.md", "# 关系\n")
         changes, facts = self.facts()
         self.assertEqual(check("[Docs] Translate R", FILLED, [], changes, facts), (RESULT, []))
+        self.write("verifier/targets/R_periodic.toml", 'proof = "R.ring"\n')
+        changes, facts = self.facts()
+        self.assertEqual(check_pr.title_types(RESULT, facts), {"Proof"})
+        self.assertEqual(check("[Proof] Prove R", FILLED, [], changes, facts), (RESULT, []))
 
     def test_catalog_reference_and_old_address_are_not_registrations(self):
         self.write("catalog/knowledge/old.md", "# Moved\n")
@@ -754,18 +758,11 @@ class RepositoryTests(unittest.TestCase):
         def registration(i):
             return f'id = "R{i}"\n[relation]\nkind = "excludes"\n'
         for i in range(16):
-            self.write(f"catalog/knowledge/old_{i}.toml", registration(i))
+            self.write(f"tasks/registry/relations/old_{i}.toml", registration(i))
         self.commit()
         for i in range(16):
             self.write(f"tasks/registry/relations/new_{i}.toml", registration(i))
-            if i < 3:
-                (self.root / f"catalog/knowledge/old_{i}.toml").unlink()
-                for suffix in ("md", "zh.md", "i18n.toml"):
-                    self.write(f"catalog/knowledge/old_{i}.{suffix}", "# Moved\n")
-                    self.write(f"tasks/registry/relations/new_{i}.{suffix}", "# Task\n")
-            else:
-                self.write(f"catalog/knowledge/old_{i}.toml", f'id = "R{i}"\nrelation = "R{i}"\n')
-        self.write("catalog/knowledge/README.md", "# Theorems\n")
+            (self.root / f"tasks/registry/relations/old_{i}.toml").unlink()
         changes, facts = self.facts()
         self.assertNotIn("Relation", facts["added"])
         lane, notes = check("[Maintenance] Move existing definitions", FILLED, [], changes, facts)
@@ -777,11 +774,11 @@ class RepositoryTests(unittest.TestCase):
 
     def test_a_covering_is_named_by_its_criteria_and_its_model(self):
         self.write(
-            "catalog/knowledge/a_and_b_cover_xxz.toml",
+            "tasks/registry/relations/a_and_b_cover_xxz.toml",
             'id = "AAndBCoverXXZ"\n[relation]\nkind = "covers"\ncriteria = ["A", "B"]\n'
             '[relation.domain]\nmodel = "XXZ"\ncondition = "all"\n',
         )
-        self.write("catalog/knowledge/a_and_b_cover_xxz.md", "# A and B cover XXZ\n")
+        self.write("tasks/registry/relations/a_and_b_cover_xxz.md", "# A and B cover XXZ\n")
         changes, facts = self.facts()
         self.assertEqual(
             facts["names"], {"a_and_b_cover_xxz", "AAndBCoverXXZ", "A", "B", "XXZ"}
@@ -791,7 +788,7 @@ class RepositoryTests(unittest.TestCase):
 
     def test_a_relation_is_named_by_its_two_ends(self):
         self.write(
-            "catalog/knowledge/a_implies_b.toml",
+            "tasks/registry/relations/a_implies_b.toml",
             'id = "AImpliesB"\n[relation]\nkind = "implies"\nfrom = "A"\nto = "B"\n',
         )
         _, facts = self.facts()

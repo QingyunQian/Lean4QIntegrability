@@ -158,7 +158,7 @@ MODELS = "Lean4QIntegrability.Models"
 DECLARES = (
     r"^[ \t]*(?:@\[[^\]\n]*\]\s*)?"
     r"(?:(?:private|protected|public|noncomputable|nonrec)[ \t]+)*"
-    r"(?:def|abbrev|structure|inductive|class)[ \t]+(?:{})(?![\w.'])"
+    r"(?:{})[ \t]+(?:{})(?![\w.'])"
 )
 IMPORTS = r"^(?:public[ \t]+)?import[ \t]+{}[ \t]*$"
 
@@ -190,11 +190,11 @@ def lean_path(module):
     return "/".join(module.split(".")) + ".lean"
 
 
-def declares(source, name):
+def declares(source, name, *, kinds="def|abbrev|structure|inductive|class"):
     """Whether Lean source text declares `name`, written in full or inside its namespace."""
     parts = name.split(".")
     spelling = "|".join(re.escape(".".join(parts[i:])) for i in range(len(parts)))
-    return bool(re.search(DECLARES.format(spelling), source, re.MULTILINE))
+    return bool(re.search(DECLARES.format(kinds, spelling), source, re.MULTILINE))
 
 
 def model_layout(root, key, data, where):

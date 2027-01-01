@@ -29,7 +29,7 @@ key = "exclusion"
 targets = ["Example_periodic"]
 ```
 
-两版的结论节中每个键各占一个列表项，对应的验收链接都放在该行。
+两版的结论节中每个键各占一个列表项，对应的验收链接都放在该行。每个 Lean 源码链接与对应的验收记录放在一组，目标之间用 `<br>` 分隔。链接指向命题或所选证明当前模块中的声明行（`#L…`）。也可以只列验收记录，例如组合证明没有单独声明时。
 
 ```md
 - `exclusion` [`Example_periodic`](../results/Example_periodic.json)

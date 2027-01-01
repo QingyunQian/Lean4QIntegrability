@@ -974,7 +974,8 @@ class RelationTests(unittest.TestCase):
         write_context(self.root)
         for module in (status, generate):
             self.enterContext(patch.object(module, "ROOT", self.root))
-        for folder in ("catalog/models", "catalog/criteria", "catalog/knowledge", "verifier", "tasks/registry"):
+        for folder in ("catalog/models", "catalog/criteria", "catalog/knowledge",
+                       "verifier", "tasks/registry/relations"):
             (self.root / folder).mkdir(parents=True)
         (self.root / "verifier/targets.toml").write_text("")
         (self.root / "catalog/models/m.md").write_text(MODEL)
@@ -1004,7 +1005,7 @@ class RelationTests(unittest.TestCase):
         # Every relation writes its domain. Without one of its own, it is universal on the ring.
         if "[relation.domain]" not in more:
             more = UNIVERSAL + more
-        (self.root / "catalog/knowledge/link.toml").write_text(
+        (self.root / "tasks/registry/relations/link.toml").write_text(
             head + RELATION.format(kind=kind, extra=extra) + more
         )
 
@@ -1219,7 +1220,7 @@ class RelationTests(unittest.TestCase):
         row = before["relations"]["link"]["periodic"]
         self.assertEqual(row["missing"], [["hypotheses", "link", "periodic"]])
         self.assertEqual(row["system"], "ChainFamily")
-        self.assertEqual(row["definition"], "catalog/knowledge/link.toml")
+        self.assertEqual(row["definition"], "tasks/registry/relations/link.toml")
         self.cover()
         self.relate("implies", extra="true", more=UNIVERSAL.replace(
             '["periodic"]', '["periodic", "openFree"]'
@@ -1256,13 +1257,13 @@ class RelationTests(unittest.TestCase):
 
     def test_inventory_lists_duplicate_definitions_without_selecting_one(self):
         self.relate()
-        folder = self.root / "catalog/knowledge"
+        folder = self.root / "tasks/registry/relations"
         duplicate = folder / "again.toml"
         duplicate.write_bytes((folder / "link.toml").read_bytes())
         report = relation_baseline.inventory(self.root)
         self.assertEqual(
             report["duplicate_definitions"]["ids"]["link"],
-            ["catalog/knowledge/again.toml", "catalog/knowledge/link.toml"],
+            ["tasks/registry/relations/again.toml", "tasks/registry/relations/link.toml"],
         )
         self.assertNotIn("targets", report)
         duplicate.write_text(duplicate.read_text().replace('"link"', '"another"'))
@@ -1276,6 +1277,9 @@ class RelationTests(unittest.TestCase):
         self.relate()
         self.prove(link_periodic="link")
         folder = self.root / "catalog/knowledge"
+        (folder / "link.toml").write_text(
+            'id = "link"\nrelation = "link"\n[[claim]]\nkey = "q"\ntargets = ["link_periodic"]\n'
+        )
         en, zh = folder / "link.md", folder / "link.zh.md"
         en.write_text("# Link\n\nEnglish | [中文](link.zh.md)\n\nStable ID: `link`.\n")
         zh.write_text("# 关系\n\n[English](link.md) | 中文\n\n稳定 ID 为 `link`。\n")
@@ -1568,7 +1572,7 @@ class RelationTests(unittest.TestCase):
             self.assertEqual(generate.relations(), ({}, {}, []))
             self.assertEqual(generate.derivations(), [])
         # A missing domain is never read as universal, for any kind of relation.
-        link = self.root / "catalog/knowledge/link.toml"
+        link = self.root / "tasks/registry/relations/link.toml"
         for kind in ("implies", "excludes", "scope_le", "same_scope"):
             link.write_text(RELATION.format(kind=kind, extra="false"))
             self.assertEqual(generate.relations(), ({}, {}, []))
@@ -1588,25 +1592,19 @@ class RelationTests(unittest.TestCase):
         self.register(ENTRY)
         self.prove(cover_periodic="cover")
         catalog = self.root / "catalog/knowledge"
-        tasks = self.root / "tasks/registry/relations"
-        tasks.mkdir()
         before = generate.relations()
         expected = generate.targets()
         signatures = check_relations.units(before[2], check_relations.interface())
         for move, destinations in (
-            ("initial", ("catalog/knowledge/link", "catalog/knowledge/link")),
             ("task", ("tasks/registry/relations/link", "tasks/registry/relations/link")),
             ("partial", ("catalog/knowledge/r", "tasks/registry/relations/link")),
             ("complete", ("catalog/knowledge/r", "catalog/knowledge/r")),
         ):
-            if move == "task":
-                (catalog / "link.toml").rename(tasks / "link.toml")
-            elif move == "partial":
+            if move == "partial":
                 (catalog / "r.toml").write_text(
                     'id = "Article"\nrelation = "link"\n[[claim]]\nkey = "a"\ntargets = ["link_periodic"]\n'
                 )
             elif move == "complete":
-                (catalog / "cover.toml").rename(tasks / "cover.toml")
                 text = (catalog / "r.toml").read_text()
                 (catalog / "r.toml").write_text(text.replace('"]', '", "link_openFree"]'))
             for lang, suffix, hyp, conclusion in (
@@ -1634,7 +1632,7 @@ class RelationTests(unittest.TestCase):
     def test_two_domains_and_an_explicit_cover_keep_independent_targets(self):
         self.relate(more=LOCAL)
         self.cover(COVER.split("[relation.domain]")[0] + LOCAL)
-        other = self.root / "catalog/knowledge/second.toml"
+        other = self.root / "tasks/registry/relations/second.toml"
         other.write_text(RELATION.format(kind="implies", extra="false").replace("link", "second") + UNIVERSAL)
         files, index, _ = generate.relations()
         self.assertEqual(len(files), 3)
@@ -1679,7 +1677,7 @@ class RelationTests(unittest.TestCase):
         self.assertIn("等待：判据 `D` 待形式化", status.render(status.collect()))
 
     def cover(self, source=COVER):
-        (self.root / "catalog/knowledge/cover.toml").write_text(source)
+        (self.root / "tasks/registry/relations/cover.toml").write_text(source)
 
     def formalize_both_boundaries(self, conditions):
         """Keep unrelated boundaries and missing module warnings out of Open work."""
@@ -1695,7 +1693,7 @@ class RelationTests(unittest.TestCase):
         self.formalize_both_boundaries(conditions=("all",))
         self.register(SPECIALIZATION)
         self.relate(extra="true")
-        (self.root / "catalog/knowledge/link.zh.md").touch()
+        (self.root / "tasks/registry/relations/link.zh.md").touch()
         for language, heading, nothing, domain, hypothesis, guide in (
             ("en", "Relations awaiting formalization", "Nothing is open at the moment.",
              "formalize subdomain `M.gapped`",
@@ -1716,13 +1714,13 @@ class RelationTests(unittest.TestCase):
                 self.assertIn(f"(tasks/registry/specializations{suffix})", work)
                 self.assertIn("[`M.gapped` → `M.all`](tasks/registry/example.toml)", work)
                 self.assertIn(domain, work)
-                self.assertIn(f"[`link`](catalog/knowledge/link{suffix})", work)
+                self.assertIn(f"[`link`](tasks/registry/relations/link{suffix})", work)
                 self.assertIn(hypothesis, work)
 
     def test_open_work_lists_each_cover_boundary_and_a_relation_without_a_target(self):
         self.formalize(criteria="C")
         self.cover(COVER.replace('["periodic"]', '["periodic", "openFree"]'))
-        (self.root / "catalog/knowledge/cover.zh.md").touch()
+        (self.root / "tasks/registry/relations/cover.zh.md").touch()
         self.relate("excludes")
         for language, suffix, criterion, boundary in (
             ("en", ".md", "formalize criterion `D`", "formalize boundary `openFree` of model `M`"),
@@ -1730,13 +1728,13 @@ class RelationTests(unittest.TestCase):
         ):
             with self.subTest(language=language):
                 _, work = status_and_open_work(language)
-                cover = f"[`cover`](catalog/knowledge/cover{suffix})"
+                cover = f"[`cover`](tasks/registry/relations/cover{suffix})"
                 periodic, opened = [line for line in work.splitlines() if cover in line]
                 self.assertIn("`periodic`", periodic)
                 self.assertIn(criterion, periodic)
                 self.assertIn(criterion, opened)
                 self.assertIn(boundary, opened)
-                [link] = [line for line in work.splitlines() if "[`link`](catalog/knowledge/link.md)" in line]
+                [link] = [line for line in work.splitlines() if "[`link`](tasks/registry/relations/link.md)" in line]
                 self.assertIn(criterion, link)
                 self.assertNotIn("None", work)
 
@@ -1754,8 +1752,8 @@ class RelationTests(unittest.TestCase):
             with self.subTest(language=language):
                 _, work = status_and_open_work(language)
                 self.assertEqual(work.count("\n### "), 1)
-                self.assertIn(f"\n- [`cover`](catalog/knowledge/cover.md){cover}\n", work)
-                self.assertTrue(work.endswith(f"\n- [`link`](catalog/knowledge/link.md){link}"))
+                self.assertIn(f"\n- [`cover`](tasks/registry/relations/cover.md){cover}\n", work)
+                self.assertTrue(work.endswith(f"\n- [`link`](tasks/registry/relations/link.md){link}"))
 
     def test_formalized_relations_leave_only_the_proof_lists_open(self):
         self.formalize_both_boundaries(conditions=("all", "gapped"))
@@ -1920,8 +1918,8 @@ class RelationTests(unittest.TestCase):
         for kind, (source, draft) in cases.items():
             for named in ("", 'verification_target = "custom"\n'):
                 with self.subTest(kind=kind, named=bool(named)):
-                    (self.root / "catalog/knowledge/cover.toml").unlink(missing_ok=True)
-                    (self.root / "catalog/knowledge/link.toml").unlink(missing_ok=True)
+                    (self.root / "tasks/registry/relations/cover.toml").unlink(missing_ok=True)
+                    (self.root / "tasks/registry/relations/link.toml").unlink(missing_ok=True)
                     self.register(source + draft + named)
                     self.cover() if kind == "covers" else self.relate()
                     self.prove(M_C_periodic_gapped="source", cover_periodic="cover", link_periodic="link")
@@ -2183,7 +2181,7 @@ class RelationTests(unittest.TestCase):
         goal = ENTRY.replace('"C"', '"D"').replace('"holds"', '"fails"')
         self.register(ENTRY + goal + 'verification_target = "custom"\n')
         self.relate("excludes")
-        (self.root / "catalog/knowledge/scope.toml").write_text(
+        (self.root / "tasks/registry/relations/scope.toml").write_text(
             RELATION.format(kind="same_scope", extra="false").replace("link", "scope")
             + UNIVERSAL
         )
@@ -2317,7 +2315,7 @@ class RelationTests(unittest.TestCase):
         self.register(source + failed)
         self.relate("excludes")
         other = RELATION.replace('"link"', '"other"').replace('"D"', '"E"').replace('"C"', '"D"')
-        path = self.root / "catalog/knowledge/other.toml"
+        path = self.root / "tasks/registry/relations/other.toml"
         path.write_text(other.format(kind="implies", extra="false") + UNIVERSAL)
         before = relation_baseline.snapshot(self.root)
         target = "M_D_periodic_all"

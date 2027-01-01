@@ -648,7 +648,7 @@ def relations(root=None):
             "proof_modules": [imported],
         }
     allowed = criterion_boundaries(root / "catalog" / "criteria")
-    for relation in criterion_relations(root / "catalog" / "knowledge"):
+    for relation in criterion_relations(root):
         for boundary, proposition, imports, missing in relation_propositions(
             relation, criteria, models
         ):

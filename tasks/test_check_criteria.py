@@ -110,7 +110,7 @@ boundary = "periodic"
 
 
 class CriterionFormatTests(unittest.TestCase):
-    def errors(self, *, model=None, task=None, warnings=None, mapping=None, knowledge=None, lean=None, **files):
+    def errors(self, *, model=None, task=None, warnings=None, mapping=None, registrations=None, lean=None, **files):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             library = None
@@ -135,8 +135,10 @@ class CriterionFormatTests(unittest.TestCase):
                 (tasks / "m.toml").write_text(task, encoding="utf-8")
             theorems = root / "knowledge"
             theorems.mkdir()
-            for name, source in (knowledge or {}).items():
-                (theorems / name).write_text(source, encoding="utf-8")
+            registry = tasks / "relations"
+            registry.mkdir()
+            for name, source in (registrations or {}).items():
+                (registry / name).write_text(source, encoding="utf-8")
             return [
                 (p.name, n, message)
                 for p, n, message in check_catalog(
@@ -160,7 +162,7 @@ class CriterionFormatTests(unittest.TestCase):
         self.assertEqual(path, "example.toml")
         self.assertIn("`system`", error)
 
-    def knowledge(self, mapping, warnings=None, **more):
+    def relation(self, mapping, warnings=None, **more):
         """Errors for one theorem `Link` with its TOML, beside the criteria Example and Other.
 
         The document lists two extra hypotheses when the mapping says that there are some.
@@ -170,13 +172,13 @@ class CriterionFormatTests(unittest.TestCase):
         }
         other = SPEC.replace("`Example`", "`Other`").replace("示例判据", "另一条判据")
         return self.errors(
-            example=SPEC, other=other, knowledge=files, model=MODEL + SUBDOMAINS, warnings=warnings
+            example=SPEC, other=other, registrations=files, model=MODEL + SUBDOMAINS, warnings=warnings
         )
 
     def test_a_relation_document_states_its_extra_hypotheses_under_the_title_of_the_guide(self):
         none, some = RELATION, RELATION.replace("= false", "= true")
         said = lambda mapping, document, **more: [
-            (name, message) for name, _, message in self.knowledge(mapping, link_md=document, **more)
+            (name, message) for name, _, message in self.relation(mapping, link_md=document, **more)
         ]
         section = lambda body, title="Hypotheses": THEOREM.replace(
             "## Hypotheses\n\nThere are no extra hypotheses.", f"## {title}\n\n{body}"
@@ -219,12 +221,12 @@ class CriterionFormatTests(unittest.TestCase):
         [(_, message)] = said(some, bare)
         self.assertIn("文档须有「## Hypotheses」一节", message)
         warnings = []
-        self.assertEqual(self.knowledge(none, warnings, link_md=bare), [])
+        self.assertEqual(self.relation(none, warnings, link_md=bare), [])
         [(path, _, message)] = warnings
         self.assertEqual(path.name, "link.md")
         self.assertIn("没有「## Hypotheses」一节", message)
 
-    def test_mixed_sources_compare_ids_and_domains_and_check_the_actual_document(self):
+    def test_registry_checks_ids_and_domains_and_reads_the_admitted_document(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             knowledge = root / "catalog/knowledge"
@@ -241,8 +243,8 @@ class CriterionFormatTests(unittest.TestCase):
                     tasks=registry.parent, knowledge=knowledge
                 )]
 
-            (knowledge / "a.md").write_text(THEOREM)
-            (knowledge / "a.toml").write_text(RELATION)
+            (registry / "a.md").write_text(THEOREM)
+            (registry / "a.toml").write_text(RELATION)
             (registry / "b.md").write_text(THEOREM)
             second = registry / "b.toml"
             second.write_text(RELATION)
@@ -262,61 +264,63 @@ class CriterionFormatTests(unittest.TestCase):
             doc.write_text(THEOREM)
             self.assertEqual(errors(), [])
 
-    def test_a_knowledge_mapping_names_its_document_and_its_criterion(self):
-        self.assertEqual(self.knowledge('id = "Link"\nparent = "Example"\n'), [])
-        [(name, line, message)] = self.knowledge('id = "Lnk"\n')
+    def test_a_registration_requires_a_relation_and_checks_its_parent(self):
+        [(name, line, message)] = self.relation('id = "Link"\n')
         self.assertEqual((name, line), ("link.toml", 1))
-        self.assertEqual(message, "`id` 须与 link.md 的稳定 ID `Link` 相同。")
-        [(_, _, message)] = self.knowledge('id = "Link"\nparent = "Exampl"\n')
+        self.assertIn("缺少 `[relation]`", message)
+        self.assertEqual(self.relation('parent = "Example"\n' + RELATION), [])
+        [(_, _, message)] = self.relation('parent = "Exampl"\n' + RELATION)
         self.assertEqual(message, "`parent` 须为判据目录中的 ID。是否想写 `Example`？")
-        [(_, _, message)] = self.knowledge('id = "Link"\nparnt = "Example"\n')
+        [(_, _, message)] = self.relation('parnt = "Example"\n' + RELATION)
         self.assertEqual(message, "未知字段 `parnt`。是否想写 `parent`？")
-        [(name, _, message)] = self.knowledge('id = "Link"\n', alone_toml='id = "Alone"\n')
-        self.assertEqual((name, message), ("alone.toml", "没有同名的知识库文档 alone.md。"))
+        alone = RELATION.replace("Link", "Alone").replace("excludes", "implies")
+        [(name, _, message)] = self.relation(RELATION, alone_toml=alone)
+        self.assertEqual(name, "alone.toml")
+        self.assertIn("缺少关系说明", message)
 
     def test_a_relation_joins_two_criteria_of_the_catalogue(self):
-        self.assertEqual(self.knowledge(RELATION), [])
-        self.assertEqual(self.knowledge(RELATION.replace("excludes", "implies")), [])
-        [(name, line, message)] = self.knowledge(RELATION.replace('"Other"', '"Othr"'))
+        self.assertEqual(self.relation(RELATION), [])
+        self.assertEqual(self.relation(RELATION.replace("excludes", "implies")), [])
+        [(name, line, message)] = self.relation(RELATION.replace('"Other"', '"Othr"'))
         self.assertEqual((name, line), ("link.toml", 3))
         self.assertEqual(message, "`to` 须为判据目录中的 ID。是否想写 `Other`？")
-        [(_, _, message)] = self.knowledge(RELATION.replace("excludes", "exclude"))
+        [(_, _, message)] = self.relation(RELATION.replace("excludes", "exclude"))
         self.assertEqual(message, "`kind` 须为 implies、excludes、scope_le、same_scope、covers 之一。是否想写 `excludes`？")
-        [(_, _, message)] = self.knowledge(RELATION.replace('"Other"', '"Example"'))
+        [(_, _, message)] = self.relation(RELATION.replace('"Other"', '"Example"'))
         self.assertEqual(message, "`from` 和 `to` 是同一条判据。")
         swapped = RELATION.replace('"Example"', '"X"').replace('"Other"', '"Example"').replace('"X"', '"Other"')
-        [(_, _, message)] = self.knowledge(swapped)
+        [(_, _, message)] = self.relation(swapped)
         self.assertIn("两条判据按字母顺序填写：`from` 应为 `Example`", message)
         # An implication has a direction, so either order is a relation of its own.
-        self.assertEqual(self.knowledge(swapped.replace("excludes", "implies")), [])
-        [(_, _, message)] = self.knowledge(RELATION.replace('to = "Other"\n', ""))
+        self.assertEqual(self.relation(swapped.replace("excludes", "implies")), [])
+        [(_, _, message)] = self.relation(RELATION.replace('to = "Other"\n', ""))
         self.assertEqual(message, "`[relation]` 缺少 `to`。")
 
     def test_a_relation_says_whether_it_has_extra_hypotheses(self):
-        [(_, line, message)] = self.knowledge(RELATION.replace("extra_hypotheses = false\n", ""))
+        [(_, line, message)] = self.relation(RELATION.replace("extra_hypotheses = false\n", ""))
         self.assertEqual(line, 3)
         self.assertIn("须写明 `extra_hypotheses`", message)
-        [(_, _, message)] = self.knowledge(RELATION.replace("= false", '= "none"'))
+        [(_, _, message)] = self.relation(RELATION.replace("= false", '= "none"'))
         self.assertIn("须写明 `extra_hypotheses`", message)
         # The predicates of a relation with extra hypotheses may still be unwritten.
-        self.assertEqual(self.knowledge(RELATION.replace("= false", "= true")), [])
+        self.assertEqual(self.relation(RELATION.replace("= false", "= true")), [])
         stray = 'module = "Lib.Link"\n' + RELATION + '\n[relation.hypotheses]\nperiodic = "Link.hyp"\n'
-        [(_, _, message)] = self.knowledge(stray)
+        [(_, _, message)] = self.relation(stray)
         self.assertIn("请删去 `[relation.hypotheses]`", message)
 
     def test_extra_hypotheses_are_given_per_boundary(self):
         hypotheses = '\n[relation.hypotheses]\nperiodic = "Link.hyp"\n'
-        [(_, _, message)] = self.knowledge(RELATION.replace("= false", "= true") + hypotheses)
+        [(_, _, message)] = self.relation(RELATION.replace("= false", "= true") + hypotheses)
         self.assertIn("须用 `module` 指明这些声明所在的 Lean 模块", message)
         located = 'module = "Lib.Link"\n' + RELATION.replace("= false", "= true") + hypotheses
-        self.assertEqual(self.knowledge(located), [])
-        [(_, line, message)] = self.knowledge(located.replace("periodic =", "periodc ="))
+        self.assertEqual(self.relation(located), [])
+        [(_, line, message)] = self.relation(located.replace("periodic =", "periodc ="))
         self.assertEqual(line, 4)
         self.assertIn("边界 `periodc` 不在关系的作用域中。是否想写 `periodic`？", message)
 
     def test_two_theorems_cannot_state_the_same_relation(self):
         second = {"again_md": THEOREM.replace("Link", "Again"), "again_toml": RELATION.replace("Link", "Again")}
-        [(name, _, message)] = self.knowledge(RELATION, **second)
+        [(name, _, message)] = self.relation(RELATION, **second)
         self.assertEqual(name, "link.toml")
         self.assertIn("与 again.toml 登记的是同一条判据关系", message)
         # Other extra hypotheses make another relation between the same criteria.
@@ -326,19 +330,19 @@ class CriterionFormatTests(unittest.TestCase):
             + '\n[relation.hypotheses]\nperiodic = "Again.hyp"\n'
         )
         second["again_md"] = CONDITIONAL.replace("Link", "Again")
-        self.assertEqual(self.knowledge(RELATION, **second), [])
+        self.assertEqual(self.relation(RELATION, **second), [])
         # Until its predicates are written, a relation with extra hypotheses matches no other.
         second["again_toml"] = RELATION.replace("Link", "Again").replace("= false", "= true")
-        self.assertEqual(self.knowledge(RELATION.replace("= false", "= true"), **second), [])
+        self.assertEqual(self.relation(RELATION.replace("= false", "= true"), **second), [])
 
     def test_binary_relations_share_domain_syntax_and_boundary_checks(self):
         for kind in ("implies", "excludes", "scope_le", "same_scope"):
             relation = BARE.replace("excludes", kind)
             with self.subTest(kind=kind):
-                self.assertEqual(self.knowledge(relation + UNIVERSAL), [])
-                self.assertEqual(self.knowledge(relation + LOCAL), [])
+                self.assertEqual(self.relation(relation + UNIVERSAL), [])
+                self.assertEqual(self.relation(relation + LOCAL), [])
                 # No kind of relation is read as universal when its domain is missing.
-                [(_, _, message)] = self.knowledge(relation)
+                [(_, _, message)] = self.relation(relation)
                 self.assertEqual(message, "须用 `[relation.domain]` 表写明关系的作用域。")
         for domain in (
             'domain = "model"\n', UNIVERSAL.replace("universal", "unknown"),
@@ -350,24 +354,24 @@ class CriterionFormatTests(unittest.TestCase):
             LOCAL + 'sizes = "arbitrary"\n',
         ):
             with self.subTest(domain=domain):
-                self.assertTrue(self.knowledge(BARE + domain))
-        self.assertTrue(self.knowledge(COVER.split("[relation.domain]")[0] + UNIVERSAL))
+                self.assertTrue(self.relation(BARE + domain))
+        self.assertTrue(self.relation(COVER.split("[relation.domain]")[0] + UNIVERSAL))
         hyp = 'module = "Lib.H"\n' + BARE.replace("false", "true") + LOCAL
         for row in ('openFree = "H.h"', 'periodic = "H.h X"', 'periodic = "(fun _ => True)"'):
-            self.assertTrue(self.knowledge(hyp + "\n[relation.hypotheses]\n" + row))
+            self.assertTrue(self.relation(hyp + "\n[relation.hypotheses]\n" + row))
 
     def test_duplicate_assertions_are_compared_on_each_shared_boundary(self):
         both = UNIVERSAL.replace('["periodic"]', '["openFree", "periodic"]')
         first = BARE.replace("excludes", "same_scope")
         swapped = first.replace('"Example"', '"X"').replace('"Other"', '"Example"').replace('"X"', '"Other"')
-        self.assertIn("对称", self.knowledge(swapped + UNIVERSAL)[0][2])
+        self.assertIn("对称", self.relation(swapped + UNIVERSAL)[0][2])
 
         def errors(a, b):
             any_boundary = SPEC.replace("| `periodic` |", "| Any |")
             return self.errors(
                 example=any_boundary, other=any_boundary.replace("Example", "Other"),
                 model=MODEL + SUBDOMAINS,
-                knowledge={"a.md": stated(a), "a.toml": a,
+                registrations={"a.md": stated(a), "a.toml": a,
                            "b.md": stated(b).replace("Link", "Second"),
                            "b.toml": b.replace("Link", "Second")},
             )
@@ -392,16 +396,16 @@ class CriterionFormatTests(unittest.TestCase):
         self.assertEqual(errors(a, extra + UNIVERSAL), [])
 
     def test_a_cover_lists_its_criteria_in_order(self):
-        self.assertEqual(self.knowledge(COVER), [])
-        [(name, line, message)] = self.knowledge(COVER.replace('"Other"', '"Othr"'))
+        self.assertEqual(self.relation(COVER), [])
+        [(name, line, message)] = self.relation(COVER.replace('"Other"', '"Othr"'))
         self.assertEqual((name, line), ("link.toml", 3))
         self.assertEqual(message, "`criteria` 中的 `Othr` 须为判据目录中的 ID。是否想写 `Other`？")
-        [(_, _, message)] = self.knowledge(COVER.replace('["Example", "Other"]', '["Example"]'))
+        [(_, _, message)] = self.relation(COVER.replace('["Example", "Other"]', '["Example"]'))
         self.assertEqual(message, "`covers` 须用 `criteria` 列出至少两条判据的 ID。")
-        [(_, _, message)] = self.knowledge(COVER.replace('"Other"]', '"Example"]'))
+        [(_, _, message)] = self.relation(COVER.replace('"Other"]', '"Example"]'))
         self.assertEqual(message, "`criteria` 中有重复的判据。")
         # A cover has no direction, so one order stands for all of them.
-        [(_, _, message)] = self.knowledge(
+        [(_, _, message)] = self.relation(
             COVER.replace('["Example", "Other"]', '["Other", "Example"]')
         )
         self.assertIn("`criteria` 按字母顺序填写：`Example`、`Other`。", message)
@@ -410,37 +414,37 @@ class CriterionFormatTests(unittest.TestCase):
         directed = COVER.replace(
             'criteria = ["Example", "Other"]', 'from = "Example"\nto = "Other"'
         )
-        messages = [message for _, _, message in self.knowledge(directed)]
+        messages = [message for _, _, message in self.relation(directed)]
         self.assertEqual(len(messages), 3)
         self.assertIn("`covers` 不使用 `from`", messages[0])
         self.assertIn("`covers` 不使用 `to`", messages[1])
-        [(_, _, message)] = self.knowledge(COVER.replace("criteria =", "extra_hypotheses = false\ncriteria ="))
+        [(_, _, message)] = self.relation(COVER.replace("criteria =", "extra_hypotheses = false\ncriteria ="))
         self.assertIn("`covers` 不使用 `extra_hypotheses`", message)
-        [(_, _, message)] = self.knowledge(BARE + 'criteria = ["Example", "Other"]\n' + UNIVERSAL)
+        [(_, _, message)] = self.relation(BARE + 'criteria = ["Example", "Other"]\n' + UNIVERSAL)
         self.assertEqual(message, "`criteria` 只用于 `covers`。`excludes` 的两条判据写在 `from` 和 `to` 里。")
 
     def test_a_cover_names_a_subdomain_of_a_model_and_its_boundaries(self):
         # Without a domain the proposition would speak of every chain family.
-        [(_, _, message)] = self.knowledge(COVER.split("\n[relation.domain]")[0])
+        [(_, _, message)] = self.relation(COVER.split("\n[relation.domain]")[0])
         self.assertIn("须用 `[relation.domain]` 表写明覆盖哪个模型的哪个子域", message)
-        [(_, _, message)] = self.knowledge(COVER.replace('model = "M"', 'model = "N"'))
+        [(_, _, message)] = self.relation(COVER.replace('model = "M"', 'model = "N"'))
         self.assertIn("模型 `N` 不在模型目录中", message)
-        [(_, _, message)] = self.knowledge(COVER.replace('"gapped"', '"gaped"'))
+        [(_, _, message)] = self.relation(COVER.replace('"gapped"', '"gaped"'))
         self.assertEqual(message, "子域 `M.gaped` 未出现在模型文档的子域表中。是否想写 `gapped`？")
-        [(_, _, message)] = self.knowledge(COVER.replace('boundaries = ["periodic"]\n', ""))
+        [(_, _, message)] = self.relation(COVER.replace('boundaries = ["periodic"]\n', ""))
         self.assertEqual(message, "`[relation.domain]` 须用 `boundaries` 列出至少一种边界的 ID。")
-        [(_, _, message)] = self.knowledge(COVER.replace('["periodic"]', '["periodc"]'))
+        [(_, _, message)] = self.relation(COVER.replace('["periodic"]', '["periodc"]'))
         self.assertEqual(
             message, "边界 `periodc` 不在模型 `M` 设定表的「边界」一行中。是否想写 `periodic`？"
         )
-        [(_, _, message)] = self.knowledge(COVER.replace('["periodic"]', '["periodic", "periodic"]'))
+        [(_, _, message)] = self.relation(COVER.replace('["periodic"]', '["periodic", "periodic"]'))
         self.assertEqual(message, "`[relation.domain]` 的 `boundaries` 中有重复的边界。")
-        [(_, _, message)] = self.knowledge(COVER + 'sizes = "even"\n')
+        [(_, _, message)] = self.relation(COVER + 'sizes = "even"\n')
         self.assertIn("`[relation.domain]` 中有未知字段 `sizes`", message)
         # The model lists `openFree`, and neither criterion allows it.
         messages = [
             message
-            for _, _, message in self.knowledge(COVER.replace('["periodic"]', '["periodic", "openFree"]'))
+            for _, _, message in self.relation(COVER.replace('["periodic"]', '["periodic", "openFree"]'))
         ]
         self.assertEqual(
             messages,
@@ -449,14 +453,14 @@ class CriterionFormatTests(unittest.TestCase):
 
     def test_two_theorems_cannot_state_the_same_cover(self):
         second = {"again_md": THEOREM.replace("Link", "Again"), "again_toml": COVER.replace("Link", "Again")}
-        [(name, _, message)] = self.knowledge(COVER, **second)
+        [(name, _, message)] = self.relation(COVER, **second)
         self.assertEqual(name, "link.toml")
         self.assertIn("与 again.toml 登记的是同一条覆盖关系", message)
         # The same criteria on another subdomain make another cover, and so does an exclusion.
         second["again_toml"] = second["again_toml"].replace('"gapped"', '"all"')
-        self.assertEqual(self.knowledge(COVER, **second), [])
+        self.assertEqual(self.relation(COVER, **second), [])
         second["again_toml"] = RELATION.replace("Link", "Again")
-        self.assertEqual(self.knowledge(COVER, **second), [])
+        self.assertEqual(self.relation(COVER, **second), [])
 
     def test_lean_declarations_refer_to_boundaries_of_the_criterion(self):
         listed = '[boundaries]\nperiodic = "Example.criterion"\n'

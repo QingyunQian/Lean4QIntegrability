@@ -130,7 +130,7 @@ def inspect(base, changes, *, title=None, body=None, labels=(), lean=False):
         checks["pr-format"]["status"] = "partial"
     log = io.StringIO()
     with redirect_stdout(log), redirect_stderr(log):
-        failed = prepare.prepare_registration(write=False, base=base)
+        failed = prepare.prepare_registration(write=False)
     checked("registration", [log.getvalue().strip()] if failed else [])
     if not failed:
         checked("generated-pages", list(generated_page_errors(changes)))

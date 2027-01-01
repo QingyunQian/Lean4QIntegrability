@@ -6,17 +6,18 @@ import sys
 import tomllib
 from collections import defaultdict
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 import check_i18n
 from catalog_markdown import CODE, RULE, sections, table_cells, visible_lines
-from catalog_paths import mappings
+from catalog_paths import lean_file, mappings
 from expected_results import IDENT
-from legacy_relations import check_transition
 from proof_evidence import Evidence
 from relation_documents import (
     HISTORICAL, RelationPages, duplicate_definitions, notice, pairing, references,
 )
 from relations import criterion_relations, lean_name, relation_target
+from status import declares
 
 ROOT = Path(__file__).resolve().parents[1]
 TITLES = ("Recorded theorems", "已收录的定理")
@@ -47,6 +48,8 @@ def entries(folder, *, metadata=True):
 
 
 def claims(data):
+    if isinstance(data.get("relation"), dict):
+        raise ValueError("register [relation] in tasks/registry/relations/ and cite its ID here")
     unknown = data.keys() - {"id", "relation", "claim", "description"}
     if unknown:
         raise ValueError(f"unknown field(s): {', '.join(sorted(unknown))}")
@@ -96,8 +99,53 @@ def evidence_problems(evidence, target, relation):
         yield f"{paths}: {reason}"
 
 
-def body_problems(lines, chinese, key, expected, boundaries=None):
+def lean_links(text):
+    for raw in check_i18n.LINK.findall(check_i18n.CODE.sub("", text)):
+        url = urlsplit(raw.strip("<>"))
+        if unquote(url.path).endswith(".lean"):
+            yield url
+
+
+def source_problems(page, text, evidence):
+    """Bind each optional group of source links to its receipt, in either language."""
+    for group in re.split(r"<br\s*/?>", text, flags=re.I):
+        links = list(lean_links(group))
+        if not links:
+            continue
+        receipts = RECEIPT.findall(group)
+        if len(receipts) != 1:
+            yield "expected one receipt per group of Lean links, separated by <br>"
+            continue
+        target = receipts[0][0]
+        row = evidence.index.get(target, evidence.auxiliary.get(target, {}))
+        proof = evidence.choices.get(target, {})
+        # A composed term need not name any single declaration. Its receipt
+        # and the actual premises are checked independently of source links.
+        expected = []
+        for module, name, kinds in (
+            (row.get("module"), row.get("statement"), "abbrev|def"),
+            (proof.get("proof_module"), proof.get("proof"), "theorem|lemma|def|abbrev"),
+        ):
+            if lean_name(module) and isinstance(name, str) and lean_name(name.removeprefix("@")):
+                expected.append((lean_file(evidence.root, module), name.removeprefix("@"), kinds))
+        for link in links:
+            path = (page.parent / unquote(link.path)).resolve()
+            anchor = re.fullmatch(r"L([1-9][0-9]*)", unquote(link.fragment))
+            for source, name, kinds in expected:
+                if path != source or link.scheme or link.netloc or not anchor or not source.is_file():
+                    continue
+                lines = source.read_text().splitlines()
+                line = int(anchor[1])
+                if line <= len(lines) and declares(lines[line - 1], name, kinds=kinds):
+                    expected.remove((source, name, kinds))
+                    break
+            else:
+                yield f"{target}: {link.geturl()} must point to the statement or selected proof declaration"
+
+
+def body_problems(path, chinese, key, *, boundaries=None, expected=None, evidence=None):
     """Only explicit keys and receipt links in the conclusion count as claims."""
+    lines = content(path)
     intro = "\n".join(lines).split("\n## ", 1)[0]
     prefix = "稳定 ID 为" if chinese else "Stable ID:"
     if re.findall(rf"^{prefix} `([^`]+)`", intro, re.M) != [key]:
@@ -126,6 +174,8 @@ def body_problems(lines, chinese, key, expected, boundaries=None):
                         or text.count("../results/") != len(links) or len(set(links)) != len(links)):
                     yield f"{name}: duplicate key or invalid receipt links: {line}"
                 found[name] = {target for target, _ in links}
+                for problem in source_problems(path, text, evidence):
+                    yield f"{name} / {problem}"
             elif "../results/" in line:
                 yield f"unassigned receipt link: {line}"
     for name in sorted(found.keys() | expected.keys()):
@@ -133,9 +183,9 @@ def body_problems(lines, chinese, key, expected, boundaries=None):
             yield f"{name}: expected targets {sorted(expected.get(name, []))}, found {sorted(found.get(name, []))}"
 
 
-def front_problems(path, chinese, theorems, pending):
+def front_problems(path, chinese, theorems):
     """Compare the two actual index sections, including links and their language."""
-    wanted = {TITLES[chinese]: theorems, PENDING[chinese]: pending}
+    wanted = {TITLES[chinese]: theorems, PENDING[chinese]: ()}
     seen = defaultdict(list)
     headings = set()
     for _, title, body in sections(content(path)):
@@ -193,21 +243,21 @@ def historical_links(root, owners, notices):
             yield f"{link['source']}:{link['line']}: link directly to the task instead of {base.name}"
 
 
-def catalog_problems(root, legacy_tasks):
+def catalog_problems(root):
     """Check the article inventory in both directions, then its target evidence."""
     folder, registry = root / "catalog/knowledge", root / "tasks/registry/relations"
-    definitions = criterion_relations(folder)
+    definitions = criterion_relations(root)
     duplicates = duplicate_definitions(root, definitions)
     if any(duplicates.values()):
         yield f"duplicate relation definitions: {duplicates}"
         return
-    by_id = {r["id"]: r for r in definitions}
+    registered = {r["id"] for r in definitions}
     paths = {r["path"] for r in definitions}
     owners = RelationPages(folder).by_boundary(definitions)
     pages = check_i18n.enabled(root)
     check_i18n.anchors.cache_clear()
     evidence = Evidence(root)
-    articles, pending, notices, ids = set(), set(), set(), {}
+    articles, notices, ids = set(), set(), {}
     for directory in (folder, registry):
         guide = directory / "README.toml"
         if guide.exists():
@@ -233,7 +283,7 @@ def catalog_problems(root, legacy_tasks):
             if not path.is_file():
                 yield f"{path.relative_to(root)}: missing page for {key}"
                 continue
-            for problem in body_problems(content(path), chinese, key, None, tasks[base]):
+            for problem in body_problems(path, chinese, key, boundaries=tasks[base]):
                 yield f"{path.relative_to(root)}: {problem}"
 
     for base in sorted(entries(folder)):
@@ -250,35 +300,30 @@ def catalog_problems(root, legacy_tasks):
                 if not path.is_file() or path.read_text() != notice(base.stem, task.stem, chinese=chinese):
                     yield f"{path.relative_to(root)}: invalid historical notice for {address}"
             continue
-        data = tomllib.loads(meta.read_text())
+        try:
+            data = tomllib.loads(meta.read_text())
+        except tomllib.TOMLDecodeError as error:
+            yield f"{where}: {error}"
+            continue
         key = data.get("id")
         if not isinstance(key, str) or not IDENT.fullmatch(key) or key in ids:
             yield f"{where}: missing or duplicate article ID {key} ({ids.get(str(key))})"
             continue
         ids[key] = where
         relation = data.get("relation")
-        legacy = isinstance(relation, dict)
-        if legacy:
-            if meta not in paths:
-                yield f"{where}: invalid legacy definition {key}"
-                continue
-            relation = key
-            targets = {relation_target(key, b) for b in by_id[key]["domain"]["boundaries"]}
-            listed = {} if key in legacy_tasks else {"legacy": targets}
-        else:
-            try:
-                listed = claims(data)
-            except ValueError as error:
-                yield f"{where} / {key}: {error}"
-                continue
-            if key in by_id and key != relation:
-                yield f"{where}: article ID {key} belongs to another relation"
-            if relation is not None:
-                if relation not in by_id or by_id[relation]["path"].parent != registry:
-                    yield f"{where}: expected registered relation {relation} in {registry}"
-                elif base not in owners.values():
-                    yield f"{where}: no registered boundary belongs to article {key}"
-        (articles if listed else pending).add(base)
+        try:
+            listed = claims(data)
+        except ValueError as error:
+            yield f"{where} / {key}: {error}"
+            continue
+        if key in registered and key != relation:
+            yield f"{where}: article ID {key} belongs to another relation"
+        if relation is not None:
+            if relation not in registered:
+                yield f"{where}: expected registered relation {relation} in {registry}"
+            elif base not in owners.values():
+                yield f"{where}: no registered boundary belongs to article {key}"
+        articles.add(base)
         for name, targets in listed.items():
             for target in sorted(targets):
                 for problem in evidence_problems(evidence, target, relation):
@@ -287,23 +332,22 @@ def catalog_problems(root, legacy_tasks):
             if not path.is_file():
                 yield f"{path.relative_to(root)}: missing page for {key}"
                 continue
-            for problem in body_problems(content(path), chinese, key, None if legacy else listed):
+            for problem in body_problems(path, chinese, key, expected=listed, evidence=evidence):
                 yield f"{path.relative_to(root)}: {problem}"
 
     front = folder / "README.md"
     for chinese, path in enumerate(pair(front)):
-        yield from front_problems(path, chinese, articles, pending)
-    for base in sorted({front} | articles | pending | notices | tasks.keys()):
+        yield from front_problems(path, chinese, articles)
+    for base in sorted({front} | articles | notices | tasks.keys()):
         status = pairing(base, pages, root)
         if status != "confirmed":
             yield f"{base.relative_to(root)}: bilingual pair {status}"
     yield from historical_links(root, owners, notices)
 
 
-def check(root, base=None):
+def check(root):
     try:
-        tasks = check_transition(root, base)
-        return list(catalog_problems(root, tasks))
+        return list(catalog_problems(root))
     except (OSError, ValueError) as error:
         return [str(error)]
 
@@ -311,9 +355,8 @@ def check(root, base=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", required=True)
-    parser.add_argument("--base", help="Git commit of the target branch before this change")
-    args = parser.parse_args()
-    problems = check(ROOT, args.base)
+    parser.parse_args()
+    problems = check(ROOT)
     if problems:
         print("\n".join(problems), file=sys.stderr)
         return 1

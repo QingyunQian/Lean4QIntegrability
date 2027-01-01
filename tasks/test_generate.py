@@ -553,8 +553,8 @@ class ScopeTrialTests(unittest.TestCase):
         self.root = Path(self.enterContext(TemporaryDirectory()))
         (self.root / "lean-toolchain").write_text("test")
         (self.root / "lake-manifest.json").write_text("{}")
-        for folder in ("catalog/models", "catalog/criteria", "catalog/knowledge",
-                       "catalog/results", "tasks/registry", TARGETS):
+        for folder in ("catalog/models", "catalog/criteria", "catalog/results",
+                       "tasks/registry/relations", TARGETS):
             (self.root / folder).mkdir(parents=True)
         self.model = self.root / "catalog/models/demo.toml"
         self.model.write_text(MODEL.replace("[sizes]", 'all = "Demo.all"\n[sizes]'))
@@ -574,7 +574,7 @@ class ScopeTrialTests(unittest.TestCase):
         domain = 'kind = "universal"'
         if condition:
             domain = f'kind = "model"\nmodel = "Demo"\ncondition = "{condition}"'
-        (self.root / f"catalog/knowledge/{name}.toml").write_text(
+        (self.root / f"tasks/registry/relations/{name}.toml").write_text(
             f'id = "{name}"\nmodule = "Lib.H"\n[relation]\nkind = "{kind}"\n'
             f'from = "{a}"\nto = "{b}"\nextra_hypotheses = {str(extra).lower()}\n'
             f'[relation.domain]\n{domain}\nboundaries = ["{boundary}"]\n'
@@ -709,7 +709,7 @@ class ScopeTrialTests(unittest.TestCase):
         self.assertIn("targets", report["problems"]["before_layout"])
 
     def cover(self, criteria="ABC", *, name="triple", region="generic", boundary="periodic"):
-        (self.root / f"catalog/knowledge/{name}.toml").write_text(
+        (self.root / f"tasks/registry/relations/{name}.toml").write_text(
             f'id = "{name}"\n[relation]\nkind = "covers"\ncriteria = {json.dumps(list(criteria))}\n'
             f'[relation.domain]\nkind = "model"\nmodel = "Demo"\ncondition = "{region}"\n'
             f'boundaries = ["{boundary}"]\n'
@@ -1331,7 +1331,7 @@ class ScopeTrialTests(unittest.TestCase):
         return list(check_core.receipt_metadata_problems(root=self.root))
 
     def test_a_receipt_holds_the_scope_of_its_own_boundary_alone(self):
-        target, table = "AB_periodic", self.root / "catalog/knowledge/AB.toml"
+        target, table = "AB_periodic", self.root / "tasks/registry/relations/AB.toml"
         self.register(self.result("A"))
         self.relation("AB", "implies", "A", "B")
         self.prove(target)

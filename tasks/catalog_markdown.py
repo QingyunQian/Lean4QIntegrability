@@ -8,9 +8,8 @@ FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 CODE = re.compile(r"`([^`]*)`")
 RULE = re.compile(r":?-+:?")
 SETTING = {False: "Setting", True: "设定"}
-# The section of a theorem document that states what a criterion relation needs beyond
-# its criteria, as catalog/knowledge/README.md asks for it.  The key says whether the
-# page is Chinese.
+# The hypotheses section is shared by relation tasks and admitted articles.
+# The key says whether the page is Chinese.
 HYPOTHESES = {False: "Hypotheses", True: "前提"}
 # How that section opens when the relation needs nothing more.
 NO_EXTRA_HYPOTHESES = {False: "There are no extra hypotheses.", True: "无额外前提。"}
