@@ -133,6 +133,7 @@ class FrozenTests(TestCase):
             patch.object(pipeline, "proof_plan", return_value={"mutations": {}}),
             patch.object(pipeline.proposals, "validate"),
             patch.object(pipeline.proposals, "settle_all", side_effect=self.settle),
+            patch.object(registry, "boundary_folder", return_value=root),
             patch.object(registry, "settings", return_value=TABLE),
             patch.object(probes, "settings", return_value=TABLE),
             patch.object(registry, "hooks", return_value=hooks),
@@ -172,6 +173,8 @@ class FrozenTests(TestCase):
             return matrix()
         self.assertIsInstance(code, runner.NumericalProgram)
         p = req["parameters"]["P"]
+        if code == "stopped":
+            return {"error": "nonconvergence", "detail": "stalled"}
         if code == "slow" and p == 1.75 or code == "always-slow":
             raise runner.ResourceLimit(137, "SECRET_ERROR with values")
         if code == "inaccurate" and p == 2.25:
@@ -346,6 +349,98 @@ class FrozenTests(TestCase):
             with self.assertRaisesRegex(ValueError, "independent|unrelated"):
                 self.run_review()
         self.assertEqual(len(self.called), 3)
+
+    def propose_revision(self, replacement="fixed"):
+        self.replies[BLIND]["code"] = "stopped"
+        with self.assertRaises(blind_screen.Nonconvergence) as stop:
+            self.run_review(self.key)
+        self.assertEqual(stop.exception.request, 1)
+        path = self.work / (BLIND + ".json")
+        self.original = path.read_bytes()
+        self.plan = {
+            "parent": pipeline.fingerprint(read(path)),
+            "original_sha256": digest(b"stopped"),
+            "revised_sha256": digest(replacement.encode()),
+            "edits": [["stopped", replacement]],
+        }
+        self.file = self.work.parent / "numerical_revision.json"
+        save(self.file, self.plan)
+        self.replies[NAME + "-audit"] = dict(
+            AUDIT, checks=dict(AUDIT["checks"], numerical_revision=MATCH)
+        )
+
+    def test_revision_is_audited_frozen_replayed_and_requires_a_person(self):
+        self.propose_revision()
+        result = self.run_review(self.key)
+        self.assertEqual((self.work / (BLIND + ".json")).read_bytes(), self.original)
+        stage = read(self.work / "numerical-revision.json")
+        self.assertEqual(stage["payload"]["stops"], [{"request": 0, "detail": "stalled"}])
+        self.assertEqual(result["numerical_revision"], pipeline.fingerprint(stage))
+        self.assertIn('"original_code": "stopped"', self.called[1][1])
+        self.assertIn('"code": "fixed"', self.called[1][1])
+        self.assertNotIn("stalled", self.called[2][1])
+        self.assertEqual(self.run_review(), result)
+        self.assertEqual(len(self.called), 3)
+        verdict = review_lean.adjudicate(NAME, self.replies[NAME + "-audit"], result,
+                                         unreviewed=["other"])
+        self.assertEqual(verdict["decision"], "human")
+        self.assertIsNone(review_lean.units.waits_on(verdict))
+        self.assertEqual(
+            review_lean.adjudicate(NAME, AUDIT, dict(result, unassigned_mutations=["x"]))["decision"],
+            "needs_proof",
+        )
+
+    def test_revision_cannot_be_replaced_removed_or_repeated(self):
+        self.propose_revision()
+        self.run_review(self.key)
+        save(self.file, dict(self.plan, edits=[["stopped", "again"]], revised_sha256=digest(b"again")))
+        with self.assertRaisesRegex(ValueError, "Stale stage"):
+            self.run_review(self.key)
+        self.file.unlink()
+        with self.assertRaisesRegex(ValueError, "Missing numerical revision plan"):
+            self.run_review()
+        save(self.file, self.plan)
+        (self.work / "numerical-revision.json").unlink()
+        with self.assertRaisesRegex(ValueError, "Missing frozen numerical stage"):
+            self.run_review(self.key)
+        self.assertEqual(len(self.called), 3)
+
+    def test_revision_requires_the_original_signed_program(self):
+        self.propose_revision()
+        for key in ("original_sha256", "parent", "revised_sha256"):
+            save(self.file, dict(self.plan, **{key: "wrong"}))
+            with self.assertRaises(ValueError):
+                self.run_review(self.key)
+        self.assertFalse((self.work / "numerical-revision.json").exists())
+        self.assertEqual(len(self.called), 1)
+
+    def test_revision_fails_on_disagreement_and_cannot_change_after_failure(self):
+        self.propose_revision("early-difference")
+        with self.assertRaisesRegex(ValueError, "matrix disagreement"):
+            self.run_review(self.key)
+        self.assertTrue((self.work / "numerical-revision.json").is_file())
+        save(self.file, dict(self.plan, edits=[["stopped", "fixed"]], revised_sha256=digest(b"fixed")))
+        with self.assertRaisesRegex(ValueError, "Stale stage"):
+            self.run_review(self.key)
+        self.assertEqual(len(self.called), 1)
+
+    def test_revision_requires_separate_audit_confirmation(self):
+        self.propose_revision()
+        self.replies[NAME + "-audit"]["checks"]["numerical_revision"] = dict(MATCH, status="unclear")
+        with self.assertRaisesRegex(ValueError, "did not confirm"):
+            self.run_review(self.key)
+        self.assertEqual(len(self.called), 2)
+
+    def test_revision_cannot_hide_original_disagreement_after_a_stop(self):
+        self.propose_revision()
+        self.natural["cases"].append(CASE)
+        self.natural["outputs"].append([matrix(), matrix()])
+        with patch.object(runner, "execute", side_effect=[
+            {"error": "nonconvergence", "detail": "stalled"}, matrix(off=1e-7)
+        ]), self.assertRaisesRegex(ValueError, "matrix disagreement"):
+            self.run_review(self.key)
+        self.assertEqual(len(self.called), 1)
+        self.assertFalse((self.work / "numerical-revision.json").exists())
 
     def test_legacy_never_issues_or_passes_even_if_archived_child_returns(self):
         work = self.work.parent
