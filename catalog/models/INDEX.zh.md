@@ -12,7 +12,7 @@
 
 ## [交错虚时 PXP 链](alternating_pxp.zh.md)
 
-`AlternatingPXP` · 待形式化
+`AlternatingPXP` · Lean 声明：`periodic` [`AlternatingPXP.periodic`](../../Lean4QIntegrability/Models/AlternatingPXP/Basic.lean)
 
 在有最近邻阻塞的自旋 1/2 链上，交替作用偶格与奇格的虚时演化，再在连续输运确定的基底中取对数。
 

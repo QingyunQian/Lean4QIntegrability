@@ -12,7 +12,7 @@ This page is generated from the linked model specifications. Edit the source to 
 
 ## [Alternating imaginary-time PXP chain](alternating_pxp.md)
 
-`AlternatingPXP` · Awaiting formalization
+`AlternatingPXP` · Lean declaration: `periodic` [`AlternatingPXP.periodic`](../../Lean4QIntegrability/Models/AlternatingPXP/Basic.lean)
 
 On a spin-1/2 chain with nearest-neighbor blockade, alternate imaginary-time steps on the even and odd sites and take a logarithm in a basis fixed by continuous transport.
 

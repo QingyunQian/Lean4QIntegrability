@@ -8,9 +8,9 @@ English | [中文](STATUS.zh.md)
 
 | Object | Registered | Fully stated | Formalized | Proved | Verified |
 | --- | --- | --- | --- | --- | --- |
-| Models | 5 | 5 | 4 |  |  |
+| Models | 5 | 5 | 5 |  |  |
 | Criteria | 12 | 12 | 12 |  |  |
-| Expected results | 262 | 262 | 262 | 261 | 261 |
+| Expected results | 263 | 263 | 263 | 261 | 261 |
 | Model specializations | 40 | 40 | 40 | 40 | 40 |
 | Criterion relations | 29 | 29 | 26 | 26 | 26 |
 
@@ -45,12 +45,6 @@ You can combine filters in `tasks/status.py`. IDs are case sensitive. Add `--lan
 
 ## Open work
 
-### Models ready for formalization
-
-[Formalize a model in Lean](Lean4QIntegrability/Models/README.md)
-
-- [Alternating imaginary-time PXP chain](catalog/models/alternating_pxp.md) (`AlternatingPXP`)
-
 ### Relations awaiting formalization
 
 [Model specializations](tasks/registry/specializations.md) · [Criterion relations](catalog/knowledge/README.md#relations-between-criteria)
@@ -62,6 +56,13 @@ You can combine filters in `tasks/status.py`. IDs are case sensitive. Add `--lan
 ### Propositions awaiting proof
 
 These propositions still need Lean proofs. Some may already have proofs in the literature. Expand a group to see its targets and statements. [Submit a proof](Lean4QIntegrability/Results/README.md)
+
+<details>
+<summary>Conjecture (1)</summary>
+
+- `AlternatingPXP_QuasilocalHierarchy_periodic_goldenRatio`: [Tasks.AlternatingPXP.QuasilocalHierarchy.periodic.goldenRatio](Lean4QIntegrability/Tasks/AlternatingPXP/QuasilocalHierarchy.lean)
+
+</details>
 
 <details>
 <summary>Theorem in the literature (1)</summary>
@@ -95,7 +96,7 @@ These propositions still need Lean proofs. Some may already have proofs in the l
 
 | Model | ID | Lean declaration by boundary |
 | --- | --- | --- |
-| [Alternating imaginary-time PXP chain](catalog/models/alternating_pxp.md) | `AlternatingPXP` | Awaiting formalization |
+| [Alternating imaginary-time PXP chain](catalog/models/alternating_pxp.md) | `AlternatingPXP` | `periodic` [`AlternatingPXP.periodic`](Lean4QIntegrability/Models/AlternatingPXP/Basic.lean) |
 | [Rydberg blockade chain with interactions on up to four sites](catalog/models/rydberg_blockade4.md) | `RydbergBlockade4` | `periodic` [`RydbergBlockade4.periodic`](Lean4QIntegrability/Models/RydbergBlockade4/Basic.lean) |
 | [Uniform nearest-neighbor spin-1/2 chain](catalog/models/spin_half_nearest_neighbor.md) | `SpinHalfNearestNeighbor` | `periodic` [`SpinHalfNearestNeighbor.periodic`](Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean); `openFree` [`SpinHalfNearestNeighbor.openFree`](Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean) |
 | [Uniform nearest-neighbor spin-1 chain](catalog/models/spin_one_nearest_neighbor.md) | `SpinOneNearestNeighbor` | `openFree` [`SpinOneNearestNeighbor.openFree`](Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean); `periodic` [`SpinOneNearestNeighbor.periodic`](Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean) |
@@ -138,6 +139,7 @@ See the [criterion overview](catalog/criteria/INDEX.md) for each criterion’s s
 
 | Model | Boundary | Subdomain | Criterion (label) | Expectation | Conclusion | Registration | Evidence | Progress |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [Alternating imaginary-time PXP chain](catalog/models/alternating_pxp.md) | `periodic` | $(c,s)\in\Theta,\ s^2=c$ (`goldenRatio`) | [Arbitrarily many commuting quasilocal conserved quantities](catalog/criteria/quasilocal_hierarchy.md) (integrable) | `holds` | At the golden-ratio step, we conjecture that for each $n\ge1$, every sufficiently long even ring admits $n$ pairwise commuting self-adjoint conserved quantities linearly independent modulo $I_L$ and $H_L$. For any real linear combination $A$ of these quantities, $I_L$ and $H_L$, the distance to the compressed local space of range $k$ satisfies $\delta_{L,k}(A)\le C_n e^{-\mu_n k}\lVert\widehat A\rVert_{2,L}$ for all $k\ge0$, with $C_n,\mu_n>0$ independent of $L$ and $A$. | Final | Conjecture | [Awaiting proof](Lean4QIntegrability/Tasks/AlternatingPXP/QuasilocalHierarchy.lean) `AlternatingPXP_QuasilocalHierarchy_periodic_goldenRatio` |
 | [Rydberg blockade chain with interactions on up to four sites](catalog/models/rydberg_blockade4.md) | `periodic` | $a\ne0,\ b=w=k=0,\ a^2=v(u+v)$ (`rsos`) | [Constrained Reshetikhin condition for ranges three and four](catalog/criteria/constrained_reshetikhin_condition.md) (integrable) | `holds` | The RSOS density $h=vPPP+aPXP+(u+3v)PnP$ gives $H_L=D_L(h)-LvI_L$. For every $L\ge6$, the commutator sum $K_L(h)$ commutes with $H_L$, so take $q=0$. Its matrix element from a single excitation at site 1 to one at site 0 is $a^2\ne0$, whereas every element of $\mathcal D_{L,3}$ has zero there. | Final | Explicit witness: [Corcoran et al. 2025, Section 6, Eq. (107), Eqs. (109)–(113) and the text following Eq. (111)](https://doi.org/10.21468/SciPostPhys.18.4.139) | [Verified](catalog/results/RydbergBlockade4_ConstrainedReshetikhinCondition_periodic_rsos.json) `RydbergBlockade4_ConstrainedReshetikhinCondition_periodic_rsos` |
 | [Rydberg blockade chain with interactions on up to four sites](catalog/models/rydberg_blockade4.md) | `periodic` | $a\ne0,\ b=u=v=w=k=0$ (`pxp`) | [Constrained Reshetikhin condition for ranges three and four](catalog/criteria/constrained_reshetikhin_condition.md) (integrable) | `fails` | The only representing pair is $(3,aPXP)$. For every $L\ge6$, the entries of $[H_L,K_L(aPXP)]$ from the excitation at 0 to the pairs $\{0,2\}$ and $\{0,-2\}$ are $-a^3$ and $a^3$. Reflection makes the corresponding entries of $[H_L,D_L(q)]$ equal for every complex $q\in\mathcal A_3$, ruling out a correction. | Final | Explicit witness: [Corcoran et al. 2025, Section 6, Eq. (107), Eqs. (109)–(113) and the text following Eq. (111)](https://doi.org/10.21468/SciPostPhys.18.4.139) | [Verified](catalog/results/RydbergBlockade4_ConstrainedReshetikhinCondition_periodic_pxp.json) `RydbergBlockade4_ConstrainedReshetikhinCondition_periodic_pxp` |
 | [Rydberg blockade chain with interactions on up to four sites](catalog/models/rydberg_blockade4.md) | `periodic` | $a=b=k=0$ (`diagonal`) | [Constrained Reshetikhin condition for ranges three and four](catalog/criteria/constrained_reshetikhin_condition.md) (integrable) | `not_applicable` | At $L=8$ the Hamiltonian is diagonal. The vacuum flip forces $h_{12}=0$ at range three. At range four, flipping site 0 in the vacuum and with site 2 occupied gives $h_{12}+2g_{12}=h_{12}+g_{12}=0$, and hopping from 1 to 0 gives $g_{23}=0$. Both forms violate the required nonzero condition, so there is no representing pair. | Final | Explicit witness | [Verified](catalog/results/RydbergBlockade4_ConstrainedReshetikhinCondition_periodic_diagonal.json) `RydbergBlockade4_ConstrainedReshetikhinCondition_periodic_diagonal` |

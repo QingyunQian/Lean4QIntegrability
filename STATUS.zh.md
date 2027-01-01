@@ -8,9 +8,9 @@
 
 | 对象 | 已登记 | 表述完整 | 已形式化 | 已有证明 | 已验收 |
 | --- | --- | --- | --- | --- | --- |
-| 模型 | 5 | 5 | 4 |  |  |
+| 模型 | 5 | 5 | 5 |  |  |
 | 判据 | 12 | 12 | 12 |  |  |
-| 预期结果 | 262 | 262 | 262 | 261 | 261 |
+| 预期结果 | 263 | 263 | 263 | 261 | 261 |
 | 模型之间的特化 | 40 | 40 | 40 | 40 | 40 |
 | 判据之间的关系 | 29 | 29 | 26 | 26 | 26 |
 
@@ -45,12 +45,6 @@ python3 tasks/explain.py TARGET --json
 
 ## 下一步可以做什么
 
-### 待形式化的模型
-
-[将已有模型写成 Lean 定义](Lean4QIntegrability/Models/README.zh.md)
-
-- [交错虚时 PXP 链](catalog/models/alternating_pxp.zh.md)（`AlternatingPXP`）
-
 ### 待形式化的关系
 
 [模型之间的特化](tasks/registry/specializations.zh.md) · [判据之间的关系](catalog/knowledge/README.zh.md#判据之间的关系)
@@ -62,6 +56,13 @@ python3 tasks/explain.py TARGET --json
 ### 待证明的命题
 
 这些命题还缺 Lean 证明，其中可能已有文献证明。展开各组可查看目标和命题。[提交证明](Lean4QIntegrability/Results/README.zh.md)
+
+<details>
+<summary>猜想 (1)</summary>
+
+- `AlternatingPXP_QuasilocalHierarchy_periodic_goldenRatio`：[Tasks.AlternatingPXP.QuasilocalHierarchy.periodic.goldenRatio](Lean4QIntegrability/Tasks/AlternatingPXP/QuasilocalHierarchy.lean)
+
+</details>
 
 <details>
 <summary>文献定理 (1)</summary>
@@ -95,7 +96,7 @@ python3 tasks/explain.py TARGET --json
 
 | 模型 | ID | 各边界的 Lean 声明 |
 | --- | --- | --- |
-| [交错虚时 PXP 链](catalog/models/alternating_pxp.zh.md) | `AlternatingPXP` | 待形式化 |
+| [交错虚时 PXP 链](catalog/models/alternating_pxp.zh.md) | `AlternatingPXP` | `periodic` [`AlternatingPXP.periodic`](Lean4QIntegrability/Models/AlternatingPXP/Basic.lean) |
 | [相互作用至多跨四个格点的 Rydberg 阻塞链](catalog/models/rydberg_blockade4.zh.md) | `RydbergBlockade4` | `periodic` [`RydbergBlockade4.periodic`](Lean4QIntegrability/Models/RydbergBlockade4/Basic.lean) |
 | [均匀最近邻自旋 1/2 链](catalog/models/spin_half_nearest_neighbor.zh.md) | `SpinHalfNearestNeighbor` | `periodic` [`SpinHalfNearestNeighbor.periodic`](Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean)；`openFree` [`SpinHalfNearestNeighbor.openFree`](Lean4QIntegrability/Models/SpinHalfNearestNeighbor/Basic.lean) |
 | [均匀最近邻自旋 1 链](catalog/models/spin_one_nearest_neighbor.zh.md) | `SpinOneNearestNeighbor` | `openFree` [`SpinOneNearestNeighbor.openFree`](Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean)；`periodic` [`SpinOneNearestNeighbor.periodic`](Lean4QIntegrability/Models/SpinOneNearestNeighbor/Basic.lean) |
@@ -136,6 +137,7 @@ python3 tasks/explain.py TARGET --json
 
 | 模型 | 边界 | 参数域 | 判据（标签） | 预期 | 具体结论 | 登记 | 依据 | 进度 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [交错虚时 PXP 链](catalog/models/alternating_pxp.zh.md) | `periodic` | $(c,s)\in\Theta,\ s^2=c$（`goldenRatio`） | [任意多个彼此对易的准局域守恒量](catalog/criteria/quasilocal_hierarchy.zh.md)（可积） | `holds` | 猜想在黄金比步长下，对任意 $n\ge1$，每个充分长的偶环上都存在 $n$ 个两两对易的自伴守恒量，模去 $I_L$ 和 $H_L$ 张成的空间后仍线性独立。设 $A$ 为这些守恒量与 $I_L$、$H_L$ 的任意实线性组合。它到范围为 $k$ 的压缩局域空间的距离满足 $\delta_{L,k}(A)\le C_n e^{-\mu_n k}\lVert\widehat A\rVert_{2,L}$。该界对所有 $k\ge0$ 成立，常数 $C_n,\mu_n>0$ 与 $L$ 和 $A$ 无关。 | 定稿 | 猜想 | [待证明](Lean4QIntegrability/Tasks/AlternatingPXP/QuasilocalHierarchy.lean) `AlternatingPXP_QuasilocalHierarchy_periodic_goldenRatio` |
 | [相互作用至多跨四个格点的 Rydberg 阻塞链](catalog/models/rydberg_blockade4.zh.md) | `periodic` | $a\ne0,\ b=w=k=0,\ a^2=v(u+v)$（`rsos`） | [范围三和四的受限 Reshetikhin 条件](catalog/criteria/constrained_reshetikhin_condition.zh.md)（可积） | `holds` | RSOS 密度 $h=vPPP+aPXP+(u+3v)PnP$ 给出 $H_L=D_L(h)-LvI_L$。对每个 $L\ge6$，对易子之和 $K_L(h)$ 与 $H_L$ 对易，故取 $q=0$。它从格点 1 的单激发态到格点 0 的单激发态的矩阵元为 $a^2\ne0$，而 $\mathcal D_{L,3}$ 中每个算符的这一矩阵元均为零。 | 定稿 | 显式见证，可直接验算：[Corcoran 等 2025，第 6 节，式 (107)、式 (109)–(113) 及式 (111) 后的文字](https://doi.org/10.21468/SciPostPhys.18.4.139) | [已验收](catalog/results/RydbergBlockade4_ConstrainedReshetikhinCondition_periodic_rsos.json) `RydbergBlockade4_ConstrainedReshetikhinCondition_periodic_rsos` |
 | [相互作用至多跨四个格点的 Rydberg 阻塞链](catalog/models/rydberg_blockade4.zh.md) | `periodic` | $a\ne0,\ b=u=v=w=k=0$（`pxp`） | [范围三和四的受限 Reshetikhin 条件](catalog/criteria/constrained_reshetikhin_condition.zh.md)（可积） | `fails` | 唯一的表示对是 $(3,aPXP)$。对每个 $L\ge6$，$[H_L,K_L(aPXP)]$ 从格点 0 的单激发态到双激发态 $\{0,2\}$ 和 $\{0,-2\}$ 的矩阵元分别为 $-a^3$ 和 $a^3$。由反射对称性，$[H_L,D_L(q)]$ 的这两个矩阵元对任意复密度 $q\in\mathcal A_3$ 都相等，故不存在允许的修正项。 | 定稿 | 显式见证，可直接验算：[Corcoran 等 2025，第 6 节，式 (107)、式 (109)–(113) 及式 (111) 后的文字](https://doi.org/10.21468/SciPostPhys.18.4.139) | [已验收](catalog/results/RydbergBlockade4_ConstrainedReshetikhinCondition_periodic_pxp.json) `RydbergBlockade4_ConstrainedReshetikhinCondition_periodic_pxp` |
 | [相互作用至多跨四个格点的 Rydberg 阻塞链](catalog/models/rydberg_blockade4.zh.md) | `periodic` | $a=b=k=0$（`diagonal`） | [范围三和四的受限 Reshetikhin 条件](catalog/criteria/constrained_reshetikhin_condition.zh.md)（可积） | `not_applicable` | 在 $L=8$ 时哈密顿量为对角矩阵。对范围三密度，真空中的翻转迫使 $h_{12}=0$。对范围四密度，在真空和格点 2 被占据时分别翻转格点 0，得到 $h_{12}+2g_{12}=h_{12}+g_{12}=0$，再由格点 1 到格点 0 的跃迁得到 $g_{23}=0$。两种形式都违反所需的非零条件，故不存在表示对。 | 定稿 | 显式见证，可直接验算 | [已验收](catalog/results/RydbergBlockade4_ConstrainedReshetikhinCondition_periodic_diagonal.json) `RydbergBlockade4_ConstrainedReshetikhinCondition_periodic_diagonal` |
