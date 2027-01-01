@@ -22,6 +22,11 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, edited]
   workflow_dispatch:
+    inputs:
+      publication:
+        description: "Optional reviewed release from audit.json while paused (see docs/ci.md)"
+        type: string
+        required: false
   schedule:
     - cron: "0 2 * * *"
 # Cancel superseded PR runs. Give other events and manual re-runs their own
@@ -601,6 +606,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      publishable: ${{ steps.gate.outputs.publishable }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -609,11 +616,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 -m unittest discover -s tasks -p test_merge_gate.py
+      - run: python3 -m unittest discover -s tasks -p test_publication.py
       - run: python3 -m unittest discover -s tasks -p test_lean_build_scope.py
       - run: python3 -m unittest discover -s tasks -p test_awaiting.py
       - run: python3 -m unittest discover -s tasks -p test_merge_status.py
       - run: python3 -m unittest discover -s tasks -p test_last_verified.py
       - name: Require every other check
+        id: gate
         env:
           NEEDS: ${{ toJSON(needs) }}
           MERGE_GATE_RESULT: ${{ runner.temp }}/merge-gate.json
@@ -638,72 +647,72 @@ jobs:
   # holding branch. The pages are generated from a commit that is on the default
   # branch, by the workflow of that commit, which is all the status says here.
   publish-status:
-    if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && !github.event.repository.fork
+    needs: [checks]
+    if: &publish >-
+      ${{ !cancelled() && !failure() && needs.checks.result == 'success' &&
+          needs.checks.outputs.publishable == 'true' &&
+          github.repository == 'rainshed/Lean4QIntegrability' && !github.event.repository.fork &&
+          github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
+    outputs:
+      pages: ${{ steps.publish.outputs.pages }}
     permissions:
       contents: write
       statuses: write
-    # One run at a time; a waiting run checks out the newest commit.
+    # Keep the latest commit even when an older job reaches the queue last.
     concurrency:
       group: publish-status
-      cancel-in-progress: false
+      queue: max
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.repository.default_branch }}
+          ref: ${{ github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: python3 tasks/status.py --write
       - name: Commit the pages that changed
+        id: publish
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           HOLDING_BRANCH: ci/status-pages
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
         run: |
-          if [[ -z "$(git status --porcelain)" ]]; then
-            echo "The status pages are up to date"
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "Regenerate the status pages"
-          commit="$(git rev-parse HEAD)"
-          git push --force origin "HEAD:refs/heads/$HOLDING_BRANCH"
+          commit=$(python3 tasks/publication.py --commit-pages)
+          if [[ -z "$commit" ]]; then
+            echo "No status update needed or publication no longer allowed"
+            exit 0
+          fi
+          git push --force origin "$commit:refs/heads/$HOLDING_BRANCH"
+          trap 'git push origin --delete "$HOLDING_BRANCH" || echo "::warning::Could not delete the branch $HOLDING_BRANCH"' EXIT
           gh api "repos/$REPOSITORY/statuses/$commit" -f state=success -f context=merge-gate \
-            -f description="Status pages, regenerated from $(git rev-parse --short HEAD~1)" > /dev/null
-          pushed=false
+            -f description="Status pages, regenerated from $(git rev-parse --short HEAD)" > /dev/null
           # The status may take a moment to count, hence the second and the third try.
           for wait in 0 5 20; do
             sleep "$wait"
-            if git push origin "HEAD:$DEFAULT_BRANCH"; then
-              pushed=true
-              break
-            fi
-            # A rejected push is fine only if a newer commit arrived: its own run rewrites the pages.
-            git fetch origin "$DEFAULT_BRANCH"
-            if [[ "$(git rev-parse FETCH_HEAD)" != "$(git rev-parse HEAD~1)" ]]; then
-              break
+            decision=$(python3 tasks/publication.py)
+            if [[ "$decision" != current=true ]]; then exit 0; fi
+            if git push origin "$commit:refs/heads/$DEFAULT_BRANCH"; then
+              echo "pages=$commit" >> "$GITHUB_OUTPUT"
+              exit 0
             fi
           done
-          git push origin --delete "$HOLDING_BRANCH" || echo "::warning::Could not delete the branch $HOLDING_BRANCH"
-          if [[ "$pushed" == true ]]; then
-            exit 0
-          fi
-          if [[ "$(git rev-parse FETCH_HEAD)" == "$(git rev-parse HEAD~1)" ]]; then
-            echo "The push failed although the default branch did not move" >&2
-            exit 1
-          fi
-          echo "The default branch moved on; the run for the newer commit updates the pages"
+          echo "Could not publish the status pages" >&2
+          exit 1
   # After each push to the default branch, build the results site and publish it to
   # GitHub Pages. The page is an artifact of the run and is never committed, so it
   # stays out of every contribution. The repository setting Pages > Source must be
   # "GitHub Actions". A fork has no such site and does not run this job.
   publish-site:
-    if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && !github.event.repository.fork
+    needs: [checks, publish-status]
+    if: *publish
     runs-on: ubuntu-latest
+    env:
+      PAGES_COMMIT: ${{ needs.publish-status.outputs.pages }}
     permissions:
       contents: read
       pages: write
@@ -711,20 +720,21 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url || steps.second-deployment.outputs.page_url }}
-    # One deployment at a time; a waiting run publishes its own, newer commit.
+    # Never let an older deployment finish after a newer one.
     concurrency:
       group: publish-site
-      cancel-in-progress: false
+      queue: max
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Build the results site
         env:
-          SOURCE: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.event.repository.default_branch }}
+          SOURCE: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}
         run: python3 tasks/results_site.py --output _site --source "$SOURCE"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
@@ -733,12 +743,17 @@ jobs:
       # GitHub at times cannot find the artifact in the second after its upload. The
       # site would then keep its old content until the next merge, so the deployment
       # is tried once more after a pause. The job fails only if both attempts do.
+      - id: first-check
+        run: python3 tasks/publication.py --pages "$PAGES_COMMIT" >> "$GITHUB_OUTPUT"
       - id: deployment
+        if: steps.first-check.outputs.current == 'true'
         uses: actions/deploy-pages@v4
         continue-on-error: true
-      - name: Wait before the second attempt
+      - id: retry-check
         if: steps.deployment.outcome == 'failure'
-        run: sleep 30
+        run: |
+          sleep 30
+          python3 tasks/publication.py --pages "$PAGES_COMMIT" >> "$GITHUB_OUTPUT"
       - id: second-deployment
-        if: steps.deployment.outcome == 'failure'
+        if: steps.retry-check.outputs.current == 'true'
         uses: actions/deploy-pages@v4

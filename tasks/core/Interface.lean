@@ -71,6 +71,21 @@ elab "#core_interface " root:ident : command => liftTermElabM do
       ("private", toJson hidden), ("type", toJson (← display ci.type)), ("body", toJson body)])
   IO.println (Json.arr rows).compress
 
+/-- Enumerate exported theorems by defining module, independently of the display
+filters and statement digests of the interface snapshot. Include empty modules. -/
+elab "#core_axioms " root:ident : command => liftTermElabM do
+  let env ← getEnv
+  let mut modules := #[]
+  let mut axioms := #[]
+  for mod in env.header.moduleNames, data in env.header.moduleData do
+    unless root.getId.isPrefixOf mod do continue
+    modules := modules.push mod.toString
+    for ci in data.constants do
+      let .thmInfo t := ci | continue
+      if isPrivateName t.name then continue
+      axioms := axioms.push (t.name.toString, toJson ((← collectAxioms t.name).map Name.toString))
+  IO.println (Json.mkObj [("modules", toJson modules), ("axioms", Json.mkObj axioms.toList)]).compress
+
 /-- For each root, the library declarations its meaning depends on. A theorem contributes
 its statement only. -/
 private partial def reach (env : Environment) (todo : List Name) (seen : NameSet := {}) :

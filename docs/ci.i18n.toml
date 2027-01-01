@@ -11,8 +11,8 @@ en = "941ded1e41a03c7e0dcc074e007d9109e396c0dd25423487d03a7dda58475c32"
 zh = "64f62b409fb495e20ebca0fa148b5b9c89e3bdfc526cd0b1f0c16669b7ea7a57"
 
 ["/continuous-integration/signed-checks"]
-en = "9ea3f7fb924f27afaceecfcdc733a487fed4acc763e31613be7f6e41f0141df6"
-zh = "80153e19bb4ec8b6c2c022a9776f610138d20d89497548fde93549fbd5d4d22f"
+en = "68bbf0a5426e223d910b9cdcdfe7f3a21422b9f849cf376db4c9646484ca3e62"
+zh = "031c235528af7f1be6ab07af33fe7bc43bc72a7bddb158ecab8565aab486afe9"
 
 ["/continuous-integration/lean-review-on-pull-requests"]
 en = "8e9da6a97acca6e0a7aeec9a35f5f3892b462bd890f6710fe4409e7653d77720"
@@ -23,5 +23,9 @@ en = "4b57c2d65cc1d3d968d6912bb8a916b65d1ee8cb057e7b89bb6c176e0156f2e5"
 zh = "506588a2da6f263526ab6da3c0f19f2a4c12d435b6d454c1f73dac5db87df813"
 
 ["/continuous-integration/repository-settings-and-publication"]
-en = "74f1a05d1b0220b9701a1b8839e647a7d22378feaab8da3bfb1ec1332c657ba4"
-zh = "6b5fc5e6c509e17aaceca58e7e03b62090b1943a6e56003c0f0bccbfea1cd491"
+en = "f8f2c6b440b6b7a2aeb87d7357ce04b2e2339a7a4d9c9200b5da6025918a2c85"
+zh = "eb30ae8bb5b54350d5dd353959aad229160434c12aea7c81c49aa72126037c42"
+
+["/continuous-integration/repository-settings-and-publication/pause-for-a-release-review"]
+en = "d96a948a9f6c5c20978f3b924ec9a935a9ed6c2b7e925989bd5f8c7c02be8211"
+zh = "6e8adb5274ee701dd26e3d7785c7aeabef4675fd72ea32d5193050e158f26762"

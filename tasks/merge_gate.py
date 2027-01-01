@@ -37,6 +37,10 @@ SIGNED = (
     "core-review", "model-review", "criterion-review", "admission-review",
     "lean-review", "knowledge", "relations",
 )
+REQUIRED = {
+    "scope", "bilingual-docs", "model-format", "references", "status", "results-site",
+    *SIGNED, *SCOPED,
+}
 # The version of the file that MERGE_GATE_RESULT names.
 VERSION = 1
 # What `refused` says of a job besides the result that GitHub gave it.
@@ -171,6 +175,20 @@ def main():
         )
     else:
         print(f"All {len(needs)} jobs passed or had nothing to read")
+    # Only a successful summary can reach here. A superseded push can be
+    # green without replaying anything. Require the collector's own verdict.
+    if output := os.environ.get("GITHUB_OUTPUT"):
+        from publication import current
+
+        core = needs.get("core") or {}
+        publishable = (
+            REQUIRED <= needs.keys() and not waiting and not deferred
+            and (core.get("result") == "skipped"
+                 or (core.get("outputs") or {}).get("receipt_status") == "passed")
+            and current()
+        )
+        with Path(output).open("a") as stream:
+            stream.write(f"publishable={str(publishable).lower()}\n")
 
 
 if __name__ == "__main__":

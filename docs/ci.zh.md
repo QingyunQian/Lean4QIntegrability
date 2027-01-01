@@ -32,6 +32,8 @@
 
 [签名表](pull_requests.zh.md#需要签名的检查)列出了各复核流程的链接。检查 PR 时，各任务用 `--awaiting` 报告尚未签发、已签回执过期和等待签批的事项。清单非空时，单项检查可以通过，合并状态仍为等待。其他错误会导致检查失败。在 PR 以外的运行中，缺少签名也会导致检查失败。详见[输出格式](../tasks/awaiting.py)。
 
+[`knowledge` 检查](../tasks/check_knowledge.py)还会核对 `Knowledge/` 中每个公开定理传递依赖的公理，包括尚无调用者或只改了证明体的定理。若有模块未检查或依赖了 `propext`、`Quot.sound`、`Classical.choice` 以外的公理，即使已获签批也会失败。
+
 PR 检查从目标提交读取[可信公钥](../tasks/trusted_keys.toml)，其他运行从被检查的提交读取。在本地核对已有复核时，先载入基线信任的公钥，再按对应的复核指南操作。按需将 `origin/main` 换成目标分支。
 
 ```sh
@@ -56,3 +58,17 @@ eval "$(python3 tasks/trusted_keys.py --base origin/main)"
 默认分支的规则集须要求提交状态 `merge-gate`。仓库的 Actions 策略只允许工作流 `merge-gate-hold` 使用 `pull_request_target`。该工作流无法启动时，请到 Actions 页查看。PR 上可能看不到这次运行，也可能缺少最初的等待状态。
 
 合并后，`publish-status` 用 `python3 tasks/status.py --write` 重新生成状态页和各目录的一览页。只预览不写入时，运行 `python3 tasks/status.py --check` 或 `python3 tasks/status.py --diff`。生成页面的更新交给 CI。
+
+在主仓库默认分支上，`publish-status` 和 `publish-site` 都要求 `checks` 任务成功并输出 `publishable=true`。只要有一项重放交给后续推送，本次推送就算通过检查也不能发布。两个发布任务都使用已检查的提交，写入前再核对分支。仅当后继提交由本次运行从该提交生成，且仅改动了生成页、内容与重新生成的结果一致，网站才接受这个后继提交。
+
+### 暂停发布以便审核
+
+1. 合并前，从主仓库默认分支创建 `ci/publication-paused` 分支，确认已开始的写入已结束。检查和预览继续运行。两项发布均成功前，保留该分支。
+2. 在默认分支同一提交的干净副本上审核全量重放、对账和测试结果。从[对账脚本](../tasks/relation_baseline.py)生成并归档的 `audit.json` 中提取确认信息。
+
+```sh
+jq -ce 'select(.status == "reconciled" and .problems == {}) | {status, problems, commit, tree}' audit.json
+```
+
+3. 维护者在默认分支上手动运行 `status`，将 JSON 粘贴到 `publication`，确认已审核该提交和文件树。留空或重跑旧任务均不放行。
+4. 确认生成页和网站均已发布，再删除 `ci/publication-paused`，恢复后续推送的自动发布。任一发布失败时，修复问题后重新发起手动运行。提交有变化须重新审核，包括只发布了生成页的情况。
