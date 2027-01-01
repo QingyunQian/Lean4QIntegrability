@@ -1,0 +1,8 @@
+{
+  "payload": {
+    "stage": "alternating_pxp-repair-audit-request",
+    "material": "e354683f384ad8edefba8c8fb80f208a539a1913e73b3b52ebed76dca1de7730",
+    "prompt_sha256": "ba2e3b0c4de120922e2f8eb3b3e47fb46bfd8eacc0ddd031151b3ddb723d2b72"
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECJH7RXVzPlXnibw9p/sX25Jehr021UVxwec/\ndsA9Kc9vDHRfNJpnvydk6bJyh2jjhR2absXEfRFTl+7EchHrkF\n-----END SSH SIGNATURE-----\n"
+}

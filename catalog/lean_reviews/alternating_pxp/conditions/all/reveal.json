@@ -1,0 +1,29 @@
+{
+  "payload": {
+    "stage": "reveal",
+    "parent": "a00604d3ef68fb6f7922409464fdaf010e9f73dab7c97fce59d32235a6ac6016",
+    "prompt_sha256": "6156b82e21308b9ba94d06ec00dc13e6ae3fd898942c851374cabdb49af2ea30",
+    "model": "gpt-6.2-astra",
+    "session": "01a2c68c-2391-7a50-b936-9bb66cafda0f",
+    "answer": {
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "AlternatingPXP.all and Parameters.mk",
+          "evidence": "all returns True for every Parameters value. The constructor accepts exactly the real pairs with c > 0, s > 0 and c² − s² = 1, as Θ requires."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "Subdomain row `all` and registered_sizes",
+          "evidence": "The row imposes no chain-length restriction, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "unclear",
+          "location": "Lean notes on Conditions.lean",
+          "evidence": "The supplied definition confirms that all holds on the full parameter type. The supplied declarations omit goldenRatio, nonGolden, the partition proof and the witnesses, so the remaining claims cannot be verified."
+        }
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBPyjRfwQO6DQ1GTrYnKS6v/pWAetcOBkfBR8\nq2i7ui3R+gQi7qk9ISLbsGoQ0/A5d40iqZfr6jrPDzFvMrsJAG\n-----END SSH SIGNATURE-----\n"
+}

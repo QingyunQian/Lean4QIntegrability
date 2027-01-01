@@ -1,0 +1,365 @@
+{
+  "payload": {
+    "stage": "alternating_pxp-original-blind-repair-1-failure",
+    "parent": "9016bd7106a778edc0301ca0e2a4c1298b25a4d699e508f84c0a40591a858e72",
+    "context": "3f231c24c4958d8fbf91e1760fa8b89788d14da1e037b804aede9c8f09ad4fbf",
+    "issues": [
+      {
+        "input": {
+          "n": 6,
+          "boundary": "periodic",
+          "parameters": {
+            "c": 1.25,
+            "s": 0.75
+          }
+        },
+        "kind": "numerical",
+        "difference": {
+          "index": [
+            0,
+            1
+          ],
+          "expected": 1.0195007943496943,
+          "actual": 1.0195007940825318
+        }
+      },
+      {
+        "input": {
+          "n": 6,
+          "boundary": "periodic",
+          "parameters": {
+            "c": 1.25,
+            "s": 0.75
+          }
+        },
+        "kind": "numerical",
+        "difference": {
+          "index": [
+            0,
+            1
+          ],
+          "expected": 1.0195007943496943,
+          "actual": 1.0195007940825307
+        }
+      },
+      {
+        "input": {
+          "n": 6,
+          "boundary": "periodic",
+          "parameters": {
+            "c": 1.25,
+            "s": 0.75
+          }
+        },
+        "kind": "numerical",
+        "difference": {
+          "index": [
+            0,
+            1
+          ],
+          "expected": 1.0195007943496943,
+          "actual": 1.0195007940825318
+        }
+      },
+      {
+        "input": {
+          "n": 6,
+          "boundary": "periodic",
+          "parameters": {
+            "c": 1.25,
+            "s": 0.75
+          }
+        },
+        "kind": "numerical",
+        "difference": {
+          "index": [
+            0,
+            1
+          ],
+          "expected": 1.0195007943496943,
+          "actual": 1.0195007940825307
+        }
+      },
+      {
+        "input": {
+          "n": 6,
+          "boundary": "periodic",
+          "parameters": {
+            "c": 1.25,
+            "s": 0.75
+          }
+        },
+        "kind": "numerical",
+        "difference": {
+          "index": [
+            0,
+            1
+          ],
+          "expected": 1.0195007943496943,
+          "actual": 1.0195007940825318
+        }
+      },
+      {
+        "input": {
+          "n": 6,
+          "boundary": "periodic",
+          "parameters": {
+            "c": 1.25,
+            "s": 0.75
+          }
+        },
+        "kind": "numerical",
+        "difference": {
+          "index": [
+            0,
+            1
+          ],
+          "expected": 1.0195007943496943,
+          "actual": 1.0195007940825307
+        }
+      },
+      {
+        "input": {
+          "n": 6,
+          "boundary": "periodic",
+          "parameters": {
+            "c": 1.618033988749895,
+            "s": 1.272019649514069
+          }
+        },
+        "kind": "numerical",
+        "difference": {
+          "index": [
+            0,
+            12
+          ],
+          "expected": 0.00035608843475341416,
+          "actual": 0.00035608844563741733
+        }
+      },
+      {
+        "input": {
+          "n": 6,
+          "boundary": "periodic",
+          "parameters": {
+            "c": 1.618033988749895,
+            "s": 1.272019649514069
+          }
+        },
+        "kind": "numerical",
+        "difference": {
+          "index": [
+            0,
+            12
+          ],
+          "expected": 0.00035608843475341416,
+          "actual": 0.0003560884456381226
+        }
+      },
+      {
+        "input": {
+          "n": 6,
+          "boundary": "periodic",
+          "parameters": {
+            "c": 1.618033988749895,
+            "s": 1.272019649514069
+          }
+        },
+        "kind": "numerical",
+        "difference": {
+          "index": [
+            0,
+            12
+          ],
+          "expected": 0.00035608843475341416,
+          "actual": 0.00035608844563741733
+        }
+      },
+      {
+        "input": {
+          "n": 6,
+          "boundary": "periodic",
+          "parameters": {
+            "c": 1.618033988749895,
+            "s": 1.272019649514069
+          }
+        },
+        "kind": "numerical",
+        "difference": {
+          "index": [
+            0,
+            12
+          ],
+          "expected": 0.00035608843475341416,
+          "actual": 0.0003560884456381226
+        }
+      },
+      {
+        "input": {
+          "n": 6,
+          "boundary": "periodic",
+          "parameters": {
+            "c": 1.618033988749895,
+            "s": 1.272019649514069
+          }
+        },
+        "kind": "numerical",
+        "difference": {
+          "index": [
+            0,
+            12
+          ],
+          "expected": 0.00035608843475341416,
+          "actual": 0.00035608844563741733
+        }
+      },
+      {
+        "input": {
+          "n": 6,
+          "boundary": "periodic",
+          "parameters": {
+            "c": 1.618033988749895,
+            "s": 1.272019649514069
+          }
+        },
+        "kind": "numerical",
+        "difference": {
+          "index": [
+            0,
+            12
+          ],
+          "expected": 0.00035608843475341416,
+          "actual": 0.0003560884456381226
+        }
+      },
+      {
+        "input": {
+          "n": 8,
+          "boundary": "periodic",
+          "parameters": {
+            "c": 1.25,
+            "s": 0.75
+          }
+        },
+        "kind": "numerical",
+        "difference": {
+          "index": [
+            0,
+            1
+          ],
+          "expected": 1.0195006641897024,
+          "actual": 1.0195006639198332
+        }
+      },
+      {
+        "input": {
+          "n": 8,
+          "boundary": "periodic",
+          "parameters": {
+            "c": 1.25,
+            "s": 0.75
+          }
+        },
+        "kind": "numerical",
+        "difference": {
+          "index": [
+            0,
+            1
+          ],
+          "expected": 1.0195006641897024,
+          "actual": 1.0195006639198334
+        }
+      },
+      {
+        "input": {
+          "n": 6,
+          "boundary": "periodic",
+          "parameters": {
+            "c": 1.25,
+            "s": 0.75
+          }
+        },
+        "kind": "numerical",
+        "difference": {
+          "index": [
+            0,
+            1
+          ],
+          "expected": 1.0195007943496943,
+          "actual": 1.0195007940825318
+        }
+      },
+      {
+        "input": {
+          "n": 6,
+          "boundary": "periodic",
+          "parameters": {
+            "c": 1.25,
+            "s": 0.75
+          }
+        },
+        "kind": "numerical",
+        "difference": {
+          "index": [
+            0,
+            1
+          ],
+          "expected": 1.0195007943496943,
+          "actual": 1.0195007940825307
+        }
+      },
+      {
+        "input": {
+          "n": 8,
+          "boundary": "periodic",
+          "parameters": {
+            "c": 1.6666666666666667,
+            "s": 1.3333333333333333
+          }
+        },
+        "kind": "resource",
+        "status": 137
+      },
+      {
+        "input": {
+          "n": 6,
+          "boundary": "periodic",
+          "parameters": {
+            "c": 1.0000000000005,
+            "s": 9.999995000005e-07
+          }
+        },
+        "kind": "numerical",
+        "difference": {
+          "index": [
+            0,
+            0
+          ],
+          "expected": 1.2936746637141671e-09,
+          "actual": 0.0
+        }
+      },
+      {
+        "input": {
+          "n": 8,
+          "boundary": "periodic",
+          "parameters": {
+            "c": 1.0000000000005,
+            "s": 9.999995000005e-07
+          }
+        },
+        "kind": "numerical",
+        "difference": {
+          "index": [
+            0,
+            0
+          ],
+          "expected": -1.8250478253955004e-09,
+          "actual": 0.0
+        }
+      }
+    ],
+    "session": "01a2c752-a0b8-72f1-a48e-ff200c560848"
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECNOOZ8/ulc4G9meK7UM4bW+EvjZzLGmKnhd/\nfj/f+o1NLxnTJvNZTgAUXRi2UHC5XNwZsdvOjsFG47TV7fJ0UI\n-----END SSH SIGNATURE-----\n"
+}

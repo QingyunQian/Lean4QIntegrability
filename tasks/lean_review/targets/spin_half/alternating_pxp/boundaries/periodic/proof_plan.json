@@ -1,0 +1,11 @@
+{
+  "mutations": {
+    "92b813421579186749eadcbcb01d909bcd7d5be8f98abea09346749156c28bc8": "reverseEven",
+    "4b788633648e95e6bf8ebbf5e85fd5e9c86929f787af1bf594f360796a14a33a": "doubleEven",
+    "f3cf5d3a634e87968e8db8fd6a5b2efe99e8882b4250182f3821539ffcc37d79": "reverseOdd",
+    "1bf3d4b85563fc274c02d2fd9890fbc7b503cd224d53d09f6bde43dfe9981679": "halfOdd",
+    "36e69a0e0096257deb9336baf0638911da427b4e6ca29661ff013728904da469": "omitLast",
+    "7520cd60fa39ae0b74b70ed32665ea83e77bdced36374874e0bd7cac55e9ccd5": "repeatLast",
+    "62f6d1e56d437dc567c138f0595e07a5ea495308fcbde4d9c5e3b043ef25664e": "residualDetuning"
+  }
+}

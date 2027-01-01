@@ -1,0 +1,49 @@
+{
+  "payload": {
+    "stage": "alternating_pxp-original-blind-repair-2-failure",
+    "parent": "9ec3d651cb86bdef4b5bfe9f84ff3c4dc66005fd6f809863cab3d33dfc4c09cf",
+    "context": "3f231c24c4958d8fbf91e1760fa8b89788d14da1e037b804aede9c8f09ad4fbf",
+    "issues": [
+      {
+        "input": {
+          "n": 6,
+          "boundary": "periodic",
+          "parameters": {
+            "c": 1.0000000000005,
+            "s": 9.999995000005e-07
+          }
+        },
+        "kind": "numerical",
+        "difference": {
+          "index": [
+            0,
+            0
+          ],
+          "expected": 4.149977779577868e-10,
+          "actual": 0.0
+        }
+      },
+      {
+        "input": {
+          "n": 8,
+          "boundary": "periodic",
+          "parameters": {
+            "c": 1.0000000000005,
+            "s": 9.999995000005e-07
+          }
+        },
+        "kind": "numerical",
+        "difference": {
+          "index": [
+            0,
+            0
+          ],
+          "expected": -3.982705437880537e-10,
+          "actual": 0.0
+        }
+      }
+    ],
+    "session": "01a2c752-a0b8-72f1-a48e-ff200c560848"
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBil6XZiObv41jE7v83WGnD07cwVVm9nAVsAn\newJqsvCHUtPkaXZCDEDkHAAO2Ehn5J/KIfXPyMSS9vOFiX5aoD\n-----END SSH SIGNATURE-----\n"
+}

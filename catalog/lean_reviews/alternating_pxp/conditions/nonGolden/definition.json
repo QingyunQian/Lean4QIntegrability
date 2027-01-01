@@ -1,0 +1,65 @@
+{
+  "payload": {
+    "target": "alternating_pxp",
+    "condition": "nonGolden",
+    "declaration": "AlternatingPXP.nonGolden",
+    "binding": {
+      "sections": {
+        "Parameters and subdomains": "a69e62c598cb81de51c1b5c8190fb728f8bd11dceab013695631c52849d7edf8",
+        "Subdomain": "244a95f707399fe77fea8f36b83afb4661065b8e34467ba3d950e03952c587c4",
+        "Lean notes": "adfda27fb325569e3c83bf4bca7d997a4e27424b299c314ec4ba073a7ee9d8e9"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+        }
+      },
+      "registration": {
+        "id": "AlternatingPXP",
+        "module": "Lean4QIntegrability.Models.AlternatingPXP.Conditions",
+        "system": "PhysicalChainFamily",
+        "condition": "nonGolden",
+        "sizes": null,
+        "roots": [
+          "Lean4QIntegrability.AlternatingPXP.nonGolden"
+        ]
+      },
+      "fields": {
+        "c": "c",
+        "s": "s"
+      },
+      "constants": {
+        "Lean4QIntegrability.AlternatingPXP.Parameters": "0d3c3b95142c616ec851df3a52deb2921933341ea0d4c0fcb1d5617799f5eb40",
+        "Lean4QIntegrability.AlternatingPXP.Parameters.c": "528430e9876047f56e8bfb8101498b9968edc4748dfd11cefec55b86053041a6",
+        "Lean4QIntegrability.AlternatingPXP.Parameters.mk": "a2dd28dd0ce851116eaf3e75bc49d8e10ae07399175fa79ce2735ce65e87c596",
+        "Lean4QIntegrability.AlternatingPXP.Parameters.s": "a7a1312f736b3a63f6976970316688af5b741b0389c418aa0420248caa376232",
+        "Lean4QIntegrability.AlternatingPXP.Parameters.valid": "91d5a5cbb802e816b4dfd7b29a506970f183e1933b28fa05c368ba25fa3a2c6b",
+        "Lean4QIntegrability.AlternatingPXP.nonGolden": "ad0d09085a93520f9a99aff19a5ced766ddb6cc62679bf8204626dae6254d964"
+      },
+      "files": {
+        "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      }
+    },
+    "reference_sha256": "d8f50461388d0af459566488dbb2cd198eb74c755ede74c168291df382d8e73e",
+    "kernel": {
+      "reference": "fun (p : Parameters) => 0 < p.c ∧ 0 < p.s ∧ p.c ^ 2 - p.s ^ 2 = 1 ∧ p.s ^ 2 ≠ p.c",
+      "sizes": {
+        "reference": null,
+        "registered": null,
+        "proved": false
+      },
+      "axioms": {
+        "equivalent": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECknJFFyEjuY4SylOGUKOnzs7h/bgHQ4leToz\n4R3VSqIbyLrs2ObNNhTOr58mVdOT0vfTq9JD8rpR2v1UPvLlcC\n-----END SSH SIGNATURE-----\n"
+}

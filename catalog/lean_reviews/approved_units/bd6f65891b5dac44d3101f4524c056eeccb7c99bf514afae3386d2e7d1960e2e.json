@@ -1,0 +1,15 @@
+{
+  "payload": {
+    "target": "alternating_pxp",
+    "condition": "goldenRatio",
+    "declaration": "AlternatingPXP.goldenRatio",
+    "report_sha256": "bd6f65891b5dac44d3101f4524c056eeccb7c99bf514afae3386d2e7d1960e2e",
+    "reviewer": "Yupeng Wang（维护者本人裁决，Codex 按授权代签）",
+    "reason": "已核对 goldenRatio 在合法参数域上等价于 s²=c。结合双曲线约束和正性，该条件唯一确定黄金比例参数点，存在性见证正确。已核对其与 nonGolden 的划分关系及文档说明。",
+    "units": {
+      "catalog/sites.md#General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1",
+      "catalog/boundaries.md#General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAAYbGVhbi1mb3JtYWxpemF0aW9uLWh1bWFuAAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQEBeDJyme1eU0AJvjkUBP11wDCQId20p1zGAm4\n/+fkylVWYEc1qvUKtcsQsGzTMv1LnscCrAtE2fLyZr4yvLfgE=\n-----END SSH SIGNATURE-----\n"
+}

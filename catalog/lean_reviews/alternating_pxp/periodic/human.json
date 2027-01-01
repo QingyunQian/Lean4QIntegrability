@@ -1,0 +1,27 @@
+{
+  "payload": {
+    "target": "alternating_pxp",
+    "boundary": "periodic",
+    "declaration": "AlternatingPXP.periodic",
+    "report_sha256": "06041130752e604b6947479ca1958044b41c6c556672363eec100d88bcbf1055",
+    "reviewer": "Yupeng Wang（维护者本人裁决，Codex 按授权代签）",
+    "reason": "我接受原数值修订及揭题后对冻结程序的单字节调整。修订仅改进奇异值精度估计和外推网格，调整仅将内部停止阈值从 4e-13 改为 5e-13，验收标准及计算预算不变。九份原始签名保留，完整矩阵、独立对照和七项原题变异均已通过。已核对 Flip.lean 的合法基压缩与周期邻点、Symmetry.lean 的占据数、奇偶性、平移反射及零起点偶奇分层，同意本报告及其绑定单元按摘要入账。",
+    "units": {
+      "Lean4QIntegrability/Core/Blockade/Basic.lean": "4857dd31584aa1019141bef2acf07b3478d92fbd398941f7a47a18217a4f642f",
+      "Lean4QIntegrability/Core/Blockade/Compression.lean": "3fdc18b50a0c11a1a6ca281ad30fbb9f5a56da087a8e7df48a9e799e9f5b884a",
+      "Lean4QIntegrability/Core/Blockade/Flip.lean": "ed66ac464cc47586d16cebaef694f5ec4f1af082d91a96e601657c5410d52e12",
+      "Lean4QIntegrability/Core/Blockade/Symmetry.lean": "eebd529ecd75eb4c811aff43090e8eaac0d1b2a3fce18246815535ad3a9e8a21",
+      "Lean4QIntegrability/Core/Catalog/Basic.lean": "946b8fefc44e2e81a511afab6869ec2937202e5f921031d9816435d977b7158e",
+      "Lean4QIntegrability/Core/Lattice/Chain.lean": "0a5270382bd6eaa7ee895b37cd307e61677ad4f3948bc5e3d04d42e7dff1d37d",
+      "Lean4QIntegrability/Core/Lattice/Operator.lean": "b5470db509591ede149536e5223e3d8527dbb3a1f6538af8d657b38735807499",
+      "Lean4QIntegrability/Core/Physical/Adapters.lean": "ccc5794ff86e627a0303e871de18bdcff9c4eb0cfa0ff00e845ba08721514b4c",
+      "Lean4QIntegrability/Core/Physical/Family.lean": "dd9ec07f108c95070486d2d34999e9be709452b98762c0e5717a07a683b83563",
+      "Lean4QIntegrability/Core/Spin/Pauli.lean": "02375956f945b665268e647dce806ae1d091cfeb9a68032899254a76f8b1002b",
+      "catalog/sites.md#General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1",
+      "catalog/sites.md#spinHalf": "bea137915f978a79294df4f610c9ea9794faf03daa9dd7491948e7107e049abb",
+      "catalog/boundaries.md#General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3",
+      "catalog/boundaries.md#periodic": "e432af0173b38df0d878f76f1f8b0aa14455ad18f44d4f81e2fe37541e0076bc"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAAYbGVhbi1mb3JtYWxpemF0aW9uLWh1bWFuAAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQPlTWLTmEMao6GM2NBo14Hn6nKG+fs5h6iImBF\n0NyY6dLwgjCfol5cN3CZweTm2RfiST0hZ+l2VxXrz2YZaUIAU=\n-----END SSH SIGNATURE-----\n"
+}

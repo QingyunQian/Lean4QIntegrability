@@ -1,0 +1,390 @@
+{
+  "payload": {
+    "stage": "alternating_pxp-audit",
+    "parent": "2a48ad94add2bfc261c7525f5bfa1a6f03d1b8bc19c1376b06cd2bc766ca89df",
+    "prompt_sha256": "640c00b52811c98cc383e41d221ed1ffb80c9f591edb7f984fedec96cac78eea",
+    "model": "gpt-6.2-astra",
+    "session": "01a2cf74-0a01-7752-ae83-d4ef58699830",
+    "answer": {
+      "checks": {
+        "basis": {
+          "status": "match",
+          "location": "Blockade.Bits, Blockade.Basis, Physical.Basis, BlockadeFamily.toPhysical",
+          "evidence": "The checked embedding gives dimension two and labels selected by periodic legality. Matrix indices are words themselves. Listing those words lexicographically gives the published order with site zero leftmost.",
+          "left_to_right": "Send a published word w to the subtype element whose value at j is its j-th bit and whose proof is cyclic legality.",
+          "right_to_left": "Read the subtype value in site order. The inclusion column is the full-chain ket of exactly that word."
+        },
+        "operator_terms": {
+          "status": "match",
+          "location": "Blockade.flip, evenFlips, oddFlips; MatrixPath.splitProduct through transportedLog",
+          "evidence": "Each legal toggle has coefficient +1. The even layer precedes the odd layer in D. The final operator is t⁻¹ V†log(DD†)V on the whole physical ring.",
+          "left_to_right": "Compressing the three-factor flip gives the compressed X: a legal toggle has empty neighbors, and an occupied neighbor precludes a legal toggle. Pairwise commuting same-parity flips exponentiate to the published gate product.",
+          "right_to_left": "Expanding DD† combines the two middle odd half-steps. The left polar factor is (sqrt S)⁻¹D. Solves starts V at I and multiplies it on the left by U′U†/2. Uniqueness identifies the chosen solution with the published path."
+        },
+        "boundaries": {
+          "status": "match",
+          "location": "Boundary.starts .periodic, Chain.offset, Blockade.Legal, evenFlips, oddFlips",
+          "evidence": "Periodic starts is all of Fin L and offset is addition modulo L. The last adjacency test uses site zero. Every allowed ring has L≥6, so the three flip-support sites are distinct.",
+          "left_to_right": "Each center 2i or 2i+1 occurs once in its corresponding parity-filtered sum. The bond starting at L−1 ends at zero.",
+          "right_to_left": "Every retained Fin L center has exactly one published parity and index i=floor(j/2). No shorter ring requires a collision convention in this entry."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "AlternatingPXP.family, BlockadeFamily.toPhysical, PhysicalChainFamily.positive",
+          "evidence": "The registered set is {L | 6≤L ∧ Even L}. The Hamiltonian helper is total on naturals, but access through the family requires membership and every member is positive.",
+          "left_to_right": "A published even L≥6 supplies both membership conjuncts.",
+          "right_to_left": "Projecting the membership proof gives the lower bound and evenness."
+        },
+        "parameters": {
+          "status": "match",
+          "location": "Parameters.mk, Parameters.valid, step, step_pos",
+          "evidence": "The constructor uses two strictly positive reals satisfying c²−s²=1. One pair supplies every layer and size. The endpoint is log(c+s)>0.",
+          "left_to_right": "Every pair in Θ constructs Parameters with its defining proof, including the golden point and positive rational hyperbola points.",
+          "right_to_left": "Validity implies c>1 and s=√(c²−1). Splitting on s²=c gives the published partition, with positivity selecting the golden root. The integration origin adds no parameter."
+        },
+        "constraints": {
+          "status": "match",
+          "location": "Blockade.Legal, inclusion, compress, compress_eq",
+          "evidence": "Each adjacent pair must have at least one zero. J is the identity matrix restricted to legal columns, and compression restricts both indices.",
+          "left_to_right": "Binary bits with product zero satisfy the Lean disjunction at every start, including the closing bond.",
+          "right_to_left": "The disjunction excludes precisely adjacent ones. Multiplication by J† and J selects the same legal rows and columns as the submatrix definition."
+        },
+        "core": {
+          "status": "match",
+          "location": "Pauli.matrix, Blockade.singleX, Chain.shift, Op.embed, Blockade.fullFlip, BlockadeFamily.toPhysical",
+          "evidence": "X has off-diagonal ones and Z has diagonal (+1,−1). The singleton shift sends local zero to the selected center. Op.embed tests equality at every spectator site. The adapter forwards the family Hamiltonian.",
+          "left_to_right": "A catalog X_j matrix element is one precisely for a single toggle at j with equal spectator bits. This passes the embed test and selects a unit X entry.",
+          "right_to_left": "A nonzero embedded entry forces that same toggle. Restriction to legal labels and the proved inclusion isometry give the physical operator with columns as inputs."
+        },
+        "blind_findings": {
+          "status": "match",
+          "location": "blind.reading, blind.ambiguities, blind.code.solve, machine",
+          "evidence": "The reading identifies the legal toggles, layer order, polar factor and full-path generator. Two-site translation and reflection about site zero preserve both layers. All seven machine comparisons report no difference. Dense-output and precision stops concern the numerical reconstruction.",
+          "left_to_right": "The exact declaration yields the path reconstructed blockwise. Even-site subsets alone give at least 2^(L/2) legal words and hence at least 2^L dense entries.",
+          "right_to_left": "The reconstruction provides finite numerical evidence. Its tolerant hyperbola test, unchecked boundary value, small-step approximation and resource guards do not determine the registered domain or prove a Lean counterexample."
+        },
+        "lean_crosswalk": {
+          "status": "match",
+          "location": "checked_embedding, reference_theorem, Examples.lean as described in the specification",
+          "evidence": "The kernel-checked conjunction covers all three specified word pairs for every Parameters value at L=6. Its right sides evaluate the full transported logarithm. Orbit normalization and parity supply the further identifications with the table.",
+          "left_to_right": "The published half-step product, positive square root, path generator and identity initial condition give the reference terms. Entrywise division by t agrees with real scalar multiplication by t⁻¹.",
+          "right_to_left": "Unfolding the registered family gives the same layers and unique evolution at every allowed size. The three reference equalities specialize this construction at six sites."
+        },
+        "numerical_revision": {
+          "status": "match",
+          "location": "blind.code versus blind.revision.original_code, singular-value floor and midpoint extrapolation loop",
+          "evidence": "The revision replaces a dimension-scaled condition estimate with a machine-precision condition estimate and a reciprocal-pair residual. It doubles the midpoint mesh at each level and changes the extrapolation denominator to 4^(j+1)−1. Neither edit branches on sample inputs or expected entries.",
+          "left_to_right": "Both versions parse the same requests and build the same basis, layers, polar generator, initial value and conjugated logarithm. Occupation parity conjugates D to D⁻† within each symmetry block, explaining the reciprocal singular-value diagnostic.",
+          "right_to_left": "The revised extrapolation factor is the squared mesh ratio for its new schedule. The precision estimate can change which runs stop. The recorded precision stops for requests 3–6 contain no replacement values or evidence of test fitting."
+        }
+      },
+      "candidate": {
+        "input": {
+          "n": 8,
+          "boundary": "periodic",
+          "parameters": {
+            "c": [
+              17,
+              8
+            ],
+            "s": [
+              15,
+              8
+            ]
+          }
+        },
+        "predicted": {
+          "row": "10000000",
+          "column": "00000001",
+          "value": {
+            "part": "re",
+            "op": "eq",
+            "threshold": [
+              0,
+              1
+            ],
+            "holds": true
+          }
+        },
+        "derivation": "17²−15²=8². Occupation parity conjugates D to D⁻†. Writing D=PU gives D⁻†=P⁻¹U, so parity fixes U and hence V by uniqueness, while sending log S to −log S. Both words have odd occupation, forcing this entry to vanish."
+      },
+      "mutations": [
+        {
+          "change": "Reverse the sign of the even flip sum A throughout the path.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "c": [
+                2000002000001,
+                2000002000000
+              ],
+              "s": [
+                2000001,
+                2000002000000
+              ]
+            }
+          },
+          "row": "100000",
+          "column": "000000",
+          "original": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              0,
+              1
+            ],
+            "holds": true
+          },
+          "mutated": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              0,
+              1
+            ],
+            "holds": false
+          },
+          "reason": "The leading entry of A+B is +1 and becomes −1. The uniform norm bound given in coverage makes both signs strict."
+        },
+        {
+          "change": "Double the coefficient of the even flip sum A throughout the path.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "c": [
+                2000002000001,
+                2000002000000
+              ],
+              "s": [
+                2000001,
+                2000002000000
+              ]
+            }
+          },
+          "row": "100000",
+          "column": "000000",
+          "original": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              3,
+              2
+            ],
+            "holds": false
+          },
+          "mutated": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              3,
+              2
+            ],
+            "holds": true
+          },
+          "reason": "The leading site-zero amplitude changes from 1 to 2, with error below 1/4 in each operator."
+        },
+        {
+          "change": "Reverse the sign of the odd flip sum B throughout the path.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "c": [
+                2000002000001,
+                2000002000000
+              ],
+              "s": [
+                2000001,
+                2000002000000
+              ]
+            }
+          },
+          "row": "000001",
+          "column": "000000",
+          "original": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              0,
+              1
+            ],
+            "holds": true
+          },
+          "mutated": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              0,
+              1
+            ],
+            "holds": false
+          },
+          "reason": "The last-site leading amplitude changes from +1 to −1."
+        },
+        {
+          "change": "Halve the coefficient of the odd flip sum B throughout the path.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "c": [
+                2000002000001,
+                2000002000000
+              ],
+              "s": [
+                2000001,
+                2000002000000
+              ]
+            }
+          },
+          "row": "000001",
+          "column": "000000",
+          "original": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              3,
+              4
+            ],
+            "holds": true
+          },
+          "mutated": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              3,
+              4
+            ],
+            "holds": false
+          },
+          "reason": "The leading amplitude changes from 1 to 1/2, with error strictly below 1/4."
+        },
+        {
+          "change": "Omit the odd-layer flip centered at L−1 whose right neighbor wraps to zero.",
+          "input": {
+            "n": 6,
+            "boundary": "periodic",
+            "parameters": {
+              "c": [
+                2000002000001,
+                2000002000000
+              ],
+              "s": [
+                2000001,
+                2000002000000
+              ]
+            }
+          },
+          "row": "000001",
+          "column": "000000",
+          "original": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              1,
+              2
+            ],
+            "holds": true
+          },
+          "mutated": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              1,
+              2
+            ],
+            "holds": false
+          },
+          "reason": "The original leading amplitude is one. After omission every factor preserves the final bit, so the mutated entry is exactly zero."
+        },
+        {
+          "change": "Count the odd-layer flip centered at L−1 twice.",
+          "input": {
+            "n": 8,
+            "boundary": "periodic",
+            "parameters": {
+              "c": [
+                2000002000001,
+                2000002000000
+              ],
+              "s": [
+                2000001,
+                2000002000000
+              ]
+            }
+          },
+          "row": "00000001",
+          "column": "00000000",
+          "original": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              3,
+              2
+            ],
+            "holds": false
+          },
+          "mutated": {
+            "part": "re",
+            "op": "gt",
+            "threshold": [
+              3,
+              2
+            ],
+            "holds": true
+          },
+          "reason": "The last-site leading amplitude increases from one to two."
+        },
+        {
+          "change": "Add a unit longitudinal field equal to the total occupation to the final Hamiltonian.",
+          "input": {
+            "n": 8,
+            "boundary": "periodic",
+            "parameters": {
+              "c": [
+                17,
+                8
+              ],
+              "s": [
+                15,
+                8
+              ]
+            }
+          },
+          "row": "10000000",
+          "column": "10000000",
+          "original": {
+            "part": "re",
+            "op": "eq",
+            "threshold": [
+              0,
+              1
+            ],
+            "holds": true
+          },
+          "mutated": {
+            "part": "re",
+            "op": "eq",
+            "threshold": [
+              0,
+              1
+            ],
+            "holds": false
+          },
+          "reason": "Parity forces the original diagonal to zero and total occupation contributes exactly one."
+        }
+      ],
+      "coverage": [
+        "010101 ← 000000. The first kernel-checked conjunct identifies the full entry for every parameter. The specification cites intertwine_hamiltonian and allOdd_from_vacuum for h[6,0], since both orbits are singletons. The two probes report no difference from 3.371289386×10⁻⁵ and 3.56088445638×10⁻⁴ respectively. The negative endpoint-square-root sample is a control for a different operator.",
+        "000001 ← 000000. The second kernel-checked conjunct identifies the full entry. The cited singleOdd_from_vacuum supplies h[1,0]/√3 from the normalized three-word output orbit. The rational and golden probes report no difference from 1.01950079408 and 1.04447753173 respectively.",
+        "000101 ← 000000. The third kernel-checked conjunct identifies the full entry. Both probes agree with zero. The cited doubleOdd_from_vacuum and the parity argument identify the exact value for all allowed parameters.",
+        "The hidden eight-site probe reports no difference. Its record gives no specific matrix entry or published expected scalar.",
+        "Exact bound for the small-step controls. The rational pair has c+s=1000001/1000000, hence 0<t<10⁻⁶ and c−s=(c+s)⁻¹. In each control M=‖A‖+‖B‖≤12 by the unit flip norm. Set u=Mt and r=exp(u)−1. Expanding the symmetric exponential product gives ‖S−I‖≤r and ‖S−I−t(A+B)‖≤exp(u)−1−u. The logarithm series therefore bounds ‖log(S)/t−(A+B)‖ by (exp(u)−1−u+r²/(2(1−r)))/t. Along the path the Sylvester equation gives ‖Ω‖≤‖D′‖/λmin(P)≤M exp(u)/2, using its integral solution and the exponential bounds on D and D⁻¹. Thus ‖V−I‖≤tM exp(u)/4. Conjugating A+B adds at most tM² exp(u)/2 to the error. Using exp(u)−1≤2u and exp(u)−1−u≤u² for 0≤u≤12×10⁻⁶ gives total error below 1/4. This bound applies entrywise.",
+        "Exchanging the two complete layers gives no discriminating entry. The exchanged product is D†, with polar unitary U† and positive square U†SU. Its transport is U†V by differentiation and the same identity initial value, giving exactly the original H. Exchanging c and s leaves the positive hyperbola domain, and their sum in the endpoint is symmetric. There is no site-dependent parameter to shift or make uniform."
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDULQuabbFKXkkX+DZuEn8TPYQ3B1eIBTwQV+\nVApiVzDqcR6c4A1nrIhWs7gwzuOQeaHKCwK5dgtK1RX19a3csO\n-----END SSH SIGNATURE-----\n"
+}

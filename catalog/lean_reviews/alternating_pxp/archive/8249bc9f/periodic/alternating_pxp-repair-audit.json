@@ -1,0 +1,88 @@
+{
+  "payload": {
+    "stage": "alternating_pxp-repair-audit",
+    "parent": "8750bb7136948afaa063deb9612429e1126d1f5184697043de7d074fbb245221",
+    "prompt_sha256": "ba2e3b0c4de120922e2f8eb3b3e47fb46bfd8eacc0ddd031151b3ddb723d2b72",
+    "model": "gpt-6.2-astra",
+    "session": "01a2c987-0a75-7350-8523-eb4241ba9c52",
+    "answer": {
+      "basis": {
+        "status": "match",
+        "evidence": "A legal word w corresponds in both directions to the subtype value whose underlying function sends j to w[j]. Blockade.inclusion selects that word's column of the full identity. Every program enumerates fixed-width binary strings in increasing integer order, which is lexicographic with site 0 leftmost. The second matrix index labels the input."
+      },
+      "operator_terms": {
+        "status": "match",
+        "evidence": "Between legal words, an embedded X has entry +1 precisely for a single toggle with both neighbors empty. Thus compression gives the specified PXP flip. Same-sublattice toggles preserve one another's eligibility, and each flip satisfies F³=F. D16 orders the even half-layer on the left and the odd half-layer on the right. D15 forms DD†, combining the two odd half-layers. D22 gives V† log(DD†) V/t with all sites included and no range cutoff."
+      },
+      "boundaries": {
+        "status": "match",
+        "evidence": "Periodic starts comprise all of Fin L, and offset(j,1) is (j+1) mod L. The closing pair is therefore tested at L−1. The parity sums count each center exactly once. Both the string test on w+w[0] and the first revision's integer test of the two end bits enforce this same closure."
+      },
+      "sizes": {
+        "status": "match",
+        "evidence": "D32 registers exactly 6≤L and Even L. The adapter forwards that set, and registered Hamiltonian evaluation requires membership. D33 taking an unrestricted natural argument does not enlarge the family. Loss of the executable size guard in the revisions is a separate implementation discrepancy."
+      },
+      "parameters": {
+        "status": "match",
+        "evidence": "D27 and D31 identify Parameters in both directions with positive real pairs satisfying c²−s²=1. Since c−s=1/(c+s), t=log(c+s)>0 gives c=cosh(t) and s=sinh(t). The same t enters both layers at every site and size. The equation s²=c selects c=φ uniquely, and (5/4,3/4) belongs to its complement. Zero is the initial integration time only."
+      },
+      "constraints": {
+        "status": "match",
+        "evidence": "For binary digits the disjunction in Blockade.Legal is equivalent to the product of adjacent occupations being zero. Blockade.compress restricts both matrix indices to that legal subtype and equals J†MJ. Looking up a toggled word in the legal index implements exactly this restriction, including blocked flips at either end."
+      },
+      "core": {
+        "status": "match",
+        "evidence": "The checked adapter fixes local dimension two, legal labels and the identity-column inclusion. Pauli.X has unit off-diagonal entries and Pauli.Z has diagonal (+1,−1), giving n=|1⟩⟨1| and P=|0⟩⟨0|. Chain.shift places the one-site operator at its center, and Op.embed requires equality at every other site. The adapter forwards the resulting physical Hamiltonian."
+      },
+      "blind_findings": {
+        "status": "match",
+        "evidence": "The frozen original reading recovers the ordered product, left polar factor and interval IVP. Substituting D′=(AD+DB)/2 into the polar Sylvester equation gives its singular-frame generator with denominator 4(σi+σj), valid also at repeated singular values. Its RK4, small-nt shortcut and positivity-only parameter check describe the original executable. The three repeated six-site rational records have a spread of about 2.67×10⁻¹⁰ at vacuum row, single-odd column. The three golden records have a spread of about 1.09×10⁻¹¹ at vacuum row, all-odd column. Transposition is justified by real symmetry. The eight-site rational spread is about 2.70×10⁻¹⁰ with no published target. The seven later null differences record no flagged discrepancy and supply no new exact values."
+      },
+      "lean_crosswalk": {
+        "status": "match",
+        "evidence": "D17 gives invertibility, so the positive square root and self-adjoint logarithm apply. D12 gives the left polar factor. D9, D0 and D10 specify identity initial data and left multiplication by U′U†/2 on [0,t]. IVP uniqueness fixes the endpoint despite the unspecified extension of the chosen witness. The supplied kernel check covers all three six-site vacuum-column entries for every Parameters value against the full physical reference expressions. Translation by two preserves the layers and hence the construction. In the normalized orbit basis the singleton output 010101 gives h[6,0], and the three translates of 000001 give h[1,0]/√3 per word. Occupation parity forces the 000101 entry to zero. The original numerical records do not sample every table row at both points. The negative rational all-odd sample uses the distinct endpoint-square-root prescription. At larger allowed sizes D33 still uses the full corresponding parity sums."
+      },
+      "implementation": {
+        "status": "mismatch",
+        "evidence": "Revision 1 projects both full flip sums into translation-by-two frequency and reflection sectors, evaluates the ordered product in the two layer eigenframes, and extrapolates modified midpoint steps. It changes the limiting shortcut from nt<10⁻⁷ to t times block dimension <10⁻⁸. Revision 2, also the accepted code, differentiates every legal gate and uses occupation parity within each spatial sector. This reduction has an exact justification. For parity C and D=PU, CDC=D⁻† implies CPC=P⁻¹ and CUC=U. Each diagonal parity block Dgg=Pgg Ug therefore has polar factor Ug, since Pgg is positive. Writing K=log P, K has only opposite-parity blocks, and the singular values of P01=D01 U1† are the hyperbolic sines of those of K01 with the same singular frames. This explains the asinh reconstruction of 2K/t, including exact same-parity zeros and zero contributions from sectors with only one parity. Neither revision singles out a probe label or parameter point. However, both remove the original even-size, minimum-size, positivity and real-input checks. For example, a nonzero imaginary component is silently discarded. The original already omitted a hyperbola check. Both revisions also return Jacobi factors after the sweep cap without the original nonconvergence exception or a residual check. Thus domain enforcement and error reporting were not preserved. The frozen ambiguity finding remains intact, but its accompanying RK4 and small-nt implementation description is historical. In the separate identityShift packet D33 adds the physical identity. Its unchanged accepted executable retains I+H, including I+A+B in its small-step branch, and its own reading and ambiguity. In the original program's linked failure history, stage 2 names stage 1's response as parent. Stage 1 includes the sampled discrepancies, the hidden eight-site discrepancy and small-step vacuum diagonals of about +1.29×10⁻⁹ and −1.83×10⁻⁹ against zero. Stage 2 still records about +4.15×10⁻¹⁰ and −3.98×10⁻¹⁰ against zero. Parity proves zero at both sizes. Stage 1 also records status 137 at L=8, (5/3,4/3). That interruption supplies no entry, sign or equality result, regardless of where another host might interrupt execution."
+      },
+      "candidate": {
+        "status": "match",
+        "evidence": "On the periodic eight-site ring, (5/3,4/3) is positive with (25−16)/9=1. Row and column are both the legal vacuum 00000000. Occupation parity C sends D to D⁻†. Polar uniqueness gives CUC=U and CSC=S⁻¹, so the transport commutes with C and the logarithm changes sign. Consequently CHC=−H, and the real vacuum diagonal equals 0 exactly, as predicted. The identity-shift control has diagonal 1 there. The killed request is unnecessary for either conclusion."
+      },
+      "f0399b45858d4d46f0bc637700be8f02a072a5257c7125bcbcdcf28b070886c8": {
+        "status": "match",
+        "evidence": "For this and the other small-step proposals the supplied reduced pair is p=(2000002000001/2000002000000,2000001/2000002000000). Its sum is r=1000001/1000000 and its difference is 1/r, so it is on the positive hyperbola and 0<t<10⁻⁶. For each proposed layer change the sum of layer norms is at most 16. The exponential remainder e^(16t)−1−16t and the log-series tail with ||S−I||≤e^(16t)−1 give ||log(S)/t−(A+B)||<0.001 for the respective layers. The polar Sylvester bound gives ||V′||≤4e^(16t), hence conjugating A+B changes it by less than 160t. The total entry error from its leading value is below 0.002. At periodic L=6, 100000 ← 000000 is the legal site-0 toggle. Reversing A changes its leading value from +1 to −1, so real part >1/2 is true originally and false after mutation."
+      },
+      "77a7666dd83ac6879e6cacf01b8928d5fe7809c50b095b4469f58898b8e4cd22": {
+        "status": "match",
+        "evidence": "At periodic L=6 and the same exact pair p, 010000 ← 000000 toggles odd site 1. Reversing B changes the leading entry from +1 to −1. The 0.002 bound puts the real part above 1/2 originally and below it after mutation, giving true and false."
+      },
+      "98c2e675d2dc5c9fbcf67115329c2181cbdcf3187dd10a370bbbbd8508a5824c": {
+        "status": "match",
+        "evidence": "At periodic L=6 and p, 100000 ← 000000 toggles even site 0. Doubling A changes its leading coefficient from 1 to 2. With error below 0.002 on each side, real part >3/2 is false originally and true after mutation."
+      },
+      "eec96f075c71fd95ec42c31f5799375e91b0ab374bd45d5566a73485a276105c": {
+        "status": "match",
+        "evidence": "At periodic L=6 and p, 010000 ← 000000 toggles odd site 1. Doubling B changes the leading entry from 1 to 2. The 0.002 error bound verifies false and true, respectively, for real part >3/2."
+      },
+      "b106263efbc368c46fe48eff276a0e5c5cf1b2e0d1e655533981cb8b7d9d5372": {
+        "status": "match",
+        "evidence": "At periodic L=6 and p, the real entry 010000 ← 000000 is within 0.002 of 1 originally. Replacing B by A in the second exponential makes D(x)=exp(xA) positive, so U=V=I and H=2A. Its site-1 toggle entry is exactly zero. Real part >1/2 therefore changes from true to false."
+      },
+      "5028834a8a63cd2339dc61fc424641c6ef5b58dcda393e18d72786e645b48180": {
+        "status": "match",
+        "evidence": "At periodic L=8, (5/3,4/3), 00000000 ← 00000000 has real entry zero by occupation parity. The proposed addition is compressed Z₀, whose vacuum eigenvalue is +1. The new entry is exactly 1, so real part equal to zero changes from true to false. This verifies the stated Z₀ mutation independently of the identity-shift control."
+      },
+      "699402d4abf87c65005d70762b8c5eeb29cfdd3bc376d0cfa13e3376e31c250a": {
+        "status": "match",
+        "evidence": "At periodic L=6 and p, 000001 ← 000000 toggles site 5. Omitting its closing-edge odd flip from B changes the leading coefficient from 1 to 0 while preserving both legal labels. The 0.002 bound gives true originally and false after mutation for real part >1/2."
+      },
+      "3635f25d20022c2d92388101da154c55a9f970b4b3839d22a3a7fcdf0b8939ae": {
+        "status": "match",
+        "evidence": "At periodic L=8 and p, 00000001 ← 00000000 toggles site 7. Counting that odd flip twice changes the leading coefficient from 1 to 2. Both entries are within 0.002 of their respective leading values, so real part >3/2 changes from false to true. The doubled object is the flip summand; repeating the Boolean closing constraint would leave the legal basis unchanged."
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBgVvHqIVfsLq6IheFm5CHa71N2Wvy4zrENmd\nxssHxa0gOeVqOV6EHIoptgCsSj/4DweyArnKDeJv2/JOnnrjkN\n-----END SSH SIGNATURE-----\n"
+}

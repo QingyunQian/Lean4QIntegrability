@@ -1,0 +1,23 @@
+{
+  "parent": "024de4a2e700f794a25fe56e920ddaeecf0ed0b3cdbdbf3040cd311491dd84af",
+  "original_sha256": "24770a65c9ce8faadd84ea30ae0752bd127449f5418dd85e0ef0ab5c5511e229",
+  "revised_sha256": "2d0eea7ed97d997c0019d4fca5fe5d4906e1acabcb9f8478d300fdea4eb0b683",
+  "edits": [
+    [
+      "                # Small singular values can lose absolute accuracy proportional to the largest one.",
+      "                # First-order sensitivity of 2 log(s)/t to eps * ||M||, plus reciprocal-pair residual."
+    ],
+    [
+      "                floor=2e-15*d*max(s)/min(s)/abs(t)",
+      "                floor=2*max(math.ulp(1.0)*max(s)/min(s), max(abs(math.log(x)+math.log(y)) for x,y in zip(sorted(s),sorted(s,reverse=True))))/abs(t)"
+    ],
+    [
+      "                    steps=2*(lev+1); h=1/steps; y=eye(d); v0=combine(y,data(0)[0],1,h)",
+      "                    steps=2**(lev+1); h=1/steps; y=eye(d); v0=combine(y,data(0)[0],1,h)"
+    ],
+    [
+      "                        f=1/((steps/(2*(lev-j)))**2-1); row.append(combine(row[-1],prior,1+f,-f))",
+      "                        f=1/((2**(j+1))**2-1); row.append(combine(row[-1],prior,1+f,-f))"
+    ]
+  ]
+}

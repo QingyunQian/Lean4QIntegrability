@@ -1,0 +1,12 @@
+id = "AlternatingPXP"
+module = "Lean4QIntegrability.Models.AlternatingPXP.Conditions"
+description = "Alternating imaginary-time PXP chain with a logarithm in a continuously transported basis."
+system = "PhysicalChainFamily"
+
+[boundaries]
+periodic = "AlternatingPXP.periodic"
+
+[conditions]
+all = "AlternatingPXP.all"
+goldenRatio = "AlternatingPXP.goldenRatio"
+nonGolden = "AlternatingPXP.nonGolden"

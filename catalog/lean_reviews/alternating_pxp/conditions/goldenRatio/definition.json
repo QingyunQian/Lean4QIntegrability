@@ -1,0 +1,65 @@
+{
+  "payload": {
+    "target": "alternating_pxp",
+    "condition": "goldenRatio",
+    "declaration": "AlternatingPXP.goldenRatio",
+    "binding": {
+      "sections": {
+        "Parameters and subdomains": "a69e62c598cb81de51c1b5c8190fb728f8bd11dceab013695631c52849d7edf8",
+        "Subdomain": "b6686bef2a77c29c0c2508b53e5d5609575ade9afa73f4989764093a644bcbb1",
+        "Lean notes": "adfda27fb325569e3c83bf4bca7d997a4e27424b299c314ec4ba073a7ee9d8e9"
+      },
+      "catalogs": {
+        "catalog/sites.md": {
+          "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+        },
+        "catalog/boundaries.md": {
+          "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+        }
+      },
+      "registration": {
+        "id": "AlternatingPXP",
+        "module": "Lean4QIntegrability.Models.AlternatingPXP.Conditions",
+        "system": "PhysicalChainFamily",
+        "condition": "goldenRatio",
+        "sizes": null,
+        "roots": [
+          "Lean4QIntegrability.AlternatingPXP.goldenRatio"
+        ]
+      },
+      "fields": {
+        "c": "c",
+        "s": "s"
+      },
+      "constants": {
+        "Lean4QIntegrability.AlternatingPXP.Parameters": "0d3c3b95142c616ec851df3a52deb2921933341ea0d4c0fcb1d5617799f5eb40",
+        "Lean4QIntegrability.AlternatingPXP.Parameters.c": "528430e9876047f56e8bfb8101498b9968edc4748dfd11cefec55b86053041a6",
+        "Lean4QIntegrability.AlternatingPXP.Parameters.mk": "a2dd28dd0ce851116eaf3e75bc49d8e10ae07399175fa79ce2735ce65e87c596",
+        "Lean4QIntegrability.AlternatingPXP.Parameters.s": "a7a1312f736b3a63f6976970316688af5b741b0389c418aa0420248caa376232",
+        "Lean4QIntegrability.AlternatingPXP.Parameters.valid": "91d5a5cbb802e816b4dfd7b29a506970f183e1933b28fa05c368ba25fa3a2c6b",
+        "Lean4QIntegrability.AlternatingPXP.goldenRatio": "246cb89c2ee15022abd6a2d30cf09272ace2ac78f09619d51ef60915ab085085"
+      },
+      "files": {
+        "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      }
+    },
+    "reference_sha256": "3ce42dc3a187c5e81a5c2785c49c925cef407870ede12dcb368afa8ce7be5813",
+    "kernel": {
+      "reference": "fun (p : Parameters) => p.s ^ 2 = p.c",
+      "sizes": {
+        "reference": null,
+        "registered": null,
+        "proved": false
+      },
+      "axioms": {
+        "equivalent": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEC3lNo+FyPI7jyMwuTbNggpuGeAHwOmEDvoSu\neEDfUZDrnxn8vUH2i7FRSxrm1LK+zKW1XMkoSDASm4nM7BTmsJ\n-----END SSH SIGNATURE-----\n"
+}

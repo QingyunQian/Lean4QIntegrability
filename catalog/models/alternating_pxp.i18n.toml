@@ -49,3 +49,15 @@ zh = "ee6482bc37a155b94cb4e451606dd174827c3dd7e27f5ab2d6e2d58eabc99023"
 ["/alternating-imaginary-time-pxp-chain/sources-and-rationale/boundary-periodic"]
 en = "0d769080aa2c1f99eca4f74ebc7529fafbd30e18dcc58f7fa8a8637dde02f919"
 zh = "ea079e28ee0b6090b34bce60a543b63c53e3ec0d23ac1fc8307cd260b04c09c1"
+
+["/alternating-imaginary-time-pxp-chain/lean-correspondence"]
+en = "e81833894475c144422461e5ad9c9a7b2faa1b10519b9bfe4f8cf2968fd79237"
+zh = "4801da267b6a98f06cca9c1ee119bd77b64d07bc5f5187a201db8a6b7cef59b1"
+
+["/alternating-imaginary-time-pxp-chain/lean-correspondence/boundary-periodic"]
+en = "df4a55f86aafe2893b19b1cf5fbaf1be42356b208955df56878d27f1663deaf6"
+zh = "34f1f124acd02ec953a42c84655102d2b0ae895a2e79b4e684b5030a080c0687"
+
+["/alternating-imaginary-time-pxp-chain/lean-correspondence/parameter-subdomains"]
+en = "6ad1689caeed1c19d89d4cffefc132f0badf9395d65d5ec21105d1aa49b4c778"
+zh = "78f58e47d116696cd2c8b3c3e07c48de03f9b34ba09df8c2a0cd94912fb29e01"

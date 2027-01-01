@@ -1,0 +1,15 @@
+{
+  "payload": {
+    "target": "alternating_pxp",
+    "condition": "nonGolden",
+    "declaration": "AlternatingPXP.nonGolden",
+    "report_sha256": "e87a3a5a7650ddc6304fe1d3c4c58f31e229dac468d4c03ec72533c823ae3ff7",
+    "reviewer": "Yupeng Wang（维护者本人裁决，Codex 按授权代签）",
+    "reason": "已核对 nonGolden 恰好是合法参数域内 goldenRatio 的补集，包含黄金比例点两侧的所有正步长。参数 (5/4, 3/4) 构成有效见证，划分证明及文档说明正确。",
+    "units": {
+      "catalog/sites.md#General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1",
+      "catalog/boundaries.md#General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcVuieI7rzOUuNWGBbIrK8eOgoL\nDb0LJ5n8ytveD/NwAAAAAYbGVhbi1mb3JtYWxpemF0aW9uLWh1bWFuAAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQM+R/Tova+rGLhyefkOAY8kXyIfcQ6DkAoDG4F\nBgiQ7x7CeZ1Jdd1QDVWw20miDlSUaIju+/ktmz6K1uPkAq8Q8=\n-----END SSH SIGNATURE-----\n"
+}

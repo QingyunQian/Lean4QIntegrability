@@ -1,0 +1,120 @@
+{
+  "payload": {
+    "format": "lean-condition-v4",
+    "reviewer_model": "gpt-6.2-astra",
+    "target": "alternating_pxp",
+    "condition": "nonGolden",
+    "declaration": "AlternatingPXP.nonGolden",
+    "policy": {
+      "tasks/catalog_paths.py": "64b085e628278951c3421c785ce9fbd49bbeab0616721694e64a8e53d1388782",
+      "tasks/lean_review/Inspect.lean": "eee02a4868c482a8fbb82dcf2f2065e6d62d4bea05fd4bf1e947afcd3d42ac1c",
+      "tasks/lean_review/checks.py": "37e3fba6aa8edffa6a7d7cd47b4f6b1d3c610589749d63893b9c322658c8716c",
+      "tasks/lean_review/condition-reference.md": "43aa08418eea9a2fed98905cd3a1a366707b2c422ba9d1cb8d015a8c3c9a88d9",
+      "tasks/lean_review/condition-reveal.md": "ce5007bae93641b164ab787be7fa8974dd2ad1443bf87943aa3431a3ddec94ce",
+      "tasks/lean_review/conditions.py": "04ad87a55c00bedf41dd24dab1ab20a74339696b3f8f8356a63e002be7589737",
+      "tasks/lean_review/evidence.py": "166c03e841e3e62cfc530da22cae410e74b6e2587d56001a2c6c7ecbb39b3c2c",
+      "tasks/lean_review/packet.py": "84f08fa0377ce930f8c11e230fb48032b74822dd57a11c095f548b77f3f06a9d",
+      "tasks/lean_review/physical.py": "24f5100ab70c12beb651c4689b0a9421dcfb12933f4af8911a945217fdcfde9c",
+      "tasks/lean_review/pipeline.py": "ec6daa547c19a280664fb90b796065353632b78c57383f3fcb74f2319f119648",
+      "tasks/lean_review/registry.py": "4c0d639c76d741ea12ad7b4319a586400572311cb8e845c433ff878c41bb7a6f",
+      "tasks/lean_review/separation.py": "1c7ee8034375b980b6485b73902f77bf31b58abb8268d863170713eceeefcdba",
+      "tasks/lean_review/sessions.py": "3867065acd72a10cf18900807a95f02fe222c62d0090f10a473eeefb386e4d28",
+      "tasks/lean_review/targets/spin_half/alternating_pxp/conditions/nonGolden.lean": "d9c48a6b94a213d4cb548e04a646bc40d801f572e43787d85d9d956645bb9d2a",
+      "tasks/lean_review/units.py": "98a95b5caa5b8a2a2ac22a491262c1a2b984ff723c0b363cc2e24980a8461512",
+      "tasks/model_review/evaluate.py": "d9a8656485f81a1bc7c88720a11034d0ae8d99157cd5ee4afa5e17416286dba4",
+      "tasks/model_review/signatures.py": "5f878e61beb065b3ebc570bb207a8b99c53131e7c6f0ae283e447fb1ec50bafe",
+      "tasks/review_catalogs.py": "501572eb72a687551ea85070634dbff82b653cbc80255abe4012b6617a89c617"
+    },
+    "stages": {
+      "reference": "d8f50461388d0af459566488dbb2cd198eb74c755ede74c168291df382d8e73e",
+      "definition": "082e7bfccc7541bc1baece1afac5e5479cc79433734d6937c5321133a3773c59",
+      "reveal": "a516832747e049788b1f9a6962a3c97f9c28f11975b9a121992b4d87b5d7bdeb"
+    },
+    "result": {
+      "binding": {
+        "sections": {
+          "Parameters and subdomains": "a69e62c598cb81de51c1b5c8190fb728f8bd11dceab013695631c52849d7edf8",
+          "Subdomain": "244a95f707399fe77fea8f36b83afb4661065b8e34467ba3d950e03952c587c4",
+          "Lean notes": "adfda27fb325569e3c83bf4bca7d997a4e27424b299c314ec4ba073a7ee9d8e9"
+        },
+        "catalogs": {
+          "catalog/sites.md": {
+            "General conventions": "a0eccd1afa063ca5e944530cf0ca9f84bd0a0a5d18e3472001b1808fe70c00e1"
+          },
+          "catalog/boundaries.md": {
+            "General conventions": "da2f130ac71e9a3606bb1afd6a931bc4dcb79ecb5a319472c82d5c3ae07de5e3"
+          }
+        },
+        "registration": {
+          "id": "AlternatingPXP",
+          "module": "Lean4QIntegrability.Models.AlternatingPXP.Conditions",
+          "system": "PhysicalChainFamily",
+          "condition": "nonGolden",
+          "sizes": null,
+          "roots": [
+            "Lean4QIntegrability.AlternatingPXP.nonGolden"
+          ]
+        },
+        "fields": {
+          "c": "c",
+          "s": "s"
+        },
+        "constants": {
+          "Lean4QIntegrability.AlternatingPXP.Parameters": "0d3c3b95142c616ec851df3a52deb2921933341ea0d4c0fcb1d5617799f5eb40",
+          "Lean4QIntegrability.AlternatingPXP.Parameters.c": "528430e9876047f56e8bfb8101498b9968edc4748dfd11cefec55b86053041a6",
+          "Lean4QIntegrability.AlternatingPXP.Parameters.mk": "a2dd28dd0ce851116eaf3e75bc49d8e10ae07399175fa79ce2735ce65e87c596",
+          "Lean4QIntegrability.AlternatingPXP.Parameters.s": "a7a1312f736b3a63f6976970316688af5b741b0389c418aa0420248caa376232",
+          "Lean4QIntegrability.AlternatingPXP.Parameters.valid": "91d5a5cbb802e816b4dfd7b29a506970f183e1933b28fa05c368ba25fa3a2c6b",
+          "Lean4QIntegrability.AlternatingPXP.nonGolden": "ad0d09085a93520f9a99aff19a5ced766ddb6cc62679bf8204626dae6254d964"
+        },
+        "files": {
+          "lake-manifest.json": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+          "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+        }
+      },
+      "kernel": {
+        "reference": "fun (p : Parameters) => 0 < p.c ∧ 0 < p.s ∧ p.c ^ 2 - p.s ^ 2 = 1 ∧ p.s ^ 2 ≠ p.c",
+        "sizes": {
+          "reference": null,
+          "registered": null,
+          "proved": false
+        },
+        "axioms": {
+          "equivalent": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      },
+      "checks": {
+        "condition": {
+          "status": "match",
+          "location": "Parameters.valid and AlternatingPXP.nonGolden",
+          "evidence": "Parameters.valid enforces exactly c > 0, s > 0 and c² − s² = 1. The predicate adds exactly s² ≠ c."
+        },
+        "sizes": {
+          "status": "match",
+          "location": "nonGolden row and registered_sizes",
+          "evidence": "The row admits every model chain length, and registered_sizes is null."
+        },
+        "lean_crosswalk": {
+          "status": "unclear",
+          "location": "Lean notes on Conditions.lean",
+          "evidence": "The supplied definition confirms that nonGolden tests s² ≠ c. The supplied declarations do not establish the claims about all, goldenRatio, the partition proof or the two witnesses."
+        }
+      }
+    },
+    "verdict": {
+      "decision": "human",
+      "findings": [
+        {
+          "check": "lean_crosswalk",
+          "decision": "human",
+          "evidence": "The supplied definition confirms that nonGolden tests s² ≠ c. The supplied declarations do not establish the claims about all, goldenRatio, the partition proof or the two witnesses."
+        }
+      ]
+    }
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgPJwlJwePOOMTLvqUpnoeymKsEg\nmsrp01mHkWU3ogxWAAAAAZbGVhbi1mb3JtYWxpemF0aW9uLXJldmlldwAAAAAAAAAGc2hh\nNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDQUPGbIWyhaXQYRS0ChUsouckYS7briZJNxL\nMabkwuSBgKDSkcbV3LpjeEkh1KFiE7KZUzGEUZmVVnMd9k4yAN\n-----END SSH SIGNATURE-----\n"
+}
