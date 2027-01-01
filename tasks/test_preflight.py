@@ -62,7 +62,7 @@ class PreflightTests(unittest.TestCase):
         self.assertTrue(
             {"title", "body", "lean", "receipt-replay"} <= data["not_run"].keys()
         )
-        self.registration.assert_called_once_with(write=False, base="base")
+        self.registration.assert_called_once_with(write=False)
         code, data = self.run_cli("--title", "[Model Spec] Wrong lane")
         self.assertEqual(code, 1)
         self.assertTrue(data["checks"]["pr-format"]["problems"])
@@ -125,7 +125,7 @@ class PreflightTests(unittest.TestCase):
         self.assertTrue(data["waiting_on_review"])
 
     def test_invalid_registration_cannot_produce_a_pass_or_pollute_json(self):
-        def broken(write, base):
+        def broken(write):
             print("invalid task", file=sys.stderr)
             return 1
 

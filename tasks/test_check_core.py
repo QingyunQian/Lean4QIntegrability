@@ -660,7 +660,7 @@ class ReceiptMetadataTests(unittest.TestCase):
             contextlib.redirect_stdout(out),
         ):
             self.assertEqual(prepare.main(), 0)
-        register.assert_called_once_with(write="--check" not in args, base=None)
+        register.assert_called_once_with(write="--check" not in args)
         return out.getvalue()
 
     def test_prepare_reports_stale_receipt_metadata(self):
@@ -977,7 +977,7 @@ class ReachedReceiptTests(unittest.TestCase):
                 self.assertIsNone(self.reached([path, "catalog/results/A.json"]))
 
     def test_a_registry_reaches_what_is_generated_from_it(self):
-        registries = ["tasks/registry/demo_chain.toml", "catalog/knowledge/demo.toml"]
+        registries = ["tasks/registry/demo_chain.toml", "tasks/registry/relations/demo.toml"]
         # A proposition added to a file of its own: no proved target reads it.
         added = registries + ["Lean4QIntegrability/Tasks/New.lean"]
         self.assertEqual(self.reached(added, {"New"}), set())

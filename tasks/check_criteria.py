@@ -1,7 +1,7 @@
 """Check the Markdown submission format for catalog/criteria/ (Python 3.11+).
 
-Both the relation registry and legacy definitions refer to the criteria.
-Check their domains and the authoritative documents of all listed boundaries.
+Check the relation registry, its domains and the authoritative documents
+of all listed boundaries.
 """
 
 import argparse
@@ -27,16 +27,15 @@ from expected_results import hint, read_file, registry_files
 from relations import (
     COVER_FIELDS,
     KINDS,
-    KNOWLEDGE_FIELDS,
     MODEL_FIELDS,
+    REGISTRATION_FIELDS,
     RELATION_FIELDS,
     SYMMETRIC,
     UNIVERSAL_FIELDS,
     lean_name,
-    relation_files,
     relation_identities,
 )
-from relation_documents import KNOWLEDGE_ID, RelationPages
+from relation_documents import RelationPages
 from status import (
     DRAFT,
     LABEL,
@@ -81,7 +80,7 @@ MODELS = ROOT / "catalog/models"
 TASKS = ROOT / "tasks/registry"
 KNOWLEDGE = ROOT / "catalog/knowledge"
 RELATION_HEADER = re.compile(r"^\s*\[\s*relation\s*\]")
-KNOWLEDGE_GUIDE = "tasks/registry/relations/README.zh.md"
+RELATION_GUIDE = "tasks/registry/relations/README.zh.md"
 
 
 def choice(value, ids, catalog, name, *, single=False, free=()):
@@ -250,7 +249,7 @@ def cover_problems(relation, criteria, models):
             )
         else:
             yield f"`[relation]` 中有未知字段 `{key}`。" + (
-                hint(key, COVER_FIELDS) or f"可用的字段见 {KNOWLEDGE_GUIDE}。"
+                hint(key, COVER_FIELDS) or f"可用的字段见 {RELATION_GUIDE}。"
             )
     listed = relation.get("criteria")
     if not strings(listed) or len(listed) < 2:
@@ -294,7 +293,7 @@ def domain_problems(relation, listed, criteria, boundaries, models):
     for key in domain:
         if key not in fields:
             yield f"`[relation.domain]` 中有未知字段 `{key}`。" + (
-                hint(key, fields) or f"可用的字段见 {KNOWLEDGE_GUIDE}。"
+                hint(key, fields) or f"可用的字段见 {RELATION_GUIDE}。"
             )
     chosen = domain.get("boundaries")
     if not strings(chosen) or not chosen:
@@ -329,7 +328,7 @@ def domain_problems(relation, listed, criteria, boundaries, models):
 
 
 def relation_problems(relation, data, criteria, boundaries, models=None):
-    """Yield what is wrong with the `[relation]` table of one knowledge theorem."""
+    """Yield what is wrong with one registered `[relation]` table."""
     if not isinstance(relation, dict):
         yield "`relation` 须写成 `[relation]` 表。"
         return
@@ -342,7 +341,7 @@ def relation_problems(relation, data, criteria, boundaries, models=None):
             yield f"`{key}` 只用于 `covers`。`{kind}` 的两条判据写在 `from` 和 `to` 里。"
         elif key not in RELATION_FIELDS:
             yield f"`[relation]` 中有未知字段 `{key}`。" + (
-                hint(key, RELATION_FIELDS) or f"可用的字段见 {KNOWLEDGE_GUIDE}。"
+                hint(key, RELATION_FIELDS) or f"可用的字段见 {RELATION_GUIDE}。"
             )
     if not isinstance(kind, str) or kind not in KINDS:
         yield f"`kind` 须为 {'、'.join(KINDS)} 之一。" + hint(kind, KINDS)
@@ -421,10 +420,10 @@ def hypotheses_problems(document, relation, warnings=None):
             near = [(n, name) for n, name, _ in sections(lines) if ("前提" if chinese else "ypothes") in name]
             if near:
                 number, name = near[0]
-                yield path, number, f"这一节的标题须为「## {title}」，现为「## {name}」。写法见 {KNOWLEDGE_GUIDE}。"
+                yield path, number, f"这一节的标题须为「## {title}」，现为「## {name}」。写法见 {RELATION_GUIDE}。"
             elif extra:
                 yield path, 1, (
-                    f"{declared}，文档须有「## {title}」一节，逐项编号列出额外前提。写法见 {KNOWLEDGE_GUIDE}。"
+                    f"{declared}，文档须有「## {title}」一节，逐项编号列出额外前提。写法见 {RELATION_GUIDE}。"
                 )
             elif warnings is not None:
                 warnings.append((path, 1, f"没有「## {title}」一节。没有额外前提时，这一节以“{none}”开头。"))
@@ -453,13 +452,13 @@ def hypotheses_problems(document, relation, warnings=None):
             yield path, section.line, f"「## {title}」一节写明没有额外前提，却列有编号项。"
 
 
-def check_knowledge(folder, criteria, boundaries, models=None, warnings=None, registry=None):
+def check_registrations(registry, folder, criteria, boundaries, models, warnings):
     """Check each registration and the documents of all its boundaries.
 
     `models` holds what `read_domains` reads from the model specs.
     `warnings` collects what is worth a look and is no error.
     """
-    if folder is None:
+    if registry is None or folder is None:
         return
     owners, relations = {}, {}
     try:
@@ -467,41 +466,27 @@ def check_knowledge(folder, criteria, boundaries, models=None, warnings=None, re
     except ValueError as error:
         yield folder, 1, str(error)
         return
-    for path in relation_files(folder, registry):
+    for path in mappings(registry):
         try:
             source = path.read_text(encoding="utf-8")
             data = tomllib.loads(source)
         except (OSError, UnicodeError, tomllib.TOMLDecodeError) as error:
             yield path, 1, f"无法读取：{error}"
             continue
-        # A catalog article may name a relation, but never registers it.
-        if path.parent == folder and ("claim" in data or isinstance(data.get("relation"), str)):
-            if not isinstance(data.get("relation"), dict):
-                continue
-        if path.parent != folder and "relation" not in data:
+        if "relation" not in data:
             yield path, 1, "登记缺少 `[relation]` 表。"
         for key in data:
-            if key not in KNOWLEDGE_FIELDS:
+            if key not in REGISTRATION_FIELDS:
                 yield path, 1, f"未知字段 `{key}`。" + (
-                    hint(key, KNOWLEDGE_FIELDS) or f"可用的字段见 {KNOWLEDGE_GUIDE}。"
+                    hint(key, REGISTRATION_FIELDS) or f"可用的字段见 {RELATION_GUIDE}。"
                 )
         key = data.get("id")
-        document = path.with_suffix(".md")
         if not isinstance(key, str) or not OPTION_ID.fullmatch(key):
             yield path, 1, "请用 `id` 填写文档的稳定 ID。"
         else:
             if key in owners:
                 yield path, 1, f"ID `{key}` 已用于 {owners[key].name}。"
             owners.setdefault(key, path)
-            if path.parent == folder:
-                if not document.is_file():
-                    yield path, 1, f"没有同名的知识库文档 {document.name}。"
-                else:
-                    stated = KNOWLEDGE_ID.findall(document.read_text(encoding="utf-8"))
-                    if not stated:
-                        yield path, 1, f"{document.name} 缺少「稳定 ID 为 `...`」一行。"
-                    elif stated[0] != key:
-                        yield path, 1, f"`id` 须与 {document.name} 的稳定 ID `{stated[0]}` 相同。"
         for field in ("description", "module", "declaration"):
             if not isinstance(data.get(field, ""), str):
                 yield path, 1, f"`{field}` 须为字符串。"
@@ -536,7 +521,7 @@ def check_knowledge(folder, criteria, boundaries, models=None, warnings=None, re
         ):
             if page.is_file():
                 yield from hypotheses_problems(page, relation, warnings)
-            elif path.parent != folder:
+            else:
                 yield path, line, f"`{key}` 缺少关系说明 {page}。"
 
 
@@ -631,7 +616,7 @@ def check_catalog(
                     path,
                     number,
                     f"判据文档的二级标题只能是 {' / '.join(SECTIONS)}。"
-                    f"「{name}」的内容请放到 catalog/knowledge/ 或 tasks/registry/。",
+                    f"「{name}」的内容请放到 tasks/registry/relations/ 或 tasks/registry/。",
                 )
             if name == "Criterion condition":
                 scope["clauses"] = clauses(body)
@@ -745,9 +730,9 @@ def check_catalog(
             if name not in present:
                 yield path, 1, f"缺少必填二级标题「## {name}」。"
     yield from check_expected_results(tasks, criteria, read_models(models), warnings)
-    yield from check_knowledge(
-        knowledge, criteria, catalogs["Boundary"][0], read_domains(models), warnings,
-        tasks / "relations" if tasks else None,
+    yield from check_registrations(
+        tasks / "relations" if tasks else None, knowledge, criteria, catalogs["Boundary"][0],
+        read_domains(models), warnings,
     )
 
 

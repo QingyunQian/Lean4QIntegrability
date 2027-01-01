@@ -192,7 +192,6 @@ def fixture(root):
         (root / folder).mkdir(parents=True)
     for name in ("LICENSE", "lakefile.toml", "lake-manifest.json", "lean-toolchain",
                  "verifier/check.py", "verifier/Compare.lean", "tasks/trusted_keys.toml",
-                 "tasks/legacy_relations.toml",
                  "catalog/terms.md", "catalog/boundaries.md", "catalog/sites.md"):
         shutil.copy(generate.ROOT / name, root / name)
     for path in (generate.ROOT / "tasks").glob("*.py"):
@@ -339,42 +338,39 @@ def exercise_admission(root, index):
     premise = root / "catalog/results/pair_periodic.json"
     saved = premise.read_bytes()
     nominate(root, True)
-    run(root, "tasks/check_knowledge_catalog.py", "--check", "--base", "HEAD")
+    run(root, "tasks/check_knowledge_catalog.py", "--check")
     assert generate.targets(root) == index
     premise.unlink()
-    failures = check_knowledge_catalog.check(root, "HEAD")
+    failures = check_knowledge_catalog.check(root)
     assert any(f"{name} -> pair_periodic: missing" in issue for issue in failures), failures
     assert generate.targets(root) == index
     premise.write_bytes(saved)
-    assert not check_knowledge_catalog.check(root, "HEAD")
+    assert not check_knowledge_catalog.check(root)
     registration.write_text('proof = "Demo.hand"\nproof_module = "Lean4QIntegrability.Results.Demo"\n')
     assert "derived" not in generate.targets(root)[name]
-    problems = check_knowledge_catalog.check(root, "HEAD")
+    problems = check_knowledge_catalog.check(root)
     assert any(name in issue and "mismatch" in issue for issue in problems), problems
     run(root, "verifier/check.py", name, "--self-test", "--receipt", receipt)
-    assert not check_knowledge_catalog.check(root, "HEAD")
+    assert not check_knowledge_catalog.check(root)
     registration.unlink()
     assert generate.targets(root) == index
-    assert any("mismatch" in issue for issue in check_knowledge_catalog.check(root, "HEAD"))
+    assert any("mismatch" in issue for issue in check_knowledge_catalog.check(root))
     receipt.write_bytes(before)
     for include in (False, True):
         nominate(root, include)
         assert article.is_file() == include
         assert generate.targets(root) == index
-        run(root, "tasks/check_knowledge_catalog.py", "--check", "--base", "HEAD")
+        run(root, "tasks/check_knowledge_catalog.py", "--check")
     run(root, "tasks/check_core.py", "--check-receipt-metadata")
 
 
 def main():
     with TemporaryDirectory() as directory:
         root = Path(directory).resolve()
-        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
-        subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.com",
-                        "commit", "--allow-empty", "-qm", "empty registry"], cwd=root, check=True)
         fixture(root)
         nominate(root, False)
         run(root, "tasks/check_i18n.py", "--write", *sorted(check_i18n.enabled(root)))
-        run(root, "tasks/prepare.py", "--base", "HEAD")
+        run(root, "tasks/prepare.py")
         run(root, "tasks/check_relations.py", "--check")
         run(root, "tasks/generate.py", "--check")
         index = generate.targets(root)

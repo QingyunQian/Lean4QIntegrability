@@ -310,9 +310,9 @@ class RelationBoundaryTests(unittest.TestCase):
 
         root = Path(self.enterContext(TemporaryDirectory()))
         criteria = root / "catalog/criteria"
-        knowledge = root / "catalog/knowledge"
+        registry = root / "tasks/registry/relations"
         criteria.mkdir(parents=True)
-        knowledge.mkdir()
+        registry.mkdir(parents=True)
         (criteria / "ring.md").write_text(
             "# Ring\n\nStable ID: `RingOnly`. Label: integrable.\n\n## Scope\n\n"
             f"{example}| Setting | Value |\n| --- | --- |\n"
@@ -327,7 +327,7 @@ class RelationBoundaryTests(unittest.TestCase):
             'id = "Both"\nmodule = "M.Both"\n[boundaries]\n'
             'periodic = "Both.periodic"\nopenFree = "Both.openFree"\n'
         )
-        (knowledge / "relation.toml").write_text(
+        (registry / "relation.toml").write_text(
             'id = "RingImpliesBoth"\n[relation]\nkind = "implies"\n'
             'from = "RingOnly"\nto = "Both"\nextra_hypotheses = false\n'
             '[relation.domain]\nkind = "universal"\nboundaries = ["periodic", "openFree"]\n'

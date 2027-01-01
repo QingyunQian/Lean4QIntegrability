@@ -47,7 +47,6 @@ class RelationPages:
     """Resolve the authoritative page separately from generation and proof search."""
 
     def __init__(self, folder):
-        self.folder = folder
         self.articles = {}
         for path in mappings(folder):
             try:
@@ -70,10 +69,8 @@ class RelationPages:
                             raise ValueError(f"{key} / {target}: both {previous} and {page}")
 
     def page(self, path, key, boundary):
-        """Until a definition moves, the original article owns its whole scope."""
+        """Each boundary stays on the task page until an article claims it."""
         task = path.with_suffix(".md")
-        if path.parent == self.folder:
-            return task
         return self.articles.get((key, relation_target(key, boundary)), task)
 
     def by_boundary(self, definitions):
@@ -85,7 +82,7 @@ class RelationPages:
 
 def relation_links(root, language):
     folder = root / "catalog/knowledge"
-    pages = RelationPages(folder).by_boundary(criterion_relations(folder))
+    pages = RelationPages(folder).by_boundary(criterion_relations(root))
     if language == "zh":
         for key, page in pages.items():
             translation = page.with_suffix(".zh.md")

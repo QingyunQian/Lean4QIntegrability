@@ -32,7 +32,7 @@
 
 即使只改文章，`status` 作业也会执行[目录检查](../tasks/check_knowledge_catalog.py)，逐条核对结论所选证明、实际前提和各自的验收记录。`core` 作业独立重放证明。收录文章还须有[维护者的决定](../catalog/knowledge/README.zh.md)。
 
-迁移期间，留在 `catalog/knowledge/` 的定义只能从[原始登记清单](../tasks/legacy_relations.toml)和目标分支上一个版本中原样保留。PR 与测试合并的第一父提交比较，推送时与推送前的分支头比较。在本地运行 `python3 tasks/check_knowledge_catalog.py --check --base origin/main`，按需替换目标分支。若无法读取基线，先取得相关提交历史再检查。新关系写在[注册表](../tasks/registry/relations/README.zh.md)。
+每条判据关系只在[注册表](../tasks/registry/relations/README.zh.md)登记一次。`catalog/knowledge/` 中的文章引用关系 ID 和所收录的已验收目标。收录或撤下文章时，运行 `python3 tasks/check_knowledge_catalog.py --check` 检查当前文件。
 
 ## 签名检查
 

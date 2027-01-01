@@ -1,10 +1,8 @@
 """Relations between models and between criteria: their propositions and what they yield (Python 3.11+).
 
 A `[[specialization]]` and a `[relation]` table in tasks/registry/ are both
-registered relations. During migration we also read legacy definitions in
-catalog/knowledge/.  Each one states a
-Lean proposition of its own, which is proved and verified like the
-proposition of an expected result.  This module names those propositions, says
+registered relations. Each states its own Lean proposition, proved and
+verified like the proposition of an expected result. This module names them, says
 what each still waits for, and carries the registered expected results along the
 implications, exclusions, specializations and covers.
 The generator supplies the mappings and the boundary scopes of the criteria.
@@ -26,7 +24,7 @@ KINDS = {
 # The two kinds whose definitions take the criteria before the guard.
 ENDS_FIRST = ("implies", "excludes")
 SYMMETRIC = ("excludes", "same_scope")
-KNOWLEDGE_FIELDS = ("id", "description", "parent", "module", "declaration", "relation")
+REGISTRATION_FIELDS = ("id", "description", "parent", "module", "declaration", "relation")
 RELATION_FIELDS = ("kind", "from", "to", "extra_hypotheses", "hypotheses", "domain")
 COVER_FIELDS = ("kind", "criteria", "domain")
 UNIVERSAL_FIELDS = ("kind", "boundaries")
@@ -89,18 +87,10 @@ def _valid_domain(relation):
     )
 
 
-def relation_files(folder, registry=None):
-    """Merge definitions in their original filename order, independent of a move."""
-    if registry is None and folder.parent.name == "catalog":
-        registry = folder.parent.parent / "tasks/registry/relations"
-    files = mappings(folder) + (mappings(registry) if registry is not None else [])
-    return sorted(files, key=lambda path: path.name)
-
-
-def criterion_relations(folder):
-    """Read the relation tables, leaving malformed ones to tasks/check_criteria.py."""
+def criterion_relations(root):
+    """Only the registry defines relations. check_criteria reports malformed entries."""
     found = []
-    for path in relation_files(folder):
+    for path in mappings(root / "tasks/registry/relations"):
         try:
             data = tomllib.loads(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeError, tomllib.TOMLDecodeError):
@@ -108,7 +98,7 @@ def criterion_relations(folder):
         relation, key = data.get("relation"), data.get("id")
         if (
             not isinstance(relation, dict)
-            or set(data).difference(KNOWLEDGE_FIELDS)
+            or set(data).difference(REGISTRATION_FIELDS)
             or not isinstance(key, str)
             or not IDENT.fullmatch(key)
             or not isinstance(relation.get("kind"), str)

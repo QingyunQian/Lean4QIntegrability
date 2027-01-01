@@ -2,7 +2,6 @@
 
 import json
 import shutil
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,7 +11,6 @@ import check_core
 import check_i18n
 import check_knowledge_catalog as catalog
 import generate
-import legacy_relations
 import proof_graph
 import test_generate
 from catalog_paths import selected_proof
@@ -48,12 +46,8 @@ class CatalogTests(unittest.TestCase):
         (self.root / "docs/i18n/scope.toml").write_text(
             'directories = ["catalog/knowledge", "tasks/registry/relations"]\npages = []\n'
         )
-        self.frozen = self.root / "tasks/legacy_relations.toml"
-        self.frozen.write_text("")
         (self.root / "lean-toolchain").write_text("fixture")
         (self.root / "lake-manifest.json").write_text("{}")
-        self.git("init", "-q")
-        self.git("commit", "-qm", "empty starting catalog", "--allow-empty")
         for name in ("A", "B"):
             (self.root / f"catalog/criteria/{name}.toml").write_text(
                 f'id = "{name}"\nmodule = "Lib.{name}"\n[boundaries]\n'
@@ -64,12 +58,6 @@ class CatalogTests(unittest.TestCase):
         self.prove(OPEN)
         self.article()
         self.front("article")
-
-    def git(self, *args):
-        return subprocess.check_output(
-            ["git", "-c", "user.name=test", "-c", "user.email=test@example.org", *args],
-            cwd=self.root, text=True,
-        ).strip()
 
     def prove(self, target, *, standalone=False):
         registration = f'proof = "@{target}"\nproof_module = "Lib.Proofs"\n'
@@ -131,7 +119,7 @@ class CatalogTests(unittest.TestCase):
         self.page(self.folder / f"{slug}.md", key, claims=claims, links=links)
 
     def errors(self):
-        return "\n".join(catalog.check(self.root, "HEAD"))
+        return "\n".join(catalog.check(self.root))
 
     def test_partial_admission_does_not_borrow_a_receipt_or_mask_a_global_gap(self):
         self.assertEqual(self.errors(), "")
@@ -276,46 +264,48 @@ class CatalogTests(unittest.TestCase):
         (self.results / "Other.json").unlink()
         self.assertIn("Auxiliary / two / Other: record missing", self.errors())
 
-    def test_legacy_allowance_is_an_intersection_and_never_the_candidate(self):
-        self.frozen.write_text("""[One]
-boundaries = ["periodic", "openFree"]
-sha256 = "e6b0ae59dba218fe5571c961cd35794fdd530f9efedfdbeab3751c53de8e43b7"
-[Two]
-boundaries = ["periodic", "openFree"]
-sha256 = "cd38ea448a203ab112e52aa43484c7788aa71b8fa58ba05e69ee414d7d7d2f03"
-""")
-        files = [self.folder / f"{key}.toml" for key in ("One", "Two")]
-        for file in files:
-            file.write_text('module = "Lib"\n' + DEFINITION.replace('"R"', f'"{file.stem}"'))
-        self.git("add", ".")
-        self.git("commit", "-qm", "two remaining")
-        legacy_relations.check_transition(self.root, "HEAD")
-        frozen = self.frozen.read_text()
-        self.frozen.write_text(frozen + "task = true\n")
-        self.assertIn("changed frozen manifest", self.errors())
-        self.frozen.write_text(frozen)
-        old = files[0].read_bytes()
-        files[0].unlink()
-        legacy_relations.check_transition(self.root, "HEAD")
-        self.git("commit", "-qam", "one remaining")
-        files[0].write_bytes(old)
-        self.assertIn("restored legacy registration", self.errors())
-        files[0].unlink()
-        body = files[1].read_text()
-        for change in (body.replace("module =", 'declaration = "Other"\nmodule ='),
-                       body.replace('kind = "excludes"', 'kind = "scope_le"'),
-                       body.replace('["periodic", "openFree"]', '["openFree"]')):
-            files[1].write_text(change)
-            self.assertIn("changed or restored legacy", self.errors())
-        files[1].write_text(body)
-        files[0].write_text(DEFINITION.replace('"R"', '"New"'))
-        self.assertIn("New / periodic", self.errors())
-        self.git("add", ".")
-        self.git("commit", "-qm", "unreviewed base")
-        files[0].unlink()
-        self.assertIn("baseline outside frozen set", self.errors())
-        self.assertIn("Cannot read merge baseline", catalog.check(self.root, "missing-ref")[0])
-        self.assertIn("Cannot read merge baseline", catalog.check(self.root)[0])
+    def test_the_catalog_cannot_register_a_new_or_returning_relation(self):
+        # The generated propositions and the admission decision have separate checks.
+        self.assertEqual(self.errors(), "")
+        original = generate.targets(self.root)
+        extra = self.folder / "new.toml"
+        extra.write_text(DEFINITION.replace('"R"', '"Other"').replace("excludes", "implies"))
+        self.assertEqual(generate.targets(self.root), original)
+        self.assertIn("new.toml / Other: register [relation] in tasks/registry/relations/", self.errors())
+        extra.unlink()
+
+        entry = self.registry / "r.toml"
+        entry.rename(self.folder / entry.name)
+        self.assertNotIn(OPEN, generate.targets(self.root))
+        self.assertIn("r.toml / R: register [relation] in tasks/registry/relations/", self.errors())
+        (self.folder / entry.name).rename(entry)
+        self.assertEqual(self.errors(), "")
+
+    def test_a_new_task_requires_no_proof_article_or_history(self):
+        entry = self.registry / "new.toml"
+        entry.write_text(DEFINITION.replace('"R"', '"Other"').replace("excludes", "implies"))
+        self.page(entry.with_suffix(".md"), "Other", boundaries=["periodic", "openFree"])
+        self.assertIn("Other_periodic", generate.targets(self.root))
+        self.assertEqual(self.errors(), "")
+        # A record alone, without a selected proof, cannot admit the task.
+        for boundary in ("periodic", "openFree"):
+            self.record(f"Other_{boundary}", {}, {"proof": "obsolete"})
+        for path in self.registry.glob("new.*"):
+            if path != entry:
+                path.unlink()
+        self.article(["Other_periodic", "Other_openFree"], slug="new", key="Other", relation="Other")
+        self.front("article", "new")
+        self.assertIn("Other / exclusion / Other_periodic: record unproved", self.errors())
+
+    def test_a_lean_name_or_a_stray_confirmation_cannot_be_a_theorem(self):
+        path = self.folder / "lemma.toml"
+        path.write_text('id = "Lemma"\nmodule = "Lib"\ndeclaration = "Lib.lemma"\n')
+        self.assertIn("lemma.toml / Lemma: unknown field(s): declaration, module", self.errors())
+        path.unlink()
+        path.with_suffix(".i18n.toml").touch()
+        self.assertIn("lemma.md: missing metadata", self.errors())
+        (self.registry / "lost.i18n.toml").touch()
+        self.assertIn("lost.md: no unadmitted boundary", self.errors())
 
     def test_only_a_direct_bilingual_notice_preserves_a_signed_address(self):
         slug = "generalized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy"

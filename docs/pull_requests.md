@@ -78,7 +78,7 @@ Add the draft title and the path to the completed template to the [local preflig
 python3 tasks/preflight.py --json --title '[Proof] NoHigherLocalCharges fails on XXZ (periodic, zeroField)' --body-file /tmp/pr.md
 ```
 
-- **Comparison.** Preflight compares your working tree with the common ancestor of `HEAD` and the first available local ref among `upstream/main` and `origin/main`. It includes commits on the branch, staged and unstaged changes and untracked files Git does not ignore. If neither ref is available, supply `--base REF`. The catalog check needs a target commit to rule out the return of a migrated registration.
+- **Comparison.** Preflight compares your working tree with the common ancestor of `HEAD` and the first available local ref among `upstream/main` and `origin/main`. It includes commits on the branch, staged and unstaged changes and untracked files Git does not ignore. If neither ref is available, supply `--base REF`.
 - **PR text.** The `pr` section gives the lane, allowed prefixes, registered names and template. Omitted inputs appear in `not_run`. A `partial` format check leaves the missing title or description unchecked.
 - **Proofs and Lean.** `receipt-metadata` reports missing or mismatched verification records and suggests commands. `--lean` adds `lake build --wfail` and the knowledge approval check. Lean review replay compares commits, so it runs only on a clean working tree after a successful build.
 - **Exit codes.** 0 means the checks that ran require no author changes. 1 means a problem needs fixing. 2 means preflight could not finish. Preflight leaves submission files untouched and issues no receipts. CI replays proof exports and determines merge readiness.

@@ -62,7 +62,7 @@ REVIEW_TARGETS = "tasks/lean_review/targets/"
 RECORDS = "catalog/results/"
 TARGETS = "verifier/targets/"
 PROOFS = LEAN + "Results/"
-RELATION_ROOTS = ("catalog/knowledge/", "tasks/registry/relations/")
+RELATION_REGISTRY = "tasks/registry/relations/"
 SPECIFICATIONS = ("catalog/models/", "catalog/criteria/")
 # The first prefix that a path starts with gives its lane. None is for a file that
 # follows whatever the pull request is about: a generated file, an entry of the
@@ -132,7 +132,7 @@ def lane_of(status, path, is_file=lambda path: (ROOT / path).is_file()):
     # Relation task pages, articles and translations go with the data.
     if name == "README.md":
         return INFRASTRUCTURE
-    if path.startswith(RELATION_ROOTS):
+    if path.startswith(("catalog/knowledge/", RELATION_REGISTRY)):
         return RESULT if path.endswith((".md", ".toml")) else INFRASTRUCTURE
     if path.startswith("tasks/registry/") and name.endswith(".md"):
         return INFRASTRUCTURE
@@ -464,9 +464,8 @@ def read_facts(changes, base, root=ROOT):
                 if key not in before:
                     added.add(kind)
                 names.update(part for part in key[1:3] if part != "None")
-        elif path.startswith(RELATION_ROOTS):
-            # A move may replace the old TOML with a string reference or
-            # remove it entirely. Compare IDs across the whole diff.
+        elif path.startswith(RELATION_REGISTRY):
+            # Renaming a registration preserves its ID. Compare the whole diff.
             if path != english or not path.endswith(".toml"):
                 continue
             for source, ids in (
