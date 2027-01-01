@@ -642,9 +642,9 @@ class RepositoryTests(unittest.TestCase):
                 self.assertTrue(any(level == "error" and path in msg for level, msg in notes))
 
     def test_relation_registration_and_proof_can_share_a_pr(self):
-        self.write("catalog/knowledge/r.toml", 'id = "R"\n[relation]\nkind = "implies"\n')
-        self.write("catalog/knowledge/r.md", "# R\n")
-        self.write("catalog/knowledge/r.zh.md", "# R\n")
+        self.write("tasks/registry/relations/r.toml", 'id = "R"\n[relation]\nkind = "implies"\n')
+        self.write("tasks/registry/relations/r.md", "# R\n")
+        self.write("tasks/registry/relations/r.zh.md", "# R\n")
         self.write(LEAN + "Tasks/Relations/R.lean", "-- generated\n")
         self.write(LEAN + "Results/Relations/R/Basic.lean", "theorem t : True := trivial")
         self.write("verifier/targets/R_periodic.toml", 'proof = "t"\n')
@@ -724,6 +724,56 @@ class RepositoryTests(unittest.TestCase):
             is_file,
         )
         self.assertEqual([level for level, _ in notes], ["error", "error"])
+
+    def test_relation_pages_follow_the_registration_but_the_guide_is_a_tool(self):
+        for suffix in ("md", "zh.md", "i18n.toml"):
+            self.assertEqual(lane(f"tasks/registry/relations/r.{suffix}"), RESULT)
+            self.assertEqual(lane(f"tasks/registry/relations/README.{suffix}"), INFRASTRUCTURE)
+        self.write("tasks/registry/relations/r.toml", 'id = "R"\n[relation]\nkind = "implies"\n')
+        self.write("tasks/registry/relations/r.md", "# R\n")
+        changes, facts = self.facts()
+        self.assertEqual(check("[Relation] Add R", FILLED, [], changes, facts), (RESULT, []))
+        self.assertEqual(check_pr.title_types(RESULT, facts), {"Relation"})
+        for path in ("tasks/check_criteria.py", LEAN + "Criteria/A/Predicate.lean"):
+            _, notes = check("[Relation] Add R", FILLED, [], changes + [("A", path)], facts)
+            self.assertIn("2 lanes", notes[0][1])
+        self.write("tasks/registry/relations/r.zh.md", "# 关系\n")
+        changes, facts = self.facts()
+        self.assertEqual(check("[Docs] Translate R", FILLED, [], changes, facts), (RESULT, []))
+
+    def test_catalog_reference_and_old_address_are_not_registrations(self):
+        self.write("catalog/knowledge/old.md", "# Moved\n")
+        self.write("catalog/knowledge/theorem.toml", 'id = "Article"\nrelation = "R"\n')
+        for suffix in ("md", "zh.md", "i18n.toml"):
+            self.write(f"catalog/knowledge/theorem.{suffix}", "# Article\n")
+        changes, facts = self.facts()
+        self.assertNotIn("Relation", facts["types"])
+        self.assertEqual(check("[Maintenance] Admit R", FILLED, [], changes, facts), (RESULT, []))
+
+    def test_a_batch_move_counts_stable_ids_even_when_slugs_change(self):
+        def registration(i):
+            return f'id = "R{i}"\n[relation]\nkind = "excludes"\n'
+        for i in range(16):
+            self.write(f"catalog/knowledge/old_{i}.toml", registration(i))
+        self.commit()
+        for i in range(16):
+            self.write(f"tasks/registry/relations/new_{i}.toml", registration(i))
+            if i < 3:
+                (self.root / f"catalog/knowledge/old_{i}.toml").unlink()
+                for suffix in ("md", "zh.md", "i18n.toml"):
+                    self.write(f"catalog/knowledge/old_{i}.{suffix}", "# Moved\n")
+                    self.write(f"tasks/registry/relations/new_{i}.{suffix}", "# Task\n")
+            else:
+                self.write(f"catalog/knowledge/old_{i}.toml", f'id = "R{i}"\nrelation = "R{i}"\n')
+        self.write("catalog/knowledge/README.md", "# Theorems\n")
+        changes, facts = self.facts()
+        self.assertNotIn("Relation", facts["added"])
+        lane, notes = check("[Maintenance] Move existing definitions", FILLED, [], changes, facts)
+        self.assertEqual(lane, RESULT)
+        self.assertEqual([level for level, _ in notes], ["warning"])
+        self.write("tasks/registry/relations/new_0.toml", registration(99))
+        _, facts = self.facts()
+        self.assertEqual(facts["added"], {"Relation"})
 
     def test_a_covering_is_named_by_its_criteria_and_its_model(self):
         self.write(
