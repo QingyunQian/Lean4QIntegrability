@@ -41,17 +41,17 @@ targets = ["Example_periodic"]
 
 | 定理 | 可以引用的结论 |
 | --- | --- |
-| [Hokkyo 不可积性判据蕴含无超出相互作用范围的局域守恒量](hokkyo_nonintegrability_implies_no_higher_local_charges.zh.md) | 对于周期链，`HokkyoNonintegrability` 蕴含 `NoHigherLocalCharges`，无额外前提。 |
+| [Hokkyo 不可积性判据蕴含无超出相互作用范围的局域守恒量](hokkyo_nonintegrability_implies_no_higher_local_charges.zh.md) | 在 `periodic` 边界下，若 `HokkyoNonintegrability` 对一个链族适用且成立，则 `NoHigherLocalCharges` 对该链族也适用且成立，无额外前提。 |
 | [对易局域守恒量层级与无超出相互作用范围的局域守恒量互斥](local_conserved_quantity_hierarchy_excludes_no_higher_local_charges.zh.md) | 在两条判据共同的适用范围内，`LocalConservedQuantityHierarchy` 与 `NoHigherLocalCharges` 不能同时成立，无额外前提。 |
 | [对易局域守恒量层级与无超出相互作用范围的局域守恒量的适用范围相同](local_conserved_quantity_hierarchy_same_scope_no_higher_local_charges.zh.md) | 无论固定 `periodic` 还是 `openFree` 边界，`LocalConservedQuantityHierarchy` 与 `NoHigherLocalCharges` 都适用于完全相同的链族。 |
 | [对易局域守恒量层级与无超出相互作用范围的局域守恒量覆盖均匀最近邻自旋 1/2 链](local_conserved_quantity_hierarchy_and_no_higher_local_charges_cover_spin_half_nearest_neighbor.zh.md) | 在周期边界上，对 `SpinHalfNearestNeighbor` 的每组参数，`LocalConservedQuantityHierarchy` 与 `NoHigherLocalCharges` 至少有一条适用并成立。结合两者的互斥，恰好一条成立。 |
 | [周期自旋 1/2 链上确切范围为三的守恒量蕴含对易守恒量层级](three_local_implies_hierarchy_on_periodic_spin_half.zh.md) | 在 `SpinHalfNearestNeighbor` 的 `periodic` 边界和 `all` 子域上，`ThreeLocalConservedQuantity` 蕴含 `LocalConservedQuantityHierarchy`，无额外前提。 |
 | [周期自旋 1/2 链上的广义 Reshetikhin 条件蕴含对易守恒量层级](generalized_reshetikhin_implies_hierarchy_on_periodic_spin_half.zh.md) | 在 `SpinHalfNearestNeighbor` 的 `periodic` 边界和 `all` 子域上，`GeneralizedReshetikhinCondition` 蕴含 `LocalConservedQuantityHierarchy`。 |
-| [双参数正则 R 矩阵蕴含参数化 Reshetikhin 条件](regular_two_parameter_r_matrix_implies_parametrized_reshetikhin_condition.zh.md) | 对于周期链，`RegularTwoParameterRMatrix` 蕴含 `ParametrizedReshetikhinCondition`，无额外前提。 |
+| [双参数正则 R 矩阵蕴含参数化 Reshetikhin 条件](regular_two_parameter_r_matrix_implies_parametrized_reshetikhin_condition.zh.md) | 在 `periodic` 边界下，若 `RegularTwoParameterRMatrix` 对一个链族适用且成立，则 `ParametrizedReshetikhinCondition` 对该链族也适用且成立，无额外前提。 |
 | [正则双参数 R 矩阵判据的适用范围包含于 Reshetikhin 条件的适用范围](regular_two_parameter_r_matrix_scope_le_reshetikhin_condition.zh.md) | 周期链上 `RegularTwoParameterRMatrix` 适用时，`ReshetikhinCondition` 也适用。 |
-| [Reshetikhin 条件蕴含参数化 Reshetikhin 条件](reshetikhin_condition_implies_parametrized_reshetikhin_condition.zh.md) | 对于周期链，`ReshetikhinCondition` 经由常密度曲线蕴含 `ParametrizedReshetikhinCondition`，无额外前提。 |
+| [Reshetikhin 条件蕴含参数化 Reshetikhin 条件](reshetikhin_condition_implies_parametrized_reshetikhin_condition.zh.md) | 在 `periodic` 边界下，若 `ReshetikhinCondition` 对一个链族适用且成立，则取常密度曲线即可证明 `ParametrizedReshetikhinCondition` 对该链族也适用且成立，无额外前提。 |
 | [参数化 Reshetikhin 条件与普通 Reshetikhin 条件的适用范围相同](parametrized_reshetikhin_condition_same_scope_reshetikhin_condition.zh.md) | 在周期边界下，`ParametrizedReshetikhinCondition` 与 `ReshetikhinCondition` 适用于完全相同的链族。 |
-| [广义 Reshetikhin 条件蕴含确切范围为三的局域守恒量](generalized_reshetikhin_condition_implies_three_local_conserved_quantity.zh.md) | 对于周期链，`GeneralizedReshetikhinCondition` 蕴含 `ThreeLocalConservedQuantity`，无额外前提。 |
+| [广义 Reshetikhin 条件蕴含确切范围为三的局域守恒量](generalized_reshetikhin_condition_implies_three_local_conserved_quantity.zh.md) | 在 `periodic` 边界下，若 `GeneralizedReshetikhinCondition` 对一个链族适用且成立，则 `ThreeLocalConservedQuantity` 对该链族也适用且成立，无额外前提。 |
 | [单射性与二阶局域唯一性下确切范围为三的局域守恒量蕴含广义 Reshetikhin 条件](three_local_conserved_quantity_implies_generalized_reshetikhin_condition.zh.md) | 对于周期链，在键两端的单射性与二阶局域唯一性两项前提下，`ThreeLocalConservedQuantity` 蕴含 `GeneralizedReshetikhinCondition`。 |
 | [广义 Reshetikhin 条件与确切范围为三的守恒量判据的适用范围相同](generalized_reshetikhin_condition_same_scope_three_local_conserved_quantity.zh.md) | 周期链上 `GeneralizedReshetikhinCondition` 与 `ThreeLocalConservedQuantity` 的适用范围相同。 |
 | [无超出相互作用范围的局域守恒量与确切范围为三的局域守恒量互斥](no_higher_local_charges_excludes_three_local_conserved_quantity.zh.md) | 在周期链的共同适用范围内，`NoHigherLocalCharges` 与 `ThreeLocalConservedQuantity` 不能同时成立，无额外前提。 |
@@ -67,13 +67,3 @@ targets = ["Example_periodic"]
 | [确切范围为三的局域守恒量判据的适用范围包含于对易局域守恒量层级](three_local_conserved_quantity_scope_le_local_conserved_quantity_hierarchy.zh.md) | 周期链上 `ThreeLocalConservedQuantity` 适用时，`LocalConservedQuantityHierarchy` 也适用。 |
 
 带「可积」或「不可积」标签的判据列在[判据目录](../../STATUS.zh.md#判据)，本目录的定理不带标签。可独立验收的引理另见[辅助定理](../../STATUS.zh.md#辅助定理)。
-
-## 待办
-
-以下周期边界关系仍缺前提谓词，尚未生成 Lean 命题。表中列出研究目标，验收进度见[关系](../../STATUS.zh.md#关系)。
-
-| 任务 | 待核对的断言 |
-| --- | --- |
-| [广义 Reshetikhin 条件与对易局域守恒量层级](generalized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.zh.md) | 周期链猜想。在双侧单射性和完整严格两格点空间中的唯一性条件下，`GeneralizedReshetikhinCondition` 蕴含 `LocalConservedQuantityHierarchy`。 |
-| [单射性条件下参数化 Reshetikhin 条件蕴含对易局域守恒量层级](parametrized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.zh.md) | 若给定链族的严格两格点相互作用满足单射性，且 $1\in S$ 时 $H_1$ 自伴，则对每个 $n\ge3$，在每个允许链长 $N\ge2n$ 上可取确切范围为 $n$ 的局域守恒量，各阶在同一条周期链上两两对易。 |
-| [单射性条件下 Reshetikhin 条件蕴含对易局域守恒量层级](reshetikhin_condition_implies_local_conserved_quantity_hierarchy.zh.md) | 若严格两格点相互作用满足双侧单射性，且 $1\in S$ 时 $H_1$ 自伴，则 Reshetikhin 条件在每个允许的周期环上给出覆盖所有确切范围 $3\le n\le\lfloor N/2\rfloor$ 的一组彼此对易的自伴守恒量。 |

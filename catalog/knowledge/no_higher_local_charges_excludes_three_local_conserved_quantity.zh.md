@@ -22,7 +22,9 @@
 
 ## 结论
 
-对每条周期链族 $H$ ：若 $H$ 同时处于两条判据的适用范围内且满足 `NoHigherLocalCharges`，则 $H$ 不满足 `ThreeLocalConservedQuantity`。由互斥的对称性，等价地，若 $H$ 满足 `ThreeLocalConservedQuantity`，则 $H$ 不满足 `NoHigherLocalCharges`。
+对每个周期链族 $H$，若 `NoHigherLocalCharges` 和 `ThreeLocalConservedQuantity` 都适用，则两者的判别条件不能同时成立。这条互斥关系可在共同适用范围内双向使用，不能按传递律串联。
+
+- `exclusion` · [Lean 命题](../../Lean4QIntegrability/Tasks/Relations/NoHigherLocalChargesExcludesThreeLocalConservedQuantity.lean#L12) · [Lean 证明](../../Lean4QIntegrability/Results/Relations/NoHigherLocalChargesExcludesThreeLocalConservedQuantity/Basic.lean#L13) · 验收记录 [`NoHigherLocalChargesExcludesThreeLocalConservedQuantity_periodic`](../results/NoHigherLocalChargesExcludesThreeLocalConservedQuantity_periodic.json)
 
 ## 证明
 

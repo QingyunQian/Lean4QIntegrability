@@ -18,7 +18,9 @@
 
 ## 结论
 
-对每个周期链族 $H$：若 $H$ 落在 `ReshetikhinCondition` 的适用范围内并满足其判别条件，则 $H$ 落在 `ParametrizedReshetikhinCondition` 的适用范围内并满足其判别条件。
+对每个周期链族 $H$，若 `ReshetikhinCondition` 适用且成立，则 `ParametrizedReshetikhinCondition` 也适用且成立。取常密度曲线即可。
+
+- `implication` · [Lean 命题](../../Lean4QIntegrability/Tasks/Relations/ReshetikhinConditionImpliesParametrizedReshetikhinCondition.lean#L12) · [Lean 证明](../../Lean4QIntegrability/Results/Relations/ReshetikhinConditionImpliesParametrizedReshetikhinCondition/Periodic.lean#L13) · 验收记录 [`ReshetikhinConditionImpliesParametrizedReshetikhinCondition_periodic`](../results/ReshetikhinConditionImpliesParametrizedReshetikhinCondition_periodic.json)
 
 ## 证明
 

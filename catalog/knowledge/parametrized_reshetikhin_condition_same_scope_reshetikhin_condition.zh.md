@@ -16,6 +16,8 @@
 
 [参数化 Reshetikhin 条件](../criteria/parametrized_reshetikhin_condition.zh.md)（`ParametrizedReshetikhinCondition`）适用于 $H$，当且仅当 [Reshetikhin 条件](../criteria/reshetikhin_condition.zh.md)（`ReshetikhinCondition`）适用于 $H$。仅凭这条 `same_scope` 关系不能推出两个判别条件等价。
 
+- `same_scope` · [Lean 命题](../../Lean4QIntegrability/Tasks/Relations/ParametrizedReshetikhinConditionSameScopeReshetikhinCondition.lean#L13) · [Lean 证明](../../Lean4QIntegrability/Results/Relations/ParametrizedReshetikhinConditionSameScopeReshetikhinCondition/Basic.lean#L8) · 验收记录 [`ParametrizedReshetikhinConditionSameScopeReshetikhinCondition_periodic`](../results/ParametrizedReshetikhinConditionSameScopeReshetikhinCondition_periodic.json)
+
 ## 证明
 
 两条判据都要求单点维数固定且有限，满足 $d\ge2$，每个允许链长上的物理空间为完整张量积，允许的正链长集合 $S$ 无上界。两者还都要求存在同一个与位置和链长无关的自伴两格点密度 $a$，使其在有向键上的周期求和给出哈密顿量

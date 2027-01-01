@@ -16,6 +16,10 @@ There are no extra hypotheses.
 
 Every periodic chain family in the scope of `HokkyoNonintegrability` that satisfies its condition belongs to the scope of [`NoHigherLocalCharges`](../criteria/no_higher_local_charges.md) and satisfies its condition.
 
+For each fixed $k>2$, the target requires the existence of a length threshold. The Lean proof uses $\max\{B_2,B_3,2(k+1)\}$. The argument from the literature below uses $\max\{B_2,B_3,2k\}$.
+
+- `implication` · [Lean statement](../../Lean4QIntegrability/Tasks/Relations/HokkyoNonintegrabilityImpliesNoHigherLocalCharges.lean#L12) · [Lean proof](../../Lean4QIntegrability/Results/Relations/HokkyoNonintegrabilityImpliesNoHigherLocalCharges/Periodic.lean#L13) · Verification record [`HokkyoNonintegrabilityImpliesNoHigherLocalCharges_periodic`](../results/HokkyoNonintegrabilityImpliesNoHigherLocalCharges_periodic.json)
+
 ## Proof
 
 Write $\mathcal L_{N,k}$ for the space spanned by the identity and operators on cyclic intervals of at most $k$ sites. Since the periodic bond sum belongs to $\mathcal L_{N,2}$ for every allowed $N\ge2$, the family has the eventual finite range bound required by the target criterion. The remaining scope requirements follow from the on-site dimension, the unbounded length set and self-adjointness on the full tensor products.

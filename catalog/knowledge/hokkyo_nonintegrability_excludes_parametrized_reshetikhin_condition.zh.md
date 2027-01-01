@@ -14,7 +14,9 @@
 
 ## 结论
 
-对每条周期链族 $H$：若 $H$ 同时处于两条判据的适用范围内且满足 `HokkyoNonintegrability`，则 $H$ 不满足 `ParametrizedReshetikhinCondition`。由互斥的对称性，等价地，若 $H$ 处于 `HokkyoNonintegrability` 的适用范围内且满足 `ParametrizedReshetikhinCondition`，则 $H$ 不满足 `HokkyoNonintegrability`。
+对每个周期链族 $H$，若 `HokkyoNonintegrability` 和 `ParametrizedReshetikhinCondition` 都适用，则两者的判别条件不能同时成立。
+
+- `exclusion` · [Lean 命题](../../Lean4QIntegrability/Tasks/Relations/HokkyoNonintegrabilityExcludesParametrizedReshetikhinCondition.lean#L12) · [Lean 证明](../../Lean4QIntegrability/Results/Relations/HokkyoNonintegrabilityExcludesParametrizedReshetikhinCondition/Periodic.lean#L143) · 验收记录 [`HokkyoNonintegrabilityExcludesParametrizedReshetikhinCondition_periodic`](../results/HokkyoNonintegrabilityExcludesParametrizedReshetikhinCondition_periodic.json)
 
 ## 证明
 

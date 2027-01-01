@@ -14,7 +14,9 @@
 
 ## 结论
 
-若起点判据成立，其生成的密度在见证的整个实区间上满足参数化局域恒等式，故终点判据成立。
+对每个周期链族 $H$，若 `RegularTwoParameterRMatrix` 适用且成立，则 `ParametrizedReshetikhinCondition` 也适用且成立。Lean 证明沿用 R 矩阵见证给出的密度和整个实区间。局域恒等式中的算符 $K$ 可以随参数变化。
+
+- `implication` · [Lean 命题](../../Lean4QIntegrability/Tasks/Relations/RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition.lean#L12) · [Lean 证明](../../Lean4QIntegrability/Results/Relations/RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition/Periodic.lean#L25) · 验收记录 [`RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition_periodic`](../results/RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition_periodic.json)
 
 ## 证明
 
@@ -63,4 +65,4 @@ $$
 
 ## 来源与依据
 
-以上推导为本库给出的证明。可对照 Jon Links、Huan-Qiang Zhou、Ross H. McKenzie 和 Mark D. Gould 的 `Links2001`，[式 (10)–(12)](https://arxiv.org/pdf/cond-mat/0011368v2#page=3)。此处保留标量项并采用自伴归一化。[Lean 证明](../../Lean4QIntegrability/Results/Relations/RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition/Periodic.lean) · [验收记录](../results/RegularTwoParameterRMatrixImpliesParametrizedReshetikhinCondition_periodic.json)
+以上推导为本库给出的证明。可对照 Jon Links、Huan-Qiang Zhou、Ross H. McKenzie 和 Mark D. Gould 的 `Links2001`，[式 (10)–(12)](https://arxiv.org/pdf/cond-mat/0011368v2#page=3)。此处保留标量项并采用自伴归一化。

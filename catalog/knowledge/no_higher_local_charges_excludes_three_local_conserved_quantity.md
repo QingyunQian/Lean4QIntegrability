@@ -22,7 +22,9 @@ There are no extra hypotheses. The proof below uses only the common scope of the
 
 ## Conclusion
 
-For every periodic chain family $H$: if $H$ lies in the scope of both criteria and satisfies `NoHigherLocalCharges`, then $H$ does not satisfy `ThreeLocalConservedQuantity`. Equivalently, by symmetry of exclusion, if $H$ satisfies `ThreeLocalConservedQuantity`, then $H$ does not satisfy `NoHigherLocalCharges`.
+For every periodic chain family $H$ to which both `NoHigherLocalCharges` and `ThreeLocalConservedQuantity` apply, the two criterion conditions cannot both hold. This exclusion works in either direction on that common scope. It cannot be applied transitively.
+
+- `exclusion` · [Lean statement](../../Lean4QIntegrability/Tasks/Relations/NoHigherLocalChargesExcludesThreeLocalConservedQuantity.lean#L12) · [Lean proof](../../Lean4QIntegrability/Results/Relations/NoHigherLocalChargesExcludesThreeLocalConservedQuantity/Basic.lean#L13) · Verification record [`NoHigherLocalChargesExcludesThreeLocalConservedQuantity_periodic`](../results/NoHigherLocalChargesExcludesThreeLocalConservedQuantity_periodic.json)
 
 ## Proof
 

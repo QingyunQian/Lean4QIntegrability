@@ -14,7 +14,9 @@ There are no extra hypotheses.
 
 ## Conclusion
 
-If the [Hokkyo criterion](../criteria/hokkyo_nonintegrability.md) (`HokkyoNonintegrability`) applies, the [exact-range-three criterion](../criteria/three_local_conserved_quantity.md) (`ThreeLocalConservedQuantity`) applies. This `scope_le` relation makes no claim that a charge exists.
+If the [Hokkyo criterion](../criteria/hokkyo_nonintegrability.md) (`HokkyoNonintegrability`) applies, the [exact-range-three criterion](../criteria/three_local_conserved_quantity.md) (`ThreeLocalConservedQuantity`) applies. This `scope_le` relation makes no claim that a conserved quantity exists.
+
+- `scope_le` · [Lean statement](../../Lean4QIntegrability/Tasks/Relations/HokkyoNonintegrabilityScopeLEThreeLocalConservedQuantity.lean#L13) · [Lean proof](../../Lean4QIntegrability/Results/Relations/HokkyoNonintegrabilityScopeLEThreeLocalConservedQuantity/Basic.lean#L9) · Verification record [`HokkyoNonintegrabilityScopeLEThreeLocalConservedQuantity_periodic`](../results/HokkyoNonintegrabilityScopeLEThreeLocalConservedQuantity_periodic.json)
 
 ## Proof
 

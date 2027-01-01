@@ -18,7 +18,9 @@ There are no extra hypotheses. The proof below uses only the common scope and th
 
 ## Conclusion
 
-For every periodic chain family $H$: if $H$ lies in the scope of `ReshetikhinCondition` and satisfies its criterion condition, then $H$ lies in the scope of `ParametrizedReshetikhinCondition` and satisfies its criterion condition.
+For every periodic chain family $H$, if `ReshetikhinCondition` applies and holds, then `ParametrizedReshetikhinCondition` also applies and holds. A constant density curve suffices.
+
+- `implication` · [Lean statement](../../Lean4QIntegrability/Tasks/Relations/ReshetikhinConditionImpliesParametrizedReshetikhinCondition.lean#L12) · [Lean proof](../../Lean4QIntegrability/Results/Relations/ReshetikhinConditionImpliesParametrizedReshetikhinCondition/Periodic.lean#L13) · Verification record [`ReshetikhinConditionImpliesParametrizedReshetikhinCondition_periodic`](../results/ReshetikhinConditionImpliesParametrizedReshetikhinCondition_periodic.json)
 
 ## Proof
 

@@ -20,13 +20,15 @@ There are no extra hypotheses. The proof below uses only the common scope and th
 
 ## Conclusion
 
-For every periodic chain family $H$: if $H$ lies in the scope of `GeneralizedReshetikhinCondition` and satisfies its criterion condition, then $H$ lies in the scope of `ThreeLocalConservedQuantity` and satisfies its criterion condition.
+For every periodic chain family $H$, if `GeneralizedReshetikhinCondition` applies and holds, then `ThreeLocalConservedQuantity` also applies and holds. There is a threshold $B\ge6$ such that each allowed length $N\ge B$ admits a self-adjoint conserved quantity of exact range three. The conserved quantity may depend on $N$.
+
+- `implication` · [Lean statement](../../Lean4QIntegrability/Tasks/Relations/GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity.lean#L12) · [Lean proof](../../Lean4QIntegrability/Results/Relations/GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity/Basic.lean#L267) · Verification record [`GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity_periodic`](../results/GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity_periodic.json)
 
 ## Proof
 
 Assume $H$ lies in the scope of `GeneralizedReshetikhinCondition` and satisfies its criterion condition. Pick a representing density $h\in\operatorname{Herm}(V^{\otimes2})$ with $h^{(2)}\ne0$. The explicit partial-trace subtraction defining $h^{(2)}$ is the Hilbert–Schmidt orthogonal projection of $h$ onto the tensor product of traceless single-site operators, so $H$ satisfies all five scope conditions of `ThreeLocalConservedQuantity`.
 
-Apply the criterion condition of `GeneralizedReshetikhinCondition` to $h$ to obtain $A\in\operatorname{Herm}(V^{\otimes2})$ and an integer $B\ge6$ such that for every $N\in S$ with $N\ge B$, the periodic operator
+The criterion condition of `GeneralizedReshetikhinCondition` holds for every representing density. Apply it to the chosen $h$ to obtain $A\in\operatorname{Herm}(V^{\otimes2})$ and an integer $B\ge6$ such that for every $N\in S$ with $N\ge B$, the periodic operator
 
 $$
 Q_N^{(3)}(A)=i\sum_{j=0}^{N-1}[h^{(2)}_{j,j+1},h^{(2)}_{j+1,j+2}]+\sum_{j=0}^{N-1}A_{j,j+1}

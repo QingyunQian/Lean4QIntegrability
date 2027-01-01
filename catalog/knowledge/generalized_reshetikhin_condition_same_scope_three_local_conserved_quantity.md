@@ -14,7 +14,9 @@ There are no extra hypotheses.
 
 ## Conclusion
 
-The [generalized Reshetikhin criterion](../criteria/generalized_reshetikhin_condition.md) (`GeneralizedReshetikhinCondition`) and the [exact-range-three criterion](../criteria/three_local_conserved_quantity.md) (`ThreeLocalConservedQuantity`) apply to exactly the same families. This `same_scope` statement concerns applicability alone.
+The [generalized Reshetikhin criterion](../criteria/generalized_reshetikhin_condition.md) (`GeneralizedReshetikhinCondition`) and the [exact-range-three criterion](../criteria/three_local_conserved_quantity.md) (`ThreeLocalConservedQuantity`) apply to exactly the same families. This `same_scope` statement concerns applicability alone. It does not establish equivalence of the two criterion conditions.
+
+- `same_scope` · [Lean statement](../../Lean4QIntegrability/Tasks/Relations/GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity.lean#L13) · [Lean proof](../../Lean4QIntegrability/Results/Relations/GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity/Basic.lean#L16) · Verification record [`GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity_periodic`](../results/GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity_periodic.json)
 
 ## Proof
 
@@ -24,4 +26,4 @@ Let $V$ be the space of operators of range at most one on the two-site ring. The
 
 ## Sources and rationale
 
-The [Lean proof](../../Lean4QIntegrability/Results/Relations/GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity/Basic.lean) uses the strict projection from the [forward implication](generalized_reshetikhin_condition_implies_three_local_conserved_quantity.md). The reverse scope inclusion requires no conserved charge.
+The [Lean proof](../../Lean4QIntegrability/Results/Relations/GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity/Basic.lean) uses the strict projection from the [forward implication](generalized_reshetikhin_condition_implies_three_local_conserved_quantity.md). The reverse scope inclusion requires no conserved quantity.

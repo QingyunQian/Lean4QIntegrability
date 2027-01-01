@@ -14,7 +14,9 @@
 
 ## 结论
 
-[广义 Reshetikhin 条件](../criteria/generalized_reshetikhin_condition.zh.md)（`GeneralizedReshetikhinCondition`）与[确切范围为三的守恒量判据](../criteria/three_local_conserved_quantity.zh.md)（`ThreeLocalConservedQuantity`）适用于完全相同的链族。此处 `same_scope` 仅涉及适用性。
+[广义 Reshetikhin 条件](../criteria/generalized_reshetikhin_condition.zh.md)（`GeneralizedReshetikhinCondition`）与[确切范围为三的守恒量判据](../criteria/three_local_conserved_quantity.zh.md)（`ThreeLocalConservedQuantity`）适用于完全相同的链族。此处 `same_scope` 仅涉及适用性，不能据此推出两个判别条件等价。
+
+- `same_scope` · [Lean 命题](../../Lean4QIntegrability/Tasks/Relations/GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity.lean#L13) · [Lean 证明](../../Lean4QIntegrability/Results/Relations/GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity/Basic.lean#L16) · 验收记录 [`GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity_periodic`](../results/GeneralizedReshetikhinConditionSameScopeThreeLocalConservedQuantity_periodic.json)
 
 ## 证明
 

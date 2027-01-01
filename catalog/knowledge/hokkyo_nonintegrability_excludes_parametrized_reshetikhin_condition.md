@@ -14,7 +14,9 @@ There are no extra hypotheses. From the common scope the proof uses $d\ge2$, the
 
 ## Conclusion
 
-For every periodic chain family $H$: if $H$ lies in the scope of both criteria and satisfies `HokkyoNonintegrability`, then $H$ does not satisfy `ParametrizedReshetikhinCondition`. Equivalently, by symmetry of exclusion, if $H$ lies in the scope of `HokkyoNonintegrability` and satisfies `ParametrizedReshetikhinCondition`, then $H$ does not satisfy `HokkyoNonintegrability`.
+For every periodic chain family $H$ to which both `HokkyoNonintegrability` and `ParametrizedReshetikhinCondition` apply, the two criterion conditions cannot both hold.
+
+- `exclusion` · [Lean statement](../../Lean4QIntegrability/Tasks/Relations/HokkyoNonintegrabilityExcludesParametrizedReshetikhinCondition.lean#L12) · [Lean proof](../../Lean4QIntegrability/Results/Relations/HokkyoNonintegrabilityExcludesParametrizedReshetikhinCondition/Periodic.lean#L143) · Verification record [`HokkyoNonintegrabilityExcludesParametrizedReshetikhinCondition_periodic`](../results/HokkyoNonintegrabilityExcludesParametrizedReshetikhinCondition_periodic.json)
 
 ## Proof
 

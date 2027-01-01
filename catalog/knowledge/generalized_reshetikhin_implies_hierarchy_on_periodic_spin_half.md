@@ -22,4 +22,4 @@ The [range-three implication](generalized_reshetikhin_condition_implies_three_lo
 
 ## Sources and rationale
 
-The [Lean proof](../../Lean4QIntegrability/Results/Relations/GeneralizedReshetikhinImpliesHierarchyOnPeriodicSpinHalf/Basic.lean) composes the two implications on the same family. The [conjecture in arbitrary dimension](generalized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.md) has different hypotheses and remains open here.
+The [Lean proof](../../Lean4QIntegrability/Results/Relations/GeneralizedReshetikhinImpliesHierarchyOnPeriodicSpinHalf/Basic.lean) composes the two implications on the same family. The [conjecture in arbitrary dimension](../../tasks/registry/relations/generalized_reshetikhin_condition_implies_local_conserved_quantity_hierarchy.md) has different hypotheses and remains open here.
