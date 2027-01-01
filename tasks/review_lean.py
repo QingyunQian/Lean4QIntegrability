@@ -387,6 +387,11 @@ def policy(name, boundary):
 
 def adjudicate(name, audit, result, boundary="periodic", unreviewed=()):
     findings = []
+    if "numerical_revision" in result:
+        findings.append({
+            "check": "numerical_revision", "decision": "human",
+            "evidence": result["numerical_revision"],
+        })
     pending = result["unassigned_mutations"]
     if pending:
         findings.append(
@@ -552,6 +557,8 @@ def review_target(name, boundary, work, key, base, seen):
         reference.check_matrix_prefix(name, boundary, answer)
     result = pilot.run_target(name, signed, blocks, frozen, boundary)
     stages = ["reference", name + "-upstream", name + "-audit"]
+    if "numerical_revision" in result:
+        stages.append("numerical-revision")
     if TARGETS[name] == "criteria":
         result["crosswalk"] = review_crosswalk(pilot, blocks, base, name, boundary)
         stages.extend(

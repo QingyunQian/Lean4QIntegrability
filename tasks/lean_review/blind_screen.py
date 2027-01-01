@@ -116,8 +116,8 @@ def check_exact(case, upstream, actual, comparison):
                 )
 
 
-def screen(code, aliases, cases, *, control=False):
-    """Reject the first failed request. Never treat the changed operator as the original."""
+def screen(code, aliases, cases, *, control=False, stops=None):
+    """Only the pre-revision original may record explicit nonconvergence."""
     require(cases, "No blind tests")
     for i, (case, pair, tests) in enumerate(cases):
         point = case["input"]
@@ -133,6 +133,14 @@ def screen(code, aliases, cases, *, control=False):
             "parameters": {aliases[k]: v for k, v in point["parameters"].items()},
         }
         actual = runner.execute(code, request)
+        if (
+            stops is not None and not control and not tests
+            and isinstance(actual, dict) and set(actual) == {"error", "detail"}
+            and actual["error"] == "nonconvergence"
+            and isinstance(actual["detail"], str) and actual["detail"].strip()
+        ):
+            stops.append({"request": i, "detail": actual["detail"]})
+            continue
         output(actual)
         physical.check_basis(point["n"], actual["basis"])
         for row, col, test in tests:
@@ -165,12 +173,43 @@ class ModelPilot(Pilot):
         return super().review(name, prompt, parent, resume)
 
 
+def revised_code(plan, envelope, source):
+    """Apply one reviewed set of literal edits to one authenticated program."""
+    require(
+        isinstance(plan, dict)
+        and set(plan) == {"parent", "original_sha256", "revised_sha256", "edits"}
+        and plan["parent"] == fingerprint(envelope)
+        and plan["original_sha256"] == digest(source.encode())
+        and isinstance(plan["edits"], list) and plan["edits"],
+        "Invalid numerical revision or wrong frozen original",
+    )
+    lines = source.split("\n")
+    changed = {}
+    for edit in plan["edits"]:
+        require(
+            isinstance(edit, list) and len(edit) == 2
+            and all(isinstance(s, str) and "\n" not in s and "\r" not in s for s in edit),
+            "Expected pairs of literal lines",
+        )
+        old, new = edit
+        require(
+            old.strip() and old != new and lines.count(old) == 1 and old not in changed,
+            "Expected a unique original line per edit",
+        )
+        changed[old] = new
+    code = "\n".join(changed.get(line, line) for line in lines if changed.get(line) != "")
+    require(code.strip() and code != source and digest(code.encode()) == plan["revised_sha256"],
+            "Wrong revised program digest")
+    return runner.NumericalProgram(code, Observation)
+
+
 class NumericalPilot(Pilot):
-    """The original and control each run once through the normal v12 audit sequence."""
+    """One frozen reading per role. Only the original may carry a reviewed edit."""
 
     audit_label = None  # Reference compilation turns precede run_target.
 
     def run_target(self, name, reference, blocks, frozen, boundary="periodic"):
+        self.revision = None
         self.natural = frozen["evidence"]
         self.base = base_cases(self.natural, boundary)
         self.audit_label = name + "-audit"
@@ -184,6 +223,17 @@ class NumericalPilot(Pilot):
             control + "-blind",
             "report",
         ]
+        path = registry.boundary_folder(name, boundary) / "numerical_revision.json"
+        self.plan = None
+        if path.exists():
+            self.plan = read(path)
+            require(isinstance(self.plan, dict), "Invalid numerical revision plan")
+            require((self.work / (name + "-original-blind.json")).exists(),
+                    "A numerical revision needs an existing frozen reading")
+            stages.insert(2, "numerical-revision")
+        else:
+            require(not (self.work / "numerical-revision.json").exists(),
+                    "Missing numerical revision plan")
         gap = False
         for label in stages:
             if (self.work / (label + ".json")).exists():
@@ -218,6 +268,15 @@ class NumericalPilot(Pilot):
         code = runner.NumericalProgram(answer["code"], Observation)
         params = table["parameters"]
         if variant == "original":
+            if self.plan is not None:
+                revised = revised_code(self.plan, envelope, code)
+                stops = []
+                screen(code, params, self.base, stops=stops)
+                require(stops, "No original nonconvergence to revise")
+                self.revision = self.record("numerical-revision", {
+                    **self.plan, "stops": stops, "original_code": answer["code"],
+                })
+                code = revised
             screen(code, params, self.base)
             self.original, self.params = code, params
         else:
@@ -232,5 +291,5 @@ class NumericalPilot(Pilot):
             screen(self.original, params, extra)
             changed = probes(self.natural, settings, self.audit, boundary, control=True)
             screen(code, params, self.base + changed, control=True)
-        # Keep the very same bytes, including in the threaded formal comparisons.
+        # Reuse the screened bytes in every comparison. Never overwrite the signed envelope.
         return table, {"payload": {**envelope["payload"], "answer": {**answer, "code": code}}}
