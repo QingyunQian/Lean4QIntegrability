@@ -46,6 +46,9 @@ nonrec abbrev hyc5 : Prop :=
 nonrec abbrev hyc6 : Prop :=
   Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.hyc6
 
+nonrec abbrev kmz4 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.kmz4
+
 nonrec abbrev perkSchultz : Prop :=
   Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.perkSchultz
 
