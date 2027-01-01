@@ -31,6 +31,14 @@ Start with the contributor’s material or goal. If they have neither, ask what 
 2. **Prepare the contribution.** Choose the relevant guide above. Handle [local setup](docs/local_setup.md), editing and translation as needed. Ask the contributor about unresolved choices such as quantifiers or boundary conventions. If the evidence conflicts with the target, [report the discrepancy](#reviews-and-issue-reports).
 3. **Return a draft for review.** Run the checks below and prepare a PR draft. If you cannot edit the repository, draft an issue with supporting evidence. Summarize the claim, changes, checks run, remaining uncertainties and who acts next. Get the contributor’s authorization before publishing.
 
+## Licensing and credit
+
+You retain any copyright you hold in your contributions. Unless you explicitly state otherwise, contributions you submit for inclusion in this project are licensed under the [Apache License 2.0](LICENSE).
+
+Submit only material you have the right to contribute, including when you use AI tools. If you reuse or adapt third-party material, identify its source and license in the PR and preserve all required notices.
+
+We track individual contributions through Git commits and pull requests. Credit collaborators in the PR and describe any AI assistance separately. You do not need to add a copyright header to new project files.
+
 ## Local preflight
 
 <a id="general-conventions"></a>

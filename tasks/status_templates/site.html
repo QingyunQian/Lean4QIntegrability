@@ -956,7 +956,7 @@ Lean4QIntegrability</a><nav>${links.join('')}</nav>
   el('app').hidden = section === 'participate';
   el('work').hidden = section !== 'participate';
   if (section === 'participate') return;
-  el('foot').innerHTML = `<span>${esc(W.footer)}</span>${page === 'home' ? '' : linked(D.status, W.status_page)}`;
+  el('foot').innerHTML = `<span>${esc(W.footer)} <a href="LICENSE.txt">Apache License 2.0</a></span>${page === 'home' ? '' : linked(D.status, W.status_page)}`;
   if (page === 'model') return;
   const verified = D.results.filter(r => r.stage === 'verified').length;
   const relations = new Set(D.relations.map(r => r.relation)).size;

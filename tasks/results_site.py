@@ -496,7 +496,7 @@ def build(source=""):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
-        "--output", metavar="DIR", required=True, help="write index.html into DIR"
+        "--output", metavar="DIR", required=True, help="write index.html and LICENSE.txt into DIR"
     )
     parser.add_argument(
         "--source",
@@ -511,6 +511,7 @@ def main():
         sys.exit(str(exc))
     folder = Path(args.output)
     folder.mkdir(parents=True, exist_ok=True)
+    (folder / "LICENSE.txt").write_bytes((status.ROOT / "LICENSE").read_bytes())
     (folder / "index.html").write_text(page)
     print(f"Wrote {folder / 'index.html'}")
 

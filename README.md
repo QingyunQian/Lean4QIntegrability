@@ -82,4 +82,10 @@ You can ask an AI agent to answer your questions using the project’s current d
 
 Join the discussion on [GitHub Issues](https://github.com/rainshed/Lean4QIntegrability/issues) or [Discord](https://discord.gg/MjvGh2Tsw).
 
-The project is released under the [Apache License 2.0](LICENSE).
+## License
+
+Copyright © 2026 Lean4QIntegrability contributors.
+
+This project is licensed under the [Apache License 2.0](LICENSE). See the [commit history](https://github.com/rainshed/Lean4QIntegrability/commits/main/) and [pull requests](https://github.com/rainshed/Lean4QIntegrability/pulls?q=is%3Apr+is%3Amerged) for individual contributions.
+
+[How to cite this project](CITATION.md)

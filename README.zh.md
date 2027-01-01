@@ -82,4 +82,10 @@ Lean4QIntegrability 是一个人类与 AI 协作的开放科研项目，致力�
 
 欢迎通过 [GitHub Issues](https://github.com/rainshed/Lean4QIntegrability/issues) 或 [Discord](https://discord.gg/MjvGh2Tsw) 参与讨论。
 
-本项目采用 [Apache License 2.0](LICENSE) 开源协议。
+## 许可证
+
+版权所有 © 2026 Lean4QIntegrability 贡献者。
+
+本项目采用 [Apache License 2.0](LICENSE) 开源协议。个人贡献记录可查阅 [Git 提交历史](https://github.com/rainshed/Lean4QIntegrability/commits/main/)和[已合并的 PR](https://github.com/rainshed/Lean4QIntegrability/pulls?q=is%3Apr+is%3Amerged)。
+
+[如何引用本项目](CITATION.zh.md)

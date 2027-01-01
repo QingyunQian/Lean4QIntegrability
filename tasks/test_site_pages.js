@@ -5,6 +5,7 @@
 // relations it counts as verified.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
 const vm = require('node:vm');
 const html = fs.readFileSync(process.argv[2], 'utf8');
 const script = html.split('<script>').at(-1).split('</script>')[0];
@@ -31,12 +32,18 @@ const page = vm.createContext({
 const run = text => vm.runInContext(text, page);
 run(script);
 
+assert.deepEqual(
+  fs.readFileSync(path.join(path.dirname(process.argv[2]), 'LICENSE.txt')),
+  fs.readFileSync(path.join(__dirname, '..', 'LICENSE')),
+);
+
 // What the view at an address shows.
 function show(address) {
   location.hash = address;
   run('route()');
   const body = elements.app.innerHTML;
   assert.ok(body, address);
+  assert.match(elements.foot.innerHTML, /href="LICENSE\.txt"/, address);
   const broken = body.match(/\bundefined\b|\bNaN\b|\[object /);
   assert.equal(broken, null, `${address}: ${broken && body.slice(Math.max(0, broken.index - 120), broken.index + 40)}`);
   assert.equal(run('MISSING.join()'), '', address);
