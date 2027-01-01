@@ -16,6 +16,10 @@
 
 若一个周期链族在 `HokkyoNonintegrability` 的适用范围内且满足其判别条件，则该链族在 [`NoHigherLocalCharges`](../criteria/no_higher_local_charges.zh.md) 的适用范围内且满足其判别条件。
 
+对每个固定的 $k>2$，目标判据只要求存在一个链长阈值。Lean 证明取 $\max\{B_2,B_3,2(k+1)\}$。下文依据文献的推导取 $\max\{B_2,B_3,2k\}$。
+
+- `implication` · [Lean 命题](../../Lean4QIntegrability/Tasks/Relations/HokkyoNonintegrabilityImpliesNoHigherLocalCharges.lean#L12) · [Lean 证明](../../Lean4QIntegrability/Results/Relations/HokkyoNonintegrabilityImpliesNoHigherLocalCharges/Periodic.lean#L13) · 验收记录 [`HokkyoNonintegrabilityImpliesNoHigherLocalCharges_periodic`](../results/HokkyoNonintegrabilityImpliesNoHigherLocalCharges_periodic.json)
+
 ## 证明
 
 记 $\mathcal L_{N,k}$ 为恒等算符与支撑在环上至多 $k$ 个连续格点内的算符张成的空间。在每个允许链长 $N\ge2$ 上，周期键密度之和属于 $\mathcal L_{N,2}$，从而该链族在充分大的允许链长上具有目标判据要求的有限范围上界。适用范围的其余条件由单点维数、允许链长的无界性及各哈密顿量在完整张量积上的自伴性给出。
