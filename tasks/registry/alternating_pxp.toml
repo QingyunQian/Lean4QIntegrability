@@ -1,0 +1,9 @@
+[[task]]
+model = "AlternatingPXP"
+criterion = "QuasilocalHierarchy"
+condition = "goldenRatio"
+boundary = "periodic"
+expectation = "holds"
+summary = 'At the golden-ratio step, we conjecture that for each $n\ge1$, every sufficiently long even ring admits $n$ pairwise commuting self-adjoint conserved quantities linearly independent modulo $I_L$ and $H_L$. For any real linear combination $A$ of these quantities, $I_L$ and $H_L$, the distance to the compressed local space of range $k$ satisfies $\delta_{L,k}(A)\le C_n e^{-\mu_n k}\lVert\widehat A\rVert_{2,L}$ for all $k\ge0$, with $C_n,\mu_n>0$ independent of $L$ and $A$.'
+summary_zh = '猜想在黄金比步长下，对任意 $n\ge1$，每个充分长的偶环上都存在 $n$ 个两两对易的自伴守恒量，模去 $I_L$ 和 $H_L$ 张成的空间后仍线性独立。设 $A$ 为这些守恒量与 $I_L$、$H_L$ 的任意实线性组合。它到范围为 $k$ 的压缩局域空间的距离满足 $\delta_{L,k}(A)\le C_n e^{-\mu_n k}\lVert\widehat A\rVert_{2,L}$。该界对所有 $k\ge0$ 成立，常数 $C_n,\mu_n>0$ 与 $L$ 和 $A$ 无关。'
+scientific_status = "conjecture"
