@@ -599,6 +599,9 @@ class ReceiptMetadataTests(unittest.TestCase):
         (problem,) = self.check(proof="hand", proof_module="Hand")
         self.assertIn("verifier/targets/T.toml", problem)
         self.generated.clear()
+        [problem] = self.check(proof="@hand", proof_module="Hand")
+        self.assertIn("missing statement", problem)
+        self.targets["T"].update(statement="True", module="A")
         del self.receipt["statement"]  # Explicit targets have no generated fields.
         self.assertEqual(self.check(proof="@hand", proof_module="Hand"), [])
 
@@ -945,6 +948,8 @@ class ReachedReceiptTests(unittest.TestCase):
                 f'proof_module = "{proof}"\nproof = "rfl"\n'
             )
         path.write_text("def size := 3\n")
+        (self.root / "lean-toolchain").write_text("test")
+        (self.root / "lake-manifest.json").write_text("{}")
         before = relation_baseline.inventory(self.root)
         self.assertEqual(set(before["targets"]), {"A", "B"})
         for body in ("def size := 4\n", "def size  :=  3\n"):

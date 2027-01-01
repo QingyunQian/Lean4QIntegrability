@@ -14,22 +14,22 @@ from dataclasses import asdict
 
 import generate
 from catalog_paths import model_term, selected_proof
-from check_core import expected_receipt, receipt_context, receipt_mismatches
+from proof_evidence import Evidence
 from proof_graph import independent_inputs, select
 from relations import GRAMMAR, SPECIALIZE
 from scoped import Region
 
 
 class Survey:
-    def __init__(self, root, *, index=None):
-        self.root = root
-        self.index = generate.targets(root) if index is None else index
+    def __init__(self, root, *, index=None, evidence=None):
+        self.evidence = evidence or Evidence(root, index=index)
+        self.index = self.evidence.index
         self.registered = {
             task.target for task in generate.registered(root)[0] if not task.get("draft")
         }
         self.models = generate.catalog("models", root)
         self.criteria = generate.catalog("criteria", root)
-        rows = generate.relations(root)[2]
+        self.rows = rows = generate.relations(root)[2]
         self.missing = {r["target"]: r["missing"] for r in rows if r["missing"]}
         results = {k: v for k, v in self.index.items() if "expectation" in v}
         # Read what the generator composes from, and construct none of it here: the
@@ -57,20 +57,7 @@ class Survey:
                 self.specializations[general].append((name, Region.of(row, self.models)))
 
     def _receipt(self, name):
-        """Check the stated proposition and selected proof, including self-tests."""
-        entry = self.index[name]
-        choice = selected_proof(self.roots.get(name, {}), entry)
-        path = f"catalog/results/{name}.json"
-        try:
-            stored = json.loads((self.root / path).read_text())
-            common = receipt_context(self.root)
-        except (OSError, ValueError):
-            return None
-        if not isinstance(stored, dict) or not choice.get("proof_module"):
-            return None
-        # The comparison of tasks/check_core.py, so the two never disagree.
-        expected = expected_receipt(common, name, entry, choice, stored)
-        return None if receipt_mismatches(stored, expected) else path
+        return self.evidence.receipt(name)
 
     def _records(self, names, proofs):
         """Walk the actual proof tree. A missing or mismatched record stays visible."""

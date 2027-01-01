@@ -68,6 +68,13 @@ from catalog_paths import (
 )
 from generate import catalog, sync
 from generate import targets as generated_targets
+from proof_evidence import (
+    RESULTS,
+    Evidence,
+    expected_receipt,
+    receipt_context,
+    receipt_mismatches,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "Lean4QIntegrability."
@@ -89,7 +96,6 @@ PROOF_FILES = (
 )
 # A runner of GitHub has four cores; a replay holds two proof exports in memory.
 JOBS = 4
-RESULTS = "catalog/results/"
 # One file per verification target, named after it.
 TARGETS = "verifier/targets/"
 # The former line matchers serve only as a conservative backstop if an
@@ -455,62 +461,6 @@ def orphan_receipts(targets, results, generated=None):
     )
 
 
-def receipt_context(root):
-    """Metadata shared by all verified proofs in this checkout."""
-    return {
-        "status": "verified",
-        "toolchain": (root / "lean-toolchain").read_text().strip(),
-        "manifest_sha256": hashlib.sha256(
-            (root / "lake-manifest.json").read_bytes()
-        ).hexdigest(),
-        "rejected_controls": ["sorryAx", "unreviewedAssumption", "changed_statement"],
-    }
-
-
-# What a receipt does not attest of an index entry. The verifier writes the proof
-# in its own fields, the rationale and the origin of a corollary can change with the
-# proposition and its proof as they are, and `module` says only where the
-# proposition is written: a module can be split without renewing a receipt.
-UNATTESTED = ("scientific_status", "proof", "proof_modules", "derived", "origin", "module")
-CHECKS = ["compareAt", "checkAxioms", "leanchecker --from-export"]
-
-
-def expected_receipt(common, name, entry, choice, stored):
-    """What the receipt of a target must say of the current entry and selected proof.
-
-    The one comparison for this check and for tasks/explain.py: a receipt that one
-    of them accepts counts for the other. Only replay can check the export digests.
-    """
-    expected = {
-        **common,
-        "target": name,
-        # Only generated targets have a statement field in their receipt.
-        "statement": entry.get("statement"),
-        "derived": None,
-        "domain": None,
-        "checks": CHECKS,
-        **choice,
-    }
-    for key, value in entry.items():
-        if key in UNATTESTED:
-            continue
-        # Older binary receipts give the endpoints only as from and to.
-        if key == "criteria" and "from" in entry and key not in stored:
-            continue
-        expected[key] = value
-    return expected
-
-
-def receipt_mismatches(stored, expected):
-    fields = [key for key, value in expected.items() if stored.get(key) != value]
-    # Only the shape of these fields is known before exporting the proof.
-    for key in ("challenge_sha256", "proof_sha256"):
-        digest = stored.get(key)
-        if not isinstance(digest, str) or not re.fullmatch("[a-f0-9]{64}", digest):
-            fields.append(key)
-    return fields
-
-
 def proof_header_imports(text, *, strict=False):
     """Read only the import header, including quoted module components."""
     header = re.compile(r"--[^\n]*|/-|(?:[\w'.]|«[^»\n]*»)+|\S")
@@ -617,50 +567,43 @@ def receipt_command(target):
     ])
 
 
-def receipt_metadata_problems(generated=None):
-    for _, _, message in receipt_issues(generated):
+def receipt_metadata_problems(generated=None, *, root=None):
+    for _, _, message in receipt_issues(generated, root=root):
         yield message
 
 
-def receipt_issues(generated=None):
-    """Check every receipt against the current proof choice without running Lean.
-
-    As in verifier/check.py, a registered proof takes precedence over a composed
-    one. A new premise can change that choice even for an unedited receipt.
-    """
-    results = ROOT / RESULTS
-    targets = proof_targets(ROOT)
+def receipt_issues(generated=None, *, root=None):
+    """Check the same records as the queries. Export digests still need replay."""
+    root = ROOT if root is None else root
     if generated is None:
-        generated = generated_targets()
-    common = receipt_context(ROOT)
-    for name in orphan_receipts(targets, results, generated):
+        generated = generated_targets(root)
+    targets = proof_targets(root)
+    evidence = Evidence(root, index=generated, registrations=targets)
+    for name in orphan_receipts(targets, root / RESULTS, generated):
         yield name, "orphan", f"{RESULTS}{name}.json: no registered or composed proof"
-    for name in proofs(targets, generated):
+    for name, choice in evidence.choices.items():
+        if not choice:
+            continue
+        record = evidence.own(name)
+        if record.status == "matched":
+            continue
         path = f"{RESULTS}{name}.json"
-        try:
-            stored = json.loads((ROOT / path).read_text())
-        except FileNotFoundError:
-            yield name, "missing", f"{path}: missing receipt"
-            continue
-        except (OSError, ValueError) as error:
-            yield name, "unreadable", f"{path}: unreadable receipt ({error})"
-            continue
-        if not isinstance(stored, dict):
-            yield name, "invalid", f"{path}: expected a JSON object"
-            continue
-        registration = targets.get(name, {})
-        entry = generated.get(name, {})
-        choice = selected_proof(registration, entry)
         if via := choice.get("derived"):
             source = f"composed proof from {via['from']} via {via['relation']}"
         else:
             source = f"{TARGETS}{name}.toml"
-        if not choice["proof_module"]:
-            yield name, "registration", f"{source}: missing proof_module"
-            continue
-        fields = receipt_mismatches(stored, expected_receipt(common, name, entry, choice, stored))
-        if fields:
-            yield name, "mismatch", f"{path}: check {', '.join(fields)} ({source})"
+        match record.status:
+            case "missing":
+                message = f"{path}: missing receipt"
+            case "unreadable":
+                message = f"{path}: unreadable receipt ({record.detail})"
+            case "invalid":
+                message = f"{path}: expected a JSON object"
+            case "registration":
+                message = f"{source}: missing {record.fields[0]}"
+            case "mismatch":
+                message = f"{path}: check {', '.join(record.fields)} ({source})"
+        yield name, record.status, message
 
 
 def imported(modules, root=None):

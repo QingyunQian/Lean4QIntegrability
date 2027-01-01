@@ -10,7 +10,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 import review_admission as admission
-from admission_review import runner
+import status
+from admission_review import project, runner
 from model_review.signatures import sign
 from model_review.storage import read, save
 
@@ -65,6 +66,8 @@ class AdmissionTests(unittest.TestCase):
         self.root = self.tmp / "repo"
         self.root.mkdir()
         self.git("init", "-q")
+        self.write("lean-toolchain", "test")
+        self.write("lake-manifest.json", "{}")
         for page in admission.model.CATALOGS:
             self.write(page, (ROOT / page).read_text())
 
@@ -115,7 +118,8 @@ assert 'HUMAN_KEY' not in os.environ and 'REVIEW_KEY' not in os.environ
 assert Path('catalog/{self.item}.md').is_file() and 'catalog/{self.item}.md' in sys.stdin.read()
 assert Path("PROJECT_STATUS.jsonl").is_file()
 assert not any(Path(p).exists() for p in ['.git', 'catalog/reviews', 'catalog/criterion_reviews',
- 'catalog/admissions', 'catalog/models/AGENTS.md', 'catalog/models/link.md', '.codex', 'tasks/private.py'])
+ 'catalog/admissions', 'lean-toolchain', 'lake-manifest.json', 'catalog/results', 'verifier',
+ 'catalog/models/AGENTS.md', 'catalog/models/link.md', '.codex', 'tasks/private.py'])
 spec = json.loads(Path(args[args.index('--output-schema')+1]).read_text())
 answer = {response(self.kind, advice)!r}
 assert set(spec['properties']['assessment']['required']) == set(answer['assessment'])
@@ -400,6 +404,15 @@ print(json.dumps(dict(type='item.completed', item=dict(type='web_search'))))
     def test_status_snapshot_checks_proofs_but_never_shares_raw_receipts(self):
         materials = self.tmp / "public"
         rows = runner.snapshot(ROOT, materials)
+        self.assertEqual(
+            [row for row in rows if row["group"] != "knowledge"],
+            list(project.facts(status.collect("en", root=ROOT))),
+        )
+        for name in ("lean-toolchain", "lake-manifest.json"):
+            self.assertFalse((materials / name).exists())
+        public = (materials / "PROJECT_STATUS.jsonl").read_text()
+        for private in ("manifest_sha256", "proof_sha256", "rejected_controls", "proof_module"):
+            self.assertNotIn(private, public)
         self.assertFalse((materials / "catalog/results").exists())
         self.assertFalse((materials / "verifier").exists())
         self.assertFalse(
@@ -417,6 +430,36 @@ print(json.dumps(dict(type='item.completed', item=dict(type='web_search'))))
         self.assertTrue(any(r.get("kind") == "specialization" for r in rows))
         self.assertTrue(any(r["group"] == "knowledge" for r in rows))
         self.assertTrue(any(r.get("relation") for r in rows))
+
+    def test_incomplete_snapshot_never_borrows_the_working_tree_context(self):
+        for name in ("lean-toolchain", "lake-manifest.json"):
+            with self.subTest(name=name):
+                path = self.root / name
+                original = path.read_bytes()
+                path.unlink()
+                with self.assertRaisesRegex(ValueError, "Incomplete receipt inputs.*" + name):
+                    runner.snapshot(self.root, self.tmp / "public")
+                self.assertFalse((self.tmp / "public/PROJECT_STATUS.jsonl").exists())
+                path.write_bytes(original)
+
+    def test_private_context_and_records_are_taken_from_the_supplied_root(self):
+        runner._copy_inputs(ROOT, self.root)
+        name = "XXZ_periodic_xx_specializes_XXZ_zeroFieldEasyPlane"
+        path = self.root / f"catalog/results/{name}.json"
+        original = json.loads(path.read_text())
+        for edit in ("toolchain", "manifest", "general_condition"):
+            with self.subTest(edit=edit):
+                for context in ("lean-toolchain", "lake-manifest.json"):
+                    (self.root / context).write_bytes((ROOT / context).read_bytes())
+                if edit == "general_condition":
+                    path.write_text(json.dumps(original | {edit: "zeroField"}))
+                else:
+                    self.write("lean-toolchain" if edit == "toolchain" else "lake-manifest.json", "test")
+                materials = self.tmp / edit
+                rows = runner.snapshot(self.root, materials)
+                [row] = [r for r in rows if r.get("target") == name]
+                self.assertEqual(row["stage"], "proved")
+                self.assertNotIn("receipt", row)
 
     def test_only_current_signed_reports_appear_in_one_pr_comment(self):
         import base64

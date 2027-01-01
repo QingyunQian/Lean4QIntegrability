@@ -72,6 +72,8 @@ PHYSICAL = 'system = "PhysicalChainFamily"\n'
 class SizeSetTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(TemporaryDirectory()))
+        (self.root / "lean-toolchain").write_text("test")
+        (self.root / "lake-manifest.json").write_text("{}")
         for folder in ("catalog/models", "catalog/criteria", "tasks/registry"):
             (self.root / folder).mkdir(parents=True)
         (self.root / "catalog/models/demo.toml").write_text(MODEL)
@@ -453,6 +455,8 @@ class ScopeTrialTests(unittest.TestCase):
 
     def setUp(self):
         self.root = Path(self.enterContext(TemporaryDirectory()))
+        (self.root / "lean-toolchain").write_text("test")
+        (self.root / "lake-manifest.json").write_text("{}")
         for folder in ("catalog/models", "catalog/criteria", "catalog/knowledge",
                        "catalog/results", "tasks/registry", TARGETS):
             (self.root / folder).mkdir(parents=True)
@@ -492,8 +496,6 @@ class ScopeTrialTests(unittest.TestCase):
 
     def record(self, *names):
         """Verifier-shaped fixture data, confined to the temporary catalog."""
-        (self.root / "lean-toolchain").write_text("test")
-        (self.root / "lake-manifest.json").write_text("{}")
         index = generate.targets(self.root)
         proofs = generate.proofs(self.root)
         for name in names:
@@ -1230,16 +1232,7 @@ class ScopeTrialTests(unittest.TestCase):
 
     def metadata_problems(self):
         """What tasks/check_core.py finds in the receipts of the temporary catalog."""
-        with (
-            patch.object(check_core, "ROOT", self.root),
-            patch.object(
-                check_core, "proof_targets", return_value=generate.proofs(self.root)
-            ),
-            patch.object(
-                check_core, "generated_targets", return_value=generate.targets(self.root)
-            ),
-        ):
-            return list(check_core.receipt_metadata_problems())
+        return list(check_core.receipt_metadata_problems(root=self.root))
 
     def test_a_receipt_holds_the_scope_of_its_own_boundary_alone(self):
         target, table = "AB_periodic", self.root / "catalog/knowledge/AB.toml"
@@ -1439,6 +1432,8 @@ class ScopeTrialTests(unittest.TestCase):
 class RegistrationTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(TemporaryDirectory()))
+        (self.root / "lean-toolchain").write_text("test")
+        (self.root / "lake-manifest.json").write_text("{}")
         for folder in ("catalog/models", "catalog/criteria", "tasks/registry", TARGETS):
             (self.root / folder).mkdir(parents=True)
         (self.root / "catalog/models/demo.toml").write_text(MODEL)

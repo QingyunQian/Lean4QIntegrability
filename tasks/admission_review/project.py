@@ -47,12 +47,7 @@ def inventory(materials):
     Only the trusted status module runs. Its input is a temporary copy with no
     symlinks. Only the public facts are shared with the model.
     """
-    previous = status.ROOT
-    try:
-        status.ROOT = materials
-        rows = list(facts(status.collect("en")))
-    finally:
-        status.ROOT = previous
+    rows = list(facts(status.collect("en", root=materials)))
     interface = materials / "Lean4QIntegrability/Knowledge/interface.json"
     if interface.is_file():
         for module, entries in json.loads(interface.read_text()).items():
