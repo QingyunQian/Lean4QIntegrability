@@ -10,7 +10,7 @@
 
 用 `python3 tasks/explain.py TARGET --json` 查看目标。`module` 和 `statement` 给出要导入的模块和要证明的声明。`current_proof` 显示当前选用的证明，`null` 表示尚无证明。请为目标及所选证明实际用到的前提[核对证据](../../docs/local_setup.zh.md#按目标核对证据)。
 
-要认领证明，选 `stated` 的目标。`waiting` 表示要先查缺少的定义。`proved` 表示已有证明。检查 `evidence.record`，沿 `evidence.upstream_gaps` 逐条追溯，找到缺少记录的目标并补齐记录，再检查 `users` 中受影响的目标。缺少记录表示验收尚未完成，无法据此判断命题真假。
+要认领证明，选 `stated` 的目标。`waiting` 表示要先查缺少的定义。`proved` 表示已有证明。在 `evidence` 对象中查看目标的 `record`，沿 `upstream_gaps` 列出的路径逐条追溯。找到缺少记录的目标并补齐记录，再检查 `users` 中受影响的目标。缺少记录表示验收尚未完成，无法据此判断命题真假。
 
 ## 要证明什么
 

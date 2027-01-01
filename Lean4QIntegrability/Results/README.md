@@ -10,7 +10,7 @@ In the task issue, state the target name, Git commit and the entire theorem or l
 
 Inspect the target with `python3 tasks/explain.py TARGET --json`. The fields `module` and `statement` give the module to import and the declaration to prove. The field `current_proof` shows the selected proof or `null` if none is available. [Check the evidence](../../docs/local_setup.md#inspect-a-target) for the target and its actual premises.
 
-Claim a `stated` target for proof. For `waiting`, identify missing definitions first. For `proved`, the proof already exists. Check `evidence.record` and trace each `evidence.upstream_gaps` path. Repair a missing record where it arises, then review the affected targets under `users`. A missing record leaves verification incomplete and says nothing about the truth of the proposition.
+Claim a `stated` target for proof. For `waiting`, identify missing definitions first. For `proved`, the proof already exists. In the `evidence` object, check `record` for the target and trace each path listed in `upstream_gaps`. Repair a missing record where it arises, then review the affected targets under `users`. A missing record leaves verification incomplete and says nothing about the truth of the proposition.
 
 ## What to prove
 
