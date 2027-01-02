@@ -61,6 +61,7 @@ from catalog_paths import (
     ROOT_MODULE,
     english_path,
     generated_modules,
+    lean_file,
     mappings,
     proof_targets,
     selected_proof,
@@ -339,6 +340,18 @@ def reaches_every_proof(path):
     return path.startswith("verifier/") and registered_target(path) is None
 
 
+def extract_revision(root, revision, folder):
+    """Read a Git tree without checking it out over the current files."""
+    tree = subprocess.run(
+        ["git", "archive", "--format=tar", revision],
+        cwd=root,
+        capture_output=True,
+        check=True,
+    ).stdout
+    with tarfile.open(fileobj=io.BytesIO(tree)) as archive:
+        archive.extractall(folder, filter="data")
+
+
 def index_at(revision):
     """The generated index at a Git revision, listed by the generator of that revision.
 
@@ -347,14 +360,7 @@ def index_at(revision):
     """
     try:
         with tempfile.TemporaryDirectory(prefix="core-base-") as folder:
-            tree = subprocess.run(
-                ["git", "archive", "--format=tar", revision],
-                cwd=ROOT,
-                capture_output=True,
-                check=True,
-            ).stdout
-            with tarfile.open(fileobj=io.BytesIO(tree)) as archive:
-                archive.extractall(folder, filter="data")
+            extract_revision(ROOT, revision, folder)
             listed = subprocess.run(
                 [sys.executable, "tasks/generate.py", "--list"],
                 cwd=folder,
@@ -526,6 +532,21 @@ def local_imports(text):
             yield name
 
 
+def statement_uses(text):
+    """Read qualified references, skipping strings, line comments and nested notes."""
+    token = re.compile(r'''--[^\n]*|/-|"(?:\\.|[^"\\])*"|«[^»]*»|\bTasks\.[\w'.]+''')
+    comment = re.compile(r"/-|-/")
+    start = depth = 0
+    while match := (comment if depth else token).search(text, start):
+        start = match.end()
+        if match[0] == "/-":
+            depth += 1
+        elif match[0] == "-/":
+            depth -= 1
+        elif match[0].startswith("Tasks."):
+            yield match[0]
+
+
 def proof_import_problems(root, generated):
     """Keep target-split aggregate imports out of proof modules.
 
@@ -542,15 +563,23 @@ def proof_import_problems(root, generated):
             leaves[parent][entry["statement"]] = module
     if not leaves:
         return
+
+    def local(module):
+        return module == ROOT_MODULE or module.startswith(PREFIX)
+
+    roots = {
+        target: [m for m in modules if local(m)]
+        for target, modules in proofs(proof_targets(root), generated).items()
+    }
+    registered = {module for modules in roots.values() for module in modules}
     for path in sorted((root / PROOFS).rglob("*.lean")):
         text = path.read_text()
-        for parent in sorted(set(proof_header_imports(text)) & leaves.keys()):
+        direct = set(proof_header_imports(text))
+        for parent in sorted(direct & leaves.keys()):
             choices = leaves[parent]
             # Qualified references narrow the suggestions. A local namespace can
             # hide the prefix, so never rely on this heuristic to detect imports.
-            source = re.sub(r"--[^\n]*|(?s:/-.*?-/)", "", text)
-            names = set(re.findall(r"\bTasks\.[\w'.]+", source))
-            used = sorted(names & choices.keys())
+            used = sorted(set(statement_uses(text)) & choices.keys())
             hint = "\n".join(
                 f"  {name}  →  import {choices[name]}" for name in used or sorted(choices)
             )
@@ -558,6 +587,28 @@ def proof_import_problems(root, generated):
                 f"{path.relative_to(root)} imports the aggregate {parent}. "
                 f"Import only the statement modules this proof uses.\n{hint}"
             )
+        # Include helpers with no registered callers. Their direct imports
+        # were checked above, even when the generated files are still absent.
+        module = ".".join(path.relative_to(root).with_suffix("").parts)
+        if module not in registered:
+            roots[module] = [
+                name for name in direct - leaves.keys()
+                if local(name) and re.fullmatch(r"[\w'.]+", name) and lean_file(root, name).is_file()
+            ]
+
+    # Follow the same graph as receipt selection, including composed proofs.
+    # In a healthy tree one traversal suffices for the entire checkout.
+    try:
+        if not imported({m for group in roots.values() for m in group}, root) & leaves.keys():
+            return
+    except (OSError, ValueError):
+        pass  # Diagnose each affected target below.
+    for name, modules in roots.items():
+        try:
+            for parent in sorted(imported(modules, root) & leaves.keys()):
+                yield f"{name} depends on the aggregate {parent} via {', '.join(modules)}"
+        except (OSError, ValueError) as error:
+            yield f"{name}: cannot check proof imports: {error}"
 
 
 def receipt_command(target):

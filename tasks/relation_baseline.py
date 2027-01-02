@@ -9,12 +9,18 @@ without this script, copy just this file into its tasks/ directory first.
     python3 tasks/relation_baseline.py --compare /tmp/before.json
     python3 tasks/relation_baseline.py --reconcile /tmp/before.json --replay /tmp/full.json
     python3 tasks/relation_baseline.py --reconcile /tmp/before.json --layout-migration RegularTwoParameterRMatrix
+    python3 tasks/relation_baseline.py --reconcile /tmp/before.json --layout-change Model.Criterion=criterion,target
 
 Comparison exits 1 on differences, 0 on equality. This read-only inventory
 does not check the files on disk against the generator or replay receipts.
 Reconcile lists each target and flags losses or changed claims. Without a
 replay report this is only an inventory. Supply the report of a full run
 of check_core.py --receipts at this clean HEAD to check every outcome.
+
+Repeat --layout-change for independent splits on a clean test merge.
+It also checks the exact file changes from the first parent. Use that
+parent's snapshot. The caller must confirm the merge and its parents
+against the pull request.
 
 Use --inventory in a current checkout for a separate report including
 unstated registrations, selected steps, module sources and documentation.
@@ -26,14 +32,30 @@ check generated files. Source and term hashes are not verifier exports.
 import argparse
 import hashlib
 import json
+import re
 import subprocess
+import tarfile
+import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
 import check_core
 import generate
-from catalog_paths import imports
+from catalog_paths import PROOFS, imports
 from expected_results import default_target
+
+
+def read_json(path):
+    """Reject ambiguous snapshots, receipts and replay outcomes at any depth."""
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"{path}: duplicate JSON key {key!r}")
+            result[key] = value
+        return result
+
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
 
 
 def declarations(source):
@@ -99,7 +121,7 @@ def receipts(root):
     """Key by filename, keeping the target and both export digests for comparison."""
     result = {}
     for path in (root / check_core.RESULTS).glob("*.json"):
-        row = json.loads(path.read_text(encoding="utf-8"))
+        row = read_json(path)
         if not isinstance(row, dict):
             raise TypeError(f"{path}: expected a JSON object")
         row.pop("seconds", None)
@@ -322,11 +344,7 @@ def replay_problems(report, proved, commit, tree):
 
 
 def migration_snapshots(root, criterion):
-    """Predict both sides of a module split from the same unsplit inventory.
-
-    Keep all dependencies except the optional imports introduced by siblings.
-    A proof only replaces its first import, the generated statement module.
-    """
+    """Reconstruct a historical split of the entire criterion."""
     layout = generate.statement_layout(root)
     split = {
         pair: mode for pair, mode in layout.items()
@@ -336,6 +354,13 @@ def migration_snapshots(root, criterion):
         raise ValueError(f"{criterion} has no configured split")
     original = {pair: mode for pair, mode in layout.items() if pair not in split}
     unsplit = snapshot(root, layout=original)
+    return unsplit, predict_split(unsplit, split)
+
+
+def predict_split(unsplit, split):
+    """Drop only optional imports introduced by siblings. A proof replaces
+    just its first import, the module stating its own proposition.
+    """
     targets = unsplit["targets"].copy()
     proofs = unsplit["proofs"].copy()
     groups = defaultdict(list)
@@ -358,7 +383,122 @@ def migration_snapshots(root, criterion):
             row = targets[name]
             imports = (set(row["imports"]) - optional) | needed
             targets[name] = row | {"module": module, "imports": sorted(imports)}
-    return unsplit, unsplit | {"targets": targets, "proofs": proofs}
+    return unsplit | {"targets": targets, "proofs": proofs}
+
+
+def layout_changes(changes, original, current):
+    """Compare explicit keys too, even when spelling out a default has no effect."""
+    split = {}
+    for change in changes:
+        key, _, modes = change.partition("=")
+        pair = tuple(key.split("."))
+        if modes != "criterion,target" or len(pair) != 2 or not all(pair):
+            raise ValueError(f"{change}: expected MODEL.CRITERION=criterion,target")
+        if pair in split:
+            raise ValueError(f"duplicate layout change for {key}")
+        if original.get(pair, "criterion") != "criterion":
+            raise ValueError(f"{key}: first parent must use criterion layout")
+        split[pair] = "target"
+    expected = original | split
+    for pair in sorted(expected.keys() | current.keys()):
+        if expected.get(pair) != current.get(pair):
+            raise ValueError(
+                f"{generate.LAYOUT}: {'.'.join(pair)} expected {expected.get(pair)!r}, "
+                f"got {current.get(pair)!r}"
+            )
+    return split
+
+
+def narrowed_proof(path, leaves):
+    """Change one ordinary import line per aggregate. Fail on ambiguous usage."""
+    source = path.read_bytes().decode("utf-8")
+    parents = set(check_core.proof_header_imports(source)) & leaves.keys()
+    if not parents:
+        return None
+    used = set(check_core.statement_uses(source))
+    for parent in sorted(parents):
+        prefix = parent.removeprefix(check_core.PREFIX) + "."
+        names = {name for name in used if name.startswith(prefix)}
+        if not names or names - leaves[parent].keys():
+            raise ValueError(f"{path}: cannot determine necessary imports for {parent}")
+        modules = sorted(leaves[parent][name] for name in names)
+        line = re.compile(
+            r"^([ \t]*(?:(?:public|private|meta)[ \t]+)*import[ \t]+(?:all[ \t]+)?)"
+            + re.escape(parent) + r"([ \t]*\r?\n)", re.MULTILINE
+        )
+        source, count = line.subn(
+            lambda m: "".join(m[1] + module + m[2] for module in modules), source
+        )
+        if count != 1:
+            raise ValueError(f"{path}: expected one plain import of {parent}")
+    return source.encode("utf-8")
+
+
+def check_layout_files(old, root, current, leaves, base, commit):
+    """Predict changed files from the first parent, including unchanged proof bytes."""
+    before = generate.render(old)[0]
+    after = generate.render(old, layout=current)[0]
+    expected = {Path(generate.LAYOUT)}
+    for path, body in before.items():
+        if path.read_bytes() != body.encode():
+            raise ValueError(f"stale generated file in first parent: {path.relative_to(old)}")
+    for path, body in after.items():
+        relative = path.relative_to(old)
+        if (root / relative).read_bytes() != body.encode():
+            raise ValueError(f"unexpected generated content: {relative}")
+        if before.get(path) != body:
+            expected.add(relative)
+    for path in (old / PROOFS).rglob("*.lean"):
+        if (body := narrowed_proof(path, leaves)) is not None:
+            relative = path.relative_to(old)
+            if (root / relative).read_bytes() != body:
+                raise ValueError(f"{relative}: expected only the necessary leaf imports")
+            expected.add(relative)
+
+    # Git's NUL-delimited raw format includes modes and unquoted filenames.
+    raw = subprocess.check_output(
+        ["git", "diff-tree", "-r", "-z", "--no-renames", base, commit], cwd=root
+    ).split(b"\0")
+    actual = set()
+    for entry, name in zip(raw[:-1:2], raw[1::2], strict=True):
+        path = Path(name.decode())
+        old_mode, new_mode = entry.split()[:2]
+        if old_mode not in (b":000000", b":100644") or new_mode != b"100644":
+            raise ValueError(f"{path}: unexpected deletion or file mode")
+        actual.add(path)
+    if expected != actual:
+        raise ValueError("layout file list differs: " + ", ".join(map(str, sorted(expected ^ actual))))
+
+
+def merge_snapshots(root, commit, changes):
+    """Check only the named pairs, using the real first parent for all other inputs."""
+    parents = subprocess.check_output(
+        ["git", "show", "-s", "--format=%P", commit], cwd=root, text=True
+    ).split()
+    if len(parents) != 2:
+        raise ValueError("--layout-change requires a two-parent test merge")
+    base = parents[0]
+    with tempfile.TemporaryDirectory() as folder:
+        old = Path(folder)
+        check_core.extract_revision(root, base, old)
+        current = generate.statement_layout(root)
+        split = layout_changes(changes, generate.statement_layout(old), current)
+        before = snapshot(old)
+        expected = predict_split(before, split)
+        leaves = defaultdict(dict)
+        moved = set()
+        for name, row in before["targets"].items():
+            module = expected["targets"][name]["module"]
+            if module != row["module"]:
+                moved.add((row["model"], row["criterion"]))
+                leaves[row["module"]][row["statement"]] = module
+        for pair in split.keys() - moved:
+            raise ValueError(f"{'.'.join(pair)}: no targets to move")
+        check_layout_files(old, root, current, leaves, base, commit)
+    problems = list(check_core.proof_import_problems(root, generate.targets(root)))
+    if problems:
+        raise ValueError("\n".join(problems))
+    return base, (before, expected)
 
 
 def field_changes(before, after):
@@ -478,13 +618,20 @@ def main():
     parser.add_argument(
         "--replay", type=Path, metavar="FILE", help="with --reconcile, require a complete replay report"
     )
-    parser.add_argument(
+    migration = parser.add_mutually_exclusive_group()
+    migration.add_argument(
         "--layout-migration", metavar="CRITERION",
         help="with --reconcile, check a split from shared modules of this criterion",
+    )
+    migration.add_argument(
+        "--layout-change", metavar="MODEL.CRITERION=criterion,target", action="append",
+        help="with --reconcile, check this pair on a test merge (repeat for each pair)",
     )
     args = parser.parse_args()
     if args.layout_migration and not args.reconcile:
         parser.error("--layout-migration requires --reconcile")
+    if args.layout_change and not args.reconcile:
+        parser.error("--layout-change requires --reconcile")
     if args.replay and not args.reconcile:
         parser.error("--replay requires --reconcile")
     try:
@@ -493,27 +640,31 @@ def main():
         else:
             data = snapshot(generate.ROOT)
         if args.compare:
-            data = compare(json.loads(args.compare.read_text(encoding="utf-8")), data)
+            data = compare(read_json(args.compare), data)
         elif args.reconcile:
-            before = json.loads(args.reconcile.read_text(encoding="utf-8"))
+            before = read_json(args.reconcile)
             layout = (
                 migration_snapshots(generate.ROOT, args.layout_migration)
                 if args.layout_migration else None
             )
             report = commit = tree = None
             if args.replay:
-                report = json.loads(args.replay.read_text(encoding="utf-8"))
+                report = read_json(args.replay)
                 if not isinstance(report, dict):
                     raise ValueError("expected a JSON replay report")
-                if subprocess.check_output(["git", "status", "--porcelain"], cwd=generate.ROOT):
-                    raise ValueError("replay reconciliation requires a clean checkout")
-                commit, tree = subprocess.check_output(
-                    ["git", "rev-parse", "HEAD", "HEAD^{tree}"], cwd=generate.ROOT, text=True
-                ).splitlines()
+            if args.replay or args.layout_change:
+                checkout = check_core.receipt_checkout(generate.ROOT)
+                if checkout["dirty"]:
+                    raise ValueError("reconciliation requires a clean checkout")
+                commit, tree = checkout["commit"], checkout["tree"]
+            if args.layout_change:
+                base, layout = merge_snapshots(generate.ROOT, commit, args.layout_change)
             data = reconcile(before, data, report, commit=commit, tree=tree, layout=layout)
+            if args.layout_change:
+                data["base"] = base
         elif args.summary:
             data = data["summary"]
-    except (OSError, TypeError, ValueError, KeyError, subprocess.CalledProcessError) as error:
+    except (OSError, TypeError, ValueError, KeyError, subprocess.CalledProcessError, tarfile.TarError) as error:
         parser.error(str(error))
     print(json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False))
     if args.inventory:
