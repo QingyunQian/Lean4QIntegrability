@@ -488,6 +488,30 @@ class ReconciliationTests(unittest.TestCase):
                 self.assertEqual(report["status"], "failed")
                 self.assertTrue(report["problems"]["replay"])
 
+    def test_duplicate_result_or_matched_key_cannot_hide_a_failure(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        before, replay = root / "before.json", root / "report.json"
+        before.write_text(json.dumps(self.before))
+        args = ["relation_baseline.py", "--reconcile", str(before), "--replay", str(replay)]
+        checkout = {"commit": "head", "tree": "tree", "dirty": False}
+        for key, duplicate in (
+            ('"T":', '"T": {"matched": false}, '),
+            ('"matched":', '"matched": false, '),
+        ):
+            replay.write_text(json.dumps(self.replay).replace(key, duplicate + key))
+            errors = io.StringIO()
+            with (
+                self.subTest(key=key),
+                mock.patch("sys.argv", args),
+                mock.patch.object(relation_baseline, "snapshot", return_value=self.before),
+                mock.patch.object(check_core, "receipt_checkout", return_value=checkout),
+                contextlib.redirect_stderr(errors),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                with self.assertRaises(SystemExit):
+                    relation_baseline.main()
+                self.assertIn("duplicate JSON key", errors.getvalue())
+
 
 class ReceiptMetadataTests(unittest.TestCase):
     def setUp(self):
@@ -758,6 +782,37 @@ class ProofImportTests(unittest.TestCase):
         )
         self.assertEqual(list(check_core.proof_import_problems(self.root, self.index)), [])
 
+    def test_a_compatibility_export_is_legal_until_a_proof_reaches_it(self):
+        modules = self.root / "Lean4QIntegrability/Tasks/Demo"
+        (modules / "C/Periodic").mkdir(parents=True)
+        (modules / "C/Periodic/Blue.lean").write_text("module\n")
+        (modules / "C.lean").write_text(f"public import {self.parent}.Periodic.Blue\n")
+        (modules / "Export.lean").write_text(f"public import {self.parent}\n")
+        (modules / "Helper.lean").write_text(f"import {P}Tasks.Demo.Export\n")
+        self.path.write_text(f"import {self.parent}.Periodic.Blue\n")
+        targets = self.root / check_core.TARGETS
+        targets.mkdir(parents=True)
+        (targets / "blue.toml").write_text(f'proof = "p"\nproof_module = "{P}Results.Demo"\n')
+        self.assertEqual(list(check_core.proof_import_problems(self.root, self.index)), [])
+        self.path.write_text(f"import {P}Tasks.Demo.Helper\n")
+        problems = "\n".join(check_core.proof_import_problems(self.root, self.index))
+        self.assertIn("blue", problems)
+        self.assertIn(self.parent, problems)
+        self.assertIn("Results.Demo", problems)
+
+    def test_an_unregistered_helper_can_reach_an_aggregate_through_the_root(self):
+        aggregate = self.root / "Lean4QIntegrability/Tasks/Demo/C.lean"
+        aggregate.parent.mkdir(parents=True)
+        aggregate.write_text("module\n")
+        root = self.root / "Lean4QIntegrability.lean"
+        self.path.write_text("import Mathlib\nimport Lean4QIntegrability\n")
+        root.write_text("import Mathlib\n")
+        self.assertEqual(list(check_core.proof_import_problems(self.root, self.index)), [])
+        root.write_text(f"public import {self.parent}\n")
+        problems = "\n".join(check_core.proof_import_problems(self.root, self.index))
+        self.assertIn("Results.Demo", problems)
+        self.assertIn(self.parent, problems)
+
     def test_comments_and_quoted_identifiers_do_not_hide_aggregate_imports(self):
         for banner, module in (
             ("/- banner --/\nmodule\n", self.parent),
@@ -935,6 +990,24 @@ class ReachedReceiptTests(unittest.TestCase):
         self.assertEqual(self.reached([lean("Core/Unused")]), set())
         self.assertEqual(self.reached([lean("Results/New")]), set())
 
+    def test_adding_a_sibling_spares_only_independent_proofs(self):
+        tasks = self.root / "Lean4QIntegrability/Tasks"
+        (tasks / "C.lean").write_text("module\n")
+        (tasks / "All.lean").write_text("".join(f"public import {P}Tasks.{n}\n" for n in "ABC"))
+        (tasks / "AB.lean").write_text("module\n")
+        proved = PROVED | {
+            "C": [P + "Tasks.C"],
+            "AB": [P + "Tasks.AB", P + "Results.A", P + "Results.B"],
+        }
+
+        def reached(*files, changed=()):
+            paths = [f"Lean4QIntegrability/{file}.lean" for file in files]
+            return reached_receipts(paths, proved, changed, self.root)
+
+        self.assertEqual(reached("Tasks/C", "Tasks/All", changed={"C"}), {"C"})
+        self.assertEqual(reached("Core/Chain"), {"A", "B", "AB"})
+        self.assertEqual(reached("Results/Lemma'"), {"B", "AB"})
+
     def test_inventory_reports_source_edits_separately_from_a_fixed_claim(self):
         # Source changes conservatively trigger replay, even when it is just
         # whitespace. Only the verifier can compare the resulting exports.
@@ -1106,6 +1179,28 @@ class ReplayTests(unittest.TestCase):
         stale, _ = check_core.check_receipts(None, jobs=1)
         self.assertEqual(stale[1], ("A", ["verification failed: no goals"]))
         self.assertIn("A: verification failed\n", self.printed.getvalue())
+
+    def test_a_stale_dependent_fails_incremental_and_full_replay(self):
+        for name, text in FILES.items():
+            path = self.root / "Lean4QIntegrability" / f"{name}.lean"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+        index = check_core.generated_targets()
+        for name in ("C", "Unreceipted"):
+            for folder in ("Results", "Tasks"):
+                (self.root / "Lean4QIntegrability" / folder / f"{name}.lean").touch()
+        (self.root / "catalog/results/Unreceipted.json").write_text("{}")
+        replay = self.replays({name: ["proof_sha256"] if name == "B" else [] for name in index})
+        with (
+            mock.patch.object(check_core, "changed_paths",
+                              return_value=["Lean4QIntegrability/Results/Lemma'.lean"]),
+            mock.patch.object(check_core, "index_at", return_value=index),
+        ):
+            for base, expected in (("main", {"B"}), (None, set(index))):
+                replay.reset_mock()
+                stale, _ = check_core.check_receipts(base, jobs=1)
+                self.assertEqual(stale, [("B", ["proof_sha256"])])
+                self.assertEqual({call.args[0] for call in replay.call_args_list}, expected)
 
     def test_only_the_reached_receipts_are_built_and_replayed(self):
         replay = self.replays({"B": []})

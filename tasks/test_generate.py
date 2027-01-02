@@ -3,8 +3,10 @@
 import io
 import json
 import shutil
+import subprocess
 import sys
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 from dataclasses import replace
 from itertools import permutations
@@ -695,8 +697,12 @@ class ScopeTrialTests(unittest.TestCase):
             ("targets", "imports", ["Lib.Other"]),
             ("targets", "imports", []),
             ("targets", "proposition", "Claim M C P"),
+            ("targets", "boundary", "openFree"),
+            ("targets", "proposition", "∀ n, Claim M C P"),
+            ("proofs", "source", "composed"),
             ("proofs", "proof", "Other.proof"),
             ("proofs", "imports", [after["targets"][key]["module"], "Lib.Other"]),
+            ("receipts", "challenge_sha256", "c" * 64),
             ("receipts", "proof_sha256", "c" * 64),
         ):
             with self.subTest(section=section, field=field, value=value):
@@ -704,15 +710,161 @@ class ScopeTrialTests(unittest.TestCase):
                 altered[section][key][field] = value
                 report = relation_baseline.reconcile(before, altered, layout=layout)
                 self.assertEqual(report["status"], "failed")
-                self.assertIn(section, report["problems"]["after_layout"])
+                self.assertIn(section, report["problems"].get("after_layout", {}))
                 self.assertIn(field, report["field_changes"][key][section])
         changed = deepcopy(after)
         changed["paths"][key] = [{"source": "Other"}]
         report = relation_baseline.reconcile(before, changed, layout=layout)
-        self.assertIn("paths", report["problems"]["after_layout"])
+        self.assertIn("paths", report["problems"].get("after_layout", {}))
         before["targets"][key]["imports"].append("Lib.Unexpected")
         report = relation_baseline.reconcile(before, after, layout=layout)
-        self.assertIn("targets", report["problems"]["before_layout"])
+        self.assertIn("targets", report["problems"].get("before_layout", {}))
+
+    def git(self, *args):
+        return subprocess.check_output(
+            ["git", "-c", "user.name=Test", "-c", "user.email=test@example.org", *args],
+            cwd=self.root, text=True,
+        ).strip()
+
+    def merge(self):
+        self.git("add", "-f", ".")
+        tree = self.git("write-tree")
+        head = self.git("commit-tree", tree, "-p", self.base, "-m", "layout")
+        merge = self.git("commit-tree", tree, "-p", self.base, "-p", head, "-m", "test merge")
+        self.git("update-ref", "HEAD", merge)
+        return head
+
+    def split_two_pairs(self):
+        self.enterContext(patch.object(generate, "ROOT", self.root))
+        self.git("init", "-q")
+        self.layout = self.root / generate.LAYOUT
+        self.layout.write_text('Other.A = "boundary"\nOther.B = "target"\nDemo.A = "criterion"\n')
+        (self.root / "catalog/models/other.toml").write_text(MODEL.replace("Demo", "Other"))
+        self.register(
+            self.result("A"), self.result("A", "not_applicable", "staggered"), self.result("B"),
+            self.result("A").replace("Demo", "Other"), self.result("B").replace("Demo", "Other"),
+        )
+        key = "Demo_A_periodic_generic"
+        (self.root / TARGETS / f"{key}.toml").write_text(
+            'proof = "Demo.p"\nproof_module = "Lean4QIntegrability.Results.Example"\n'
+        )
+        self.record(key)
+        generate.sync()
+        for path in generate.render(self.root)[0]:
+            for module in check_core.local_imports(path.read_text()):
+                dep = generate.module_file(self.root, module)
+                dep.parent.mkdir(parents=True, exist_ok=True)
+                dep.touch()
+        self.proof = self.root / "Lean4QIntegrability/Results/Example.lean"
+        self.proof.parent.mkdir()
+        self.parent = "Lean4QIntegrability.Tasks.Demo.A"
+        self.proof.write_text(
+            f"module\npublic import {self.parent}\n"
+            "/- /- inner -/ Tasks.Demo.A.periodic.staggered -/\n"
+            'def note := "Tasks.Demo.A.periodic.staggered"\n'
+            "theorem p : Tasks.Demo.A.periodic.generic := by trivial\n"
+        )
+        self.git("add", "-f", ".")
+        self.base = self.git("commit-tree", self.git("write-tree"), "-m", "before")
+        self.snapshot = Path(self.enterContext(TemporaryDirectory())) / "before.json"
+        self.snapshot.write_text(json.dumps(relation_baseline.snapshot(self.root)))
+        self.layout.write_text(
+            'Other.A = "boundary"\nOther.B = "target"\nDemo.A = "target"\nDemo.B = "target"\n'
+        )
+        generate.sync()
+        self.proof.write_text(self.proof.read_text().replace(self.parent, self.parent + ".Periodic.Generic"))
+        self.args = [
+            "--layout-change", "Demo.A=criterion,target", "--layout-change", "Demo.B=criterion,target",
+        ]
+        return self.merge()
+
+    def reconcile_cli(self, *args, error=None, code=0):
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with (
+            patch.object(sys, "argv", ["relation_baseline.py", "--reconcile", str(self.snapshot), *args]),
+            redirect_stdout(stdout), redirect_stderr(stderr),
+        ):
+            if error:
+                with self.assertRaises(SystemExit):
+                    relation_baseline.main()
+                self.assertIn(error, stderr.getvalue())
+                return
+            self.assertEqual(relation_baseline.main(), code, stderr.getvalue())
+        return json.loads(stdout.getvalue())
+
+    def test_a_pair_split_is_bound_to_its_first_parent_and_each_named_pair(self):
+        head = self.split_two_pairs()
+        report = self.reconcile_cli(*self.args)
+        self.assertEqual(report["status"], "inventory")
+        self.assertEqual(report["problems"], {})
+        self.assertEqual(report["modules_moved"], [
+            "Demo_A_periodic_generic", "Demo_A_periodic_staggered", "Demo_B_periodic_generic",
+        ])
+        self.assertEqual(report["base"], self.base)
+        self.assertEqual(report["commit"], self.git("rev-parse", "HEAD"))
+        self.git("update-ref", "HEAD", head)
+        self.reconcile_cli(*self.args, error="two-parent")
+        self.merge()
+        for extra, error in (
+            (["--layout-migration", "A"], "not allowed"),
+            (self.args[:2], "duplicate"),
+            (["--layout-change", "Demo.A=target,criterion"], "criterion,target"),
+            (["--layout-change", "Demo.Z=criterion,target"], "Demo.Z"),
+            (["--layout-change", "Other.A=criterion,target"], "Other.A: first parent"),
+            (["--layout-change", "Other.B=criterion,target"], "Other.B: first parent"),
+        ):
+            with self.subTest(extra=extra):
+                self.reconcile_cli(*self.args, *extra, error=error)
+        self.reconcile_cli(*self.args[:2], error="Demo.B")
+        self.layout.write_text(self.layout.read_text() + 'Demo.C = "target"\n')
+        self.reconcile_cli(*self.args, error="clean")
+        self.merge()
+        self.reconcile_cli(*self.args, "--layout-change", "Demo.C=criterion,target", error="no targets")
+
+    def test_a_pair_split_checks_the_saved_snapshot_and_replay_independently(self):
+        self.split_two_pairs()
+        key = "Demo_A_periodic_generic"
+        replay = self.snapshot.with_name("replay.json")
+        replay.write_text(json.dumps({
+            **check_core.receipt_checkout(self.root), "mode": "replay", "status": "passed",
+            "base": None, "proved": 1, "selected": [key], "deferred": [], "failed": [],
+            "missing": [], "not_run": [], "orphans": [], "results": {key: {"matched": True}},
+        }))
+        args = [*self.args, "--replay", str(replay)]
+        self.assertEqual(self.reconcile_cli(*args)["status"], "reconciled")
+        before = json.loads(self.snapshot.read_text())
+        before["proofs"][key]["source"] = "composed"
+        self.snapshot.write_text(json.dumps(before))
+        report = self.reconcile_cli(*args, code=1)
+        self.assertIn(key, report["problems"]["before_layout"]["proofs"]["changed"])
+        self.assertIn("source", report["field_changes"][key]["proofs"])
+
+    def test_a_layout_change_rejects_edits_invisible_to_the_snapshot(self):
+        self.split_two_pairs()
+        leaf = generate.module_file(self.root, self.parent + ".Periodic.Generic")
+        extra = f"import {self.parent}.Periodic.Staggered\n".encode()
+        proof = self.proof.read_bytes()
+        for path, body, error in (
+            (self.layout, self.layout.read_bytes() + b'Other.C = "criterion"\n', "Other.C"),
+            (self.layout, self.layout.read_bytes() + b'Demo.C = "target"\n', "Demo.C"),
+            (self.proof, proof.replace(b"module\n", b"module\n" + extra), self.proof.name),
+            (self.proof, proof.replace(b".Periodic.Generic", b""), self.proof.name),
+            (self.proof, proof.replace(b"\n", b"\r\n"), self.proof.name),
+            (self.proof, proof + b"\n", self.proof.name),
+            (leaf, leaf.read_bytes() + b"\n", leaf.name),
+            (self.root / "lean-toolchain", b"test\n", "lean-toolchain"),
+        ):
+            with self.subTest(path=path, body=body):
+                original = path.read_bytes()
+                path.write_bytes(body)
+                self.merge()
+                self.reconcile_cli(*self.args, error=error)
+                path.write_bytes(original)
+        self.merge()
+        self.assertEqual(self.reconcile_cli(*self.args)["problems"], {})
+        self.proof.chmod(0o755)
+        self.merge()
+        self.reconcile_cli(*self.args, error="file mode")
 
     def cover(self, criteria="ABC", *, name="triple", region="generic", boundary="periodic"):
         (self.root / f"tasks/registry/relations/{name}.toml").write_text(
