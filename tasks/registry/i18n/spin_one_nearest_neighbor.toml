@@ -178,6 +178,10 @@ zh = "9d1cb8df4ec196181ceb2a332f964c321857bec1cc609b79ab8c9776dd8946da"
 en = "2edd121bf16bbf450f01698f2a22a90503b8ffdc8c54bf8fb3ce30aa37ab8688"
 zh = "084eaebd30ca2243ae56717cf2b0f63034ef52579b133c5ca827119393eba584"
 
+["SpinOneNearestNeighbor/periodic/chiralPotts/ParametrizedReshetikhinCondition/summary"]
+en = "5809f8c3dc9fe99856783b8d7767a7dd7fd7c677cf543f25d0ea00bc62bf7c97"
+zh = "603be459b8518989a424a56e2ea3d39d97d346732ea55934d9b5a4b229fc224a"
+
 ["SpinOneNearestNeighbor/periodic/chiralPotts/GeneralizedReshetikhinCondition/summary"]
 en = "6e6a390b708d23b9e113511bc3c3e6e499fda754cb3e6fa274fbdc45e00443fb"
 zh = "d8b8fc2e5ace0512f3324008717ad9576b2f0b6f5f8c0445bea04fe2a44a2c84"
