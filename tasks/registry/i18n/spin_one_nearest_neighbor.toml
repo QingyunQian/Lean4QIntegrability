@@ -401,3 +401,7 @@ zh = "b7e9398fa7eebafba842d103e6c452eaee17f73d4fc85ce6955c58947f750c56"
 ["SpinOneNearestNeighbor/periodic/kmz4/GeneralizedReshetikhinCondition/summary"]
 en = "8b6ea19bbb191738c68e367940ef2ce70a4a5f38670ab364da45aa8d65e185b1"
 zh = "7f5f581ead2e83a13a70d2820cf2f0ff6d324e5f4249a883765554a020c9986a"
+
+["SpinOneNearestNeighbor/periodic/kmz4/RegularTwoParameterRMatrix/summary"]
+en = "466f0d249477f7ed02ae5ae81201019c534558cc94934181701ec0f881923139"
+zh = "94b11817917b677ccf9f7779ef49e9a0fb40e8645f7b6dadf2cb723e6e43b5b1"
