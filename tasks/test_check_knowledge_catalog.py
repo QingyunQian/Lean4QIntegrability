@@ -1,7 +1,6 @@
 """Exercise admission and withdrawal against independent expected outcomes."""
 
 import json
-import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -513,26 +512,61 @@ class CatalogTests(unittest.TestCase):
         self.assertIn("A: record unproved", self.errors())
 
     def test_indirect_only_use_is_visible_on_a_real_selected_path(self):
-        target = "GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity_periodic"
-        indirect = "SpinOneNearestNeighbor_NoHigherLocalCharges_periodic_freeMotzkin"
-        for name in ("lean-toolchain", "lake-manifest.json", "verifier", "tasks", "catalog"):
-            path = self.root / name
-            if path.is_dir():
-                shutil.rmtree(path)
-            else:
-                path.unlink()
-            if name == "catalog":
-                shutil.copytree(catalog.ROOT / name, path)
-            else:
-                path.symlink_to(catalog.ROOT / name)
+        # Give the generator exactly one route C → D → E. New proofs in the
+        # project can legitimately replace a longer route to the same claim.
+        (self.root / "catalog/models").mkdir()
+        (self.root / "catalog/models/demo.toml").write_text(test_generate.MODEL)
+        for key in "CDE":
+            (self.root / f"catalog/criteria/{key}.toml").write_text(
+                test_generate.CRITERION.replace("Charges", key)
+            )
+        (self.registry.parent / "demo.toml").write_text(
+            test_generate.TASK.format(condition="generic", expectation="holds").replace("Charges", "C")
+        )
+        source, middle, goal = (f"Demo_{k}_periodic_generic" for k in "CDE")
+        self.prove(source)
+        for left, right in (("C", "D"), ("D", "E")):
+            key = left + right
+            path = self.registry / f"{key}.toml"
+            path.write_text(
+                f'id = "{key}"\n[relation]\nkind = "implies"\nfrom = "{left}"\nto = "{right}"\n'
+                'extra_hypotheses = false\n[relation.domain]\n'
+                'kind = "universal"\nboundaries = ["periodic"]\n'
+            )
+            self.page(path.with_suffix(".md"), key, boundaries=["periodic"])
+            self.prove(key + "_periodic")
+        index = generate.targets(self.root)
+        for name in (middle, goal):
+            self.record(name, index[name], selected_proof({}, index[name]))
+        self.article(slug="chain", key="Chain", relation=None, claims={"result": [goal]})
+        self.front("article", "chain")
+
         evidence = Evidence(self.root)
-        self.assertNotIn(indirect, evidence.users[target]["direct"])
-        self.assertIn(indirect, evidence.users[target]["indirect"])
-        self.assertEqual(list(catalog.evidence_problems(evidence, indirect, None)), [])
-        (self.results / f"{target}.json").unlink()
+        self.assertEqual(
+            {name: step["dependencies"] for name, step in evidence.trace(goal).steps.items()},
+            {middle: [source, "CD_periodic"], goal: [middle, "DE_periodic"]},
+        )
+        self.assertEqual(evidence.users["CD_periodic"], {"direct": [middle], "indirect": [goal]})
+        self.assertEqual(evidence.summary(goal)["stage"], "verified")
+        self.assertEqual(list(catalog.evidence_problems(evidence, goal, None)), [])
+        self.assertEqual(self.errors(), "")
+        receipt = self.results / "CD_periodic.json"
+        original = receipt.read_bytes()
+        receipt.unlink()
         after = Evidence(self.root)
-        self.assertEqual(evidence.selected[indirect], after.selected[indirect])
-        self.assertEqual(after.report(indirect)["record"], "matched")
-        [message] = catalog.evidence_problems(after, indirect, None)
-        self.assertIn(f"{indirect} -> ", message)
-        self.assertIn(f" -> {target}: missing", message)
+        self.assertEqual(after.selected, evidence.selected)
+        self.assertEqual(after.users, evidence.users)
+        self.assertEqual(after.summary(goal)["stage"], "proved")
+        self.assertEqual(after.report(goal), {
+            "record": "matched", "fields": [],
+            "upstream_gaps": [{
+                "target": "CD_periodic", "reason": "missing", "fields": [],
+                "paths": [[goal, middle, "CD_periodic"]],
+            }],
+        })
+        message = f"{goal} -> {middle} -> CD_periodic: missing"
+        self.assertEqual(list(catalog.evidence_problems(after, goal, None)), [message])
+        self.assertEqual(self.errors(),
+                         f"catalog/knowledge/chain.toml / Chain / result / {goal}: {message}")
+        receipt.write_bytes(original)
+        self.assertEqual(self.errors(), "")
