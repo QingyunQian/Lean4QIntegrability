@@ -1,6 +1,7 @@
 module
 
-public import Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.NoHigherLocalCharges
+public import Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.NoHigherLocalCharges.Periodic.AreaMotzkin
+public import Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.NoHigherLocalCharges.Periodic.FullMotzkin
 import Lean4QIntegrability.Results.SpinOneNearestNeighbor.NoHigherLocalCharges.MotzkinReduction
 import Lean4QIntegrability.Results.SpinOneNearestNeighbor.NoHigherLocalCharges.MotzkinEntries
 import Lean4QIntegrability.Results.SpinOneNearestNeighbor.NoHigherLocalCharges.MotzkinProbes
