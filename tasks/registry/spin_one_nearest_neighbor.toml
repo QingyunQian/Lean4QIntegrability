@@ -899,6 +899,106 @@ general = "SpinOneNearestNeighbor.sw1"
 [[task]]
 model = "SpinOneNearestNeighbor"
 criterion = "LocalConservedQuantityHierarchy"
+condition = "hyc1"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Use the linear gate $I+uP_s$, where $P_s$ is the signed exchange. Each vertex preserves the two colors as a multiset, so the uniform diagonal field commutes with the entire row for every allowed field strength. For $k\ge1$, choose a Hermitian component of the order-$k$ coefficient of $T^{\prime}(u)T(u)^{-1}$ of exact range $k+2$ for $N\ge2(k+2)$. The charges commute pairwise and with the Hamiltonian.'
+summary_zh = '取一次多项式门 $I+uP_s$，其中 $P_s$ 是带符号的交换矩阵。每个顶点保留两个颜色组成的多重集，因此任意允许强度的均匀对角场都与整条转移矩阵对易。对 $k\ge1$，当 $N\ge2(k+2)$ 时，从 $T^{\prime}(u)T(u)^{-1}$ 的 $k$ 阶系数中选出确切范围为 $k+2$ 的厄米分量。这些守恒量彼此对易，并与哈密顿量对易。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "hyc2"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Let $E$ be the rank-one contraction with weights $(1,-s,1)$. The checked gate $I+u(E-3I/2)$ has a scalar unitarity product for both signs of $s$. For $k\ge1$, choose a Hermitian component of the order-$k$ coefficient of $T^{\prime}(u)T(u)^{-1}$ of exact range $k+2$ for $N\ge2(k+2)$. The charges commute pairwise and with the Hamiltonian.'
+summary_zh = '记 $E$ 为权重 $(1,-s,1)$ 的秩一收缩矩阵。对 $s$ 的两种符号，辫子形式的门 $I+u(E-3I/2)$ 在相反参数下的乘积都是标量矩阵。对 $k\ge1$，当 $N\ge2(k+2)$ 时，从 $T^{\prime}(u)T(u)^{-1}$ 的 $k$ 阶系数中选出确切范围为 $k+2$ 的厄米分量。这些守恒量彼此对易，并与哈密顿量对易。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "tlQ"
+boundary = "periodic"
+expectation = "holds"
+summary = 'For the contraction $E$ of weights $(q,-1,1/q)$ take $I+u(E-dI/2)$ with $d=q^2+1+q^{-2}$. The oriented difference in the physical density telescopes on the ring. Both endpoint tests hold for every $q>0$. For $k\ge1$, choose a Hermitian component of the order-$k$ coefficient of $T^{\prime}(u)T(u)^{-1}$ of exact range $k+2$ for $N\ge2(k+2)$. The charges commute pairwise and with the Hamiltonian.'
+summary_zh = '令 $E$ 为权重 $(q,-1,1/q)$ 的收缩矩阵，取 $I+u(E-dI/2)$，其中 $d=q^2+1+q^{-2}$。物理密度中的定向差分在环上相消。两个端点的检验对任意 $q>0$ 均成立。对 $k\ge1$，当 $N\ge2(k+2)$ 时，从 $T^{\prime}(u)T(u)^{-1}$ 的 $k$ 阶系数中选出确切范围为 $k+2$ 的厄米分量。这些守恒量彼此对易，并与哈密顿量对易。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "perkSchultz"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Center the Hecke generator $A$ by subtracting $(q-1/q)I/2$. The resulting linear gate works for either sign of nonzero $q$, including $q=\pm1$. A diagonal difference drops out of the periodic sum. For $k\ge1$, choose a Hermitian component of the order-$k$ coefficient of $T^{\prime}(u)T(u)^{-1}$ of exact range $k+2$ for $N\ge2(k+2)$. The charges commute pairwise and with the Hamiltonian.'
+summary_zh = '从 Hecke 生成元 $A$ 中减去 $(q-1/q)I/2$，以所得矩阵为一次项构造谱参数门。两种符号的非零 $q$ 都适用，包括 $q=\pm1$。对角差分在周期求和中相消。对 $k\ge1$，当 $N\ge2(k+2)$ 时，从 $T^{\prime}(u)T(u)^{-1}$ 的 $k$ 阶系数中选出确切范围为 $k+2$ 的厄米分量。这些守恒量彼此对易，并与哈密顿量对易。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "hyc3"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Set $x=(1+u)/(1-u)$ and multiply the HYC3 nineteen-vertex row by $(1-u)^2$. The nonzero pair conversion gives two strict endpoint tests for both signs. For $k\ge1$, choose a Hermitian component of the order-$k$ coefficient of $T^{\prime}(u)T(u)^{-1}$ of exact range $k+2$ for $N\ge2(k+2)$. The charges commute pairwise and with the Hamiltonian.'
+summary_zh = '令 $x=(1+u)/(1-u)$，将 HYC3 十九顶点行乘以 $(1-u)^2$。非零的成对转换项使两个端点的严格性检验对两种符号都成立。对 $k\ge1$，当 $N\ge2(k+2)$ 时，从 $T^{\prime}(u)T(u)^{-1}$ 的 $k$ 阶系数中选出确切范围为 $k+2$ 的厄米分量。这些守恒量彼此对易，并与哈密顿量对易。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "hyc4"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Use $x=(1+u)/(1-u)$ and clear the degree-eight row by $(1-u)^8$. With $\varphi=(1+\sqrt5)/2$ the parameter $r=s\sqrt{\varphi}(\varphi-1)$ satisfies $r^4=1-r^2$ for either sign. For $k\ge1$, choose a Hermitian component of the order-$k$ coefficient of $T^{\prime}(u)T(u)^{-1}$ of exact range $k+2$ for $N\ge2(k+2)$. The charges commute pairwise and with the Hamiltonian.'
+summary_zh = '取 $x=(1+u)/(1-u)$，用 $(1-u)^8$ 消去八次行的分母。记 $\varphi=(1+\sqrt5)/2$。对两种符号，参数 $r=s\sqrt{\varphi}(\varphi-1)$ 都满足 $r^4=1-r^2$。对 $k\ge1$，当 $N\ge2(k+2)$ 时，从 $T^{\prime}(u)T(u)^{-1}$ 的 $k$ 阶系数中选出确切范围为 $k+2$ 的厄米分量。这些守恒量彼此对易，并与哈密顿量对易。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "hyc5"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Set $x=(1+u)/(1-u)$, clear the row by $(1-u)^6$ and use the real parameter $r=-s\sqrt2$. The tangent is the original interaction up to a scalar shift and a nonzero rescaling. For $k\ge1$, choose a Hermitian component of the order-$k$ coefficient of $T^{\prime}(u)T(u)^{-1}$ of exact range $k+2$ for $N\ge2(k+2)$. The charges commute pairwise and with the Hamiltonian.'
+summary_zh = '取 $x=(1+u)/(1-u)$ 与实参数 $r=-s\sqrt2$，用 $(1-u)^6$ 消去分母。切向量与原相互作用只差标量平移和非零倍数。对 $k\ge1$，当 $N\ge2(k+2)$ 时，从 $T^{\prime}(u)T(u)^{-1}$ 的 $k$ 阶系数中选出确切范围为 $k+2$ 的厄米分量。这些守恒量彼此对易，并与哈密顿量对易。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "hyc6"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Use the rational parametrization of the fusion conic $X^2+q^2 U(X+U)=1$ with $q=-2x$. The cleared row works for both exchange signs and at zero curvature. For $k\ge1$, choose a Hermitian component of the order-$k$ coefficient of $T^{\prime}(u)T(u)^{-1}$ of exact range $k+2$ for $N\ge2(k+2)$. The charges commute pairwise and with the Hamiltonian.'
+summary_zh = '取 $q=-2x$，使用融合曲线 $X^2+q^2 U(X+U)=1$ 的有理参数化。消去分母后的谱参数门覆盖两种交换符号，也适用于曲率为零的情形。对 $k\ge1$，当 $N\ge2(k+2)$ 时，从 $T^{\prime}(u)T(u)^{-1}$ 的 $k$ 阶系数中选出确切范围为 $k+2$ 的厄米分量。这些守恒量彼此对易，并与哈密顿量对易。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "zf"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Use the fusion row on $X^2+q^2 U(X+U)=1$ after matching the sign and scale of the physical density. The rational parametrization needs no nonzero curvature assumption. For $k\ge1$, choose a Hermitian component of the order-$k$ coefficient of $T^{\prime}(u)T(u)^{-1}$ of exact range $k+2$ for $N\ge2(k+2)$. The charges commute pairwise and with the Hamiltonian.'
+summary_zh = '匹配物理密度的符号和尺度后，取 $X^2+q^2 U(X+U)=1$ 上的融合行。有理参数化允许曲率为零。对 $k\ge1$，当 $N\ge2(k+2)$ 时，从 $T^{\prime}(u)T(u)^{-1}$ 的 $k$ 阶系数中选出确切范围为 $k+2$ 的厄米分量。这些守恒量彼此对易，并与哈密顿量对易。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
+condition = "xxc"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Baxterize the two-color row in the Cayley coordinate with curvature $x^2-1$ and clear the common denominator. The nonzero exchange with the middle level gives strict endpoint commutants, including at $x=\pm1$. For $k\ge1$, choose a Hermitian component of the order-$k$ coefficient of $T^{\prime}(u)T(u)^{-1}$ of exact range $k+2$ for $N\ge2(k+2)$. The charges commute pairwise and with the Hamiltonian.'
+summary_zh = '采用曲率参数 $x^2-1$ 的 Cayley 坐标构造双色谱参数门，消去公共分母。与中间能级的非零交换使两端的无迹对易子空间均为零，包括 $x=\pm1$ 的情形。对 $k\ge1$，当 $N\ge2(k+2)$ 时，从 $T^{\prime}(u)T(u)^{-1}$ 的 $k$ 阶系数中选出确切范围为 $k+2$ 的厄米分量。这些守恒量彼此对易，并与哈密顿量对易。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "LocalConservedQuantityHierarchy"
 condition = "tb"
 boundary = "periodic"
 expectation = "holds"

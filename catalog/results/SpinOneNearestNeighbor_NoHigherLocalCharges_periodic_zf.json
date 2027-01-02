@@ -4,13 +4,13 @@
   "toolchain": "leanprover/lean4:v4.36.0",
   "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
   "challenge_sha256": "9d00ee6c8372317cad8531be6e84fe06639327fde236b456a0347d1a6da33453",
-  "proof_sha256": "967e5301017d5c85af6d95b4e7a3ae24e5993ce42c4ecde0176752ba577ba46f",
+  "proof_sha256": "b648d70611533d4c1f6aa221da44dd017fc420aa0c336bdb93021a3c6acf9c2b",
   "checks": [
     "compareAt",
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 306.74,
+  "seconds": 391.98,
   "boundary": "periodic",
   "condition": "zf",
   "criterion": "NoHigherLocalCharges",
@@ -21,22 +21,19 @@
   "statement": "Tasks.SpinOneNearestNeighbor.NoHigherLocalCharges.periodic.zf",
   "proof_module": [
     "Lean4QIntegrability.Core.Catalog.Relation",
-    "Lean4QIntegrability.Results.Relations.GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity.Basic",
+    "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.Basic",
     "Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.Basic",
-    "Lean4QIntegrability.Results.Relations.NoHigherLocalChargesExcludesThreeLocalConservedQuantity.Basic",
-    "Lean4QIntegrability.Results.Relations.ThreeLocalConservedQuantityScopeLELocalConservedQuantityHierarchy.Basic",
-    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.FromReshetikhin"
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.VertexHierarchy"
   ],
-  "proof": "let result := (Claim.imply (Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodicZF) (Lean4QIntegrability.Results.Relations.GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity.periodic) (fun _ _ => trivial)); Claim.excludeOn result (Criterion.Excludes.symm (Lean4QIntegrability.Results.Relations.NoHigherLocalChargesExcludesThreeLocalConservedQuantity.periodic)) (fun _ _ => trivial) (fun \u03b8 h => (Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.periodic).1 _ ((fun _ _ => trivial) \u03b8 h) ((Lean4QIntegrability.Results.Relations.ThreeLocalConservedQuantityScopeLELocalConservedQuantityHierarchy.periodic) _ ((fun _ _ => trivial) \u03b8 h) (result.applicable \u03b8 h)))",
+  "proof": "let result := (Lean4QIntegrability.Results.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.periodicZF); Claim.excludeOn result (Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges.periodic) (fun _ _ => trivial) (fun \u03b8 h => (Lean4QIntegrability.Results.Relations.LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges.periodic).1 _ ((fun _ _ => trivial) \u03b8 h) (result.applicable \u03b8 h))",
   "derived": {
     "dependencies": [
-      "SpinOneNearestNeighbor_ThreeLocalConservedQuantity_periodic_zf",
-      "NoHigherLocalChargesExcludesThreeLocalConservedQuantity_periodic",
-      "ThreeLocalConservedQuantityScopeLELocalConservedQuantityHierarchy_periodic",
+      "SpinOneNearestNeighbor_LocalConservedQuantityHierarchy_periodic_zf",
+      "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic",
       "LocalConservedQuantityHierarchySameScopeNoHigherLocalCharges_periodic"
     ],
-    "from": "SpinOneNearestNeighbor_ThreeLocalConservedQuantity_periodic_zf",
-    "relation": "NoHigherLocalChargesExcludesThreeLocalConservedQuantity_periodic"
+    "from": "SpinOneNearestNeighbor_LocalConservedQuantityHierarchy_periodic_zf",
+    "relation": "LocalConservedQuantityHierarchyExcludesNoHigherLocalCharges_periodic"
   },
   "rejected_controls": [
     "sorryAx",
