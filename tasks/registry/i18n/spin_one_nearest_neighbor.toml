@@ -405,3 +405,15 @@ zh = "7f5f581ead2e83a13a70d2820cf2f0ff6d324e5f4249a883765554a020c9986a"
 ["SpinOneNearestNeighbor/periodic/kmz4/RegularTwoParameterRMatrix/summary"]
 en = "466f0d249477f7ed02ae5ae81201019c534558cc94934181701ec0f881923139"
 zh = "94b11817917b677ccf9f7779ef49e9a0fb40e8645f7b6dadf2cb723e6e43b5b1"
+
+["SpinOneNearestNeighbor/periodic/perkSchultz/GeneralizedReshetikhinCondition/summary"]
+en = "dfa8901474591d16dc4f1008e6bcaf82eb37e329ed6221c7e2599fcdc01d3f97"
+zh = "399b4229638b4f7aa46d981fe8393065ea6c3483d244ec4a979a7859390d1190"
+
+["SpinOneNearestNeighbor/periodic/fkm1/GeneralizedReshetikhinCondition/summary"]
+en = "c59da4218ad65f560709fe6f730ad934766dc806824a82a8903cbadbe6dd94fd"
+zh = "0b3cbfb2ed61a37d0c48d146b1d548cb6f8a53b34468ad392676212925fe4899"
+
+["SpinOneNearestNeighbor/periodic/izerginKorepin/GeneralizedReshetikhinCondition/summary"]
+en = "b5ce4b201129769af7b046e56287e86779d33037da4ea2dbb16626b3b98056aa"
+zh = "1918ae71066bdf2c60afdedecbe2361021e768cc657bbde26c82ff0dcc254880"

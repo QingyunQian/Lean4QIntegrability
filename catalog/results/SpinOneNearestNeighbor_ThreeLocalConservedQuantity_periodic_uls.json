@@ -4,13 +4,13 @@
   "toolchain": "leanprover/lean4:v4.36.0",
   "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
   "challenge_sha256": "4f844c7df300e75537a8cd7dcea8488a4db491d44db9d8428c0c2d099c484260",
-  "proof_sha256": "1b7d53cef1a1690e8ef064e96678cf6efcd05442ae6397e4fd302e3463b57bae",
+  "proof_sha256": "38ac8fd54cac88c0230ea057ee450c7e6c7cab08bec67ba1dd4eec250161378f",
   "checks": [
     "compareAt",
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 245.91,
+  "seconds": 2143.99,
   "boundary": "periodic",
   "condition": "uls",
   "criterion": "ThreeLocalConservedQuantity",
@@ -22,10 +22,10 @@
   "proof_module": [
     "Lean4QIntegrability.Core.Catalog.Relation",
     "Lean4QIntegrability.Results.Relations.GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity.Basic",
-    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.ULSDiagonal",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.IntegrableExtra",
     "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations"
   ],
-  "proof": "Claim.imply (Claim.specialize (Claim.specialize (Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodicULSDiagonal) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicUlsDToUlsDiagonal)) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicUlsToUlsD)) (Lean4QIntegrability.Results.Relations.GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity.periodic) (fun _ _ => trivial)",
+  "proof": "Claim.imply (Claim.specialize (Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodicPerkSchultz) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicUlsToPerkSchultz)) (Lean4QIntegrability.Results.Relations.GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity.periodic) (fun _ _ => trivial)",
   "derived": {
     "from": "SpinOneNearestNeighbor_GeneralizedReshetikhinCondition_periodic_uls",
     "relation": "GeneralizedReshetikhinConditionImpliesThreeLocalConservedQuantity_periodic"

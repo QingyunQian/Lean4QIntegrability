@@ -4,13 +4,13 @@
   "toolchain": "leanprover/lean4:v4.36.0",
   "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
   "challenge_sha256": "c0ad8b62a614d7cb5233124db9a7cd3d4e33c683d92da72e616e65e7ca4ca239",
-  "proof_sha256": "3b05f23d75961dc91d81b1ec9771510554aa57090f2a2772ed840d21350a9677",
+  "proof_sha256": "4b71aff4c2b05e8eca1dd7bdf0815a40389ad5f00ad10748ac9c889ff76fed89",
   "checks": [
     "compareAt",
     "checkAxioms",
     "leanchecker --from-export"
   ],
-  "seconds": 223.59,
+  "seconds": 2121.12,
   "boundary": "periodic",
   "condition": "uls",
   "criterion": "GeneralizedReshetikhinCondition",
@@ -21,13 +21,13 @@
   "statement": "Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodic.uls",
   "proof_module": [
     "Lean4QIntegrability.Core.Catalog.Relation",
-    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.ULSDiagonal",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.IntegrableExtra",
     "Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations"
   ],
-  "proof": "Claim.specialize (Claim.specialize (Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodicULSDiagonal) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicUlsDToUlsDiagonal)) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicUlsToUlsD)",
+  "proof": "Claim.specialize (Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodicPerkSchultz) (Lean4QIntegrability.Results.SpinOneNearestNeighbor.Specializations.periodicUlsToPerkSchultz)",
   "derived": {
-    "from": "SpinOneNearestNeighbor_GeneralizedReshetikhinCondition_periodic_ulsD",
-    "relation": "SpinOneNearestNeighbor_periodic_uls_specializes_SpinOneNearestNeighbor_ulsD"
+    "from": "SpinOneNearestNeighbor_GeneralizedReshetikhinCondition_periodic_perkSchultz",
+    "relation": "SpinOneNearestNeighbor_periodic_uls_specializes_SpinOneNearestNeighbor_perkSchultz"
   },
   "rejected_controls": [
     "sorryAx",

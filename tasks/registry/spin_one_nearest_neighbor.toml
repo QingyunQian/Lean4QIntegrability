@@ -1125,3 +1125,33 @@ expectation = "holds"
 summary = 'The `kmz4` exchange equals the zero-anisotropy `xxc` bond, whose bare two-color solution $M(z)$ with $k=i$ and $z=-i(u-v)$ preserves each color count and commutes with every uniform diagonal field $V_1+V_2$. With $V=-(2x/3)\,\mathrm{diag}(1,-2,1)$, the dressed matrix $e^{iuV_1}M(-i(u-v))e^{-ivV_1}$ preserves the braid, is Hermitian along $u=v\in\mathbb R$, and reproduces the periodic density at $u=v=0$.'
 summary_zh = '`kmz4` 的交换项即为零各向异性处的 `xxc` 键，其取 $k=i$、$z=-i(u-v)$ 的两色裸解 $M(z)$ 保持各色粒子数，故与任意均匀对角场 $V_1+V_2$ 对易。取 $V=-(2x/3)\,\mathrm{diag}(1,-2,1)$，装扮后的矩阵 $e^{iuV_1}M(-i(u-v))e^{-ivV_1}$ 保持辫子方程，沿 $u=v\in\mathbb R$ 处处自伴，并在 $u=v=0$ 处恢复周期键密度。'
 scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "perkSchultz"
+boundary = "periodic"
+expectation = "holds"
+summary = 'The periodic `perkSchultz` gauged bond density $h_0$ satisfies the local Reshetikhin identity, so $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ commutes with $H_N$ for $N\ge4$ and matches $Q_N^{(3)}(A)$ for the Hermitian two-site correction $A$ induced by $h_0-h^{(2)}$. The matrix element $\langle +0-\rvert [h_{0,12},h_{0,23}]\lvert 0-+\rangle=\ell^2\ne0$ gives exact range three for $N\ge6$.'
+summary_zh = '周期 `perkSchultz` 的规范化密度 $h_0$ 满足局域 Reshetikhin 恒等式，故 $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ 对 $N\ge4$ 与 $H_N$ 对易，并等于由 $h_0-h^{(2)}$ 诱导的自伴两格点修正 $A$ 对应的 $Q_N^{(3)}(A)$。由矩阵元 $\langle +0-\rvert [h_{0,12},h_{0,23}]\lvert 0-+\rangle=\ell^2\ne0$ 可知，$N\ge6$ 时确切范围为三。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "fkm1"
+boundary = "periodic"
+expectation = "holds"
+summary = 'The periodic `fkm1` split density $h_0$ satisfies the local Reshetikhin identity, so $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ commutes with $H_N$ for $N\ge4$ and matches $Q_N^{(3)}(A)$ for the Hermitian two-site correction $A$ induced by $h_0-h^{(2)}$. The matrix element $\langle +0-\rvert [h_{0,12},h_{0,23}]\lvert 0-+\rangle=1\ne0$ gives exact range three for $N\ge6$.'
+summary_zh = '周期 `fkm1` 的平分密度 $h_0$ 满足局域 Reshetikhin 恒等式，故 $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ 对 $N\ge4$ 与 $H_N$ 对易，并等于由 $h_0-h^{(2)}$ 诱导的自伴两格点修正 $A$ 对应的 $Q_N^{(3)}(A)$。由矩阵元 $\langle +0-\rvert [h_{0,12},h_{0,23}]\lvert 0-+\rangle=1\ne0$ 可知，$N\ge6$ 时确切范围为三。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "izerginKorepin"
+boundary = "periodic"
+expectation = "holds"
+summary = 'The periodic `izerginKorepin` gauged density $h_0$ with gradient $2K_{35}(Z_1-Z_2)$ satisfies the local Reshetikhin identity, so $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ commutes with $H_N$ for $N\ge4$ and matches $Q_N^{(3)}(A)$ for the Hermitian two-site correction $A$ induced by $h_0-h^{(2)}$. The matrix element $\langle +0-\rvert [h_{0,12},h_{0,23}]\lvert 0-+\rangle=\ell^2/(2\cosh(2\eta)-1)\ne0$ gives exact range three for $N\ge6$.'
+summary_zh = '周期 `izerginKorepin` 附带梯度 $2K_{35}(Z_1-Z_2)$ 的规范化密度 $h_0$ 满足局域 Reshetikhin 恒等式，故 $Q_N=i\sum_j[h_{0,j},h_{0,j+1}]$ 对 $N\ge4$ 与 $H_N$ 对易，并等于由 $h_0-h^{(2)}$ 诱导的自伴两格点修正 $A$ 对应的 $Q_N^{(3)}(A)$。由矩阵元 $\langle +0-\rvert [h_{0,12},h_{0,23}]\lvert 0-+\rangle=\ell^2/(2\cosh(2\eta)-1)\ne0$ 可知，$N\ge6$ 时确切范围为三。'
+scientific_status = "explicit_witness"

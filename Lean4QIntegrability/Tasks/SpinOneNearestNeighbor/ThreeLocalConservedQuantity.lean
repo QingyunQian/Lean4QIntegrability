@@ -17,6 +17,9 @@ nonrec abbrev blumeCapel : Prop :=
 nonrec abbrev classicalIsing : Prop :=
   Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.classicalIsing
 
+nonrec abbrev fkm1 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.fkm1
+
 nonrec abbrev freeMotzkin : Prop :=
   Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.freeMotzkin
 
@@ -41,8 +44,14 @@ nonrec abbrev hyc5 : Prop :=
 nonrec abbrev hyc6 : Prop :=
   Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.hyc6
 
+nonrec abbrev izerginKorepin : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.izerginKorepin
+
 nonrec abbrev kmz4 : Prop :=
   Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.kmz4
+
+nonrec abbrev perkSchultz : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.perkSchultz
 
 nonrec abbrev pureBiquadratic : Prop :=
   Claim SpinOneNearestNeighbor.periodic ThreeLocalConservedQuantity.criterion SpinOneNearestNeighbor.pureBiquadratic
