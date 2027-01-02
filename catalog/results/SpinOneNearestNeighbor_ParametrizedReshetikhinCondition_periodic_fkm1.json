@@ -1,0 +1,37 @@
+{
+  "target": "SpinOneNearestNeighbor_ParametrizedReshetikhinCondition_periodic_fkm1",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "0bf75395848fe25f67829a8a7d5974bda88fe38d905e1a0c2cd0df9aaeaec325",
+  "proof_sha256": "c308e24edbb4a3fcfebb10d1463f9ceda77f813a05a5497b4106fdd6d831bb91",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 2510.09,
+  "boundary": "periodic",
+  "condition": "fkm1",
+  "criterion": "ParametrizedReshetikhinCondition",
+  "expectation": "holds",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.ParametrizedReshetikhinCondition",
+  "scientific_status": null,
+  "statement": "Tasks.SpinOneNearestNeighbor.ParametrizedReshetikhinCondition.periodic.fkm1",
+  "proof_module": [
+    "Lean4QIntegrability.Core.Catalog.Relation",
+    "Lean4QIntegrability.Results.Relations.ReshetikhinConditionImpliesParametrizedReshetikhinCondition.Periodic",
+    "Lean4QIntegrability.Results.SpinOneNearestNeighbor.ReshetikhinCondition.IzerginKorepinFKM1"
+  ],
+  "proof": "Claim.imply (Lean4QIntegrability.Results.SpinOneNearestNeighbor.ReshetikhinCondition.periodicFKM1) (Lean4QIntegrability.Results.Relations.ReshetikhinConditionImpliesParametrizedReshetikhinCondition.periodic) (fun _ _ => trivial)",
+  "derived": {
+    "from": "SpinOneNearestNeighbor_ReshetikhinCondition_periodic_fkm1",
+    "relation": "ReshetikhinConditionImpliesParametrizedReshetikhinCondition_periodic"
+  },
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

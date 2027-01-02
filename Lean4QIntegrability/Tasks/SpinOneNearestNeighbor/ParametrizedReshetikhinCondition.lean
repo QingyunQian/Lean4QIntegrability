@@ -25,6 +25,9 @@ nonrec abbrev classicalDiagonal : Prop :=
 nonrec abbrev classicalIsing : Prop :=
   Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.classicalIsing
 
+nonrec abbrev fkm1 : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.fkm1
+
 nonrec abbrev freeMotzkin : Prop :=
   Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.freeMotzkin
 
@@ -48,6 +51,9 @@ nonrec abbrev hyc5 : Prop :=
 
 nonrec abbrev hyc6 : Prop :=
   Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.hyc6
+
+nonrec abbrev izerginKorepin : Prop :=
+  Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.izerginKorepin
 
 nonrec abbrev kmz4 : Prop :=
   Claim SpinOneNearestNeighbor.periodic ParametrizedReshetikhinCondition.criterion SpinOneNearestNeighbor.kmz4

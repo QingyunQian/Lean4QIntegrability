@@ -1125,3 +1125,23 @@ expectation = "holds"
 summary = 'The `kmz4` exchange equals the zero-anisotropy `xxc` bond, whose bare two-color solution $M(z)$ with $k=i$ and $z=-i(u-v)$ preserves each color count and commutes with every uniform diagonal field $V_1+V_2$. With $V=-(2x/3)\,\mathrm{diag}(1,-2,1)$, the dressed matrix $e^{iuV_1}M(-i(u-v))e^{-ivV_1}$ preserves the braid, is Hermitian along $u=v\in\mathbb R$, and reproduces the periodic density at $u=v=0$.'
 summary_zh = '`kmz4` 的交换项即为零各向异性处的 `xxc` 键，其取 $k=i$、$z=-i(u-v)$ 的两色裸解 $M(z)$ 保持各色粒子数，故与任意均匀对角场 $V_1+V_2$ 对易。取 $V=-(2x/3)\,\mathrm{diag}(1,-2,1)$，装扮后的矩阵 $e^{iuV_1}M(-i(u-v))e^{-ivV_1}$ 保持辫子方程，沿 $u=v\in\mathbb R$ 处处自伴，并在 $u=v=0$ 处恢复周期键密度。'
 scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "fkm1"
+boundary = "periodic"
+expectation = "holds"
+summary = 'Take the split density $h=B(K)+(V\otimes I+I\otimes V)/2$ and let $D$ be its diagonal part in the product basis. Clearing the denominator $3t$ gives polynomial entries in $t$, and for every $t\ne0$ the witness $F=2\bigl(h+(t-t^{-1})^2(h-D)/9\bigr)$ satisfies $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$.'
+summary_zh = '取平分密度 $h=B(K)+(V\otimes I+I\otimes V)/2$，记 $D$ 为它在乘积基下的对角部分。消去分母 $3t$ 后矩阵元均为 $t$ 的多项式，对任意 $t\ne0$，见证 $F=2\bigl(h+(t-t^{-1})^2(h-D)/9\bigr)$ 满足 $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$。'
+scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "ReshetikhinCondition"
+condition = "izerginKorepin"
+boundary = "periodic"
+expectation = "holds"
+summary = 'With $u=e^\eta$, adding the telescoping gradient $2K_{35}(Z_1-Z_2)$ to the split density yields $h$ whose shifted, rescaled matrix is a $15$-entry integer polynomial in $u$ with overall factor $\ell/(2u^2(u^4-u^2+1))$. Direct three-site column expansion checks $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$ for an explicit $15$-entry polynomial witness $F$ at all $\ell\eta\ne0$.'
+summary_zh = '记 $u=e^\eta$，在平分密度上加上逐项相消的梯度 $2K_{35}(Z_1-Z_2)$ 得到密度 $h$；作标量平移并提取公因子 $\ell/(2u^2(u^4-u^2+1))$ 后，其矩阵化为 $15$ 个非零元均为 $u$ 的整系数多项式。直接按三格点列展开，即可对显式的 $15$ 元多项式见证 $F$ 在全部 $\ell\eta\ne0$ 处验证 $[h_{12}+h_{23},[h_{12},h_{23}]]=F_{23}-F_{12}$。'
+scientific_status = "explicit_witness"
