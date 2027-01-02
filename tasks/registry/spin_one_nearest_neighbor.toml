@@ -1125,3 +1125,13 @@ expectation = "holds"
 summary = 'The `kmz4` exchange equals the zero-anisotropy `xxc` bond, whose bare two-color solution $M(z)$ with $k=i$ and $z=-i(u-v)$ preserves each color count and commutes with every uniform diagonal field $V_1+V_2$. With $V=-(2x/3)\,\mathrm{diag}(1,-2,1)$, the dressed matrix $e^{iuV_1}M(-i(u-v))e^{-ivV_1}$ preserves the braid, is Hermitian along $u=v\in\mathbb R$, and reproduces the periodic density at $u=v=0$.'
 summary_zh = '`kmz4` 的交换项即为零各向异性处的 `xxc` 键，其取 $k=i$、$z=-i(u-v)$ 的两色裸解 $M(z)$ 保持各色粒子数，故与任意均匀对角场 $V_1+V_2$ 对易。取 $V=-(2x/3)\,\mathrm{diag}(1,-2,1)$，装扮后的矩阵 $e^{iuV_1}M(-i(u-v))e^{-ivV_1}$ 保持辫子方程，沿 $u=v\in\mathbb R$ 处处自伴，并在 $u=v=0$ 处恢复周期键密度。'
 scientific_status = "explicit_witness"
+
+[[task]]
+model = "SpinOneNearestNeighbor"
+criterion = "GeneralizedReshetikhinCondition"
+condition = "beg"
+boundary = "periodic"
+expectation = "fails"
+summary = 'With $K_{55}\ne0$ and only $K_{33},K_{55}$ allowed, every periodic bond density has diagonal strict two-site part $u=K_{33}Z\otimes Z+K_{55}T_5\otimes T_5$ with entry $4K_{55}\ne0$ at $(0,0)$, placing the family in scope. Since $u_{12}$ and $u_{23}$ are diagonal in the $Z$ basis they commute, so $Q_N^{(3)}(A)$ lies in $\mathcal L_{N,2}^{\mathrm{per}}$ for every two-site correction $A$.'
+summary_zh = '当 $K_{55}\ne0$ 且仅允许 $K_{33},K_{55}$ 非零时，任一周期键密度的严格两格点分量均为对角算符 $u=K_{33}Z\otimes Z+K_{55}T_5\otimes T_5$，其在 $(0,0)$ 处的对角元为 $4K_{55}\ne0$，故链族处于适用范围内。由于 $u_{12}$ 与 $u_{23}$ 在 $Z$ 基下均为对角阵而彼此对易，对任意两格点修正 $A$，候选守恒量 $Q_N^{(3)}(A)$ 均落入 $\mathcal L_{N,2}^{\mathrm{per}}$。'
+scientific_status = "explicit_witness"

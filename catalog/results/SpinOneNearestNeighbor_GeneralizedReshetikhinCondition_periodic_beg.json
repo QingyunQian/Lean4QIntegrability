@@ -1,0 +1,29 @@
+{
+  "target": "SpinOneNearestNeighbor_GeneralizedReshetikhinCondition_periodic_beg",
+  "status": "verified",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "manifest_sha256": "da18ebaf97795ccec5d7d0fbd6474957b8bad48f9214e68487abc20ec3e46070",
+  "challenge_sha256": "cae47ca13f8cebe373c3ee4b2bffe9391f18303a33d88f2ef358072e05fa4496",
+  "proof_sha256": "66bc225df0af46b98182e3e775ab82eb5f22639ec34327b7679e4bdc92317b26",
+  "checks": [
+    "compareAt",
+    "checkAxioms",
+    "leanchecker --from-export"
+  ],
+  "seconds": 1884.07,
+  "boundary": "periodic",
+  "condition": "beg",
+  "criterion": "GeneralizedReshetikhinCondition",
+  "expectation": "fails",
+  "model": "SpinOneNearestNeighbor",
+  "module": "Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition",
+  "scientific_status": "explicit_witness",
+  "statement": "Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodic.beg",
+  "proof_module": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.BEG",
+  "proof": "Lean4QIntegrability.Results.SpinOneNearestNeighbor.GeneralizedReshetikhinCondition.periodicBEG",
+  "rejected_controls": [
+    "sorryAx",
+    "unreviewedAssumption",
+    "changed_statement"
+  ]
+}

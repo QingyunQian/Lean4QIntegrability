@@ -11,6 +11,9 @@ namespace Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.GeneralizedReshetikhi
 
 namespace periodic
 
+nonrec abbrev beg : Prop :=
+  FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.beg
+
 nonrec abbrev blumeCapel : Prop :=
   FailsClaim SpinOneNearestNeighbor.periodic GeneralizedReshetikhinCondition.criterion SpinOneNearestNeighbor.blumeCapel
 
