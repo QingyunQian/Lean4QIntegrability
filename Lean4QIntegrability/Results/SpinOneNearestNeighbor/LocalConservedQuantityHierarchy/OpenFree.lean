@@ -1,6 +1,7 @@
 module
 
-public import Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy
+public import Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.OpenFree.FreeSpins
+public import Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.OpenFree.RankOneCommonProjector
 import Lean4QIntegrability.Results.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.Periodic
 
 /-! Products on the first k sites fit without wrapping. The range lower bound

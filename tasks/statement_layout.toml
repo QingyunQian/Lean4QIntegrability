@@ -6,6 +6,8 @@ LocalConservedQuantityHierarchy = "boundary"
 RegularTwoParameterRMatrix = "target"
 
 [SpinOneNearestNeighbor]
+LocalConservedQuantityHierarchy = "target"
+NoHigherLocalCharges = "target"
 RegularTwoParameterRMatrix = "target"
 
 [XXZ]

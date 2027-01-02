@@ -1,6 +1,6 @@
 module
 
-public import Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.NoHigherLocalCharges
+public import Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.NoHigherLocalCharges.Periodic.BlbqDNegative
 import Lean4QIntegrability.Results.SpinOneNearestNeighbor.NoHigherLocalCharges.Bilinear
 import Mathlib.Tactic.NormNum
 

@@ -1,6 +1,7 @@
 module
 
-public import Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy
+public import Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.Periodic.FreeSpins
+public import Lean4QIntegrability.Tasks.SpinOneNearestNeighbor.LocalConservedQuantityHierarchy.Periodic.RankOneCommonProjector
 import Lean4QIntegrability.Models.SpinOneNearestNeighbor.Lemmas
 import Lean4QIntegrability.Results.Relations.HokkyoNonintegrabilityImpliesNoHigherLocalCharges.TracelessBasis
 import Mathlib.Tactic.FinCases
